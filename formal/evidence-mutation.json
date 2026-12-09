@@ -22142,6 +22142,706 @@
       "path": "workers/xmtp-member/src/secureFile.ts",
       "meaning": "private state reads no-follow enforce size bounds and permissions",
       "found": true
+    },
+    {
+      "id": "m73.checkpoint-prefix-exact",
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "checkpoint signatures cover the exact MAPR1 ledger prefix",
+      "found": true
+    },
+    {
+      "id": "m73.checkpoint-canonical-json-worker-compatible",
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "checkpoint canonical JSON uses sorted keys compact separators and UTF-8 text",
+      "found": true
+    },
+    {
+      "id": "m73.checkpoint-prefix-prepended-before-recovery",
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "the exact ledger prefix is prepended to canonical JSON before signer recovery",
+      "found": true
+    },
+    {
+      "id": "m73.signer-normalized-before-recovery-comparison",
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "checkpoint signer normalization happens before recovered-signer comparison",
+      "found": true
+    },
+    {
+      "id": "m73.same-head-metadata-before-idempotent-duplicate",
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "same-head checkpoint metadata is validated before idempotent deduplication",
+      "found": true
+    },
+    {
+      "id": "m73.helper-checkpoints-verify-all-before-write",
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "helper checkpoint batches verify every signature before the write phase",
+      "found": true
+    },
+    {
+      "id": "m73.agent-checkpoints-verify-all-before-write",
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "agent checkpoint batches verify every signature before the write phase",
+      "found": true
+    },
+    {
+      "id": "m73.signed-payload-excludes-signer-and-signature",
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "the signed checkpoint payload is the seven-field metadata object without signer or signature",
+      "found": true
+    },
+    {
+      "id": "m73.temp-token-shape-exact",
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary",
+      "path": "backend/app/files/storage.py",
+      "meaning": "upload temporary names require exactly thirty-two lowercase hexadecimal token characters",
+      "found": true
+    },
+    {
+      "id": "m73.temp-name-empty-suffix-rejected",
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary",
+      "path": "backend/app/files/storage.py",
+      "meaning": "upload temporary names must carry a non-empty stored-name suffix after the token separator",
+      "found": true
+    },
+    {
+      "id": "m73.empty-upload-chunks-skipped-before-write",
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary",
+      "path": "backend/app/files/storage.py",
+      "meaning": "empty upload chunks are skipped before size accounting or file writes",
+      "found": true
+    },
+    {
+      "id": "m73.upload-mtime-refreshed-after-each-write",
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary",
+      "path": "backend/app/files/storage.py",
+      "meaning": "every accepted upload chunk refreshes the temporary file modification time after its write",
+      "found": true
+    },
+    {
+      "id": "m73.upload-flush-before-fsync",
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary",
+      "path": "backend/app/files/storage.py",
+      "meaning": "upload temporary bytes are flushed before the file is fsynced",
+      "found": true
+    },
+    {
+      "id": "m73.controlled-upload-failure-close-unlink-rethrows",
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary",
+      "path": "backend/app/files/storage.py",
+      "meaning": "controlled upload write failures close and unlink the temporary file before rethrowing",
+      "found": true
+    },
+    {
+      "id": "m73.successful-upload-close-before-directory-fsync",
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary",
+      "path": "backend/app/files/storage.py",
+      "meaning": "successful upload temporary files are closed before the containing directory is fsynced",
+      "found": true
+    },
+    {
+      "id": "m73.finalize-upload-replace-before-crash-fallback",
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary",
+      "path": "backend/app/files/storage.py",
+      "meaning": "upload finalization attempts the atomic replace before any crash-recovery fallback",
+      "found": true
+    },
+    {
+      "id": "m73.upload-crash-final-size-exact-before-accept",
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary",
+      "path": "backend/app/files/storage.py",
+      "meaning": "crash recovery accepts an already-final upload only when its size is exact",
+      "found": true
+    },
+    {
+      "id": "m73.scan-missing-upload-root-empty",
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary",
+      "path": "backend/app/files/storage.py",
+      "meaning": "upload reconciliation treats a missing upload root as an empty scan",
+      "found": true
+    },
+    {
+      "id": "m73.upload-scan-skips-symlink-rooms-files",
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary",
+      "path": "backend/app/files/storage.py",
+      "meaning": "upload scans skip symlinked room directories and symlinked files",
+      "found": true
+    },
+    {
+      "id": "m73.safe-child-resolved-commonpath-failclosed",
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary",
+      "path": "backend/app/files/storage.py",
+      "meaning": "upload child paths resolve root and candidate and fail closed unless the common path is exactly the root",
+      "found": true
+    },
+    {
+      "id": "m73.username-allocation-bounded-collision-retry",
+      "model": "backend-auth-revocation-session-race-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "generated usernames use bounded random collision retries before a larger random fallback",
+      "found": true
+    },
+    {
+      "id": "m73.agent-enrollment-hmac-before-write",
+      "model": "backend-auth-revocation-session-race-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "agent registration requires constant-time administrator authorization before account insertion",
+      "found": true
+    },
+    {
+      "id": "m73.register-email-existing-rejected-before-otp-issue",
+      "model": "backend-auth-revocation-session-race-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "registration codes are not issued for an already registered email address",
+      "found": true
+    },
+    {
+      "id": "m73.email-send-failure-revokes-otp",
+      "model": "backend-auth-revocation-session-race-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "a failed registration email delivery revokes the unused OTP before rethrowing",
+      "found": true
+    },
+    {
+      "id": "m73.login-otp-issued-only-active-human",
+      "model": "backend-auth-revocation-session-race-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "login OTPs are issued only for an existing active human account",
+      "found": true
+    },
+    {
+      "id": "m73.unknown-login-email-reserves-cooldown",
+      "model": "backend-auth-revocation-session-race-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "unknown or non-human login emails still reserve OTP cooldown to resist enumeration",
+      "found": true
+    },
+    {
+      "id": "m73.email-register-otp-consumed-before-account-lookup",
+      "model": "backend-auth-revocation-session-race-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "email registration consumes the OTP before checking account existence",
+      "found": true
+    },
+    {
+      "id": "m73.email-register-race-rollback-conflict",
+      "model": "backend-auth-revocation-session-race-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "email registration uniqueness races roll back and become a 409 conflict",
+      "found": true
+    },
+    {
+      "id": "m73.email-login-otp-consumed-before-user-lookup",
+      "model": "backend-auth-revocation-session-race-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "email login consumes the OTP before looking up whether the account exists",
+      "found": true
+    },
+    {
+      "id": "m73.password-email-login-matches-only-human",
+      "model": "backend-auth-revocation-session-race-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "password login through an email address can match only a human account",
+      "found": true
+    },
+    {
+      "id": "m73.ambiguous-username-no-login",
+      "model": "backend-auth-revocation-session-race-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "ambiguous username matches cannot authenticate as any account",
+      "found": true
+    },
+    {
+      "id": "m73.timing-dummy-hash-blocks-enumeration",
+      "model": "backend-auth-revocation-session-race-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "unknown and passwordless accounts still verify against a constant dummy hash",
+      "found": true
+    },
+    {
+      "id": "m73.inactive-password-checked-after-verify",
+      "model": "backend-auth-revocation-session-race-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "inactive password accounts are rejected only after the password verification path completes",
+      "found": true
+    },
+    {
+      "id": "m73.google-unverified-local-email-no-autobind",
+      "model": "backend-auth-revocation-session-race-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "Google login refuses automatic binding to an unverified local email account",
+      "found": true
+    },
+    {
+      "id": "m73.google-existing-binding-check-before-insert",
+      "model": "backend-auth-revocation-session-race-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "an existing-account Google binding conflict is checked before the new binding row is inserted",
+      "found": true
+    },
+    {
+      "id": "m73.google-binding-race-rollback-conflict",
+      "model": "backend-auth-revocation-session-race-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "Google binding insert races roll back and surface as a conflict",
+      "found": true
+    },
+    {
+      "id": "m73.password-change-requires-human-session",
+      "model": "backend-auth-revocation-session-race-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "password rotation accepts only a human session carrying a session id",
+      "found": true
+    },
+    {
+      "id": "m73.password-postcommit-revocation-failure-honest-503",
+      "model": "backend-auth-revocation-session-race-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "failure of the post-commit revocation sweep is reported as unavailable rather than silent success",
+      "found": true
+    },
+    {
+      "id": "m73.revoke-other-requires-human-session-sid",
+      "model": "backend-auth-revocation-session-race-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "bulk revocation accepts only a human session carrying a session id",
+      "found": true
+    },
+    {
+      "id": "m73.ws-ticket-store-unavailable-failclosed",
+      "model": "backend-auth-revocation-session-race-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "WebSocket ticket issuance fails closed when the ticket store is unavailable",
+      "found": true
+    },
+    {
+      "id": "m73.lease-unverified-managed-seat-stale",
+      "model": "wave128d-member-lease-consent-cancellation-boundary",
+      "path": "workers/xmtp-member/src/runtime/lease.ts",
+      "meaning": "a managed seat without a verified poller starts with an aborted stale lease",
+      "found": true
+    },
+    {
+      "id": "m73.lease-poller-signal-controls-managed-seat",
+      "model": "wave128d-member-lease-consent-cancellation-boundary",
+      "path": "workers/xmtp-member/src/runtime/lease.ts",
+      "meaning": "before shutdown, a managed seat lease follows the verified poller signal or remains stale",
+      "found": true
+    },
+    {
+      "id": "m73.lease-stop-switches-seat-to-lifetime",
+      "model": "wave128d-member-lease-consent-cancellation-boundary",
+      "path": "workers/xmtp-member/src/runtime/lease.ts",
+      "meaning": "stopping switches seat decisions away from the poller lease onto the lifetime lease",
+      "found": true
+    },
+    {
+      "id": "m73.lease-operation-local-signal-precedes-seat",
+      "model": "wave128d-member-lease-consent-cancellation-boundary",
+      "path": "workers/xmtp-member/src/runtime/lease.ts",
+      "meaning": "an operation-local cancellation signal takes precedence over the broader seat lease",
+      "found": true
+    },
+    {
+      "id": "m73.guarded-fetch-throws-before-network",
+      "model": "wave128d-member-lease-consent-cancellation-boundary",
+      "path": "workers/xmtp-member/src/runtime/lease.ts",
+      "meaning": "guarded fetch never starts a network request with an already aborted lease",
+      "found": true
+    },
+    {
+      "id": "m73.guarded-fetch-combines-caller-and-lease-signals",
+      "model": "wave128d-member-lease-consent-cancellation-boundary",
+      "path": "workers/xmtp-member/src/runtime/lease.ts",
+      "meaning": "guarded fetch composes caller cancellation with lease cancellation",
+      "found": true
+    },
+    {
+      "id": "m73.mark-stopping-flips-before-lifetime-abort",
+      "model": "wave128d-member-lease-consent-cancellation-boundary",
+      "path": "workers/xmtp-member/src/runtime/lease.ts",
+      "meaning": "marking a seat stopping is durable before the lifetime lease aborts",
+      "found": true
+    },
+    {
+      "id": "m73.review-pending-latch-set-on-needs-review",
+      "model": "wave128d-member-lease-consent-cancellation-boundary",
+      "path": "workers/xmtp-member/src/runtime/consentRuntime.ts",
+      "meaning": "the review-pending latch is set exactly when needs_review work is emitted",
+      "found": true
+    },
+    {
+      "id": "m73.review-pending-latch-cleared-on-working-or-idle",
+      "model": "wave128d-member-lease-consent-cancellation-boundary",
+      "path": "workers/xmtp-member/src/runtime/consentRuntime.ts",
+      "meaning": "working or idle emissions clear the review-pending latch",
+      "found": true
+    },
+    {
+      "id": "m73.consent-pending-approved-blocked-priority",
+      "model": "wave128d-member-lease-consent-cancellation-boundary",
+      "path": "workers/xmtp-member/src/runtime/consentRuntime.ts",
+      "meaning": "pending or approved consent takes blocked priority over executing work",
+      "found": true
+    },
+    {
+      "id": "m73.consent-executing-awaiting-working",
+      "model": "wave128d-member-lease-consent-cancellation-boundary",
+      "path": "workers/xmtp-member/src/runtime/consentRuntime.ts",
+      "meaning": "executing or receipt-awaiting consent work projects to working",
+      "found": true
+    },
+    {
+      "id": "m73.consent-review-fallback-otherwise-idle",
+      "model": "wave128d-member-lease-consent-cancellation-boundary",
+      "path": "workers/xmtp-member/src/runtime/consentRuntime.ts",
+      "meaning": "settled consent falls back to needs_review only through the review latch and otherwise idle",
+      "found": true
+    },
+    {
+      "id": "m73.blocked-event-owner-confirmation-exact",
+      "model": "wave128d-member-lease-consent-cancellation-boundary",
+      "path": "workers/xmtp-member/src/runtime/consentRuntime.ts",
+      "meaning": "the owner-confirmation event is used only while pending or approved consent still exists",
+      "found": true
+    },
+    {
+      "id": "m73.approval-signal-validated-before-queue-mutation",
+      "model": "wave128d-member-lease-consent-cancellation-boundary",
+      "path": "workers/xmtp-member/src/runtime/consentRuntime.ts",
+      "meaning": "approval execution validates the lease signal before queue examination or execution",
+      "found": true
+    },
+    {
+      "id": "m73.approval-emits-working-before-execution",
+      "model": "wave128d-member-lease-consent-cancellation-boundary",
+      "path": "workers/xmtp-member/src/runtime/consentRuntime.ts",
+      "meaning": "a pending approval emits working before approval execution starts",
+      "found": true
+    },
+    {
+      "id": "m73.approval-promise-registered-before-await",
+      "model": "wave128d-member-lease-consent-cancellation-boundary",
+      "path": "workers/xmtp-member/src/runtime/consentRuntime.ts",
+      "meaning": "approval execution is registered with the lease before it is awaited",
+      "found": true
+    },
+    {
+      "id": "m73.approval-promise-deregistered-finally",
+      "model": "wave128d-member-lease-consent-cancellation-boundary",
+      "path": "workers/xmtp-member/src/runtime/consentRuntime.ts",
+      "meaning": "approval execution is removed from the lease set in a finally path",
+      "found": true
+    },
+    {
+      "id": "m73.approval-uncertain-failure-auth-blocked",
+      "model": "wave128d-member-lease-consent-cancellation-boundary",
+      "path": "workers/xmtp-member/src/runtime/consentRuntime.ts",
+      "meaning": "uncertain failed or auth-required approval outcomes project to blocked work",
+      "found": true
+    },
+    {
+      "id": "m73.approval-error-reevaluates-queue-before-blocked",
+      "model": "wave128d-member-lease-consent-cancellation-boundary",
+      "path": "workers/xmtp-member/src/runtime/consentRuntime.ts",
+      "meaning": "pending approval execution errors re-evaluate the queue before falling back to blocked work",
+      "found": true
+    },
+    {
+      "id": "m73.deny-emits-only-after-success",
+      "model": "wave128d-member-lease-consent-cancellation-boundary",
+      "path": "workers/xmtp-member/src/runtime/consentRuntime.ts",
+      "meaning": "denial work state is emitted only after a successful denial result",
+      "found": true
+    },
+    {
+      "id": "m73.deadline-expired-failclosed-swallows-late-rejection",
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useXmtpSession.ts",
+      "meaning": "an expired XMTP deadline fails closed and deliberately settles the late work rejection",
+      "found": true
+    },
+    {
+      "id": "m73.deadline-winner-rechecked-before-accept",
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useXmtpSession.ts",
+      "meaning": "even a winning XMTP operation is rechecked against the shared deadline before acceptance",
+      "found": true
+    },
+    {
+      "id": "m73.close-client-once-idempotent-forgets-deadline",
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useXmtpSession.ts",
+      "meaning": "closing an XMTP client is idempotent and forgets its deadline before close",
+      "found": true
+    },
+    {
+      "id": "m73.deadline-timeout-closes-active-client-only-same-connecting",
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useXmtpSession.ts",
+      "meaning": "the deadline timer closes the active client only for the same still-connecting deadline",
+      "found": true
+    },
+    {
+      "id": "m73.rollback-preserves-draft-before-lock-invalidation",
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useXmtpSession.ts",
+      "meaning": "interactive unlock rollback preserves the waiting draft before invalidating the lock generation",
+      "found": true
+    },
+    {
+      "id": "m73.rollback-erases-key-and-first-unlock-draft-before-lock",
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useXmtpSession.ts",
+      "meaning": "interactive unlock rollback erases key material and the first-unlock plaintext draft before the lock state is published",
+      "found": true
+    },
+    {
+      "id": "m73.new-key-rolls-back-prior-handoff-before-install",
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useXmtpSession.ts",
+      "meaning": "installing a new unlocked key first cancels any prior unlock handoff",
+      "found": true
+    },
+    {
+      "id": "m73.clear-session-generation-before-cancel-and-close",
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useXmtpSession.ts",
+      "meaning": "session clearing invalidates the generation before cancelling creation or closing the live client",
+      "found": true
+    },
+    {
+      "id": "m73.creation-cancel-marks-finished-before-cancel",
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useXmtpSession.ts",
+      "meaning": "client creation cancellation marks the attempt finished before cancelling the underlying task",
+      "found": true
+    },
+    {
+      "id": "m73.stale-client-completion-closes-late-result",
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useXmtpSession.ts",
+      "meaning": "a stale or over-deadline client creation result is closed instead of exposed",
+      "found": true
+    },
+    {
+      "id": "m73.group-resolution-syncs-then-rereads-once",
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary",
+      "path": "frontend/src/lib/xmtpSend.ts",
+      "meaning": "missing XMTP conversations are synchronized once and then re-read by exact group id",
+      "found": true
+    },
+    {
+      "id": "m73.reply-idempotency-binds-group-reference-content",
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary",
+      "path": "frontend/src/lib/xmtpSend.ts",
+      "meaning": "reply idempotency keys bind the exact group reference and content together",
+      "found": true
+    },
+    {
+      "id": "m73.preview-conflicted-chunks-fail-before-assembly",
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary",
+      "path": "frontend/src/components/room/EncryptedAttachmentPreview.tsx",
+      "meaning": "conflicted chunk reception fails before plaintext assembly can begin",
+      "found": true
+    },
+    {
+      "id": "m73.preview-assembly-singleflight",
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary",
+      "path": "frontend/src/components/room/EncryptedAttachmentPreview.tsx",
+      "meaning": "chunked attachment plaintext assembly is single-flight per open preview",
+      "found": true
+    },
+    {
+      "id": "m73.preview-inactive-never-publishes-plaintext",
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary",
+      "path": "frontend/src/components/room/EncryptedAttachmentPreview.tsx",
+      "meaning": "a closed or superseded preview never publishes decrypted plaintext state",
+      "found": true
+    },
+    {
+      "id": "m73.search-malformed-entries-excluded",
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary",
+      "path": "frontend/src/lib/xmtpSearch.ts",
+      "meaning": "XMTP search drops entries missing id sender or content before indexing",
+      "found": true
+    },
+    {
+      "id": "m73.search-invalid-timestamps-excluded",
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary",
+      "path": "frontend/src/lib/xmtpSearch.ts",
+      "meaning": "XMTP search drops entries whose timestamps cannot be parsed",
+      "found": true
+    },
+    {
+      "id": "m73.search-sender-filter-exact",
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary",
+      "path": "frontend/src/lib/xmtpSearch.ts",
+      "meaning": "XMTP search sender filtering is an exact inbox-id equality check",
+      "found": true
+    },
+    {
+      "id": "m73.search-nontext-content-excluded",
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary",
+      "path": "frontend/src/lib/xmtpSearch.ts",
+      "meaning": "non-text non-reply XMTP content is excluded from search indexing and chat text extraction",
+      "found": true
+    },
+    {
+      "id": "m73.scroll-stale-highlight-cannot-clear-new-focus",
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary",
+      "path": "frontend/src/components/room/MessageList.tsx",
+      "meaning": "an old scroll-highlight timer cannot clear a newer focused message",
+      "found": true
+    },
+    {
+      "id": "m73.first-fitting-bucket-or-too-large",
+      "model": "attachment-crypto-transport-cancel-boundary",
+      "path": "frontend/src/lib/xmtpAttachments.ts",
+      "meaning": "attachment encryption chooses the first bucket whose plaintext capacity fits or fails too large",
+      "found": true
+    },
+    {
+      "id": "m73.attachment-key-decoded-length-exact",
+      "model": "attachment-crypto-transport-cancel-boundary",
+      "path": "frontend/src/lib/xmtpAttachments.ts",
+      "meaning": "an attachment key is accepted only when it decodes to exactly thirty-two bytes",
+      "found": true
+    },
+    {
+      "id": "m73.envelope-string-cap-before-json-parse",
+      "model": "attachment-crypto-transport-cancel-boundary",
+      "path": "frontend/src/lib/xmtpAttachments.ts",
+      "meaning": "encoded attachment envelopes hit the wire-size cap before JSON parsing",
+      "found": true
+    },
+    {
+      "id": "m73.envelope-iv-ciphertext-lengths-exact",
+      "model": "attachment-crypto-transport-cancel-boundary",
+      "path": "frontend/src/lib/xmtpAttachments.ts",
+      "meaning": "attachment envelope IV and ciphertext decoded lengths exactly match the crypto layout",
+      "found": true
+    },
+    {
+      "id": "m73.encrypt-key-nonextractable-encrypt-only",
+      "model": "attachment-crypto-transport-cancel-boundary",
+      "path": "frontend/src/lib/xmtpAttachments.ts",
+      "meaning": "attachment encryption imports random key bytes as a nonextractable encrypt-only AES-GCM key",
+      "found": true
+    },
+    {
+      "id": "m73.decrypt-overrun-rejected-before-crypto",
+      "model": "attachment-crypto-transport-cancel-boundary",
+      "path": "frontend/src/lib/xmtpAttachments.ts",
+      "meaning": "chunk decryption rejects ciphertext overruns before invoking AES-GCM",
+      "found": true
+    },
+    {
+      "id": "m73.decrypt-consumes-exact-ciphertext",
+      "model": "attachment-crypto-transport-cancel-boundary",
+      "path": "frontend/src/lib/xmtpAttachments.ts",
+      "meaning": "attachment decryption accepts only exact consumption of the declared ciphertext",
+      "found": true
+    },
+    {
+      "id": "m73.payload-boundary-overflow-rejected-before-copy",
+      "model": "attachment-crypto-transport-cancel-boundary",
+      "path": "frontend/src/lib/xmtpAttachments.ts",
+      "meaning": "protected payload length overflow is rejected before plaintext bytes are copied out",
+      "found": true
+    },
+    {
+      "id": "m73.transfer-metadata-shape-bounds",
+      "model": "attachment-crypto-transport-cancel-boundary",
+      "path": "frontend/src/lib/xmtp/attachmentMessages.ts",
+      "meaning": "inline attachment transfer ids names MIME types sizes and timestamps use closed bounded shapes",
+      "found": true
+    },
+    {
+      "id": "m73.transfer-object-deep-frozen-after-validation",
+      "model": "attachment-crypto-transport-cancel-boundary",
+      "path": "frontend/src/lib/xmtp/attachmentMessages.ts",
+      "meaning": "validated inline attachment transfer objects and envelopes are frozen before use",
+      "found": true
+    },
+    {
+      "id": "m73.inline-serialization-cap-before-emission",
+      "model": "attachment-crypto-transport-cancel-boundary",
+      "path": "frontend/src/lib/xmtp/attachmentMessages.ts",
+      "meaning": "inline attachment messages measure UTF-8 transport bytes and reject oversize before emission",
+      "found": true
+    },
+    {
+      "id": "m73.inline-message-cap-before-parse",
+      "model": "attachment-crypto-transport-cancel-boundary",
+      "path": "frontend/src/lib/xmtp/attachmentMessages.ts",
+      "meaning": "inline attachment messages hit the transport byte cap before JSON parsing",
+      "found": true
+    },
+    {
+      "id": "m73.invalid-attachment-placeholder-without-cache",
+      "model": "attachment-crypto-transport-cancel-boundary",
+      "path": "frontend/src/lib/xmtp/attachmentMessages.ts",
+      "meaning": "invalid inline attachments render a placeholder and are not cached as openable attachment metadata",
+      "found": true
+    },
+    {
+      "id": "m73.chunk-frames-hidden-even-when-malformed",
+      "model": "attachment-crypto-transport-cancel-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
+      "meaning": "chunked attachment frames never enter the visible message list even when malformed",
+      "found": true
+    },
+    {
+      "id": "m73.identical-duplicate-chunk-no-overwrite-or-poison",
+      "model": "attachment-crypto-transport-cancel-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
+      "meaning": "an identical duplicate chunk returns without overwriting or poisoning the first ciphertext",
+      "found": true
+    },
+    {
+      "id": "m73.outbound-registration-validated-before-ingestion",
+      "model": "attachment-crypto-transport-cancel-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
+      "meaning": "outbound attachment id and chunk-count validation happen before chunks are ingested or cached",
+      "found": true
+    },
+    {
+      "id": "m73.send-active-controller-singleflight",
+      "model": "attachment-crypto-transport-cancel-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
+      "meaning": "an outbound attachment with an active controller cannot be sent twice concurrently",
+      "found": true
+    },
+    {
+      "id": "m73.send-abort-checked-around-network-steps",
+      "model": "attachment-crypto-transport-cancel-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
+      "meaning": "outbound chunk sending checks cancellation before the manifest and before and after every chunk network step",
+      "found": true
+    },
+    {
+      "id": "m73.send-success-deletes-outbound-before-sent-progress",
+      "model": "attachment-crypto-transport-cancel-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
+      "meaning": "successful outbound completion removes the outbound payload before publishing terminal sent progress",
+      "found": true
+    },
+    {
+      "id": "m73.send-finally-clears-controller-only-same-outbound",
+      "model": "attachment-crypto-transport-cancel-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
+      "meaning": "send cleanup clears the active controller only when the cached outbound object is still the same send",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -79721,6 +80421,1306 @@
       "shortest_counterexample": "1. commit the modeled Wave 129A production boundary  →  model72[read-nofollow-bounded-private, facts=('guard-broken:read-nofollow-bounded-private', 'risk:read-nofollow-bounded-private-boundary-broken'), outcome=mutation]\nviolation-state: model72[read-nofollow-bounded-private, facts=('guard-broken:read-nofollow-bounded-private', 'risk:read-nofollow-bounded-private-boundary-broken'), outcome=mutation]",
       "counterexample_actions": [
         "commit the modeled Wave 129A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary/checkpoint-prefix-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: checkpoint signatures cover the exact MAPR1 ledger prefix",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[checkpoint-prefix-exact, facts=('guard-broken:checkpoint-prefix-exact', 'risk:checkpoint-prefix-exact-boundary-broken'), outcome=mutation]\nviolation-state: model73[checkpoint-prefix-exact, facts=('guard-broken:checkpoint-prefix-exact', 'risk:checkpoint-prefix-exact-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary/checkpoint-canonical-json-worker-compatible-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: checkpoint canonical JSON uses sorted keys compact separators and UTF-8 text",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[checkpoint-canonical-json-worker-compatible, facts=('guard-broken:checkpoint-canonical-json-worker-compatible', 'risk:checkpoint-canonical-json-worker-compatible-boundary-broken'), outcome=mutation]\nviolation-state: model73[checkpoint-canonical-json-worker-compatible, facts=('guard-broken:checkpoint-canonical-json-worker-compatible', 'risk:checkpoint-canonical-json-worker-compatible-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary/checkpoint-prefix-prepended-before-recovery-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the exact ledger prefix is prepended to canonical JSON before signer recovery",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[checkpoint-prefix-prepended-before-recovery, facts=('guard-broken:checkpoint-prefix-prepended-before-recovery', 'risk:checkpoint-prefix-prepended-before-recovery-boundary-broken'), outcome=mutation]\nviolation-state: model73[checkpoint-prefix-prepended-before-recovery, facts=('guard-broken:checkpoint-prefix-prepended-before-recovery', 'risk:checkpoint-prefix-prepended-before-recovery-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary/signer-normalized-before-recovery-comparison-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: checkpoint signer normalization happens before recovered-signer comparison",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[signer-normalized-before-recovery-comparison, facts=('guard-broken:signer-normalized-before-recovery-comparison', 'risk:signer-normalized-before-recovery-comparison-boundary-broken'), outcome=mutation]\nviolation-state: model73[signer-normalized-before-recovery-comparison, facts=('guard-broken:signer-normalized-before-recovery-comparison', 'risk:signer-normalized-before-recovery-comparison-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary/same-head-metadata-before-idempotent-duplicate-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: same-head checkpoint metadata is validated before idempotent deduplication",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[same-head-metadata-before-idempotent-duplicate, facts=('guard-broken:same-head-metadata-before-idempotent-duplicate', 'risk:same-head-metadata-before-idempotent-duplicate-boundary-broken'), outcome=mutation]\nviolation-state: model73[same-head-metadata-before-idempotent-duplicate, facts=('guard-broken:same-head-metadata-before-idempotent-duplicate', 'risk:same-head-metadata-before-idempotent-duplicate-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary/helper-checkpoints-verify-all-before-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: helper checkpoint batches verify every signature before the write phase",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[helper-checkpoints-verify-all-before-write, facts=('guard-broken:helper-checkpoints-verify-all-before-write', 'risk:helper-checkpoints-verify-all-before-write-boundary-broken'), outcome=mutation]\nviolation-state: model73[helper-checkpoints-verify-all-before-write, facts=('guard-broken:helper-checkpoints-verify-all-before-write', 'risk:helper-checkpoints-verify-all-before-write-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary/agent-checkpoints-verify-all-before-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: agent checkpoint batches verify every signature before the write phase",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[agent-checkpoints-verify-all-before-write, facts=('guard-broken:agent-checkpoints-verify-all-before-write', 'risk:agent-checkpoints-verify-all-before-write-boundary-broken'), outcome=mutation]\nviolation-state: model73[agent-checkpoints-verify-all-before-write, facts=('guard-broken:agent-checkpoints-verify-all-before-write', 'risk:agent-checkpoints-verify-all-before-write-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary/signed-payload-excludes-signer-and-signature-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the signed checkpoint payload is the seven-field metadata object without signer or signature",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[signed-payload-excludes-signer-and-signature, facts=('guard-broken:signed-payload-excludes-signer-and-signature', 'risk:signed-payload-excludes-signer-and-signature-boundary-broken'), outcome=mutation]\nviolation-state: model73[signed-payload-excludes-signer-and-signature, facts=('guard-broken:signed-payload-excludes-signer-and-signature', 'risk:signed-payload-excludes-signer-and-signature-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary/temp-token-shape-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: upload temporary names require exactly thirty-two lowercase hexadecimal token characters",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[temp-token-shape-exact, facts=('guard-broken:temp-token-shape-exact', 'risk:temp-token-shape-exact-boundary-broken'), outcome=mutation]\nviolation-state: model73[temp-token-shape-exact, facts=('guard-broken:temp-token-shape-exact', 'risk:temp-token-shape-exact-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary/temp-name-empty-suffix-rejected-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: upload temporary names must carry a non-empty stored-name suffix after the token separator",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[temp-name-empty-suffix-rejected, facts=('guard-broken:temp-name-empty-suffix-rejected', 'risk:temp-name-empty-suffix-rejected-boundary-broken'), outcome=mutation]\nviolation-state: model73[temp-name-empty-suffix-rejected, facts=('guard-broken:temp-name-empty-suffix-rejected', 'risk:temp-name-empty-suffix-rejected-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary/empty-upload-chunks-skipped-before-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: empty upload chunks are skipped before size accounting or file writes",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[empty-upload-chunks-skipped-before-write, facts=('guard-broken:empty-upload-chunks-skipped-before-write', 'risk:empty-upload-chunks-skipped-before-write-boundary-broken'), outcome=mutation]\nviolation-state: model73[empty-upload-chunks-skipped-before-write, facts=('guard-broken:empty-upload-chunks-skipped-before-write', 'risk:empty-upload-chunks-skipped-before-write-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary/upload-mtime-refreshed-after-each-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: every accepted upload chunk refreshes the temporary file modification time after its write",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[upload-mtime-refreshed-after-each-write, facts=('guard-broken:upload-mtime-refreshed-after-each-write', 'risk:upload-mtime-refreshed-after-each-write-boundary-broken'), outcome=mutation]\nviolation-state: model73[upload-mtime-refreshed-after-each-write, facts=('guard-broken:upload-mtime-refreshed-after-each-write', 'risk:upload-mtime-refreshed-after-each-write-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary/upload-flush-before-fsync-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: upload temporary bytes are flushed before the file is fsynced",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[upload-flush-before-fsync, facts=('guard-broken:upload-flush-before-fsync', 'risk:upload-flush-before-fsync-boundary-broken'), outcome=mutation]\nviolation-state: model73[upload-flush-before-fsync, facts=('guard-broken:upload-flush-before-fsync', 'risk:upload-flush-before-fsync-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary/controlled-upload-failure-close-unlink-rethrows-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: controlled upload write failures close and unlink the temporary file before rethrowing",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[controlled-upload-failure-close-unlink-rethrows, facts=('guard-broken:controlled-upload-failure-close-unlink-rethrows', 'risk:controlled-upload-failure-close-unlink-rethrows-boundary-broken'), outcome=mutation]\nviolation-state: model73[controlled-upload-failure-close-unlink-rethrows, facts=('guard-broken:controlled-upload-failure-close-unlink-rethrows', 'risk:controlled-upload-failure-close-unlink-rethrows-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary/successful-upload-close-before-directory-fsync-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: successful upload temporary files are closed before the containing directory is fsynced",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[successful-upload-close-before-directory-fsync, facts=('guard-broken:successful-upload-close-before-directory-fsync', 'risk:successful-upload-close-before-directory-fsync-boundary-broken'), outcome=mutation]\nviolation-state: model73[successful-upload-close-before-directory-fsync, facts=('guard-broken:successful-upload-close-before-directory-fsync', 'risk:successful-upload-close-before-directory-fsync-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary/finalize-upload-replace-before-crash-fallback-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: upload finalization attempts the atomic replace before any crash-recovery fallback",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[finalize-upload-replace-before-crash-fallback, facts=('guard-broken:finalize-upload-replace-before-crash-fallback', 'risk:finalize-upload-replace-before-crash-fallback-boundary-broken'), outcome=mutation]\nviolation-state: model73[finalize-upload-replace-before-crash-fallback, facts=('guard-broken:finalize-upload-replace-before-crash-fallback', 'risk:finalize-upload-replace-before-crash-fallback-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary/upload-crash-final-size-exact-before-accept-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: crash recovery accepts an already-final upload only when its size is exact",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[upload-crash-final-size-exact-before-accept, facts=('guard-broken:upload-crash-final-size-exact-before-accept', 'risk:upload-crash-final-size-exact-before-accept-boundary-broken'), outcome=mutation]\nviolation-state: model73[upload-crash-final-size-exact-before-accept, facts=('guard-broken:upload-crash-final-size-exact-before-accept', 'risk:upload-crash-final-size-exact-before-accept-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary/scan-missing-upload-root-empty-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: upload reconciliation treats a missing upload root as an empty scan",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[scan-missing-upload-root-empty, facts=('guard-broken:scan-missing-upload-root-empty', 'risk:scan-missing-upload-root-empty-boundary-broken'), outcome=mutation]\nviolation-state: model73[scan-missing-upload-root-empty, facts=('guard-broken:scan-missing-upload-root-empty', 'risk:scan-missing-upload-root-empty-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary/upload-scan-skips-symlink-rooms-files-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: upload scans skip symlinked room directories and symlinked files",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[upload-scan-skips-symlink-rooms-files, facts=('guard-broken:upload-scan-skips-symlink-rooms-files', 'risk:upload-scan-skips-symlink-rooms-files-boundary-broken'), outcome=mutation]\nviolation-state: model73[upload-scan-skips-symlink-rooms-files, facts=('guard-broken:upload-scan-skips-symlink-rooms-files', 'risk:upload-scan-skips-symlink-rooms-files-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123b-backend-activity-checkpoint-attachment-boundary/safe-child-resolved-commonpath-failclosed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: upload child paths resolve root and candidate and fail closed unless the common path is exactly the root",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[safe-child-resolved-commonpath-failclosed, facts=('guard-broken:safe-child-resolved-commonpath-failclosed', 'risk:safe-child-resolved-commonpath-failclosed-boundary-broken'), outcome=mutation]\nviolation-state: model73[safe-child-resolved-commonpath-failclosed, facts=('guard-broken:safe-child-resolved-commonpath-failclosed', 'risk:safe-child-resolved-commonpath-failclosed-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-auth-revocation-session-race-boundary/username-allocation-bounded-collision-retry-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: generated usernames use bounded random collision retries before a larger random fallback",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[username-allocation-bounded-collision-retry, facts=('guard-broken:username-allocation-bounded-collision-retry', 'risk:username-allocation-bounded-collision-retry-boundary-broken'), outcome=mutation]\nviolation-state: model73[username-allocation-bounded-collision-retry, facts=('guard-broken:username-allocation-bounded-collision-retry', 'risk:username-allocation-bounded-collision-retry-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-auth-revocation-session-race-boundary/agent-enrollment-hmac-before-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: agent registration requires constant-time administrator authorization before account insertion",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[agent-enrollment-hmac-before-write, facts=('guard-broken:agent-enrollment-hmac-before-write', 'risk:agent-enrollment-hmac-before-write-boundary-broken'), outcome=mutation]\nviolation-state: model73[agent-enrollment-hmac-before-write, facts=('guard-broken:agent-enrollment-hmac-before-write', 'risk:agent-enrollment-hmac-before-write-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-auth-revocation-session-race-boundary/register-email-existing-rejected-before-otp-issue-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: registration codes are not issued for an already registered email address",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[register-email-existing-rejected-before-otp-issue, facts=('guard-broken:register-email-existing-rejected-before-otp-issue', 'risk:register-email-existing-rejected-before-otp-issue-boundary-broken'), outcome=mutation]\nviolation-state: model73[register-email-existing-rejected-before-otp-issue, facts=('guard-broken:register-email-existing-rejected-before-otp-issue', 'risk:register-email-existing-rejected-before-otp-issue-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-auth-revocation-session-race-boundary/email-send-failure-revokes-otp-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a failed registration email delivery revokes the unused OTP before rethrowing",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[email-send-failure-revokes-otp, facts=('guard-broken:email-send-failure-revokes-otp', 'risk:email-send-failure-revokes-otp-boundary-broken'), outcome=mutation]\nviolation-state: model73[email-send-failure-revokes-otp, facts=('guard-broken:email-send-failure-revokes-otp', 'risk:email-send-failure-revokes-otp-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-auth-revocation-session-race-boundary/login-otp-issued-only-active-human-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: login OTPs are issued only for an existing active human account",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[login-otp-issued-only-active-human, facts=('guard-broken:login-otp-issued-only-active-human', 'risk:login-otp-issued-only-active-human-boundary-broken'), outcome=mutation]\nviolation-state: model73[login-otp-issued-only-active-human, facts=('guard-broken:login-otp-issued-only-active-human', 'risk:login-otp-issued-only-active-human-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-auth-revocation-session-race-boundary/unknown-login-email-reserves-cooldown-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: unknown or non-human login emails still reserve OTP cooldown to resist enumeration",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[unknown-login-email-reserves-cooldown, facts=('guard-broken:unknown-login-email-reserves-cooldown', 'risk:unknown-login-email-reserves-cooldown-boundary-broken'), outcome=mutation]\nviolation-state: model73[unknown-login-email-reserves-cooldown, facts=('guard-broken:unknown-login-email-reserves-cooldown', 'risk:unknown-login-email-reserves-cooldown-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-auth-revocation-session-race-boundary/email-register-otp-consumed-before-account-lookup-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: email registration consumes the OTP before checking account existence",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[email-register-otp-consumed-before-account-lookup, facts=('guard-broken:email-register-otp-consumed-before-account-lookup', 'risk:email-register-otp-consumed-before-account-lookup-boundary-broken'), outcome=mutation]\nviolation-state: model73[email-register-otp-consumed-before-account-lookup, facts=('guard-broken:email-register-otp-consumed-before-account-lookup', 'risk:email-register-otp-consumed-before-account-lookup-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-auth-revocation-session-race-boundary/email-register-race-rollback-conflict-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: email registration uniqueness races roll back and become a 409 conflict",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[email-register-race-rollback-conflict, facts=('guard-broken:email-register-race-rollback-conflict', 'risk:email-register-race-rollback-conflict-boundary-broken'), outcome=mutation]\nviolation-state: model73[email-register-race-rollback-conflict, facts=('guard-broken:email-register-race-rollback-conflict', 'risk:email-register-race-rollback-conflict-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-auth-revocation-session-race-boundary/email-login-otp-consumed-before-user-lookup-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: email login consumes the OTP before looking up whether the account exists",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[email-login-otp-consumed-before-user-lookup, facts=('guard-broken:email-login-otp-consumed-before-user-lookup', 'risk:email-login-otp-consumed-before-user-lookup-boundary-broken'), outcome=mutation]\nviolation-state: model73[email-login-otp-consumed-before-user-lookup, facts=('guard-broken:email-login-otp-consumed-before-user-lookup', 'risk:email-login-otp-consumed-before-user-lookup-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-auth-revocation-session-race-boundary/password-email-login-matches-only-human-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: password login through an email address can match only a human account",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[password-email-login-matches-only-human, facts=('guard-broken:password-email-login-matches-only-human', 'risk:password-email-login-matches-only-human-boundary-broken'), outcome=mutation]\nviolation-state: model73[password-email-login-matches-only-human, facts=('guard-broken:password-email-login-matches-only-human', 'risk:password-email-login-matches-only-human-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-auth-revocation-session-race-boundary/ambiguous-username-no-login-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: ambiguous username matches cannot authenticate as any account",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[ambiguous-username-no-login, facts=('guard-broken:ambiguous-username-no-login', 'risk:ambiguous-username-no-login-boundary-broken'), outcome=mutation]\nviolation-state: model73[ambiguous-username-no-login, facts=('guard-broken:ambiguous-username-no-login', 'risk:ambiguous-username-no-login-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-auth-revocation-session-race-boundary/timing-dummy-hash-blocks-enumeration-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: unknown and passwordless accounts still verify against a constant dummy hash",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[timing-dummy-hash-blocks-enumeration, facts=('guard-broken:timing-dummy-hash-blocks-enumeration', 'risk:timing-dummy-hash-blocks-enumeration-boundary-broken'), outcome=mutation]\nviolation-state: model73[timing-dummy-hash-blocks-enumeration, facts=('guard-broken:timing-dummy-hash-blocks-enumeration', 'risk:timing-dummy-hash-blocks-enumeration-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-auth-revocation-session-race-boundary/inactive-password-checked-after-verify-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: inactive password accounts are rejected only after the password verification path completes",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[inactive-password-checked-after-verify, facts=('guard-broken:inactive-password-checked-after-verify', 'risk:inactive-password-checked-after-verify-boundary-broken'), outcome=mutation]\nviolation-state: model73[inactive-password-checked-after-verify, facts=('guard-broken:inactive-password-checked-after-verify', 'risk:inactive-password-checked-after-verify-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-auth-revocation-session-race-boundary/google-unverified-local-email-no-autobind-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Google login refuses automatic binding to an unverified local email account",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[google-unverified-local-email-no-autobind, facts=('guard-broken:google-unverified-local-email-no-autobind', 'risk:google-unverified-local-email-no-autobind-boundary-broken'), outcome=mutation]\nviolation-state: model73[google-unverified-local-email-no-autobind, facts=('guard-broken:google-unverified-local-email-no-autobind', 'risk:google-unverified-local-email-no-autobind-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-auth-revocation-session-race-boundary/google-existing-binding-check-before-insert-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an existing-account Google binding conflict is checked before the new binding row is inserted",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[google-existing-binding-check-before-insert, facts=('guard-broken:google-existing-binding-check-before-insert', 'risk:google-existing-binding-check-before-insert-boundary-broken'), outcome=mutation]\nviolation-state: model73[google-existing-binding-check-before-insert, facts=('guard-broken:google-existing-binding-check-before-insert', 'risk:google-existing-binding-check-before-insert-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-auth-revocation-session-race-boundary/google-binding-race-rollback-conflict-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Google binding insert races roll back and surface as a conflict",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[google-binding-race-rollback-conflict, facts=('guard-broken:google-binding-race-rollback-conflict', 'risk:google-binding-race-rollback-conflict-boundary-broken'), outcome=mutation]\nviolation-state: model73[google-binding-race-rollback-conflict, facts=('guard-broken:google-binding-race-rollback-conflict', 'risk:google-binding-race-rollback-conflict-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-auth-revocation-session-race-boundary/password-change-requires-human-session-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: password rotation accepts only a human session carrying a session id",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[password-change-requires-human-session, facts=('guard-broken:password-change-requires-human-session', 'risk:password-change-requires-human-session-boundary-broken'), outcome=mutation]\nviolation-state: model73[password-change-requires-human-session, facts=('guard-broken:password-change-requires-human-session', 'risk:password-change-requires-human-session-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-auth-revocation-session-race-boundary/password-postcommit-revocation-failure-honest-503-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: failure of the post-commit revocation sweep is reported as unavailable rather than silent success",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[password-postcommit-revocation-failure-honest-503, facts=('guard-broken:password-postcommit-revocation-failure-honest-503', 'risk:password-postcommit-revocation-failure-honest-503-boundary-broken'), outcome=mutation]\nviolation-state: model73[password-postcommit-revocation-failure-honest-503, facts=('guard-broken:password-postcommit-revocation-failure-honest-503', 'risk:password-postcommit-revocation-failure-honest-503-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-auth-revocation-session-race-boundary/revoke-other-requires-human-session-sid-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: bulk revocation accepts only a human session carrying a session id",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[revoke-other-requires-human-session-sid, facts=('guard-broken:revoke-other-requires-human-session-sid', 'risk:revoke-other-requires-human-session-sid-boundary-broken'), outcome=mutation]\nviolation-state: model73[revoke-other-requires-human-session-sid, facts=('guard-broken:revoke-other-requires-human-session-sid', 'risk:revoke-other-requires-human-session-sid-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-auth-revocation-session-race-boundary/ws-ticket-store-unavailable-failclosed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: WebSocket ticket issuance fails closed when the ticket store is unavailable",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[ws-ticket-store-unavailable-failclosed, facts=('guard-broken:ws-ticket-store-unavailable-failclosed', 'risk:ws-ticket-store-unavailable-failclosed-boundary-broken'), outcome=mutation]\nviolation-state: model73[ws-ticket-store-unavailable-failclosed, facts=('guard-broken:ws-ticket-store-unavailable-failclosed', 'risk:ws-ticket-store-unavailable-failclosed-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave128d-member-lease-consent-cancellation-boundary/lease-unverified-managed-seat-stale-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a managed seat without a verified poller starts with an aborted stale lease",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[lease-unverified-managed-seat-stale, facts=('guard-broken:lease-unverified-managed-seat-stale', 'risk:lease-unverified-managed-seat-stale-boundary-broken'), outcome=mutation]\nviolation-state: model73[lease-unverified-managed-seat-stale, facts=('guard-broken:lease-unverified-managed-seat-stale', 'risk:lease-unverified-managed-seat-stale-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave128d-member-lease-consent-cancellation-boundary/lease-poller-signal-controls-managed-seat-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: before shutdown, a managed seat lease follows the verified poller signal or remains stale",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[lease-poller-signal-controls-managed-seat, facts=('guard-broken:lease-poller-signal-controls-managed-seat', 'risk:lease-poller-signal-controls-managed-seat-boundary-broken'), outcome=mutation]\nviolation-state: model73[lease-poller-signal-controls-managed-seat, facts=('guard-broken:lease-poller-signal-controls-managed-seat', 'risk:lease-poller-signal-controls-managed-seat-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave128d-member-lease-consent-cancellation-boundary/lease-stop-switches-seat-to-lifetime-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: stopping switches seat decisions away from the poller lease onto the lifetime lease",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[lease-stop-switches-seat-to-lifetime, facts=('guard-broken:lease-stop-switches-seat-to-lifetime', 'risk:lease-stop-switches-seat-to-lifetime-boundary-broken'), outcome=mutation]\nviolation-state: model73[lease-stop-switches-seat-to-lifetime, facts=('guard-broken:lease-stop-switches-seat-to-lifetime', 'risk:lease-stop-switches-seat-to-lifetime-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave128d-member-lease-consent-cancellation-boundary/lease-operation-local-signal-precedes-seat-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an operation-local cancellation signal takes precedence over the broader seat lease",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[lease-operation-local-signal-precedes-seat, facts=('guard-broken:lease-operation-local-signal-precedes-seat', 'risk:lease-operation-local-signal-precedes-seat-boundary-broken'), outcome=mutation]\nviolation-state: model73[lease-operation-local-signal-precedes-seat, facts=('guard-broken:lease-operation-local-signal-precedes-seat', 'risk:lease-operation-local-signal-precedes-seat-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave128d-member-lease-consent-cancellation-boundary/guarded-fetch-throws-before-network-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: guarded fetch never starts a network request with an already aborted lease",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[guarded-fetch-throws-before-network, facts=('guard-broken:guarded-fetch-throws-before-network', 'risk:guarded-fetch-throws-before-network-boundary-broken'), outcome=mutation]\nviolation-state: model73[guarded-fetch-throws-before-network, facts=('guard-broken:guarded-fetch-throws-before-network', 'risk:guarded-fetch-throws-before-network-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave128d-member-lease-consent-cancellation-boundary/guarded-fetch-combines-caller-and-lease-signals-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: guarded fetch composes caller cancellation with lease cancellation",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[guarded-fetch-combines-caller-and-lease-signals, facts=('guard-broken:guarded-fetch-combines-caller-and-lease-signals', 'risk:guarded-fetch-combines-caller-and-lease-signals-boundary-broken'), outcome=mutation]\nviolation-state: model73[guarded-fetch-combines-caller-and-lease-signals, facts=('guard-broken:guarded-fetch-combines-caller-and-lease-signals', 'risk:guarded-fetch-combines-caller-and-lease-signals-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave128d-member-lease-consent-cancellation-boundary/mark-stopping-flips-before-lifetime-abort-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: marking a seat stopping is durable before the lifetime lease aborts",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[mark-stopping-flips-before-lifetime-abort, facts=('guard-broken:mark-stopping-flips-before-lifetime-abort', 'risk:mark-stopping-flips-before-lifetime-abort-boundary-broken'), outcome=mutation]\nviolation-state: model73[mark-stopping-flips-before-lifetime-abort, facts=('guard-broken:mark-stopping-flips-before-lifetime-abort', 'risk:mark-stopping-flips-before-lifetime-abort-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave128d-member-lease-consent-cancellation-boundary/review-pending-latch-set-on-needs-review-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the review-pending latch is set exactly when needs_review work is emitted",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[review-pending-latch-set-on-needs-review, facts=('guard-broken:review-pending-latch-set-on-needs-review', 'risk:review-pending-latch-set-on-needs-review-boundary-broken'), outcome=mutation]\nviolation-state: model73[review-pending-latch-set-on-needs-review, facts=('guard-broken:review-pending-latch-set-on-needs-review', 'risk:review-pending-latch-set-on-needs-review-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave128d-member-lease-consent-cancellation-boundary/review-pending-latch-cleared-on-working-or-idle-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: working or idle emissions clear the review-pending latch",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[review-pending-latch-cleared-on-working-or-idle, facts=('guard-broken:review-pending-latch-cleared-on-working-or-idle', 'risk:review-pending-latch-cleared-on-working-or-idle-boundary-broken'), outcome=mutation]\nviolation-state: model73[review-pending-latch-cleared-on-working-or-idle, facts=('guard-broken:review-pending-latch-cleared-on-working-or-idle', 'risk:review-pending-latch-cleared-on-working-or-idle-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave128d-member-lease-consent-cancellation-boundary/consent-pending-approved-blocked-priority-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: pending or approved consent takes blocked priority over executing work",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[consent-pending-approved-blocked-priority, facts=('guard-broken:consent-pending-approved-blocked-priority', 'risk:consent-pending-approved-blocked-priority-boundary-broken'), outcome=mutation]\nviolation-state: model73[consent-pending-approved-blocked-priority, facts=('guard-broken:consent-pending-approved-blocked-priority', 'risk:consent-pending-approved-blocked-priority-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave128d-member-lease-consent-cancellation-boundary/consent-executing-awaiting-working-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: executing or receipt-awaiting consent work projects to working",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[consent-executing-awaiting-working, facts=('guard-broken:consent-executing-awaiting-working', 'risk:consent-executing-awaiting-working-boundary-broken'), outcome=mutation]\nviolation-state: model73[consent-executing-awaiting-working, facts=('guard-broken:consent-executing-awaiting-working', 'risk:consent-executing-awaiting-working-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave128d-member-lease-consent-cancellation-boundary/consent-review-fallback-otherwise-idle-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: settled consent falls back to needs_review only through the review latch and otherwise idle",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[consent-review-fallback-otherwise-idle, facts=('guard-broken:consent-review-fallback-otherwise-idle', 'risk:consent-review-fallback-otherwise-idle-boundary-broken'), outcome=mutation]\nviolation-state: model73[consent-review-fallback-otherwise-idle, facts=('guard-broken:consent-review-fallback-otherwise-idle', 'risk:consent-review-fallback-otherwise-idle-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave128d-member-lease-consent-cancellation-boundary/blocked-event-owner-confirmation-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the owner-confirmation event is used only while pending or approved consent still exists",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[blocked-event-owner-confirmation-exact, facts=('guard-broken:blocked-event-owner-confirmation-exact', 'risk:blocked-event-owner-confirmation-exact-boundary-broken'), outcome=mutation]\nviolation-state: model73[blocked-event-owner-confirmation-exact, facts=('guard-broken:blocked-event-owner-confirmation-exact', 'risk:blocked-event-owner-confirmation-exact-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave128d-member-lease-consent-cancellation-boundary/approval-signal-validated-before-queue-mutation-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: approval execution validates the lease signal before queue examination or execution",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[approval-signal-validated-before-queue-mutation, facts=('guard-broken:approval-signal-validated-before-queue-mutation', 'risk:approval-signal-validated-before-queue-mutation-boundary-broken'), outcome=mutation]\nviolation-state: model73[approval-signal-validated-before-queue-mutation, facts=('guard-broken:approval-signal-validated-before-queue-mutation', 'risk:approval-signal-validated-before-queue-mutation-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave128d-member-lease-consent-cancellation-boundary/approval-emits-working-before-execution-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a pending approval emits working before approval execution starts",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[approval-emits-working-before-execution, facts=('guard-broken:approval-emits-working-before-execution', 'risk:approval-emits-working-before-execution-boundary-broken'), outcome=mutation]\nviolation-state: model73[approval-emits-working-before-execution, facts=('guard-broken:approval-emits-working-before-execution', 'risk:approval-emits-working-before-execution-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave128d-member-lease-consent-cancellation-boundary/approval-promise-registered-before-await-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: approval execution is registered with the lease before it is awaited",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[approval-promise-registered-before-await, facts=('guard-broken:approval-promise-registered-before-await', 'risk:approval-promise-registered-before-await-boundary-broken'), outcome=mutation]\nviolation-state: model73[approval-promise-registered-before-await, facts=('guard-broken:approval-promise-registered-before-await', 'risk:approval-promise-registered-before-await-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave128d-member-lease-consent-cancellation-boundary/approval-promise-deregistered-finally-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: approval execution is removed from the lease set in a finally path",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[approval-promise-deregistered-finally, facts=('guard-broken:approval-promise-deregistered-finally', 'risk:approval-promise-deregistered-finally-boundary-broken'), outcome=mutation]\nviolation-state: model73[approval-promise-deregistered-finally, facts=('guard-broken:approval-promise-deregistered-finally', 'risk:approval-promise-deregistered-finally-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave128d-member-lease-consent-cancellation-boundary/approval-uncertain-failure-auth-blocked-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: uncertain failed or auth-required approval outcomes project to blocked work",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[approval-uncertain-failure-auth-blocked, facts=('guard-broken:approval-uncertain-failure-auth-blocked', 'risk:approval-uncertain-failure-auth-blocked-boundary-broken'), outcome=mutation]\nviolation-state: model73[approval-uncertain-failure-auth-blocked, facts=('guard-broken:approval-uncertain-failure-auth-blocked', 'risk:approval-uncertain-failure-auth-blocked-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave128d-member-lease-consent-cancellation-boundary/approval-error-reevaluates-queue-before-blocked-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: pending approval execution errors re-evaluate the queue before falling back to blocked work",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[approval-error-reevaluates-queue-before-blocked, facts=('guard-broken:approval-error-reevaluates-queue-before-blocked', 'risk:approval-error-reevaluates-queue-before-blocked-boundary-broken'), outcome=mutation]\nviolation-state: model73[approval-error-reevaluates-queue-before-blocked, facts=('guard-broken:approval-error-reevaluates-queue-before-blocked', 'risk:approval-error-reevaluates-queue-before-blocked-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave128d-member-lease-consent-cancellation-boundary/deny-emits-only-after-success-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: denial work state is emitted only after a successful denial result",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[deny-emits-only-after-success, facts=('guard-broken:deny-emits-only-after-success', 'risk:deny-emits-only-after-success-boundary-broken'), outcome=mutation]\nviolation-state: model73[deny-emits-only-after-success, facts=('guard-broken:deny-emits-only-after-success', 'risk:deny-emits-only-after-success-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary/deadline-expired-failclosed-swallows-late-rejection-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an expired XMTP deadline fails closed and deliberately settles the late work rejection",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[deadline-expired-failclosed-swallows-late-rejection, facts=('guard-broken:deadline-expired-failclosed-swallows-late-rejection', 'risk:deadline-expired-failclosed-swallows-late-rejection-boundary-broken'), outcome=mutation]\nviolation-state: model73[deadline-expired-failclosed-swallows-late-rejection, facts=('guard-broken:deadline-expired-failclosed-swallows-late-rejection', 'risk:deadline-expired-failclosed-swallows-late-rejection-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary/deadline-winner-rechecked-before-accept-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: even a winning XMTP operation is rechecked against the shared deadline before acceptance",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[deadline-winner-rechecked-before-accept, facts=('guard-broken:deadline-winner-rechecked-before-accept', 'risk:deadline-winner-rechecked-before-accept-boundary-broken'), outcome=mutation]\nviolation-state: model73[deadline-winner-rechecked-before-accept, facts=('guard-broken:deadline-winner-rechecked-before-accept', 'risk:deadline-winner-rechecked-before-accept-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary/close-client-once-idempotent-forgets-deadline-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: closing an XMTP client is idempotent and forgets its deadline before close",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[close-client-once-idempotent-forgets-deadline, facts=('guard-broken:close-client-once-idempotent-forgets-deadline', 'risk:close-client-once-idempotent-forgets-deadline-boundary-broken'), outcome=mutation]\nviolation-state: model73[close-client-once-idempotent-forgets-deadline, facts=('guard-broken:close-client-once-idempotent-forgets-deadline', 'risk:close-client-once-idempotent-forgets-deadline-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary/deadline-timeout-closes-active-client-only-same-connecting-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the deadline timer closes the active client only for the same still-connecting deadline",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[deadline-timeout-closes-active-client-only-same-connecting, facts=('guard-broken:deadline-timeout-closes-active-client-only-same-connecting', 'risk:deadline-timeout-closes-active-client-only-same-connecting-boundary-broken'), outcome=mutation]\nviolation-state: model73[deadline-timeout-closes-active-client-only-same-connecting, facts=('guard-broken:deadline-timeout-closes-active-client-only-same-connecting', 'risk:deadline-timeout-closes-active-client-only-same-connecting-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary/rollback-preserves-draft-before-lock-invalidation-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: interactive unlock rollback preserves the waiting draft before invalidating the lock generation",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[rollback-preserves-draft-before-lock-invalidation, facts=('guard-broken:rollback-preserves-draft-before-lock-invalidation', 'risk:rollback-preserves-draft-before-lock-invalidation-boundary-broken'), outcome=mutation]\nviolation-state: model73[rollback-preserves-draft-before-lock-invalidation, facts=('guard-broken:rollback-preserves-draft-before-lock-invalidation', 'risk:rollback-preserves-draft-before-lock-invalidation-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary/rollback-erases-key-and-first-unlock-draft-before-lock-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: interactive unlock rollback erases key material and the first-unlock plaintext draft before the lock state is published",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[rollback-erases-key-and-first-unlock-draft-before-lock, facts=('guard-broken:rollback-erases-key-and-first-unlock-draft-before-lock', 'risk:rollback-erases-key-and-first-unlock-draft-before-lock-boundary-broken'), outcome=mutation]\nviolation-state: model73[rollback-erases-key-and-first-unlock-draft-before-lock, facts=('guard-broken:rollback-erases-key-and-first-unlock-draft-before-lock', 'risk:rollback-erases-key-and-first-unlock-draft-before-lock-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary/new-key-rolls-back-prior-handoff-before-install-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: installing a new unlocked key first cancels any prior unlock handoff",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[new-key-rolls-back-prior-handoff-before-install, facts=('guard-broken:new-key-rolls-back-prior-handoff-before-install', 'risk:new-key-rolls-back-prior-handoff-before-install-boundary-broken'), outcome=mutation]\nviolation-state: model73[new-key-rolls-back-prior-handoff-before-install, facts=('guard-broken:new-key-rolls-back-prior-handoff-before-install', 'risk:new-key-rolls-back-prior-handoff-before-install-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary/clear-session-generation-before-cancel-and-close-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: session clearing invalidates the generation before cancelling creation or closing the live client",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[clear-session-generation-before-cancel-and-close, facts=('guard-broken:clear-session-generation-before-cancel-and-close', 'risk:clear-session-generation-before-cancel-and-close-boundary-broken'), outcome=mutation]\nviolation-state: model73[clear-session-generation-before-cancel-and-close, facts=('guard-broken:clear-session-generation-before-cancel-and-close', 'risk:clear-session-generation-before-cancel-and-close-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary/creation-cancel-marks-finished-before-cancel-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: client creation cancellation marks the attempt finished before cancelling the underlying task",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[creation-cancel-marks-finished-before-cancel, facts=('guard-broken:creation-cancel-marks-finished-before-cancel', 'risk:creation-cancel-marks-finished-before-cancel-boundary-broken'), outcome=mutation]\nviolation-state: model73[creation-cancel-marks-finished-before-cancel, facts=('guard-broken:creation-cancel-marks-finished-before-cancel', 'risk:creation-cancel-marks-finished-before-cancel-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary/stale-client-completion-closes-late-result-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a stale or over-deadline client creation result is closed instead of exposed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[stale-client-completion-closes-late-result, facts=('guard-broken:stale-client-completion-closes-late-result', 'risk:stale-client-completion-closes-late-result-boundary-broken'), outcome=mutation]\nviolation-state: model73[stale-client-completion-closes-late-result, facts=('guard-broken:stale-client-completion-closes-late-result', 'risk:stale-client-completion-closes-late-result-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary/group-resolution-syncs-then-rereads-once-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: missing XMTP conversations are synchronized once and then re-read by exact group id",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[group-resolution-syncs-then-rereads-once, facts=('guard-broken:group-resolution-syncs-then-rereads-once', 'risk:group-resolution-syncs-then-rereads-once-boundary-broken'), outcome=mutation]\nviolation-state: model73[group-resolution-syncs-then-rereads-once, facts=('guard-broken:group-resolution-syncs-then-rereads-once', 'risk:group-resolution-syncs-then-rereads-once-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary/reply-idempotency-binds-group-reference-content-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: reply idempotency keys bind the exact group reference and content together",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[reply-idempotency-binds-group-reference-content, facts=('guard-broken:reply-idempotency-binds-group-reference-content', 'risk:reply-idempotency-binds-group-reference-content-boundary-broken'), outcome=mutation]\nviolation-state: model73[reply-idempotency-binds-group-reference-content, facts=('guard-broken:reply-idempotency-binds-group-reference-content', 'risk:reply-idempotency-binds-group-reference-content-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary/preview-conflicted-chunks-fail-before-assembly-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: conflicted chunk reception fails before plaintext assembly can begin",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[preview-conflicted-chunks-fail-before-assembly, facts=('guard-broken:preview-conflicted-chunks-fail-before-assembly', 'risk:preview-conflicted-chunks-fail-before-assembly-boundary-broken'), outcome=mutation]\nviolation-state: model73[preview-conflicted-chunks-fail-before-assembly, facts=('guard-broken:preview-conflicted-chunks-fail-before-assembly', 'risk:preview-conflicted-chunks-fail-before-assembly-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary/preview-assembly-singleflight-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: chunked attachment plaintext assembly is single-flight per open preview",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[preview-assembly-singleflight, facts=('guard-broken:preview-assembly-singleflight', 'risk:preview-assembly-singleflight-boundary-broken'), outcome=mutation]\nviolation-state: model73[preview-assembly-singleflight, facts=('guard-broken:preview-assembly-singleflight', 'risk:preview-assembly-singleflight-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary/preview-inactive-never-publishes-plaintext-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a closed or superseded preview never publishes decrypted plaintext state",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[preview-inactive-never-publishes-plaintext, facts=('guard-broken:preview-inactive-never-publishes-plaintext', 'risk:preview-inactive-never-publishes-plaintext-boundary-broken'), outcome=mutation]\nviolation-state: model73[preview-inactive-never-publishes-plaintext, facts=('guard-broken:preview-inactive-never-publishes-plaintext', 'risk:preview-inactive-never-publishes-plaintext-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary/search-malformed-entries-excluded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: XMTP search drops entries missing id sender or content before indexing",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[search-malformed-entries-excluded, facts=('guard-broken:search-malformed-entries-excluded', 'risk:search-malformed-entries-excluded-boundary-broken'), outcome=mutation]\nviolation-state: model73[search-malformed-entries-excluded, facts=('guard-broken:search-malformed-entries-excluded', 'risk:search-malformed-entries-excluded-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary/search-invalid-timestamps-excluded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: XMTP search drops entries whose timestamps cannot be parsed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[search-invalid-timestamps-excluded, facts=('guard-broken:search-invalid-timestamps-excluded', 'risk:search-invalid-timestamps-excluded-boundary-broken'), outcome=mutation]\nviolation-state: model73[search-invalid-timestamps-excluded, facts=('guard-broken:search-invalid-timestamps-excluded', 'risk:search-invalid-timestamps-excluded-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary/search-sender-filter-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: XMTP search sender filtering is an exact inbox-id equality check",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[search-sender-filter-exact, facts=('guard-broken:search-sender-filter-exact', 'risk:search-sender-filter-exact-boundary-broken'), outcome=mutation]\nviolation-state: model73[search-sender-filter-exact, facts=('guard-broken:search-sender-filter-exact', 'risk:search-sender-filter-exact-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary/search-nontext-content-excluded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: non-text non-reply XMTP content is excluded from search indexing and chat text extraction",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[search-nontext-content-excluded, facts=('guard-broken:search-nontext-content-excluded', 'risk:search-nontext-content-excluded-boundary-broken'), outcome=mutation]\nviolation-state: model73[search-nontext-content-excluded, facts=('guard-broken:search-nontext-content-excluded', 'risk:search-nontext-content-excluded-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-session-search-focus-zero-plaintext-boundary/scroll-stale-highlight-cannot-clear-new-focus-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an old scroll-highlight timer cannot clear a newer focused message",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[scroll-stale-highlight-cannot-clear-new-focus, facts=('guard-broken:scroll-stale-highlight-cannot-clear-new-focus', 'risk:scroll-stale-highlight-cannot-clear-new-focus-boundary-broken'), outcome=mutation]\nviolation-state: model73[scroll-stale-highlight-cannot-clear-new-focus, facts=('guard-broken:scroll-stale-highlight-cannot-clear-new-focus', 'risk:scroll-stale-highlight-cannot-clear-new-focus-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "attachment-crypto-transport-cancel-boundary/first-fitting-bucket-or-too-large-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: attachment encryption chooses the first bucket whose plaintext capacity fits or fails too large",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[first-fitting-bucket-or-too-large, facts=('guard-broken:first-fitting-bucket-or-too-large', 'risk:first-fitting-bucket-or-too-large-boundary-broken'), outcome=mutation]\nviolation-state: model73[first-fitting-bucket-or-too-large, facts=('guard-broken:first-fitting-bucket-or-too-large', 'risk:first-fitting-bucket-or-too-large-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "attachment-crypto-transport-cancel-boundary/attachment-key-decoded-length-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an attachment key is accepted only when it decodes to exactly thirty-two bytes",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[attachment-key-decoded-length-exact, facts=('guard-broken:attachment-key-decoded-length-exact', 'risk:attachment-key-decoded-length-exact-boundary-broken'), outcome=mutation]\nviolation-state: model73[attachment-key-decoded-length-exact, facts=('guard-broken:attachment-key-decoded-length-exact', 'risk:attachment-key-decoded-length-exact-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "attachment-crypto-transport-cancel-boundary/envelope-string-cap-before-json-parse-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: encoded attachment envelopes hit the wire-size cap before JSON parsing",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[envelope-string-cap-before-json-parse, facts=('guard-broken:envelope-string-cap-before-json-parse', 'risk:envelope-string-cap-before-json-parse-boundary-broken'), outcome=mutation]\nviolation-state: model73[envelope-string-cap-before-json-parse, facts=('guard-broken:envelope-string-cap-before-json-parse', 'risk:envelope-string-cap-before-json-parse-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "attachment-crypto-transport-cancel-boundary/envelope-iv-ciphertext-lengths-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: attachment envelope IV and ciphertext decoded lengths exactly match the crypto layout",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[envelope-iv-ciphertext-lengths-exact, facts=('guard-broken:envelope-iv-ciphertext-lengths-exact', 'risk:envelope-iv-ciphertext-lengths-exact-boundary-broken'), outcome=mutation]\nviolation-state: model73[envelope-iv-ciphertext-lengths-exact, facts=('guard-broken:envelope-iv-ciphertext-lengths-exact', 'risk:envelope-iv-ciphertext-lengths-exact-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "attachment-crypto-transport-cancel-boundary/encrypt-key-nonextractable-encrypt-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: attachment encryption imports random key bytes as a nonextractable encrypt-only AES-GCM key",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[encrypt-key-nonextractable-encrypt-only, facts=('guard-broken:encrypt-key-nonextractable-encrypt-only', 'risk:encrypt-key-nonextractable-encrypt-only-boundary-broken'), outcome=mutation]\nviolation-state: model73[encrypt-key-nonextractable-encrypt-only, facts=('guard-broken:encrypt-key-nonextractable-encrypt-only', 'risk:encrypt-key-nonextractable-encrypt-only-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "attachment-crypto-transport-cancel-boundary/decrypt-overrun-rejected-before-crypto-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: chunk decryption rejects ciphertext overruns before invoking AES-GCM",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[decrypt-overrun-rejected-before-crypto, facts=('guard-broken:decrypt-overrun-rejected-before-crypto', 'risk:decrypt-overrun-rejected-before-crypto-boundary-broken'), outcome=mutation]\nviolation-state: model73[decrypt-overrun-rejected-before-crypto, facts=('guard-broken:decrypt-overrun-rejected-before-crypto', 'risk:decrypt-overrun-rejected-before-crypto-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "attachment-crypto-transport-cancel-boundary/decrypt-consumes-exact-ciphertext-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: attachment decryption accepts only exact consumption of the declared ciphertext",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[decrypt-consumes-exact-ciphertext, facts=('guard-broken:decrypt-consumes-exact-ciphertext', 'risk:decrypt-consumes-exact-ciphertext-boundary-broken'), outcome=mutation]\nviolation-state: model73[decrypt-consumes-exact-ciphertext, facts=('guard-broken:decrypt-consumes-exact-ciphertext', 'risk:decrypt-consumes-exact-ciphertext-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "attachment-crypto-transport-cancel-boundary/payload-boundary-overflow-rejected-before-copy-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: protected payload length overflow is rejected before plaintext bytes are copied out",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[payload-boundary-overflow-rejected-before-copy, facts=('guard-broken:payload-boundary-overflow-rejected-before-copy', 'risk:payload-boundary-overflow-rejected-before-copy-boundary-broken'), outcome=mutation]\nviolation-state: model73[payload-boundary-overflow-rejected-before-copy, facts=('guard-broken:payload-boundary-overflow-rejected-before-copy', 'risk:payload-boundary-overflow-rejected-before-copy-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "attachment-crypto-transport-cancel-boundary/transfer-metadata-shape-bounds-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: inline attachment transfer ids names MIME types sizes and timestamps use closed bounded shapes",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[transfer-metadata-shape-bounds, facts=('guard-broken:transfer-metadata-shape-bounds', 'risk:transfer-metadata-shape-bounds-boundary-broken'), outcome=mutation]\nviolation-state: model73[transfer-metadata-shape-bounds, facts=('guard-broken:transfer-metadata-shape-bounds', 'risk:transfer-metadata-shape-bounds-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "attachment-crypto-transport-cancel-boundary/transfer-object-deep-frozen-after-validation-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: validated inline attachment transfer objects and envelopes are frozen before use",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[transfer-object-deep-frozen-after-validation, facts=('guard-broken:transfer-object-deep-frozen-after-validation', 'risk:transfer-object-deep-frozen-after-validation-boundary-broken'), outcome=mutation]\nviolation-state: model73[transfer-object-deep-frozen-after-validation, facts=('guard-broken:transfer-object-deep-frozen-after-validation', 'risk:transfer-object-deep-frozen-after-validation-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "attachment-crypto-transport-cancel-boundary/inline-serialization-cap-before-emission-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: inline attachment messages measure UTF-8 transport bytes and reject oversize before emission",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[inline-serialization-cap-before-emission, facts=('guard-broken:inline-serialization-cap-before-emission', 'risk:inline-serialization-cap-before-emission-boundary-broken'), outcome=mutation]\nviolation-state: model73[inline-serialization-cap-before-emission, facts=('guard-broken:inline-serialization-cap-before-emission', 'risk:inline-serialization-cap-before-emission-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "attachment-crypto-transport-cancel-boundary/inline-message-cap-before-parse-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: inline attachment messages hit the transport byte cap before JSON parsing",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[inline-message-cap-before-parse, facts=('guard-broken:inline-message-cap-before-parse', 'risk:inline-message-cap-before-parse-boundary-broken'), outcome=mutation]\nviolation-state: model73[inline-message-cap-before-parse, facts=('guard-broken:inline-message-cap-before-parse', 'risk:inline-message-cap-before-parse-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "attachment-crypto-transport-cancel-boundary/invalid-attachment-placeholder-without-cache-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: invalid inline attachments render a placeholder and are not cached as openable attachment metadata",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[invalid-attachment-placeholder-without-cache, facts=('guard-broken:invalid-attachment-placeholder-without-cache', 'risk:invalid-attachment-placeholder-without-cache-boundary-broken'), outcome=mutation]\nviolation-state: model73[invalid-attachment-placeholder-without-cache, facts=('guard-broken:invalid-attachment-placeholder-without-cache', 'risk:invalid-attachment-placeholder-without-cache-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "attachment-crypto-transport-cancel-boundary/chunk-frames-hidden-even-when-malformed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: chunked attachment frames never enter the visible message list even when malformed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[chunk-frames-hidden-even-when-malformed, facts=('guard-broken:chunk-frames-hidden-even-when-malformed', 'risk:chunk-frames-hidden-even-when-malformed-boundary-broken'), outcome=mutation]\nviolation-state: model73[chunk-frames-hidden-even-when-malformed, facts=('guard-broken:chunk-frames-hidden-even-when-malformed', 'risk:chunk-frames-hidden-even-when-malformed-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "attachment-crypto-transport-cancel-boundary/identical-duplicate-chunk-no-overwrite-or-poison-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an identical duplicate chunk returns without overwriting or poisoning the first ciphertext",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[identical-duplicate-chunk-no-overwrite-or-poison, facts=('guard-broken:identical-duplicate-chunk-no-overwrite-or-poison', 'risk:identical-duplicate-chunk-no-overwrite-or-poison-boundary-broken'), outcome=mutation]\nviolation-state: model73[identical-duplicate-chunk-no-overwrite-or-poison, facts=('guard-broken:identical-duplicate-chunk-no-overwrite-or-poison', 'risk:identical-duplicate-chunk-no-overwrite-or-poison-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "attachment-crypto-transport-cancel-boundary/outbound-registration-validated-before-ingestion-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: outbound attachment id and chunk-count validation happen before chunks are ingested or cached",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[outbound-registration-validated-before-ingestion, facts=('guard-broken:outbound-registration-validated-before-ingestion', 'risk:outbound-registration-validated-before-ingestion-boundary-broken'), outcome=mutation]\nviolation-state: model73[outbound-registration-validated-before-ingestion, facts=('guard-broken:outbound-registration-validated-before-ingestion', 'risk:outbound-registration-validated-before-ingestion-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "attachment-crypto-transport-cancel-boundary/send-active-controller-singleflight-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an outbound attachment with an active controller cannot be sent twice concurrently",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[send-active-controller-singleflight, facts=('guard-broken:send-active-controller-singleflight', 'risk:send-active-controller-singleflight-boundary-broken'), outcome=mutation]\nviolation-state: model73[send-active-controller-singleflight, facts=('guard-broken:send-active-controller-singleflight', 'risk:send-active-controller-singleflight-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "attachment-crypto-transport-cancel-boundary/send-abort-checked-around-network-steps-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: outbound chunk sending checks cancellation before the manifest and before and after every chunk network step",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[send-abort-checked-around-network-steps, facts=('guard-broken:send-abort-checked-around-network-steps', 'risk:send-abort-checked-around-network-steps-boundary-broken'), outcome=mutation]\nviolation-state: model73[send-abort-checked-around-network-steps, facts=('guard-broken:send-abort-checked-around-network-steps', 'risk:send-abort-checked-around-network-steps-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "attachment-crypto-transport-cancel-boundary/send-success-deletes-outbound-before-sent-progress-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: successful outbound completion removes the outbound payload before publishing terminal sent progress",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[send-success-deletes-outbound-before-sent-progress, facts=('guard-broken:send-success-deletes-outbound-before-sent-progress', 'risk:send-success-deletes-outbound-before-sent-progress-boundary-broken'), outcome=mutation]\nviolation-state: model73[send-success-deletes-outbound-before-sent-progress, facts=('guard-broken:send-success-deletes-outbound-before-sent-progress', 'risk:send-success-deletes-outbound-before-sent-progress-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "attachment-crypto-transport-cancel-boundary/send-finally-clears-controller-only-same-outbound-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: send cleanup clears the active controller only when the cached outbound object is still the same send",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 130A production boundary  →  model73[send-finally-clears-controller-only-same-outbound, facts=('guard-broken:send-finally-clears-controller-only-same-outbound', 'risk:send-finally-clears-controller-only-same-outbound-boundary-broken'), outcome=mutation]\nviolation-state: model73[send-finally-clears-controller-only-same-outbound, facts=('guard-broken:send-finally-clears-controller-only-same-outbound', 'risk:send-finally-clears-controller-only-same-outbound-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 130A production boundary"
       ],
       "expected": "counterexample"
     }
