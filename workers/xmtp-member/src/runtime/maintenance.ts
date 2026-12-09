@@ -51,6 +51,8 @@ export interface LedgerCheckpointDeps {
   hubBaseUrl?: string;
   currentHubToken: () => string;
   lifetimeSignal: AbortSignal;
+  /** 动态读取当前席位授权；暂停/撤席更换 controller 时不能捕获旧信号。 */
+  authorizationSignal?: () => AbortSignal;
 }
 
 /** 本地账本验链、签名锚点落盘，并按 seq 去重上传 Hub。 */
@@ -73,6 +75,8 @@ export function createLedgerCheckpointWriter(deps: LedgerCheckpointDeps): () => 
     const currentHubToken = deps.currentHubToken();
     if (cloudSeatId && hubOrigin && deps.hubRoomId && currentHubToken && checkpoint.head_seq > lastUploadedCheckpointSeq) {
       try {
+        const authorization = deps.authorizationSignal?.();
+        const uploadSignal = authorization ? AbortSignal.any([deps.lifetimeSignal, authorization]) : deps.lifetimeSignal;
         const res = await fetch(
           `${hubOrigin}/api/v1/rooms/${encodeURIComponent(deps.hubRoomId)}/activity/checkpoints`,
           hubRequestInit({
@@ -82,7 +86,7 @@ export function createLedgerCheckpointWriter(deps: LedgerCheckpointDeps): () => 
               Authorization: `Bearer ${currentHubToken}`,
             },
             body: JSON.stringify({ checkpoints: [projectHubCheckpoint(checkpoint)] }),
-          }, 10_000, deps.lifetimeSignal)
+          }, 10_000, uploadSignal)
         );
         void closeResponseBody(res);
         if (res.ok) lastUploadedCheckpointSeq = checkpoint.head_seq;

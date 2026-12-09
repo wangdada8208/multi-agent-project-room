@@ -206,6 +206,7 @@ export function startCloudSeatPolling(
     if (stopped) return;
     if (res.tokenRenewed) {
       await options.onToken?.(res.agentToken);
+      if (stopped) return;
       agentToken = res.agentToken;
     }
     if (res.state === "removed") {
