@@ -282,4 +282,3 @@ async def test_websocket_typing_hot_path_uses_bounded_constant_query_shape(db):
 
     select_count = sum(1 for statement in statements if statement.lstrip().upper().startswith("SELECT"))
     assert select_count <= 3, statements
-
