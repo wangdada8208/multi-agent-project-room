@@ -1,5 +1,5 @@
-export const CONNECTOR_DEFAULT_TIMEOUT_MS = 15_000;
-export const CONNECTOR_MAX_TIMEOUT_MS = 60_000;
+const CONNECTOR_DEFAULT_TIMEOUT_MS = 15_000;
+const CONNECTOR_MAX_TIMEOUT_MS = 60_000;
 
 export function normalizeConnectorTimeoutMs(value: number | undefined): number {
   const timeout = value ?? CONNECTOR_DEFAULT_TIMEOUT_MS;

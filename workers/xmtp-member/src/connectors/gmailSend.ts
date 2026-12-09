@@ -217,7 +217,10 @@ export class GmailSendConnector implements Connector {
         if (!refreshed) return failed("auth_required");
         token = refreshed;
         res = await this.postSend(raw, token);
-        if (res.status === 401) return failed("auth_required");
+        if (res.status === 401) {
+          await closeResponseBody(res);
+          return failed("auth_required");
+        }
       }
     } catch (err: any) {
       const name = err && typeof err === "object" ? String(err.name) : "";
