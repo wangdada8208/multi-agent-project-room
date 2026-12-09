@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import http from "node:http";
 import net from "node:net";
@@ -33,7 +34,7 @@ function validAttachmentFrame(text = "请处理这份附件"): string {
       envelope: {
         version: 1,
         ciphertextSizeBucket,
-        ciphertextSha256: "a".repeat(64),
+        ciphertextSha256: createHash("sha256").update(Buffer.alloc(ciphertextSizeBucket, 7)).digest("hex"),
         encryptedMetadata: {
           iv: base64UrlBytes(12),
           ciphertext: base64UrlBytes(ciphertextSizeBucket),

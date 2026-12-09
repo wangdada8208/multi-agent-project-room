@@ -5,9 +5,9 @@ import { upsertTomlServer } from "./tomlConfig.ts";
 import type { McpConnection } from "./types.ts";
 import { upsertYamlServer } from "./yamlConfig.ts";
 
-export const PARLOR_MCP_URL_PLACEHOLDER = "<PARLOR_MCP_URL>";
-export const PARLOR_MCP_TOKEN_PLACEHOLDER = "<PARLOR_MCP_TOKEN>";
-export const PARLOR_SNIPPET_SERVER_NAME = "parlor-personal";
+const PARLOR_MCP_URL_PLACEHOLDER = "<PARLOR_MCP_URL>";
+const PARLOR_MCP_TOKEN_PLACEHOLDER = "<PARLOR_MCP_TOKEN>";
+const PARLOR_SNIPPET_SERVER_NAME = "parlor-personal";
 
 export interface AgentIntegrationSnippet {
   key: string;

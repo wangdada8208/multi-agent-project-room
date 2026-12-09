@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -20,7 +21,7 @@ function validInlineAttachment(key: string, ciphertext: string) {
     envelope: {
       version: 1,
       ciphertextSizeBucket: 4 * 1024,
-      ciphertextSha256: "a".repeat(64),
+      ciphertextSha256: createHash("sha256").update(Buffer.from(ciphertext, "base64url")).digest("hex"),
       encryptedMetadata: {
         iv: Buffer.alloc(12, 3).toString("base64url"),
         ciphertext,

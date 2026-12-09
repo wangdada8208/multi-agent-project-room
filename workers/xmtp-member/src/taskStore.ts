@@ -22,7 +22,7 @@ function copyRecord(rec: TaskRecord): TaskRecord {
   };
 }
 
-export const DEFAULT_MAX_TASK_RECORDS = 1_000;
+const DEFAULT_MAX_TASK_RECORDS = 1_000;
 export const MAX_TASK_ROUND_HISTORY = 64;
 
 function isTaskRecord(value: unknown): value is TaskRecord {

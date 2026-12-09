@@ -9,8 +9,8 @@ import { readStateFileNoFollow, writeJsonSecure } from "./secureFile.ts";
  * credentials/ 目录下的独立 0600 JSON 文件里。
  */
 
-export const ACCOUNT_ID_RE = /^[a-zA-Z0-9._-]{1,64}$/;
-export const ACCOUNT_SERVICES = ["gmail", "google_calendar"] as const;
+const ACCOUNT_ID_RE = /^[a-zA-Z0-9._-]{1,64}$/;
+const ACCOUNT_SERVICES = ["gmail", "google_calendar"] as const;
 export type AccountService = (typeof ACCOUNT_SERVICES)[number];
 
 export interface AccountEntry {
@@ -26,7 +26,7 @@ export function isAccountId(value: unknown): value is string {
   return typeof value === "string" && ACCOUNT_ID_RE.test(value);
 }
 
-export function isAccountService(value: unknown): value is AccountService {
+function isAccountService(value: unknown): value is AccountService {
   return typeof value === "string" && (ACCOUNT_SERVICES as readonly string[]).includes(value);
 }
 
@@ -162,7 +162,7 @@ export async function readAccountCredentials(
 }
 
 export type AccountAddResult = "added" | "duplicate" | "invalid" | "full";
-export const DEFAULT_MAX_ACCOUNTS = 64;
+const DEFAULT_MAX_ACCOUNTS = 64;
 
 export class AccountStore {
   private items: AccountEntry[] = [];

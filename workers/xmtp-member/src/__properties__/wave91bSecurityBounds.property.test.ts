@@ -119,7 +119,7 @@ test("property: history sync never persists attachment keys ciphertext or chunks
             envelope: {
               version: 1,
               ciphertextSizeBucket: 4 * 1024,
-              ciphertextSha256: "a".repeat(64),
+              ciphertextSha256: createHash("sha256").update(Buffer.alloc(4 * 1024, 9)).digest("hex"),
               encryptedMetadata: {
                 iv: Buffer.alloc(12, 3).toString("base64url"),
                 ciphertext: Buffer.alloc(4 * 1024, 9).toString("base64url"),

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
@@ -17,6 +18,7 @@ const FIXED_NOW = Date.parse("2026-12-01T00:00:00.000Z");
 const VALID_ATTACHMENT_KEY = Buffer.alloc(32, 7).toString("base64url");
 const VALID_ATTACHMENT_IV = Buffer.alloc(12, 3).toString("base64url");
 const VALID_ATTACHMENT_CIPHERTEXT = Buffer.alloc(4 * 1024, 9).toString("base64url");
+const VALID_ATTACHMENT_SHA256 = createHash("sha256").update(Buffer.from(VALID_ATTACHMENT_CIPHERTEXT, "base64url")).digest("hex");
 
 const keyArb = hexText(24).map((hex) => `wave79cKey${hex}`);
 const ciphertextArb = hexText(32).map((hex) => `wave79cCiphertext${hex}`);
@@ -58,7 +60,7 @@ function nestedAttachmentPayload(key: string, ciphertext: string, controls: stri
     envelope: {
       version: 1,
       ciphertextSizeBucket: 4 * 1024,
-      ciphertextSha256: "a".repeat(64),
+      ciphertextSha256: VALID_ATTACHMENT_SHA256,
       encryptedMetadata: { iv: VALID_ATTACHMENT_IV, ciphertext: VALID_ATTACHMENT_CIPHERTEXT },
     },
     key: VALID_ATTACHMENT_KEY,
