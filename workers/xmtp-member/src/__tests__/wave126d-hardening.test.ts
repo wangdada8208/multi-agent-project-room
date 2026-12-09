@@ -229,18 +229,21 @@ test("固定种子属性：既有席位重入座的密钥落盘失败不得补�
   );
 });
 
-test("固定种子属性：多设备重入座先持久化同一组新密钥，再切换本地成员进程", async () => {
+test("固定种子属性：多席位陈旧副本清理失败不得撤销已切换的新密钥", async () => {
   await fc.assert(
     fc.asyncProperty(fc.constant(null), async () => {
       const deleted: string[] = [];
       let hubAddress = "";
       const previous = seatRecord();
-      const store = memorySeatStore([previous], false);
+      const stale = seatRecord({ seatId: "seat-stale", xmtpAddress: "0x" + "c".repeat(40) });
+      const store = memorySeatStore([previous, stale], false);
       const hub = hubForCreate(deleted, (xmtpAddress) => {
         hubAddress = xmtpAddress;
         return grantFor();
       });
-      const supervisor = idleSupervisor(async () => { throw new Error("stop_fixed_seed_failed"); });
+      const supervisor = idleSupervisor(async (seatId) => {
+        if (seatId === "seat-stale") throw new Error("stale_stop_fixed_seed_failed");
+      });
 
       await assert.rejects(
         handleCreateSeat(helperDeps(store, supervisor, hub), {
@@ -248,7 +251,7 @@ test("固定种子属性：多设备重入座先持久化同一组新密钥，�
           ticket: "mjt_fixed.ticket",
           agent_key: "claude-code",
         }),
-        /stop_fixed_seed_failed/,
+        /stale_stop_fixed_seed_failed/,
       );
 
       const persisted = await store.get("seat-fixed");
