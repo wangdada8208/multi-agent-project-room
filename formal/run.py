@@ -186,6 +186,11 @@ import model71_wave121b_backend_crossmodule_write_bounds as m71_backend121b  # n
 import model71_frontend_home_onboarding_privacy_bounds as m71_frontend_home  # noqa: E402
 import model71_member_owner_console_local_security_bounds as m71_owner_console  # noqa: E402
 import model71_frontend_e2ee_draft_session_zero_plaintext_bounds as m71_e2ee_drafts  # noqa: E402
+import model72_wave122b_backend_activity_attachment_schema_bounds as m72_backend122b  # noqa: E402
+import model72_wave127d_member_queue_rotation_cancellation_bounds as m72_member127d  # noqa: E402
+import model72_frontend_chunked_attachment_integrity_cancellation_bounds as m72_attachments  # noqa: E402
+import model72_frontend_e2ee_lock_focus_zero_plaintext_bounds as m72_frontend_e2ee  # noqa: E402
+import model72_crossrepo_revocation_lockorder_private_file_bounds as m72_crossrepo  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -377,6 +382,11 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m71_frontend_home.run_checks(mutate=mutate))
     checks.extend(m71_owner_console.run_checks(mutate=mutate))
     checks.extend(m71_e2ee_drafts.run_checks(mutate=mutate))
+    checks.extend(m72_backend122b.run_checks(mutate=mutate))
+    checks.extend(m72_member127d.run_checks(mutate=mutate))
+    checks.extend(m72_attachments.run_checks(mutate=mutate))
+    checks.extend(m72_frontend_e2ee.run_checks(mutate=mutate))
+    checks.extend(m72_crossrepo.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:

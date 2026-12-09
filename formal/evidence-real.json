@@ -21442,6 +21442,706 @@
       "path": "frontend/src/lib/encryptedDrafts.ts",
       "meaning": "retiring an identity closes handles clears key material caches and queues device deletion",
       "found": true
+    },
+    {
+      "id": "m72.activity-id-control-rejected",
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "activity event id text passes through the Unicode-control rejection validator",
+      "found": true
+    },
+    {
+      "id": "m72.activity-room-id-control-rejected",
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "activity event room id text passes through the Unicode-control rejection validator",
+      "found": true
+    },
+    {
+      "id": "m72.activity-actor-id-control-rejected",
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "activity event actor id text passes through the Unicode-control rejection validator",
+      "found": true
+    },
+    {
+      "id": "m72.activity-kind-control-rejected",
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "activity event kind text passes through the Unicode-control rejection validator",
+      "found": true
+    },
+    {
+      "id": "m72.activity-app-control-rejected",
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "activity event app metadata passes through the Unicode-control rejection validator",
+      "found": true
+    },
+    {
+      "id": "m72.activity-status-control-rejected",
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "activity event status metadata passes through the Unicode-control rejection validator",
+      "found": true
+    },
+    {
+      "id": "m72.activity-subject-id-control-rejected",
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "activity event subject id text passes through the Unicode-control rejection validator",
+      "found": true
+    },
+    {
+      "id": "m72.checkpoint-room-id-control-rejected",
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "checkpoint room id text passes through the Unicode-control rejection validator",
+      "found": true
+    },
+    {
+      "id": "m72.checkpoint-stream-id-control-rejected",
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "checkpoint stream id text passes through the Unicode-control rejection validator",
+      "found": true
+    },
+    {
+      "id": "m72.stream-seq-postgres-int-bounded",
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "activity stream sequence is bounded to the PostgreSQL signed integer range",
+      "found": true
+    },
+    {
+      "id": "m72.checkpoint-head-seq-postgres-int-bounded",
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "checkpoint head sequence is bounded to the PostgreSQL signed integer range",
+      "found": true
+    },
+    {
+      "id": "m72.checkpoint-entry-count-postgres-int-bounded",
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "checkpoint entry count is bounded to the PostgreSQL signed integer range",
+      "found": true
+    },
+    {
+      "id": "m72.head-hash-lowercase-64hex",
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "checkpoint head hash uses the exact lowercase sixty-four hex schema",
+      "found": true
+    },
+    {
+      "id": "m72.signer-eip-address-exact",
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "checkpoint signer uses the exact twenty byte address schema",
+      "found": true
+    },
+    {
+      "id": "m72.signature-65byte-hex-exact",
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "checkpoint signature uses the exact sixty-five byte hex schema",
+      "found": true
+    },
+    {
+      "id": "m72.signed-created-at-verbatim-string",
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "the signed canonical payload uses the verbatim created_at string before any datetime normalization",
+      "found": true
+    },
+    {
+      "id": "m72.same-head-entry-count-conflict",
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "same-head checkpoint metadata comparison includes entry count",
+      "found": true
+    },
+    {
+      "id": "m72.same-head-timestamp-conflict",
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "same-head checkpoint metadata comparison includes checkpoint time",
+      "found": true
+    },
+    {
+      "id": "m72.checkpoint-room-locks-sorted-deduplicated",
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "checkpoint ingest takes sorted deduplicated room row locks",
+      "found": true
+    },
+    {
+      "id": "m72.stored-name-full-uuid-nonce",
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "path": "backend/app/files/storage.py",
+      "meaning": "stored upload names use the complete UUID hex nonce",
+      "found": true
+    },
+    {
+      "id": "m72.receipt-flight-weakmap-per-queue",
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "receipt resend flights are keyed by queue object in a WeakMap",
+      "found": true
+    },
+    {
+      "id": "m72.receipt-flight-shared-per-request",
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "a second resend for the same request returns the existing promise",
+      "found": true
+    },
+    {
+      "id": "m72.receipt-flight-cleanup-same-promise",
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "receipt flight deletion is guarded by promise identity",
+      "found": true
+    },
+    {
+      "id": "m72.consent-operations-serialized-per-queue",
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "all consent queue mutations chain onto the prior operation",
+      "found": true
+    },
+    {
+      "id": "m72.resend-count-persisted-schema-bounded",
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "persisted resend_count type and range are validated at load",
+      "found": true
+    },
+    {
+      "id": "m72.resend-count-increments-after-failure",
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "failed resend increments the persisted retry count",
+      "found": true
+    },
+    {
+      "id": "m72.receipt-retry-timestamped-on-count",
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "positive resend counts persist the retry timestamp used by backoff",
+      "found": true
+    },
+    {
+      "id": "m72.resend-cap-fail-closed",
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "reaching the resend cap returns resend_cap before sending",
+      "found": true
+    },
+    {
+      "id": "m72.revoked-requester-blocks-resend-before-network",
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "the resend revocation gate is evaluated before network delivery",
+      "found": true
+    },
+    {
+      "id": "m72.uncertain-patch-excludes-status",
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "the uncertain patch path is limited to uncertain rows and receipt-shaped fields",
+      "found": true
+    },
+    {
+      "id": "m72.create-seat-entry-serialized",
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "seat creation is wrapped in the serialized lifecycle mutex",
+      "found": true
+    },
+    {
+      "id": "m72.seat-rekey-stops-current-before-save",
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "same-seat rekey stops the old process before saving replacement keys",
+      "found": true
+    },
+    {
+      "id": "m72.rekey-save-failure-preserves-hub-seat",
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "compensation delete is skipped when a previous seat row existed",
+      "found": true
+    },
+    {
+      "id": "m72.rekey-durable-before-stale-cleanup",
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "stale copies are scanned only after the replacement record is durable",
+      "found": true
+    },
+    {
+      "id": "m72.stale-copy-stopped-before-remove",
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "stale copy cleanup stops the process before deleting its record",
+      "found": true
+    },
+    {
+      "id": "m72.rekey-preserves-response-port-created",
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "same-seat rekeying carries forward response mode port and creation time",
+      "found": true
+    },
+    {
+      "id": "m72.response-mode-change-save-before-restart",
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "response mode is durable before a live seat restart",
+      "found": true
+    },
+    {
+      "id": "m72.hub-request-redirects-error",
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "Hub requests use redirect:error",
+      "found": true
+    },
+    {
+      "id": "m72.hub-timeout-and-lifetime-combined",
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "Hub request lifetime and timeout signals are combined",
+      "found": true
+    },
+    {
+      "id": "m72.hub-stream-error-cancels-and-releases",
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "stream errors cancel the body and release the reader lock",
+      "found": true
+    },
+    {
+      "id": "m72.plaintext-size-ceiling-before-encrypt",
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "oversize plaintext is rejected before encryption",
+      "found": true
+    },
+    {
+      "id": "m72.key-and-iv-random-lengths",
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "chunked attachment keys and base IVs are fresh random values of the required lengths",
+      "found": true
+    },
+    {
+      "id": "m72.base-iv-high-bit-clamped",
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "the random base IV high bit is clamped",
+      "found": true
+    },
+    {
+      "id": "m72.per-chunk-iv-indexed",
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkFormat.ts",
+      "meaning": "per-chunk IV derivation adds the chunk index",
+      "found": true
+    },
+    {
+      "id": "m72.chunk-aad-binds-context",
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkFormat.ts",
+      "meaning": "chunk additional data binds the attachment context and plaintext hash",
+      "found": true
+    },
+    {
+      "id": "m72.chunk-ciphertext-digest-recorded",
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "each ciphertext digest is recorded at its chunk index",
+      "found": true
+    },
+    {
+      "id": "m72.manifest-encrypted-fixed-bucket",
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "chunked manifests use the fixed ciphertext bucket",
+      "found": true
+    },
+    {
+      "id": "m72.manifest-ciphertext-hash-verified",
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "manifest ciphertext digest comparison precedes decryption",
+      "found": true
+    },
+    {
+      "id": "m72.manifest-magic-length-checked",
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "manifest plaintext length and magic prefix are enforced",
+      "found": true
+    },
+    {
+      "id": "m72.manifest-byte-size-validated",
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkFormat.ts",
+      "meaning": "manifest byte size is safe nonnegative and bounded",
+      "found": true
+    },
+    {
+      "id": "m72.manifest-chunk-count-matches-size",
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkFormat.ts",
+      "meaning": "manifest chunk count is derived exactly from byte size",
+      "found": true
+    },
+    {
+      "id": "m72.manifest-digest-vector-length-exact",
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkFormat.ts",
+      "meaning": "manifest digest vector length is exactly thirty-two bytes per chunk",
+      "found": true
+    },
+    {
+      "id": "m72.baseiv-decoded-length-exact",
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkFormat.ts",
+      "meaning": "manifest base IV decoded length is exact",
+      "found": true
+    },
+    {
+      "id": "m72.conflicted-inbound-fails-integrity",
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "conflicted inbound state fails closed",
+      "found": true
+    },
+    {
+      "id": "m72.missing-chunk-incomplete",
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "missing chunks are incomplete rather than zero-filled",
+      "found": true
+    },
+    {
+      "id": "m72.chunk-ciphertext-length-exact",
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "chunk ciphertext length is exact",
+      "found": true
+    },
+    {
+      "id": "m72.chunk-digest-verified-before-decrypt",
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "chunk digest comparison precedes decryption",
+      "found": true
+    },
+    {
+      "id": "m72.final-plaintext-sha256-verified",
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "final plaintext hash must match the manifest",
+      "found": true
+    },
+    {
+      "id": "m72.inbound-conflict-marks-reception",
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
+      "meaning": "different ciphertext for an already-seen index marks the reception conflicted",
+      "found": true
+    },
+    {
+      "id": "m72.cancel-aborts-controller-and-marks-cancelling",
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
+      "meaning": "send cancellation records cancelling progress and aborts the active controller",
+      "found": true
+    },
+    {
+      "id": "m72.plaintext-visible-requires-ready-key-client",
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
+      "meaning": "plaintext visibility is the conjunction of encrypted room client key material and ready state",
+      "found": true
+    },
+    {
+      "id": "m72.display-hidden-returns-no-messages",
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
+      "meaning": "hidden encrypted rooms derive an empty display list",
+      "found": true
+    },
+    {
+      "id": "m72.raw-history-visible-only-same-group",
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useXmtpMessages.ts",
+      "meaning": "raw history exposure is visibility-gated and group-scoped",
+      "found": true
+    },
+    {
+      "id": "m72.inbox-addresses-visible-only-same-group",
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useXmtpMessages.ts",
+      "meaning": "inbox address exposure is visibility-gated and group-scoped",
+      "found": true
+    },
+    {
+      "id": "m72.lock-clears-all-plaintext-caches",
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
+      "meaning": "room plaintext cleanup clears every retained plaintext cache",
+      "found": true
+    },
+    {
+      "id": "m72.invalidation-invokes-plaintext-cleanup",
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
+      "meaning": "session invalidation invokes plaintext cleanup",
+      "found": true
+    },
+    {
+      "id": "m72.lock-cleanup-before-key-lock",
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
+      "meaning": "workspace lock cleanup precedes key locking",
+      "found": true
+    },
+    {
+      "id": "m72.search-blocked-while-plaintext-hidden",
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
+      "meaning": "hidden encrypted rooms cannot open plaintext search",
+      "found": true
+    },
+    {
+      "id": "m72.room-lock-command-uses-composite-lock",
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
+      "meaning": "the room.lock command invokes the composite lock",
+      "found": true
+    },
+    {
+      "id": "m72.clear-generation-clears-history-addresses",
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useXmtpMessages.ts",
+      "meaning": "XMTP clear invalidates generation and drops retained plaintext state",
+      "found": true
+    },
+    {
+      "id": "m72.missing-unlock-visibility-clears-history",
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useXmtpMessages.ts",
+      "meaning": "loss of client group unlock or visibility clears history",
+      "found": true
+    },
+    {
+      "id": "m72.entries-filtered-exact-conversation",
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useXmtpMessages.ts",
+      "meaning": "messages outside the exact conversation are discarded",
+      "found": true
+    },
+    {
+      "id": "m72.checklist-envelopes-intercepted-before-display",
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useXmtpMessages.ts",
+      "meaning": "checklist envelopes are routed away from message display",
+      "found": true
+    },
+    {
+      "id": "m72.duplicate-message-ids-suppressed",
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useXmtpMessages.ts",
+      "meaning": "known message ids are filtered before insertion",
+      "found": true
+    },
+    {
+      "id": "m72.attachment-payload-stripped-from-display-text",
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useXmtpMessages.ts",
+      "meaning": "display content passes through the attachment payload stripping boundary",
+      "found": true
+    },
+    {
+      "id": "m72.attachment-cache-clear-empties-payloads",
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "path": "frontend/src/lib/xmtp/attachmentMessages.ts",
+      "meaning": "the encrypted attachment payload cache can be fully cleared",
+      "found": true
+    },
+    {
+      "id": "m72.room-switch-resets-scroll-measurements",
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "path": "frontend/src/components/room/MessageList.tsx",
+      "meaning": "room switches reset measurements highlights and jump state",
+      "found": true
+    },
+    {
+      "id": "m72.attachment-focus-requires-room-and-id",
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "path": "frontend/src/components/room/EncryptedAttachmentMessage.tsx",
+      "meaning": "attachment focus opens only the exact room and attachment",
+      "found": true
+    },
+    {
+      "id": "m72.preview-close-aborts-unsubscribes-revokes",
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "path": "frontend/src/components/room/EncryptedAttachmentPreview.tsx",
+      "meaning": "preview cleanup aborts work unsubscribes and revokes object URLs",
+      "found": true
+    },
+    {
+      "id": "m72.download-name-sanitized-url-revoked",
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "path": "frontend/src/components/room/EncryptedAttachmentPreview.tsx",
+      "meaning": "downloads sanitize file names and revoke object URLs",
+      "found": true
+    },
+    {
+      "id": "m72.helper-row-lock-populate-existing",
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "path": "backend/app/helper/service_common.py",
+      "meaning": "helper lifecycle row locks use populate_existing",
+      "found": true
+    },
+    {
+      "id": "m72.room-row-lock-for-update",
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "path": "backend/app/helper/service_common.py",
+      "meaning": "room lifecycle transitions lock the room row",
+      "found": true
+    },
+    {
+      "id": "m72.create-helper-lock-before-room-lock",
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "seat creation lock order is helper before room",
+      "found": true
+    },
+    {
+      "id": "m72.ticket-row-lock-rereads-secret",
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "join tickets are locked reread and hash-checked",
+      "found": true
+    },
+    {
+      "id": "m72.conditional-consume-rowcount",
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "join ticket consumption is conditional and rowcount-checked",
+      "found": true
+    },
+    {
+      "id": "m72.replay-requires-same-address-kind-active",
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "join ticket replay requires the same live seat shape",
+      "found": true
+    },
+    {
+      "id": "m72.owner-permission-read-after-room-lock",
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "owner permission is read only after the room lock",
+      "found": true
+    },
+    {
+      "id": "m72.agent-identity-conflict-reread",
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "path": "backend/app/helper/service_common.py",
+      "meaning": "agent account creation races re-read and validate the winner",
+      "found": true
+    },
+    {
+      "id": "m72.agent-membership-nested-insert",
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "agent membership insertion is nested and race tolerant",
+      "found": true
+    },
+    {
+      "id": "m72.removed-seat-active-revocation-blocks-reseat",
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "pending encrypted-group revocation blocks seat rearm",
+      "found": true
+    },
+    {
+      "id": "m72.revocation-generation-max-plus-one",
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "path": "backend/app/helper/service_revocation.py",
+      "meaning": "revocation generation is target maximum plus one",
+      "found": true
+    },
+    {
+      "id": "m72.revocation-insert-nested-idempotent",
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "path": "backend/app/helper/service_revocation.py",
+      "meaning": "revocation insertion is nested and idempotent on conflicts",
+      "found": true
+    },
+    {
+      "id": "m72.retire-room-lock-before-intent",
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "path": "backend/app/helper/service.py",
+      "meaning": "seat retirement locks the room before writing revocation debt",
+      "found": true
+    },
+    {
+      "id": "m72.retire-marks-removed-before-membership-release",
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "path": "backend/app/helper/service.py",
+      "meaning": "seat removal is durable before membership release",
+      "found": true
+    },
+    {
+      "id": "m72.heartbeat-reported-removed-included",
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "heartbeat includes still-reported removed seats in the revocation feed",
+      "found": true
+    },
+    {
+      "id": "m72.heartbeat-revoked-helper-no-room-or-pause",
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "revoked helpers receive no pause or room metadata work",
+      "found": true
+    },
+    {
+      "id": "m72.write-directory-rejects-symlink",
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "secure state write directories reject symlinks and non-directories",
+      "found": true
+    },
+    {
+      "id": "m72.write-temp-exclusive-private-fsync-rename",
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "secure writes use exclusive private temp files fsync and atomic rename",
+      "found": true
+    },
+    {
+      "id": "m72.append-nofollow-fstat-private",
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "state appends no-follow verify regular files fsync and chmod private",
+      "found": true
+    },
+    {
+      "id": "m72.read-nofollow-bounded-private",
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "private state reads no-follow enforce size bounds and permissions",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -44336,6 +45036,906 @@
     {
       "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
       "invariant": "retiring an identity closes handles clears key material caches and queues device deletion",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "invariant": "activity event ids reject Unicode control text",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "invariant": "activity event room ids reject Unicode control text",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "invariant": "activity event actor ids reject Unicode control text",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "invariant": "activity event kinds reject Unicode control text",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "invariant": "activity event app metadata rejects Unicode control text",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "invariant": "activity event status metadata rejects Unicode control text",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "invariant": "activity event subject ids reject Unicode control text",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "invariant": "checkpoint room ids reject Unicode control text",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "invariant": "checkpoint stream ids reject Unicode control text",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "invariant": "activity stream sequences stay inside the PostgreSQL integer range",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "invariant": "checkpoint head sequences stay inside the PostgreSQL integer range",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "invariant": "checkpoint entry counts stay inside the PostgreSQL integer range",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "invariant": "checkpoint head hashes are exactly sixty-four lowercase hexadecimal characters",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "invariant": "checkpoint signers are exactly twenty byte zero-x hexadecimal addresses",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "invariant": "checkpoint signatures are exactly sixty-five bytes of hexadecimal",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "invariant": "checkpoint created_at remains the verbatim signed string in the canonical payload",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "invariant": "the same ledger head cannot be reused with a different entry count",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "invariant": "the same ledger head cannot be reused with a different checkpoint timestamp",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "invariant": "checkpoint ingest locks deduplicated rooms in sorted order before ownership writes",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122b-backend-activity-attachment-schema-boundary",
+      "invariant": "stored upload names use the full thirty-two hexadecimal character UUID nonce",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "invariant": "receipt resend flights are isolated per consent queue instance",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "invariant": "concurrent resend calls share one in-flight network send per request",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "invariant": "receipt flight cleanup removes only the promise that created it",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "invariant": "consent queue mutations are serialized through one per-file promise chain",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "invariant": "persisted resend counts must be integers from zero through the resend cap",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "invariant": "failed receipt resends increment only the bounded retry counter",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "invariant": "positive resend-count patches stamp the next backoff input",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "invariant": "receipt resend stops at the configured cap instead of looping forever",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "invariant": "a revoked requester blocks receipt resend before any network send",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "invariant": "the uncertain receipt patch endpoint can alter receipt fields but never status",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "invariant": "seat creation enters through the serialized lifecycle lock",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "invariant": "same-seat rekeying stops the old process before replacing durable keys",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "invariant": "durable-key save failure does not compensate-delete an existing Hub seat",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "invariant": "new seat keys are durable before stale duplicate copies are cleaned",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "invariant": "stale seat copies are stopped before their records are removed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "invariant": "same-seat rekeying preserves response mode console port and creation time",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "invariant": "response mode is persisted before a running seat is restarted",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "invariant": "member Hub requests fail instead of following redirects",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "invariant": "member Hub requests combine caller lifetime and bounded timeout signals",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-queue-rotation-cancellation-boundary",
+      "invariant": "bounded Hub JSON reads cancel the stream on error and always release the reader",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "invariant": "chunked attachment encryption rejects oversize plaintext before key use",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "invariant": "chunked attachments use fresh random thirty-two byte keys and twelve byte base IVs",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "invariant": "chunked attachment base IVs clamp the high bit before per-chunk derivation",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "invariant": "each chunk IV is derived by adding the chunk index to the final counter word",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "invariant": "chunk AEAD additional data binds attachment id chunk index chunk count and plaintext hash",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "invariant": "every encrypted chunk digest is recorded in the signed manifest data",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "invariant": "chunked manifests are accepted only in the fixed sixteen kilobyte ciphertext bucket",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "invariant": "manifest ciphertext hash verification happens before decryption",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "invariant": "manifest plaintext must match the fixed length and magic prefix",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "invariant": "manifest byte size is a safe nonnegative integer within the attachment ceiling",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "invariant": "manifest chunk count exactly matches the declared byte size",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "invariant": "manifest digest vectors decode to exactly thirty-two bytes per chunk",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "invariant": "manifest base IVs decode to exactly twelve bytes",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "invariant": "conflicting inbound chunks fail closed as integrity mismatches",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "invariant": "missing chunks fail as incomplete before plaintext assembly",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "invariant": "each chunk ciphertext length must equal expected plaintext length plus the AEAD tag",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "invariant": "each chunk digest is verified before authenticated decryption is attempted",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "invariant": "assembled plaintext is accepted only when its final SHA-256 matches the manifest",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "invariant": "same-index differing ciphertext marks the inbound reception conflicted",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-integrity-cancellation-boundary",
+      "invariant": "canceling an outbound send marks progress canceling and aborts its controller",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "invariant": "XMTP plaintext visibility requires encryption client key material and ready session together",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "invariant": "encrypted display derivation returns no messages while plaintext is hidden",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "invariant": "raw XMTP history is exposed only while visible and only for its own group",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "invariant": "inbox address maps are exposed only while visible and only for their own group",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "invariant": "room lock cleanup clears chunk transfers attachment payloads XMTP history reply target and search",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "invariant": "session invalidation subscribes the same plaintext cleanup path",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "invariant": "the workspace lock clears plaintext copies before locking key material",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "invariant": "encrypted room search cannot be opened while plaintext is hidden",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "invariant": "the room.lock composer command uses the composite plaintext-clearing lock path",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "invariant": "clearing XMTP messages increments the generation and clears attachment history and address state",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "invariant": "loss of client group key or plaintext visibility clears retained XMTP history",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "invariant": "decoded XMTP messages are accepted only for the exact active conversation id",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "invariant": "room checklist envelopes are consumed by checklist state and never enter message display",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "invariant": "duplicate XMTP message ids are suppressed before entering visible history",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "invariant": "encrypted attachment payloads are removed from display text and retained only by message id",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "invariant": "clearing encrypted attachment messages empties the payload cache",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "invariant": "switching rooms resets scroll measurements highlights and unread jump state",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "invariant": "attachment focus events open only the matching room and attachment id",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "invariant": "closing attachment preview aborts decryption unsubscribes reception and revokes object URLs",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-lock-focus-zero-plaintext-boundary",
+      "invariant": "attachment downloads use sanitized names and revoke temporary object URLs",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "invariant": "helper lifecycle locks refresh the locked row on PostgreSQL",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "invariant": "room lifecycle transitions take a PostgreSQL row lock",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "invariant": "seat creation locks the helper row before the room lifecycle row",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "invariant": "join ticket consumption locks and rereads the ticket before trusting its hash",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "invariant": "join tickets are consumed by one conditional update judged by rowcount",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "invariant": "ticket replay is accepted only for the same live seat address and kind",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "invariant": "seat owner authorization reads permission after taking the room lifecycle lock",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "invariant": "agent account creation races re-read the winner and reject identity conflicts",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "invariant": "agent membership insertion uses a nested transaction so creation races do not break the seat write",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "invariant": "a removed seat cannot be rearmed while encrypted-group revocation is pending",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "invariant": "revocation generations advance as the target maximum plus one",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "invariant": "revocation insertion uses a nested transaction and reuses the active row on conflict",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "invariant": "seat retirement takes the room lifecycle lock before writing the revocation intent",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "invariant": "seat retirement marks removal before releasing the agent membership row",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "invariant": "heartbeat revocation results include client-reported seats even when their timestamps look old",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "invariant": "a revoked helper receives no room metadata or pause work in heartbeat responses",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "invariant": "secure writes reject symlink or non-directory state directories",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "invariant": "secure writes use exclusive private temporary files fsync then atomic rename",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "invariant": "state appends use O_NOFOLLOW verify a regular file fsync and force private permissions",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-revocation-lockorder-private-file-boundary",
+      "invariant": "private state reads use O_NOFOLLOW fstat bounded reads and reject permissive modes",
       "status": "proved",
       "states_explored": 40,
       "transitions_explored": 20,
