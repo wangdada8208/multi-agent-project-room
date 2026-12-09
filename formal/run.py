@@ -118,6 +118,14 @@ import model58_wave113d_cli_parse_bounds as m58_cli113d  # noqa: E402
 import model58_wave113d_config_secure_runtime_bounds as m58_config113d  # noqa: E402
 import model58_wave113d_diagnostic_redaction_bounds as m58_diag113d  # noqa: E402
 import model58_wave108c_frontend_boundaries as m58_frontend108c  # noqa: E402
+import model59_wave111b_ordering_schema_bounds as m59_ordering111b  # noqa: E402
+import model59_wave111b_paused_seat_failclosed_bounds as m59_paused111b  # noqa: E402
+import model59_wave111b_workstream_atomic_write_bounds as m59_workstream111b  # noqa: E402
+import model59_wave114d_secure_identity_exclusive_bounds as m59_identity114d  # noqa: E402
+import model59_wave114d_helper_console_log_redaction_bounds as m59_helper114d  # noqa: E402
+import model59_wave114d_owner_notes_inbox_cursor_bounds as m59_owner_inbox114d  # noqa: E402
+import model59_wave109c_room_search_keyboard_focus_bounds as m59_search109c  # noqa: E402
+import model59_wave109c_landing_zero_wasm_prewarm_bounds as m59_landing109c  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -241,6 +249,14 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m58_config113d.run_checks(mutate=mutate))
     checks.extend(m58_diag113d.run_checks(mutate=mutate))
     checks.extend(m58_frontend108c.run_checks(mutate=mutate))
+    checks.extend(m59_ordering111b.run_checks(mutate=mutate))
+    checks.extend(m59_paused111b.run_checks(mutate=mutate))
+    checks.extend(m59_workstream111b.run_checks(mutate=mutate))
+    checks.extend(m59_identity114d.run_checks(mutate=mutate))
+    checks.extend(m59_helper114d.run_checks(mutate=mutate))
+    checks.extend(m59_owner_inbox114d.run_checks(mutate=mutate))
+    checks.extend(m59_search109c.run_checks(mutate=mutate))
+    checks.extend(m59_landing109c.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
