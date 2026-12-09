@@ -200,6 +200,31 @@ test("wave120d: oversized seat records fail closed before parsing", async () => 
   );
 });
 
+test("wave120d: seat records reject magic keys and strip unknown fields before trust", async () => {
+  await fc.assert(
+    fc.asyncProperty(fc.constantFrom("__proto__", "constructor", "prototype", "unknown-extra"), async (hazard) => {
+      await withTmp("mapr-wave120d-seat-shape-", async (root) => {
+        const store = createSeatStore(root);
+        const rec = seatRecord("s-shape");
+        await store.save(rec);
+        const file = path.join(root, "seats", "s-shape", "seat.json");
+        const valid = await readFile(file, "utf8");
+        const key = hazard === "unknown-extra" ? "unexpectedRuntimeField" : hazard;
+        await writeFile(file, valid.replace("{", `{"${key}":{"polluted":true},`), { mode: 0o600 });
+        await chmod(file, 0o600);
+        if (hazard === "unknown-extra") {
+          const loaded = await store.get("s-shape");
+          assert.equal(loaded?.seatId, "s-shape");
+          assert.equal(Object.prototype.hasOwnProperty.call(loaded, key), false);
+        } else {
+          await assert.rejects(store.get("s-shape"), /seat_record_invalid/);
+        }
+      });
+    }),
+    { seed: propertySeed(12009), numRuns: 4 }
+  );
+});
+
 test("wave120d: helper config rejects oversize, magic keys and malformed manual agents before trust", async () => {
   await fc.assert(
     fc.asyncProperty(fc.constantFrom("oversize", "magic-proto", "manual-secret", "manual-shape"), async (hazard) => {

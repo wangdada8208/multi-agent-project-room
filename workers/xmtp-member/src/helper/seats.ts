@@ -35,8 +35,12 @@ function validIsoDate(value: unknown): value is string {
   return typeof value === "string" && value.length <= 64 && Number.isFinite(Date.parse(value));
 }
 
+function hasMagicSeatRecordKey(value: object): boolean {
+  return ["__proto__", "constructor", "prototype"].some((key) => Object.prototype.hasOwnProperty.call(value, key));
+}
+
 function isSeatRecordShape(value: unknown): value is SeatRecord {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  if (!value || typeof value !== "object" || Array.isArray(value) || hasMagicSeatRecordKey(value)) return false;
   const record = value as Partial<SeatRecord>;
   if (!SEAT_ID_RE.test(record.seatId || "")) return false;
   if (!boundedPlainText(record.agentKey, 128) || !boundedPlainText(record.roomId, 128)) return false;
@@ -64,7 +68,26 @@ function parseSeatRecord(text: string, expectedSeatId: string): SeatRecord {
     throw new Error("seat_record_invalid");
   }
   if (!isSeatRecordShape(parsed) || parsed.seatId !== expectedSeatId) throw new Error("seat_record_invalid");
-  return parsed;
+  const clean: SeatRecord = {
+    seatId: parsed.seatId,
+    agentKey: parsed.agentKey,
+    roomId: parsed.roomId,
+    roomName: parsed.roomName,
+    agentUsername: parsed.agentUsername,
+    xmtpWalletKey: parsed.xmtpWalletKey,
+    xmtpDbEncryptionKey: parsed.xmtpDbEncryptionKey,
+    xmtpAddress: parsed.xmtpAddress,
+    xmtpGroupId: parsed.xmtpGroupId,
+    allowedSenders: [...parsed.allowedSenders],
+    agentToken: parsed.agentToken,
+    consolePort: parsed.consolePort,
+    createdAt: parsed.createdAt,
+  };
+  if (parsed.ownerXmtpAddress !== undefined) clean.ownerXmtpAddress = parsed.ownerXmtpAddress;
+  if (parsed.responseMode !== undefined) clean.responseMode = parsed.responseMode;
+  if (parsed.pausedAt !== undefined) clean.pausedAt = parsed.pausedAt;
+  if (parsed.pausedSource !== undefined) clean.pausedSource = parsed.pausedSource;
+  return clean;
 }
 
 export function nextFreeConsolePort(usedPorts: Iterable<number>): number {
