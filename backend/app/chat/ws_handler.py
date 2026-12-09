@@ -157,6 +157,8 @@ async def _check_mentions_and_forward(
     content: str,
 ) -> None:
     """Detect @mentions and forward agent_task messages to agent channels."""
+    if "@" not in content:
+        return
     agent_names = await _get_active_agent_names(source_room_id)
     mentioned = _find_mentioned_agents(content, agent_names)
     if not mentioned:
