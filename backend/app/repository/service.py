@@ -162,8 +162,8 @@ class GitService:
         output = self._git_output(*args)
         # Keep leading whitespace: `git status --short` encodes the unstaged
         # status in column 0 (" M file"). A full strip() removes that column on
-        # the first line and changes() then slices off the first character of
-        # the filename (" M SMOKE.md" -> "MOKE.md"). Only trim line endings.
+        # the first line and the status parser then slices off the first
+        # character of the filename (" M SMOKE.md" -> "MOKE.md"). Only trim line endings.
         return output.text.rstrip("\r\n")
 
     @staticmethod
@@ -233,9 +233,6 @@ class GitService:
             path = line[3:]
             changes.append({"path": path, "status": status})
         return changes, truncated
-
-    def changes(self) -> list[dict]:
-        return self._changes_result()[0]
 
     def diff(self) -> dict:
         files_output = self._git_output("diff", "--name-status", "--ignore-submodules=none")
