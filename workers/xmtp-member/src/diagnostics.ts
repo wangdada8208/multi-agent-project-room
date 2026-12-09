@@ -17,6 +17,9 @@ function secretValues(env: NodeJS.ProcessEnv): string[] {
 export function redactSensitiveText(input: string, env: NodeJS.ProcessEnv = process.env): string {
   let out = input;
   out = out.replace(/-----BEGIN [A-Z0-9_ -]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z0-9_ -]*PRIVATE KEY-----|$)/gi, "[redacted-private-key-pem]");
+  out = out.replace(/\b(?:https?|wss?):\/\/[^\s"'<>]+/gi, (url) => (
+    url.replace(/([?&][^&#=]+=)[^&#]*/g, "$1[redacted-query]")
+  ));
   for (const secret of secretValues(env)) out = out.split(secret).join("[redacted-env]");
   out = out.replace(/Bearer\s+[A-Za-z0-9._~+/=-]{6,}/gi, "Bearer [redacted]");
   out = out.replace(/\b(?:sk|pk|api|key|token|secret)-[A-Za-z0-9_-]{6,}\b/gi, "[redacted-token]");
@@ -40,12 +43,22 @@ function redactValue(value: unknown, env: NodeJS.ProcessEnv, depth = 0): unknown
   if (typeof value === "string") return redactSensitiveText(value, env).slice(-MAX_FIELD_CHARS);
   if (typeof value === "number" || typeof value === "boolean" || value === null) return value;
   if (Array.isArray(value)) return depth >= 3 ? "[truncated]" : value.slice(0, 20).map((item) => redactValue(item, env, depth + 1));
-  if (value && typeof value === "object") {
+  if (value && typeof value === "object" && !(value instanceof Error)) {
     if (depth >= 3) return "[truncated]";
     const out: Record<string, unknown> = {};
     for (const [key, item] of Object.entries(value).slice(0, 40)) {
       out[key] = SENSITIVE_KEY_RE.test(key) ? "[redacted]" : redactValue(item, env, depth + 1);
     }
+    return out;
+  }
+  if (value instanceof Error) {
+    if (depth >= 5) return "[truncated]";
+    const out: Record<string, unknown> = {
+      name: redactSensitiveText(value.name, env).slice(-MAX_FIELD_CHARS),
+      message: redactSensitiveText(value.message, env).slice(-MAX_FIELD_CHARS),
+    };
+    if ("cause" in value) out.cause = redactValue(value.cause, env, depth + 1);
+    if (value instanceof AggregateError) out.errors = redactValue(value.errors, env, depth + 1);
     return out;
   }
   return String(value);

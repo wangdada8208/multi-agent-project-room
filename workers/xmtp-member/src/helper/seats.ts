@@ -1,7 +1,7 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { constants } from "node:fs";
-import { chmod, lstat, mkdir, open, readdir, readFile, rename, rm } from "node:fs/promises";
+import { chmod, lstat, mkdir, open, readdir, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import type { EngineConfig } from "../engines/types.ts";
 import { memberAccess, type MemberAccess } from "../capabilities.ts";
@@ -19,9 +19,10 @@ import type { WorkstreamHeartbeatReporter } from "./workstreamHeartbeatReporter.
 import { appendDiagnosticEvent } from "../diagnostics.ts";
 import { redactSensitiveText } from "../diagnostics.ts";
 import { structuredErrorInfo, StructuredOperationError, type StructuredErrorCode, type StructuredErrorInfo } from "../structuredError.ts";
-import { writeJsonSecure } from "../secureFile.ts";
+import { readStateFileNoFollow, writeJsonSecure } from "../secureFile.ts";
 
 export const SEAT_PORT_BASE = 8791;
+const SEAT_RECORD_MAX_BYTES = 1024 * 1024;
 
 const XMTP_PRIVATE_KEY_RE = /^0x[0-9a-fA-F]{64}$/;
 const XMTP_ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/;
@@ -34,8 +35,12 @@ function validIsoDate(value: unknown): value is string {
   return typeof value === "string" && value.length <= 64 && Number.isFinite(Date.parse(value));
 }
 
+function hasMagicSeatRecordKey(value: object): boolean {
+  return ["__proto__", "constructor", "prototype"].some((key) => Object.prototype.hasOwnProperty.call(value, key));
+}
+
 function isSeatRecordShape(value: unknown): value is SeatRecord {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  if (!value || typeof value !== "object" || Array.isArray(value) || hasMagicSeatRecordKey(value)) return false;
   const record = value as Partial<SeatRecord>;
   if (!SEAT_ID_RE.test(record.seatId || "")) return false;
   if (!boundedPlainText(record.agentKey, 128) || !boundedPlainText(record.roomId, 128)) return false;
@@ -63,7 +68,26 @@ function parseSeatRecord(text: string, expectedSeatId: string): SeatRecord {
     throw new Error("seat_record_invalid");
   }
   if (!isSeatRecordShape(parsed) || parsed.seatId !== expectedSeatId) throw new Error("seat_record_invalid");
-  return parsed;
+  const clean: SeatRecord = {
+    seatId: parsed.seatId,
+    agentKey: parsed.agentKey,
+    roomId: parsed.roomId,
+    roomName: parsed.roomName,
+    agentUsername: parsed.agentUsername,
+    xmtpWalletKey: parsed.xmtpWalletKey,
+    xmtpDbEncryptionKey: parsed.xmtpDbEncryptionKey,
+    xmtpAddress: parsed.xmtpAddress,
+    xmtpGroupId: parsed.xmtpGroupId,
+    allowedSenders: [...parsed.allowedSenders],
+    agentToken: parsed.agentToken,
+    consolePort: parsed.consolePort,
+    createdAt: parsed.createdAt,
+  };
+  if (parsed.ownerXmtpAddress !== undefined) clean.ownerXmtpAddress = parsed.ownerXmtpAddress;
+  if (parsed.responseMode !== undefined) clean.responseMode = parsed.responseMode;
+  if (parsed.pausedAt !== undefined) clean.pausedAt = parsed.pausedAt;
+  if (parsed.pausedSource !== undefined) clean.pausedSource = parsed.pausedSource;
+  return clean;
 }
 
 export function nextFreeConsolePort(usedPorts: Iterable<number>): number {
@@ -128,7 +152,11 @@ export function createSeatStore(rootDir: string): SeatStore {
     }
     assertSecureMode(dirSt.mode & 0o777, `seat directory ${seatId}`);
     assertSecureMode(st.mode & 0o777, `seat record ${seatId}`);
-    return parseSeatRecord(await readFile(file, "utf8"), seatId);
+    const text = await readStateFileNoFollow(file, "seat record", SEAT_RECORD_MAX_BYTES, { requirePrivate: true });
+    if (text === null) return null;
+    const dirStAfter = await lstat(dirOf(seatId));
+    if (dirStAfter.dev !== dirSt.dev || dirStAfter.ino !== dirSt.ino) throw new Error(`refusing to read seat directory ${seatId}: directory changed`);
+    return parseSeatRecord(text, seatId);
   };
 
   const listRecords = async (): Promise<SeatRecord[]> => {

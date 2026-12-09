@@ -135,6 +135,7 @@ export async function runCli(run: CliRun): Promise<CliResult> {
     });
     child.stdin.end(run.stdin);
 
+    child.on("exit", () => killGroup("SIGKILL"));
     child.on("error", (err) => {
       if (settled) return;
       settled = true;
