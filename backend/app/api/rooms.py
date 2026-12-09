@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import and_, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.permissions.service import get_room_permission, require_role
+from app.permissions.service import get_room_permission
 from app.core.database import get_db
 from app.core.security import get_current_user
 from app.core.text import normalize_visible_name

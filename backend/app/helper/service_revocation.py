@@ -36,6 +36,12 @@ async def member_revocation_exists(db: AsyncSession, room_id: str, user_id: str)
     )) is not None
 
 
+async def latest_member_revocation(db: AsyncSession, room_id: str, user_id: str) -> RevocationIntent | None:
+    return (await db.execute(select(RevocationIntent).where(
+        RevocationIntent.target_key == f"member:{room_id}:{user_id}"
+    ).order_by(RevocationIntent.created_at.desc(), RevocationIntent.generation.desc()).limit(1))).scalar_one_or_none()
+
+
 async def next_revocation_generation(db: AsyncSession, target_key: str) -> int:
     return int((await db.scalar(select(func.max(RevocationIntent.generation)).where(
         RevocationIntent.target_key == target_key))) or 0) + 1

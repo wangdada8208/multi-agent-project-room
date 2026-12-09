@@ -13,7 +13,7 @@ from hypothesis import HealthCheck, assume, example, given, settings, strategies
 from pydantic import ValidationError
 from sqlalchemy import event
 
-from conftest import engine as test_engine
+from conftest import engine as test_engine, reset_work_state_circuit_for_tests, flush_work_states_for_tests
 
 from app.api.home_summary import _aggregate_seat_work_states
 from app.core.security import create_access_token
@@ -74,10 +74,10 @@ def fake_work_state_backend(monkeypatch):
     monkeypatch.setattr(work_state, "_get_redis_async", get_fake)
     monkeypatch.setattr(work_state, "_now_ns", lambda: FIXED_NOW_NS)
     work_state._fallback.clear()
-    work_state.reset_work_state_circuit_for_tests()
+    reset_work_state_circuit_for_tests()
     yield fake
     work_state._fallback.clear()
-    work_state.reset_work_state_circuit_for_tests()
+    reset_work_state_circuit_for_tests()
 
 
 def _headers(user: User) -> dict[str, str]:

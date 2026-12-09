@@ -6,6 +6,7 @@ import json
 from dataclasses import dataclass
 
 import pytest
+from conftest import flush_work_states_for_tests, reset_work_state_circuit_for_tests
 import pytest_asyncio
 from sqlalchemy import select
 
@@ -71,7 +72,7 @@ class FakeRedis:
 @pytest.fixture(autouse=True)
 def fake_redis(monkeypatch):
     work_state._fallback.clear()
-    work_state.reset_work_state_circuit_for_tests()
+    reset_work_state_circuit_for_tests()
     fake = FakeRedis()
 
     async def get_fake():
@@ -80,7 +81,7 @@ def fake_redis(monkeypatch):
     monkeypatch.setattr(work_state, "_get_redis_async", get_fake)
     yield fake
     work_state._fallback.clear()
-    work_state.reset_work_state_circuit_for_tests()
+    reset_work_state_circuit_for_tests()
 
 
 def headers(user):

@@ -13,7 +13,7 @@ from httpx import ASGITransport, AsyncClient
 from hypothesis import HealthCheck, given, settings as hypothesis_settings, strategies as st
 from starlette.websockets import WebSocketDisconnect
 
-from conftest import engine as test_engine
+from conftest import engine as test_engine, reset_session_state_for_tests
 
 import app.auth.routes as auth_routes
 import app.chat.ws_handler as ws_handler
@@ -201,7 +201,7 @@ async def test_knowledge_doc_ids_do_not_oracle_cross_room_existence(client, db, 
 
 @pytest.mark.asyncio
 async def test_live_ws_ticket_honours_revoke_before_even_without_exact_tombstone(db, monkeypatch):
-    security.reset_session_state_for_tests()
+    reset_session_state_for_tests()
     monkeypatch.setattr(security, "_get_redis_sync", lambda: None)
     monkeypatch.setattr(security, "_memory_fallback_allowed", lambda: True)
     user = User(
@@ -250,14 +250,14 @@ async def test_live_ws_ticket_honours_revoke_before_even_without_exact_tombstone
     try:
         await ws_handler.handle_chat(socket, room.id, ticket=ticket)
     finally:
-        security.reset_session_state_for_tests()
+        reset_session_state_for_tests()
 
     assert not [frame for frame in socket.sent_messages if frame.get("type") == "pong"]
     assert socket.closed_code == 4003
 
 
 def test_create_access_token_fails_closed_when_human_session_cannot_be_indexed(monkeypatch):
-    security.reset_session_state_for_tests()
+    reset_session_state_for_tests()
     monkeypatch.setattr(security, "_get_redis_sync", lambda: None)
     monkeypatch.setattr(security, "_memory_fallback_allowed", lambda: False)
     try:
@@ -266,11 +266,11 @@ def test_create_access_token_fails_closed_when_human_session_cannot_be_indexed(m
         assert excinfo.value.status_code == 503
         assert excinfo.value.detail == "Session indexing unavailable"
     finally:
-        security.reset_session_state_for_tests()
+        reset_session_state_for_tests()
 
 
 def test_shared_revoke_before_generation_has_a_bounded_redis_ttl():
-    security.reset_session_state_for_tests()
+    reset_session_state_for_tests()
     client = security._get_redis_sync()
     assert client is not None, "Wave 110B requires the configured real Redis test service"
     user_id = f"w110-redis-{uuid.uuid4().hex[:12]}"
@@ -284,12 +284,12 @@ def test_shared_revoke_before_generation_has_a_bounded_redis_ttl():
         assert 0 < ttl <= max(configured_bound, 120) + 61
     finally:
         client.delete(security._revoked_before_key(user_id), security._session_index_key(user_id), security._revoked_key(sid))
-        security.reset_session_state_for_tests()
+        reset_session_state_for_tests()
 
 
 @pytest.mark.parametrize("bad_exp", [None, "not-a-number", [], {}, float("nan"), float("inf")])
 def test_ws_ticket_malformed_cache_payload_fails_closed_without_exception(monkeypatch, bad_exp):
-    security.reset_session_state_for_tests()
+    reset_session_state_for_tests()
     monkeypatch.setattr(security, "_get_redis_sync", lambda: None)
     monkeypatch.setattr(security, "_memory_fallback_allowed", lambda: True)
     user_id = f"w110-cache-{uuid.uuid4().hex[:8]}"
@@ -309,11 +309,11 @@ def test_ws_ticket_malformed_cache_payload_fails_closed_without_exception(monkey
         security._memory_ws_tickets[key]["exp"] = bad_exp
         assert security.consume_ws_ticket(ticket) is None
     finally:
-        security.reset_session_state_for_tests()
+        reset_session_state_for_tests()
 
 
 def test_ws_ticket_non_object_cache_payload_fails_closed_without_exception(monkeypatch):
-    security.reset_session_state_for_tests()
+    reset_session_state_for_tests()
     monkeypatch.setattr(security, "_get_redis_sync", lambda: None)
     monkeypatch.setattr(security, "_memory_fallback_allowed", lambda: True)
     monkeypatch.setattr(security, "_prune_memory", lambda *args, **kwargs: None)
@@ -322,7 +322,7 @@ def test_ws_ticket_non_object_cache_payload_fails_closed_without_exception(monke
         security._memory_ws_tickets[security._ticket_key(ticket)] = ["not", "a", "claim", "object"]
         assert security.consume_ws_ticket(ticket) is None
     finally:
-        security.reset_session_state_for_tests()
+        reset_session_state_for_tests()
 
 
 @given(bad_iat=st.one_of(st.none(), st.text(), st.binary(), st.lists(st.integers(), max_size=2)))
@@ -334,7 +334,7 @@ def test_ws_ticket_non_object_cache_payload_fails_closed_without_exception(monke
     suppress_health_check=[HealthCheck.function_scoped_fixture],
 )
 def test_ws_ticket_property_malformed_session_times_are_never_live(monkeypatch, bad_iat):
-    security.reset_session_state_for_tests()
+    reset_session_state_for_tests()
     monkeypatch.setattr(security, "_get_redis_sync", lambda: None)
     monkeypatch.setattr(security, "_memory_fallback_allowed", lambda: True)
     user_id = f"w110-prop-{uuid.uuid4().hex[:8]}"
@@ -354,4 +354,4 @@ def test_ws_ticket_property_malformed_session_times_are_never_live(monkeypatch, 
         security._memory_ws_tickets[key]["iat"] = bad_iat
         assert security.consume_ws_ticket(ticket) is None
     finally:
-        security.reset_session_state_for_tests()
+        reset_session_state_for_tests()

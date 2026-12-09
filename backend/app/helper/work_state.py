@@ -549,30 +549,3 @@ async def get_room_seat_work_states(room_id: str, seat_ids: list[str]) -> dict[s
         )
         for seat_id, key in zip(seat_ids, keys)
     }
-
-
-async def flush_work_states_for_tests() -> None:
-    """Drop only this module's keys, and only in a test/reset-approved Redis."""
-    _fallback.clear()
-    client = await _get_redis_async()
-    if client is None or not redis_settings.can_reset_redis():
-        return
-    keys = []
-    try:
-        async for raw_key in client.scan_iter(match=f"{_KEY_PREFIX}*", count=500):
-            key = _decode_key(raw_key)
-            if key is not None and key.startswith(_KEY_PREFIX):
-                keys.append(key)
-        if keys:
-            await client.delete(*keys)
-    except Exception:
-        await _trip_breaker_async(client)
-
-
-def reset_work_state_circuit_for_tests() -> None:
-    global _redis_async_client, _redis_async_loop, _redis_opened_at, _redis_state
-    _redis_async_client = None
-    _redis_async_loop = None
-    _clear_redis_async_clients()
-    _redis_opened_at = 0.0
-    _redis_state = _STATE_CLOSED

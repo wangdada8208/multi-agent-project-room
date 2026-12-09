@@ -49,12 +49,32 @@ from app.chat.ws_handler import handle_chat
 
 from app.a2a.sse_sweeper import SSEQuotaSweeper
 from app.core.observability import install_redacting_filter
+from app.core.json_boundary import MAX_HTTP_JSON_BODY_BYTES, json_depth_exceeded, json_text_has_forbidden_escape
 
 settings = get_settings()
 logger = logging.getLogger(__name__)
 
 # Ensure logging filters are installed immediately upon module import
 install_redacting_filter()
+
+
+async def _buffer_json_request_body(receive):
+    """Buffer one bounded JSON body while preserving exact chunk replay order."""
+    messages = []
+    total_size = 0
+    limit = MAX_HTTP_JSON_BODY_BYTES
+    while True:
+        message = await receive()
+        messages.append(message)
+        if message["type"] == "http.request":
+            total_size += len(message.get("body", b""))
+            if total_size > limit:
+                messages.clear()
+        if message["type"] != "http.request" or not message.get("more_body"):
+            break
+    body = b"".join(message.get("body", b"") for message in messages)
+    has_escaped_nul = b"\\u0000" in body
+    return messages, body, total_size > limit, has_escaped_nul
 
 
 class EmbeddedNulRejectionMiddleware:
@@ -102,20 +122,27 @@ class EmbeddedNulRejectionMiddleware:
         messages = []
 
         if not rejected and self._is_json_content_type(scope.get("headers", [])):
-            while True:
-                message = await receive()
-                messages.append(message)
-                if message["type"] != "http.request" or not message.get("more_body"):
-                    break
+            messages, body, too_large, has_escaped_nul = await _buffer_json_request_body(receive)
+            if too_large:
+                response = JSONResponse({"detail": "JSON body too large"}, status_code=413)
+                await response(scope, receive, send)
+                return
             if messages and messages[-1]["type"] == "http.request":
-                body = b"".join(message.get("body", b"") for message in messages)
-                if body and b"\\u0000" in body:
+                if body and has_escaped_nul:
                     try:
                         parsed = json.loads(body)
                     except (UnicodeDecodeError, ValueError, RecursionError):
                         parsed = None
                     if parsed is not None and self._json_contains_nul(parsed):
                         rejected = True
+                if json_depth_exceeded(body):
+                    response = JSONResponse({"detail": "Invalid JSON body"}, status_code=400)
+                    await response(scope, receive, send)
+                    return
+                if not rejected and body and json_text_has_forbidden_escape(body):
+                    response = JSONResponse({"detail": "JSON body contains invalid Unicode"}, status_code=422)
+                    await response(scope, receive, send)
+                    return
 
         if rejected:
             response = JSONResponse({"detail": "NUL characters are not accepted"}, status_code=422)
