@@ -27,6 +27,7 @@ from fastapi import WebSocket, WebSocketDisconnect, Query
 from sqlalchemy import select, func
 
 from app.core.database import async_session
+from app.core.json_boundary import json_depth_exceeded, json_text_has_forbidden_escape
 from app.config import get_settings
 from app.core.security import (
     consume_ws_ticket,
@@ -52,6 +53,7 @@ logger = logging.getLogger(__name__)
 MAX_FRAME_BYTES = 65536
 MAX_FRAME_RATE_PER_SECOND = 10.0
 MAX_FRAME_BURST = 240
+MAX_FRAME_JSON_DEPTH = 32
 
 
 class FrameRateLimiter:
@@ -101,9 +103,14 @@ async def _receive_frame(websocket):
     body = frame.get("text")
     if body is None:
         body = frame.get("bytes") or b""
-    size = len(body.encode("utf-8")) if isinstance(body, str) else len(body)
+    try:
+        size = len(body.encode("utf-8")) if isinstance(body, str) else len(body)
+    except UnicodeEncodeError:
+        raise FrameRejected("invalid_frame") from None
     if size > MAX_FRAME_BYTES:
         raise FrameRejected("frame_too_large")
+    if json_depth_exceeded(body, MAX_FRAME_JSON_DEPTH) or json_text_has_forbidden_escape(body):
+        raise FrameRejected("invalid_frame")
     try:
         return json.loads(body)
     except (ValueError, UnicodeDecodeError):

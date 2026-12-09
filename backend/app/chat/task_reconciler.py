@@ -5,7 +5,7 @@ import random
 from collections import OrderedDict
 from datetime import timedelta
 
-from sqlalchemy import select, update, func, or_
+from sqlalchemy import select, func, or_
 
 from app.a2a.models import A2ATask, TaskEvent
 from app.a2a.task_service import ACTIVE_STATUSES

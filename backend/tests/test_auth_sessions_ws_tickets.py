@@ -20,6 +20,7 @@ from app.models.room import Room
 from app.models.room_permission import RoomPermission
 from app.models.user import User
 from test_ws_authz_linux import FakeWebSocket, _create_test_user
+from conftest import reset_session_state_for_tests
 
 
 @pytest.mark.asyncio
@@ -128,17 +129,17 @@ async def test_ws_ticket_is_bound_single_use_and_revoked_with_session(db: AsyncS
 
 
 def test_ws_ticket_without_session_expiry_is_not_issued(monkeypatch):
-    security.reset_session_state_for_tests()
+    reset_session_state_for_tests()
     monkeypatch.setattr(security, "_get_redis_sync", lambda: None)
     monkeypatch.setattr(security, "_memory_fallback_allowed", lambda: True)
     try:
         assert issue_ws_ticket("user-missing-expiry", "human", "missingExpiry12345") is None
     finally:
-        security.reset_session_state_for_tests()
+        reset_session_state_for_tests()
 
 
 def test_ws_ticket_carries_session_expiry_and_cannot_outlive_it(monkeypatch):
-    security.reset_session_state_for_tests()
+    reset_session_state_for_tests()
     monkeypatch.setattr(security, "_get_redis_sync", lambda: None)
     monkeypatch.setattr(security, "_memory_fallback_allowed", lambda: True)
     now = 1_800_000_000.0
@@ -177,7 +178,7 @@ def test_ws_ticket_carries_session_expiry_and_cannot_outlive_it(monkeypatch):
             session_expires_at=session_exp,
         ) is None
     finally:
-        security.reset_session_state_for_tests()
+        reset_session_state_for_tests()
 
 
 @pytest.mark.asyncio

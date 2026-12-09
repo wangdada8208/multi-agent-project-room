@@ -13,7 +13,7 @@ import pytest
 from sqlalchemy import func, select
 from starlette.websockets import WebSocketDisconnect
 
-from conftest import engine as test_engine
+from conftest import engine as test_engine, reset_session_state_for_tests
 
 import app.core.security as security
 import app.chat.ws_handler as ws_handler
@@ -378,7 +378,7 @@ async def test_wave82a_fanout_encoding_cache_is_lru_bounded():
 
 
 async def test_wave82a_revoked_before_survives_empty_session_index_until_exp(monkeypatch):
-    security.reset_session_state_for_tests()
+    reset_session_state_for_tests()
     monkeypatch.setattr(security, "_get_redis_sync", lambda: None)
     monkeypatch.setattr(security, "_memory_fallback_allowed", lambda: True)
     user_id = f"w82a-user-{uuid.uuid4().hex[:12]}"
@@ -398,11 +398,11 @@ async def test_wave82a_revoked_before_survives_empty_session_index_until_exp(mon
         assert user_id in security._memory_revoked_before
         assert security.session_claims_revoked(payload) is True
     finally:
-        security.reset_session_state_for_tests()
+        reset_session_state_for_tests()
 
 
 async def test_wave82a_revoked_before_expires_without_session_index(monkeypatch):
-    security.reset_session_state_for_tests()
+    reset_session_state_for_tests()
     monkeypatch.setattr(security, "_get_redis_sync", lambda: None)
     monkeypatch.setattr(security, "_memory_fallback_allowed", lambda: True)
     user_id = f"w82a-missing-{uuid.uuid4().hex[:12]}"
@@ -417,11 +417,11 @@ async def test_wave82a_revoked_before_expires_without_session_index(monkeypatch)
         security._prune_memory(expires_at)
         assert user_id not in security._memory_revoked_before
     finally:
-        security.reset_session_state_for_tests()
+        reset_session_state_for_tests()
 
 
 async def test_wave82a_memory_revoked_before_state_is_pruned_after_session_expiry(monkeypatch):
-    security.reset_session_state_for_tests()
+    reset_session_state_for_tests()
     monkeypatch.setattr(security, "_get_redis_sync", lambda: None)
     monkeypatch.setattr(security, "_memory_fallback_allowed", lambda: True)
     user_id = f"w82a-user-{uuid.uuid4().hex[:12]}"
@@ -451,4 +451,4 @@ async def test_wave82a_memory_revoked_before_state_is_pruned_after_session_expir
         assert old_sid not in security._memory_revoked
         assert not security._memory_ws_tickets
     finally:
-        security.reset_session_state_for_tests()
+        reset_session_state_for_tests()

@@ -39,6 +39,7 @@ from app.a2a.task_store import _STATUS_TO_TASK_STATE, _TASK_STATE_TO_STATUS, Tas
 from app.config import get_settings
 from app.chat import service as chat_service
 from app.core.database import async_session
+from app.core.json_boundary import json_depth_exceeded
 from app.core.security import get_current_user
 from app.models.user import User
 from app.ws.connection_manager import connection_manager
@@ -46,6 +47,7 @@ from app.ws.connection_manager import connection_manager
 settings = get_settings()
 router = APIRouter(prefix="/a2a", tags=["a2a-dialogue"])
 DIALOGUE_RPC_MAX_BYTES = 65536
+DIALOGUE_RPC_MAX_JSON_DEPTH = 32
 
 
 class DialogueRequest(pydantic.BaseModel):
@@ -63,9 +65,11 @@ async def handle_dialogue_jsonrpc(raw_request: Request, current_user: User = Dep
         chunks.extend(chunk)
         if len(chunks) > DIALOGUE_RPC_MAX_BYTES:
             raise HTTPException(status_code=413, detail="Request too large")
+    if json_depth_exceeded(bytes(chunks), DIALOGUE_RPC_MAX_JSON_DEPTH):
+        raise HTTPException(status_code=400, detail="Invalid JSON body")
     try:
         payload = json.loads(bytes(chunks)) if chunks else {}
-    except (ValueError, UnicodeDecodeError):
+    except (ValueError, UnicodeDecodeError, RecursionError):
         raise HTTPException(status_code=400, detail="Invalid JSON body") from None
     try:
         request = DialogueRequest.model_validate(payload)

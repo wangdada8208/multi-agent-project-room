@@ -29,6 +29,7 @@ from app.a2a.sse_global_quota import LEASE_METADATA
 from app.models import room_share as _room_share_models
 from app.main import app
 from app.core import database as core_database
+from app.core import security as security_module
 from app.core.database import Base, get_db
 from app.a2a import task_manager as a2a_task_manager
 from app.a2a import server as a2a_server
@@ -38,6 +39,45 @@ from app.ws.connection_manager import connection_manager
 from app.auth import email_otp as email_otp_module
 from app.auth import google_oauth as google_oauth_module
 from app.auth.rate_limit import _attempts, _blocked_until, _flush_redis_state
+from app.helper import work_state as work_state_module
+
+
+def reset_session_state_for_tests() -> None:
+    """Clear only process-local auth session state; Redis keys expire naturally."""
+    with security_module._memory_lock:
+        security_module._memory_revoked.clear()
+        security_module._memory_revoked_before.clear()
+        security_module._memory_session_index.clear()
+        security_module._memory_ws_tickets.clear()
+    with security_module._redis_lock:
+        security_module._redis_down_until = 0.0
+        security_module._close_redis_client()
+
+
+async def flush_work_states_for_tests() -> None:
+    """Drop only this module's keys, and only in a test/reset-approved Redis."""
+    work_state_module._fallback.clear()
+    client = await work_state_module._get_redis_async()
+    if client is None or not work_state_module.redis_settings.can_reset_redis():
+        return
+    keys = []
+    try:
+        async for raw_key in client.scan_iter(match=f"{work_state_module._KEY_PREFIX}*", count=500):
+            key = work_state_module._decode_key(raw_key)
+            if key is not None and key.startswith(work_state_module._KEY_PREFIX):
+                keys.append(key)
+        if keys:
+            await client.delete(*keys)
+    except Exception:
+        await work_state_module._trip_breaker_async(client)
+
+
+def reset_work_state_circuit_for_tests() -> None:
+    work_state_module._redis_async_client = None
+    work_state_module._redis_async_loop = None
+    work_state_module._clear_redis_async_clients()
+    work_state_module._redis_opened_at = 0.0
+    work_state_module._redis_state = work_state_module._STATE_CLOSED
 
 
 def reset_email_otp_state() -> None:

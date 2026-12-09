@@ -19,7 +19,7 @@ from app.core.eip191 import (
 )
 from app.core.security import bearer_scheme, get_current_user
 from app.core.timestamps import as_utc
-from app.helper.service_revocation import member_revocation_exists
+from app.helper.service_revocation import active_revocation_for_room_user, latest_member_revocation, member_revocation_exists
 from app.models.room import Room
 from app.models.room_invite_redemption import RoomInviteRedemption
 from app.models.room_permission import RoomPermission
@@ -124,13 +124,14 @@ async def accept_room_invite(
 
     from app.api.invites import _consume_invite_use
 
+    await _lock_active_room_for_invite_write(db, invite.room_id)
+    if await active_revocation_for_room_user(db, invite.room_id, current_user.id) is not None:
+        raise HTTPException(status_code=409, detail="该成员仍在撤权核对中，请等原房主确认后再邀请")
+    latest_revocation = await latest_member_revocation(db, invite.room_id, current_user.id)
+    if latest_revocation is not None and as_utc(invite.created_at) <= as_utc(latest_revocation.created_at):
+        raise HTTPException(status_code=409, detail="该成员已被移出房间，请等房主重新邀请")
     if not await _consume_invite_use(db, token, room_id=invite.room_id):
         await _raise_invite_capacity_failure(db, token, now, "邀请链接已被使用")
-
-    room = await db.get(Room, invite.room_id)
-    if room is None or not room.is_active:
-        await db.rollback()
-        raise HTTPException(status_code=404, detail="房间不存在或已关闭")
 
     perm = RoomPermission(
         room_id=invite.room_id,
