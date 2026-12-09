@@ -163,6 +163,10 @@ import model66_wave112c_frontend_auth_unlock_permissions_bounds as m66_wave112c 
 import model66_wave120d_member_diagnostics_process_state_bounds as m66_wave120d  # noqa: E402
 import model66_wave121d_member_cancellation_state_cleanup_bounds as m66_wave121d  # noqa: E402
 import model66_wave118b_backend_task_expiry_download_export_bounds as m66_wave118b  # noqa: E402
+import model67_wave113c_frontend_login_register_recovery_bounds as m67_login113c  # noqa: E402
+import model67_wave113c_frontend_permissions_invites_house_rules_bounds as m67_permissions113c  # noqa: E402
+import model67_wave119b_backend_sse_quota_concurrency_bounds as m67_sse119b  # noqa: E402
+import model67_wave122d_member_grant_turn_workstate_bounds as m67_member122d  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -331,6 +335,10 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m66_wave120d.run_checks(mutate=mutate))
     checks.extend(m66_wave121d.run_checks(mutate=mutate))
     checks.extend(m66_wave118b.run_checks(mutate=mutate))
+    checks.extend(m67_login113c.run_checks(mutate=mutate))
+    checks.extend(m67_permissions113c.run_checks(mutate=mutate))
+    checks.extend(m67_sse119b.run_checks(mutate=mutate))
+    checks.extend(m67_member122d.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
