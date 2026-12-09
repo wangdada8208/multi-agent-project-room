@@ -358,7 +358,7 @@
 .wb-tpl-opt[aria-checked="true"],
 .wb-tpl-opt--selected {
   border-color: var(--text-1);
-  box-shadow: var(--sh-2);
+  box-shadow: var(--sh-card);
 }
 
 .wb-tpl-opt__check {

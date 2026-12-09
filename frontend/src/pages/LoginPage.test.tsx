@@ -71,6 +71,7 @@ describe("LoginPage", () => {
         <MemoryRouter initialEntries={[initialEntry]}>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<LoginPage />} />
             <Route path="*" element={<LocationEcho />} />
           </Routes>
         </MemoryRouter>,
@@ -92,6 +93,18 @@ describe("LoginPage", () => {
       await flush();
       expect(host.textContent).toContain("输入已有账号即可进入；首次使用请先切到「注册」。");
       expect(host.textContent).not.toContain("首次登录会自动为你创建账户");
+    } finally {
+      unmount();
+    }
+  });
+
+  it("opens the register form directly at /register", async () => {
+    mockProviders(fetcher);
+    const { host, unmount } = mountLogin("/register");
+    try {
+      await flush();
+      expect(host.textContent).toContain("创建账户");
+      expect(host.querySelector("#auth-reg-email")).not.toBeNull();
     } finally {
       unmount();
     }

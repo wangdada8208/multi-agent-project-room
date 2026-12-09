@@ -26,10 +26,6 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-::selection {
-  background: var(--info-bg);
-}
-
 h1,
 h2,
 h3,
