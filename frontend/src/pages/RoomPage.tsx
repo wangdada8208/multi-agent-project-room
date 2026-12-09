@@ -721,3 +721,5 @@ function RoomPageContent() {
 export function RoomPage() {
   return <AppQueryProvider><RoomPageContent /></AppQueryProvider>;
 }
+
+export default RoomPage;
