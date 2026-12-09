@@ -30,8 +30,27 @@ const DEFAULT_MAX_PENDING_EVENTS = 64;
 
 type OutboxTextRead = { status: "ok"; text: string } | { status: "too_large" };
 
-export async function readOutboxTextBounded(filePath: string, maxBytes: number): Promise<OutboxTextRead> {
-  const handle = await open(filePath, constants.O_RDONLY | constants.O_NOFOLLOW);
+type OpenedOutboxFile = {
+  stat: () => Promise<{ isFile: () => boolean }>;
+  read: (buffer: Buffer, offset: number, length: number, position: number | null) => Promise<{ bytesRead: number }>;
+  close: () => Promise<void>;
+};
+
+async function readOutboxChunks(handle: OpenedOutboxFile, bytes: Buffer): Promise<number> {
+  let bytesRead = 0;
+  while (bytesRead < bytes.length) {
+    const remaining = bytes.length - bytesRead;
+    const result = await handle.read(bytes, bytesRead, remaining, null);
+    if (!Number.isInteger(result.bytesRead) || result.bytesRead < 0 || result.bytesRead > remaining) {
+      throw new Error("unsafe_outbox_read");
+    }
+    if (result.bytesRead === 0) break;
+    bytesRead += result.bytesRead;
+  }
+  return bytesRead;
+}
+
+export async function readOpenedOutboxTextBounded(handle: OpenedOutboxFile, maxBytes: number): Promise<OutboxTextRead> {
   const fileInfo = await handle.stat();
   if (!fileInfo.isFile()) {
     await handle.close();
@@ -40,12 +59,17 @@ export async function readOutboxTextBounded(filePath: string, maxBytes: number):
   const bytes = Buffer.alloc(maxBytes + 1);
   let bytesRead = 0;
   try {
-    bytesRead = (await handle.read(bytes, 0, bytes.length, 0)).bytesRead;
+    bytesRead = await readOutboxChunks(handle, bytes);
   } finally {
     await handle.close();
   }
   if (bytesRead > maxBytes) return { status: "too_large" };
   return { status: "ok", text: bytes.toString("utf8", 0, bytesRead) };
+}
+
+export async function readOutboxTextBounded(filePath: string, maxBytes: number): Promise<OutboxTextRead> {
+  const handle = await open(filePath, constants.O_RDONLY | constants.O_NOFOLLOW);
+  return readOpenedOutboxTextBounded(handle, maxBytes);
 }
 
 const USAGE = "用法: mapr bridge [--invite <邀请链接或令牌> | --group <群 ID>] [--hub <地址>] [--name <名>] [--state-dir <目录>] [--env dev|production|local] [--wait <秒>] [--poll-ms <毫秒>] [--exec <命令>] [--wake-url <URL>] [--wake-key-env <环境变量名>]";

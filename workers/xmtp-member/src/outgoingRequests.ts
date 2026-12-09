@@ -1,6 +1,6 @@
 import { normalizeScope } from "./canonical.ts";
 import { isAddress } from "./envelope.ts";
-import { readStateFileNoFollow, writeJsonSecure } from "./secureFile.ts";
+import { readStateFileNoFollow as readStateFileNoFollowWithLimit, writeJsonSecure } from "./secureFile.ts";
 
 /**
  * 出站请求登记：本机向别人 worker 发出的每个请求都落盘（0600 原子写）。
@@ -27,10 +27,15 @@ export interface OutgoingRequestRecord {
 }
 
 const MAX_ENTRIES = 1000;
+const MAX_REGISTRY_BYTES = 1024 * 1024;
 const MAX_REQUEST_ID_CHARS = 64;
 const MAX_SCOPE_CHARS = 64;
 const MAX_HASH_CHARS = 128;
 const MAX_GRANT_ID_CHARS = 128;
+
+function readStateFileNoFollow(file: string, label: string): Promise<string | null> {
+  return readStateFileNoFollowWithLimit(file, label, MAX_REGISTRY_BYTES);
+}
 
 function boundedText(value: unknown, maxChars: number): value is string {
   return typeof value === "string" && value.length > 0 && value.length <= maxChars;
