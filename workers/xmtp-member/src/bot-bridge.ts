@@ -599,6 +599,8 @@ interface BridgeDeps {
   xmtpCallTimeoutMs?: number;
   maxPendingEvents?: number;
   input?: NodeJS.ReadableStream;
+  outboxRetryBaseDelayMs?: number;
+  outboxRetryRandom?: () => number;
 }
 
 export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps: BridgeDeps = {}): Promise<void> {
@@ -866,7 +868,10 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
     io.stdout(`[bot-bridge] 已进群 ${roomGroup}，开始收发`);
 
     let flushing = false;
-    const outboxRetry = new OutboxRetryPolicy();
+    const outboxRetry = new OutboxRetryPolicy({
+      baseDelayMs: deps.outboxRetryBaseDelayMs,
+      random: deps.outboxRetryRandom,
+    });
     const flushOutbox = async () => {
       const active = activity?.signal;
       if (flushing || !active || signal.aborted || !outboxRetry.canRun()) return;
@@ -891,6 +896,7 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
               }
               text = read.text;
             } catch {
+              failed = true;
               if (!signal.aborted) io.stderr("[bot-bridge] 读取发件箱失败");
               continue;
             }

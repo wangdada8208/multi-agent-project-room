@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -153,7 +153,8 @@ test("loadHubRoomSettings: 缺失/损坏文件返回 null，正常文件往返�
     await writeFile(file, JSON.stringify({
       settings_version: 2,
       settings_json: { team_config_markdown: "排期交给 Claude", default_max_rounds: 5 },
-    }));
+    }), { mode: 0o600 });
+    await chmod(file, 0o600);
     const s = await loadHubRoomSettings(file);
     assert.equal(s?.version, 2);
     assert.equal(s?.teamConfigMarkdown, "排期交给 Claude");
