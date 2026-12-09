@@ -53,7 +53,8 @@ async def _seat_owner_user_id(db: AsyncSession, seat: AgentSeat) -> str | None:
 
 
 async def _can_manage_seat(db: AsyncSession, seat: AgentSeat, user: User) -> bool:
-    """Room-scoped seat owner or room owner may pause/resume/report group state."""
+    """Room seat management gate."""
+    await _lock_room_for_seat_lifecycle(db, seat.room_id)
     perm = await _room_permission(db, seat.room_id, user.id)
     if perm is not None and perm.role == "owner":
         return True
