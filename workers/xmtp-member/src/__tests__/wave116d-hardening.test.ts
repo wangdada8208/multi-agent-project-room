@@ -80,6 +80,26 @@ test("wave116d: persisted loop indexes are strict safe nonnegative integers", as
   });
 });
 
+test("wave116d: Unicode names and broadcast suffixes are not falsely treated as mention boundaries", () => {
+  fc.assert(
+    fc.property(fc.constantFrom("三", "王", "李"), (suffix) => {
+      assert.equal(decideReply({
+        text: `@张${suffix} 请看一下`,
+        selfName: "张",
+        participants: ["张", "Claude"],
+        turnIndex: 1,
+      }).reply, false);
+      assert.equal(decideReply({
+        text: `@全体${suffix} 请看一下`,
+        selfName: "Codex",
+        participants: [],
+        turnIndex: 0,
+      }).reply, false);
+    }),
+    { seed: propertySeed(116004), numRuns: PROPERTY_RUNS }
+  );
+});
+
 test("wave116d: malformed persisted turn indexes cannot crash mention scheduling", () => {
   fc.assert(
     fc.property(
