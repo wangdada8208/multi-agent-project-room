@@ -155,6 +155,9 @@ import model63_room_revocation_seat_cloud_lifecycle_bounds as m63_lifecycle  # n
 import model64_wave117b_backend_activity_redis_recovery_bounds as m64_backend117b  # noqa: E402
 import model64_wave119d_member_canonical_mcp_pairing_history_bounds as m64_member119d  # noqa: E402
 import model64_wave111c_encrypted_attachment_shell_keyboard_bounds as m64_frontend111c  # noqa: E402
+import model65_wave120d_member_sync_ledger_restart_bounds as m65_member120d  # noqa: E402
+import model65_wave112c_frontend_auth_recovery_fleet_approval_bounds as m65_frontend112c  # noqa: E402
+import model65_wave117b_agent_activity_merged_read_bounds as m65_backend117b  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -315,6 +318,9 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m64_backend117b.run_checks(mutate=mutate))
     checks.extend(m64_member119d.run_checks(mutate=mutate))
     checks.extend(m64_frontend111c.run_checks(mutate=mutate))
+    checks.extend(m65_member120d.run_checks(mutate=mutate))
+    checks.extend(m65_frontend112c.run_checks(mutate=mutate))
+    checks.extend(m65_backend117b.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
