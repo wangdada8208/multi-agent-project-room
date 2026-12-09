@@ -14,6 +14,7 @@ from app.models.room import Room
 from app.models.room_permission import RoomPermission
 from app.models.user import User
 from app.a2a import task_manager as tm
+from app.a2a.models import A2ATask
 from app.ws.connection_manager import connection_manager
 
 logger = logging.getLogger(__name__)
@@ -72,7 +73,10 @@ async def create_approval(
     validate_approval_metadata(metadata)
     task_id = (metadata or {}).get("task_id")
     if task_id:
-        task = await tm.get_task(str(task_id))
+        task_room_id = await db.scalar(
+            select(A2ATask.room_id).where(A2ATask.id == str(task_id))
+        )
+        task = {"room_id": task_room_id} if task_room_id is not None else None
         if task is None or task.get("room_id") != room_id:
             raise ValueError("task_id does not belong to this room")
 

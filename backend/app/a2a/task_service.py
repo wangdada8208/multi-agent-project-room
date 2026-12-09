@@ -16,6 +16,7 @@ from app.core.observability import metrics
 logger = logging.getLogger(__name__)
 
 TASK_EXPIRY_BATCH_SIZE = 200
+MAX_TASK_EVENT_SEQ = 2**31 - 1
 
 ACTIVE_STATUSES = ("submitted", "working", "input_required", "queued")
 TERMINAL_STATUSES = ("completed", "failed", "canceled")
@@ -91,15 +92,19 @@ async def _append_event(
     Uses atomic increment on parent task row (event_seq = event_seq + 1 RETURNING event_seq)
     to serialize concurrent transactions and prevent sequence collisions.
     """
+    if explicit_seq is not None and (
+        type(explicit_seq) is not int or not 1 <= explicit_seq <= MAX_TASK_EVENT_SEQ
+    ):
+        raise ValueError("Invalid task event sequence")
     clean_payload = sanitize_payload(payload) if payload is not None else None
 
     if explicit_seq is not None:
         next_seq = explicit_seq
     else:
-        # Atomic CAS increment on parent task row with RETURNING
+        # Atomic parent-row increment; the signed INTEGER boundary is part of the CAS.
         stmt = (
             update(A2ATask)
-            .where(A2ATask.id == task_id)
+            .where(A2ATask.id == task_id, A2ATask.event_seq < MAX_TASK_EVENT_SEQ)
             .values(event_seq=A2ATask.event_seq + 1)
             .returning(A2ATask.event_seq)
         )
