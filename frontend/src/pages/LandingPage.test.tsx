@@ -260,7 +260,7 @@ describe("LandingPage", () => {
       expect(heroCta.textContent).toContain("开始使用");
       expect(first.host.querySelector(".lp-nav__login")?.getAttribute("href")).toBe("/login");
       act(() => heroCta.click());
-      expect(first.host.querySelector('[data-testid="location"]')?.textContent).toBe("/login?mode=register");
+      expect(first.host.querySelector('[data-testid="location"]')?.textContent).toBe("/register");
     } finally {
       first.unmount();
     }

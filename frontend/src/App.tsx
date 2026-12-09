@@ -52,6 +52,7 @@ export function App() {
       >
         <Routes>
           <Route path="/login" element={<LoginRoute />} />
+          <Route path="/register" element={<LoginRoute />} />
           <Route path="/shared/:token" element={<SharedRoomPage />} />
           <Route path="/connect-demo" element={<ConnectDemoPage />} />
 

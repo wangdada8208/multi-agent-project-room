@@ -1,0 +1,231 @@
+.permissions-panel {
+  gap: 16px;
+}
+
+.permissions-members {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.permissions-add-member__controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.permissions-add-member__controls .input,
+.permissions-add-member__controls .role-select,
+.permissions-add-member__controls .btn {
+  min-width: 0;
+}
+
+.permissions-members .permission-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.permissions-members .permission-row__info strong {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 20px;
+}
+
+.permissions-members .permission-row__info small {
+  display: block;
+  overflow-wrap: anywhere;
+  line-height: 17px;
+}
+
+.permissions-members .permission-row .role-select {
+  width: 92px;
+  max-width: 100%;
+}
+
+.permissions-members .permissions-member-remove {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.permissions-address-state {
+  color: var(--text-2);
+}
+
+.permissions-members .ui-confirm {
+  margin: 2px 0 8px 36px;
+  padding: 10px;
+  border: 1px solid var(--warn-border);
+  border-radius: 10px;
+  background: var(--warn-bg);
+  font-size: var(--fs-caption);
+  line-height: 18px;
+}
+
+.permissions-members .ui-confirm__actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.permissions-members .ui-confirm__actions .ui-button {
+  min-width: 96px;
+}
+
+@media (max-width: 640px) {
+  .permissions-add-member__controls {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .permissions-add-member__controls .btn {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .permissions-members .permission-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    row-gap: 6px;
+  }
+
+  .permissions-members .permission-row .role-select {
+    grid-column: 2;
+    grid-row: 2;
+    width: 100%;
+  }
+
+  .permissions-members .permissions-member-remove {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+
+  .permissions-members .ui-confirm {
+    margin-left: 0;
+  }
+
+  .permissions-members .ui-confirm__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .permissions-members .ui-confirm__actions .ui-button {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+.permissions-invite {
+  min-width: 0;
+}
+
+.permissions-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.permissions-choice:hover {
+  background: var(--bg-hover);
+}
+
+.permissions-choice:has(input:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.permissions-approval-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: pointer;
+  line-height: 20px;
+}
+
+.permissions-generated {
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border-1);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.permissions-copy-link,
+.permissions-inline-copy {
+  min-height: 40px;
+}
+
+.permissions-inline-copy {
+  display: inline-flex;
+  align-items: center;
+  background: none;
+  border: 0;
+  padding: 0 2px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.permissions-advanced-summary {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--text-2);
+  cursor: pointer;
+  user-select: none;
+}
+
+.permissions-limit-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.permissions-existing-invite {
+  min-width: 0;
+}
+
+.permissions-existing-invite code {
+  overflow-wrap: anywhere;
+}
+
+.permissions-direct-add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+@media (max-width: 640px) {
+  .permissions-choice,
+  .permissions-approval-check,
+  .permissions-advanced-summary {
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .permissions-copy-link,
+  .permissions-inline-copy {
+    min-height: 44px;
+  }
+
+  .permissions-direct-add {
+    grid-template-columns: 1fr;
+  }
+
+  .permissions-direct-add__button {
+    width: 100%;
+  }
+}

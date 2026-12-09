@@ -30,10 +30,10 @@
 
   --ws-scrim: var(--bg-overlay);
   --ws-shadow-sm: var(--sh-1);
-  --ws-shadow-card: var(--sh-2);
-  --ws-shadow-float: var(--sh-3);
+  --ws-shadow-card: var(--sh-card);
+  --ws-shadow-float: var(--sh-lift);
   --ws-shadow-modal: var(--sh-pop);
-  --ws-composer-focus: var(--focus-field), var(--sh-3);
+  --ws-composer-focus: var(--focus-field), var(--sh-lift);
   --ws-focus-halo: var(--focus-ring);
   --ws-input-focus: var(--focus-field);
 

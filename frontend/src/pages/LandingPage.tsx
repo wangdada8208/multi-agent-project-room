@@ -51,7 +51,7 @@ const ASSISTANT_ROLES = [
 export function LandingPage() {
   useDocumentTitle("Parlor");
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const startHref = isAuthenticated ? "/home" : "/login?mode=register";
+  const startHref = isAuthenticated ? "/home" : "/register";
 
   return (
     <div className="lp" data-glisse-backdrop="">

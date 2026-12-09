@@ -59,8 +59,6 @@
   animation: ui-spin 800ms linear infinite;
 }
 @keyframes ui-spin { to { transform: rotate(1turn); } }
-@media (prefers-reduced-motion: reduce) { .ui-spinner { animation-iteration-count: 1; } }
-
 .ui-tag {
   padding-block: 2px;
   padding-inline: 7px;
