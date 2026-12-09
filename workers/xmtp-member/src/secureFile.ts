@@ -168,9 +168,9 @@ export async function readStateFileNoFollow(
     if (maxBytes === undefined) return await handle.readFile("utf8");
     if (st.size > maxBytes) throw new Error(`${label} is too large; refusing to load`);
     if (options.requirePrivate && (st.mode & 0o077)) throw new Error(`${label} permissions are too open; refusing to load`);
-    const bytes = Buffer.alloc(maxBytes + 1);
+    const bytes = Buffer.alloc(Math.min(st.size + 1, maxBytes + 1));
     const { bytesRead } = await handle.read(bytes, 0, bytes.length, 0);
-    if (bytesRead > maxBytes) throw new Error(`${label} is too large; refusing to load`);
+    if (bytesRead > maxBytes || bytesRead > st.size) throw new Error(`${label} is too large; refusing to load`);
     return bytes.toString("utf8", 0, bytesRead);
   } finally {
     await handle.close();
