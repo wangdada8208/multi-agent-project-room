@@ -145,7 +145,14 @@ export async function appendStateFileNoFollow(file: string, text: string): Promi
  * The file type is checked with fstat after opening, so a replaced directory entry
  * cannot turn the read into a symlink or device read after validation.
  */
-export async function readStateFileNoFollow(file: string, label: string, maxBytes?: number): Promise<string | null> {
+export async function readStateFileNoFollow(
+  file: string,
+  label: string,
+  maxBytes?: number,
+  options: { requirePrivate?: boolean } = {},
+): Promise<string | null> {
+  if (maxBytes !== undefined && (!Number.isInteger(maxBytes) || maxBytes < 1)) throw new Error("invalid_state_file_max_bytes");
+  if (options.requirePrivate && maxBytes === undefined) throw new Error("invalid_state_file_max_bytes");
   let handle;
   try {
     handle = await open(file, constants.O_RDONLY | constants.O_NOFOLLOW);
@@ -159,8 +166,8 @@ export async function readStateFileNoFollow(file: string, label: string, maxByte
     const st = await handle.stat();
     if (!st.isFile()) throw new Error(`${label} is not a regular file; refusing to load`);
     if (maxBytes === undefined) return await handle.readFile("utf8");
-    if (!Number.isInteger(maxBytes) || maxBytes < 1) throw new Error("invalid_state_file_max_bytes");
     if (st.size > maxBytes) throw new Error(`${label} is too large; refusing to load`);
+    if (options.requirePrivate && (st.mode & 0o077)) throw new Error(`${label} permissions are too open; refusing to load`);
     const bytes = Buffer.alloc(maxBytes + 1);
     const { bytesRead } = await handle.read(bytes, 0, bytes.length, 0);
     if (bytesRead > maxBytes) throw new Error(`${label} is too large; refusing to load`);
