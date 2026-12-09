@@ -65,6 +65,17 @@ def approval_broadcast_dict(approval: Approval, transport: str | None) -> dict:
     return payload
 
 
+async def _broadcast_approval_frames(room_id: str, approval_data: dict, system_text: str) -> None:
+    await connection_manager.broadcast(
+        room_id,
+        {'type': 'approval_update', 'approval': approval_data},
+    )
+    await connection_manager.broadcast(
+        room_id,
+        {'type': 'system', 'content': system_text},
+    )
+
+
 async def create_approval(
     db: AsyncSession, room_id: str, requestor_id: str, title: str, description: str = "",
     risk_level: str = "low", metadata: dict|None = None, transport: str|None = None,
@@ -97,16 +108,9 @@ async def create_approval(
 
     # Broadcast approval_update event
     approval_data = approval_broadcast_dict(approval, transport)
-    await connection_manager.broadcast(
-        room_id,
-        {'type': 'approval_update', 'approval': approval_data},
-    )
     # Broadcast system message for human readability
     system_text = f'📋 审批请求 ({risk_level})' if transport == "xmtp" else f'📋 审批请求: {title} ({risk_level})'
-    await connection_manager.broadcast(
-        room_id,
-        {'type': 'system', 'content': system_text},
-    )
+    await _broadcast_approval_frames(room_id, approval_data, system_text)
     if task_id:
         await tm.link_approval(str(task_id), approval.id)
 
@@ -246,36 +250,30 @@ async def decide_approval(
         await db.refresh(approval)
         return terminal_or_conflict()
 
-    await db.commit()
-    logger.info("approval decided id=%s decision=%s decider=%s", approval.id, decision, decider_id)
-
     room_id_local = approval.room_id
     transport = room.transport if room else None
     approval_data = approval_broadcast_dict(approval, transport)
-    await connection_manager.broadcast(
-        room_id_local,
-        {'type': 'approval_update', 'approval': approval_data},
-    )
     emoji = '✅' if decision == 'approved' else '❌'
     status_text = '审批已批准' if decision == 'approved' else '审批已拒绝'
     system_text = f'{emoji} {status_text}' if transport == "xmtp" else f'{emoji} {status_text}: {approval.title}'
-    await connection_manager.broadcast(
-        room_id_local,
-        {'type': 'system', 'content': system_text},
-    )
+
     if decision == "approved":
         meta = approval.approval_meta or {}
         scope = meta.get("scope") or meta.get("action_type") or "default"
         params = meta.get("params") or meta.get("action_params")
         agent_name = meta.get("agent_name") or "agent"
-        action_grant = await issue_action_grant(
+        await issue_action_grant(
             db=db,
             approval=approval,
             scope=scope,
             params=params,
             granted_to_agent=agent_name,
+            commit=False,
         )
-        approval_data["grant"] = action_grant.to_dict()
+
+    await db.commit()
+    logger.info("approval decided id=%s decision=%s decider=%s", approval.id, decision, decider_id)
+    await _broadcast_approval_frames(room_id_local, approval_data, system_text)
 
     task_id = (approval.approval_meta or {}).get("task_id")
     if task_id:
@@ -305,6 +303,8 @@ async def issue_action_grant(
     params: dict | list | str | None = None,
     granted_to_agent: str = "agent",
     expires_in_seconds: int = 300,
+    *,
+    commit: bool = True,
 ) -> ActionGrant:
     """Issue a single-use ActionGrant cryptographically linked to an approved approval."""
     p_hash = compute_params_hash(params)
@@ -320,7 +320,9 @@ async def issue_action_grant(
         consumed_at=None,
     )
     db.add(grant)
-    await db.commit()
+    await db.flush()
+    if commit:
+        await db.commit()
     logger.info("action grant issued id=%s approval_id=%s scope=%s", grant.id, approval.id, scope)
     return grant
 

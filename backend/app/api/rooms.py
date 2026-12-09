@@ -273,11 +273,7 @@ async def update_room_settings(
     rules). Each write bumps settings_version so helpers detect the change via
     heartbeat.
     """
-    await require_role(room_id, current_user, db, min_role="owner")
-
-    room = await db.get(Room, room_id, populate_existing=True, with_for_update=True)
-    if room is None or not room.is_active:
-        raise HTTPException(status_code=404, detail="房间不存在或已关闭")
+    room, _permission = await _require_role_for_update(db, room_id, current_user, min_role="owner")
 
     validate_room_settings_payload(payload.settings)
     if room.settings_version >= 2**31 - 1:
@@ -555,11 +551,8 @@ async def bind_xmtp_group(
     current_user: User = Depends(get_current_user),
 ) -> dict:
 
-    await require_role(room_id, current_user, db, min_role="owner")
+    room, _permission = await _require_role_for_update(db, room_id, current_user, min_role="owner")
 
-    room = await db.get(Room, room_id)
-    if room is None or not room.is_active:
-        raise HTTPException(status_code=404, detail="房间不存在或已关闭")
     if room.transport != "xmtp":
         raise HTTPException(status_code=409, detail="Only xmtp rooms can be bound")
     if room.xmtp_group_id:
