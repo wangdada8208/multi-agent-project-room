@@ -93,7 +93,7 @@ async function handleCreateSeatUnlocked(deps: HelperServerDeps, body: unknown): 
         await deps.supervisor.stop(existing.seatId);
         await deps.store.remove(existing.seatId);
       } else {
-        await deps.supervisor.start(existing.seatId);
+        if (!existing.pausedAt) await deps.supervisor.start(existing.seatId);
         return await seatViewOf(deps, existing.seatId);
       }
     }
@@ -159,7 +159,12 @@ async function handleCreateSeatUnlocked(deps: HelperServerDeps, body: unknown): 
     consolePort: prev?.consolePort ?? (await deps.store.nextFreePort()),
     createdAt: prev?.createdAt ?? new Date().toISOString(),
   };
-  await deps.store.save(record);
+  try {
+    await deps.store.save(record);
+  } catch (error) {
+    await hub.deleteSeat(grant.seat_id).catch(() => {});
+    throw error;
+  }
 
   try {
     await deps.supervisor.start(grant.seat_id);

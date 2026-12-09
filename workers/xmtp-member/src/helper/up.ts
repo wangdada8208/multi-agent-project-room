@@ -558,13 +558,17 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
       secretBody = { secret };
     }
 
-    cfg.manualAgents.push(manual);
-    await writeConfig(cfg);
     const agentsDir = path.join(rootDir, "agents");
     await mkdir(agentsDir, { recursive: true, mode: 0o700 });
     await chmod(agentsDir, 0o700);
     const secretFile = secretFileFor(rootDir, key);
     await writeJsonSecure(secretFile, secretBody);
+    try {
+      await writeConfig({ ...cfg, manualAgents: [...cfg.manualAgents, manual] });
+    } catch (error) {
+      await rm(secretFile, { force: true }).catch(() => {});
+      throw error;
+    }
     return {
       key,
       kind,
