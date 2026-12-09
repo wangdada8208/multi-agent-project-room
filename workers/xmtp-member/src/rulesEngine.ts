@@ -26,7 +26,7 @@ export interface RuleHit {
 }
 
 /** 出厂默认：没有写明规则的请求一律 ask——由主人当场决定，不替主人关门也不开门。 */
-export const DEFAULT_HOUSE_RULES: Record<string, RuleDecision> = { "*": "ask" };
+const DEFAULT_HOUSE_RULES: Record<string, RuleDecision> = { "*": "ask" };
 
 /** 硬禁区：无论 House Rules 怎么写都 cannot。项目红线——不碰钱、不碰凭据。 */
 const HARD_CANNOT_PREFIXES = ["payment.", "banking.", "credentials.", "password.", "card.", "wallet."];
@@ -37,16 +37,26 @@ const MAX_RULE_SCOPE_CHARS = 128;
 const MAX_RULE_ACTOR_CHARS = 128;
 const MAX_RULE_SCOPES = 256;
 const MAX_RULE_ACTORS = 128;
+const OBJECT_MAGIC_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+function isObjectMagicKey(key: string): boolean {
+  return OBJECT_MAGIC_KEYS.has(key);
+}
+
+function ownRule<T>(record: Record<string, T>, key: string): T | undefined {
+  return Object.prototype.hasOwnProperty.call(record, key) ? record[key] : undefined;
+}
 
 function validRuleScope(scope: string): boolean {
-  return scope.length <= MAX_RULE_SCOPE_CHARS && normalizeScope(scope).length > 0;
+  const normalized = normalizeScope(scope);
+  return scope.length <= MAX_RULE_SCOPE_CHARS && normalized.length > 0 && !isObjectMagicKey(normalized);
 }
 
 function boundedEntries(value: object, maxEntries: number): [string, unknown][] {
   return Object.entries(value).slice(0, maxEntries);
 }
 
-export function isDecision(value: unknown): value is RuleDecision {
+function isDecision(value: unknown): value is RuleDecision {
   return DECISIONS.includes(value as RuleDecision);
 }
 
@@ -61,7 +71,7 @@ export function normalizeRules(raw: any): RulesConfig {
     }
     if (raw.actors && typeof raw.actors === "object") {
       for (const [actor, scopes] of boundedEntries(raw.actors, MAX_RULE_ACTORS)) {
-        if (!actor || actor.length > MAX_RULE_ACTOR_CHARS || !scopes || typeof scopes !== "object") continue;
+        if (!actor || actor.length > MAX_RULE_ACTOR_CHARS || isObjectMagicKey(actor.toLowerCase()) || !scopes || typeof scopes !== "object") continue;
         const per: Record<string, RuleDecision> = {};
         for (const [scope, decision] of boundedEntries(scopes, MAX_RULE_SCOPES)) {
           if (validRuleScope(scope) && isDecision(decision)) per[normalizeScope(scope)] = decision;
@@ -93,18 +103,22 @@ export function decide(
   const actor = input.actor.toLowerCase();
   // scope 规范化后才比对——"PAYMENT.send"/" payment.x" 不能绕过硬禁区。
   const scope = normalizeScope(input.scope);
+  if (isObjectMagicKey(scope) || isObjectMagicKey(actor)) {
+    return { decision: "cannot", rule: `invalid_rule_key:${scope}` };
+  }
   if (isHardForbiddenScope(scope)) {
     return { decision: "cannot", rule: `hard_cannot:${scope}` };
   }
-  const actorRule = rules.actors[actor]?.[scope];
+  const actorRules = ownRule(rules.actors, actor);
+  const actorRule = actorRules ? ownRule(actorRules, scope) : undefined;
   if (actorRule) return { decision: actorRule, rule: `actor:${scope}=${actorRule}` };
-  const houseRule = rules.house[scope];
+  const houseRule = ownRule(rules.house, scope);
   if (houseRule) return { decision: houseRule, rule: `house:${scope}=${houseRule}` };
   // 兼容旧 allow 白名单：旧语义是「允许请示」，不是「自动放行」，只能映射到 ask。
   if (input.kind === "data" && (policy.allow[actor] ?? []).includes(scope)) {
     return { decision: "ask", rule: `legacy_allow:${scope}` };
   }
-  const wildcard = rules.house["*"] ?? "cannot";
+  const wildcard = ownRule(rules.house, "*") ?? "cannot";
   return { decision: wildcard, rule: `house:*=${wildcard}` };
 }
 

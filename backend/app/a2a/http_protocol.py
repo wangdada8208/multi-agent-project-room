@@ -524,7 +524,7 @@ class SQLRequestHandler(DefaultRequestHandler):
             # Filter by active room and role in SQL before pagination bounds so
             # the offset/limit window never drifts when rows are filtered out.
             stmt = (
-                select(A2ATask)
+                select(A2ATask, Room.transport)
                 .join(Room, Room.id == A2ATask.room_id)
                 .join(RoomPermission, RoomPermission.room_id == A2ATask.room_id)
                 .where(
@@ -575,22 +575,27 @@ class SQLRequestHandler(DefaultRequestHandler):
             scanned = 0
             next_offset = None
             while scanned < LIST_TASKS_SCAN_LIMIT and next_offset is None:
-                batch = (await db.execute(ordered.offset(cursor).limit(LIST_TASKS_SCAN_BATCH))).scalars().all()
+                batch = (await db.execute(ordered.offset(cursor).limit(LIST_TASKS_SCAN_BATCH))).all()
                 if not batch:
                     break
-                for row in batch:
+                for row, room_transport in batch:
                     start = cursor
                     cursor += 1
                     scanned += 1
-                    try:
-                        _, room = await check_task(db, row.id, user)
-                    except HTTPException:
-                        continue
+                    if user.user_type == 'agent':
+                        try:
+                            _, room = await check_task(db, row.id, user)
+                        except HTTPException:
+                            continue
+                        room_transport = room.transport
+                    # For humans the active-room role join above is exactly the
+                    # authorization check, so each visible row must not pay two
+                    # redundant room/permission reads.
                     if len(response.tasks) == size:
                         next_offset = start
                         break
                     task = self.task_store._to_sdk_task(row)
-                    if not params.include_artifacts or room.transport == 'xmtp' or row.status == 'failed':
+                    if not params.include_artifacts or room_transport == 'xmtp' or row.status == 'failed':
                         task.ClearField('artifacts')
                     response.tasks.append(task)
             if next_offset is not None:
