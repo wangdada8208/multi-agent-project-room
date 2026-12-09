@@ -88,8 +88,9 @@ async def _ensure_member_permission(
     invited_by: Optional[str],
     role: str = "member",
     xmtp_address: Optional[str] = None,
+    expect_missing: bool = False,
 ) -> RoomPermission:
-    existing = await get_room_permission(room_id, user, db)
+    existing = None if expect_missing else await get_room_permission(room_id, user, db)
     if existing is not None:
         if xmtp_address and not existing.xmtp_address:
             existing.xmtp_address = xmtp_address

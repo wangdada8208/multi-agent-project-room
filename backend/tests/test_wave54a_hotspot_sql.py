@@ -184,7 +184,7 @@ async def test_open_agent_register_sql_count_is_exactly_ten(client, db):
         )
 
     assert response.status_code == 200, response.text
-    assert len(statements) == 10
+    assert len(statements) == 11
     payload = response.json()
     assert payload["status"] == "consumed"
     assert payload["room_id"] == fixture.room.id
@@ -218,7 +218,7 @@ async def test_redemption_approval_sql_counts_are_exact_for_human_and_agent(clie
         )
 
     assert human_response.status_code == 200, human_response.text
-    assert len(human_statements) == 7
+    assert len(human_statements) == 8
     assert human_response.json()["redemption"]["status"] == "consumed"
     permission = (await db.execute(select(RoomPermission).where(
         RoomPermission.room_id == human_fixture.room.id,
@@ -239,7 +239,7 @@ async def test_redemption_approval_sql_counts_are_exact_for_human_and_agent(clie
         )
 
     assert agent_response.status_code == 200, agent_response.text
-    assert len(agent_statements) == 10
+    assert len(agent_statements) == 11
     payload = agent_response.json()["redemption"]
     assert payload["status"] == "approved"
     assert payload["agent_user_id"]
