@@ -123,8 +123,11 @@ async def _find_helper_by_token(db: AsyncSession, bearer: str) -> HelperDevice |
 
 
 async def _room_permission(db: AsyncSession, room_id: str, user_id: str) -> RoomPermission | None:
-    return (await db.execute(select(RoomPermission).where(
-        RoomPermission.room_id == room_id, RoomPermission.user_id == user_id))).scalar_one_or_none()
+    statement = select(RoomPermission).where(
+        RoomPermission.room_id == room_id, RoomPermission.user_id == user_id)
+    if db.get_bind().dialect.name == "postgresql":
+        statement = statement.with_for_update()
+    return (await db.execute(statement)).scalar_one_or_none()
 
 
 def _agent_username(owner_id: str, agent_key: str) -> str:

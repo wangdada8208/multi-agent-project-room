@@ -99,14 +99,13 @@ async def _helper_room_access(
     db: AsyncSession, helper: HelperDevice, room_id: str
 ) -> RoomPermission:
     """Helper may report only into rooms where its owner is owner/member."""
-    perm = (
-        await db.execute(
-            select(RoomPermission).where(
-                RoomPermission.room_id == room_id,
-                RoomPermission.user_id == helper.owner_user_id,
-            )
-        )
-    ).scalar_one_or_none()
+    statement = select(RoomPermission).where(
+        RoomPermission.room_id == room_id,
+        RoomPermission.user_id == helper.owner_user_id,
+    )
+    if db.get_bind().dialect.name == "postgresql":
+        statement = statement.with_for_update()
+    perm = (await db.execute(statement)).scalar_one_or_none()
     if perm is None or perm.role not in ("owner", "member"):
         raise HTTPException(403, "Helper owner is not a member of this room")
     await _active_room(db, room_id)

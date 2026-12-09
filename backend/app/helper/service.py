@@ -296,7 +296,8 @@ async def list_seat_peers(db: AsyncSession, user: User, room_id: str) -> list[Se
 
 
 async def require_seat_write_room(db: AsyncSession, room_id: str, user: User) -> None:
-    """Authorize the room boundary before revealing whether a seat exists."""
+    """Authorize room writes."""
+    await _lock_room_for_seat_lifecycle(db, room_id)
     permission = await _room_permission(db, room_id, user.id)
     if permission is None or permission.role not in ("owner", "member"):
         raise PermissionDenied("No access to this room")
