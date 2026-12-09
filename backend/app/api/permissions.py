@@ -13,6 +13,7 @@ from app.core.eip191 import ACTION_BIND_ADDRESS, normalize_address, require_sign
 from app.core.security import get_current_user
 from app.helper.models import AgentSeat, RevocationIntent
 from app.helper.service import ensure_member_revocation, retire_seat_with_revocation
+from app.helper.service_revocation import active_revocation_for_room_user
 from app.models.room import Room
 from app.models.room_permission import RoomPermission
 from app.models.user import User
@@ -183,6 +184,8 @@ async def invite_member(
     existing = await get_room_permission(room_id, target_user, db)
     if existing:
         raise HTTPException(status_code=409, detail="该用户已经在房间里")
+    if await active_revocation_for_room_user(db, room_id, target_user.id) is not None:
+        raise HTTPException(status_code=409, detail="该成员仍在撤权核对中，请等原房主确认后再邀请")
 
     perm = RoomPermission(
         room_id=room_id,

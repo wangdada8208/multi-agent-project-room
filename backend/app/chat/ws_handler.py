@@ -254,6 +254,7 @@ async def persist_incoming_message(
             msg_type=msg_type,
             parent_id=parent_id,
             client_message_id=client_message_id,
+            room_lock_held=enforce_membership and db.get_bind().dialect.name == "postgresql",
         )
 
 
