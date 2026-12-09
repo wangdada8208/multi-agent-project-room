@@ -233,22 +233,3 @@ class SSEGlobalQuota:
             result = await db.execute(delete(LEASE_TABLE).where(LEASE_TABLE.c.lease_id.in_(expired)))
             changed = result.rowcount
         return changed
-
-
-_default = SSEGlobalQuota()
-
-
-async def acquire(db: AsyncSession, user_id: str, task_id: str, hub_id: str) -> Lease:
-    return await _default.acquire(db, user_id, task_id, hub_id)
-
-
-async def renew(db: AsyncSession, lease_id: str, hub_id: str) -> Lease | None:
-    return await _default.renew(db, lease_id, hub_id)
-
-
-async def release(db: AsyncSession, lease_id: str, hub_id: str) -> bool:
-    return await _default.release(db, lease_id, hub_id)
-
-
-async def sweep(db: AsyncSession, *, limit: int = 256) -> int:
-    return await _default.sweep(db, limit=limit)
