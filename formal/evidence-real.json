@@ -19342,6 +19342,706 @@
       "path": "workers/xmtp-member/src/outgoingRequest.ts",
       "meaning": "valid outgoing envelope carries fresh UUID and exact fields",
       "found": true
+    },
+    {
+      "id": "m69.middleware-nonhttp-passthrough",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "non-HTTP ASGI scopes bypass the HTTP JSON and NUL middleware unchanged",
+      "found": true
+    },
+    {
+      "id": "m69.middleware-transport-nul-closed",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "raw or percent-encoded NUL in path or query is rejected with 422 before routing",
+      "found": true
+    },
+    {
+      "id": "m69.middleware-declared-oversize-before-body",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "a declared over-cap JSON body is rejected with 413 before any body chunk is consumed",
+      "found": true
+    },
+    {
+      "id": "m69.middleware-invalid-content-length-not-trusted",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "malformed or negative Content-Length values are not trusted as size proof",
+      "found": true
+    },
+    {
+      "id": "m69.middleware-cumulative-chunk-total",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "every streamed JSON chunk contributes to the cumulative byte total",
+      "found": true
+    },
+    {
+      "id": "m69.middleware-overlimit-empty-no-replay",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "an over-cap streamed body returns an empty replay buffer so no partial body reaches the route",
+      "found": true
+    },
+    {
+      "id": "m69.middleware-replay-order-exact",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "accepted buffered HTTP chunks replay downstream in exact original order",
+      "found": true
+    },
+    {
+      "id": "m69.middleware-recursive-nul-keys-values",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "embedded NUL detection recursively covers object keys object values and nested lists",
+      "found": true
+    },
+    {
+      "id": "m69.middleware-depth-before-unicode",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "JSON depth rejection is evaluated before forbidden Unicode validation and route handling",
+      "found": true
+    },
+    {
+      "id": "m69.security-headers-replaced-atomically",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "baseline security headers replace caller-supplied duplicates on every HTTP response",
+      "found": true
+    },
+    {
+      "id": "m69.safe-http-error-suppresses-exception",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "unhandled HTTP exceptions emit a generic 500 before response start without SQL or exception details",
+      "found": true
+    },
+    {
+      "id": "m69.metrics-printable-text-bounded",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "metric names and label text are length bounded and nonprintable characters are neutralized",
+      "found": true
+    },
+    {
+      "id": "m69.metrics-series-shape-closed",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "metric series keys cap the metric name label names label values and label count",
+      "found": true
+    },
+    {
+      "id": "m69.metrics-empty-name-dropped",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "an empty normalized metric name is dropped before registry insertion",
+      "found": true
+    },
+    {
+      "id": "m69.metrics-nonfinite-input-dropped",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "NaN and infinite counter or timing inputs are ignored before storage",
+      "found": true
+    },
+    {
+      "id": "m69.metrics-overflow-keeps-last-finite",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "counter accumulation stores an update only while the accumulated value remains finite",
+      "found": true
+    },
+    {
+      "id": "m69.metrics-series-cap-no-eviction",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "new counter series are admitted only below the cap without evicting existing series",
+      "found": true
+    },
+    {
+      "id": "m69.metrics-timing-samples-bounded",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "each timing series uses a bounded deque of samples",
+      "found": true
+    },
+    {
+      "id": "m69.broadcast-batch-error-failclosed",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "a batch authorizer exception marks every target unauthorized for that broadcast",
+      "found": true
+    },
+    {
+      "id": "m69.broadcast-live-individual-check",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "without a batch authorizer each websocket fanout performs a live individual authorization check",
+      "found": true
+    },
+    {
+      "id": "m69.chunked-frame-always-closed",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "chunked ciphertext attachment frames are never treated as room text",
+      "found": true
+    },
+    {
+      "id": "m69.plain-text-passes-unmodified",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "non-attachment room content passes through unmodified",
+      "found": true
+    },
+    {
+      "id": "m69.oversized-inline-closed",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "an inline attachment frame over the byte ceiling is closed before parsing",
+      "found": true
+    },
+    {
+      "id": "m69.invalid-json-frame-closed",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "malformed attachment JSON fails closed with no extracted text",
+      "found": true
+    },
+    {
+      "id": "m69.inline-text-wellformed-utf16",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "inline attachment text must be well-formed UTF-16 before entering processing",
+      "found": true
+    },
+    {
+      "id": "m69.exact-v1-kind-required",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "only exact version-one encrypted-attachment control frames can expose text",
+      "found": true
+    },
+    {
+      "id": "m69.envelope-version-one",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "the attachment envelope version must be exactly one",
+      "found": true
+    },
+    {
+      "id": "m69.bucket-and-sha256-exact",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "attachment ciphertext size must use the closed bucket set and the hash must be exactly SHA-256 hex",
+      "found": true
+    },
+    {
+      "id": "m69.iv-ciphertext-lengths-exact",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "metadata IV must decode to twelve bytes and ciphertext must exactly fill its declared bucket",
+      "found": true
+    },
+    {
+      "id": "m69.attachment-key-exactly-32",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "the inline attachment key must decode to exactly thirty-two bytes",
+      "found": true
+    },
+    {
+      "id": "m69.history-sentatns-closed-types",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "history nanosecond timestamps accept only bounded nonnegative bigint number or decimal-string shapes",
+      "found": true
+    },
+    {
+      "id": "m69.history-ms-projection-exact",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "the millisecond sentAt value must exactly project the nanosecond cursor",
+      "found": true
+    },
+    {
+      "id": "m69.history-future-skew-closed",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "device-supplied history timestamps may not jump beyond the bounded clock-skew window",
+      "found": true
+    },
+    {
+      "id": "m69.history-page-order-nondecreasing",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "history pages must arrive in nondecreasing timestamp order before capture",
+      "found": true
+    },
+    {
+      "id": "m69.history-tie-overflow-closed",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "equal timestamp pages expand the fetch limit only up to the closed tie ceiling",
+      "found": true
+    },
+    {
+      "id": "m69.helper-security-headers-always",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "helper API responses always carry nosniff no-referrer and no-store security headers",
+      "found": true
+    },
+    {
+      "id": "m69.helper-absolute-target-closed",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "absolute-form protocol-relative and control-character request targets fail closed as bad_request_target",
+      "found": true
+    },
+    {
+      "id": "m69.gmail-receipt-error-body-cancelled",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "a failed Gmail receipt list response body is cancelled before throwing",
+      "found": true
+    },
+    {
+      "id": "m69.gmail-send-error-body-cancelled",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailSend.ts",
+      "meaning": "a non-success Gmail send response body is cancelled before receipt classification",
+      "found": true
+    },
+    {
+      "id": "m69.calendar-error-body-cancelled",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/connectors/googleCalendar.ts",
+      "meaning": "a failed calendar freeBusy response body is cancelled before throwing",
+      "found": true
+    },
+    {
+      "id": "m69.cli-valueless-flag-rejected",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/cli.ts",
+      "meaning": "approval-sensitive CLI flags cannot arrive without values",
+      "found": true
+    },
+    {
+      "id": "m69.cli-duplicate-flag-rejected",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/cli.ts",
+      "meaning": "duplicated non-capability CLI flags fail before command execution",
+      "found": true
+    },
+    {
+      "id": "m69.cli-cap-repeat-merged-explicitly",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/cli.ts",
+      "meaning": "only the cap flag repeats by explicit comma merging rather than accidental overwrite",
+      "found": true
+    },
+    {
+      "id": "m69.cli-safe-reason-closed",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/cli.ts",
+      "meaning": "machine-facing CLI errors expose only the closed safe reason grammar",
+      "found": true
+    },
+    {
+      "id": "m69.join-env-nofollow-private-bounded",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "join reads .env only as a bounded private no-follow state file",
+      "found": true
+    },
+    {
+      "id": "m69.join-env-write-keys-values-closed",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "rewritten environment keys and values must satisfy the closed no-newline no-NUL grammar",
+      "found": true
+    },
+    {
+      "id": "m69.join-wait-poll-strict-decimal-bounds",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "join wait and poll values use strict decimal grammar and closed numeric bounds",
+      "found": true
+    },
+    {
+      "id": "m69.join-hub-origin-closed-root",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "join accepts only credential-free root HTTP or HTTPS Hub origins",
+      "found": true
+    },
+    {
+      "id": "m69.join-wallet-key-exact-or-regenerated",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "an existing wallet key must exactly match the private-key shape or is replaced with a generated key",
+      "found": true
+    },
+    {
+      "id": "m69.join-fresh-nonce-each-poll",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "every pending approval poll obtains a fresh signed nonce",
+      "found": true
+    },
+    {
+      "id": "m69.join-failure-no-response-body-echo",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "join registration failure reports only the HTTP status and never echoes the Hub response body",
+      "found": true
+    },
+    {
+      "id": "m69.secure-write-directory-no-symlink",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "secure state writes reject a symlinked or non-directory final write directory",
+      "found": true
+    },
+    {
+      "id": "m69.secure-write-private-mode-enforced",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "state write directories are tightened to 0700 or rejected when group or world writable",
+      "found": true
+    },
+    {
+      "id": "m69.secure-write-serialized-per-path",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "writes to the same resolved state path are serialized through one promise chain",
+      "found": true
+    },
+    {
+      "id": "m69.secure-write-fsync-rename-dirsync",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "secure writes fsync file content before atomic publication and fsync the directory after publication",
+      "found": true
+    },
+    {
+      "id": "m69.secure-read-nofollow-fstat-private",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "private state reads use no-follow open then fstat regular-file size and permission checks",
+      "found": true
+    },
+    {
+      "id": "m69.diagnostic-userinfo-query-redacted",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "diagnostic URL redaction removes both query secrets and userinfo credentials",
+      "found": true
+    },
+    {
+      "id": "m69.diagnostic-env-secret-home-redacted",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "environment secret values are replaced longest-first and the home path is collapsed in diagnostics",
+      "found": true
+    },
+    {
+      "id": "m69.bridge-numeric-strict-decimal",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "bridge poll and wait flags use strict decimal digits plus safe integer bounds",
+      "found": true
+    },
+    {
+      "id": "m69.stream-success-onstarted-once",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "only one successful stream start invokes recovery synchronization exactly once before the stable timer arms",
+      "found": true
+    },
+    {
+      "id": "m69.chunk-iv-copy-counter-index",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkFormat.ts",
+      "meaning": "each chunk initialization vector is a copy of the base IV with only the counter word advanced by the chunk index",
+      "found": true
+    },
+    {
+      "id": "m69.chunk-aad-binds-id-index-count-digest",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkFormat.ts",
+      "meaning": "chunk authenticated data binds the attachment id chunk index chunk count and plaintext digest",
+      "found": true
+    },
+    {
+      "id": "m69.manifest-v1-kind-exact",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkFormat.ts",
+      "meaning": "a chunked attachment manifest must have exactly version one and the closed manifest kind",
+      "found": true
+    },
+    {
+      "id": "m69.manifest-metadata-bounds-closed",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkFormat.ts",
+      "meaning": "manifest identifiers names MIME types byte size and plaintext hash all use closed bounded shapes",
+      "found": true
+    },
+    {
+      "id": "m69.manifest-count-byte-size-exact",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkFormat.ts",
+      "meaning": "the manifest chunk count must exactly match the declared byte size",
+      "found": true
+    },
+    {
+      "id": "m69.manifest-digest-length-exact",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkFormat.ts",
+      "meaning": "the manifest carries exactly one SHA-256 digest for every declared chunk",
+      "found": true
+    },
+    {
+      "id": "m69.manifest-baseiv-length-exact",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkFormat.ts",
+      "meaning": "the manifest base IV must decode to exactly the AES-GCM IV length",
+      "found": true
+    },
+    {
+      "id": "m69.manifest-envelope-padded-bucket-exact",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkFormat.ts",
+      "meaning": "manifest plaintext is randomized padding magic length and JSON in the exact fixed bucket before encryption",
+      "found": true
+    },
+    {
+      "id": "m69.manifest-iv-high-bit-domain-separated",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkFormat.ts",
+      "meaning": "manifest IVs set the high bit so they cannot collide with chunk IVs derived from the cleared-base counter space",
+      "found": true
+    },
+    {
+      "id": "m69.chunk-encryption-index-iv-aad",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "each plaintext chunk is encrypted with its index-derived IV and context-bound additional data",
+      "found": true
+    },
+    {
+      "id": "m69.manifest-ciphertext-hash-before-decrypt",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "a received manifest ciphertext hash is verified before key import or decryption",
+      "found": true
+    },
+    {
+      "id": "m69.chunk-digest-before-decrypt",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "each received chunk digest matches the manifest before any AES-GCM decryption is attempted",
+      "found": true
+    },
+    {
+      "id": "m69.plaintext-digest-after-reassembly",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "the fully reassembled plaintext must match the manifest plaintext digest before being returned",
+      "found": true
+    },
+    {
+      "id": "m69.parse-frame-wire-cap-before-json",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkFormat.ts",
+      "meaning": "chunk frame parsing enforces the wire byte cap before JSON parsing or allocation",
+      "found": true
+    },
+    {
+      "id": "m69.inbound-conflict-marks-poison",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
+      "meaning": "a conflicting ciphertext for an already received chunk poisons the entry and never overwrites the first bytes",
+      "found": true
+    },
+    {
+      "id": "m69.inbound-copy-and-global-eviction",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
+      "meaning": "inbound ciphertext is copied before storage and global count and byte limits trigger eviction",
+      "found": true
+    },
+    {
+      "id": "m69.outbound-copy-cap-aborts-oldest",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
+      "meaning": "outbound chunks are copied and the bounded outbound cache aborts then evicts the oldest send",
+      "found": true
+    },
+    {
+      "id": "m69.send-manifest-before-ordered-chunks",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
+      "meaning": "an outbound transfer sends the manifest first then awaits each chunk in index order",
+      "found": true
+    },
+    {
+      "id": "m69.cancel-progress-before-abort-singleflight",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
+      "meaning": "canceling an active send first publishes cancelling progress and then aborts the single active controller",
+      "found": true
+    },
+    {
+      "id": "m69.api-401-logout-preserves-current-target",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/api/io.ts",
+      "meaning": "an authenticated 401 logs out locally and redirects to login with the full current path query and hash encoded as next",
+      "found": true
+    },
+    {
+      "id": "m69.room-cursor-shape-timezone-id-closed",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "a room page cursor must decode to exactly a timezone-aware timestamp and a bounded NUL-free room id",
+      "found": true
+    },
+    {
+      "id": "m69.room-cursor-created-id-tie-order",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "room pagination uses created time with room id as the exact tie breaker",
+      "found": true
+    },
+    {
+      "id": "m69.room-page-stable-order-limit",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "room pages use stable descending creation order plus one extra row only to detect the next page",
+      "found": true
+    },
+    {
+      "id": "m69.settings-json-serializable-before-size",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "room settings must be JSON serializable before the UTF-8 byte ceiling is enforced",
+      "found": true
+    },
+    {
+      "id": "m69.settings-safe-keys-closed",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "top-level room settings keys are limited to the closed safe metadata set",
+      "found": true
+    },
+    {
+      "id": "m69.settings-max-rounds-int-range",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "default_max_rounds must be a real integer inside the closed positive range",
+      "found": true
+    },
+    {
+      "id": "m69.settings-depth-bounded",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "scope traversal in room settings is depth bounded",
+      "found": true
+    },
+    {
+      "id": "m69.settings-scope-lists-strings",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "every entry in a scope-shaped settings list must be a string",
+      "found": true
+    },
+    {
+      "id": "m69.settings-scope-maps-string-keys-wildcard",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "scope-shaped settings maps require string keys while the wildcard key is not treated as a scope name",
+      "found": true
+    },
+    {
+      "id": "m69.settings-forbidden-tokens-keys-values",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "hard-forbidden scope tokens are rejected in both settings values and settings keys",
+      "found": true
+    },
+    {
+      "id": "m69.settings-plaintext-carrier-tokenized-keys",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "plaintext-carrying settings keys are detected both exactly and after punctuation tokenization",
+      "found": true
+    },
+    {
+      "id": "m69.settings-owner-validates-before-write",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "room settings writes require owner authorization and validate the payload before assignment and version increment",
+      "found": true
+    },
+    {
+      "id": "m69.eip-address-exact-lowercase",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "an EIP address must match the exact forty-hex shape and is canonicalized lowercase",
+      "found": true
+    },
+    {
+      "id": "m69.eip-signature-exact-shape",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "an EIP-191 signature must exactly match the 65-byte hex shape before recovery",
+      "found": true
+    },
+    {
+      "id": "m69.eip-nonce-action-closed",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "only the closed server-side nonce action set can mint a challenge",
+      "found": true
+    },
+    {
+      "id": "m69.eip-live-nonce-cap",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "each action and address can hold at most the bounded number of live unconsumed challenges",
+      "found": true
+    },
+    {
+      "id": "m69.eip-message-canonical-domain-binding",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "the signed challenge text canonically binds domain action resource lowercase address nonce and exact UTC expiry",
+      "found": true
+    },
+    {
+      "id": "m69.eip-stored-row-rebuilds-message",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "verification rebuilds the signed text only from the stored nonce row rather than client-supplied binding fields",
+      "found": true
+    },
+    {
+      "id": "m69.eip-signer-exact-before-consume",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "the recovered signer must exactly match the normalized claimed address before nonce consumption",
+      "found": true
+    },
+    {
+      "id": "m69.eip-atomic-consume-rowcount-reread",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "nonce consumption is one conditional update checked by rowcount and a lost race is reread as replay or expiry",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -39539,6 +40239,906 @@
       "status": "proved",
       "states_explored": 50,
       "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "invariant": "non-HTTP ASGI scopes bypass the HTTP JSON and NUL middleware unchanged",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "invariant": "raw or percent-encoded NUL in path or query is rejected with 422 before routing",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "invariant": "a declared over-cap JSON body is rejected with 413 before any body chunk is consumed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "invariant": "malformed or negative Content-Length values are not trusted as size proof",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "invariant": "every streamed JSON chunk contributes to the cumulative byte total",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "invariant": "an over-cap streamed body returns an empty replay buffer so no partial body reaches the route",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "invariant": "accepted buffered HTTP chunks replay downstream in exact original order",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "invariant": "embedded NUL detection recursively covers object keys object values and nested lists",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "invariant": "JSON depth rejection is evaluated before forbidden Unicode validation and route handling",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "invariant": "baseline security headers replace caller-supplied duplicates on every HTTP response",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "invariant": "unhandled HTTP exceptions emit a generic 500 before response start without SQL or exception details",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "invariant": "metric names and label text are length bounded and nonprintable characters are neutralized",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "invariant": "metric series keys cap the metric name label names label values and label count",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "invariant": "an empty normalized metric name is dropped before registry insertion",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "invariant": "NaN and infinite counter or timing inputs are ignored before storage",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "invariant": "counter accumulation stores an update only while the accumulated value remains finite",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "invariant": "new counter series are admitted only below the cap without evicting existing series",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "invariant": "each timing series uses a bounded deque of samples",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "invariant": "a batch authorizer exception marks every target unauthorized for that broadcast",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "invariant": "without a batch authorizer each websocket fanout performs a live individual authorization check",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary",
+      "invariant": "a room page cursor must decode to exactly a timezone-aware timestamp and a bounded NUL-free room id",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary",
+      "invariant": "room pagination uses created time with room id as the exact tie breaker",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary",
+      "invariant": "room pages use stable descending creation order plus one extra row only to detect the next page",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary",
+      "invariant": "room settings must be JSON serializable before the UTF-8 byte ceiling is enforced",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary",
+      "invariant": "top-level room settings keys are limited to the closed safe metadata set",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary",
+      "invariant": "default_max_rounds must be a real integer inside the closed positive range",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary",
+      "invariant": "scope traversal in room settings is depth bounded",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary",
+      "invariant": "every entry in a scope-shaped settings list must be a string",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary",
+      "invariant": "scope-shaped settings maps require string keys while the wildcard key is not treated as a scope name",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary",
+      "invariant": "hard-forbidden scope tokens are rejected in both settings values and settings keys",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary",
+      "invariant": "plaintext-carrying settings keys are detected both exactly and after punctuation tokenization",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary",
+      "invariant": "room settings writes require owner authorization and validate the payload before assignment and version increment",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary",
+      "invariant": "an EIP address must match the exact forty-hex shape and is canonicalized lowercase",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary",
+      "invariant": "an EIP-191 signature must exactly match the 65-byte hex shape before recovery",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary",
+      "invariant": "only the closed server-side nonce action set can mint a challenge",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary",
+      "invariant": "each action and address can hold at most the bounded number of live unconsumed challenges",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary",
+      "invariant": "the signed challenge text canonically binds domain action resource lowercase address nonce and exact UTC expiry",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary",
+      "invariant": "verification rebuilds the signed text only from the stored nonce row rather than client-supplied binding fields",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary",
+      "invariant": "the recovered signer must exactly match the normalized claimed address before nonce consumption",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary",
+      "invariant": "nonce consumption is one conditional update checked by rowcount and a lost race is reread as replay or expiry",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary",
+      "invariant": "chunked ciphertext attachment frames are never treated as room text",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary",
+      "invariant": "non-attachment room content passes through unmodified",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary",
+      "invariant": "an inline attachment frame over the byte ceiling is closed before parsing",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary",
+      "invariant": "malformed attachment JSON fails closed with no extracted text",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary",
+      "invariant": "inline attachment text must be well-formed UTF-16 before entering processing",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary",
+      "invariant": "only exact version-one encrypted-attachment control frames can expose text",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary",
+      "invariant": "the attachment envelope version must be exactly one",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary",
+      "invariant": "attachment ciphertext size must use the closed bucket set and the hash must be exactly SHA-256 hex",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary",
+      "invariant": "metadata IV must decode to twelve bytes and ciphertext must exactly fill its declared bucket",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary",
+      "invariant": "the inline attachment key must decode to exactly thirty-two bytes",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary",
+      "invariant": "history nanosecond timestamps accept only bounded nonnegative bigint number or decimal-string shapes",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary",
+      "invariant": "the millisecond sentAt value must exactly project the nanosecond cursor",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary",
+      "invariant": "device-supplied history timestamps may not jump beyond the bounded clock-skew window",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary",
+      "invariant": "history pages must arrive in nondecreasing timestamp order before capture",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary",
+      "invariant": "equal timestamp pages expand the fetch limit only up to the closed tie ceiling",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary",
+      "invariant": "helper API responses always carry nosniff no-referrer and no-store security headers",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary",
+      "invariant": "absolute-form protocol-relative and control-character request targets fail closed as bad_request_target",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary",
+      "invariant": "a failed Gmail receipt list response body is cancelled before throwing",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary",
+      "invariant": "a non-success Gmail send response body is cancelled before receipt classification",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary",
+      "invariant": "a failed calendar freeBusy response body is cancelled before throwing",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary",
+      "invariant": "approval-sensitive CLI flags cannot arrive without values",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary",
+      "invariant": "duplicated non-capability CLI flags fail before command execution",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary",
+      "invariant": "only the cap flag repeats by explicit comma merging rather than accidental overwrite",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary",
+      "invariant": "machine-facing CLI errors expose only the closed safe reason grammar",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary",
+      "invariant": "join reads .env only as a bounded private no-follow state file",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary",
+      "invariant": "rewritten environment keys and values must satisfy the closed no-newline no-NUL grammar",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary",
+      "invariant": "join wait and poll values use strict decimal grammar and closed numeric bounds",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary",
+      "invariant": "join accepts only credential-free root HTTP or HTTPS Hub origins",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary",
+      "invariant": "an existing wallet key must exactly match the private-key shape or is replaced with a generated key",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary",
+      "invariant": "every pending approval poll obtains a fresh signed nonce",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary",
+      "invariant": "join registration failure reports only the HTTP status and never echoes the Hub response body",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary",
+      "invariant": "secure state writes reject a symlinked or non-directory final write directory",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary",
+      "invariant": "state write directories are tightened to 0700 or rejected when group or world writable",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary",
+      "invariant": "writes to the same resolved state path are serialized through one promise chain",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary",
+      "invariant": "secure writes fsync file content before atomic publication and fsync the directory after publication",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary",
+      "invariant": "private state reads use no-follow open then fstat regular-file size and permission checks",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary",
+      "invariant": "diagnostic URL redaction removes both query secrets and userinfo credentials",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary",
+      "invariant": "environment secret values are replaced longest-first and the home path is collapsed in diagnostics",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary",
+      "invariant": "bridge poll and wait flags use strict decimal digits plus safe integer bounds",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary",
+      "invariant": "only one successful stream start invokes recovery synchronization exactly once before the stable timer arms",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary",
+      "invariant": "each chunk initialization vector is a copy of the base IV with only the counter word advanced by the chunk index",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary",
+      "invariant": "chunk authenticated data binds the attachment id chunk index chunk count and plaintext digest",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary",
+      "invariant": "a chunked attachment manifest must have exactly version one and the closed manifest kind",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary",
+      "invariant": "manifest identifiers names MIME types byte size and plaintext hash all use closed bounded shapes",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary",
+      "invariant": "the manifest chunk count must exactly match the declared byte size",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary",
+      "invariant": "the manifest carries exactly one SHA-256 digest for every declared chunk",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary",
+      "invariant": "the manifest base IV must decode to exactly the AES-GCM IV length",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary",
+      "invariant": "manifest plaintext is randomized padding magic length and JSON in the exact fixed bucket before encryption",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary",
+      "invariant": "manifest IVs set the high bit so they cannot collide with chunk IVs derived from the cleared-base counter space",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary",
+      "invariant": "each plaintext chunk is encrypted with its index-derived IV and context-bound additional data",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary",
+      "invariant": "a received manifest ciphertext hash is verified before key import or decryption",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary",
+      "invariant": "each received chunk digest matches the manifest before any AES-GCM decryption is attempted",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary",
+      "invariant": "the fully reassembled plaintext must match the manifest plaintext digest before being returned",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary",
+      "invariant": "chunk frame parsing enforces the wire byte cap before JSON parsing or allocation",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary",
+      "invariant": "a conflicting ciphertext for an already received chunk poisons the entry and never overwrites the first bytes",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary",
+      "invariant": "inbound ciphertext is copied before storage and global count and byte limits trigger eviction",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary",
+      "invariant": "outbound chunks are copied and the bounded outbound cache aborts then evicts the oldest send",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary",
+      "invariant": "an outbound transfer sends the manifest first then awaits each chunk in index order",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary",
+      "invariant": "canceling an active send first publishes cancelling progress and then aborts the single active controller",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary",
+      "invariant": "an authenticated 401 logs out locally and redirects to login with the full current path query and hash encoded as next",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
       "max_depth": 1,
       "expected": "proved"
     }

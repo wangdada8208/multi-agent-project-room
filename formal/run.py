@@ -171,6 +171,11 @@ import model68_wave119b_backend_json_unicode_depth_bounds as m68_json119b  # noq
 import model68_wave119b_backend_invite_revival_visible_name_bounds as m68_invite119b  # noqa: E402
 import model68_wave113c_frontend_invite_house_rules_controller_bounds as m68_frontend113c  # noqa: E402
 import model68_member_identity_ingress_outgoing_bounds as m68_member_runtime  # noqa: E402
+import model69_wave120b_backend_middleware_metrics_bounds as m69_backend120b  # noqa: E402
+import model69_backend_room_settings_eip191_bounds as m69_backend_settings_eip  # noqa: E402
+import model69_wave123d_member_protocol_http_bounds as m69_member123d  # noqa: E402
+import model69_wave122d_member_cli_recovery_bounds as m69_member122d  # noqa: E402
+import model69_frontend_chunked_attachment_api_bounds as m69_frontend_chunks  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -347,6 +352,11 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m68_invite119b.run_checks(mutate=mutate))
     checks.extend(m68_frontend113c.run_checks(mutate=mutate))
     checks.extend(m68_member_runtime.run_checks(mutate=mutate))
+    checks.extend(m69_backend120b.run_checks(mutate=mutate))
+    checks.extend(m69_backend_settings_eip.run_checks(mutate=mutate))
+    checks.extend(m69_member123d.run_checks(mutate=mutate))
+    checks.extend(m69_member122d.run_checks(mutate=mutate))
+    checks.extend(m69_frontend_chunks.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
