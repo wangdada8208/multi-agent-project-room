@@ -136,27 +136,26 @@ async def _helper_actor_ids(
     return allowed
 
 
+def _pg_row_lock(db: AsyncSession, statement):
+    if db.get_bind().dialect.name == "postgresql":
+        return statement.with_for_update()
+    return statement
+
+
 async def _agent_room_access(
     db: AsyncSession, agent: User, room_id: str
 ) -> list[AgentSeat]:
     """Agent may report only where it has membership or a live seat."""
-    perm = (
-        await db.execute(
-            select(RoomPermission).where(
-                RoomPermission.room_id == room_id,
-                RoomPermission.user_id == agent.id,
-            )
-        )
-    ).scalar_one_or_none()
-    seats = (
-        await db.execute(
-            select(AgentSeat).where(
-                AgentSeat.room_id == room_id,
-                AgentSeat.agent_user_id == agent.id,
-                AgentSeat.removed_at.is_(None),
-            )
-        )
-    ).scalars().all()
+    await db.execute(_pg_row_lock(db, select(Room.id).where(Room.id == room_id)))
+    perm = (await db.execute(_pg_row_lock(db, select(RoomPermission).where(
+        RoomPermission.room_id == room_id,
+        RoomPermission.user_id == agent.id,
+    )))).scalar_one_or_none()
+    seats = (await db.execute(select(AgentSeat).where(
+        AgentSeat.room_id == room_id,
+        AgentSeat.agent_user_id == agent.id,
+        AgentSeat.removed_at.is_(None),
+    ))).scalars().all()
     if perm is None and not seats:
         raise HTTPException(403, "Agent is not a member of this room")
     await _active_room(db, room_id)
@@ -353,6 +352,16 @@ async def ingest_events_for_agent(
 
 # ── ingest: signed ledger checkpoints ───────────────────────────────────
 
+def _require_same_head_metadata(existing: ActivityCheckpoint, cp: SignedCheckpointIn) -> None:
+    if (
+        existing.entry_count != cp.entry_count
+        or as_utc(existing.checkpoint_at) != as_utc(cp.checkpoint_at())
+    ):
+        raise HTTPException(
+            409, "Conflicting signed metadata for the same ledger head"
+        )
+
+
 async def _ingest_one_checkpoint(
     db: AsyncSession,
     cp: SignedCheckpointIn,
@@ -396,7 +405,8 @@ async def _ingest_one_checkpoint(
     ).scalar_one_or_none()
     if same_seq is not None:
         if same_seq.head_hash == cp.head_hash:
-            return False  # identical anchor — idempotent duplicate
+            _require_same_head_metadata(same_seq, cp)
+            return False  # identical signed anchor — idempotent duplicate
         raise HTTPException(
             409, "Conflicting head_hash for the same stream sequence"
         )
