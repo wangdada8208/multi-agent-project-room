@@ -18642,6 +18642,706 @@
       "path": "workers/xmtp-member/src/workState.ts",
       "meaning": "execution wrapping emits working assistant_started before awaiting the protected completion",
       "found": true
+    },
+    {
+      "id": "m68.json-depth-cap-32-exact",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "shared lexical JSON depth cap is exactly 32",
+      "found": true
+    },
+    {
+      "id": "m68.http-body-cap-1mib-exact",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "shared HTTP JSON byte cap is exactly one MiB",
+      "found": true
+    },
+    {
+      "id": "m68.lexical-scan-before-parser-allocation",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "depth is scanned bytewise before parser allocation",
+      "found": true
+    },
+    {
+      "id": "m68.strings-do-not-count-brackets",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "scanner ignores brackets while inside a string",
+      "found": true
+    },
+    {
+      "id": "m68.escape-keeps-quote-inside-string",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "backslash escape keeps following quote inside string state",
+      "found": true
+    },
+    {
+      "id": "m68.open-close-depth-tracking-clamped",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "opens increment depth and closes clamp at zero",
+      "found": true
+    },
+    {
+      "id": "m68.over-limit-short-circuits-true",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "depth overflow returns true immediately",
+      "found": true
+    },
+    {
+      "id": "m68.slash-parity-distinguishes-literal-escape",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "slash parity separates real escapes from literal backslash-u text",
+      "found": true
+    },
+    {
+      "id": "m68.nul-escape-rejected",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "actual unicode zero escape is rejected",
+      "found": true
+    },
+    {
+      "id": "m68.high-surrogate-requires-adjacent-low",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "high surrogate requires an adjacent low surrogate escape",
+      "found": true
+    },
+    {
+      "id": "m68.valid-surrogate-pair-consumed-together",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "valid surrogate pair is consumed together",
+      "found": true
+    },
+    {
+      "id": "m68.lone-low-surrogate-rejected",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "lone low surrogate is rejected",
+      "found": true
+    },
+    {
+      "id": "m68.http-json-content-type-normalized",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "HTTP JSON content type detection normalizes parameters case and +json",
+      "found": true
+    },
+    {
+      "id": "m68.http-chunk-total-before-replay",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "every HTTP chunk length contributes to the pre-replay total",
+      "found": true
+    },
+    {
+      "id": "m68.http-overlimit-clears-buffer-no-replay",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "overlimit HTTP bodies clear buffered chunks before rejection",
+      "found": true
+    },
+    {
+      "id": "m68.http-overlimit-413-before-parse",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "overlimit HTTP JSON is rejected 413 before parsing or routing",
+      "found": true
+    },
+    {
+      "id": "m68.http-depth-400-before-parser",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "overdeep HTTP JSON is rejected 400 before parser recursion",
+      "found": true
+    },
+    {
+      "id": "m68.http-forbidden-unicode-422-before-route",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "forbidden Unicode escapes are rejected 422 before routing",
+      "found": true
+    },
+    {
+      "id": "m68.http-chunk-replay-order-preserved",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "accepted chunks replay downstream in original order",
+      "found": true
+    },
+    {
+      "id": "m68.ws-frame-size-before-json-parse",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "websocket byte cap is enforced before json.loads",
+      "found": true
+    },
+    {
+      "id": "m68.ws-depth-32-before-json-parse",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "websocket depth cap 32 is enforced before json.loads",
+      "found": true
+    },
+    {
+      "id": "m68.ws-forbidden-escape-invalid-frame",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "forbidden websocket unicode escapes become invalid_frame",
+      "found": true
+    },
+    {
+      "id": "m68.a2a-streaming-cap-before-parse",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/a2a/server.py",
+      "meaning": "A2A streaming byte cap is enforced before parsing",
+      "found": true
+    },
+    {
+      "id": "m68.a2a-depth-before-json-parse",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/a2a/server.py",
+      "meaning": "A2A depth cap is enforced before json.loads",
+      "found": true
+    },
+    {
+      "id": "m68.a2a-invalid-json-client-error",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/a2a/server.py",
+      "meaning": "invalid A2A JSON is a client error without internal detail",
+      "found": true
+    },
+    {
+      "id": "m68.visible-blank-alphabet-closed",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "visually blank Unicode set is the closed five-character set",
+      "found": true
+    },
+    {
+      "id": "m68.blank-preconverted-before-printable",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "blank glyphs become spaces before printable normalization",
+      "found": true
+    },
+    {
+      "id": "m68.meaningful-joiners-preserved",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "meaningful joiners are preserved while invisible controls become spaces",
+      "found": true
+    },
+    {
+      "id": "m68.whitespace-collapsed-single-line",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "visible names collapse whitespace and trim edges",
+      "found": true
+    },
+    {
+      "id": "m68.all-invisible-none",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "names with no visible printable character normalize to None",
+      "found": true
+    },
+    {
+      "id": "m68.register-display-normalized-rejects-none",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "registration display names are normalized and blank results rejected",
+      "found": true
+    },
+    {
+      "id": "m68.email-register-fallback-local-part",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "email registration uses normalized display name or bounded local-part fallback",
+      "found": true
+    },
+    {
+      "id": "m68.room-name-normalized-rejects-none",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "room names are normalized and invisible-only names rejected",
+      "found": true
+    },
+    {
+      "id": "m68.room-write-lock-postgres-for-update",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "invite writes lock the room row on PostgreSQL",
+      "found": true
+    },
+    {
+      "id": "m68.room-write-lock-rechecks-active",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "locked invite room is reread and inactive or missing rooms rejected",
+      "found": true
+    },
+    {
+      "id": "m68.active-revocation-exact-room-user-revoking",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/helper/service_revocation.py",
+      "meaning": "active revocation lookup is exact room user and revoking scoped",
+      "found": true
+    },
+    {
+      "id": "m68.active-revocation-newest-generation",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/helper/service_revocation.py",
+      "meaning": "active revocation chooses newest generation limit one",
+      "found": true
+    },
+    {
+      "id": "m68.latest-revocation-member-key-exact",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/helper/service_revocation.py",
+      "meaning": "latest revocation uses exact durable member target key",
+      "found": true
+    },
+    {
+      "id": "m68.latest-revocation-newest-created-generation",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/helper/service_revocation.py",
+      "meaning": "latest revocation orders created time then generation descending limit one",
+      "found": true
+    },
+    {
+      "id": "m68.accept-open-locks-before-revocation",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "open invite acceptance locks room before revocation checks",
+      "found": true
+    },
+    {
+      "id": "m68.accept-active-revocation-blocks-409",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "active member revocation blocks open invite acceptance with 409",
+      "found": true
+    },
+    {
+      "id": "m68.stale-invite-created-before-removal-blocks",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "invite created at or before latest removal is rejected",
+      "found": true
+    },
+    {
+      "id": "m68.revocation-checks-before-capacity-consume",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "revocation checks precede invite capacity consumption",
+      "found": true
+    },
+    {
+      "id": "m68.replayed-member-removal-blocks-rebuild",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "replayed membership is rejected after explicit member removal",
+      "found": true
+    },
+    {
+      "id": "m68.consumed-replay-locks-room-before-rebuild",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "consumed redemption replay locks room before membership rebuild",
+      "found": true
+    },
+    {
+      "id": "m68.human-prior-consumed-locks-before-rebind",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "prior human consumption locks room before verified address binding",
+      "found": true
+    },
+    {
+      "id": "m68.missing-redeemer-address-only-bound",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "only a missing redeemer address is filled on replay",
+      "found": true
+    },
+    {
+      "id": "m68.bind-integrity-error-409-no-500",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "address uniqueness conflicts rollback and become 409",
+      "found": true
+    },
+    {
+      "id": "m68.pending-human-address-attached-no-duplicate",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "verified address attaches to existing pending human request without duplicate",
+      "found": true
+    },
+    {
+      "id": "m68.pending-expiry-min-invite-and-ttl",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "pending redemption expiry is minimum of invite expiry and pending TTL",
+      "found": true
+    },
+    {
+      "id": "m68.invite-list-owner-section-gate",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "invite list refresh is owner and section gated before network",
+      "found": true
+    },
+    {
+      "id": "m68.redemptions-owner-gate",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "pending redemption refresh returns for non-owners",
+      "found": true
+    },
+    {
+      "id": "m68.pending-query-refetch-preferred",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "parent pending query refetch is preferred over standalone list",
+      "found": true
+    },
+    {
+      "id": "m68.generation-clears-old-link-and-error",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "invite generation clears old link hidden state and stale error",
+      "found": true
+    },
+    {
+      "id": "m68.generation-scope-union-sanitized",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "checked and custom scopes are unioned then sanitized",
+      "found": true
+    },
+    {
+      "id": "m68.generation-expiry-72-exact",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "generated invites request exactly 72 hours",
+      "found": true
+    },
+    {
+      "id": "m68.invite-viewer-role-exact-member-default",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "viewer role is exact and other selections use member default",
+      "found": true
+    },
+    {
+      "id": "m68.clipboard-failure-manual-notfatal",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "clipboard failure during generation falls back to manual copy",
+      "found": true
+    },
+    {
+      "id": "m68.dropped-scopes-visible-warning",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "dropped scopes produce a visible warning",
+      "found": true
+    },
+    {
+      "id": "m68.copy-failure-manual-preserves-url",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "copy failure preserves generated URL and marks manual fallback",
+      "found": true
+    },
+    {
+      "id": "m68.revoke-busy-token-and-error-cleared",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "invite revocation sets exact busy token and clears stale error",
+      "found": true
+    },
+    {
+      "id": "m68.revoke-success-refreshes-invites-redemptions",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "successful invite revocation refreshes invites and redemptions",
+      "found": true
+    },
+    {
+      "id": "m68.revoke-busy-reset-finally",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "invite revocation busy token resets in finally",
+      "found": true
+    },
+    {
+      "id": "m68.decision-busy-and-error-cleared",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "redemption decision marks exact row busy and clears stale error",
+      "found": true
+    },
+    {
+      "id": "m68.pending-decision-uses-parent-mutation",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "parent pending controller mutation is used when present",
+      "found": true
+    },
+    {
+      "id": "m68.standalone-approve-deny-exact-paths",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "standalone decision calls exact approve empty patch or deny endpoint",
+      "found": true
+    },
+    {
+      "id": "m68.decision-success-refreshes-invites-permissions",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "successful decision refreshes invites and notifies permission observers",
+      "found": true
+    },
+    {
+      "id": "m68.decision-busy-reset-finally",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "redemption decision busy marker resets in finally",
+      "found": true
+    },
+    {
+      "id": "m68.direct-add-requires-unlocked-group-before-network",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "direct add refuses missing client or group before network mutation",
+      "found": true
+    },
+    {
+      "id": "m68.direct-add-uses-current-group-exact-address",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "direct add uses current group and exact entered address",
+      "found": true
+    },
+    {
+      "id": "m68.direct-add-success-clears-address",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "successful direct add clears address input after success",
+      "found": true
+    },
+    {
+      "id": "m68.direct-add-busy-reset-finally",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "direct add busy marker resets in finally",
+      "found": true
+    },
+    {
+      "id": "m68.house-rules-merge-preserves-base-settings",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsHouseRules.ts",
+      "meaning": "house-rule save spreads base settings and replaces only house_rules",
+      "found": true
+    },
+    {
+      "id": "m68.house-rules-server-response-authoritative",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsHouseRules.ts",
+      "meaning": "successful save adopts returned settings JSON and version",
+      "found": true
+    },
+    {
+      "id": "m68.house-rules-busy-reset-finally",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsHouseRules.ts",
+      "meaning": "house-rule saving busy marker resets in finally",
+      "found": true
+    },
+    {
+      "id": "m68.identity-limit-safe-positive",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/identityCache.ts",
+      "meaning": "identity cache limit must be a positive safe integer",
+      "found": true
+    },
+    {
+      "id": "m68.identity-hit-refreshes-lru",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/identityCache.ts",
+      "meaning": "cache hit deletes reinserts and returns most recent identity",
+      "found": true
+    },
+    {
+      "id": "m68.identity-empty-lookup-not-cached",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/identityCache.ts",
+      "meaning": "empty lookup result is not cached",
+      "found": true
+    },
+    {
+      "id": "m68.identity-duplicate-key-refreshed",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/identityCache.ts",
+      "meaning": "duplicate resolved key is refreshed before insertion",
+      "found": true
+    },
+    {
+      "id": "m68.identity-oldest-evicted-at-limit",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/identityCache.ts",
+      "meaning": "oldest identity entries evict until size is within limit",
+      "found": true
+    },
+    {
+      "id": "m68.group-env-id-trimmed-priority",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "trimmed environment group id has highest priority",
+      "found": true
+    },
+    {
+      "id": "m68.group-hub-id-fallback",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "trimmed Hub group id is fallback after environment",
+      "found": true
+    },
+    {
+      "id": "m68.group-peers-create-without-ids",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "peers trigger create only after no env or Hub id",
+      "found": true
+    },
+    {
+      "id": "m68.group-empty-plan-none",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "no ids and no peers produce explicit none plan",
+      "found": true
+    },
+    {
+      "id": "m68.ingress-seat-unavailable-first",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "seat unavailability drops input before metadata evaluation",
+      "found": true
+    },
+    {
+      "id": "m68.ingress-unknown-type-before-channel",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "unknown conversation type fails closed before channel selection",
+      "found": true
+    },
+    {
+      "id": "m68.ingress-nonroom-standalone-by-type",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "non-room seats admit standalone channel by exact conversation type",
+      "found": true
+    },
+    {
+      "id": "m68.ingress-dm-handoff-explicit-enable",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "room-seat DM requires explicit handoff enablement",
+      "found": true
+    },
+    {
+      "id": "m68.ingress-dm-handoff-default-drop",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "room-seat DM without handoff flag drops disabled",
+      "found": true
+    },
+    {
+      "id": "m68.ingress-missing-bound-group-drop",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "room-seat group without active binding drops no_bound_group",
+      "found": true
+    },
+    {
+      "id": "m68.ingress-foreign-conversation-drop",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "foreign conversation id drops unbound",
+      "found": true
+    },
+    {
+      "id": "m68.ingress-inactive-bound-group-drop",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "bound conversation must be active true",
+      "found": true
+    },
+    {
+      "id": "m68.ingress-exact-active-bound-group-admit",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "exact active bound group admits bound-group channel",
+      "found": true
+    },
+    {
+      "id": "m68.ingress-dm-whitelist-separate-unauthorized-drop",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "DM handoff uses separate sender whitelist and drops misses",
+      "found": true
+    },
+    {
+      "id": "m68.outgoing-address-normalized-closed",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequest.ts",
+      "meaning": "outgoing recipient is trim-lowercased and closed-address validated",
+      "found": true
+    },
+    {
+      "id": "m68.outgoing-self-request-rejected",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequest.ts",
+      "meaning": "outgoing self request is rejected",
+      "found": true
+    },
+    {
+      "id": "m68.outgoing-scope-closed",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequest.ts",
+      "meaning": "outgoing scope must be in closed known scope enum",
+      "found": true
+    },
+    {
+      "id": "m68.outgoing-date-range-before-purpose",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequest.ts",
+      "meaning": "date range validation precedes purpose validation",
+      "found": true
+    },
+    {
+      "id": "m68.outgoing-purpose-bounded-control-safe",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequest.ts",
+      "meaning": "purpose is bounded to 280 and passes bounded-text validation",
+      "found": true
+    },
+    {
+      "id": "m68.outgoing-envelope-uuid-constraints-exact",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequest.ts",
+      "meaning": "valid outgoing envelope carries fresh UUID and exact fields",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -37936,6 +38636,906 @@
     {
       "model": "wave122d-member-grant-turn-workstate-boundary",
       "invariant": "execution failure emits the blocked processing_failed state and then rethrows the original error",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "invariant": "the shared lexical JSON nesting ceiling is exactly thirty-two",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "invariant": "the shared HTTP JSON byte ceiling is exactly one mebibyte",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "invariant": "JSON depth is scanned lexically before any parsed object can be allocated",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "invariant": "braces and brackets inside JSON strings do not affect nesting depth",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "invariant": "a backslash escape keeps the following quote inside the string scanner state",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "invariant": "object and array opens increment depth while closes never drive it below zero",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "invariant": "crossing the depth ceiling returns rejection immediately without scanning-dependent ambiguity",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "invariant": "unicode escape validation distinguishes real escapes from literal backslash-u text by slash parity",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "invariant": "an actual unicode-zero escape is forbidden before JSON parsing",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "invariant": "a high surrogate escape is valid only with an immediately adjacent low surrogate escape",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "invariant": "a valid surrogate pair is consumed as one atomic Unicode scalar pair",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "invariant": "a low surrogate escape without a preceding high surrogate is forbidden",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "invariant": "HTTP JSON detection normalizes case whitespace and parameters and accepts application/json or +json",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "invariant": "HTTP chunk sizes are totaled across the streamed body before any downstream replay",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "invariant": "an over-limit HTTP body clears buffered chunks so none can replay downstream",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "invariant": "an over-cap HTTP JSON body receives 413 before JSON parsing or route handling",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "invariant": "an over-deep HTTP JSON body receives a 400 client error before parser recursion",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "invariant": "forbidden escaped NUL or surrogate input receives 422 before route handling",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "invariant": "accepted buffered HTTP chunks replay to the downstream ASGI app in exact original order",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "invariant": "the websocket byte ceiling is enforced before JSON parsing allocates the frame object",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "invariant": "websocket JSON depth is lexically bounded at thirty-two before json.loads",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "invariant": "websocket escaped NUL and isolated surrogate input fail closed as invalid_frame",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "invariant": "the A2A dialogue endpoint rejects streaming bodies over its byte cap before parsing",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "invariant": "the A2A dialogue endpoint rejects over-deep JSON before json.loads",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "invariant": "malformed or recursively invalid A2A JSON is a client error rather than a server failure",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "invariant": "the visually blank Unicode alphabet is the closed five-character production set",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "invariant": "blank glyph conversion happens before the printable-character normalization pass",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "invariant": "meaningful zero-width joiners survive while other invisible controls become spaces",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "invariant": "visible names collapse all whitespace to one single-line space-separated form",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "invariant": "a name with no visible printable character normalizes to rejection instead of an empty visible identity",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "invariant": "password registration normalizes display names and rejects a none result",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "invariant": "email registration uses a normalized display name or the bounded local-part fallback",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "invariant": "room creation normalizes names and rejects invisible-only Unicode names",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "invariant": "invite writes serialize on the active room row with FOR UPDATE on PostgreSQL",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "invariant": "the locked invite-write room is reread and missing or inactive rooms are rejected",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "invariant": "open invite acceptance takes the room lifecycle lock before revocation resurrection checks",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "invariant": "active revocation lookup is scoped to the exact room user and revoking state",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "invariant": "an active member revocation chooses the newest generation only",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "invariant": "an in-flight member revocation blocks self-service open invite acceptance with 409",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "invariant": "latest revocation lookup uses the exact durable member room user target key",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "invariant": "latest revocation ordering uses created time then generation descending with limit one",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "invariant": "an invite created at or before the latest removal cannot re-admit that removed member",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "invariant": "open invite capacity is consumed only after active and latest revocation checks pass",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "invariant": "a consumed redemption cannot rebuild missing membership after any explicit member removal",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "invariant": "consumed redemption replay locks the active room before rebuilding membership",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "invariant": "a prior human consumption locks the active room before binding the verified XMTP address",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "invariant": "only a missing redeemer address is filled on replay; an existing binding is never overwritten",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "invariant": "address binding uniqueness conflicts roll back and become a 409 rather than a server error",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "invariant": "a verified address attaches to the existing pending human request instead of filing a duplicate",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "invariant": "pending invite redemption expiry is the minimum of invite expiry and the bounded pending TTL",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "invariant": "invite list refresh returns before network for non-owners and non-invite sections",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "invariant": "pending redemption refresh returns before network for non-owners",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "invariant": "a supplied pending-request query is refetched instead of issuing a duplicate standalone list read",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "invariant": "starting invite generation clears the old generated link hidden state and stale error",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "invariant": "checked and custom invite scopes are unioned before closed sanitization",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "invariant": "generated room invites request exactly seventy-two hours of validity",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "invariant": "invite generation preserves viewer exactly and otherwise uses the closed member default",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "invariant": "clipboard failure during generation falls back to manual copy without discarding the invite",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "invariant": "unsupported scopes dropped by sanitization are surfaced in the visible link warning",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "invariant": "copying a generated invite preserves the URL and marks manual fallback when clipboard write fails",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "invariant": "invite revocation records the exact busy token and clears stale errors before the request",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "invariant": "successful invite revocation refreshes both invite and pending-redemption views",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "invariant": "invite revocation busy state is cleared in finally after success or failure",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "invariant": "redemption decisions mark the exact row busy and clear stale errors before mutation",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "invariant": "when the parent pending-request controller exists decisions use its mutation path",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "invariant": "standalone redemption decisions call approve with an empty patch or deny on the exact endpoints",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "invariant": "successful redemption decisions refresh invites and notify permission observers",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "invariant": "redemption decision busy state is cleared in finally after success or failure",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "invariant": "direct XMTP add refuses missing client or group before any group mutation network call",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "invariant": "direct add targets the current XMTP group with the exact entered address",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "invariant": "a successful direct add clears the address input only after the mutation succeeds",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "invariant": "direct-add busy state is cleared in finally after success or failure",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "invariant": "saving house rules spreads the saved or current base settings before replacing only house_rules",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "invariant": "successful house-rule saves adopt the returned settings JSON and version as authoritative",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "invariant": "house-rule saving busy state is cleared in finally after success or failure",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary",
+      "invariant": "the identity cache rejects non-integer zero and negative size limits at construction",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary",
+      "invariant": "an identity cache hit deletes and reinserts the key as most recently used before returning it",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary",
+      "invariant": "an empty identity lookup result is returned without being cached",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary",
+      "invariant": "a concurrently resolved duplicate identity key is refreshed before insertion",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary",
+      "invariant": "identity cache growth evicts oldest entries until size is at most the configured limit",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary",
+      "invariant": "a nonempty trimmed environment group id wins before Hub or creation fallback",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary",
+      "invariant": "a nonempty trimmed Hub group id is used when no environment override exists",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary",
+      "invariant": "a peer roster triggers group creation only when neither environment nor Hub group id exists",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary",
+      "invariant": "with no group ids and no peers the group plan is explicitly none",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary",
+      "invariant": "room ingress drops every conversation as seat_unavailable before type or binding evaluation",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary",
+      "invariant": "unknown conversation type fails closed before any standalone or room channel is selected",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary",
+      "invariant": "non-room seats admit only standalone group or DM channels according to exact conversation type",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary",
+      "invariant": "a room-seat DM is admitted only through the explicit DM handoff enable flag",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary",
+      "invariant": "a room-seat DM without the explicit handoff flag drops as dm_handoff_disabled",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary",
+      "invariant": "a room-seat group drops as no_bound_group when no active group binding exists",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary",
+      "invariant": "a room-seat group whose conversation id differs from the active binding drops as unbound",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary",
+      "invariant": "the exactly bound group must be active true; inactive or unknown activity drops",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary",
+      "invariant": "only the exact active bound group is admitted as the bound-group channel",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary",
+      "invariant": "DM handoff authorization uses only its separate sender whitelist and never implicit group membership",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary",
+      "invariant": "outgoing request recipients are trimmed lowercased and passed through the closed address validator",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary",
+      "invariant": "an outgoing request to the normalized self address is rejected before scope or purpose validation",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary",
+      "invariant": "outgoing request scopes must be members of the closed known-scope enum",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary",
+      "invariant": "date range validation happens before purpose length or text validation",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary",
+      "invariant": "outgoing purposes are trimmed bounded to 280 characters and rejected by the bounded-text control check",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary",
+      "invariant": "a valid outgoing request envelope carries a fresh UUID exact recipient scope purpose and date constraints",
       "status": "proved",
       "states_explored": 50,
       "transitions_explored": 25,
