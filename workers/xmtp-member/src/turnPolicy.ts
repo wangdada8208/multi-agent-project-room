@@ -81,7 +81,8 @@ export function decideReply(input: TurnPolicyInput): TurnDecision {
   }
 
   if (participants.length > 0) {
-    const currentParticipant = participants[turnIndex % participants.length];
+    const safeTurnIndex = Number.isSafeInteger(turnIndex) && turnIndex >= 0 ? turnIndex : 0;
+    const currentParticipant = participants[safeTurnIndex % participants.length];
     if (currentParticipant.toLowerCase() === selfName.toLowerCase()) {
       return { reply: true, reason: "turn" };
     }

@@ -276,7 +276,9 @@ export class RevocationRetries {
     for (const value of raw) {
       if (!this.isPending(value)) throw new Error("Pending revocation store is corrupt; refusing to load");
       const entry = { ...value, address: value.address.toLowerCase() };
-      restored.set(this.key(entry.address, entry.conversationId), entry);
+      const key = this.key(entry.address, entry.conversationId);
+      if (restored.has(key)) throw new Error("Pending revocation store is corrupt; refusing to load");
+      restored.set(key, entry);
     }
     this.pending = restored;
   }

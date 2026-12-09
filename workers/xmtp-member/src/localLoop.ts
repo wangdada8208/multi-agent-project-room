@@ -1,5 +1,4 @@
-import { readFile } from "node:fs/promises";
-import { writeJsonSecure } from "./secureFile.ts";
+import { readStateFileNoFollow, writeJsonSecure } from "./secureFile.ts";
 import { decideReply } from "./turnPolicy.ts";
 
 /** 连续只看 Agent 发言达到此数后暂停接话（借鉴 agentchattr 的 loop guard；人类发言随时重置）。 */
@@ -122,9 +121,11 @@ export async function saveLoopState(file: string, state: LocalLoopState): Promis
 export async function loadLoopState(file: string): Promise<LocalLoopState> {
   let raw: string;
   try {
-    raw = await readFile(file, "utf8");
+    const text = await readStateFileNoFollow(file, "Loop state", 64 * 1024);
+    if (text === null) throw new Error("missing");
+    raw = text;
   } catch (err: any) {
-    if (err?.code === "ENOENT") {
+    if (err?.message === "missing" || err?.code === "ENOENT") {
       throw new Error(`Loop state file not found: ${file}`);
     }
     throw new Error(`Failed to read loop state file: ${file}`);
@@ -142,8 +143,8 @@ export async function loadLoopState(file: string): Promise<LocalLoopState> {
     !Array.isArray(parsed.participants) ||
     !parsed.participants.every((p: unknown) => typeof p === "string") ||
     typeof parsed.selfName !== "string" ||
-    typeof parsed.turnIndex !== "number" ||
-    typeof parsed.turnsSeen !== "number" ||
+    !Number.isSafeInteger(parsed.turnIndex) || parsed.turnIndex < 0 ||
+    !Number.isSafeInteger(parsed.turnsSeen) || parsed.turnsSeen < 0 ||
     parsed.status !== "active"
   ) {
     throw new Error(`Invalid loop state structure in ${file}`);

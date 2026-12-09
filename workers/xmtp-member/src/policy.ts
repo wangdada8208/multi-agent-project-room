@@ -1,8 +1,7 @@
-import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
 import { normalizeScope } from "./canonical.ts";
 import { KNOWN_SCOPES } from "./envelope.ts";
 import { normalizeRules, type RulesConfig } from "./rulesEngine.ts";
+import { readStateFileNoFollow } from "./secureFile.ts";
 
 export interface Policy {
   allow: Record<string, string[]>;
@@ -12,6 +11,7 @@ export interface Policy {
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const MAX_POLICY_BYTES = 64 * 1024;
 
 function parseStrictUtcDate(value: unknown): number | null {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
@@ -38,14 +38,16 @@ export function normalizePolicy(raw: any): Policy {
     }
   }
   const days = Number(raw?.max_range_days);
-  const max_range_days = Number.isInteger(days) && days >= 1 && days <= 31 ? days : 14;
+  // 低于合法下限不能回弹到更宽的默认窗口；高于上限才回到保守默认。
+  const max_range_days = !Number.isFinite(days) ? 14 : days < 1 ? 1 : days <= 31 ? Math.max(1, Math.floor(days)) : 14;
   const rules = raw?.rules ? normalizeRules(raw.rules) : undefined;
   return rules ? { allow, max_range_days, rules } : { allow, max_range_days };
 }
 
 export async function loadPolicy(file: string): Promise<Policy> {
-  if (!existsSync(file)) return defaultPolicy();
-  return normalizePolicy(JSON.parse(await readFile(file, "utf8")));
+  const text = await readStateFileNoFollow(file, "Policy", MAX_POLICY_BYTES);
+  if (text === null) return defaultPolicy();
+  return normalizePolicy(JSON.parse(text));
 }
 
 /** scope 可服务性与约束合法性——谁批的不管（规则引擎的事），只管「这个请求本身成不成立」。 */
