@@ -196,7 +196,8 @@ export function ComposerAttachmentDock({ disabled = false, onReady, triggerRef }
         ref={inputRef}
         className="composer-attachment-dock__input"
         type="file"
-        aria-label="选择要加密的附件"
+        aria-hidden="true"
+        tabIndex={-1}
         disabled={disabled || encrypting}
         onChange={(event) => chooseFile(event.currentTarget.files?.[0])}
       />
