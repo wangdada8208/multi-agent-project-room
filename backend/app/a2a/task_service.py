@@ -510,13 +510,17 @@ class TaskService:
     async def expire_stale_tasks(
         session: AsyncSession,
         timeout_seconds: int,
+        room_id: str | None = None,
     ) -> list[A2ATask]:
         """Expire stale active tasks beyond timeout cutoff."""
         cutoff = datetime.now(timezone.utc) - timedelta(seconds=timeout_seconds)
         stmt = select(A2ATask).where(
             A2ATask.status.in_(("submitted", "working")),
             A2ATask.created_at < cutoff,
-        ).order_by(A2ATask.created_at, A2ATask.id).limit(TASK_EXPIRY_BATCH_SIZE)
+        )
+        if room_id is not None:
+            stmt = stmt.where(A2ATask.room_id == room_id)
+        stmt = stmt.order_by(A2ATask.created_at, A2ATask.id).limit(TASK_EXPIRY_BATCH_SIZE)
         res = await session.execute(stmt)
         stale_tasks = list(res.scalars().all())
 
