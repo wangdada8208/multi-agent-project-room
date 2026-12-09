@@ -11,7 +11,7 @@ from hypothesis import given, settings, strategies as st
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from conftest import engine as test_engine
+from conftest import engine as test_engine, reset_work_state_circuit_for_tests, flush_work_states_for_tests
 from app.api.rooms import validate_room_settings_payload
 from app.core.security import create_access_token
 from app.helper import work_state
@@ -167,7 +167,7 @@ def _install_fake_work_state_redis(monkeypatch, fake: FakeRedis, now_ns: list[in
     monkeypatch.setattr(work_state, "_get_redis_async", get_fake)
     monkeypatch.setattr(work_state, "_now_ns", lambda: now_ns[0])
     work_state._fallback.clear()
-    work_state.reset_work_state_circuit_for_tests()
+    reset_work_state_circuit_for_tests()
 
 
 async def _run_failover_interleaving(monkeypatch, stale_state: str, owner_syncs_first: bool):

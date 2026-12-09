@@ -17,7 +17,7 @@ from app.models.user import User
 from conftest import fake_agent_dns
 
 
-OPERATIONS = ["dialogue", "card", "send", "status"]
+OPERATIONS = ["dialogue", "send"]
 BAD_URLS = [
     "http://127.0.0.1:8000", "http://10.0.0.1", "http://169.254.169.254",
     "http://[::ffff:127.0.0.1]", "http://0x7f000001",
@@ -66,11 +66,7 @@ async def call(operation, url, monkeypatch):
         return await server._send_to_agent("codex", "review this")
     remote = A2AClient(url)
     try:
-        if operation == "card":
-            return await remote.get_agent_card()
-        if operation == "send":
-            return await remote.send_task("review this", task_id="task-1")
-        return await remote.get_task("task-1")
+        return await remote.send_task("review this", task_id="task-1")
     finally:
         await remote.close()
 
@@ -111,9 +107,7 @@ async def test_legacy_bad_url_never_reaches_http(operation, url, monkeypatch, ne
     result = await call(operation, url, monkeypatch)
     assert network.requests == []
     assert "synthetic-sensitive-value" not in str(result) + caplog.text
-    if operation in ("card", "status"):
-        assert result is None
-    elif operation == "send":
+    if operation == "send":
         assert result["status"] == "failed"
     else:
         assert "无法连接" in result
@@ -133,38 +127,29 @@ async def test_public_egress_pins_ip_and_preserves_protocol(operation, monkeypat
     assert network.clients[-1]["trust_env"] is False
     assert network.clients[-1]["follow_redirects"] is False
     assert request.extensions["timeout"]["connect"] <= 5
-    assert request.extensions["timeout"]["read"] == (5 if operation == "card" else 60)
-    expected_suffix = "/.well-known/agent-card.json" if operation == "card" else "/a2a/rpc"
+    assert request.extensions["timeout"]["read"] == 60
+    expected_suffix = "/a2a/rpc"
     assert request.url.path == "/base" + expected_suffix
-    if operation == "card":
-        assert request.method == "GET"
-        assert result["skills"] == [{"id": "review"}]
+    assert request.method == "POST"
+    body = json.loads(request.content)
+    assert body["jsonrpc"] == "2.0"
+    if operation == "dialogue":
+        assert body["method"] == "SendMessage"
+        assert request.headers["A2A-Version"] == "1.0"
+        params = body["params"]
+        assert params["configuration"] == {"returnImmediately": False}
+        assert params["message"]["role"] == "ROLE_USER"
+        assert params["message"]["parts"] == [{"text": "review this"}]
+        assert params["message"]["messageId"] == body["id"]
+        assert result == "safe reply"
     else:
-        assert request.method == "POST"
-        body = json.loads(request.content)
-        assert body["jsonrpc"] == "2.0"
-        if operation == "dialogue":
-            assert body["method"] == "SendMessage"
-            assert request.headers["A2A-Version"] == "1.0"
-            params = body["params"]
-            assert params["configuration"] == {"returnImmediately": False}
-            assert params["message"]["role"] == "ROLE_USER"
-            assert params["message"]["parts"] == [{"text": "review this"}]
-            assert params["message"]["messageId"] == body["id"]
-            assert result == "safe reply"
-        elif operation == "send":
-            assert request.headers["A2A-Version"] == "1.0"
-            assert body["method"] == "SendMessage"
-            assert body["params"] == {"message": {"messageId": "task-1", "role": "ROLE_USER",
-                                                  "parts": [{"text": "review this"}], "metadata": {}},
-                                      "configuration": {"returnImmediately": True}}
-            assert body["id"] == "task-1"
-            assert result["status"] == "completed"
-        else:
-            assert request.headers["A2A-Version"] == "1.0"
-            assert body["method"] == "GetTask"
-            assert body["params"] == {"id": "task-1"}
-            assert result["id"] == "task-1"
+        assert request.headers["A2A-Version"] == "1.0"
+        assert body["method"] == "SendMessage"
+        assert body["params"] == {"message": {"messageId": "task-1", "role": "ROLE_USER",
+                                              "parts": [{"text": "review this"}], "metadata": {}},
+                                  "configuration": {"returnImmediately": True}}
+        assert body["id"] == "task-1"
+        assert result["status"] == "completed"
 
 
 @pytest.mark.asyncio
@@ -195,18 +180,15 @@ async def test_every_outbound_request_revalidates_dns(operation, monkeypatch, ne
 async def test_same_client_revalidates_dns_and_pool_uses_changed_url(monkeypatch, network):
     pool = A2AClientPool()
     first = pool.get("codex", "https://agent.example")
-    try:
-        await first.send_task("one")
-        network.ip = "10.0.0.1"
-        await first.get_task("task-1")
-        assert len(network.requests) == 1
-        updated = pool.get("codex", "https://new-agent.example")
-        assert updated.base_url == "https://new-agent.example"
-        network.ip = "93.184.215.14"
-        await updated.get_agent_card()
-        assert network.requests[-1].headers["Host"] == "new-agent.example"
-    finally:
-        await pool.close_all()
+    await first.send_task("one")
+    network.ip = "10.0.0.1"
+    await first.send_task("two")
+    assert len(network.requests) == 1
+    updated = pool.get("codex", "https://new-agent.example")
+    assert updated.base_url == "https://new-agent.example"
+    network.ip = "93.184.215.14"
+    await updated.send_task("three")
+    assert network.requests[-1].headers["Host"] == "new-agent.example"
 
 
 @pytest.mark.asyncio

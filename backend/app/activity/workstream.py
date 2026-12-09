@@ -50,7 +50,6 @@ from app.activity.workstream_storage import (
     _fallback,
     _trip_breaker_async,
     open_redis_async,
-    reset_redis_circuit,
 )
 from app.core.tagged_union import tagged_select, union_column_types
 from app.helper import service as helper_service
@@ -325,9 +324,6 @@ async def write_workstream_heartbeat(
     else:
         _fallback.pop(key, None)
     raise StaleHeartbeatError("heartbeat ordering regresses this seat lane")
-
-def reset_workstream_circuit_for_tests() -> None:
-    reset_redis_circuit()
 
 _TASK_ACTIVITY_COLUMNS = union_column_types(
     ("task_id", A2ATask.id.type),

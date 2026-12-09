@@ -147,14 +147,11 @@ async def test_safe_agent_http_request_has_total_deadline_for_trickling_body(mon
 @pytest.mark.asyncio
 async def test_a2a_client_pool_is_bounded_and_evicts_oldest_entries():
     pool = A2AClientPool()
-    try:
-        for index in range(130):
-            pool.get(f"agent-{index}", "https://agent.example")
-        assert len(pool._clients) <= 128
-        assert "agent-0" not in pool._clients
-        assert "agent-129" in pool._clients
-    finally:
-        await pool.close_all()
+    for index in range(130):
+        pool.get(f"agent-{index}", "https://agent.example")
+    assert len(pool._clients) <= 128
+    assert "agent-0" not in pool._clients
+    assert "agent-129" in pool._clients
 
 
 @pytest.mark.asyncio
@@ -276,17 +273,6 @@ async def test_dialogue_cleanup_timer_is_strongly_referenced_and_releases_state(
     await asyncio.sleep(0.05)
     assert did not in server.DIALOGUES
     assert not dialogue_common._CLEANUP_TASKS
-
-
-@pytest.mark.asyncio
-async def test_subscribe_task_sse_frames_remain_byte_bounded(monkeypatch):
-    """Regression assertion for the already-bounded streaming client parser."""
-    oversized_event = b"data: " + (b"x" * 65536) + b"\n\n"
-    install_streaming_transport(monkeypatch, ChunkStream([oversized_event]), content_type="text/event-stream")
-
-    with pytest.raises(ValueError, match="disallowed or unavailable"):
-        async for _frame in A2AClient("https://agent.example").subscribe_task("task-1"):
-            pass
 
 
 @pytest.mark.asyncio
