@@ -174,7 +174,7 @@ export function AssistantStatusStrip({ rows, onSelect }: {
   const activity = useAssistantActivityRows(rows);
   const access = useWorkstreamAccess();
   const roomId = roomIdFromLocation();
-  const workstreams = useRoomWorkstreams(roomId, access.levelOneOpen || access.unlocked);
+  const workstreams = useRoomWorkstreams(roomId, access.levelOneOpen || access.unlocked, access.levelOneOpen);
   const lanes = rhythmStripLanes(workstreams.workstreams);
 
   if (lanes.length > 0) {
