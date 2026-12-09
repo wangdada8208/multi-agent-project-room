@@ -104,9 +104,12 @@ function EmptyState() {
   return (
     <section className="approvals-empty" tabIndex={-1}>
       <span className="approvals-empty__icon" aria-hidden="true"><Hand size={22} strokeWidth={1.7} /></span>
-      <h2>当前没有待审批事项</h2>
-      <p>你不需要做任何事。新的入房或助手接入申请出现后，会显示在这里。</p>
-      <Link className="ui-button ui-button--secondary approvals-empty__button" to="/home">回到房间</Link>
+      <h2>现在没有等你处理的事</h2>
+      <p>你不需要做任何事。可以回首页继续看房间，也可以先接入一个助手；有新的申请时会出现在这里。</p>
+      <div className="approvals-empty__actions">
+        <Link className="ui-button ui-button--primary" to="/home">回到首页看房间</Link>
+        <Link className="ui-button ui-button--secondary" to="/agents">去接助手</Link>
+      </div>
     </section>
   );
 }
@@ -200,6 +203,7 @@ function ApprovalRow({
     <article
       className={classes}
       aria-labelledby={`approval-${item.id}-name`}
+      aria-describedby={`approval-${item.id}-facts`}
       tabIndex={-1}
       data-approval-item-id={item.id}
       data-triage-active={keyboardActive ? "true" : undefined}
@@ -219,7 +223,7 @@ function ApprovalRow({
       )}
       <Avatar actor={item.kind === "agent" ? "cloud" : "human"} name={item.displayName} size="sm" />
       <div className="approval-item__copy">
-        <div className="approval-item__titleline">
+        <div className="approval-item__titleline" data-triage-level="status">
           <strong id={`approval-${item.id}-name`}>{displayName}</strong>
           <span className="approval-item__state">等你拍板</span>
           <span className="approval-item__kind">{item.kind === "agent" ? "云端助手" : "协作者"}</span>
@@ -230,21 +234,24 @@ function ApprovalRow({
           {item.username ? <> · <span className="approval-item__username">@{item.username}</span></> : null}
           {when ? ` · ${when}` : ""}
         </small>
-        <dl className="approval-facts">
-          <div>
-            <dt>谁要来</dt>
-            <dd>{answers.who}</dd>
-          </div>
-          <div>
-            <dt>同意后</dt>
-            <dd>{answers.approve}</dd>
-          </div>
-          <div>
-            <dt>拒绝后</dt>
-            <dd>{answers.reject}</dd>
-          </div>
-        </dl>
-        <div className="approval-item__context">
+        <div className="approval-scan" data-triage-level="scan">
+          <span className="approval-scan__label" aria-hidden="true">速览</span>
+          <dl className="approval-facts" id={`approval-${item.id}-facts`}>
+            <div>
+              <dt>谁要来</dt>
+              <dd>{answers.who}</dd>
+            </div>
+            <div>
+              <dt>同意后</dt>
+              <dd>{answers.approve}</dd>
+            </div>
+            <div>
+              <dt>拒绝后</dt>
+              <dd>{answers.reject}</dd>
+            </div>
+          </dl>
+        </div>
+        <div className="approval-item__context" data-triage-level="focus">
           <Link className="approval-item__room-link" to={roomPath}>进入房间查看</Link>
           <details className="approval-item__details">
             <summary>做决定前看一眼</summary>
@@ -252,7 +259,8 @@ function ApprovalRow({
           </details>
         </div>
       </div>
-      <div className="approval-item__actions">
+      <div className="approval-item__actions" data-triage-level="decision">
+        <span className="approval-item__actions-label" aria-hidden="true">专注处理</span>
         {!entry && (
           <>
             <Button variant="ghost" className="approval-item__reject" aria-label={`拒绝${displayName}${actionWord}`} aria-keyshortcuts="r" onClick={() => onDecide(item, "reject")}>拒绝</Button>
@@ -387,6 +395,7 @@ function ApprovalsPageContent() {
       .filter((group) => group.items.length > 0);
   }, [filter, visibleGroups]);
   const filteredItems = useMemo(() => filteredGroups.flatMap((group) => group.items), [filteredGroups]);
+  const activeTriageIndex = triage.itemId ? filteredItems.findIndex((item) => item.id === triage.itemId) : -1;
 
   useEffect(() => {
     setTriage((current) => {
@@ -488,7 +497,6 @@ function ApprovalsPageContent() {
     const item = itemById(triage.itemId);
     if (!item || decisionQueue.entries[item.id]) return;
     handleDecide(item, "approve");
-    moveToNextActionableAfter(item.id);
   }
 
   function confirmRejectCurrent() {
@@ -496,7 +504,6 @@ function ApprovalsPageContent() {
     const item = itemById(triage.itemId);
     if (!item || decisionQueue.entries[item.id]) return;
     handleDecide(item, "reject");
-    moveToNextActionableAfter(item.id);
   }
 
   function cancelRejectPreview(itemId?: string) {
@@ -607,6 +614,7 @@ function ApprovalsPageContent() {
         {!center.isPending && !center.isError && visibleItems.length > 0 && (
           <p className="approvals-kbd-hints" aria-label="审批键盘提示">
             <kbd>J</kbd> / <kbd>K</kbd> 切换 · <kbd>A</kbd> 同意 · <kbd>R</kbd> 拒绝 · <kbd>?</kbd> 快捷键
+            {activeTriageIndex >= 0 && <span className="approvals-kbd-hints__position" aria-live="polite">第 {activeTriageIndex + 1} / {filteredItems.length} 条</span>}
           </p>
         )}
 
@@ -746,3 +754,5 @@ export function ApprovalsPage() {
     </AppQueryProvider>
   );
 }
+
+export default ApprovalsPage;

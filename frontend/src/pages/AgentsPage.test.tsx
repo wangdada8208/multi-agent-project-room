@@ -386,28 +386,37 @@ it("puts plain-language fleet status before setup and hides advanced remote setu
       { seat_id: "seat-paused", room_id: "room-42", agent_user_id: "agent-paused", agent_display_name: "Kimi", owner_user_id: "owner-1", kind: "cloud-agent", trust_tier: "cloud-api", xmtp_address: "0x5", group_status: "added", source: "invite", paused_at: "2026-12-08T10:00:00Z" },
       { seat_id: "seat-review", room_id: "room-42", agent_user_id: "agent-review", agent_display_name: "Codex", owner_user_id: "owner-1", kind: "codex", trust_tier: "local-cli", xmtp_address: "0x2", group_status: "added", source: "helper", paused_at: null },
       { seat_id: "seat-blocked", room_id: "room-42", agent_user_id: "agent-blocked", agent_display_name: "Claude Code", owner_user_id: "owner-1", kind: "claude-code", trust_tier: "local-cli", xmtp_address: "0x1", group_status: "added", source: "helper", paused_at: null },
+      { seat_id: "seat-working", room_id: "room-42", agent_user_id: "agent-working", agent_display_name: "Gemini", owner_user_id: "owner-1", kind: "gemini-cli", trust_tier: "local-cli", xmtp_address: "0x6", group_status: "added", source: "helper", paused_at: null },
     ];
-    roomSummary.seat_count = 4;
-    roomSummary.total_seat_count = 4;
+    roomSummary.seat_count = 5;
+    roomSummary.total_seat_count = 5;
     roomSummary.workStates = [
       { seatId: "seat-review", workState: "needs_review", updatedAt: null },
       { seatId: "seat-blocked", workState: "blocked", updatedAt: null },
+      { seatId: "seat-working", workState: "working", updatedAt: null },
     ];
   });
   await advanceTime(10);
   const fleet = container.querySelector(".agent-fleet");
   expect(fleet?.textContent).toContain("助手现在怎么样");
-  expect(fleet?.textContent).toContain("卡住了等你");
-  expect(fleet?.textContent).toContain("做完了等你验收");
+  expect(fleet?.textContent).toContain("等你拍板");
+  expect(fleet?.textContent).toContain("刚完成");
+  expect(fleet?.textContent).toContain("正在干活");
   expect(fleet?.textContent).toContain("已暂停");
   expect(fleet?.textContent).toContain("空闲");
-  const names = [...(fleet?.querySelectorAll(".agent-fleet-card__copy strong") ?? [])].map((el) => el.textContent);
-  expect(names).toEqual(["Claude Code", "Codex", "Kimi", "Grok Bot"]);
+  expect(fleet?.textContent).toContain("等你验收");
+  expect(fleet?.textContent).toContain("在你自己的电脑上运行");
+  expect(fleet?.textContent).toContain("由云端服务接入房间");
+  const groupNames = [...(fleet?.querySelectorAll(".agent-fleet-group__head h3") ?? [])].map((el) => el.textContent);
+  expect(groupNames).toEqual(["电脑端助手", "云端助手"]);
+  const names = [...(fleet?.querySelectorAll(".agent-fleet-card__identity strong") ?? [])].map((el) => el.textContent);
+  expect(names).toEqual(["Claude Code", "Codex", "Gemini", "Kimi", "Grok Bot"]);
   const cards = [...(fleet?.querySelectorAll<HTMLElement>("[data-agent-fleet-link]") ?? [])];
-  expect(cards).toHaveLength(4);
+  expect(cards).toHaveLength(5);
   expect(cards[0].getAttribute("href")).toBe("/rooms/room-42?focus=assistant&seat=seat-blocked");
   expect(cards[1].getAttribute("href")).toBe("/rooms/room-42?focus=review");
-  expect(cards[2].getAttribute("href")).toBe("/rooms/room-42");
+  expect(cards[2].getAttribute("href")).toBe("/rooms/room-42?focus=assistant&seat=seat-working");
+  expect(cards[3].getAttribute("href")).toBe("/rooms/room-42");
   cards[0].focus();
   await act(async () => {
     cards[0].dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));

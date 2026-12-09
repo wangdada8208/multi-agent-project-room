@@ -70,8 +70,8 @@ describe("Wave 30B focus and calm interaction contracts", () => {
     expect(approvals).toContain(".approval-item:hover");
     expect(approvals).toContain("min-height: 40px;");
     expect(approvals).toContain("min-height: 44px;");
-    expect(approvals).toContain("text-overflow: ellipsis;");
-    expect(approvals).toContain("max-width: 18ch;");
+    expect(approvals).toMatch(/\.approval-item__username\s*\{[^}]*overflow-wrap:\s*anywhere/u);
+    expect(approvals).not.toMatch(/\.approval-item__username\s*\{[^}]*text-overflow/u);
   });
 
   it("keeps checklist controls responsive without motion for reduced-motion users", async () => {
