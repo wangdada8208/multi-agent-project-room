@@ -97,7 +97,7 @@ async def _active_room(db: AsyncSession, room_id: str) -> Room:
 
 async def _helper_room_access(
     db: AsyncSession, helper: HelperDevice, room_id: str
-) -> None:
+) -> RoomPermission:
     """Helper may report only into rooms where its owner is owner/member."""
     perm = (
         await db.execute(
@@ -110,21 +110,19 @@ async def _helper_room_access(
     if perm is None or perm.role not in ("owner", "member"):
         raise HTTPException(403, "Helper owner is not a member of this room")
     await _active_room(db, room_id)
+    return perm
 
 
-async def _helper_actor_ids(db: AsyncSession, helper: HelperDevice, room_id: str) -> set[str]:
+async def _helper_actor_ids(
+    db: AsyncSession,
+    helper: HelperDevice,
+    room_id: str,
+    owner_xmtp_address: Optional[str],
+) -> set[str]:
     """Identities a helper may legitimately report as actors in a room."""
     allowed = {helper.owner_user_id.lower(), helper.id.lower()}
-    perm = (
-        await db.execute(
-            select(RoomPermission.xmtp_address).where(
-                RoomPermission.room_id == room_id,
-                RoomPermission.user_id == helper.owner_user_id,
-            )
-        )
-    ).scalar_one_or_none()
-    if perm:
-        allowed.add(perm.lower())
+    if owner_xmtp_address:
+        allowed.add(owner_xmtp_address.lower())
     seats = (
         await db.execute(
             select(AgentSeat).where(
@@ -188,7 +186,10 @@ def _actor_allowed(actor_kind: str, actor_id: str, allowed: set[str]) -> bool:
 
 
 async def _helper_checkpoint_signers(
-    db: AsyncSession, helper: HelperDevice, room_id: str
+    db: AsyncSession,
+    helper: HelperDevice,
+    room_id: str,
+    owner_xmtp_address: Optional[str],
 ) -> set[str]:
     """Allowed signer addresses for helper checkpoints in ``room_id``.
 
@@ -209,17 +210,8 @@ async def _helper_checkpoint_signers(
     for addr in seat_addrs:
         if addr:
             signers.add(addr.lower())
-    perm_addr = (
-        await db.execute(
-            select(RoomPermission.xmtp_address).where(
-                RoomPermission.room_id == room_id,
-                RoomPermission.user_id == helper.owner_user_id,
-                RoomPermission.role.in_(("owner", "member")),
-            )
-        )
-    ).scalar_one_or_none()
-    if perm_addr:
-        signers.add(perm_addr.lower())
+    if owner_xmtp_address:
+        signers.add(owner_xmtp_address.lower())
     return signers
 
 
@@ -314,8 +306,10 @@ async def ingest_events_for_helper(
     allowlists: dict[str, set[str]] = {}
     for ev in events:
         if ev.room_id not in allowlists:
-            await _helper_room_access(db, helper, ev.room_id)
-            allowlists[ev.room_id] = await _helper_actor_ids(db, helper, ev.room_id)
+            permission = await _helper_room_access(db, helper, ev.room_id)
+            allowlists[ev.room_id] = await _helper_actor_ids(
+                db, helper, ev.room_id, permission.xmtp_address
+            )
     accepted = duplicates = 0
     for ev in events:
         if not _actor_allowed(ev.actor_kind, ev.actor_id, allowlists[ev.room_id]):
@@ -451,9 +445,9 @@ async def ingest_checkpoints_for_helper(
     verified: list[tuple[SignedCheckpointIn, str]] = []
     for cp in checkpoints:
         if cp.room_id not in signers_by_room:
-            await _helper_room_access(db, helper, cp.room_id)
+            permission = await _helper_room_access(db, helper, cp.room_id)
             signers_by_room[cp.room_id] = await _helper_checkpoint_signers(
-                db, helper, cp.room_id
+                db, helper, cp.room_id, permission.xmtp_address
             )
         signer = verify_checkpoint_signature(cp)
         if signer not in signers_by_room[cp.room_id]:
@@ -594,7 +588,7 @@ async def batched_activity_summaries(
         *combined.c,
         func.row_number().over(
             partition_by=(combined.c.section, combined.c.room_id),
-            order_by=(combined.c.created_at.desc(), combined.c.item_id),
+            order_by=(combined.c.created_at.desc(), combined.c.item_id.desc()),
         ).label("source_rank"),
     ).subquery("batched_activity_ranked")
     activity_rows = (await db.execute(

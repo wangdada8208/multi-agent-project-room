@@ -13,8 +13,10 @@ import logging
 import re
 import secrets
 import smtplib
+import threading
 import time
 import unicodedata
+import weakref
 from typing import Any, Literal
 
 from fastapi import HTTPException
@@ -88,8 +90,38 @@ _fallback_cooldowns: _BoundedDict = _BoundedDict()
 
 _redis_async_client: Any = None
 _redis_async_loop: Any = None
+_redis_async_client_locks: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()
+_redis_async_clients: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()
+_redis_async_registry_lock = threading.Lock()
 _redis_sync_client: Any = None
 _redis_open_until: float = 0.0
+
+
+def _redis_async_lock_for(loop: asyncio.AbstractEventLoop) -> asyncio.Lock:
+    with _redis_async_registry_lock:
+        lock = _redis_async_client_locks.get(loop)
+        if lock is None:
+            lock = asyncio.Lock()
+            _redis_async_client_locks[loop] = lock
+        return lock
+
+
+def _redis_async_client_for(loop: asyncio.AbstractEventLoop) -> Any:
+    with _redis_async_registry_lock:
+        return _redis_async_clients.get(loop)
+
+
+def _remember_redis_async_client(loop: asyncio.AbstractEventLoop, client: Any) -> None:
+    global _redis_async_client, _redis_async_loop
+    with _redis_async_registry_lock:
+        _redis_async_clients[loop] = client
+    _redis_async_client = client
+    _redis_async_loop = loop
+
+
+def _clear_redis_async_clients() -> None:
+    with _redis_async_registry_lock:
+        _redis_async_clients.clear()
 
 
 def _raise_shared_otp_unavailable() -> None:
@@ -107,35 +139,43 @@ def _trip_redis_breaker() -> None:
     global _redis_async_client, _redis_async_loop, _redis_sync_client, _redis_open_until
     _redis_async_client = None
     _redis_async_loop = None
+    _clear_redis_async_clients()
     _redis_sync_client = None
     _redis_open_until = time.monotonic() + _REDIS_COOLOFF_SECONDS
 
 
 async def _get_redis_async(settings: Settings) -> Any:
-    global _redis_async_client, _redis_async_loop
     if time.monotonic() < _redis_open_until:
         return None
     loop = asyncio.get_running_loop()
-    if _redis_async_client is not None and _redis_async_loop is not loop:
-        _redis_async_client = None
-        _redis_async_loop = None
     if _redis_async_client is None:
-        try:
-            import redis.asyncio as redis_asyncio
+        _clear_redis_async_clients()
+    client = _redis_async_client_for(loop)
+    if client is not None:
+        return client
 
-            client = redis_asyncio.Redis.from_url(
-                redis_settings.effective_redis_url(settings),
-                socket_timeout=_REDIS_TIMEOUT_SECONDS,
-                socket_connect_timeout=_REDIS_TIMEOUT_SECONDS,
-                decode_responses=True,
-            )
-            await client.ping()
-        except Exception:
-            _trip_redis_breaker()
+    async with _redis_async_lock_for(loop):
+        if time.monotonic() < _redis_open_until:
             return None
-        _redis_async_client = client
-        _redis_async_loop = loop
-    return _redis_async_client
+        if _redis_async_client is None:
+            _clear_redis_async_clients()
+        client = _redis_async_client_for(loop)
+        if client is None:
+            try:
+                import redis.asyncio as redis_asyncio
+
+                client = redis_asyncio.Redis.from_url(
+                    redis_settings.effective_redis_url(settings),
+                    socket_timeout=_REDIS_TIMEOUT_SECONDS,
+                    socket_connect_timeout=_REDIS_TIMEOUT_SECONDS,
+                    decode_responses=True,
+                )
+                await client.ping()
+            except Exception:
+                _trip_redis_breaker()
+                return None
+            _remember_redis_async_client(loop, client)
+        return client
 
 
 
