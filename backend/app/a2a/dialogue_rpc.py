@@ -24,6 +24,7 @@ from app.a2a.dialogue_common import (
     _dialogue_peer,
     _now,
     _require_dialogue_room_role,
+    _validate_dialogue_room_id,
     _save_room_message,
     _schedule_dialogue_cleanup,
     _serialize_dialogue,
@@ -35,7 +36,7 @@ from app.models.user import User
 
 @rpc_method("dialogues/create")
 async def rpc_dialogues_create(params: dict, user: User) -> dict:
-    room_id = _bounded_text(params.get("room_id", ""), MAX_DIALOGUE_ROOM_ID_CHARS, "room_id")
+    room_id = _validate_dialogue_room_id(_bounded_text(params.get("room_id", ""), MAX_DIALOGUE_ROOM_ID_CHARS, "room_id"))
     if not room_id:
         raise HTTPException(status_code=400, detail="room_id is required")
 
