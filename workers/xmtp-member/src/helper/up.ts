@@ -6,9 +6,10 @@ import path from "node:path";
 import { memberAccess, type MemberAccess } from "../capabilities.ts";
 import { ConsentQueue } from "../consentQueue.ts";
 import type { EngineConfig, ReplyEngine } from "../engines/types.ts";
-import { writeJsonSecure } from "../secureFile.ts";
+import { readStateFileNoFollow, writeJsonSecure } from "../secureFile.ts";
 import { closeResponseBody } from "../hubHttp.ts";
 import { redactSensitiveText } from "../diagnostics.ts";
+import { isAllowedHttpsOrLoopbackHttpUrl } from "../engines/httpUrlPolicy.ts";
 import { HubError } from "./hubError.ts";
 import { createHubClient, createSeatLease, SEAT_POLL_INTERVAL_MS, type HubClient, type LeaseState } from "./hubClient.ts";
 import {
@@ -108,6 +109,7 @@ const TOKEN_REFRESH_MARGIN_MS = 10 * 60_000;
 const ENGINE_TIMEOUT_MS = 120_000;
 /** 连通性测试探针超时（15 秒）。 */
 const TEST_PROBE_TIMEOUT_MS = 15_000;
+const HELPER_JSON_MAX_BYTES = 64 * 1024;
 /** 版本号写死在这里而不是读 package.json：发布包可能不含完整 package.json。 */
 const HELPER_VERSION = "0.1.0";
 /** 房间元数据本机副本的文件名，位于 <rootDir>/seats/<seatId>/state/ 下。 */
@@ -218,7 +220,7 @@ function secretFileFor(rootDir: string, agentKey: string): string {
 }
 
 /** ~/.mapr 下凡是带密钥的文件都遵守同一套权限：文件 0600、目录 0700（S5）。 */
-async function readJsonSecure(file: string): Promise<unknown | null> {
+async function readJsonSecure(file: string, maxBytes = HELPER_JSON_MAX_BYTES): Promise<unknown | null> {
   let st;
   try {
     st = await lstat(file);
@@ -228,7 +230,67 @@ async function readJsonSecure(file: string): Promise<unknown | null> {
   if (st.isSymbolicLink()) throw new Error("helper_config_symlink_unsafe");
   if (!st.isFile()) return null;
   if (st.mode & 0o077) throw new Error("helper_config_unsafe_permissions");
-  return JSON.parse(await readFile(file, "utf8"));
+  let text: string | null;
+  try {
+    text = await readStateFileNoFollow(file, "helper config", maxBytes, { requirePrivate: true });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (message.includes("symlink")) throw new Error("helper_config_symlink_unsafe");
+    if (message.includes("permissions")) throw new Error("helper_config_unsafe_permissions");
+    if (message.includes("too large") || message.includes("not a regular file")) throw new Error("helper_config_malformed");
+    throw error;
+  }
+  if (text === null) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error("helper_config_malformed");
+  }
+}
+
+function boundedConfigText(value: unknown, maxLength: number, allowEmpty = false): value is string {
+  return typeof value === "string" && (allowEmpty || value.length > 0) && value.length <= maxLength && !/[\u0000-\u001f\u007f]/.test(value);
+}
+
+function hasMagicObjectKey(value: object): boolean {
+  return ["__proto__", "constructor", "prototype"].some((key) => Object.prototype.hasOwnProperty.call(value, key));
+}
+
+function validManualAgent(value: unknown): value is ManualAgent {
+  if (!value || typeof value !== "object" || Array.isArray(value) || hasMagicObjectKey(value)) return false;
+  const input = value as Record<string, unknown>;
+  const allowed = new Set(["key", "kind", "displayName", "baseUrl", "model", "url"]);
+  if (Object.keys(input).some((key) => !allowed.has(key))) return false;
+  if (!/^manual:[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(typeof input.key === "string" ? input.key : "")) return false;
+  if (input.kind !== "openai-compatible" && input.kind !== "webhook") return false;
+  if (!boundedConfigText(input.displayName, 64)) return false;
+  if (input.kind === "openai-compatible") {
+    return boundedConfigText(input.baseUrl, 2048) && boundedConfigText(input.model, 256) &&
+      isAllowedHttpsOrLoopbackHttpUrl(input.baseUrl) && input.url === undefined;
+  }
+  return boundedConfigText(input.url, 2048) && isAllowedHttpsOrLoopbackHttpUrl(input.url) &&
+    input.baseUrl === undefined && input.model === undefined;
+}
+
+function validateHelperConfig(raw: unknown): HelperConfig {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw) || hasMagicObjectKey(raw)) throw new Error("helper_config_malformed");
+  const c = raw as Record<string, unknown>;
+  if (!boundedConfigText(c.helperId, 256, true) || !boundedConfigText(c.helperToken, 4096, true) ||
+      !boundedConfigText(c.hubOrigin, 2048) || !boundedConfigText(c.deviceName, 256) ||
+      !boundedConfigText(c.ownerUserId, 256) || !boundedConfigText(c.ownerDisplayName, 256) ||
+      !Array.isArray(c.manualAgents) || c.manualAgents.length > 64 || !c.manualAgents.every(validManualAgent)) {
+    throw new Error("helper_config_malformed");
+  }
+  c.hubOrigin = normalizeHubOrigin(c.hubOrigin, "helper_config_malformed");
+  return {
+    hubOrigin: c.hubOrigin as string,
+    helperId: c.helperId,
+    helperToken: c.helperToken,
+    deviceName: c.deviceName,
+    ownerUserId: c.ownerUserId,
+    ownerDisplayName: c.ownerDisplayName,
+    manualAgents: c.manualAgents,
+  };
 }
 
 function messageOf(err: unknown): string {
@@ -291,18 +353,7 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
   const configPath = path.join(rootDir, "helper.json");
   let config: HelperConfig | null = null;
   const raw = await readJsonSecure(configPath);
-  if (raw !== null) {
-    const c = raw as HelperConfig;
-    if (
-      typeof c.helperId !== "string" ||
-      typeof c.helperToken !== "string" ||
-      typeof c.hubOrigin !== "string"
-    ) {
-      throw new Error("helper_config_malformed");
-    }
-    c.hubOrigin = normalizeHubOrigin(c.hubOrigin, "helper_config_malformed");    c.manualAgents = Array.isArray(c.manualAgents) ? c.manualAgents : [];
-    config = c;
-  }
+  if (raw !== null) config = validateHelperConfig(raw);
 
   let hub: HubClient | null = config?.helperToken ? await makeHub(config.hubOrigin, config.helperToken) : null;
   const homeDir = options.homeDir ?? os.homedir();

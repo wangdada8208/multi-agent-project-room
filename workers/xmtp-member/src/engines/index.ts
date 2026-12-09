@@ -6,6 +6,7 @@ import { AGENT_KINDS, type AgentKind, type EngineConfig, type ReplyEngine } from
 export type { AgentKind, EngineConfig, ReplyEngine, ReplyRequest } from "./types.ts";
 
 const DEFAULT_TIMEOUT_MS = 120_000;
+const MAX_TIMEOUT_MS = 15 * 60_000;
 
 function requiredEnv(env: NodeJS.ProcessEnv, name: string): string {
   const value = (env[name] || "").trim();
@@ -30,10 +31,10 @@ function parseTimeoutMs(env: NodeJS.ProcessEnv): number {
   const raw = (env.MEMBER_AGENT_TIMEOUT_MS || "").trim();
   if (!raw) return DEFAULT_TIMEOUT_MS;
   const value = Number(raw);
-  if (!Number.isFinite(value) || value <= 0) {
+  if (!Number.isInteger(value) || value <= 0 || value > MAX_TIMEOUT_MS) {
     throw new Error("invalid MEMBER_AGENT_TIMEOUT_MS");
   }
-  return Math.floor(value);
+  return value;
 }
 
 /**
