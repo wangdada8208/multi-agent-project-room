@@ -14183,6 +14183,608 @@
       "path": "workers/xmtp-member/src/groupMembers.ts",
       "meaning": "group member candidate emission deduplicates addresses before processing",
       "found": true
+    },
+    {
+      "id": "m62.lifespan.startup-order",
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "startup begins with quota, delivery, room sync, and reconciler in the production order",
+      "found": true
+    },
+    {
+      "id": "m62.lifespan.starts-before-yield",
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "all realtime workers start before the application yields",
+      "found": true
+    },
+    {
+      "id": "m62.lifespan.shutdown-order",
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "shutdown iterates reconciler, room sync, delivery, and quota in that order",
+      "found": true
+    },
+    {
+      "id": "m62.lifespan.every-stop-attempted",
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "the cleanup loop awaits every stop callback in the tuple",
+      "found": true
+    },
+    {
+      "id": "m62.lifespan.single-pass-cleanup-loop",
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "cleanup is one explicit pass over the worker stop tuple",
+      "found": true
+    },
+    {
+      "id": "m62.lifespan.stop-error-no-short-circuit",
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "a stop exception is captured instead of escaping the loop early",
+      "found": true
+    },
+    {
+      "id": "m62.lifespan.reconciler-first-in-tuple",
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "the reconciler is the first realtime worker stopped",
+      "found": true
+    },
+    {
+      "id": "m62.lifespan.delivery-before-quota",
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "the delivery sweeper stop precedes the quota sweeper stop",
+      "found": true
+    },
+    {
+      "id": "m62.lifespan.quota-last-in-tuple",
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "the quota sweeper is the final cleanup tuple entry",
+      "found": true
+    },
+    {
+      "id": "m62.lifespan.first-error-rethrown",
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "the remembered stop exception is raised after cleanup",
+      "found": true
+    },
+    {
+      "id": "m62.lifespan.first-error-preserved",
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "only the first ordinary stop exception is remembered",
+      "found": true
+    },
+    {
+      "id": "m62.lifespan.raise-after-loop",
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "the rethrow decision is textually after the worker stop loop",
+      "found": true
+    },
+    {
+      "id": "m62.lifespan.clean-conditional-raise",
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "a clean shutdown has no unconditional exception raise",
+      "found": true
+    },
+    {
+      "id": "m62.lifespan.finally-cleanup",
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "worker cleanup lives in the lifespan finally block and therefore follows body errors",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.perloop-registry-write",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "async Redis clients are registered under the exact running loop key",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.perloop-registry-read",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "client lookup reads the registry entry for the current loop",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.remember-keyed-entry",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "remembering a client updates only that loop key",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.registry-lock",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "registry mutation is performed under the shared registry lock",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.creation-inside-loop-lock",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "client creation and ping occur inside the per-loop async lock",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.perloop-async-lock",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "async creation locks are also keyed by event loop",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.registry-authority",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "the per-loop registry, not the legacy mirror, authorizes reuse",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.empty-legacy-clears-registry",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "an empty legacy client mirror invalidates stale registry entries before reuse",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.trip-clears-registry",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "breaker trip clears the complete per-loop client registry",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.trip-clears-legacy",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "breaker trip also clears the legacy client and loop mirror",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.failed-ping-trips",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "a failed creation or ping trips the breaker and returns no client",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.open-breaker-no-probe",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "an open breaker denies Redis probing before network work",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.cooloff-half-open",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "cooldown flips the open breaker to half-open before a probe",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.success-closes-breaker",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "a successful probe closes the breaker",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.close-error-still-trips",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "client close errors are swallowed and the breaker still trips",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.async-lock-created-per-loop",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "a missing loop receives its own asyncio lock object",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.ip-canonicalization",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "valid IPv4 and IPv6 literals use ipaddress canonical spelling",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.bucket-key-function",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "client-hop normalization is centralized in one deterministic pure function",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.nonip-sha256-key",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "non-IP forwarded hosts are SHA256 bounded instead of raw attacker-controlled keys",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.xff-key-shape",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "hashed non-IP buckets carry the explicit bounded xff prefix",
+      "found": true
+    },
+    {
+      "id": "m62.mention.no-at-short-circuit",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "plain messages return before mention agent lookup",
+      "found": true
+    },
+    {
+      "id": "m62.mention.no-at-before-db",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "the zero-SQL guard is before the database-backed active-name lookup",
+      "found": true
+    },
+    {
+      "id": "m62.mention.no-match-return",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "a present but unmatched at-sign does not enter per-agent resolution",
+      "found": true
+    },
+    {
+      "id": "m62.mention.validate-before-create",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "delivery validation precedes agent task creation",
+      "found": true
+    },
+    {
+      "id": "m62.mention.ambiguous-skip",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "ambiguous agent account matches are skipped",
+      "found": true
+    },
+    {
+      "id": "m62.mention.ascii-boundary-guard",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "the mention regex requires an ASCII non-name-character or end boundary",
+      "found": true
+    },
+    {
+      "id": "m62.mention.punctuation-boundary-shape",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "the boundary lookahead admits punctuation and end-of-text mentions",
+      "found": true
+    },
+    {
+      "id": "m62.mention.casefolded-match",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "mention matching lowercases content and agent names",
+      "found": true
+    },
+    {
+      "id": "m62.mention.delivery-denied-continue",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "delivery denial suppresses the forwarding task",
+      "found": true
+    },
+    {
+      "id": "m62.approval.lock-before-reread",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "the route locks the room before rereading it",
+      "found": true
+    },
+    {
+      "id": "m62.approval.permission-reread-revalidate",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "the route rereads fresh permission and revalidates member authority",
+      "found": true
+    },
+    {
+      "id": "m62.approval.xmtp-reject-before-service",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "XMTP free-text approval creation is rejected before the service call",
+      "found": true
+    },
+    {
+      "id": "m62.approval.route-passes-transport",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "the route passes the locked room transport into the service",
+      "found": true
+    },
+    {
+      "id": "m62.approval.service-conditional-fallback",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "the service queries transport only when the caller omitted it",
+      "found": true
+    },
+    {
+      "id": "m62.approval.fallback-select-shape",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "the direct-call fallback is the single Room.transport lookup",
+      "found": true
+    },
+    {
+      "id": "m62.approval.xmtp-redaction",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "XMTP approval broadcasts blank title and drop description/metadata",
+      "found": true
+    },
+    {
+      "id": "m62.approval.system-title-branch",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "the system message omits title only for XMTP and includes it for Hub",
+      "found": true
+    },
+    {
+      "id": "m62.approval.task-room-validation",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "cross-room task identifiers are rejected before approval creation",
+      "found": true
+    },
+    {
+      "id": "m62.composer.altm-toggle",
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "Alt+M toggles intent in place without editing the textarea",
+      "found": true
+    },
+    {
+      "id": "m62.composer.intent-toggle-no-input-write",
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "the keyboard mode toggle returns immediately after changing only intent",
+      "found": true
+    },
+    {
+      "id": "m62.composer.mode-copy",
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "screen-reader status and visible mode note come from the same intent",
+      "found": true
+    },
+    {
+      "id": "m62.composer.mode-placeholder",
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "the textarea placeholder is driven by the same chat/handoff intent",
+      "found": true
+    },
+    {
+      "id": "m62.composer.handoff-frame",
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "path": "frontend/src/lib/domain/composerCommands.ts",
+      "meaning": "handoff submission uses the fixed plain-Chinese completion-report frame",
+      "found": true
+    },
+    {
+      "id": "m62.composer.chat-unframed-branch",
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "path": "frontend/src/lib/domain/composerCommands.ts",
+      "meaning": "chat intent serializes the original text without the handoff frame",
+      "found": true
+    },
+    {
+      "id": "m62.composer.handoff-command-local",
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "the exact handoff command toggles mode and returns before network send",
+      "found": true
+    },
+    {
+      "id": "m62.composer.handoff-command-toggle-back",
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "the handoff command path toggles back as well as forward",
+      "found": true
+    },
+    {
+      "id": "m62.composer.remove-only-command-line",
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "path": "frontend/src/lib/domain/composerCommands.ts",
+      "meaning": "command cleanup concatenates only the text outside the command line",
+      "found": true
+    },
+    {
+      "id": "m62.composer.known-commands-only",
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "path": "frontend/src/lib/domain/composerCommands.ts",
+      "meaning": "only enumerated line-start commands parse as commands",
+      "found": true
+    },
+    {
+      "id": "m62.composer.command-line-start-required",
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "path": "frontend/src/lib/domain/composerCommands.ts",
+      "meaning": "slashes inside ordinary lines, URLs, and dates are not command candidates",
+      "found": true
+    },
+    {
+      "id": "m62.composer.success-clears-only-unchanged",
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "successful send clears input and draft only when the draft is unchanged",
+      "found": true
+    },
+    {
+      "id": "m62.composer.success-clears-context",
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "successful send also clears recipients and staged attachment state",
+      "found": true
+    },
+    {
+      "id": "m62.composer.failed-send-keeps-recovery",
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "failed send enters retry recovery without clearing the text",
+      "found": true
+    },
+    {
+      "id": "m62.composer.room-key-guard",
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "a send finishing after a room switch cannot mutate the new room composer",
+      "found": true
+    },
+    {
+      "id": "m62.composer.offline-submit-withheld",
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "offline submit returns before send and keeps the draft",
+      "found": true
+    },
+    {
+      "id": "m62.attachment.input-hidden-untabbable",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "the hidden file input is aria-hidden and removed from Tab order",
+      "found": true
+    },
+    {
+      "id": "m62.attachment.trigger-budget-open",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "the visible trigger discloses the encrypted 10 MB budget and opens the picker",
+      "found": true
+    },
+    {
+      "id": "m62.attachment.failure-stores-retry-file",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "encryption failure stores the original File object for retry",
+      "found": true
+    },
+    {
+      "id": "m62.attachment.retry-uses-same-file",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "the retry action starts encryption with the retained file reference",
+      "found": true
+    },
+    {
+      "id": "m62.attachment.failure-copy-not-sent",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "failure copy explicitly says the original file was not sent",
+      "found": true
+    },
+    {
+      "id": "m62.attachment.retry-conditional",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "the retry button exists only when retryFile is present",
+      "found": true
+    },
+    {
+      "id": "m62.attachment.oversized-no-retry-file",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "oversized validation sets no retry file",
+      "found": true
+    },
+    {
+      "id": "m62.attachment.oversized-before-encryption",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "the size gate returns before startEncryption can run",
+      "found": true
+    },
+    {
+      "id": "m62.attachment.cancel-generation",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "cancel advances the generation and aborts the active controller",
+      "found": true
+    },
+    {
+      "id": "m62.attachment.stale-generation-gate",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "stale or aborted generations return before publishing readiness",
+      "found": true
+    },
+    {
+      "id": "m62.attachment.ready-envelope-key",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "a ready attachment exposes the encrypted envelope and local key handle",
+      "found": true
+    },
+    {
+      "id": "m62.attachment.chunk-register-before-ready",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "chunked attachments are registered for outbound sending before onReady",
+      "found": true
+    },
+    {
+      "id": "m62.attachment.finally-reset-input",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "the file input resets in the encryption finally path",
+      "found": true
+    },
+    {
+      "id": "m62.menu.nearest-listbox",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/composerMenuScroll.ts",
+      "meaning": "scrolling is scoped to the nearest role=listbox ancestor",
+      "found": true
+    },
+    {
+      "id": "m62.menu.no-listbox-noop",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/composerMenuScroll.ts",
+      "meaning": "a detached option without a listbox is a no-op",
+      "found": true
+    },
+    {
+      "id": "m62.menu.exact-scroll-deltas",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/composerMenuScroll.ts",
+      "meaning": "upward and downward overflow adjust scrollTop by exact geometric deltas",
+      "found": true
+    },
+    {
+      "id": "m62.roomshell.clearance-plus-gap",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/RoomShell.tsx",
+      "meaning": "the stream clearance is measured dock height plus the eight-pixel gap",
+      "found": true
+    },
+    {
+      "id": "m62.roomshell.drawer-focus-preventscroll",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/RoomShell.tsx",
+      "meaning": "the mobile checklist drawer moves focus to its close control without scrolling",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -27765,6 +28367,780 @@
       "status": "proved",
       "states_explored": 58,
       "transitions_explored": 29,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "invariant": "startup order is quota, delivery, room sync, reconciler",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "invariant": "every worker starts exactly once before yield",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "invariant": "shutdown order is reconciler, room sync, delivery, quota",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "invariant": "every worker stops exactly once",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "invariant": "no worker stop is duplicated",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "invariant": "reconciler failure does not prevent room-sync stop",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "invariant": "room-sync failure does not prevent delivery stop",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "invariant": "delivery failure does not prevent quota stop",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "invariant": "quota failure still follows the earlier stop attempts",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "invariant": "the first stop exception is rethrown",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "invariant": "the rethrown exception is earliest in shutdown order",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "invariant": "rethrow happens only after all stop attempts",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "invariant": "clean shutdown raises no stop error",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "invariant": "a body error still runs complete cleanup",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "invariant": "alternating loops create distinct Redis clients",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "invariant": "repeating one loop reuses one Redis client",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "invariant": "a second loop never overwrites the first loop registry entry",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "invariant": "registry writes happen under the registry lock",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "invariant": "client creation and ping happen inside that loop's async lock",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "invariant": "different loops use different async locks",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "invariant": "registry lookup remains the client authority",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "invariant": "an empty legacy client clears stale registry entries before probing",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "invariant": "breaker trip clears every per-loop registry entry",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "invariant": "breaker trip clears the legacy client mirror",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "invariant": "a failed ping opens the breaker and returns no client",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "invariant": "an open breaker before cooloff makes no ping",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "invariant": "a cooled open breaker flips half-open before probing",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "invariant": "a successful half-open probe closes the breaker",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "invariant": "close failure does not prevent breaker trip",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "invariant": "concurrent same-loop creators serialize to one client",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "invariant": "IPv6 literals canonicalize to one lowercase compressed form",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "invariant": "IPv4 literals remain canonical dotted decimal and idempotent",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "invariant": "non-IP hosts are hashed into bounded xff keys",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "invariant": "bucket-key canonicalization is deterministic",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "invariant": "a message without @ short-circuits before the active-name query",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "invariant": "a message without @ does no SQL lookup or task work",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "invariant": "an unmatched @ never creates a user lookup or task",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "invariant": "a unique mention validates delivery then creates one task",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "invariant": "an ambiguous mention creates no task",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "invariant": "an ASCII suffix is not a mention boundary",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "invariant": "punctuation is a mention boundary",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "invariant": "mention matching is case-insensitive",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "invariant": "denied delivery suppresses task creation",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "invariant": "the route lock precedes room and permission rereads",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "invariant": "fresh permission is revalidated before service",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "invariant": "the XMTP route rejects before service",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "invariant": "the route passes the locked transport into service",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "invariant": "a supplied transport avoids a room-transport reread",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "invariant": "an omitted transport preserves exactly one fallback query",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "invariant": "XMTP broadcast redacts free text and the system title",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "invariant": "Hub broadcast keeps title and system context",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "invariant": "invalid task or metadata is rejected before insert and commit",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "invariant": "Alt+M from chat to handoff preserves draft text",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "invariant": "Alt+M from handoff to chat preserves draft and cursor",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "invariant": "handoff copy is consistent",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "invariant": "chat copy is consistent",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "invariant": "handoff send uses the plain-Chinese completion frame",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "invariant": "chat send is trimmed and unframed",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "invariant": "the exact handoff command toggles without sending",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "invariant": "the handoff command toggles back to chat",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "invariant": "a later-line command preserves the rest of the draft",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "invariant": "unknown slash text is sent verbatim",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "invariant": "a slash inside a URL or date is not a command",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "invariant": "a successful unchanged send clears input draft recipients and attachment",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "invariant": "a successful send does not clear a newer edit",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "invariant": "a failed send preserves the draft and exposes retry recovery",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "invariant": "a room switch makes stale send completion inert",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "invariant": "offline submit is withheld and the draft is kept",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "invariant": "the hidden file input is not Tab-focusable",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "invariant": "the visible trigger discloses the budget and opens the picker",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "invariant": "encryption failure retains the original file reference",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "invariant": "retry uses the retained file reference",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "invariant": "failure copy says the original file was not sent",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "invariant": "the retry action is visible only with a retry file",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "invariant": "an oversized file never starts encryption or becomes retryable",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "invariant": "cancellation invalidates completion without a ready attachment",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "invariant": "a stale generation completion cannot publish an attachment",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "invariant": "a successful attachment is ciphertext plus key without plaintext",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "invariant": "a chunked attachment registers before ready",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "invariant": "the file input resets after each attempt",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "invariant": "downward overflow scrolls the nearest listbox exactly",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "invariant": "upward overflow scrolls the nested listbox exactly",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "invariant": "a visible or detached option never scrolls",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "invariant": "menu scrolling never moves the outer document",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "invariant": "floating dock clearance is measured height plus gap",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "invariant": "drawer focus and cancel are accessible without scroll",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 18,
       "max_depth": 1,
       "expected": "proved"
     }

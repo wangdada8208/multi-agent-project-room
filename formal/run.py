@@ -141,6 +141,11 @@ import model61_wave113b_invite_replay_revocation_bounds as m61_invite_replay113b
 import model61_wave113b_local_helper_session_bounds as m61_local_session113b  # noqa: E402
 import model61_wave113b_ws_room_lock_idempotency_bounds as m61_ws_lock113b  # noqa: E402
 import model61_wave116d_policy_trigger_reconciliation_bounds as m61_wave116d  # noqa: E402
+import model62_wave114b_lifespan_cleanup_bounds as m62_lifespan114b  # noqa: E402
+import model62_wave114b_rate_limit_loop_bounds as m62_ratelimit114b  # noqa: E402
+import model62_wave114b_mention_approval_bounds as m62_hotpath114b  # noqa: E402
+import model62_wave110c_composer_intent_draft_bounds as m62_composer110c  # noqa: E402
+import model62_wave110c_attachment_scroll_shell_bounds as m62_attachment110c  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -287,6 +292,11 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m61_local_session113b.run_checks(mutate=mutate))
     checks.extend(m61_ws_lock113b.run_checks(mutate=mutate))
     checks.extend(m61_wave116d.run_checks(mutate=mutate))
+    checks.extend(m62_lifespan114b.run_checks(mutate=mutate))
+    checks.extend(m62_ratelimit114b.run_checks(mutate=mutate))
+    checks.extend(m62_hotpath114b.run_checks(mutate=mutate))
+    checks.extend(m62_composer110c.run_checks(mutate=mutate))
+    checks.extend(m62_attachment110c.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
