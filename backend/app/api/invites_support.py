@@ -12,9 +12,10 @@ from sqlalchemy import and_, func, select, true, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
-from app.permissions.service import PermissionDenied, ensure_room_role, get_room_permission
+from app.permissions.service import PermissionDenied, ensure_room_role
 from app.core.security import decode_access_token
 from app.core.timestamps import as_utc
+from app.helper.models import RevocationIntent
 from app.helper.service_revocation import active_revocation_for_room_user, latest_member_revocation
 from app.models.room import Room
 from app.models.room_invite import RoomInvite
@@ -81,13 +82,10 @@ async def _ensure_member_revocation_clear(db: AsyncSession, room_id: str, user_i
         raise HTTPException(status_code=409, detail="该成员仍在撤权核对中，请等原房主确认后再邀请")
 
 
-async def _ensure_member_removal_after_invite(
-    db: AsyncSession,
-    room_id: str,
-    user_id: str,
+def _raise_if_invite_predates_member_removal(
+    latest_revocation: RevocationIntent | None,
     invite_created_at: datetime,
 ) -> None:
-    latest_revocation = await latest_member_revocation(db, room_id, user_id)
     if latest_revocation is not None and as_utc(invite_created_at) <= as_utc(latest_revocation.created_at):
         raise HTTPException(status_code=409, detail="该成员已被移出房间，请等房主重新邀请")
 
@@ -100,7 +98,38 @@ async def _ensure_invite_member_removal_clear(
 ) -> None:
     """Reject admission through an invite that predates this member's removal."""
     await _ensure_member_revocation_clear(db, room_id, user_id)
-    await _ensure_member_removal_after_invite(db, room_id, user_id, invite_created_at)
+    latest_revocation = await latest_member_revocation(db, room_id, user_id)
+    _raise_if_invite_predates_member_removal(latest_revocation, invite_created_at)
+
+
+async def _get_permission_and_latest_member_revocation(
+    db: AsyncSession,
+    room_id: str,
+    user_id: str,
+) -> tuple[RoomPermission | None, RevocationIntent | None]:
+    """Read the at-most-one permission and latest revocation in one round trip."""
+    target_key = f"member:{room_id}:{user_id}"
+    revocation_side = (
+        select(RevocationIntent)
+        .where(RevocationIntent.target_key == target_key)
+        .order_by(RevocationIntent.created_at.desc(), RevocationIntent.generation.desc())
+        .limit(1)
+        .subquery()
+    )
+    latest_revocation = aliased(RevocationIntent, revocation_side)
+    seed = select(1).subquery("permission_revocation_seed")
+    row = (await db.execute(
+        select(RoomPermission, latest_revocation)
+        .select_from(seed)
+        .outerjoin(
+            RoomPermission,
+            and_(RoomPermission.room_id == room_id, RoomPermission.user_id == user_id),
+        )
+        .outerjoin(revocation_side, true())
+    )).first()
+    if row is None:
+        return None, None
+    return row
 
 
 async def _ensure_member_permission(
@@ -113,7 +142,12 @@ async def _ensure_member_permission(
     expect_missing: bool = False,
     invite_created_at: Optional[datetime] = None,
 ) -> RoomPermission:
-    existing = None if expect_missing else await get_room_permission(room_id, user, db)
+    existing = None
+    latest_revocation = None
+    if not expect_missing:
+        existing, latest_revocation = await _get_permission_and_latest_member_revocation(
+            db, room_id, user.id
+        )
     if existing is not None:
         if xmtp_address and not existing.xmtp_address:
             existing.xmtp_address = xmtp_address
@@ -128,7 +162,7 @@ async def _ensure_member_permission(
         xmtp_address=xmtp_address,
     )
     if invite_created_at is not None:
-        await _ensure_member_removal_after_invite(db, room_id, user.id, invite_created_at)
+        _raise_if_invite_predates_member_removal(latest_revocation, invite_created_at)
     db.add(perm)
     await db.flush()
     return perm
