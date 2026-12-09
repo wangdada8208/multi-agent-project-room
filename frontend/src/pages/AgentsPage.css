@@ -821,11 +821,11 @@
 }
 
 .wb-agents-page .ui-glisse-button.ui-button--primary {
-  color: var(--accent-fg);
-  background-color: var(--accent);
+  color: var(--accent-fg) !important;
+  background-color: var(--accent) !important;
 }
 
 .wb-agents-page .ui-glisse-button.ui-button--primary:hover:not(:disabled) {
-  color: var(--accent-fg);
-  background-color: var(--accent-hover);
+  color: var(--accent-fg) !important;
+  background-color: var(--accent-hover) !important;
 }
