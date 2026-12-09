@@ -16262,6 +16262,706 @@
       "path": "frontend/src/components/room/RoomShell.tsx",
       "meaning": "the drawer focuses its close control and cancel routes to close",
       "found": true
+    },
+    {
+      "id": "m65.member.ledger.peer-sender-lowercase",
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "ledger peer and sender identities are lowercased at entry construction",
+      "found": true
+    },
+    {
+      "id": "m65.member.history.per-page-restore-before-next-fetch",
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "history restore and capture accounting complete for each page before the cursor advances",
+      "found": true
+    },
+    {
+      "id": "m65.member.history.page-max-before-filters",
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "history page cursor tracks the scanned maximum before any message filtering",
+      "found": true
+    },
+    {
+      "id": "m65.member.ledger.hash-covers-chain-position",
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "entry hash covers canonical content including chain position while excluding entry_hash",
+      "found": true
+    },
+    {
+      "id": "m65.member.ledger.invalid-max-entries",
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "invalid ledger max entries reject before append",
+      "found": true
+    },
+    {
+      "id": "m65.member.ledger.invalid-keep-entries",
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "invalid ledger keep entries reject before append",
+      "found": true
+    },
+    {
+      "id": "m65.member.history.tie-fetch-widens-and-resets",
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "timestamp ties widen the next history fetch and progress resets the limit",
+      "found": true
+    },
+    {
+      "id": "m65.member.ledger.uncommitted-tail-discarded",
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "uncommitted JSONL tails are truncated and synced before append",
+      "found": true
+    },
+    {
+      "id": "m65.member.ledger.nonregular-refused",
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "ledger append is no-follow and refuses non-regular files",
+      "found": true
+    },
+    {
+      "id": "m65.member.history.tie-overflow-fails-closed",
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "history timestamp tie overflow fails closed at the fetch cap",
+      "found": true
+    },
+    {
+      "id": "m65.member.history.full-page-current-fetch-limit",
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "history full-page detection uses the current fetch limit",
+      "found": true
+    },
+    {
+      "id": "m65.member.history.captured-restored-only",
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "history captured counts only restored page messages",
+      "found": true
+    },
+    {
+      "id": "m65.member.ledger.chain-integrity-issues",
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "ledger verification reports sequence gap link mismatch and hash mismatch",
+      "found": true
+    },
+    {
+      "id": "m65.member.ledger.anchor-base-issues",
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "ledger verification enforces checkpoint anchors and signed compaction bases",
+      "found": true
+    },
+    {
+      "id": "m65.member.inbox.key-private-nofollow",
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "inbox keys must be regular private no-follow files",
+      "found": true
+    },
+    {
+      "id": "m65.member.inbox.key-race-winner",
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "inbox key creation races adopt the existing winner key",
+      "found": true
+    },
+    {
+      "id": "m65.member.pairing.env-size-capped-before-after-read",
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "pairing env files are size capped by metadata and again after reading",
+      "found": true
+    },
+    {
+      "id": "m65.member.pairing.missing-reread-changed",
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "a missing pairing env reread is a pairing_changed conflict",
+      "found": true
+    },
+    {
+      "id": "m65.member.pairing.rotation-compares-before-rename",
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "pairing rotation compares current bytes with the original before rename",
+      "found": true
+    },
+    {
+      "id": "m65.member.inbox.claim-before-dispatch",
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "live inbox claims are durable before active dispatch and duplicates return",
+      "found": true
+    },
+    {
+      "id": "m65.member.pairing.directory-sync-after-rename",
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "pairing rotation syncs the containing directory after rename",
+      "found": true
+    },
+    {
+      "id": "m65.member.inbox.read-validation-first",
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "inbox cursor limit and peek/ack validation precede cursor mutation",
+      "found": true
+    },
+    {
+      "id": "m65.member.restart.inputs-normalized",
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "restart failure base and cap inputs are normalized",
+      "found": true
+    },
+    {
+      "id": "m65.member.restart.jitter-clamped",
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "restart jitter clamps randomness and defaults non-finite values",
+      "found": true
+    },
+    {
+      "id": "m65.member.inbox.restore-batch-capped",
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "inbox restore batches are capped before normalization or writes",
+      "found": true
+    },
+    {
+      "id": "m65.member.inbox.options-upper-bounds",
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "inbox retention dedupe compaction and day options enforce upper bounds",
+      "found": true
+    },
+    {
+      "id": "m65.member.inbox.snapshot-segment-bounded-private-reads",
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "inbox snapshots and segments use bounded private no-follow reads",
+      "found": true
+    },
+    {
+      "id": "m65.member.inbox.key-bounded-private-read",
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "inbox key content is bounded private no-follow input before decoding",
+      "found": true
+    },
+    {
+      "id": "m65.member.securefile.growth-race-detected",
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "bounded secure-file reads reject growth beyond the validated size",
+      "found": true
+    },
+    {
+      "id": "m65.member.restart.post-start-stop-cleanup",
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "a stop observed after successful start cleans up the replacement stream",
+      "found": true
+    },
+    {
+      "id": "m65.frontend.fleet.groups-local-cloud-nonempty",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "fleet groups keep local before cloud and render only nonempty groups",
+      "found": true
+    },
+    {
+      "id": "m65.frontend.fleet.summary-order",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "fleet summary counts use the exact severity order",
+      "found": true
+    },
+    {
+      "id": "m65.frontend.approval.aria-facts-described",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval cards connect aria-describedby to the exact facts container",
+      "found": true
+    },
+    {
+      "id": "m65.frontend.approval.triage-levels",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval scan structure exposes status scan focus and decision levels in order",
+      "found": true
+    },
+    {
+      "id": "m65.frontend.approval.position-live",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval keyboard position is announced live with exact index and total",
+      "found": true
+    },
+    {
+      "id": "m65.frontend.approval.decision-focus-next-unqueued",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "after a decision focus advances to the next unqueued approval or falls back to the current card",
+      "found": true
+    },
+    {
+      "id": "m65.frontend.cloud.revoke-before-regenerate",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "path": "frontend/src/hooks/agents/useCloudInvite.ts",
+      "meaning": "cloud invite regeneration revokes the live prior token before creating the replacement",
+      "found": true
+    },
+    {
+      "id": "m65.frontend.cloud.create-exact-bounds",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "path": "frontend/src/hooks/agents/useCloudInvite.ts",
+      "meaning": "cloud invite creation is bounded to 72 hours one use member role and empty scopes",
+      "found": true
+    },
+    {
+      "id": "m65.frontend.cloud.command-name-exact",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "path": "frontend/src/hooks/agents/useCloudInvite.ts",
+      "meaning": "cloud invite remembers the preset name and builds an encoded command URL with the XMTP environment",
+      "found": true
+    },
+    {
+      "id": "m65.frontend.cloud.polling-token-foreground",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "path": "frontend/src/hooks/agents/useCloudInvite.ts",
+      "meaning": "cloud invite polling is token gated foreground only and no-retry",
+      "found": true
+    },
+    {
+      "id": "m65.frontend.cloud.seat-filter-exact",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "path": "frontend/src/hooks/agents/useCloudInvite.ts",
+      "meaning": "cloud invite seats are same-room live invite or cloud-agent seats",
+      "found": true
+    },
+    {
+      "id": "m65.frontend.cloud.redemption-decision-exact",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "path": "frontend/src/hooks/agents/useCloudInvite.ts",
+      "meaning": "cloud invite status requires exact token kind seat and decision matches",
+      "found": true
+    },
+    {
+      "id": "m65.frontend.cloud.expiry-timer-cleaned",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "path": "frontend/src/hooks/agents/useCloudInvite.ts",
+      "meaning": "cloud invite expiry uses a finite bounded timer with cleanup",
+      "found": true
+    },
+    {
+      "id": "m65.frontend.cloud.copy-exact-token",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "path": "frontend/src/hooks/agents/useCloudInvite.ts",
+      "meaning": "cloud invite copied state is dispatched only with the exact current token",
+      "found": true
+    },
+    {
+      "id": "m65.frontend.fleet.removed-excluded",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agent fleet excludes removed seats",
+      "found": true
+    },
+    {
+      "id": "m65.frontend.fleet.paused-idle-precedence",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "paused seats override work state and missing work state is idle",
+      "found": true
+    },
+    {
+      "id": "m65.frontend.fleet.source-classification",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "fleet source is cloud only for invite or cloud-agent seats",
+      "found": true
+    },
+    {
+      "id": "m65.frontend.fleet.order-severity-name",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "fleet rows sort by severity then Chinese locale name",
+      "found": true
+    },
+    {
+      "id": "m65.frontend.fleet.href-exact",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "fleet links encode room and use exact review or assistant seat focus",
+      "found": true
+    },
+    {
+      "id": "m65.frontend.fleet.keyboard-wrap",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "fleet keyboard navigation wraps arrows and honors home and end",
+      "found": true
+    },
+    {
+      "id": "m65.frontend.fleet.return-focus-safe",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "fleet return focus is exact consumed once and storage failures are contained",
+      "found": true
+    },
+    {
+      "id": "m65.frontend.fleet.error-retry-nonblocking",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "fleet summary errors expose retry without blocking setup",
+      "found": true
+    },
+    {
+      "id": "m65.frontend.approval.selector-escaped",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval selectors escape backslashes and quotes in item ids",
+      "found": true
+    },
+    {
+      "id": "m65.frontend.approval.keyboard-reject-confirm",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "keyboard rejection enters confirm-reject before scheduling",
+      "found": true
+    },
+    {
+      "id": "m65.frontend.approval.confirm-keys-escape",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "reject confirmation swallows decision keys and Escape cancels",
+      "found": true
+    },
+    {
+      "id": "m65.frontend.approval.shortcut-context-gates",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval shortcuts are disabled for composing editable modal and modified contexts",
+      "found": true
+    },
+    {
+      "id": "m65.frontend.approval.batch-unqueued-pruned",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval batch mode uses unqueued items and prunes stale selections",
+      "found": true
+    },
+    {
+      "id": "m65.frontend.approval.batch-submit-undo",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval batch submission clears selection and undo cancels the pending batch",
+      "found": true
+    },
+    {
+      "id": "m65.frontend.approval.trust-receipt-timer",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval trust receipts are bounded by timers and cleaned up",
+      "found": true
+    },
+    {
+      "id": "m65.frontend.approval.removed-focus-recovery",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval removal recovers focus only when focus was outside the page",
+      "found": true
+    },
+    {
+      "id": "m65.backend.agent.no-authority-before-write",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "agent room authority is checked before active-room probing and writes",
+      "found": true
+    },
+    {
+      "id": "m65.backend.agent.all-seats-paused",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "agents with only paused seats cannot ingest activity",
+      "found": true
+    },
+    {
+      "id": "m65.backend.agent.removed-seat-not-authority",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "removed seats do not authorize agent activity",
+      "found": true
+    },
+    {
+      "id": "m65.backend.agent.live-seat-positive",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "one live unpaused seat remains positive agent authority",
+      "found": true
+    },
+    {
+      "id": "m65.backend.agent.event-room-path-exact",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "agent event room ids must match the request path",
+      "found": true
+    },
+    {
+      "id": "m65.backend.agent.actor-aliases-lowercase",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "agent actor aliases are lowercased exact controlled identities",
+      "found": true
+    },
+    {
+      "id": "m65.backend.agent.foreign-actor-no-write",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "foreign agent actors are rejected before activity writes",
+      "found": true
+    },
+    {
+      "id": "m65.backend.agent.event-duplicate-idempotent",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "identical activity event retries are idempotent duplicates",
+      "found": true
+    },
+    {
+      "id": "m65.backend.agent.event-conflict-atomic",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "activity id and concurrent insert conflicts roll back atomically",
+      "found": true
+    },
+    {
+      "id": "m65.backend.agent.checkpoint-path-before-signature",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "agent checkpoint room mismatch is rejected before signature verification",
+      "found": true
+    },
+    {
+      "id": "m65.backend.agent.checkpoint-forged-422",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "forged checkpoint signatures are 422 before writes",
+      "found": true
+    },
+    {
+      "id": "m65.backend.agent.checkpoint-live-seat-signer",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "live unpaused agent seat XMTP addresses are checkpoint signers",
+      "found": true
+    },
+    {
+      "id": "m65.backend.agent.checkpoint-paused-seat-excluded",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "paused agent seats are excluded from checkpoint signers",
+      "found": true
+    },
+    {
+      "id": "m65.backend.agent.checkpoint-member-viewer-boundary",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "only owner and member permission addresses are checkpoint signers",
+      "found": true
+    },
+    {
+      "id": "m65.backend.agent.checkpoint-owner-signers",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "agent owner and helper owner permission addresses are included as checkpoint signers",
+      "found": true
+    },
+    {
+      "id": "m65.backend.agent.checkpoint-foreign-no-write",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "foreign agent checkpoint signers are rejected before writes",
+      "found": true
+    },
+    {
+      "id": "m65.backend.batched.room-ids-deduplicated",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "batched activity room ids are deduplicated",
+      "found": true
+    },
+    {
+      "id": "m65.backend.batched.empty-no-query",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "empty batched activity input returns without SQL",
+      "found": true
+    },
+    {
+      "id": "m65.backend.batched.nonpositive-limit-no-query",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "nonpositive batched activity limits return without SQL",
+      "found": true
+    },
+    {
+      "id": "m65.backend.batched.limit-capped-200",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "batched activity per-source limit is capped at 200",
+      "found": true
+    },
+    {
+      "id": "m65.backend.batched.source-rank-order",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "batched activity ranks each room/source by created time and item id descending",
+      "found": true
+    },
+    {
+      "id": "m65.backend.batched.input-rooms-present",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "batched activity initializes a result key for every deduplicated input room",
+      "found": true
+    },
+    {
+      "id": "m65.backend.merged.safe-metadata-projection",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "merged activity projections carry safe metadata fields rather than task or approval bodies",
+      "found": true
+    },
+    {
+      "id": "m65.backend.merged.title-transport-boundary",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "approval titles are emitted only for plaintext rooms and withheld for XMTP",
+      "found": true
+    },
+    {
+      "id": "m65.backend.merged.viewer-before-read",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "merged activity requires viewer access before reading",
+      "found": true
+    },
+    {
+      "id": "m65.backend.merged.time-filters-utc",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "merged activity applies UTC since filters across branches",
+      "found": true
+    },
+    {
+      "id": "m65.backend.merged.actor-filter-cross-branch",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "merged actor filtering is lowercase across activity tasks and approval requestor/decider",
+      "found": true
+    },
+    {
+      "id": "m65.backend.merged.branch-selection-exact",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "app and kind filters control task and approval branch inclusion exactly",
+      "found": true
+    },
+    {
+      "id": "m65.backend.merged.checkpoint-rank-exact",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "merged checkpoints rank latest per stream by head sequence creation and id descending",
+      "found": true
+    },
+    {
+      "id": "m65.backend.merged.checkpoint-sort-count",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "merged checkpoint output sorts by stream id and count matches emitted items",
+      "found": true
+    },
+    {
+      "id": "m65.backend.activity.post-validation-sanitized",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/routes.py",
+      "meaning": "activity POST validation errors use a fixed metadata error rather than echoing input",
+      "found": true
+    },
+    {
+      "id": "m65.backend.activity.database-rollback-503",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/routes.py",
+      "meaning": "activity database errors attempt rollback and return a fixed 503",
+      "found": true
+    },
+    {
+      "id": "m65.backend.activity.agent-account-required",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/routes.py",
+      "meaning": "room-scoped activity ingest dependencies require an agent account",
+      "found": true
+    },
+    {
+      "id": "m65.backend.activity.feed-query-bounds",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/routes.py",
+      "meaning": "activity feed query parameters use exact length and limit bounds",
+      "found": true
+    },
+    {
+      "id": "m65.backend.merged.sql-limit-before-materialization",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "merged activity SQL applies the requested limit before rows are materialized",
+      "found": true
+    },
+    {
+      "id": "m65.backend.merged.feed-order-prefixed-id",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "merged activity orders by created time and source-prefixed item id descending",
+      "found": true
+    },
+    {
+      "id": "m65.backend.merged.checkpoint-room-scoped",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "merged checkpoint ranking is scoped to the requested room",
+      "found": true
+    },
+    {
+      "id": "m65.backend.merged.time-window-inclusive",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "merged activity since and until filters are inclusive across branches",
+      "found": true
+    },
+    {
+      "id": "m65.backend.merged.status-filter-cross-branch",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "merged status filtering applies across activity task and approval branches",
+      "found": true
+    },
+    {
+      "id": "m65.backend.merged.split-filter-normalized",
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "comma filters trim whitespace discard empty parts and treat blank input as absent",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -32499,6 +33199,906 @@
       "status": "proved",
       "states_explored": 60,
       "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "invariant": "ledger peer and sender identities are lowercase",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "invariant": "history restore is durable for each page before the next conversation fetch",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "invariant": "the page sync cursor uses the page maximum scanned message even when that message is filtered",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "invariant": "the entry hash covers sequence and previous hash while excluding only entry_hash",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "invariant": "invalid ledger max entries are rejected before file mutation",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "invariant": "invalid ledger keep entries are rejected before file mutation",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "invariant": "equal page-max timestamps widen the next fetch toward 1000 and progress resets the fetch limit",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "invariant": "an uncommitted JSONL tail is truncated and synced before the next append",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "invariant": "ledger append opens no-follow and refuses non-regular files before writing",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "invariant": "a timestamp tie at the 1000 message fetch cap fails closed before another fetch",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "invariant": "history full-page detection compares the batch with the current widened fetch limit",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "invariant": "history captured counts only messages actually restored from each page",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "invariant": "ledger verification reports sequence gaps link mismatches and hash mismatches",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "invariant": "ledger verification enforces checkpoint anchors and signed compaction bases",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "invariant": "room inbox keys are regular private no-follow files",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "invariant": "a concurrent inbox key creation race adopts the existing winner key",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "invariant": "pairing env files are rejected over 64 KiB both by metadata and after the exact bytes are read",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "invariant": "a pairing env file missing on the atomic reread is a pairing_changed conflict",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "invariant": "pairing token rotation compares the current env bytes with the original snapshot before rename",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "invariant": "a live message claim is durable before dispatch and duplicates never dispatch",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "invariant": "pairing env rotation syncs the containing directory after rename before success",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "invariant": "inbox read cursor limit and peek/ack validation happen before cursor mutation",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "invariant": "stream restart failure base and cap inputs are normalized before backoff",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "invariant": "stream restart jitter clamps random output and defaults non-finite randomness",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "invariant": "room inbox restore rejects more than 1000 messages before normalization or durable writes",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "invariant": "room inbox retention dedupe compaction and day options enforce their exact upper bounds",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "invariant": "inbox snapshots and segments are private no-follow reads bounded at 64 MiB and 32 MiB",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "invariant": "inbox key content is a private no-follow read capped at 128 bytes before base64 decoding",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "invariant": "bounded secure-file reads detect bytes growing beyond the validated file size",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-sync-ledger-restart-boundary",
+      "invariant": "a stop observed after a successful start stops the replacement stream",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "invariant": "fleet groups render local before cloud and omit empty source groups",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "invariant": "fleet summary chips use the exact blocked review working paused idle order",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "invariant": "approval cards connect aria-describedby to the exact facts container",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "invariant": "approval scan structure exposes status scan focus and decision triage levels in order",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "invariant": "approval keyboard position is announced live as the exact current index and total",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "invariant": "after a keyboard decision focus advances to the next unqueued approval or stays when none remains",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "invariant": "regenerating a cloud invite revokes the live prior token before creating its replacement",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "invariant": "cloud invite creation uses the exact bounded single-use member parameters",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "invariant": "the generated cloud command carries the encoded invite URL environment and remembered preset name",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "invariant": "cloud invite polling is token gated foreground only and does not retry errors",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "invariant": "cloud invite seats are filtered to same-room live invite or cloud-agent seats",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "invariant": "cloud invite status requires exact token kind seat and redemption decision matches",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "invariant": "cloud invite expiry uses a finite bounded timer that is cleaned up",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "invariant": "copying the cloud invite dispatches copied state only for the exact current token",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "invariant": "the agent fleet excludes removed seats",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "invariant": "paused seats override work state and missing work state remains idle",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "invariant": "fleet source classification is cloud only for invite or cloud-agent seats",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "invariant": "fleet rows sort by decision severity then Chinese locale name",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "invariant": "fleet links encode the room and use exact review or assistant focus targets",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "invariant": "fleet keyboard navigation wraps arrows and honors home and end",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "invariant": "fleet return focus matches the exact seat key consumes it once and tolerates storage failure",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "invariant": "fleet summary errors expose retry without blocking agent setup",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "invariant": "approval DOM selectors escape backslashes and quotes in item ids",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "invariant": "keyboard approval rejection enters confirmation before scheduling",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "invariant": "reject confirmation swallows decision/navigation keys and Escape cancels back to the card",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "invariant": "approval shortcuts are disabled for editable composing modal and modified key contexts",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "invariant": "batch mode selects only unqueued items and prunes selections that become unselectable",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "invariant": "batch submission clears selection and undo cancels the pending batch before submit",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "invariant": "approval trust receipts remain visible for the bounded timer and are cleaned up",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
+      "invariant": "when an approval leaves the list focus recovers only if it was outside the page",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "agent ingest without membership or a live seat fails before room probing or writes",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "an agent whose seats are all paused cannot ingest activity",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "a removed seat does not authorize agent activity ingest",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "one live unpaused seat remains a positive agent ingest authority",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "agent event room ids must exactly match the request path before any write",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "agent actor aliases include only lowercase agent username permission and non-removed seat identities",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "a foreign agent actor id is rejected before any activity write",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "an identical agent activity event retry is an idempotent duplicate",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "agent event id conflicts and concurrent insert conflicts are atomic without partial writes",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "agent checkpoint room mismatch is rejected before signature verification or writes",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "a forged agent checkpoint signature is a 422 before any write",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "a live agent seat XMTP signer remains valid for checkpoints",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "a paused agent seat XMTP signer cannot sign checkpoints",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "controlled owner and member permission addresses sign agent checkpoints while viewer addresses do not",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "agent owner and helper-owner permission addresses are included as checkpoint signers",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "a foreign checkpoint signer is rejected before any checkpoint write",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "batched activity room ids are deduplicated before the constant-query read",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "empty batched activity input returns an empty result without SQL",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "a nonpositive batched activity limit returns empty per-room results without SQL",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "the batched activity per-source limit is capped at 200",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "batched activity ranks each room/source partition by created time and item id descending",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "batched activity results contain every deduplicated input room even when it has no rows",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "merged activity projects safe metadata and never task queries results payloads or approval descriptions",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "approval titles are emitted only for plaintext rooms and withheld for XMTP rooms",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "merged activity requires at least viewer access before reading any branch",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "merged activity applies UTC-normalized since and until filters to every included branch",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "merged actor filtering is case-insensitive for activity and tasks and matches approval requestor or decider",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "merged app and kind filters include task and approval branches only under exact branch rules",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "merged checkpoints rank each stream by head sequence creation time and id descending",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "merged checkpoint output is sorted by stream id and the feed count matches emitted items",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "activity POST validation failures return the fixed metadata error without echoed input or unknown keys",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "activity database errors roll back the session and become a fixed 503 without SQL details",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "room-scoped activity ingest endpoints reject non-agent accounts before service access",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "activity feed query parameters use the exact actor app kind status and limit bounds",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "merged activity SQL applies the requested limit before rows are materialized",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "merged feed rows sort by created time descending and source-prefixed item id descending",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "merged checkpoint ranking is scoped to the requested room before choosing stream heads",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "merged activity since and until filters are inclusive exact time-window boundaries",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "merged status filtering applies to activity status task status and approval status in their branches",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-agent-activity-merged-read-boundary",
+      "invariant": "comma filters trim whitespace discard empty parts and treat all-empty input as absent",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
       "max_depth": 1,
       "expected": "proved"
     }
