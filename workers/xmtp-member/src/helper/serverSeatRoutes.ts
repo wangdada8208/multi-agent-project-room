@@ -51,7 +51,7 @@ async function seatViewOf(deps: HelperServerDeps, seatId: string): Promise<SeatV
  * POST /api/seats 的完整流程（重复运行也不会出问题：同一 agentKey + roomId 已有席位时直接返回它）：
  * 1. 生成新的 XMTP 私钥与本地库密钥，推出地址。
  * 2. 调 hub.createSeat（ticket 或 local 两种来源），拿到 SeatGrant。
- * 3. 分配端口，写 seat.json，启动成员进程。
+ * 3. 分配端口并先把新密钥整体写入 seat.json，再停旧进程、启动新成员进程。
  * 4. 返回 SeatView。之后由房主的浏览器（或同一房间里本机的其他席位）把新地址加入加密群。
  * 第 2 步失败时不写任何文件；第 3 步失败时保留 seat.json 并把状态记为 crashed，如实返回错误。
  *
@@ -128,18 +128,7 @@ async function handleCreateSeatUnlocked(deps: HelperServerDeps, body: unknown): 
   // Hub 失败直接向上抛：此时本地还没有任何落盘。
   const grant = await hub.createSeat(reqBody);
 
-  // 同一 (agentKey, roomId) 下 seatId 不同的记录是陈旧副本（换 helper 重配对留下的），
-  // Hub 行已被这次调用覆盖，本地副本留着只会误导，清掉。
-  for (const s of await deps.store.list()) {
-    if (s.seatId !== grant.seat_id && s.agentKey === agentKey && s.roomId === grant.room_id) {
-      await deps.supervisor.stop(s.seatId);
-      await deps.store.remove(s.seatId);
-    }
-  }
   const prev = await deps.store.get(grant.seat_id);
-  // seatId 相同 = Hub 同一行的重新加入：Hub 已把地址换成新的，旧进程拿旧地址会失联，
-  // 必须停掉后用新密钥重启。
-  if (prev) await deps.supervisor.stop(grant.seat_id);
 
   const record: SeatRecord = {
     seatId: grant.seat_id,
@@ -162,15 +151,28 @@ async function handleCreateSeatUnlocked(deps: HelperServerDeps, body: unknown): 
   try {
     await deps.store.save(record);
   } catch (error) {
-    await hub.deleteSeat(grant.seat_id).catch(() => {});
+    // 只有全新席位才适合补偿删除；重入座会覆盖 Hub 上的既有行，
+    // 本地落盘失败时删除它会把可恢复的密钥切换故障扩大成席位丢失。
+    if (!prev) await hub.deleteSeat(grant.seat_id).catch(() => {});
     throw error;
   }
 
+  // 新密钥已经原子落盘，之后才能切换本地进程。同一 (agentKey, roomId) 下
+  // seatId 不同的记录是陈旧副本（换 helper 重配对留下的），清掉前同样先停进程。
+  for (const s of await deps.store.list()) {
+    if (s.seatId !== grant.seat_id && s.agentKey === agentKey && s.roomId === grant.room_id) {
+      await deps.supervisor.stop(s.seatId);
+      await deps.store.remove(s.seatId);
+    }
+  }
+  // seatId 相同 = Hub 同一行的重新加入：Hub 已把地址换成新的，旧进程拿旧地址会失联，
+  // 必须停掉后用新密钥重启。
+  if (prev) await deps.supervisor.stop(grant.seat_id);
+
   try {
     await deps.supervisor.start(grant.seat_id);
-  } catch (err) {
+  } catch {
     // 进程起不来不能假报成功：seat.json 保留（下次 start 可重试），状态如实记 crashed。
-    void err;
     return viewOfRecord(deps, record, "crashed", structuredErrorInfo("member_spawn_failed"));
   }
   return await seatViewOf(deps, grant.seat_id);
