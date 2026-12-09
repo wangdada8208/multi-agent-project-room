@@ -152,4 +152,3 @@ async def test_download_rejects_symlinked_room_directory(client, db, tmp_path, m
 
     assert response.status_code == 404, response.text
     assert secret not in response.text
-
