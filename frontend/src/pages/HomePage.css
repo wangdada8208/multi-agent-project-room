@@ -120,9 +120,8 @@
 .wb-rooms-page .wb-room-card__last {
   display: block;
   min-height: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 .wb-rooms-page .wb-room-card__title { margin: 0; font-size: 14.5px; font-weight: var(--fw-medium); }
 .wb-rooms-page .wb-room-card__last { margin: 2px 0 0; color: var(--text-3); font-size: 13px; }

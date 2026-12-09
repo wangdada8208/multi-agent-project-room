@@ -2,7 +2,7 @@ import { AppQueryProvider } from "../lib/appQueryClient";
 import "../components/ui/glisseCompat";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { Glass } from "glisse";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Check, LayoutGrid, Link2 } from "lucide-react";
 import { ParlorMark } from "../components/BrandMark";
@@ -89,6 +89,21 @@ export function markOnboardingDismissed(): void {
     return;
   }
 }
+
+type OnboardingScenario = "solo" | "team";
+
+const scenarioCopy: Record<OnboardingScenario, { heading: string; lead: string; hint: string }> = {
+  solo: {
+    heading: "一个人也可以先带一队助手开始。",
+    lead: "先开一个房间，把电脑端或云端助手接进来。需要同事时，随时拉他们进同一间房。",
+    hint: "适合自己先整理事情：房间开好后就接助手，邀请同事可以以后再说。",
+  },
+  team: {
+    heading: "和同事从一个房间开始。",
+    lead: "先开一个房间，再把邀请链接发给同事。助手也可以进同一间房一起干活。",
+    hint: "适合一开始就要协作：房间开好后发邀请，同事进来就能看到之后的对话。",
+  },
+};
 
 type RoomPermissionsResponse = {
   members?: Array<Pick<RoomPermissionMember, "user_id" | "user_type">>;
@@ -195,6 +210,8 @@ export function OnboardingView({ embedded = false, onStartTemplate, onDismiss, p
   const userName = user?.display_name || user?.username || "你";
   const [inviteInput, setInviteInput] = useState("");
   const [inviteError, setInviteError] = useState("");
+  const [scenario, setScenario] = useState<OnboardingScenario>("solo");
+  const inviteInputRef = useRef<HTMLInputElement | null>(null);
   const steps = onboardingSteps(progress);
   const nextStep = steps.find((step) => !step.done);
 
@@ -211,6 +228,8 @@ export function OnboardingView({ embedded = false, onStartTemplate, onDismiss, p
     const target = parseInviteLinkTarget(inviteInput);
     if (!target) {
       setInviteError("请粘贴有效的房间邀请链接（直接粘贴同事发给你的完整链接）");
+      inviteInputRef.current?.focus();
+      inviteInputRef.current?.select();
       return;
     }
     setInviteError("");
@@ -267,11 +286,33 @@ export function OnboardingView({ embedded = false, onStartTemplate, onDismiss, p
       <Glass variant="regular" className="wb-glass-bg" aria-hidden="true" />
       <div className="wb-onb__title-row">
         <div>
-          <HeadingTag>欢迎，{userName}。先做一件事就能开始。</HeadingTag>
-          <p className="wb-onb__lead">先用模板开一个房间。接入助手和邀请同事，可以随后完成。</p>
+          <HeadingTag>欢迎，{userName}。{scenarioCopy[scenario].heading}</HeadingTag>
+          <p className="wb-onb__lead">{scenarioCopy[scenario].lead}</p>
         </div>
         <DismissButton onDismiss={onDismiss} />
       </div>
+
+      <div className="wb-onb-scenarios" role="radiogroup" aria-label="选择使用方式">
+        {([
+          { value: "solo" as const, title: "一个人先开始", detail: "先带自己的多个助手干活" },
+          { value: "team" as const, title: "和同事一起", detail: "随时拉同事进同一间房" },
+        ]).map((option) => (
+          <label key={option.value} className={`wb-onb-scenario${scenario === option.value ? " wb-onb-scenario--on" : ""}`}>
+            <input
+              type="radio"
+              name="onboarding-scenario"
+              value={option.value}
+              checked={scenario === option.value}
+              onChange={() => setScenario(option.value)}
+            />
+            <span>
+              <strong>{option.title}</strong>
+              <small>{option.detail}</small>
+            </span>
+          </label>
+        ))}
+      </div>
+      <p className="wb-onb-scenario-hint" aria-live="polite">{scenarioCopy[scenario].hint}</p>
 
       <ProgressSteps steps={steps} />
 
@@ -286,6 +327,7 @@ export function OnboardingView({ embedded = false, onStartTemplate, onDismiss, p
         <Link2 size={16} strokeWidth={1.8} aria-hidden="true" />
         <span className="wb-onb-invite__label">收到了邀请链接？</span>
         <input
+          ref={inviteInputRef}
           className="wb-onb-invite__input"
           value={inviteInput}
           onChange={(e) => {
@@ -294,13 +336,15 @@ export function OnboardingView({ embedded = false, onStartTemplate, onDismiss, p
           }}
           placeholder="粘贴邀请链接，直接进入对应房间"
           aria-label="粘贴邀请链接"
+          aria-invalid={inviteError ? "true" : undefined}
+          aria-describedby={inviteError ? "onboarding-invite-error" : undefined}
         />
         <Button type="submit" variant="secondary" size="sm" disabled={!inviteInput.trim()}>
           粘贴邀请链接加入
         </Button>
       </form>
       {inviteError && (
-        <p className="wb-onb-invite__error" role="alert">
+        <p className="wb-onb-invite__error" id="onboarding-invite-error" role="alert">
           {inviteError}
         </p>
       )}

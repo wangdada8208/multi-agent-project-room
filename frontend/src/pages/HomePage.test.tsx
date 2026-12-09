@@ -430,6 +430,11 @@ describe("Wave 31B attention queue and outcome-first rooms", () => {
         { seatId: "seat-review", workState: "needs_review", updatedAt: "2026-11-28T12:10:00Z" },
         { seatId: "seat-working", workState: "working", updatedAt: "2026-11-28T12:20:00Z" },
       ];
+      summary.activity_summary = {
+        room_id: room.id,
+        count: 1,
+        items: [{ id: "activity-1", source: "task_event", actor_kind: "agent", actor_id: "agent-1", kind: "task_completed", status: "completed", title: "整理好的方案", created_at: "2026-11-28T12:30:00Z" }],
+      };
     });
     await renderHome();
     await flushQueries();
@@ -442,7 +447,12 @@ describe("Wave 31B attention queue and outcome-first rooms", () => {
     expect(queue?.textContent).toContain("Codex 交来了 1 项成果，等你验收 第一个房间");
     const pulse = container.querySelector(".wb-attention-pulse");
     expect(pulse?.textContent).toContain("Gemini");
+    expect(pulse?.querySelector(".wb-attention-triage__lane--waiting")?.textContent).toContain("等你拍板");
+    expect(pulse?.querySelector(".wb-attention-triage__lane--working")?.textContent).toContain("正在干活的助手");
     expect(pulse?.querySelector(".wb-attention-triage__lane--working")?.textContent).toContain("Gemini");
+    expect(pulse?.querySelector(".wb-attention-triage__lane--done")?.textContent).toContain("近期房间动态");
+    expect(pulse?.querySelector(".wb-attention-triage__lane--done")?.textContent).toContain("整理好的方案");
+    expect(pulse?.querySelectorAll(".lg-glass")).toHaveLength(3);
     for (const item of queue?.querySelectorAll(".wb-attention__item") ?? []) expect(item.textContent).not.toContain("Gemini");
     const triggers = queue?.querySelectorAll<HTMLButtonElement>(".wb-attention__expand");
     expect(triggers).toHaveLength(3);
