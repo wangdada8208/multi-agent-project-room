@@ -19342,6 +19342,706 @@
       "path": "workers/xmtp-member/src/outgoingRequest.ts",
       "meaning": "valid outgoing envelope carries fresh UUID and exact fields",
       "found": true
+    },
+    {
+      "id": "m69.middleware-nonhttp-passthrough",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "non-HTTP ASGI scopes bypass the HTTP JSON and NUL middleware unchanged",
+      "found": true
+    },
+    {
+      "id": "m69.middleware-transport-nul-closed",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "raw or percent-encoded NUL in path or query is rejected with 422 before routing",
+      "found": true
+    },
+    {
+      "id": "m69.middleware-declared-oversize-before-body",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "a declared over-cap JSON body is rejected with 413 before any body chunk is consumed",
+      "found": true
+    },
+    {
+      "id": "m69.middleware-invalid-content-length-not-trusted",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "malformed or negative Content-Length values are not trusted as size proof",
+      "found": true
+    },
+    {
+      "id": "m69.middleware-cumulative-chunk-total",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "every streamed JSON chunk contributes to the cumulative byte total",
+      "found": true
+    },
+    {
+      "id": "m69.middleware-overlimit-empty-no-replay",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "an over-cap streamed body returns an empty replay buffer so no partial body reaches the route",
+      "found": true
+    },
+    {
+      "id": "m69.middleware-replay-order-exact",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "accepted buffered HTTP chunks replay downstream in exact original order",
+      "found": true
+    },
+    {
+      "id": "m69.middleware-recursive-nul-keys-values",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "embedded NUL detection recursively covers object keys object values and nested lists",
+      "found": true
+    },
+    {
+      "id": "m69.middleware-depth-before-unicode",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "JSON depth rejection is evaluated before forbidden Unicode validation and route handling",
+      "found": true
+    },
+    {
+      "id": "m69.security-headers-replaced-atomically",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "baseline security headers replace caller-supplied duplicates on every HTTP response",
+      "found": true
+    },
+    {
+      "id": "m69.safe-http-error-suppresses-exception",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "unhandled HTTP exceptions emit a generic 500 before response start without SQL or exception details",
+      "found": true
+    },
+    {
+      "id": "m69.metrics-printable-text-bounded",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "metric names and label text are length bounded and nonprintable characters are neutralized",
+      "found": true
+    },
+    {
+      "id": "m69.metrics-series-shape-closed",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "metric series keys cap the metric name label names label values and label count",
+      "found": true
+    },
+    {
+      "id": "m69.metrics-empty-name-dropped",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "an empty normalized metric name is dropped before registry insertion",
+      "found": true
+    },
+    {
+      "id": "m69.metrics-nonfinite-input-dropped",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "NaN and infinite counter or timing inputs are ignored before storage",
+      "found": true
+    },
+    {
+      "id": "m69.metrics-overflow-keeps-last-finite",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "counter accumulation stores an update only while the accumulated value remains finite",
+      "found": true
+    },
+    {
+      "id": "m69.metrics-series-cap-no-eviction",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "new counter series are admitted only below the cap without evicting existing series",
+      "found": true
+    },
+    {
+      "id": "m69.metrics-timing-samples-bounded",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "each timing series uses a bounded deque of samples",
+      "found": true
+    },
+    {
+      "id": "m69.broadcast-batch-error-failclosed",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "a batch authorizer exception marks every target unauthorized for that broadcast",
+      "found": true
+    },
+    {
+      "id": "m69.broadcast-live-individual-check",
+      "model": "wave120b-backend-middleware-metrics-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "without a batch authorizer each websocket fanout performs a live individual authorization check",
+      "found": true
+    },
+    {
+      "id": "m69.chunked-frame-always-closed",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "chunked ciphertext attachment frames are never treated as room text",
+      "found": true
+    },
+    {
+      "id": "m69.plain-text-passes-unmodified",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "non-attachment room content passes through unmodified",
+      "found": true
+    },
+    {
+      "id": "m69.oversized-inline-closed",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "an inline attachment frame over the byte ceiling is closed before parsing",
+      "found": true
+    },
+    {
+      "id": "m69.invalid-json-frame-closed",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "malformed attachment JSON fails closed with no extracted text",
+      "found": true
+    },
+    {
+      "id": "m69.inline-text-wellformed-utf16",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "inline attachment text must be well-formed UTF-16 before entering processing",
+      "found": true
+    },
+    {
+      "id": "m69.exact-v1-kind-required",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "only exact version-one encrypted-attachment control frames can expose text",
+      "found": true
+    },
+    {
+      "id": "m69.envelope-version-one",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "the attachment envelope version must be exactly one",
+      "found": true
+    },
+    {
+      "id": "m69.bucket-and-sha256-exact",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "attachment ciphertext size must use the closed bucket set and the hash must be exactly SHA-256 hex",
+      "found": true
+    },
+    {
+      "id": "m69.iv-ciphertext-lengths-exact",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "metadata IV must decode to twelve bytes and ciphertext must exactly fill its declared bucket",
+      "found": true
+    },
+    {
+      "id": "m69.attachment-key-exactly-32",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "the inline attachment key must decode to exactly thirty-two bytes",
+      "found": true
+    },
+    {
+      "id": "m69.history-sentatns-closed-types",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "history nanosecond timestamps accept only bounded nonnegative bigint number or decimal-string shapes",
+      "found": true
+    },
+    {
+      "id": "m69.history-ms-projection-exact",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "the millisecond sentAt value must exactly project the nanosecond cursor",
+      "found": true
+    },
+    {
+      "id": "m69.history-future-skew-closed",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "device-supplied history timestamps may not jump beyond the bounded clock-skew window",
+      "found": true
+    },
+    {
+      "id": "m69.history-page-order-nondecreasing",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "history pages must arrive in nondecreasing timestamp order before capture",
+      "found": true
+    },
+    {
+      "id": "m69.history-tie-overflow-closed",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "equal timestamp pages expand the fetch limit only up to the closed tie ceiling",
+      "found": true
+    },
+    {
+      "id": "m69.helper-security-headers-always",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "helper API responses always carry nosniff no-referrer and no-store security headers",
+      "found": true
+    },
+    {
+      "id": "m69.helper-absolute-target-closed",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "absolute-form protocol-relative and control-character request targets fail closed as bad_request_target",
+      "found": true
+    },
+    {
+      "id": "m69.gmail-receipt-error-body-cancelled",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "a failed Gmail receipt list response body is cancelled before throwing",
+      "found": true
+    },
+    {
+      "id": "m69.gmail-send-error-body-cancelled",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailSend.ts",
+      "meaning": "a non-success Gmail send response body is cancelled before receipt classification",
+      "found": true
+    },
+    {
+      "id": "m69.calendar-error-body-cancelled",
+      "model": "wave123d-member-protocol-http-boundary",
+      "path": "workers/xmtp-member/src/connectors/googleCalendar.ts",
+      "meaning": "a failed calendar freeBusy response body is cancelled before throwing",
+      "found": true
+    },
+    {
+      "id": "m69.cli-valueless-flag-rejected",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/cli.ts",
+      "meaning": "approval-sensitive CLI flags cannot arrive without values",
+      "found": true
+    },
+    {
+      "id": "m69.cli-duplicate-flag-rejected",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/cli.ts",
+      "meaning": "duplicated non-capability CLI flags fail before command execution",
+      "found": true
+    },
+    {
+      "id": "m69.cli-cap-repeat-merged-explicitly",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/cli.ts",
+      "meaning": "only the cap flag repeats by explicit comma merging rather than accidental overwrite",
+      "found": true
+    },
+    {
+      "id": "m69.cli-safe-reason-closed",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/cli.ts",
+      "meaning": "machine-facing CLI errors expose only the closed safe reason grammar",
+      "found": true
+    },
+    {
+      "id": "m69.join-env-nofollow-private-bounded",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "join reads .env only as a bounded private no-follow state file",
+      "found": true
+    },
+    {
+      "id": "m69.join-env-write-keys-values-closed",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "rewritten environment keys and values must satisfy the closed no-newline no-NUL grammar",
+      "found": true
+    },
+    {
+      "id": "m69.join-wait-poll-strict-decimal-bounds",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "join wait and poll values use strict decimal grammar and closed numeric bounds",
+      "found": true
+    },
+    {
+      "id": "m69.join-hub-origin-closed-root",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "join accepts only credential-free root HTTP or HTTPS Hub origins",
+      "found": true
+    },
+    {
+      "id": "m69.join-wallet-key-exact-or-regenerated",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "an existing wallet key must exactly match the private-key shape or is replaced with a generated key",
+      "found": true
+    },
+    {
+      "id": "m69.join-fresh-nonce-each-poll",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "every pending approval poll obtains a fresh signed nonce",
+      "found": true
+    },
+    {
+      "id": "m69.join-failure-no-response-body-echo",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "join registration failure reports only the HTTP status and never echoes the Hub response body",
+      "found": true
+    },
+    {
+      "id": "m69.secure-write-directory-no-symlink",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "secure state writes reject a symlinked or non-directory final write directory",
+      "found": true
+    },
+    {
+      "id": "m69.secure-write-private-mode-enforced",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "state write directories are tightened to 0700 or rejected when group or world writable",
+      "found": true
+    },
+    {
+      "id": "m69.secure-write-serialized-per-path",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "writes to the same resolved state path are serialized through one promise chain",
+      "found": true
+    },
+    {
+      "id": "m69.secure-write-fsync-rename-dirsync",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "secure writes fsync file content before atomic publication and fsync the directory after publication",
+      "found": true
+    },
+    {
+      "id": "m69.secure-read-nofollow-fstat-private",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "private state reads use no-follow open then fstat regular-file size and permission checks",
+      "found": true
+    },
+    {
+      "id": "m69.diagnostic-userinfo-query-redacted",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "diagnostic URL redaction removes both query secrets and userinfo credentials",
+      "found": true
+    },
+    {
+      "id": "m69.diagnostic-env-secret-home-redacted",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "environment secret values are replaced longest-first and the home path is collapsed in diagnostics",
+      "found": true
+    },
+    {
+      "id": "m69.bridge-numeric-strict-decimal",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "bridge poll and wait flags use strict decimal digits plus safe integer bounds",
+      "found": true
+    },
+    {
+      "id": "m69.stream-success-onstarted-once",
+      "model": "wave122d-member-cli-recovery-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "only one successful stream start invokes recovery synchronization exactly once before the stable timer arms",
+      "found": true
+    },
+    {
+      "id": "m69.chunk-iv-copy-counter-index",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkFormat.ts",
+      "meaning": "each chunk initialization vector is a copy of the base IV with only the counter word advanced by the chunk index",
+      "found": true
+    },
+    {
+      "id": "m69.chunk-aad-binds-id-index-count-digest",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkFormat.ts",
+      "meaning": "chunk authenticated data binds the attachment id chunk index chunk count and plaintext digest",
+      "found": true
+    },
+    {
+      "id": "m69.manifest-v1-kind-exact",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkFormat.ts",
+      "meaning": "a chunked attachment manifest must have exactly version one and the closed manifest kind",
+      "found": true
+    },
+    {
+      "id": "m69.manifest-metadata-bounds-closed",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkFormat.ts",
+      "meaning": "manifest identifiers names MIME types byte size and plaintext hash all use closed bounded shapes",
+      "found": true
+    },
+    {
+      "id": "m69.manifest-count-byte-size-exact",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkFormat.ts",
+      "meaning": "the manifest chunk count must exactly match the declared byte size",
+      "found": true
+    },
+    {
+      "id": "m69.manifest-digest-length-exact",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkFormat.ts",
+      "meaning": "the manifest carries exactly one SHA-256 digest for every declared chunk",
+      "found": true
+    },
+    {
+      "id": "m69.manifest-baseiv-length-exact",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkFormat.ts",
+      "meaning": "the manifest base IV must decode to exactly the AES-GCM IV length",
+      "found": true
+    },
+    {
+      "id": "m69.manifest-envelope-padded-bucket-exact",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkFormat.ts",
+      "meaning": "manifest plaintext is randomized padding magic length and JSON in the exact fixed bucket before encryption",
+      "found": true
+    },
+    {
+      "id": "m69.manifest-iv-high-bit-domain-separated",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkFormat.ts",
+      "meaning": "manifest IVs set the high bit so they cannot collide with chunk IVs derived from the cleared-base counter space",
+      "found": true
+    },
+    {
+      "id": "m69.chunk-encryption-index-iv-aad",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "each plaintext chunk is encrypted with its index-derived IV and context-bound additional data",
+      "found": true
+    },
+    {
+      "id": "m69.manifest-ciphertext-hash-before-decrypt",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "a received manifest ciphertext hash is verified before key import or decryption",
+      "found": true
+    },
+    {
+      "id": "m69.chunk-digest-before-decrypt",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "each received chunk digest matches the manifest before any AES-GCM decryption is attempted",
+      "found": true
+    },
+    {
+      "id": "m69.plaintext-digest-after-reassembly",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "the fully reassembled plaintext must match the manifest plaintext digest before being returned",
+      "found": true
+    },
+    {
+      "id": "m69.parse-frame-wire-cap-before-json",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkFormat.ts",
+      "meaning": "chunk frame parsing enforces the wire byte cap before JSON parsing or allocation",
+      "found": true
+    },
+    {
+      "id": "m69.inbound-conflict-marks-poison",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
+      "meaning": "a conflicting ciphertext for an already received chunk poisons the entry and never overwrites the first bytes",
+      "found": true
+    },
+    {
+      "id": "m69.inbound-copy-and-global-eviction",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
+      "meaning": "inbound ciphertext is copied before storage and global count and byte limits trigger eviction",
+      "found": true
+    },
+    {
+      "id": "m69.outbound-copy-cap-aborts-oldest",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
+      "meaning": "outbound chunks are copied and the bounded outbound cache aborts then evicts the oldest send",
+      "found": true
+    },
+    {
+      "id": "m69.send-manifest-before-ordered-chunks",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
+      "meaning": "an outbound transfer sends the manifest first then awaits each chunk in index order",
+      "found": true
+    },
+    {
+      "id": "m69.cancel-progress-before-abort-singleflight",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
+      "meaning": "canceling an active send first publishes cancelling progress and then aborts the single active controller",
+      "found": true
+    },
+    {
+      "id": "m69.api-401-logout-preserves-current-target",
+      "model": "frontend-chunked-attachment-api-boundary",
+      "path": "frontend/src/lib/api/io.ts",
+      "meaning": "an authenticated 401 logs out locally and redirects to login with the full current path query and hash encoded as next",
+      "found": true
+    },
+    {
+      "id": "m69.room-cursor-shape-timezone-id-closed",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "a room page cursor must decode to exactly a timezone-aware timestamp and a bounded NUL-free room id",
+      "found": true
+    },
+    {
+      "id": "m69.room-cursor-created-id-tie-order",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "room pagination uses created time with room id as the exact tie breaker",
+      "found": true
+    },
+    {
+      "id": "m69.room-page-stable-order-limit",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "room pages use stable descending creation order plus one extra row only to detect the next page",
+      "found": true
+    },
+    {
+      "id": "m69.settings-json-serializable-before-size",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "room settings must be JSON serializable before the UTF-8 byte ceiling is enforced",
+      "found": true
+    },
+    {
+      "id": "m69.settings-safe-keys-closed",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "top-level room settings keys are limited to the closed safe metadata set",
+      "found": true
+    },
+    {
+      "id": "m69.settings-max-rounds-int-range",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "default_max_rounds must be a real integer inside the closed positive range",
+      "found": true
+    },
+    {
+      "id": "m69.settings-depth-bounded",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "scope traversal in room settings is depth bounded",
+      "found": true
+    },
+    {
+      "id": "m69.settings-scope-lists-strings",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "every entry in a scope-shaped settings list must be a string",
+      "found": true
+    },
+    {
+      "id": "m69.settings-scope-maps-string-keys-wildcard",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "scope-shaped settings maps require string keys while the wildcard key is not treated as a scope name",
+      "found": true
+    },
+    {
+      "id": "m69.settings-forbidden-tokens-keys-values",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "hard-forbidden scope tokens are rejected in both settings values and settings keys",
+      "found": true
+    },
+    {
+      "id": "m69.settings-plaintext-carrier-tokenized-keys",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "plaintext-carrying settings keys are detected both exactly and after punctuation tokenization",
+      "found": true
+    },
+    {
+      "id": "m69.settings-owner-validates-before-write",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "room settings writes require owner authorization and validate the payload before assignment and version increment",
+      "found": true
+    },
+    {
+      "id": "m69.eip-address-exact-lowercase",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "an EIP address must match the exact forty-hex shape and is canonicalized lowercase",
+      "found": true
+    },
+    {
+      "id": "m69.eip-signature-exact-shape",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "an EIP-191 signature must exactly match the 65-byte hex shape before recovery",
+      "found": true
+    },
+    {
+      "id": "m69.eip-nonce-action-closed",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "only the closed server-side nonce action set can mint a challenge",
+      "found": true
+    },
+    {
+      "id": "m69.eip-live-nonce-cap",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "each action and address can hold at most the bounded number of live unconsumed challenges",
+      "found": true
+    },
+    {
+      "id": "m69.eip-message-canonical-domain-binding",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "the signed challenge text canonically binds domain action resource lowercase address nonce and exact UTC expiry",
+      "found": true
+    },
+    {
+      "id": "m69.eip-stored-row-rebuilds-message",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "verification rebuilds the signed text only from the stored nonce row rather than client-supplied binding fields",
+      "found": true
+    },
+    {
+      "id": "m69.eip-signer-exact-before-consume",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "the recovered signer must exactly match the normalized claimed address before nonce consumption",
+      "found": true
+    },
+    {
+      "id": "m69.eip-atomic-consume-rowcount-reread",
+      "model": "backend-room-settings-eip191-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "nonce consumption is one conditional update checked by rowcount and a lost race is reread as replay or expiry",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -71721,6 +72421,1306 @@
       "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[outgoing-envelope-uuid-constraints-exact, facts=('reused-or-missing-fields', 'replay-or-cross-request-confusion'), outcome=mutation]\nviolation-state: model68[outgoing-envelope-uuid-constraints-exact, facts=('reused-or-missing-fields', 'replay-or-cross-request-confusion'), outcome=mutation]",
       "counterexample_actions": [
         "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary/middleware-nonhttp-passthrough-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: non-HTTP ASGI scopes bypass the HTTP JSON and NUL middleware unchanged",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[middleware-nonhttp-passthrough, facts=('guard-broken:middleware-nonhttp-passthrough', 'risk:websocket-or-lifespan-corrupted'), outcome=mutation]\nviolation-state: model69[middleware-nonhttp-passthrough, facts=('guard-broken:middleware-nonhttp-passthrough', 'risk:websocket-or-lifespan-corrupted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary/middleware-transport-nul-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: raw or percent-encoded NUL in path or query is rejected with 422 before routing",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[middleware-transport-nul-closed, facts=('guard-broken:middleware-transport-nul-closed', 'risk:embedded-nul-reaches-database'), outcome=mutation]\nviolation-state: model69[middleware-transport-nul-closed, facts=('guard-broken:middleware-transport-nul-closed', 'risk:embedded-nul-reaches-database'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary/middleware-declared-oversize-before-body-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a declared over-cap JSON body is rejected with 413 before any body chunk is consumed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[middleware-declared-oversize-before-body, facts=('guard-broken:middleware-declared-oversize-before-body', 'risk:oversized-body-consumed'), outcome=mutation]\nviolation-state: model69[middleware-declared-oversize-before-body, facts=('guard-broken:middleware-declared-oversize-before-body', 'risk:oversized-body-consumed'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary/middleware-invalid-content-length-not-trusted-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: malformed or negative Content-Length values are not trusted as size proof",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[middleware-invalid-content-length-not-trusted, facts=('guard-broken:middleware-invalid-content-length-not-trusted', 'risk:invalid-length-preapproves-body'), outcome=mutation]\nviolation-state: model69[middleware-invalid-content-length-not-trusted, facts=('guard-broken:middleware-invalid-content-length-not-trusted', 'risk:invalid-length-preapproves-body'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary/middleware-cumulative-chunk-total-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: every streamed JSON chunk contributes to the cumulative byte total",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[middleware-cumulative-chunk-total, facts=('guard-broken:middleware-cumulative-chunk-total', 'risk:split-body-bypasses-cap'), outcome=mutation]\nviolation-state: model69[middleware-cumulative-chunk-total, facts=('guard-broken:middleware-cumulative-chunk-total', 'risk:split-body-bypasses-cap'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary/middleware-overlimit-empty-no-replay-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an over-cap streamed body returns an empty replay buffer so no partial body reaches the route",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[middleware-overlimit-empty-no-replay, facts=('guard-broken:middleware-overlimit-empty-no-replay', 'risk:partial-body-replayed'), outcome=mutation]\nviolation-state: model69[middleware-overlimit-empty-no-replay, facts=('guard-broken:middleware-overlimit-empty-no-replay', 'risk:partial-body-replayed'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary/middleware-replay-order-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: accepted buffered HTTP chunks replay downstream in exact original order",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[middleware-replay-order-exact, facts=('guard-broken:middleware-replay-order-exact', 'risk:request-body-reordered'), outcome=mutation]\nviolation-state: model69[middleware-replay-order-exact, facts=('guard-broken:middleware-replay-order-exact', 'risk:request-body-reordered'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary/middleware-recursive-nul-keys-values-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: embedded NUL detection recursively covers object keys object values and nested lists",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[middleware-recursive-nul-keys-values, facts=('guard-broken:middleware-recursive-nul-keys-values', 'risk:nested-nul-missed'), outcome=mutation]\nviolation-state: model69[middleware-recursive-nul-keys-values, facts=('guard-broken:middleware-recursive-nul-keys-values', 'risk:nested-nul-missed'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary/middleware-depth-before-unicode-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: JSON depth rejection is evaluated before forbidden Unicode validation and route handling",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[middleware-depth-before-unicode, facts=('guard-broken:middleware-depth-before-unicode', 'risk:deep-json-reaches-parser'), outcome=mutation]\nviolation-state: model69[middleware-depth-before-unicode, facts=('guard-broken:middleware-depth-before-unicode', 'risk:deep-json-reaches-parser'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary/security-headers-replaced-atomically-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: baseline security headers replace caller-supplied duplicates on every HTTP response",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[security-headers-replaced-atomically, facts=('guard-broken:security-headers-replaced-atomically', 'risk:browser-protection-downgraded'), outcome=mutation]\nviolation-state: model69[security-headers-replaced-atomically, facts=('guard-broken:security-headers-replaced-atomically', 'risk:browser-protection-downgraded'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary/safe-http-error-suppresses-exception-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: unhandled HTTP exceptions emit a generic 500 before response start without SQL or exception details",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[safe-http-error-suppresses-exception, facts=('guard-broken:safe-http-error-suppresses-exception', 'risk:private-exception-leaks'), outcome=mutation]\nviolation-state: model69[safe-http-error-suppresses-exception, facts=('guard-broken:safe-http-error-suppresses-exception', 'risk:private-exception-leaks'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary/metrics-printable-text-bounded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: metric names and label text are length bounded and nonprintable characters are neutralized",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[metrics-printable-text-bounded, facts=('guard-broken:metrics-printable-text-bounded', 'risk:exporter-control-injection'), outcome=mutation]\nviolation-state: model69[metrics-printable-text-bounded, facts=('guard-broken:metrics-printable-text-bounded', 'risk:exporter-control-injection'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary/metrics-series-shape-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: metric series keys cap the metric name label names label values and label count",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[metrics-series-shape-closed, facts=('guard-broken:metrics-series-shape-closed', 'risk:metric-cardinality-explosion'), outcome=mutation]\nviolation-state: model69[metrics-series-shape-closed, facts=('guard-broken:metrics-series-shape-closed', 'risk:metric-cardinality-explosion'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary/metrics-empty-name-dropped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an empty normalized metric name is dropped before registry insertion",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[metrics-empty-name-dropped, facts=('guard-broken:metrics-empty-name-dropped', 'risk:empty-series-corrupts-registry'), outcome=mutation]\nviolation-state: model69[metrics-empty-name-dropped, facts=('guard-broken:metrics-empty-name-dropped', 'risk:empty-series-corrupts-registry'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary/metrics-nonfinite-input-dropped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: NaN and infinite counter or timing inputs are ignored before storage",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[metrics-nonfinite-input-dropped, facts=('guard-broken:metrics-nonfinite-input-dropped', 'risk:nonfinite-metric-poisons-snapshot'), outcome=mutation]\nviolation-state: model69[metrics-nonfinite-input-dropped, facts=('guard-broken:metrics-nonfinite-input-dropped', 'risk:nonfinite-metric-poisons-snapshot'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary/metrics-overflow-keeps-last-finite-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: counter accumulation stores an update only while the accumulated value remains finite",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[metrics-overflow-keeps-last-finite, facts=('guard-broken:metrics-overflow-keeps-last-finite', 'risk:counter-becomes-infinite'), outcome=mutation]\nviolation-state: model69[metrics-overflow-keeps-last-finite, facts=('guard-broken:metrics-overflow-keeps-last-finite', 'risk:counter-becomes-infinite'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary/metrics-series-cap-no-eviction-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: new counter series are admitted only below the cap without evicting existing series",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[metrics-series-cap-no-eviction, facts=('guard-broken:metrics-series-cap-no-eviction', 'risk:attacker-evicts-legitimate-series'), outcome=mutation]\nviolation-state: model69[metrics-series-cap-no-eviction, facts=('guard-broken:metrics-series-cap-no-eviction', 'risk:attacker-evicts-legitimate-series'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary/metrics-timing-samples-bounded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: each timing series uses a bounded deque of samples",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[metrics-timing-samples-bounded, facts=('guard-broken:metrics-timing-samples-bounded', 'risk:timing-memory-unbounded'), outcome=mutation]\nviolation-state: model69[metrics-timing-samples-bounded, facts=('guard-broken:metrics-timing-samples-bounded', 'risk:timing-memory-unbounded'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary/broadcast-batch-error-failclosed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a batch authorizer exception marks every target unauthorized for that broadcast",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[broadcast-batch-error-failclosed, facts=('guard-broken:broadcast-batch-error-failclosed', 'risk:batch-error-broadcasts-to-removed-member'), outcome=mutation]\nviolation-state: model69[broadcast-batch-error-failclosed, facts=('guard-broken:broadcast-batch-error-failclosed', 'risk:batch-error-broadcasts-to-removed-member'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120b-backend-middleware-metrics-boundary/broadcast-live-individual-check-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: without a batch authorizer each websocket fanout performs a live individual authorization check",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[broadcast-live-individual-check, facts=('guard-broken:broadcast-live-individual-check', 'risk:stale-member-receives-frame'), outcome=mutation]\nviolation-state: model69[broadcast-live-individual-check, facts=('guard-broken:broadcast-live-individual-check', 'risk:stale-member-receives-frame'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary/room-cursor-shape-timezone-id-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a room page cursor must decode to exactly a timezone-aware timestamp and a bounded NUL-free room id",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[room-cursor-shape-timezone-id-closed, facts=('guard-broken:room-cursor-shape-timezone-id-closed', 'risk:cursor-confusion-or-cross-room-scan'), outcome=mutation]\nviolation-state: model69[room-cursor-shape-timezone-id-closed, facts=('guard-broken:room-cursor-shape-timezone-id-closed', 'risk:cursor-confusion-or-cross-room-scan'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary/room-cursor-created-id-tie-order-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: room pagination uses created time with room id as the exact tie breaker",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[room-cursor-created-id-tie-order, facts=('guard-broken:room-cursor-created-id-tie-order', 'risk:unstable-or-duplicated-room-page'), outcome=mutation]\nviolation-state: model69[room-cursor-created-id-tie-order, facts=('guard-broken:room-cursor-created-id-tie-order', 'risk:unstable-or-duplicated-room-page'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary/room-page-stable-order-limit-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: room pages use stable descending creation order plus one extra row only to detect the next page",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[room-page-stable-order-limit, facts=('guard-broken:room-page-stable-order-limit', 'risk:unstable-or-unbounded-room-list'), outcome=mutation]\nviolation-state: model69[room-page-stable-order-limit, facts=('guard-broken:room-page-stable-order-limit', 'risk:unstable-or-unbounded-room-list'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary/settings-json-serializable-before-size-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: room settings must be JSON serializable before the UTF-8 byte ceiling is enforced",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[settings-json-serializable-before-size, facts=('guard-broken:settings-json-serializable-before-size', 'risk:nonserializable-or-oversized-settings-stored'), outcome=mutation]\nviolation-state: model69[settings-json-serializable-before-size, facts=('guard-broken:settings-json-serializable-before-size', 'risk:nonserializable-or-oversized-settings-stored'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary/settings-safe-keys-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: top-level room settings keys are limited to the closed safe metadata set",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[settings-safe-keys-closed, facts=('guard-broken:settings-safe-keys-closed', 'risk:arbitrary-server-side-settings-key'), outcome=mutation]\nviolation-state: model69[settings-safe-keys-closed, facts=('guard-broken:settings-safe-keys-closed', 'risk:arbitrary-server-side-settings-key'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary/settings-max-rounds-int-range-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: default_max_rounds must be a real integer inside the closed positive range",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[settings-max-rounds-int-range, facts=('guard-broken:settings-max-rounds-int-range', 'risk:boolean-or-unbounded-round-control'), outcome=mutation]\nviolation-state: model69[settings-max-rounds-int-range, facts=('guard-broken:settings-max-rounds-int-range', 'risk:boolean-or-unbounded-round-control'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary/settings-depth-bounded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: scope traversal in room settings is depth bounded",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[settings-depth-bounded, facts=('guard-broken:settings-depth-bounded', 'risk:recursive-settings-exhaustion'), outcome=mutation]\nviolation-state: model69[settings-depth-bounded, facts=('guard-broken:settings-depth-bounded', 'risk:recursive-settings-exhaustion'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary/settings-scope-lists-strings-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: every entry in a scope-shaped settings list must be a string",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[settings-scope-lists-strings, facts=('guard-broken:settings-scope-lists-strings', 'risk:nonstring-scope-confusion'), outcome=mutation]\nviolation-state: model69[settings-scope-lists-strings, facts=('guard-broken:settings-scope-lists-strings', 'risk:nonstring-scope-confusion'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary/settings-scope-maps-string-keys-wildcard-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: scope-shaped settings maps require string keys while the wildcard key is not treated as a scope name",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[settings-scope-maps-string-keys-wildcard, facts=('guard-broken:settings-scope-maps-string-keys-wildcard', 'risk:nonstring-or-wildcard-scope-confusion'), outcome=mutation]\nviolation-state: model69[settings-scope-maps-string-keys-wildcard, facts=('guard-broken:settings-scope-maps-string-keys-wildcard', 'risk:nonstring-or-wildcard-scope-confusion'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary/settings-forbidden-tokens-keys-values-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: hard-forbidden scope tokens are rejected in both settings values and settings keys",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[settings-forbidden-tokens-keys-values, facts=('guard-broken:settings-forbidden-tokens-keys-values', 'risk:forbidden-capability-smuggled-in-metadata'), outcome=mutation]\nviolation-state: model69[settings-forbidden-tokens-keys-values, facts=('guard-broken:settings-forbidden-tokens-keys-values', 'risk:forbidden-capability-smuggled-in-metadata'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary/settings-plaintext-carrier-tokenized-keys-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: plaintext-carrying settings keys are detected both exactly and after punctuation tokenization",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[settings-plaintext-carrier-tokenized-keys, facts=('guard-broken:settings-plaintext-carrier-tokenized-keys', 'risk:plaintext-hidden-in-settings-key'), outcome=mutation]\nviolation-state: model69[settings-plaintext-carrier-tokenized-keys, facts=('guard-broken:settings-plaintext-carrier-tokenized-keys', 'risk:plaintext-hidden-in-settings-key'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary/settings-owner-validates-before-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: room settings writes require owner authorization and validate the payload before assignment and version increment",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[settings-owner-validates-before-write, facts=('guard-broken:settings-owner-validates-before-write', 'risk:invalid-settings-persisted-or-unauthorized-write'), outcome=mutation]\nviolation-state: model69[settings-owner-validates-before-write, facts=('guard-broken:settings-owner-validates-before-write', 'risk:invalid-settings-persisted-or-unauthorized-write'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary/eip-address-exact-lowercase-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an EIP address must match the exact forty-hex shape and is canonicalized lowercase",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[eip-address-exact-lowercase, facts=('guard-broken:eip-address-exact-lowercase', 'risk:address-shape-or-case-confusion'), outcome=mutation]\nviolation-state: model69[eip-address-exact-lowercase, facts=('guard-broken:eip-address-exact-lowercase', 'risk:address-shape-or-case-confusion'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary/eip-signature-exact-shape-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an EIP-191 signature must exactly match the 65-byte hex shape before recovery",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[eip-signature-exact-shape, facts=('guard-broken:eip-signature-exact-shape', 'risk:malformed-signature-accepted'), outcome=mutation]\nviolation-state: model69[eip-signature-exact-shape, facts=('guard-broken:eip-signature-exact-shape', 'risk:malformed-signature-accepted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary/eip-nonce-action-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: only the closed server-side nonce action set can mint a challenge",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[eip-nonce-action-closed, facts=('guard-broken:eip-nonce-action-closed', 'risk:cross-action-signature-challenge'), outcome=mutation]\nviolation-state: model69[eip-nonce-action-closed, facts=('guard-broken:eip-nonce-action-closed', 'risk:cross-action-signature-challenge'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary/eip-live-nonce-cap-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: each action and address can hold at most the bounded number of live unconsumed challenges",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[eip-live-nonce-cap, facts=('guard-broken:eip-live-nonce-cap', 'risk:nonce-table-flooding'), outcome=mutation]\nviolation-state: model69[eip-live-nonce-cap, facts=('guard-broken:eip-live-nonce-cap', 'risk:nonce-table-flooding'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary/eip-message-canonical-domain-binding-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the signed challenge text canonically binds domain action resource lowercase address nonce and exact UTC expiry",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[eip-message-canonical-domain-binding, facts=('guard-broken:eip-message-canonical-domain-binding', 'risk:signature-rebound-across-context'), outcome=mutation]\nviolation-state: model69[eip-message-canonical-domain-binding, facts=('guard-broken:eip-message-canonical-domain-binding', 'risk:signature-rebound-across-context'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary/eip-stored-row-rebuilds-message-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: verification rebuilds the signed text only from the stored nonce row rather than client-supplied binding fields",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[eip-stored-row-rebuilds-message, facts=('guard-broken:eip-stored-row-rebuilds-message', 'risk:client-substituted-action-resource-or-expiry'), outcome=mutation]\nviolation-state: model69[eip-stored-row-rebuilds-message, facts=('guard-broken:eip-stored-row-rebuilds-message', 'risk:client-substituted-action-resource-or-expiry'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary/eip-signer-exact-before-consume-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the recovered signer must exactly match the normalized claimed address before nonce consumption",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[eip-signer-exact-before-consume, facts=('guard-broken:eip-signer-exact-before-consume', 'risk:signature-from-different-address'), outcome=mutation]\nviolation-state: model69[eip-signer-exact-before-consume, facts=('guard-broken:eip-signer-exact-before-consume', 'risk:signature-from-different-address'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-room-settings-eip191-boundary/eip-atomic-consume-rowcount-reread-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: nonce consumption is one conditional update checked by rowcount and a lost race is reread as replay or expiry",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[eip-atomic-consume-rowcount-reread, facts=('guard-broken:eip-atomic-consume-rowcount-reread', 'risk:concurrent-nonce-replay'), outcome=mutation]\nviolation-state: model69[eip-atomic-consume-rowcount-reread, facts=('guard-broken:eip-atomic-consume-rowcount-reread', 'risk:concurrent-nonce-replay'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary/chunked-frame-always-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: chunked ciphertext attachment frames are never treated as room text",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[chunked-frame-always-closed, facts=('guard-broken:chunked-frame-always-closed', 'risk:ciphertext-enters-prompt-or-inbox'), outcome=mutation]\nviolation-state: model69[chunked-frame-always-closed, facts=('guard-broken:chunked-frame-always-closed', 'risk:ciphertext-enters-prompt-or-inbox'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary/plain-text-passes-unmodified-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: non-attachment room content passes through unmodified",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[plain-text-passes-unmodified, facts=('guard-broken:plain-text-passes-unmodified', 'risk:ordinary-message-lost'), outcome=mutation]\nviolation-state: model69[plain-text-passes-unmodified, facts=('guard-broken:plain-text-passes-unmodified', 'risk:ordinary-message-lost'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary/oversized-inline-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an inline attachment frame over the byte ceiling is closed before parsing",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[oversized-inline-closed, facts=('guard-broken:oversized-inline-closed', 'risk:oversized-frame-allocated'), outcome=mutation]\nviolation-state: model69[oversized-inline-closed, facts=('guard-broken:oversized-inline-closed', 'risk:oversized-frame-allocated'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary/invalid-json-frame-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: malformed attachment JSON fails closed with no extracted text",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[invalid-json-frame-closed, facts=('guard-broken:invalid-json-frame-closed', 'risk:malformed-frame-smuggles-instructions'), outcome=mutation]\nviolation-state: model69[invalid-json-frame-closed, facts=('guard-broken:invalid-json-frame-closed', 'risk:malformed-frame-smuggles-instructions'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary/inline-text-wellformed-utf16-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: inline attachment text must be well-formed UTF-16 before entering processing",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[inline-text-wellformed-utf16, facts=('guard-broken:inline-text-wellformed-utf16', 'risk:lone-surrogate-corrupts-text-pipeline'), outcome=mutation]\nviolation-state: model69[inline-text-wellformed-utf16, facts=('guard-broken:inline-text-wellformed-utf16', 'risk:lone-surrogate-corrupts-text-pipeline'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary/exact-v1-kind-required-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: only exact version-one encrypted-attachment control frames can expose text",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[exact-v1-kind-required, facts=('guard-broken:exact-v1-kind-required', 'risk:wrong-frame-type-trusted'), outcome=mutation]\nviolation-state: model69[exact-v1-kind-required, facts=('guard-broken:exact-v1-kind-required', 'risk:wrong-frame-type-trusted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary/envelope-version-one-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the attachment envelope version must be exactly one",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[envelope-version-one, facts=('guard-broken:envelope-version-one', 'risk:unknown-envelope-trusted'), outcome=mutation]\nviolation-state: model69[envelope-version-one, facts=('guard-broken:envelope-version-one', 'risk:unknown-envelope-trusted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary/bucket-and-sha256-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: attachment ciphertext size must use the closed bucket set and the hash must be exactly SHA-256 hex",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[bucket-and-sha256-exact, facts=('guard-broken:bucket-and-sha256-exact', 'risk:size-or-integrity-shape-confused'), outcome=mutation]\nviolation-state: model69[bucket-and-sha256-exact, facts=('guard-broken:bucket-and-sha256-exact', 'risk:size-or-integrity-shape-confused'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary/iv-ciphertext-lengths-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: metadata IV must decode to twelve bytes and ciphertext must exactly fill its declared bucket",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[iv-ciphertext-lengths-exact, facts=('guard-broken:iv-ciphertext-lengths-exact', 'risk:malformed-envelope-accepted'), outcome=mutation]\nviolation-state: model69[iv-ciphertext-lengths-exact, facts=('guard-broken:iv-ciphertext-lengths-exact', 'risk:malformed-envelope-accepted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary/attachment-key-exactly-32-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the inline attachment key must decode to exactly thirty-two bytes",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[attachment-key-exactly-32, facts=('guard-broken:attachment-key-exactly-32', 'risk:wrong-key-shape-trusted'), outcome=mutation]\nviolation-state: model69[attachment-key-exactly-32, facts=('guard-broken:attachment-key-exactly-32', 'risk:wrong-key-shape-trusted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary/history-sentatns-closed-types-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: history nanosecond timestamps accept only bounded nonnegative bigint number or decimal-string shapes",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[history-sentatns-closed-types, facts=('guard-broken:history-sentatns-closed-types', 'risk:malformed-cursor-time-admitted'), outcome=mutation]\nviolation-state: model69[history-sentatns-closed-types, facts=('guard-broken:history-sentatns-closed-types', 'risk:malformed-cursor-time-admitted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary/history-ms-projection-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the millisecond sentAt value must exactly project the nanosecond cursor",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[history-ms-projection-exact, facts=('guard-broken:history-ms-projection-exact', 'risk:multi-device-time-inconsistency-captured'), outcome=mutation]\nviolation-state: model69[history-ms-projection-exact, facts=('guard-broken:history-ms-projection-exact', 'risk:multi-device-time-inconsistency-captured'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary/history-future-skew-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: device-supplied history timestamps may not jump beyond the bounded clock-skew window",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[history-future-skew-closed, facts=('guard-broken:history-future-skew-closed', 'risk:future-cursor-swallows-history'), outcome=mutation]\nviolation-state: model69[history-future-skew-closed, facts=('guard-broken:history-future-skew-closed', 'risk:future-cursor-swallows-history'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary/history-page-order-nondecreasing-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: history pages must arrive in nondecreasing timestamp order before capture",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[history-page-order-nondecreasing, facts=('guard-broken:history-page-order-nondecreasing', 'risk:out-of-order-page-corrupts-cursor'), outcome=mutation]\nviolation-state: model69[history-page-order-nondecreasing, facts=('guard-broken:history-page-order-nondecreasing', 'risk:out-of-order-page-corrupts-cursor'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary/history-tie-overflow-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: equal timestamp pages expand the fetch limit only up to the closed tie ceiling",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[history-tie-overflow-closed, facts=('guard-broken:history-tie-overflow-closed', 'risk:timestamp-tie-loops-forever'), outcome=mutation]\nviolation-state: model69[history-tie-overflow-closed, facts=('guard-broken:history-tie-overflow-closed', 'risk:timestamp-tie-loops-forever'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary/helper-security-headers-always-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: helper API responses always carry nosniff no-referrer and no-store security headers",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[helper-security-headers-always, facts=('guard-broken:helper-security-headers-always', 'risk:local-api-response-cache-or-sniffing'), outcome=mutation]\nviolation-state: model69[helper-security-headers-always, facts=('guard-broken:helper-security-headers-always', 'risk:local-api-response-cache-or-sniffing'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary/helper-absolute-target-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: absolute-form protocol-relative and control-character request targets fail closed as bad_request_target",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[helper-absolute-target-closed, facts=('guard-broken:helper-absolute-target-closed', 'risk:absolute-url-crosses-local-host-boundary'), outcome=mutation]\nviolation-state: model69[helper-absolute-target-closed, facts=('guard-broken:helper-absolute-target-closed', 'risk:absolute-url-crosses-local-host-boundary'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary/gmail-receipt-error-body-cancelled-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a failed Gmail receipt list response body is cancelled before throwing",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[gmail-receipt-error-body-cancelled, facts=('guard-broken:gmail-receipt-error-body-cancelled', 'risk:keep-alive-resource-leak'), outcome=mutation]\nviolation-state: model69[gmail-receipt-error-body-cancelled, facts=('guard-broken:gmail-receipt-error-body-cancelled', 'risk:keep-alive-resource-leak'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary/gmail-send-error-body-cancelled-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a non-success Gmail send response body is cancelled before receipt classification",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[gmail-send-error-body-cancelled, facts=('guard-broken:gmail-send-error-body-cancelled', 'risk:send-response-resource-leak'), outcome=mutation]\nviolation-state: model69[gmail-send-error-body-cancelled, facts=('guard-broken:gmail-send-error-body-cancelled', 'risk:send-response-resource-leak'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave123d-member-protocol-http-boundary/calendar-error-body-cancelled-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a failed calendar freeBusy response body is cancelled before throwing",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[calendar-error-body-cancelled, facts=('guard-broken:calendar-error-body-cancelled', 'risk:calendar-response-resource-leak'), outcome=mutation]\nviolation-state: model69[calendar-error-body-cancelled, facts=('guard-broken:calendar-error-body-cancelled', 'risk:calendar-response-resource-leak'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary/cli-valueless-flag-rejected-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: approval-sensitive CLI flags cannot arrive without values",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[cli-valueless-flag-rejected, facts=('guard-broken:cli-valueless-flag-rejected', 'risk:valueless-flag-creates-approval'), outcome=mutation]\nviolation-state: model69[cli-valueless-flag-rejected, facts=('guard-broken:cli-valueless-flag-rejected', 'risk:valueless-flag-creates-approval'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary/cli-duplicate-flag-rejected-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: duplicated non-capability CLI flags fail before command execution",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[cli-duplicate-flag-rejected, facts=('guard-broken:cli-duplicate-flag-rejected', 'risk:conflicting-approval-inputs-accepted'), outcome=mutation]\nviolation-state: model69[cli-duplicate-flag-rejected, facts=('guard-broken:cli-duplicate-flag-rejected', 'risk:conflicting-approval-inputs-accepted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary/cli-cap-repeat-merged-explicitly-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: only the cap flag repeats by explicit comma merging rather than accidental overwrite",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[cli-cap-repeat-merged-explicitly, facts=('guard-broken:cli-cap-repeat-merged-explicitly', 'risk:capability-scope-lost-or-duplicated'), outcome=mutation]\nviolation-state: model69[cli-cap-repeat-merged-explicitly, facts=('guard-broken:cli-cap-repeat-merged-explicitly', 'risk:capability-scope-lost-or-duplicated'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary/cli-safe-reason-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: machine-facing CLI errors expose only the closed safe reason grammar",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[cli-safe-reason-closed, facts=('guard-broken:cli-safe-reason-closed', 'risk:secret-or-path-leaks-in-cli-error'), outcome=mutation]\nviolation-state: model69[cli-safe-reason-closed, facts=('guard-broken:cli-safe-reason-closed', 'risk:secret-or-path-leaks-in-cli-error'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary/join-env-nofollow-private-bounded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: join reads .env only as a bounded private no-follow state file",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[join-env-nofollow-private-bounded, facts=('guard-broken:join-env-nofollow-private-bounded', 'risk:symlinked-env-identity-trusted'), outcome=mutation]\nviolation-state: model69[join-env-nofollow-private-bounded, facts=('guard-broken:join-env-nofollow-private-bounded', 'risk:symlinked-env-identity-trusted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary/join-env-write-keys-values-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: rewritten environment keys and values must satisfy the closed no-newline no-NUL grammar",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[join-env-write-keys-values-closed, facts=('guard-broken:join-env-write-keys-values-closed', 'risk:env-injection-or-corrupt-identity-file'), outcome=mutation]\nviolation-state: model69[join-env-write-keys-values-closed, facts=('guard-broken:join-env-write-keys-values-closed', 'risk:env-injection-or-corrupt-identity-file'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary/join-wait-poll-strict-decimal-bounds-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: join wait and poll values use strict decimal grammar and closed numeric bounds",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[join-wait-poll-strict-decimal-bounds, facts=('guard-broken:join-wait-poll-strict-decimal-bounds', 'risk:numeric-parser-confusion'), outcome=mutation]\nviolation-state: model69[join-wait-poll-strict-decimal-bounds, facts=('guard-broken:join-wait-poll-strict-decimal-bounds', 'risk:numeric-parser-confusion'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary/join-hub-origin-closed-root-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: join accepts only credential-free root HTTP or HTTPS Hub origins",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[join-hub-origin-closed-root, facts=('guard-broken:join-hub-origin-closed-root', 'risk:hub-origin-confusion-or-credential-leak'), outcome=mutation]\nviolation-state: model69[join-hub-origin-closed-root, facts=('guard-broken:join-hub-origin-closed-root', 'risk:hub-origin-confusion-or-credential-leak'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary/join-wallet-key-exact-or-regenerated-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an existing wallet key must exactly match the private-key shape or is replaced with a generated key",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[join-wallet-key-exact-or-regenerated, facts=('guard-broken:join-wallet-key-exact-or-regenerated', 'risk:malformed-identity-reused'), outcome=mutation]\nviolation-state: model69[join-wallet-key-exact-or-regenerated, facts=('guard-broken:join-wallet-key-exact-or-regenerated', 'risk:malformed-identity-reused'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary/join-fresh-nonce-each-poll-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: every pending approval poll obtains a fresh signed nonce",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[join-fresh-nonce-each-poll, facts=('guard-broken:join-fresh-nonce-each-poll', 'risk:replayed-approval-poll'), outcome=mutation]\nviolation-state: model69[join-fresh-nonce-each-poll, facts=('guard-broken:join-fresh-nonce-each-poll', 'risk:replayed-approval-poll'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary/join-failure-no-response-body-echo-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: join registration failure reports only the HTTP status and never echoes the Hub response body",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[join-failure-no-response-body-echo, facts=('guard-broken:join-failure-no-response-body-echo', 'risk:server-error-reflects-secret-input'), outcome=mutation]\nviolation-state: model69[join-failure-no-response-body-echo, facts=('guard-broken:join-failure-no-response-body-echo', 'risk:server-error-reflects-secret-input'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary/secure-write-directory-no-symlink-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: secure state writes reject a symlinked or non-directory final write directory",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[secure-write-directory-no-symlink, facts=('guard-broken:secure-write-directory-no-symlink', 'risk:state-write-escapes-directory'), outcome=mutation]\nviolation-state: model69[secure-write-directory-no-symlink, facts=('guard-broken:secure-write-directory-no-symlink', 'risk:state-write-escapes-directory'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary/secure-write-private-mode-enforced-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: state write directories are tightened to 0700 or rejected when group or world writable",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[secure-write-private-mode-enforced, facts=('guard-broken:secure-write-private-mode-enforced', 'risk:state-directory-permissions-too-open'), outcome=mutation]\nviolation-state: model69[secure-write-private-mode-enforced, facts=('guard-broken:secure-write-private-mode-enforced', 'risk:state-directory-permissions-too-open'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary/secure-write-serialized-per-path-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: writes to the same resolved state path are serialized through one promise chain",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[secure-write-serialized-per-path, facts=('guard-broken:secure-write-serialized-per-path', 'risk:interleaved-state-write-corruption'), outcome=mutation]\nviolation-state: model69[secure-write-serialized-per-path, facts=('guard-broken:secure-write-serialized-per-path', 'risk:interleaved-state-write-corruption'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary/secure-write-fsync-rename-dirsync-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: secure writes fsync file content before atomic publication and fsync the directory after publication",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[secure-write-fsync-rename-dirsync, facts=('guard-broken:secure-write-fsync-rename-dirsync', 'risk:crash-loss-or-torn-state-file'), outcome=mutation]\nviolation-state: model69[secure-write-fsync-rename-dirsync, facts=('guard-broken:secure-write-fsync-rename-dirsync', 'risk:crash-loss-or-torn-state-file'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary/secure-read-nofollow-fstat-private-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: private state reads use no-follow open then fstat regular-file size and permission checks",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[secure-read-nofollow-fstat-private, facts=('guard-broken:secure-read-nofollow-fstat-private', 'risk:state-read-follows-symlink-or-device'), outcome=mutation]\nviolation-state: model69[secure-read-nofollow-fstat-private, facts=('guard-broken:secure-read-nofollow-fstat-private', 'risk:state-read-follows-symlink-or-device'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary/diagnostic-userinfo-query-redacted-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: diagnostic URL redaction removes both query secrets and userinfo credentials",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[diagnostic-userinfo-query-redacted, facts=('guard-broken:diagnostic-userinfo-query-redacted', 'risk:credential-leaks-in-diagnostic-log'), outcome=mutation]\nviolation-state: model69[diagnostic-userinfo-query-redacted, facts=('guard-broken:diagnostic-userinfo-query-redacted', 'risk:credential-leaks-in-diagnostic-log'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary/diagnostic-env-secret-home-redacted-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: environment secret values are replaced longest-first and the home path is collapsed in diagnostics",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[diagnostic-env-secret-home-redacted, facts=('guard-broken:diagnostic-env-secret-home-redacted', 'risk:env-secret-or-home-path-leaks'), outcome=mutation]\nviolation-state: model69[diagnostic-env-secret-home-redacted, facts=('guard-broken:diagnostic-env-secret-home-redacted', 'risk:env-secret-or-home-path-leaks'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary/bridge-numeric-strict-decimal-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: bridge poll and wait flags use strict decimal digits plus safe integer bounds",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[bridge-numeric-strict-decimal, facts=('guard-broken:bridge-numeric-strict-decimal', 'risk:numeric-flag-parser-confusion'), outcome=mutation]\nviolation-state: model69[bridge-numeric-strict-decimal, facts=('guard-broken:bridge-numeric-strict-decimal', 'risk:numeric-flag-parser-confusion'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave122d-member-cli-recovery-boundary/stream-success-onstarted-once-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: only one successful stream start invokes recovery synchronization exactly once before the stable timer arms",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[stream-success-onstarted-once, facts=('guard-broken:stream-success-onstarted-once', 'risk:duplicate-or-missing-recovery-sync'), outcome=mutation]\nviolation-state: model69[stream-success-onstarted-once, facts=('guard-broken:stream-success-onstarted-once', 'risk:duplicate-or-missing-recovery-sync'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary/chunk-iv-copy-counter-index-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: each chunk initialization vector is a copy of the base IV with only the counter word advanced by the chunk index",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[chunk-iv-copy-counter-index, facts=('guard-broken:chunk-iv-copy-counter-index', 'risk:nonce-reuse-across-chunks'), outcome=mutation]\nviolation-state: model69[chunk-iv-copy-counter-index, facts=('guard-broken:chunk-iv-copy-counter-index', 'risk:nonce-reuse-across-chunks'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary/chunk-aad-binds-id-index-count-digest-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: chunk authenticated data binds the attachment id chunk index chunk count and plaintext digest",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[chunk-aad-binds-id-index-count-digest, facts=('guard-broken:chunk-aad-binds-id-index-count-digest', 'risk:ciphertext-moved-across-chunk-or-file'), outcome=mutation]\nviolation-state: model69[chunk-aad-binds-id-index-count-digest, facts=('guard-broken:chunk-aad-binds-id-index-count-digest', 'risk:ciphertext-moved-across-chunk-or-file'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary/manifest-v1-kind-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a chunked attachment manifest must have exactly version one and the closed manifest kind",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[manifest-v1-kind-exact, facts=('guard-broken:manifest-v1-kind-exact', 'risk:foreign-envelope-accepted-as-manifest'), outcome=mutation]\nviolation-state: model69[manifest-v1-kind-exact, facts=('guard-broken:manifest-v1-kind-exact', 'risk:foreign-envelope-accepted-as-manifest'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary/manifest-metadata-bounds-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: manifest identifiers names MIME types byte size and plaintext hash all use closed bounded shapes",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[manifest-metadata-bounds-closed, facts=('guard-broken:manifest-metadata-bounds-closed', 'risk:oversized-or-malformed-manifest-trusted'), outcome=mutation]\nviolation-state: model69[manifest-metadata-bounds-closed, facts=('guard-broken:manifest-metadata-bounds-closed', 'risk:oversized-or-malformed-manifest-trusted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary/manifest-count-byte-size-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the manifest chunk count must exactly match the declared byte size",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[manifest-count-byte-size-exact, facts=('guard-broken:manifest-count-byte-size-exact', 'risk:missing-or-extra-chunk-accepted'), outcome=mutation]\nviolation-state: model69[manifest-count-byte-size-exact, facts=('guard-broken:manifest-count-byte-size-exact', 'risk:missing-or-extra-chunk-accepted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary/manifest-digest-length-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the manifest carries exactly one SHA-256 digest for every declared chunk",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[manifest-digest-length-exact, facts=('guard-broken:manifest-digest-length-exact', 'risk:chunk-integrity-proof-truncated'), outcome=mutation]\nviolation-state: model69[manifest-digest-length-exact, facts=('guard-broken:manifest-digest-length-exact', 'risk:chunk-integrity-proof-truncated'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary/manifest-baseiv-length-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the manifest base IV must decode to exactly the AES-GCM IV length",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[manifest-baseiv-length-exact, facts=('guard-broken:manifest-baseiv-length-exact', 'risk:wrong-nonce-shape-accepted'), outcome=mutation]\nviolation-state: model69[manifest-baseiv-length-exact, facts=('guard-broken:manifest-baseiv-length-exact', 'risk:wrong-nonce-shape-accepted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary/manifest-envelope-padded-bucket-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: manifest plaintext is randomized padding magic length and JSON in the exact fixed bucket before encryption",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[manifest-envelope-padded-bucket-exact, facts=('guard-broken:manifest-envelope-padded-bucket-exact', 'risk:manifest-size-or-shape-oracle'), outcome=mutation]\nviolation-state: model69[manifest-envelope-padded-bucket-exact, facts=('guard-broken:manifest-envelope-padded-bucket-exact', 'risk:manifest-size-or-shape-oracle'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary/manifest-iv-high-bit-domain-separated-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: manifest IVs set the high bit so they cannot collide with chunk IVs derived from the cleared-base counter space",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[manifest-iv-high-bit-domain-separated, facts=('guard-broken:manifest-iv-high-bit-domain-separated', 'risk:manifest-chunk-nonce-collision'), outcome=mutation]\nviolation-state: model69[manifest-iv-high-bit-domain-separated, facts=('guard-broken:manifest-iv-high-bit-domain-separated', 'risk:manifest-chunk-nonce-collision'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary/chunk-encryption-index-iv-aad-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: each plaintext chunk is encrypted with its index-derived IV and context-bound additional data",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[chunk-encryption-index-iv-aad, facts=('guard-broken:chunk-encryption-index-iv-aad', 'risk:chunk-reordered-or-replayed'), outcome=mutation]\nviolation-state: model69[chunk-encryption-index-iv-aad, facts=('guard-broken:chunk-encryption-index-iv-aad', 'risk:chunk-reordered-or-replayed'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary/manifest-ciphertext-hash-before-decrypt-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a received manifest ciphertext hash is verified before key import or decryption",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[manifest-ciphertext-hash-before-decrypt, facts=('guard-broken:manifest-ciphertext-hash-before-decrypt', 'risk:tampered-manifest-decrypted'), outcome=mutation]\nviolation-state: model69[manifest-ciphertext-hash-before-decrypt, facts=('guard-broken:manifest-ciphertext-hash-before-decrypt', 'risk:tampered-manifest-decrypted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary/chunk-digest-before-decrypt-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: each received chunk digest matches the manifest before any AES-GCM decryption is attempted",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[chunk-digest-before-decrypt, facts=('guard-broken:chunk-digest-before-decrypt', 'risk:tampered-chunk-decrypted'), outcome=mutation]\nviolation-state: model69[chunk-digest-before-decrypt, facts=('guard-broken:chunk-digest-before-decrypt', 'risk:tampered-chunk-decrypted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary/plaintext-digest-after-reassembly-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the fully reassembled plaintext must match the manifest plaintext digest before being returned",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[plaintext-digest-after-reassembly, facts=('guard-broken:plaintext-digest-after-reassembly', 'risk:partial-or-substituted-file-returned'), outcome=mutation]\nviolation-state: model69[plaintext-digest-after-reassembly, facts=('guard-broken:plaintext-digest-after-reassembly', 'risk:partial-or-substituted-file-returned'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary/parse-frame-wire-cap-before-json-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: chunk frame parsing enforces the wire byte cap before JSON parsing or allocation",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[parse-frame-wire-cap-before-json, facts=('guard-broken:parse-frame-wire-cap-before-json', 'risk:oversized-frame-parsed'), outcome=mutation]\nviolation-state: model69[parse-frame-wire-cap-before-json, facts=('guard-broken:parse-frame-wire-cap-before-json', 'risk:oversized-frame-parsed'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary/inbound-conflict-marks-poison-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a conflicting ciphertext for an already received chunk poisons the entry and never overwrites the first bytes",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[inbound-conflict-marks-poison, facts=('guard-broken:inbound-conflict-marks-poison', 'risk:attacker-overwrites-valid-chunk'), outcome=mutation]\nviolation-state: model69[inbound-conflict-marks-poison, facts=('guard-broken:inbound-conflict-marks-poison', 'risk:attacker-overwrites-valid-chunk'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary/inbound-copy-and-global-eviction-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: inbound ciphertext is copied before storage and global count and byte limits trigger eviction",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[inbound-copy-and-global-eviction, facts=('guard-broken:inbound-copy-and-global-eviction', 'risk:mutable-or-unbounded-inbound-buffer'), outcome=mutation]\nviolation-state: model69[inbound-copy-and-global-eviction, facts=('guard-broken:inbound-copy-and-global-eviction', 'risk:mutable-or-unbounded-inbound-buffer'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary/outbound-copy-cap-aborts-oldest-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: outbound chunks are copied and the bounded outbound cache aborts then evicts the oldest send",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[outbound-copy-cap-aborts-oldest, facts=('guard-broken:outbound-copy-cap-aborts-oldest', 'risk:mutable-or-unbounded-outbound-state'), outcome=mutation]\nviolation-state: model69[outbound-copy-cap-aborts-oldest, facts=('guard-broken:outbound-copy-cap-aborts-oldest', 'risk:mutable-or-unbounded-outbound-state'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary/send-manifest-before-ordered-chunks-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an outbound transfer sends the manifest first then awaits each chunk in index order",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[send-manifest-before-ordered-chunks, facts=('guard-broken:send-manifest-before-ordered-chunks', 'risk:receiver-sees-unordered-or-premature-chunks'), outcome=mutation]\nviolation-state: model69[send-manifest-before-ordered-chunks, facts=('guard-broken:send-manifest-before-ordered-chunks', 'risk:receiver-sees-unordered-or-premature-chunks'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary/cancel-progress-before-abort-singleflight-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: canceling an active send first publishes cancelling progress and then aborts the single active controller",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[cancel-progress-before-abort-singleflight, facts=('guard-broken:cancel-progress-before-abort-singleflight', 'risk:lost-cancel-state-or-double-send'), outcome=mutation]\nviolation-state: model69[cancel-progress-before-abort-singleflight, facts=('guard-broken:cancel-progress-before-abort-singleflight', 'risk:lost-cancel-state-or-double-send'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-chunked-attachment-api-boundary/api-401-logout-preserves-current-target-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an authenticated 401 logs out locally and redirects to login with the full current path query and hash encoded as next",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 126A production boundary  →  model69[api-401-logout-preserves-current-target, facts=('guard-broken:api-401-logout-preserves-current-target', 'risk:session-survives-401-or-return-target-lost'), outcome=mutation]\nviolation-state: model69[api-401-logout-preserves-current-target, facts=('guard-broken:api-401-logout-preserves-current-target', 'risk:session-survives-401-or-return-target-lost'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 126A production boundary"
       ],
       "expected": "counterexample"
     }
