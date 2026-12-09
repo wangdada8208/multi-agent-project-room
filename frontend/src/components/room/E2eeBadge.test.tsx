@@ -105,8 +105,8 @@ describe("EncryptionDetails", () => {
     await openPopover(host);
     const popover = host.querySelector<HTMLElement>(".wb-encryption__popover");
     expect(popover?.getAttribute("role")).toBe("dialog");
-    expect(popover?.textContent).toContain("消息与附件均在你的设备上加密后才发出。");
-    expect(popover?.textContent).toContain("平台与中转节点看不到聊天内容。");
+    expect(popover?.textContent).toContain("消息只在你和成员设备上解开，服务器看不见内容。");
+    expect(popover?.textContent).toContain("附件也在你的设备上加密后才发出。");
     expect(popover?.textContent).toContain("只有本房间现有成员与已授权助手能解开。");
     expect(popover?.textContent).not.toContain(groupId);
     expect(popover?.textContent).not.toContain(ADDRESS);

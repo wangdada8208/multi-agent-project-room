@@ -1,5 +1,5 @@
 import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
-import { X } from "lucide-react";
+import { LockKeyhole, LockKeyholeOpen, X } from "lucide-react";
 import { Glass } from "glisse";
 import "../ui/glisseCompat";
 import { useViewportWidth } from "../../hooks/useViewportWidth";
@@ -14,6 +14,7 @@ import {
   type InspectorFocusTab,
   type InspectorLevel,
 } from "../../lib/domain/streamItems";
+import { useTactileLock, type EncryptionDetailsProps } from "./E2eeBadge";
 import { Drawer } from "../ui/Drawer";
 import { IconButton } from "../ui/IconButton";
 import { Sheet } from "../ui/Sheet";
@@ -177,8 +178,36 @@ function AssistantPeekItem({ row, locked, onTab, onChecklist }: {
   </article>;
 }
 
-function PeekContent({ model, onTab, onChecklist }: {
+function InspectorEncryptionCard({ encryption, onUnlock, onShowDetails }: {
+  encryption: EncryptionDetailsProps;
+  onUnlock?: () => void;
+  onShowDetails: () => void;
+}) {
+  const { beginLock, sealing } = useTactileLock(encryption.onLock, encryption.address);
+  const state = encryption.ready ? "unlocked" : encryption.connecting ? "connecting" : "locked";
+  const title = encryption.ready ? "房间锁已解锁" : encryption.connecting ? "房间锁正在连接" : "房间锁已锁定";
+  const copy = encryption.ready
+    ? "消息只在你和成员设备上解开，服务器看不见内容。"
+    : encryption.connecting
+      ? "连接完成前，聊天内容仍保持加密保护。"
+      : "聊天内容仍然加密。输入口令后，这台设备才能解开。";
+  return <section className={`wb-lock-card wb-lock-card--${state}`} aria-label={title} data-state={state}>
+    <span className="wb-lock-card__icon" aria-hidden="true">{encryption.ready ? <LockKeyholeOpen size={17} /> : <LockKeyhole size={17} />}</span>
+    <div className="wb-lock-card__copy">
+      <strong>{title}</strong>
+      <p>{copy}</p>
+    </div>
+    <div className="wb-lock-card__actions">
+      {state === "locked" && onUnlock && <button type="button" className="wb-lock-card__action wb-lock-card__action--primary" onClick={onUnlock}>去解锁</button>}
+      {encryption.onLock && <button type="button" className="wb-lock-card__action" disabled={sealing} onClick={beginLock}>{sealing ? "正在锁定" : "立即锁定"}</button>}
+      {state !== "locked" && <button type="button" className="wb-lock-card__action" onClick={onShowDetails}>加密细节</button>}
+    </div>
+  </section>;
+}
+
+function PeekContent({ model, security, onTab, onChecklist }: {
   model: InspectorPeekModel;
+  security?: ReactNode;
   onTab: (tab: InspectorTab) => void;
   onChecklist?: () => void;
 }) {
@@ -189,9 +218,14 @@ function PeekContent({ model, onTab, onChecklist }: {
   const empty = model.pendingCount === 0 && model.assistantRows.length === 0 && (!model.checklist || model.checklist.total === 0);
 
   return <div className="wb-inspector-peek">
+    {security}
     {empty && <section className="wb-peek-card wb-peek-card--empty">
       <h3>现在</h3>
       <p>现在没有要你马上处理的事。这里的空间和注意力都留给对话。</p>
+      <div className="wb-peek-empty-actions">
+        <button type="button" onClick={() => onTab("invite")}>邀请成员或助手</button>
+        <button type="button" onClick={() => onTab("members")}>看看成员</button>
+      </div>
     </section>}
 
     {model.pendingCount > 0 && <section className="wb-peek-card">
@@ -232,15 +266,17 @@ function PeekContent({ model, onTab, onChecklist }: {
   </div>;
 }
 
-export function RoomInspector({ level, tab, pending, peek, children, onTab, onClose, onChecklist }: {
+export function RoomInspector({ level, tab, pending, peek, encryption, children, onTab, onClose, onChecklist, onUnlock }: {
   level: InspectorLevel;
   tab: InspectorFocusTab;
   pending: number;
   peek: InspectorPeekModel;
+  encryption?: EncryptionDetailsProps;
   children: ReactNode;
   onTab: (tab: InspectorTab) => void;
   onClose: () => void;
   onChecklist?: () => void;
+  onUnlock?: () => void;
 }) {
   const width = useViewportWidth();
   const desktop = width >= 1024;
@@ -279,7 +315,11 @@ export function RoomInspector({ level, tab, pending, peek, children, onTab, onCl
     window.requestAnimationFrame(() => document.getElementById(`wb-inspector-tab-${next}`)?.focus({ preventScroll: true }));
   }
 
+  const security = encryption && (level === "peek" || tab !== "rules")
+    ? <InspectorEncryptionCard encryption={encryption} onUnlock={onUnlock} onShowDetails={() => onTab("rules")} />
+    : null;
   const focusContent = <>
+    {security}
     <nav className="wb-inspector__tabs" aria-label="房间信息" role="tablist">
       {tabs.map(({ id, label }, index) => (
         <button key={id} type="button" role="tab" id={`wb-inspector-tab-${id}`}
@@ -291,7 +331,7 @@ export function RoomInspector({ level, tab, pending, peek, children, onTab, onCl
     </nav>
     <div className="wb-inspector__body" role="tabpanel" id="wb-inspector-panel" aria-labelledby={`wb-inspector-tab-${tab}`}>{children}</div>
   </>;
-  const content = level === "peek" ? <PeekContent model={peek} onTab={onTab} onChecklist={onChecklist} /> : focusContent;
+  const content = level === "peek" ? <PeekContent model={peek} security={security} onTab={onTab} onChecklist={onChecklist} /> : focusContent;
   const title = level === "peek" ? "现在" : "房间信息";
 
   if (desktop) {

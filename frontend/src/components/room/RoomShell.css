@@ -148,6 +148,10 @@
 .ui-drawer__grab::before { content: ""; width: 36px; height: 5px; background: var(--border-3); border-radius: var(--r-full); }
 @keyframes wb-sheet { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
 .wb-tab-content { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.wb-members-overview { display: flex; align-items: center; gap: 6px; padding: 7px 8px; border: 1px solid var(--border-1); border-radius: var(--r-lg); background: var(--bg-surface); color: var(--text-2); font-size: 12px; }
+.wb-members-overview span { display: inline-flex; align-items: baseline; gap: 3px; min-width: 0; white-space: nowrap; }
+.wb-members-overview strong { color: var(--text-1); font-size: 13px; font-variant-numeric: tabular-nums; }
+
 .wb-tab-content h3 { display: flex; align-items: center; gap: 6px; padding: 0 4px 6px; color: var(--text-2); font-size: 12px; font-weight: 600; }
 .wb-seat { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--r-lg); background: var(--bg-surface); border: 1px solid var(--border-1); }
 .wb-seat + .wb-seat { margin-top: 6px; }
