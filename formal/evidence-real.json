@@ -14050,6 +14050,132 @@
       "path": "backend/app/chat/ws_handler.py",
       "meaning": "cross-room parent validation happens before websocket message persistence",
       "found": true
+    },
+    {
+      "id": "m61.wave116d.secure-nofollow-open",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "bounded state reads open with O_NOFOLLOW and reject symlink loops",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.secure-fstat-regular-cap",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "state reads fstat regular files and enforce the byte cap before parsing",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.policy-nofollow-default",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/policy.ts",
+      "meaning": "policy loading uses bounded no-follow reads and defaults when safe loading refuses the file",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.policy-low-clamp",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/policy.ts",
+      "meaning": "low policy ranges clamp inward while excessive ranges fall back to the conservative default",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.loop-state-bounded-index",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/localLoop.ts",
+      "meaning": "loop state is loaded through the bounded no-follow path and rejects unsafe persisted indexes",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.unicode-word-boundary",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/turnPolicy.ts",
+      "meaning": "mention boundaries treat Unicode letters and numbers as name continuations",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.safe-turn-index",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/turnPolicy.ts",
+      "meaning": "malformed runtime turn indexes fall back to zero instead of indexing outside the roster",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.revocation-duplicate-failclosed",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "duplicate durable pending-revocation keys fail closed during recovery",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.revocation-casefold-key",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "restored revocation addresses are casefolded before duplicate detection",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.query-page-cap",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "query-filtered Gmail reconciliation walks a bounded number of pages",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.truncated-cursor-last-processed",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "truncated Gmail history commits only the last processed cursor rather than the mailbox final cursor",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.record-id-advance",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "the incremental cursor advances only from processed Gmail history record ids",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.incremental-query-filter",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "incremental reconciliation applies the configured Gmail query before queueing events",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.start-liveness-recheck",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "trigger polling rereads liveness before account credential or network work",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.prequeue-liveness-recheck",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "in-flight trigger work is rechecked before queueing",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.full-inactive-withholds-cursor",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "full or inactive trigger outcomes withhold cursor advancement so events are not dropped",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.autoapprove-liveness-recheck",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "auto-allow execution requires the trigger to remain enabled at approval time",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.group-candidate-dedup",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/groupMembers.ts",
+      "meaning": "group member candidate emission deduplicates addresses before processing",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -27407,6 +27533,222 @@
       "status": "proved",
       "states_explored": 30,
       "transitions_explored": 15,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "invariant": "missing policy uses the default range",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "invariant": "policy symlinks are rejected before parsing",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "invariant": "nonregular state files are rejected by fstat",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "invariant": "oversized policy state is rejected before parsing",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "invariant": "low policy ranges clamp inward and never widen",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "invariant": "positive fractional policy ranges floor",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "invariant": "high policy ranges return the conservative default",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "invariant": "unsafe persisted loop indexes fail closed",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "invariant": "Unicode name suffixes are not mention boundaries",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "invariant": "an exact self mention still replies",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "invariant": "a malformed runtime turn index falls back safely",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "invariant": "duplicate revocation keys fail closed",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "invariant": "a valid revocation entry restores casefolded",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "invariant": "an over-cap revocation store fails closed",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "invariant": "truncated history advances only to the last processed record",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "invariant": "untruncated history may reach the final cursor",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "invariant": "incremental history is filtered by the configured query",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "invariant": "a trigger disabled before polling never fetches or queues",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "invariant": "in-flight removal or disable cannot queue and withholds the cursor",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "invariant": "a full queue withholds the cursor and keeps the event unprocessed",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "invariant": "active auto-allow uses the standard approval path once",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "invariant": "disable before auto-approve queues but never executes",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "invariant": "duplicate candidates are deduplicated before processing",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "invariant": "the cursor advances only after event processing",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 29,
       "max_depth": 1,
       "expected": "proved"
     }

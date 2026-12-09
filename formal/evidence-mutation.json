@@ -14050,6 +14050,132 @@
       "path": "backend/app/chat/ws_handler.py",
       "meaning": "cross-room parent validation happens before websocket message persistence",
       "found": true
+    },
+    {
+      "id": "m61.wave116d.secure-nofollow-open",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "bounded state reads open with O_NOFOLLOW and reject symlink loops",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.secure-fstat-regular-cap",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "state reads fstat regular files and enforce the byte cap before parsing",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.policy-nofollow-default",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/policy.ts",
+      "meaning": "policy loading uses bounded no-follow reads and defaults when safe loading refuses the file",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.policy-low-clamp",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/policy.ts",
+      "meaning": "low policy ranges clamp inward while excessive ranges fall back to the conservative default",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.loop-state-bounded-index",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/localLoop.ts",
+      "meaning": "loop state is loaded through the bounded no-follow path and rejects unsafe persisted indexes",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.unicode-word-boundary",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/turnPolicy.ts",
+      "meaning": "mention boundaries treat Unicode letters and numbers as name continuations",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.safe-turn-index",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/turnPolicy.ts",
+      "meaning": "malformed runtime turn indexes fall back to zero instead of indexing outside the roster",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.revocation-duplicate-failclosed",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "duplicate durable pending-revocation keys fail closed during recovery",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.revocation-casefold-key",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "restored revocation addresses are casefolded before duplicate detection",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.query-page-cap",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "query-filtered Gmail reconciliation walks a bounded number of pages",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.truncated-cursor-last-processed",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "truncated Gmail history commits only the last processed cursor rather than the mailbox final cursor",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.record-id-advance",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "the incremental cursor advances only from processed Gmail history record ids",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.incremental-query-filter",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "incremental reconciliation applies the configured Gmail query before queueing events",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.start-liveness-recheck",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "trigger polling rereads liveness before account credential or network work",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.prequeue-liveness-recheck",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "in-flight trigger work is rechecked before queueing",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.full-inactive-withholds-cursor",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "full or inactive trigger outcomes withhold cursor advancement so events are not dropped",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.autoapprove-liveness-recheck",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "auto-allow execution requires the trigger to remain enabled at approval time",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.group-candidate-dedup",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/groupMembers.ts",
+      "meaning": "group member candidate emission deduplicates addresses before processing",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -56614,6 +56740,266 @@
       "shortest_counterexample": "1. finish websocket message persistence  →  ws-lock[pg-enforce-member-new, out=saved, pg-locks=1, sqlite=0, rows=2]\nviolation-state: ws-lock[pg-enforce-member-new, out=saved, pg-locks=1, sqlite=0, rows=2]",
       "counterexample_actions": [
         "finish websocket message persistence"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/missing-policy-error",
+      "invariant": "mutation treating missing policy as an error blocks first-run safe defaults",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[policy-missing, out=rejected, err=missing-policy, q=0, cursor=-]\nviolation-state: wave116d[policy-missing, out=rejected, err=missing-policy, q=0, cursor=-]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/follow-symlink",
+      "invariant": "mutation following a policy symlink trusts a replaced path",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[policy-symlink, out=loaded, err=-, q=0, cursor=-]\nviolation-state: wave116d[policy-symlink, out=loaded, err=-, q=0, cursor=-]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/skip-fstat-regular-check",
+      "invariant": "mutation skipping fstat admits nonregular state files",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[policy-nonregular, out=loaded, err=-, q=0, cursor=-]\nviolation-state: wave116d[policy-nonregular, out=loaded, err=-, q=0, cursor=-]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/ignore-size-limit",
+      "invariant": "mutation ignoring the byte cap admits unbounded policy state",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[policy-oversized, out=loaded, err=-, q=0, cursor=-]\nviolation-state: wave116d[policy-oversized, out=loaded, err=-, q=0, cursor=-]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/low-clamp-default",
+      "invariant": "mutation widening a low range to default expands data exposure",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[policy-negative, out=loaded, err=-, q=0, cursor=-]\nviolation-state: wave116d[policy-negative, out=loaded, err=-, q=0, cursor=-]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/accept-invalid-loop-index",
+      "invariant": "mutation accepting unsafe loop indexes imports corrupt persisted scheduling state",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[loop-negative, out=loaded, err=-, q=0, cursor=-]\nviolation-state: wave116d[loop-negative, out=loaded, err=-, q=0, cursor=-]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/ascii-mention-boundary",
+      "invariant": "mutation using ASCII-only boundaries treats Unicode suffixes as separate mentions",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[mention-unicode-self, out=decided, err=-, q=0, cursor=-]\nviolation-state: wave116d[mention-unicode-self, out=decided, err=-, q=0, cursor=-]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/unsafe-negative-turn",
+      "invariant": "mutation using a negative turn index misschedules the speaker",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[runtime-negative-turn, out=decided, err=-, q=0, cursor=-]\nviolation-state: wave116d[runtime-negative-turn, out=decided, err=-, q=0, cursor=-]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/allow-duplicate-revocations",
+      "invariant": "mutation letting duplicate revocation keys overwrite each other loses recovery debt",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[revocation-duplicate-exact, out=loaded, err=-, q=0, cursor=-]\nviolation-state: wave116d[revocation-duplicate-exact, out=loaded, err=-, q=0, cursor=-]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/case-sensitive-revocations",
+      "invariant": "mutation using case-sensitive revocation keys bypasses duplicate detection",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[revocation-duplicate-casefold, out=loaded, err=-, q=0, cursor=-]\nviolation-state: wave116d[revocation-duplicate-casefold, out=loaded, err=-, q=0, cursor=-]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/ignore-revocation-cap",
+      "invariant": "mutation ignoring the pending cap admits unbounded recovery state",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[revocation-overcap, out=loaded, err=-, q=0, cursor=-]\nviolation-state: wave116d[revocation-overcap, out=loaded, err=-, q=0, cursor=-]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/truncate-final-cursor",
+      "invariant": "mutation using the mailbox final cursor skips unread history pages",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[trigger-truncated, out=polled, err=-, q=3, cursor=Hfinal]\nviolation-state: wave116d[trigger-truncated, out=polled, err=-, q=3, cursor=Hfinal]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/drop-cursor-truncated",
+      "invariant": "mutation dropping the truncated cursor forces unsafe replay or reconciliation drift",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[trigger-truncated, out=polled, err=-, q=3, cursor=-]\nviolation-state: wave116d[trigger-truncated, out=polled, err=-, q=3, cursor=-]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/skip-query-filter",
+      "invariant": "mutation skipping query filtering queues unrelated Gmail history",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[trigger-query-filter, out=polled, err=-, q=2, cursor=H2]\nviolation-state: wave116d[trigger-query-filter, out=polled, err=-, q=2, cursor=H2]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/skip-start-recheck",
+      "invariant": "mutation skipping the initial liveness recheck runs disabled trigger work",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[trigger-disabled-before, out=polled, err=-, q=1, cursor=H2]\nviolation-state: wave116d[trigger-disabled-before, out=polled, err=-, q=1, cursor=H2]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/skip-inflight-recheck",
+      "invariant": "mutation skipping the in-flight liveness recheck queues removed trigger work",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[trigger-remove-inflight, out=polled, err=-, q=1, cursor=H2]\nviolation-state: wave116d[trigger-remove-inflight, out=polled, err=-, q=1, cursor=H2]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/advance-cursor-on-full",
+      "invariant": "mutation advancing the cursor on a full queue drops unprocessed events",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[trigger-queue-full, out=polled, err=-, q=0, cursor=H2]\nviolation-state: wave116d[trigger-queue-full, out=polled, err=-, q=0, cursor=H2]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/skip-autoapprove-recheck",
+      "invariant": "mutation skipping the pre-approval recheck executes a disabled trigger",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[trigger-disable-before-approve, out=polled, err=-, q=1, cursor=H2]\nviolation-state: wave116d[trigger-disable-before-approve, out=polled, err=-, q=1, cursor=H2]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/no-candidate-dedup",
+      "invariant": "mutation failing to deduplicate candidates processes one Gmail event twice",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[trigger-duplicate-candidates, out=polled, err=-, q=2, cursor=H2]\nviolation-state: wave116d[trigger-duplicate-candidates, out=polled, err=-, q=2, cursor=H2]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/commit-cursor-before-events",
+      "invariant": "mutation committing the cursor before processing loses events after a crash",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[trigger-untruncated, out=polled, err=-, q=1, cursor=Hfinal]\nviolation-state: wave116d[trigger-untruncated, out=polled, err=-, q=1, cursor=Hfinal]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
       ],
       "expected": "counterexample"
     }
