@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { constants } from "node:fs";
-import { chmod, link, lstat, mkdir, open, rename, rm } from "node:fs/promises";
+import { chmod, link, lstat, mkdir, open, readdir, rename, rm } from "node:fs/promises";
 import path from "node:path";
 
 const writeChains = new Map<string, Promise<void>>();
@@ -45,6 +45,30 @@ async function linkExclusive(tmp: string, file: string): Promise<void> {
   }
 }
 
+const STALE_WRITE_TMP_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Best-effort cleanup for crash leftovers. Only files clearly older than a day are removed:
+ * a live writer's temp file is orders of magnitude younger, while clock skew cannot make an
+ * active temp look stale unless the local clock itself is already untrustworthy.
+ */
+async function cleanupStaleWriteTemps(dir: string, basename: string, now = Date.now()): Promise<void> {
+  const prefix = `.${basename}.`;
+  let names: string[] = [];
+  try {
+    names = await readdir(dir);
+  } catch {
+    return;
+  }
+  await Promise.all(names.map(async (name) => {
+    if (!name.startsWith(prefix) || !name.endsWith(".tmp")) return;
+    const full = path.join(dir, name);
+    const info = await lstat(full).catch(() => null);
+    if (!info || (!info.isFile() && !info.isSymbolicLink())) return;
+    if (now - info.mtimeMs >= STALE_WRITE_TMP_MS) await rm(full, { force: true }).catch(() => {});
+  }));
+}
+
 interface SecureWriteOptions {
   tightenDirectory?: boolean;
 }
@@ -66,6 +90,7 @@ export async function prepareUserStateDirectory(dir: string): Promise<void> {
 async function writeSnapshot(file: string, serialized: string, exclusive = false, options: SecureWriteOptions = {}): Promise<void> {
   const dir = path.dirname(file);
   await prepareWriteDirectory(dir, options);
+  await cleanupStaleWriteTemps(dir, path.basename(file));
   const tmp = path.join(dir, `.${path.basename(file)}.${randomUUID()}.tmp`);
   const handle = await open(tmp, "wx", 0o600);
   try {

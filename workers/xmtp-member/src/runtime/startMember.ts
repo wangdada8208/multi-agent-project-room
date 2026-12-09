@@ -391,6 +391,7 @@ export async function startMember(): Promise<void> {
     hubBaseUrl: config.hubBaseUrl,
     currentHubToken: () => currentHubToken,
     lifetimeSignal: lifetime.signal,
+    authorizationSignal: seatSignal,
   });
   await writeLedgerCheckpoint().catch(() => console.error("Checkpoint error: checkpoint_failed"));
 
