@@ -603,7 +603,7 @@ function ApprovalsPageContent() {
       <div className="approvals-page">
         <header className="approvals-head">
           <div>
-            <h1>等你处理</h1>
+            <h1>待审批</h1>
             <p>先看清楚对方是谁、同意后会发生什么，再做决定。短时间内可以撤销误点。</p>
           </div>
           {!center.isPending && !center.isError && center.totalCount > 0 && (
