@@ -19050,10 +19050,10 @@
       "found": true
     },
     {
-      "id": "m68.dropped-scopes-visible-warning",
+      "id": "m68.copy-missing-generated-invite-noop",
       "model": "wave113c-frontend-invite-house-rules-controller-boundary",
       "path": "frontend/src/components/panels/usePermissionsInvites.ts",
-      "meaning": "dropped scopes produce a visible warning",
+      "meaning": "copy handler returns before clipboard access when no generated invite exists",
       "found": true
     },
     {
@@ -71179,13 +71179,13 @@
       "expected": "counterexample"
     },
     {
-      "model": "wave113c-frontend-invite-house-rules-controller-boundary/dropped-scopes-visible-warning-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: unsupported scopes dropped by sanitization are surfaced in the visible link warning",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary/copy-missing-generated-invite-noop-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the copy handler returns before clipboard access when no generated invite exists",
       "status": "counterexample",
       "states_explored": 50,
       "transitions_explored": 25,
       "max_depth": 1,
-      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[dropped-scopes-visible-warning, facts=('dropped-scopes-silent', 'user-overestimates-grant'), outcome=mutation]\nviolation-state: model68[dropped-scopes-visible-warning, facts=('dropped-scopes-silent', 'user-overestimates-grant'), outcome=mutation]",
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[copy-missing-generated-invite-noop, facts=('missing-invite-copy-attempted', 'clipboard-or-null-shape-error'), outcome=mutation]\nviolation-state: model68[copy-missing-generated-invite-noop, facts=('missing-invite-copy-attempted', 'clipboard-or-null-shape-error'), outcome=mutation]",
       "counterexample_actions": [
         "commit the modeled Wave 125A production boundary"
       ],

@@ -19050,10 +19050,10 @@
       "found": true
     },
     {
-      "id": "m68.dropped-scopes-visible-warning",
+      "id": "m68.copy-missing-generated-invite-noop",
       "model": "wave113c-frontend-invite-house-rules-controller-boundary",
       "path": "frontend/src/components/panels/usePermissionsInvites.ts",
-      "meaning": "dropped scopes produce a visible warning",
+      "meaning": "copy handler returns before clipboard access when no generated invite exists",
       "found": true
     },
     {
@@ -39166,7 +39166,7 @@
     },
     {
       "model": "wave113c-frontend-invite-house-rules-controller-boundary",
-      "invariant": "unsupported scopes dropped by sanitization are surfaced in the visible link warning",
+      "invariant": "the copy handler returns before clipboard access when no generated invite exists",
       "status": "proved",
       "states_explored": 50,
       "transitions_explored": 25,
