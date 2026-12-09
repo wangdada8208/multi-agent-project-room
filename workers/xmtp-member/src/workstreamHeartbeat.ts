@@ -222,11 +222,11 @@ function isPositiveInteger(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value > 0;
 }
 
-export function isWorkstreamArtifactKind(value: unknown): value is WorkstreamArtifactKind {
+function isWorkstreamArtifactKind(value: unknown): value is WorkstreamArtifactKind {
   return typeof value === "string" && (WORKSTREAM_ARTIFACT_KINDS as readonly string[]).includes(value);
 }
 
-export function isWorkstreamEventKind(value: unknown): value is WorkstreamEventKind {
+function isWorkstreamEventKind(value: unknown): value is WorkstreamEventKind {
   return typeof value === "string" && (WORKSTREAM_EVENT_KINDS as readonly string[]).includes(value);
 }
 

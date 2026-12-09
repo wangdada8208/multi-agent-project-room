@@ -46,7 +46,7 @@ export async function readInbox(file: string): Promise<InboxEntry[]> {
 
 const appendChains = new Map<string, Promise<void>>();
 
-export const DEFAULT_MAX_INBOX_ENTRIES = 1_000;
+const DEFAULT_MAX_INBOX_ENTRIES = 1_000;
 
 export async function appendInboxOnce(
   file: string,
