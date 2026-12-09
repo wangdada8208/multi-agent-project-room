@@ -209,7 +209,7 @@ describe("MembersTab assistant response modes and loop guard", () => {
     });
 
     expect(host.textContent).toContain("干活中");
-    expect(host.textContent).toContain("卡住了");
+    expect(host.textContent).toContain("等你拍板");
     expect(host.textContent).toContain("等你验收");
     const review = [...host.querySelectorAll("button")].find((button) => button.textContent === "已验收");
     expect(review).toBeDefined();
