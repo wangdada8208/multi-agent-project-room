@@ -14785,6 +14785,118 @@
       "path": "frontend/src/components/room/RoomShell.tsx",
       "meaning": "the mobile checklist drawer moves focus to its close control without scrolling",
       "found": true
+    },
+    {
+      "id": "m62.wave117d.freebusy-closed-schema",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "free-busy disclosures decode only through the exact closed payload schema",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.receipt-closed-schema",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "email receipts decode only through their exact closed payload schema",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.exact-key-count",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "closed schemas reject extra keys as well as missing keys",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.payload-bound-to-grant",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "the payload scope must equal the grant scope before schema validation",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.busy-end-after-start",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "every busy slot must end after it starts",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.busy-slot-cap",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "free-busy payloads cap the number of busy slots",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.receipt-field-validation",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "receipt subject, timestamp, attachment hash, and excerpt are strictly validated",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.outgoing-registry-cap",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "persisted outgoing registries are read through a one-MiB no-follow cap",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.magic-scope-invalid",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "object magic scopes and actors fail closed with cannot",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.magic-keys-enumerated",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "prototype magic keys are explicitly enumerated and rejected",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.own-rule-lookup",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "rule lookup uses own properties rather than prototype-inherited values",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.magic-actor-dropped",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "object magic actor entries are skipped during rule normalization",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.roster-cap",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "oversized XMTP group rosters fail closed before parsing",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.outbox-read-loop",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "outbox reads continue across short reads until EOF or the bounded buffer is full",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.outbox-oversize-detection",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "reading maxBytes plus one prevents short reads from hiding oversize files",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.unsafe-read-count",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "impossible read byte counts fail closed as unsafe outbox reads",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -58727,6 +58839,188 @@
       "shortest_counterexample": "1. evaluate the attachment, menu scroll, or room shell boundary  →  dock[roomshell-drawer, ready=0, scroll=0->0, doc=0]\nviolation-state: dock[roomshell-drawer, ready=0, scroll=0->0, doc=0]",
       "counterexample_actions": [
         "evaluate the attachment, menu scroll, or room shell boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary/drop-valid-freebusy-schema",
+      "invariant": "mutation dropping the valid free-busy schema rejects legitimate disclosure",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave117D bridge boundary  →  wave117d[disclosure-busy-valid, out=rejected, decision=-, bytes=0]\nviolation-state: wave117d[disclosure-busy-valid, out=rejected, decision=-, bytes=0]",
+      "counterexample_actions": [
+        "evaluate the Wave117D bridge boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary/drop-valid-receipt-schema",
+      "invariant": "mutation dropping the valid receipt schema rejects legitimate disclosure",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave117D bridge boundary  →  wave117d[disclosure-receipt-valid, out=rejected, decision=-, bytes=0]\nviolation-state: wave117d[disclosure-receipt-valid, out=rejected, decision=-, bytes=0]",
+      "counterexample_actions": [
+        "evaluate the Wave117D bridge boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary/allow-extra-disclosure-keys",
+      "invariant": "mutation allowing extra keys smuggles payload data outside the closed schema",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave117D bridge boundary  →  wave117d[disclosure-extra-key, out=decoded, decision=-, bytes=0]\nviolation-state: wave117d[disclosure-extra-key, out=decoded, decision=-, bytes=0]",
+      "counterexample_actions": [
+        "evaluate the Wave117D bridge boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary/ignore-payload-grant-scope",
+      "invariant": "mutation ignoring scope binding lets one grant disclose another scope",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave117D bridge boundary  →  wave117d[disclosure-scope-mismatch, out=decoded, decision=-, bytes=0]\nviolation-state: wave117d[disclosure-scope-mismatch, out=decoded, decision=-, bytes=0]",
+      "counterexample_actions": [
+        "evaluate the Wave117D bridge boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary/allow-zero-length-busy-slot",
+      "invariant": "mutation allowing zero-length slots corrupts calendar busy semantics",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave117D bridge boundary  →  wave117d[disclosure-zero-length-slot, out=decoded, decision=-, bytes=0]\nviolation-state: wave117d[disclosure-zero-length-slot, out=decoded, decision=-, bytes=0]",
+      "counterexample_actions": [
+        "evaluate the Wave117D bridge boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary/ignore-busy-slot-cap",
+      "invariant": "mutation ignoring the busy cap admits unbounded disclosure payloads",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave117D bridge boundary  →  wave117d[disclosure-overcap-busy, out=decoded, decision=-, bytes=0]\nviolation-state: wave117d[disclosure-overcap-busy, out=decoded, decision=-, bytes=0]",
+      "counterexample_actions": [
+        "evaluate the Wave117D bridge boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary/accept-malformed-receipt",
+      "invariant": "mutation accepting malformed receipt fields trusts forged evidence",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave117D bridge boundary  →  wave117d[receipt-bad-subject, out=decoded, decision=-, bytes=0]\nviolation-state: wave117d[receipt-bad-subject, out=decoded, decision=-, bytes=0]",
+      "counterexample_actions": [
+        "evaluate the Wave117D bridge boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary/ignore-outgoing-byte-cap",
+      "invariant": "mutation ignoring the registry byte cap reparses attacker-controlled memory pressure",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave117D bridge boundary  →  wave117d[outgoing-oversize-json, out=loaded, decision=-, bytes=0]\nviolation-state: wave117d[outgoing-oversize-json, out=loaded, decision=-, bytes=0]",
+      "counterexample_actions": [
+        "evaluate the Wave117D bridge boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary/lookup-magic-rule-keys",
+      "invariant": "mutation looking up object magic keys can inherit or mutate prototype rules",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave117D bridge boundary  →  wave117d[rules-magic-scope, out=decided, decision=allow, bytes=0]\nviolation-state: wave117d[rules-magic-scope, out=decided, decision=allow, bytes=0]",
+      "counterexample_actions": [
+        "evaluate the Wave117D bridge boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary/keep-magic-actor-rules",
+      "invariant": "mutation retaining object magic actor keys pollutes the rule map",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave117D bridge boundary  →  wave117d[rules-magic-actor, out=normalized, decision=cannot, bytes=0]\nviolation-state: wave117d[rules-magic-actor, out=normalized, decision=cannot, bytes=0]",
+      "counterexample_actions": [
+        "evaluate the Wave117D bridge boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary/parse-unbounded-roster",
+      "invariant": "mutation parsing an unbounded roster admits memory pressure and may allow unauthorized senders",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave117D bridge boundary  →  wave117d[roster-overcap, out=allowed, decision=-, bytes=0]\nviolation-state: wave117d[roster-overcap, out=allowed, decision=-, bytes=0]",
+      "counterexample_actions": [
+        "evaluate the Wave117D bridge boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary/single-read-only",
+      "invariant": "mutation treating the first short read as EOF truncates outbox text",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave117D bridge boundary  →  wave117d[outbox-short-read-ok, out=ok, decision=-, bytes=3]\nviolation-state: wave117d[outbox-short-read-ok, out=ok, decision=-, bytes=3]",
+      "counterexample_actions": [
+        "evaluate the Wave117D bridge boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary/single-read-only-oversize",
+      "invariant": "mutation treating the first short read as EOF hides oversize outbox content",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave117D bridge boundary  →  wave117d[outbox-short-read-oversize, out=ok, decision=-, bytes=3]\nviolation-state: wave117d[outbox-short-read-oversize, out=ok, decision=-, bytes=3]",
+      "counterexample_actions": [
+        "evaluate the Wave117D bridge boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary/ignore-unsafe-read-count",
+      "invariant": "mutation accepting impossible read counts corrupts bounded file reads",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave117D bridge boundary  →  wave117d[outbox-unsafe-read-count, out=accepted, decision=-, bytes=0]\nviolation-state: wave117d[outbox-unsafe-read-count, out=accepted, decision=-, bytes=0]",
+      "counterexample_actions": [
+        "evaluate the Wave117D bridge boundary"
       ],
       "expected": "counterexample"
     }

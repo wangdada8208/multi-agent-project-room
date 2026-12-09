@@ -14785,6 +14785,118 @@
       "path": "frontend/src/components/room/RoomShell.tsx",
       "meaning": "the mobile checklist drawer moves focus to its close control without scrolling",
       "found": true
+    },
+    {
+      "id": "m62.wave117d.freebusy-closed-schema",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "free-busy disclosures decode only through the exact closed payload schema",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.receipt-closed-schema",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "email receipts decode only through their exact closed payload schema",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.exact-key-count",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "closed schemas reject extra keys as well as missing keys",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.payload-bound-to-grant",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "the payload scope must equal the grant scope before schema validation",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.busy-end-after-start",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "every busy slot must end after it starts",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.busy-slot-cap",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "free-busy payloads cap the number of busy slots",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.receipt-field-validation",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "receipt subject, timestamp, attachment hash, and excerpt are strictly validated",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.outgoing-registry-cap",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "persisted outgoing registries are read through a one-MiB no-follow cap",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.magic-scope-invalid",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "object magic scopes and actors fail closed with cannot",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.magic-keys-enumerated",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "prototype magic keys are explicitly enumerated and rejected",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.own-rule-lookup",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "rule lookup uses own properties rather than prototype-inherited values",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.magic-actor-dropped",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "object magic actor entries are skipped during rule normalization",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.roster-cap",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "oversized XMTP group rosters fail closed before parsing",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.outbox-read-loop",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "outbox reads continue across short reads until EOF or the bounded buffer is full",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.outbox-oversize-detection",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "reading maxBytes plus one prevents short reads from hiding oversize files",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.unsafe-read-count",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "impossible read byte counts fail closed as unsafe outbox reads",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -29141,6 +29253,132 @@
       "status": "proved",
       "states_explored": 36,
       "transitions_explored": 18,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "invariant": "a valid free-busy disclosure decodes",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "invariant": "a valid email receipt disclosure decodes",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "invariant": "extra disclosure keys are rejected",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "invariant": "payload scope is bound to grant scope",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "invariant": "zero-length busy slots are rejected",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "invariant": "over-cap busy arrays are rejected",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "invariant": "malformed receipt fields are rejected",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "invariant": "an oversize outgoing registry is rejected before parse",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "invariant": "an object magic scope cannot become allow",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "invariant": "object magic actor rules are dropped safely",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "invariant": "an oversized group roster fails closed",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "invariant": "short reads continue until complete EOF",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "invariant": "short reads cannot hide an oversize outbox",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "invariant": "unsafe read counts fail closed and close",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
       "max_depth": 1,
       "expected": "proved"
     }

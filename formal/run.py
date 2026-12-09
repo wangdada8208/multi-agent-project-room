@@ -146,6 +146,7 @@ import model62_wave114b_rate_limit_loop_bounds as m62_ratelimit114b  # noqa: E40
 import model62_wave114b_mention_approval_bounds as m62_hotpath114b  # noqa: E402
 import model62_wave110c_composer_intent_draft_bounds as m62_composer110c  # noqa: E402
 import model62_wave110c_attachment_scroll_shell_bounds as m62_attachment110c  # noqa: E402
+import model62_wave117d_bridge_envelope_policy_bounds as m62_bridge117d  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -297,6 +298,7 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m62_hotpath114b.run_checks(mutate=mutate))
     checks.extend(m62_composer110c.run_checks(mutate=mutate))
     checks.extend(m62_attachment110c.run_checks(mutate=mutate))
+    checks.extend(m62_bridge117d.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
