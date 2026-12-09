@@ -16962,6 +16962,986 @@
       "path": "backend/app/activity/service.py",
       "meaning": "comma filters trim whitespace discard empty parts and treat blank input as absent",
       "found": true
+    },
+    {
+      "id": "m66.settings-owner-lock-before-write",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "room settings writes lock and revalidate the owner permission before mutation",
+      "found": true
+    },
+    {
+      "id": "m66.settings-validation-before-mutation",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "safe settings validation is ordered before storage mutation",
+      "found": true
+    },
+    {
+      "id": "m66.settings-version-overflow-conflict",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "settings version overflow fails closed",
+      "found": true
+    },
+    {
+      "id": "m66.xmtp-binding-owner-lock-before-claim",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "XMTP binding uses the serialized owner-permission boundary",
+      "found": true
+    },
+    {
+      "id": "m66.xmtp-binding-first-claim-atomic",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "first XMTP binding is one conditional database claim",
+      "found": true
+    },
+    {
+      "id": "m66.xmtp-binding-retry-or-conflict-fresh-snapshot",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "XMTP binding races rollback and re-read before classification",
+      "found": true
+    },
+    {
+      "id": "m66.xmtp-binding-predicates-exact",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "XMTP binding predicates are exact",
+      "found": true
+    },
+    {
+      "id": "m66.share-xmtp-not-creatable",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "XMTP rooms cannot create Hub share tokens",
+      "found": true
+    },
+    {
+      "id": "m66.share-read-creator-room-boundary",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "shared room reads revalidate creator permission and room state",
+      "found": true
+    },
+    {
+      "id": "m66.agent-registration-postgres-row-lock",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/agent/service.py",
+      "meaning": "agent registration takes the account row lock on PostgreSQL",
+      "found": true
+    },
+    {
+      "id": "m66.agent-registration-type-exact",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/agent/service.py",
+      "meaning": "agent registration requires the stored agent account type",
+      "found": true
+    },
+    {
+      "id": "m66.agent-name-comparison-identity-exact",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/agent/service.py",
+      "meaning": "agent card names use exact comparison identity",
+      "found": true
+    },
+    {
+      "id": "m66.agent-ambiguous-identity-rejected",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/agent/service.py",
+      "meaning": "ambiguous agent identities fail closed",
+      "found": true
+    },
+    {
+      "id": "m66.registration-url-local-or-policy-sanitized",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/agent/service.py",
+      "meaning": "agent URLs are local-exact or policy checked without reflecting input",
+      "found": true
+    },
+    {
+      "id": "m66.registry-link-conditional-rowcount-conflict",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/agent/service.py",
+      "meaning": "agent registry linking is conditional and conflict-checked",
+      "found": true
+    },
+    {
+      "id": "m66.agent-list-dedupe-lower-name-latest-visible",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/agent/service.py",
+      "meaning": "agent card dedupe is ranked in SQL by lowercase name",
+      "found": true
+    },
+    {
+      "id": "m66.approval-metadata-before-create-write",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval creation validates metadata before persistence",
+      "found": true
+    },
+    {
+      "id": "m66.approval-task-room-match-before-insert",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval task ids are room-scoped before creation",
+      "found": true
+    },
+    {
+      "id": "m66.approval-decision-lock-order",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval decision locks follow room-then-permission order",
+      "found": true
+    },
+    {
+      "id": "m66.approval-decider-active-human-owner-member",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "decider authority is revalidated as active human owner or member",
+      "found": true
+    },
+    {
+      "id": "m66.approval-xmtp-hub-decision-conflict",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "XMTP approval decisions cannot carry plaintext on Hub",
+      "found": true
+    },
+    {
+      "id": "m66.approval-pending-claim-rowcount-rollback",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval terminal transition is a pending-only conditional claim",
+      "found": true
+    },
+    {
+      "id": "m66.approval-grant-same-transaction-before-commit",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval and ActionGrant share one commit boundary",
+      "found": true
+    },
+    {
+      "id": "m66.approval-grant-crash-leaves-pending",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "grant insertion failure cannot expose a partial approved approval",
+      "found": true
+    },
+    {
+      "id": "m66.approval-broadcast-after-commit-only",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval broadcasts are post-commit only",
+      "found": true
+    },
+    {
+      "id": "m66.grant-flush-explicit-commit-choice",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "ActionGrant insertion uses flush plus explicit commit control",
+      "found": true
+    },
+    {
+      "id": "m66.grant-single-use-conditional-consume",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "ActionGrant consumption is atomic and single-use",
+      "found": true
+    },
+    {
+      "id": "m66.grant-scope-agent-params-expiry-before-consume",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "all ActionGrant validity checks precede consumption",
+      "found": true
+    },
+    {
+      "id": "m66.params-hash-key-order-independent",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "ActionGrant parameter hashing canonicalizes key order",
+      "found": true
+    },
+    {
+      "id": "m66.upload-membership-rechecked-after-stream-before-commit",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "uploaded bytes do not commit on stale membership",
+      "found": true
+    },
+    {
+      "id": "m66.upload-recheck-failure-removes-temp",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "upload membership recheck failure cleans the temporary file",
+      "found": true
+    },
+    {
+      "id": "m66.upload-commit-failure-rollback-removes-temp",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "upload commit failure rolls back and cleans the temp file",
+      "found": true
+    },
+    {
+      "id": "m66.upload-room-path-containment-before-write",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "upload storage paths cannot escape the room directory",
+      "found": true
+    },
+    {
+      "id": "m66.upload-finalize-after-db-commit",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "file bytes finalize only after metadata commit",
+      "found": true
+    },
+    {
+      "id": "m66.login-safe-next-internal-room-preserved",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "post-login next accepts internal non-login paths",
+      "found": true
+    },
+    {
+      "id": "m66.login-safe-next-protocol-relative-rejected",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "protocol-relative post-login redirects are rejected",
+      "found": true
+    },
+    {
+      "id": "m66.login-safe-next-login-loop-rejected",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "post-login next cannot loop into login",
+      "found": true
+    },
+    {
+      "id": "m66.login-google-empty-credential-no-api",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "empty Google credentials are rejected before login",
+      "found": true
+    },
+    {
+      "id": "m66.login-google-success-session-before-safe-next",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "successful auth stores the session before navigation",
+      "found": true
+    },
+    {
+      "id": "m66.login-provider-email-disabled-method-fallback",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "disabled email auth switches available login and registration methods",
+      "found": true
+    },
+    {
+      "id": "m66.login-gis-script-singleton-timeout-reset",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "Google script loading is bounded and shared",
+      "found": true
+    },
+    {
+      "id": "m66.login-otp-nfkc-digits-only",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "OTP input uses NFKC digits only",
+      "found": true
+    },
+    {
+      "id": "m66.login-otp-full-paste-starts-zero",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "full OTP paste starts at the first slot",
+      "found": true
+    },
+    {
+      "id": "m66.login-otp-ime-keydown-ignored",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "IME composition key events do not mutate OTP slots",
+      "found": true
+    },
+    {
+      "id": "m66.login-submit-reentry-blocked-before-network",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "login submission is single-flight",
+      "found": true
+    },
+    {
+      "id": "m66.login-wrong-password-inline-field-focus",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "wrong-password feedback is field-linked and focused",
+      "found": true
+    },
+    {
+      "id": "m66.unlock-existing-vault-unlocks-not-creates",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "existing vaults use the unlock path",
+      "found": true
+    },
+    {
+      "id": "m66.unlock-new-password-min10-before-write",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "new passphrase length is enforced before vault creation",
+      "found": true
+    },
+    {
+      "id": "m66.unlock-invalid-legacy-key-no-overwrite",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "invalid legacy identities fail before storage mutation",
+      "found": true
+    },
+    {
+      "id": "m66.unlock-interrupted-migration-fails-closed",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "interrupted legacy migration cannot silently replace identity",
+      "found": true
+    },
+    {
+      "id": "m66.unlock-vault-write-readback-before-migration-finish",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "new vault writes are read back before migration completion",
+      "found": true
+    },
+    {
+      "id": "m66.unlock-local-open-bounded-3s",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "local unlock work has a bounded race",
+      "found": true
+    },
+    {
+      "id": "m66.unlock-inflight-attempt-reused",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "local unlock attempts are single-flight",
+      "found": true
+    },
+    {
+      "id": "m66.unlock-handoff-timeout-cancels-20s",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "timed out unlock handoffs are cancelled",
+      "found": true
+    },
+    {
+      "id": "m66.unlock-slow-handoff-recovery-hint-8s",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "slow handoffs surface recovery while preserving the attempt",
+      "found": true
+    },
+    {
+      "id": "m66.unlock-cancel-generation-cancels-handoff",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "unlock cancellation invalidates stale completion",
+      "found": true
+    },
+    {
+      "id": "m66.unlock-reset-exact-word-and-ime-guard",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "destructive local identity reset is explicitly gated",
+      "found": true
+    },
+    {
+      "id": "m66.unlock-first-draft-encrypted-then-cleared",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "first drafts move only into encrypted local storage",
+      "found": true
+    },
+    {
+      "id": "m66.unlock-diagnostics-stage-time-network-only",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/lib/xmtpModulePrewarm.ts",
+      "meaning": "unlock diagnostics are explicitly sanitized",
+      "found": true
+    },
+    {
+      "id": "m66.permissions-plain-room-removal-direct",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/panels/permissionsPanelShared.ts",
+      "meaning": "plaintext member removal plans skip the group step",
+      "found": true
+    },
+    {
+      "id": "m66.permissions-encrypted-valid-address-direct",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/panels/permissionsPanelShared.ts",
+      "meaning": "valid bound encrypted members use direct revocation",
+      "found": true
+    },
+    {
+      "id": "m66.permissions-encrypted-missing-address-needs-confirm",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/panels/permissionsPanelShared.ts",
+      "meaning": "missing encrypted addresses require confirmation",
+      "found": true
+    },
+    {
+      "id": "m66.permissions-hub-delete-before-group-settlement",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/panels/PermissionsPanel.tsx",
+      "meaning": "member removal is Hub-first before group settlement",
+      "found": true
+    },
+    {
+      "id": "m66.permissions-removal-failure-retry-visible",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/panels/PermissionsPanel.tsx",
+      "meaning": "member removal failure is honest and retryable",
+      "found": true
+    },
+    {
+      "id": "m66.permissions-role-change-confirm-cancel-focus",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/panels/PermissionsMembersSection.tsx",
+      "meaning": "role edits are confirmed and focus-restoring",
+      "found": true
+    },
+    {
+      "id": "m66.invite-summary-tail-only",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/panels/permissionsPanelShared.ts",
+      "meaning": "invite summaries hide the full token",
+      "found": true
+    },
+    {
+      "id": "m66.invite-full-hidden-until-explicit-reveal",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/panels/PermissionsInviteSection.tsx",
+      "meaning": "full invite links require explicit reveal or copy",
+      "found": true
+    },
+    {
+      "id": "m66.diagnostics-env-secret-values-exact-redaction",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "environment secret values are exactly redacted longest-first",
+      "found": true
+    },
+    {
+      "id": "m66.diagnostics-pem-multiline-redacted",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "private key PEM blocks are redacted across lines",
+      "found": true
+    },
+    {
+      "id": "m66.diagnostics-url-query-values-redacted",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "URL query values are redacted",
+      "found": true
+    },
+    {
+      "id": "m66.diagnostics-nested-error-causes-redacted",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "nested diagnostic errors are recursively redacted",
+      "found": true
+    },
+    {
+      "id": "m66.diagnostics-object-sensitive-key-redacted-before-jsonl",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "sensitive object keys are redacted before JSONL append",
+      "found": true
+    },
+    {
+      "id": "m66.diagnostics-depth-and-array-truncated",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "diagnostic serialization is structurally bounded",
+      "found": true
+    },
+    {
+      "id": "m66.diagnostics-home-path-collapsed",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "home paths are collapsed in diagnostics",
+      "found": true
+    },
+    {
+      "id": "m66.bridge-exec-base-env-whitelist",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "bridge exec uses an explicit base environment whitelist",
+      "found": true
+    },
+    {
+      "id": "m66.bridge-exec-passthrough-valid-capped",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "bridge exec pass-through is valid and bounded",
+      "found": true
+    },
+    {
+      "id": "m66.bridge-exec-secret-names-denied",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "bridge exec denies secret-shaped environment names",
+      "found": true
+    },
+    {
+      "id": "m66.bridge-wake-key-never-crosses",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "wake key material never enters bridge exec children",
+      "found": true
+    },
+    {
+      "id": "m66.bridge-exec-exit-kills-process-group",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "bridge exec closes its process group after exit",
+      "found": true
+    },
+    {
+      "id": "m66.bridge-exec-output-utf8-byte-cap",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "bridge exec output is byte-bounded and UTF-8 safe",
+      "found": true
+    },
+    {
+      "id": "m66.bridge-exec-abort-term-then-kill-group",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "bridge exec termination escalates to the process group",
+      "found": true
+    },
+    {
+      "id": "m66.bridge-wake-url-policy-exact",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "wake URL policy is exact",
+      "found": true
+    },
+    {
+      "id": "m66.runcli-spawn-shell-free-detached-pipes",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "CLI subprocesses are shell-free detached and piped",
+      "found": true
+    },
+    {
+      "id": "m66.runcli-abort-term-kill-group-grace",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "CLI abort escalates against the whole process group",
+      "found": true
+    },
+    {
+      "id": "m66.runcli-normal-exit-final-group-sigkill",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "CLI process groups are killed after child exit and close",
+      "found": true
+    },
+    {
+      "id": "m66.runcli-output-copy-independent-and-bounded",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "CLI output chunks are independently copied within cap",
+      "found": true
+    },
+    {
+      "id": "m66.runcli-output-cap-kills",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "CLI output caps terminate runaway producers",
+      "found": true
+    },
+    {
+      "id": "m66.minimal-env-safe-pass-through-path",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "minimal engine environments reconstruct PATH without secrets",
+      "found": true
+    },
+    {
+      "id": "m66.child-env-provider-whitelist",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "CLI provider environments are whitelist-built",
+      "found": true
+    },
+    {
+      "id": "m66.engine-timeout-finite-integer-product-capped",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "engine timeout parsing is finite integral and capped",
+      "found": true
+    },
+    {
+      "id": "m66.engine-unknown-kind-fails-startup",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "unknown engine kinds are fatal",
+      "found": true
+    },
+    {
+      "id": "m66.legacy-model-url-key-paired-or-error",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "legacy model credentials are paired exactly",
+      "found": true
+    },
+    {
+      "id": "m66.seat-record-oversize-fails-before-parse",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "seat record reads are size bounded before parsing",
+      "found": true
+    },
+    {
+      "id": "m66.seat-record-magic-keys-rejected",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "seat records reject magic object keys",
+      "found": true
+    },
+    {
+      "id": "m66.seat-record-unknown-fields-stripped",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "seat records strip unknown fields before use",
+      "found": true
+    },
+    {
+      "id": "m66.seat-record-key-address-shape-exact",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "seat record security shapes are exact",
+      "found": true
+    },
+    {
+      "id": "m66.seat-save-serialized-atomic-private-write",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "seat saves are validated serialized and atomically private",
+      "found": true
+    },
+    {
+      "id": "m66.helper-config-private-nofollow-size-capped",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "helper config is private no-follow and bounded",
+      "found": true
+    },
+    {
+      "id": "m66.helper-manual-agent-shape-strict",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "manual agent config is strict and URL-policy checked",
+      "found": true
+    },
+    {
+      "id": "m66.inbox-key-options-restore-bounds-before-write",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "room inbox keys options and restore batches are bounded before trust",
+      "found": true
+    },
+    {
+      "id": "m66.task-read-initial-fetch-no-expiry",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "the first task read is expiry-free before authorization",
+      "found": true
+    },
+    {
+      "id": "m66.task-read-authorizes-before-expiry",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "single task expiry follows successful room authorization",
+      "found": true
+    },
+    {
+      "id": "m66.task-read-expiry-room-scoped",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "single task expiry is scoped to the authorized room",
+      "found": true
+    },
+    {
+      "id": "m66.task-read-refetch-no-expire",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "post-expiry task refetch disables nested expiry",
+      "found": true
+    },
+    {
+      "id": "m66.task-list-authorizes-before-expiry",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "list expiry follows successful viewer authorization",
+      "found": true
+    },
+    {
+      "id": "m66.task-list-expiry-scoped-read-no-expire",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "list expiry is room-scoped and nonrecursive",
+      "found": true
+    },
+    {
+      "id": "m66.task-list-xmtp-metadata-only",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "XMTP task lists are metadata-only",
+      "found": true
+    },
+    {
+      "id": "m66.task-events-xmtp-metadata-only",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "XMTP task event reads are metadata-only",
+      "found": true
+    },
+    {
+      "id": "m66.manager-get-expire-false-suppresses-global-expiry",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/task_manager.py",
+      "meaning": "task manager single reads have explicit expiry control",
+      "found": true
+    },
+    {
+      "id": "m66.manager-list-expiry-room-scoped",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/task_manager.py",
+      "meaning": "task manager room list expiry is scoped",
+      "found": true
+    },
+    {
+      "id": "m66.manager-expiry-commit-before-broadcast",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/task_manager.py",
+      "meaning": "task expiry broadcasts are post-commit",
+      "found": true
+    },
+    {
+      "id": "m66.service-expiry-selects-active-stale-only",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "task expiry selection is active and stale only",
+      "found": true
+    },
+    {
+      "id": "m66.service-expiry-room-filter-exact",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "expiry room filtering is exact",
+      "found": true
+    },
+    {
+      "id": "m66.service-expiry-deterministic-batch",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "task expiry scans are deterministic and bounded",
+      "found": true
+    },
+    {
+      "id": "m66.service-expiry-uses-fail-cas",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "task expiry reuses the guarded failure transition",
+      "found": true
+    },
+    {
+      "id": "m66.download-record-room-exact-before-filesystem",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "download records are room-exact before filesystem access",
+      "found": true
+    },
+    {
+      "id": "m66.download-strict-resolve-missing-404",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "download path resolution is strict and fail-closed",
+      "found": true
+    },
+    {
+      "id": "m66.download-symlinks-rejected",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "download never follows room or file symlinks",
+      "found": true
+    },
+    {
+      "id": "m66.download-parent-exact-regular-file",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "download containment and file type are exact",
+      "found": true
+    },
+    {
+      "id": "m66.download-response-resolved-path",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "download serves only the resolved contained path",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-poll-stop-checked-before-network",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "cloud polling refuses new work after stop",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-poll-stop-checked-after-network",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "cloud poll results are discarded after stop",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-token-callback-stop-recheck",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "in-flight token callbacks cannot resurrect a stopped seat",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-token-adoption-before-state-transition",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "live token renewal is adopted before state application",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-removed-terminal-before-callback",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "cloud removal is terminal before external callback",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-unknown-stale-unavailable-no-verify",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "unknown cloud state cannot revive the lease",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-paused-or-online-exact-state",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "cloud paused and online states map exactly",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-checknow-coalesces-inflight",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "cloud seat checks are single-flight",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-stop-aborts-suspends-clears",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "cloud poller stop is cancellation-complete",
+      "found": true
+    },
+    {
+      "id": "m66.checkpoint-verifies-ledger-before-write",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "checkpoint writes require a verified ledger head",
+      "found": true
+    },
+    {
+      "id": "m66.checkpoint-secure-write-before-upload",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "checkpoint persistence precedes Hub upload",
+      "found": true
+    },
+    {
+      "id": "m66.checkpoint-upload-gated-and-newer",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "checkpoint upload is configured and sequence-gated",
+      "found": true
+    },
+    {
+      "id": "m66.checkpoint-authorization-signal-dynamic",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "checkpoint cancellation reads current authorization dynamically",
+      "found": true
+    },
+    {
+      "id": "m66.checkpoint-upload-signal-combines-lifetime-seat",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "checkpoint upload cancellation combines lifetime and seat signals",
+      "found": true
+    },
+    {
+      "id": "m66.checkpoint-response-closed-before-seq-advance",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "checkpoint upload watermark advances only after success",
+      "found": true
+    },
+    {
+      "id": "m66.startmember-passes-current-seat-signal",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "member startup wires dynamic seat authorization into checkpoint upload",
+      "found": true
+    },
+    {
+      "id": "m66.secure-write-cleanup-before-new-temp",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "stale temp cleanup is ordered before a new write temp",
+      "found": true
+    },
+    {
+      "id": "m66.secure-cleanup-name-shape-exact",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "stale write cleanup name matching is exact",
+      "found": true
+    },
+    {
+      "id": "m66.secure-cleanup-file-or-symlink-only",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "stale write cleanup candidate types are constrained",
+      "found": true
+    },
+    {
+      "id": "m66.secure-cleanup-age-threshold-exact",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "stale temp removal uses a conservative age threshold",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -34099,6 +35079,1266 @@
       "status": "proved",
       "states_explored": 80,
       "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "room settings writes revalidate owner permission at the write serialization point",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "settings schema and plaintext-carrier validation complete before settings_json or version mutation",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "settings version overflow is a 409 before another write",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "XMTP binding revalidates owner permission before claiming the binding",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "the first XMTP group binding is claimed by one conditional UPDATE",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "a lost XMTP binding race is reclassified on a fresh snapshot as retry or conflict",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "XMTP binding update requires xmtp transport active room and null prior binding",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "encrypted rooms cannot create Hub read-only share links",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "shared reads require an active creator with current owner or member permission and an active plaintext room",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "agent registration serializes authorization on the PostgreSQL user row lock",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "only stored agent accounts may register agent cards",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "the claimed agent name must equal the authenticated username under comparison_identity",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "ambiguous comparison identity matches reject registration",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "agent registration accepts only the exact local marker or policy-valid URL and sanitizes failures",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "linking an existing agent card is a conditional single-row claim with conflict rollback",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "agent listing deduplicates case-insensitive names inside one ranked SQL read",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "approval metadata is validated before create inserts or broadcasts",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "approval task metadata must belong to the same room before insert",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "approval decisions lock the room row before the decider permission row",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "approval decisions require an active room active human and current owner or member permission",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "Hub plaintext approval decisions fail closed for XMTP rooms",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "approval terminal state is claimed pending-only and rowcount failure rolls back",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "approved terminal state and ActionGrant insertion commit atomically in one transaction",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "a grant insertion crash before the shared commit leaves the approval pending with no grant",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "approval update and system frames are broadcast only after the decision transaction commits",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "issue_action_grant flushes the row and commits only when its explicit commit mode asks",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "ActionGrant consumption is one conditional update on an unconsumed row",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "grant expiry scope recipient and params hash all pass before consumption",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "ActionGrant params hashes are deterministic across JSON object key order",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "file upload membership is rechecked after streaming before any database commit",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "a failed post-stream membership recheck deletes the temporary upload before raising",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "a database commit failure rolls back and deletes the temporary upload before finalization",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "upload room ids and resolved stored paths are constrained before writes",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "invariant": "the temporary upload is finalized only after the RoomFile row commits and refreshes",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "invariant": "login preserves an internal room next path through authentication",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "invariant": "login rejects protocol-relative next URLs",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "invariant": "login rejects next paths that loop back into login",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "invariant": "an empty Google credential fails locally without a login API call",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "invariant": "Google login stores the session before replacing navigation to the safe next path",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "invariant": "provider discovery moves email-only flows to password or username when email is disabled",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "invariant": "Google Identity script loading is singleton bounded and retriable after failure",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "invariant": "OTP input normalizes full-width digits and drops non-digits",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "invariant": "a complete OTP paste replaces the code from slot zero regardless of target slot",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "invariant": "OTP key handling ignores IME composition events",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "invariant": "a submitting login form ignores re-entry before validation or another network request",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "invariant": "wrong password errors attach to the password field and move focus there",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "invariant": "an existing vault is unlocked rather than replaced",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "invariant": "new vault passphrases require ten characters before key or storage mutation",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "invariant": "an invalid legacy XMTP key is rejected before overwriting identity storage",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "invariant": "an interrupted legacy migration without the original key fails closed",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "invariant": "vault creation verifies exact storage readback before finishing legacy migration",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "invariant": "local vault opening is bounded by a three-second timeout",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "invariant": "a retry reuses the unsettled vault unlock attempt instead of racing a second write",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "invariant": "a handoff timeout cancels the active room connection at twenty seconds",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "invariant": "a slow handoff offers recovery after eight seconds without cancelling early",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "invariant": "cancelling unlock increments the attempt generation and cancels the active handoff",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "invariant": "destructive reset requires the exact confirmation word and ignores IME Enter",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "invariant": "the waiting first draft is encrypted into the room draft store after unlock and then cleared",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "invariant": "unlock diagnostics contain only stage timings and coarse network state",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "invariant": "plaintext room member removal does not require encrypted-group confirmation",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "invariant": "encrypted member removal with a valid bound address is direct hub-first revocation",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "invariant": "encrypted removal without a valid bound address requires explicit risk confirmation",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "invariant": "member removal terminates Hub authorization before encrypted group settlement",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "invariant": "failed member removal keeps a visible retry state and does not close confirmation falsely",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "invariant": "role changes require confirmation and cancellation returns focus to the role control",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "invariant": "generated invite display exposes only host and token tail by default",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "invariant": "the full invite URL renders only after the explicit reveal control and copy remains a deliberate click",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "invariant": "diagnostics replace exact sensitive environment values before writing",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "invariant": "multiline private key blocks are redacted from diagnostics",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "invariant": "URL query parameter values are redacted while keys remain diagnosable",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "invariant": "nested Error causes and aggregate errors are recursively redacted before JSONL output",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "invariant": "object fields with sensitive key names are replaced before diagnostics are appended",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "invariant": "diagnostic objects and arrays are depth and count bounded",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "invariant": "diagnostics collapse the user home path to a tilde",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "invariant": "bridge exec children start from a minimal base environment whitelist",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "invariant": "bridge exec pass-through names must be valid environment names and are capped at 32",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "invariant": "bridge exec never passes XMTP Hub MAPR secret or private-key environment names",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "invariant": "the wake key itself is removed from the child even when requested or injected",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "invariant": "normal bridge exec exit sends a final SIGKILL to the child process group",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "invariant": "bridge exec replies are capped at 64 KiB without splitting UTF-8 characters",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "invariant": "bridge exec abort or timeout escalates SIGTERM to SIGKILL against the process group",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "invariant": "wake URLs require HTTPS or loopback HTTP and forbid embedded credentials",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "invariant": "runCli spawns argv directly without shell using pipes and a POSIX process group",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "invariant": "runCli abort sends SIGTERM then SIGKILL to the child process group after five seconds",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "invariant": "runCli normal exit also closes the process group so grandchildren cannot hold pipes open",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "invariant": "runCli output copies bounded independent chunks rather than retaining mutable oversized buffers",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "invariant": "crossing the stdout or stderr byte cap marks truncation and terminates the child",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "invariant": "minimalEnv passes only basic non-sensitive variables and reconstructs PATH",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "invariant": "provider child environments contain only that provider’s exact credential whitelist",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "invariant": "engine timeout configuration must be a positive integer no greater than fifteen minutes",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "invariant": "unknown engine kinds fail startup instead of silently disabling safety policy",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "invariant": "legacy model URL and API key must be configured together or startup fails",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "invariant": "seat records over one MiB fail closed before JSON parsing or trust",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "invariant": "seat records reject prototype constructor and prototype magic keys",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "invariant": "valid seat records are reconstructed from known fields and unknown fields do not enter trust",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "invariant": "seat record XMTP keys addresses senders ports and timestamps must match exact bounded shapes",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "invariant": "seat saves validate shape serialize same-file writes and use secure atomic private writes",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "invariant": "helper config is a private no-follow regular file capped at 64 KiB before parsing",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "invariant": "helper manual agents are capped strictly shaped URL policy checked and cannot carry inline secrets",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "invariant": "room inbox key reads options and restore batches enforce exact bounds before encrypted state writes",
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "cloud seat polling checks the stopped flag before starting a network poll",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "cloud seat polling rechecks stop after the network await before trusting the result",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "token renewal callbacks are rechecked for cancellation before the renewed token is adopted",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "a live poller adopts the renewed token before applying the seat state transition",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "confirmed removal marks the lease revoked stops polling and clears the timer before the removal callback",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "unknown cloud poll results only expose stale leases as unavailable and never verify the seat",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "paused responses suspend the lease while other valid responses verify activity",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "manual and timer cloud checks reuse the in-flight check promise",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "stopping the cloud poller aborts network work suspends availability and clears the interval",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "checkpoint writing verifies the local ledger and refuses untrusted heads before any state write",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "checkpoint state is signed and securely persisted before any Hub upload",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "checkpoint upload requires cloud seat hub room token and a newer head sequence",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "checkpoint upload reads the current seat authorization signal at upload time rather than capturing a stale controller",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "checkpoint upload aborts when either process lifetime or current seat authorization aborts",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "checkpoint response bodies are closed and only successful responses advance the dedupe watermark",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "member startup wires the checkpoint writer to the live seat signal provider",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "secure writes reclaim stale crash leftovers before creating the next temporary file",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "secure-write cleanup only considers temp names for the same target basename and .tmp suffix",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "secure-write cleanup removes only regular files or symlinks and ignores other directory entries",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "secure-write cleanup removes crash temp files only at or beyond the twenty-four-hour threshold",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "task reads do not run lazy global expiry before room authorization",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "task expiry mutation happens only after the viewer permission check succeeds",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "authorized task reads expire only tasks in the resolved room",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "the post-expiry task refetch cannot recursively trigger another expiry pass",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "room task listing checks viewer permission before expiring stale tasks",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "room task listing scopes expiry to the room and suppresses nested expiry in the read",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "XMTP room task lists expose metadata rather than query or result plaintext",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "XMTP task events expose metadata rather than event payload plaintext",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "task manager get_task honors expire=False and avoids the implicit global expiry pass",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "task manager room list expiry uses the supplied room id when expiry is enabled",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "task expiry broadcasts only rows whose failure transitions committed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "task expiry selects only submitted or working tasks older than the cutoff",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "the expiry room filter is an exact room_id predicate when supplied",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "task expiry uses deterministic creation/id ordering and a bounded batch",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "task expiry transitions each stale task through the same fail_task CAS boundary and returns only successful failures",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "file downloads require the database record to belong to the authorized room before any filesystem use",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "download resolution is strict and missing or unresolvable data is a 404",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "download rejects symlinked room directories and symlinked stored files",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "downloaded data must be a regular file whose resolved parent is exactly the resolved room directory",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "FileResponse receives the resolved contained path rather than the unchecked database-controlled path",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
       "max_depth": 1,
       "expected": "proved"
     }
