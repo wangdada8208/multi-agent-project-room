@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { loadConfigFromEnv } from "./index.ts";
+import { loadConfigFromEnv } from "./runtime/config.ts";
 import { createLocalLoop, ingest } from "./localLoop.ts";
 import { decideReply } from "./turnPolicy.ts";
 
