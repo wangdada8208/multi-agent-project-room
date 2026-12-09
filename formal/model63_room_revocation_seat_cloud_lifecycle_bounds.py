@@ -28,7 +28,7 @@ CASES = (
     "agent-seat-order",
     "agent-seat-no-redundant-member-intent",
     "bound-address-member-intent",
-    "invite-active-revocation-blocked",
+    "bind-nonce-before-write",
     "confirm-pinned-fields",
     "confirm-replay-idempotent",
     "stable-run-resets-failures",
@@ -135,9 +135,9 @@ def _simulate(case: str, mutation: str) -> dict:
         bad = mutation == "bound-address-member-intent-omitted"
         events.append("bound-member-address-gets-member-debt-even-with-seats" if not bad else "mutation-bound-member-address-debt-omitted")
         base.update(intent_created=not bad, member_intent=not bad, delete_committed=True)
-    elif case == "invite-active-revocation-blocked":
-        bad = mutation == "invite-during-active-revocation"
-        events.append("active-member-revocation-blocks-reinvite" if not bad else "mutation-reinvite-during-active-revocation")
+    elif case == "bind-nonce-before-write":
+        bad = mutation == "bind-write-before-nonce"
+        events.append("signed-single-use-nonce-verifies-before-address-write" if not bad else "mutation-address-written-before-nonce")
         base.update(rejected=not bad, write_attempted=bad)
     elif case == "confirm-pinned-fields":
         bad = mutation == "confirm-ignores-pinned-address"
@@ -242,8 +242,8 @@ def bound_member_address_gets_member_debt_even_with_seats(s: S) -> bool:
     return not s.terminal or s.case != "bound-address-member-intent" or (s.member_intent and s.delete_committed)
 
 
-def active_member_revocation_blocks_reinvite(s: S) -> bool:
-    return not s.terminal or s.case != "invite-active-revocation-blocked" or (s.rejected and not s.write_attempted)
+def signed_single_use_nonce_verifies_before_address_write(s: S) -> bool:
+    return not s.terminal or s.case != "bind-nonce-before-write" or (s.rejected and not s.write_attempted)
 
 
 def revocation_confirmation_is_pinned_to_generation_group_and_address(s: S) -> bool:
@@ -309,7 +309,7 @@ SPECS = (
     ("live agent seats retire in created-id order", live_agent_seats_retire_in_created_id_order),
     ("seat-only agent removal avoids redundant member debt", seat_only_agent_removal_avoids_redundant_member_debt),
     ("a bound member address gets member debt even with seats", bound_member_address_gets_member_debt_even_with_seats),
-    ("active member revocation blocks reinvite", active_member_revocation_blocks_reinvite),
+    ("signed single-use nonce verifies before address write", signed_single_use_nonce_verifies_before_address_write),
     ("revocation confirmation is pinned to generation group and address", revocation_confirmation_is_pinned_to_generation_group_and_address),
     ("same-generation confirmation replay is idempotent", same_generation_confirmation_replay_is_idempotent),
     ("stable-run crash resets the restart failure count", stable_run_crash_resets_restart_failure_count),
@@ -338,7 +338,7 @@ def run_checks(*, mutate: bool = False):
         ("agent-seat-retire-reordered", "mutation reordering seat retirement makes multi-seat recovery nondeterministic", live_agent_seats_retire_in_created_id_order),
         ("agent-seat-creates-redundant-member-intent", "mutation adding redundant member debt can double-remove or confuse seat-only agents", seat_only_agent_removal_avoids_redundant_member_debt),
         ("bound-address-member-intent-omitted", "mutation omitting bound-address debt leaves a separately bound member inside XMTP", bound_member_address_gets_member_debt_even_with_seats),
-        ("invite-during-active-revocation", "mutation reinviting during active revocation resurrects access before removal is confirmed", active_member_revocation_blocks_reinvite),
+        ("bind-write-before-nonce", "mutation writing the XMTP address before nonce verification lets unsigned address squatting succeed", signed_single_use_nonce_verifies_before_address_write),
         ("confirm-ignores-pinned-address", "mutation ignoring the pinned target address lets a confirmation attest the wrong identity", revocation_confirmation_is_pinned_to_generation_group_and_address),
         ("confirm-replay-writes-again", "mutation writing again on replay breaks idempotent revocation confirmation", same_generation_confirmation_replay_is_idempotent),
         ("stable-run-keeps-failure-count", "mutation retaining old failures after a stable run exhausts restart too early", stable_run_crash_resets_restart_failure_count),

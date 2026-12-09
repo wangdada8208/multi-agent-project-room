@@ -15375,17 +15375,17 @@
       "found": true
     },
     {
-      "id": "m63.composer.stale-finish-inert",
+      "id": "m63.composer.recipient-dedupe-key",
       "model": "wave111c-composer-recovery-autoresize-focus-boundary",
       "path": "frontend/src/components/room/Composer.tsx",
-      "meaning": "stale send completion returns before clearing active state",
+      "meaning": "recipient keys are deduped before pill insertion",
       "found": true
     },
     {
-      "id": "m63.composer.offline-withheld",
+      "id": "m63.composer.disabled-mention-noop",
       "model": "wave111c-composer-recovery-autoresize-focus-boundary",
       "path": "frontend/src/components/room/Composer.tsx",
-      "meaning": "offline submit is withheld and recorded",
+      "meaning": "disabled mention choices return before recipient or text edits",
       "found": true
     },
     {
@@ -15536,10 +15536,10 @@
       "found": true
     },
     {
-      "id": "m63.room.invite-active-revocation",
+      "id": "m63.room.bind-nonce-before-write",
       "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
       "path": "backend/app/api/permissions.py",
-      "meaning": "active revocation debt blocks reinvite",
+      "meaning": "the signed single-use nonce is verified before the normalized address write",
       "found": true
     },
     {
@@ -60644,26 +60644,26 @@
       "expected": "counterexample"
     },
     {
-      "model": "wave111c-composer-recovery-autoresize-focus-boundary/stale-finish-clears-active",
-      "invariant": "mutation letting a stale send finish in the active room clears newer work",
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary/duplicate-recipient-key-added",
+      "invariant": "mutation accepting duplicate recipient keys double-sends or double-renders recipient pills",
       "status": "counterexample",
       "states_explored": 46,
       "transitions_explored": 23,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate the Wave111C composer boundary  →  composer63[finish-send-stale-room, calls=0/0, recovery=none, text=0]\nviolation-state: composer63[finish-send-stale-room, calls=0/0, recovery=none, text=0]",
+      "shortest_counterexample": "1. evaluate the Wave111C composer boundary  →  composer63[recipient-dedupe-key, calls=0/0, recovery=none, text=0]\nviolation-state: composer63[recipient-dedupe-key, calls=0/0, recovery=none, text=0]",
       "counterexample_actions": [
         "evaluate the Wave111C composer boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave111c-composer-recovery-autoresize-focus-boundary/offline-transition-sends",
-      "invariant": "mutation sending while offline loses a draft the UI promised to preserve",
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary/disabled-mention-choice-edits",
+      "invariant": "mutation allowing a disabled mention choice edits text and recipients despite the UI contract",
       "status": "counterexample",
       "states_explored": 46,
       "transitions_explored": 23,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate the Wave111C composer boundary  →  composer63[offline-transition, calls=0/1, recovery=none, text=0]\nviolation-state: composer63[offline-transition, calls=0/1, recovery=none, text=0]",
+      "shortest_counterexample": "1. evaluate the Wave111C composer boundary  →  composer63[mention-disabled-noop, calls=0/0, recovery=none, text=0]\nviolation-state: composer63[mention-disabled-noop, calls=0/0, recovery=none, text=0]",
       "counterexample_actions": [
         "evaluate the Wave111C composer boundary"
       ],
@@ -60943,13 +60943,13 @@
       "expected": "counterexample"
     },
     {
-      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary/invite-during-active-revocation",
-      "invariant": "mutation reinviting during active revocation resurrects access before removal is confirmed",
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary/bind-write-before-nonce",
+      "invariant": "mutation writing the XMTP address before nonce verification lets unsigned address squatting succeed",
       "status": "counterexample",
       "states_explored": 48,
       "transitions_explored": 24,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate the room revocation and seat lifecycle boundary  →  lifecycle63[invite-active-revocation-blocked, out=done, rejected=False, status=-]\nviolation-state: lifecycle63[invite-active-revocation-blocked, out=done, rejected=False, status=-]",
+      "shortest_counterexample": "1. evaluate the room revocation and seat lifecycle boundary  →  lifecycle63[bind-nonce-before-write, out=done, rejected=False, status=-]\nviolation-state: lifecycle63[bind-nonce-before-write, out=done, rejected=False, status=-]",
       "counterexample_actions": [
         "evaluate the room revocation and seat lifecycle boundary"
       ],

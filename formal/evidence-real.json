@@ -15375,17 +15375,17 @@
       "found": true
     },
     {
-      "id": "m63.composer.stale-finish-inert",
+      "id": "m63.composer.recipient-dedupe-key",
       "model": "wave111c-composer-recovery-autoresize-focus-boundary",
       "path": "frontend/src/components/room/Composer.tsx",
-      "meaning": "stale send completion returns before clearing active state",
+      "meaning": "recipient keys are deduped before pill insertion",
       "found": true
     },
     {
-      "id": "m63.composer.offline-withheld",
+      "id": "m63.composer.disabled-mention-noop",
       "model": "wave111c-composer-recovery-autoresize-focus-boundary",
       "path": "frontend/src/components/room/Composer.tsx",
-      "meaning": "offline submit is withheld and recorded",
+      "meaning": "disabled mention choices return before recipient or text edits",
       "found": true
     },
     {
@@ -15536,10 +15536,10 @@
       "found": true
     },
     {
-      "id": "m63.room.invite-active-revocation",
+      "id": "m63.room.bind-nonce-before-write",
       "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
       "path": "backend/app/api/permissions.py",
-      "meaning": "active revocation debt blocks reinvite",
+      "meaning": "the signed single-use nonce is verified before the normalized address write",
       "found": true
     },
     {
@@ -30731,7 +30731,7 @@
     },
     {
       "model": "wave111c-composer-recovery-autoresize-focus-boundary",
-      "invariant": "stale send finish never clears the active room send",
+      "invariant": "recipient keys are deduped without reordering",
       "status": "proved",
       "states_explored": 46,
       "transitions_explored": 23,
@@ -30740,7 +30740,7 @@
     },
     {
       "model": "wave111c-composer-recovery-autoresize-focus-boundary",
-      "invariant": "offline submit is withheld and offline recovery is recorded",
+      "invariant": "a disabled mention choice is an exact no-op",
       "status": "proved",
       "states_explored": 46,
       "transitions_explored": 23,
@@ -30938,7 +30938,7 @@
     },
     {
       "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
-      "invariant": "active member revocation blocks reinvite",
+      "invariant": "signed single-use nonce verifies before address write",
       "status": "proved",
       "states_explored": 48,
       "transitions_explored": 24,

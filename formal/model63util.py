@@ -8,7 +8,7 @@ interleaving, and mutation runs must produce a shortest non-empty violation.
 from __future__ import annotations
 
 from dataclasses import replace
-from typing import Callable, Hashable, Iterable, Mapping, TypeVar
+from typing import Callable, Hashable, Mapping, TypeVar
 
 from modelcheck import bfs_check
 

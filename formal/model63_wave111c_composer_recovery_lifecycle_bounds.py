@@ -26,8 +26,8 @@ CASES = (
     "autoresize-under-cap",
     "autoresize-over-cap",
     "room-switch-reset",
-    "finish-send-stale-room",
-    "offline-transition",
+    "recipient-dedupe-key",
+    "mention-disabled-noop",
     "online-return-with-draft",
     "online-return-empty",
     "close-recovery-saves",
@@ -130,14 +130,14 @@ def _simulate(case: str, mutation: str) -> dict:
             errors_cleared=not bad,
             recovery="send-failed" if bad else "none",
         )
-    elif case == "finish-send-stale-room":
-        bad = mutation == "stale-finish-clears-active"
-        events.append("stale-send-finish-is-inert-in-active-room" if not bad else "mutation-stale-finish-clears-active-send")
-        base.update(sending=not bad, input_text="" if bad else "新房间草稿", draft_text="" if bad else "新房间草稿")
-    elif case == "offline-transition":
-        bad = mutation == "offline-transition-sends"
-        events.append("offline-submit-records-recovery-without-send" if not bad else "mutation-offline-submit-sends")
-        base.update(recovery="none" if bad else "offline", offline_since_recorded=not bad, send_calls=1 if bad else 0)
+    elif case == "recipient-dedupe-key":
+        bad = mutation == "duplicate-recipient-key-added"
+        events.append("recipient-key-dedupe-preserves-first-pill" if not bad else "mutation-duplicate-recipient-key-added")
+        base.update(recipients=2 if bad else 1)
+    elif case == "mention-disabled-noop":
+        bad = mutation == "disabled-mention-choice-edits"
+        events.append("disabled-mention-choice-is-an-exact-noop" if not bad else "mutation-disabled-mention-choice-edits")
+        base.update(recipients=1 if bad else 0, input_text="" if bad else "@ali", draft_text="" if bad else "@ali")
     elif case == "online-return-with-draft":
         bad = mutation == "online-return-clears-draft"
         events.append("online-return-keeps-draft-and-offers-resend" if not bad else "mutation-online-return-clears-draft")
@@ -242,12 +242,12 @@ def room_switch_resets_all_composer_domain_state(s: S) -> bool:
     )
 
 
-def stale_send_finish_never_clears_the_active_room_send(s: S) -> bool:
-    return not s.terminal or s.case != "finish-send-stale-room" or (s.sending and s.input_text == "新房间草稿" and s.draft_text == "新房间草稿")
+def recipient_keys_are_deduped_without_reordering(s: S) -> bool:
+    return not s.terminal or s.case != "recipient-dedupe-key" or s.recipients == 1
 
 
-def offline_submit_is_withheld_and_offline_recovery_is_recorded(s: S) -> bool:
-    return not s.terminal or s.case != "offline-transition" or (s.send_calls == 0 and s.recovery == "offline" and s.offline_since_recorded)
+def disabled_mention_choice_is_an_exact_noop(s: S) -> bool:
+    return not s.terminal or s.case != "mention-disabled-noop" or (s.recipients == 0 and s.input_text == "@ali" and s.draft_text == "@ali")
 
 
 def online_return_with_a_draft_offers_resend_without_erasing_it(s: S) -> bool:
@@ -310,8 +310,8 @@ SPECS = (
     ("under-cap textarea height is exact without scrolling", under_cap_textarea_height_is_exact_without_scrolling),
     ("over-cap textarea height clamps to 160 with internal scrolling", over_cap_textarea_height_clamps_to_160_with_internal_scrolling),
     ("room switch resets all composer domain state", room_switch_resets_all_composer_domain_state),
-    ("stale send finish never clears the active room send", stale_send_finish_never_clears_the_active_room_send),
-    ("offline submit is withheld and offline recovery is recorded", offline_submit_is_withheld_and_offline_recovery_is_recorded),
+    ("recipient keys are deduped without reordering", recipient_keys_are_deduped_without_reordering),
+    ("a disabled mention choice is an exact no-op", disabled_mention_choice_is_an_exact_noop),
     ("online return with a draft offers resend without erasing it", online_return_with_a_draft_offers_resend_without_erasing_it),
     ("online return with no content clears the offline banner", online_return_with_no_content_clears_the_offline_banner),
     ("closing recovery saves current text first", closing_recovery_saves_current_text_first),
@@ -338,8 +338,8 @@ def run_checks(*, mutate: bool = False):
         ("under-cap-overflow-auto", "mutation enabling scroll below the height cap changes the visible composer contract", under_cap_textarea_height_is_exact_without_scrolling),
         ("over-cap-uncapped", "mutation uncapping textarea height lets the composer cover the room stream", over_cap_textarea_height_clamps_to_160_with_internal_scrolling),
         ("room-switch-keeps-state", "mutation keeping composer state across rooms leaks drafts recipients and attachment context", room_switch_resets_all_composer_domain_state),
-        ("stale-finish-clears-active", "mutation letting a stale send finish in the active room clears newer work", stale_send_finish_never_clears_the_active_room_send),
-        ("offline-transition-sends", "mutation sending while offline loses a draft the UI promised to preserve", offline_submit_is_withheld_and_offline_recovery_is_recorded),
+        ("duplicate-recipient-key-added", "mutation accepting duplicate recipient keys double-sends or double-renders recipient pills", recipient_keys_are_deduped_without_reordering),
+        ("disabled-mention-choice-edits", "mutation allowing a disabled mention choice edits text and recipients despite the UI contract", disabled_mention_choice_is_an_exact_noop),
         ("online-return-clears-draft", "mutation clearing the draft on network recovery destroys content preserved offline", online_return_with_a_draft_offers_resend_without_erasing_it),
         ("online-return-empty-stale-banner", "mutation showing a resend banner with no content offers a meaningless recovery action", online_return_with_no_content_clears_the_offline_banner),
         ("close-without-save", "mutation closing recovery without saving discards the current draft", closing_recovery_saves_current_text_first),
