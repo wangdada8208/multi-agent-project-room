@@ -50,7 +50,7 @@ export interface GuardInput {
   requestClass: RequestClass;
 }
 
-export type GuardResult = { ok: true; corsOrigin: string | null } | { ok: false; status: 403 };
+type GuardResult = { ok: true; corsOrigin: string | null } | { ok: false; status: 403 };
 
 function parseHttpOrigin(origin: string): URL | null {
   if (!origin || /[\s\x00-\x1f\x7f]/.test(origin)) return null;
