@@ -7574,7 +7574,6 @@ ANCHORS = [
       'comma filters trim whitespace discard empty parts and treat blank input as absent'),
 
 
-    # BEGIN model66 generated anchors
     A('m66.settings-owner-lock-before-write', 'wave117b-backend-room-agent-approval-upload-boundary', 'backend/app/api/rooms.py',
       'await\\ _require_role_for_update\\(db,\\ room_id,\\ current_user,\\ min_role="owner"\\)[\\s\\S]{0,1600}?validate_room_settings_payload\\(payload\\.settings\\)',
       'room settings writes lock and revalidate the owner permission before mutation'),
@@ -7995,7 +7994,6 @@ ANCHORS = [
     A('m66.secure-cleanup-age-threshold-exact', 'wave121d-member-cancellation-state-write-cleanup-boundary', 'workers/xmtp-member/src/secureFile.ts',
       'if\\ \\(now\\ \\-\\ info\\.mtimeMs\\ >=\\ STALE_WRITE_TMP_MS\\)\\ await\\ rm\\(full,\\ \\{\\ force:\\ true\\ \\}\\)\\.catch\\(\\(\\)\\ =>\\ \\{\\}\\);',
       'stale temp removal uses a conservative age threshold'),
-    # END model66 generated anchors
 
 ]
 
