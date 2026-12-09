@@ -37,6 +37,7 @@ from app.a2a import discovery as a2a_discovery
 from app.chat import ws_handler as chat_ws_handler
 from app.ws.connection_manager import connection_manager
 from app.auth import email_otp as email_otp_module
+from app.auth import redis_settings as auth_redis_settings
 from app.auth import google_oauth as google_oauth_module
 from app.auth.rate_limit import _attempts, _blocked_until
 from app.helper import work_state as work_state_module
@@ -59,7 +60,7 @@ async def flush_work_states_for_tests() -> None:
     """Drop only this module's keys, and only in a test/reset-approved Redis."""
     work_state_module._fallback.clear()
     client = await work_state_module._get_redis_async()
-    if client is None or not work_state_module.redis_settings.can_reset_redis():
+    if client is None or not can_reset_redis_for_tests():
         return
     keys = []
     try:
@@ -91,7 +92,7 @@ def reset_email_otp_state() -> None:
     email_otp_module._redis_sync_client = None
     email_otp_module._redis_open_until = 0.0
 
-    if not email_otp_module.redis_settings.can_reset_redis():
+    if not can_reset_redis_for_tests():
         return
     try:
         import redis
@@ -110,6 +111,10 @@ def reset_email_otp_state() -> None:
         client.close()
     except Exception:
         pass
+
+
+def can_reset_redis_for_tests() -> bool:
+    return auth_redis_settings.is_test_environment() or bool(os.environ.get("MAPR_ALLOW_REDIS_FLUSH"))
 
 
 def decode_redis_key(raw: object) -> str | None:
@@ -131,7 +136,7 @@ def flush_rate_limit_redis_state() -> None:
     if client is None:
         return
     try:
-        if not redis_settings.can_reset_redis():
+        if not can_reset_redis_for_tests():
             return
         keys = []
         for key in client.scan_iter(match=f"{_KEY_PREFIX}*", count=500):

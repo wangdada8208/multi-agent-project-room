@@ -29,10 +29,6 @@ def effective_redis_url(settings: Settings | None = None) -> str:
     return urlunsplit((parsed.scheme, parsed.netloc, f"/{test_db}", parsed.query, parsed.fragment))
 
 
-def can_reset_redis() -> bool:
-    return is_test_environment() or bool(os.environ.get("MAPR_ALLOW_REDIS_FLUSH"))
-
-
 def requires_shared_redis(settings: Settings | None = None) -> bool:
     """True when authentication admission must use the shared Redis or fail closed.
 
