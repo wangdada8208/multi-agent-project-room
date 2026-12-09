@@ -65,13 +65,8 @@ def approval_broadcast_dict(approval: Approval, transport: str | None) -> dict:
 
 
 async def create_approval(
-    db: AsyncSession,
-    room_id: str,
-    requestor_id: str,
-    title: str,
-    description: str = "",
-    risk_level: str = "low",
-    metadata: dict | None = None,
+    db: AsyncSession, room_id: str, requestor_id: str, title: str, description: str = "",
+    risk_level: str = "low", metadata: dict|None = None, transport: str|None = None,
 ) -> Approval:
     """Create a new approval request."""
     validate_approval_metadata(metadata)
@@ -91,7 +86,8 @@ async def create_approval(
         approval_meta=metadata,
     )
     db.add(approval)
-    transport = await db.scalar(select(Room.transport).where(Room.id == room_id))
+    if transport is None:
+        transport = await db.scalar(select(Room.transport).where(Room.id == room_id))
     await db.commit()
     logger.info("approval created id=%s room=%s requestor=%s", approval.id, room_id, requestor_id)
 

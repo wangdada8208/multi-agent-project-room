@@ -63,6 +63,7 @@ const MAX_PER_HOUR_LIMIT = 1000;
 const MIN_POLL_MS = 5_000;
 const MAX_POLL_MS = 3_600_000;
 const MAX_HISTORY_PAGES = 3;
+const MAX_QUERY_PAGES = 3;
 const MAX_BACKOFF_MS = 3_600_000;
 const HOUR_MS = 3_600_000;
 const MAX_STORED_TRIGGER_FIELD_CHARS = 256;
@@ -379,6 +380,7 @@ async function listNewFromHistory(
 ): Promise<GmailListResult> {
   const ids: string[] = [];
   let historyId: string | undefined;
+  let lastProcessedHistoryId: string | undefined;
   let pageToken: string | undefined;
   for (let page = 0; page < MAX_HISTORY_PAGES; page += 1) {
     const url =
@@ -388,15 +390,43 @@ async function listNewFromHistory(
     const data = await gmailGet(fetchImpl, url, token);
     historyId = typeof data?.historyId === "string" ? data.historyId : historyId;
     for (const h of data?.history ?? []) {
+      const recordId = typeof h?.id === "string" && h.id.length > 0 && h.id.length <= 64 ? h.id : undefined;
       for (const added of h?.messagesAdded ?? []) {
         const id = added?.message?.id;
         if (typeof id === "string" && id.length > 0 && id.length <= 128) ids.push(id);
       }
+      if (recordId) lastProcessedHistoryId = recordId;
     }
     pageToken = typeof data?.nextPageToken === "string" ? data.nextPageToken : undefined;
     if (!pageToken) break;
   }
+  // 页数上限截断时不能把响应尾部的 mailbox historyId 当游标：那会跳过未拉取的后续页。
+  // 下轮从最后一条已处理 history record 之后继续；缺 record id 时保守不推进。
+  if (pageToken) return { ids, historyId: lastProcessedHistoryId };
   return { ids, historyId };
+}
+
+/** messages.list 是 Gmail 查询语义的权威边界；history.list 本身不理解 q。 */
+async function listQueryMatchingIds(
+  fetchImpl: typeof fetch,
+  token: string,
+  query: string
+): Promise<Set<string>> {
+  const ids = new Set<string>();
+  let pageToken: string | undefined;
+  for (let page = 0; page < MAX_QUERY_PAGES; page += 1) {
+    const url =
+      `${GMAIL_BASE}/messages?q=${encodeURIComponent(query)}&maxResults=500` +
+      (pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : "");
+    const data = await gmailGet(fetchImpl, url, token);
+    for (const raw of data?.messages ?? []) {
+      const id = raw?.id;
+      if (typeof id === "string" && id.length > 0 && id.length <= 128) ids.add(id);
+    }
+    pageToken = typeof data?.nextPageToken === "string" ? data.nextPageToken : undefined;
+    if (!pageToken) break;
+  }
+  return ids;
 }
 
 /** messages.list 首轮/回退：q 过滤后的最新消息 id，再取一条拿 historyId 当新游标。 */
@@ -558,6 +588,9 @@ export class TriggerEngine {
   }
 
   private async pollOne(state: TriggerState, now: Date, summary: PollSummary): Promise<void> {
+    const current = this.deps.store.get(state.id);
+    if (!current?.enabled) return;
+    state = current;
     const account = this.deps.accounts.get(state.account_id);
     if (!account) throw new Error("unknown_account");
     // 凭据路径校验（含符号链接/0600）在 readAccountCredentials 内部完成。
@@ -591,7 +624,11 @@ export class TriggerEngine {
     } else {
       listed = await listNewFromMessages(this.fetchImpl, token, state.query);
     }
-    const ids = [...new Set(listed.ids)];
+    let ids = [...new Set(listed.ids)];
+    if (state.last_history_id && state.query.trim()) {
+      const matching = await listQueryMatchingIds(this.fetchImpl, token, state.query);
+      ids = ids.filter((id) => matching.has(id));
+    }
     const seen = new Set(state.seen_ids);
 
     let windowStart = state.window_start ? Date.parse(state.window_start) : NaN;
@@ -620,8 +657,8 @@ export class TriggerEngine {
       }
       if (outcome === "queued") {
         windowCount += 1;
-      } else if (outcome === "full") {
-        // 审批队列满：保留未处理事件到下轮，不丢不重复。
+      } else if (outcome === "full" || outcome === "inactive") {
+        // 审批队列满或触发器在飞行中被移除/禁用：都不推进游标。
         cursorWithheld = true;
         break;
       }
@@ -648,7 +685,7 @@ export class TriggerEngine {
     eventId: string,
     now: Date,
     summary: PollSummary
-  ): Promise<"queued" | "denied" | "full"> {
+  ): Promise<"queued" | "denied" | "full" | "inactive"> {
     const hit = decide(effectiveRules(this.deps.policy), this.deps.policy, {
       actor: this.deps.selfAddress,
       kind: "action",
@@ -680,6 +717,7 @@ export class TriggerEngine {
       );
       return "denied";
     }
+    if (!this.deps.store.get(state.id)?.enabled) return "inactive";
     const added = await this.deps.queue.add({
       request_id: ledgerBase.requestId,
       requester: this.deps.selfAddress,
@@ -703,7 +741,7 @@ export class TriggerEngine {
       buildLedgerEntry({ ...ledgerBase, kind: "action_queued", reason: `trigger:${hit.rule}` })
     );
 
-    if (hit.decision === "allow") {
+    if (hit.decision === "allow" && this.deps.store.get(state.id)?.enabled) {
       // 与群内 action_request 的 autoApprove 完全同一条执行路径，无特权。
       const res = await this.deps.approve(ledgerBase.requestId);
       if (res.ok) {
