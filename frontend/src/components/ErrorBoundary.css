@@ -45,54 +45,8 @@
   padding-top: var(--s-1);
 }
 
-.error-boundary__button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 40px;
-  padding-inline: var(--s-4);
-  border: 1px solid transparent;
-  border-radius: 10px;
-  color: var(--text-1);
-  font-size: var(--fs-body);
-  font-weight: var(--fw-medium);
-  line-height: 20px;
+.error-boundary__actions a {
   text-decoration: none;
-  cursor: pointer;
-  transition: background-color var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-standard);
-}
-
-.error-boundary__button--primary {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-fg);
-}
-
-.error-boundary__button--secondary {
-  border-color: var(--border-2);
-  background: var(--bg-surface);
-}
-
-.error-boundary__button--quiet {
-  color: var(--text-2);
-}
-
-.error-boundary__button:hover {
-  background: var(--bg-hover);
-}
-
-.error-boundary__button--primary:hover {
-  background: var(--accent-hover);
-}
-
-.error-boundary__button:active {
-  transform: scale(0.985);
-}
-
-.error-boundary__button:focus-visible,
-.error-boundary__details summary:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
 }
 
 .error-boundary__copy-state {
@@ -131,6 +85,11 @@
   background: var(--bg-hover);
 }
 
+.error-boundary__details summary:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
 .error-boundary__details pre {
   margin: var(--s-2) 0;
   color: var(--text-1);
@@ -162,17 +121,7 @@
     display: grid;
   }
 
-  .error-boundary__button {
-    min-height: 44px;
-  }
-
   .error-boundary__details summary {
     min-height: 44px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .error-boundary__button {
-    transition: none;
   }
 }
