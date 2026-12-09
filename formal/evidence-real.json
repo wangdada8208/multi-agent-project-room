@@ -15632,6 +15632,636 @@
       "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
       "meaning": "cloud token renewal follows an active seat check",
       "found": true
+    },
+    {
+      "id": "m64.backend.helper.missing-permission-closed",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "missing helper owner permission fails closed",
+      "found": true
+    },
+    {
+      "id": "m64.backend.helper.viewer-role-closed",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "viewer-role helper owners cannot ingest",
+      "found": true
+    },
+    {
+      "id": "m64.backend.helper.active-room-required",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "helper ingest requires an active room before returning permission",
+      "found": true
+    },
+    {
+      "id": "m64.backend.helper.permission-reused",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "event ingest reuses the authorized permission row and address",
+      "found": true
+    },
+    {
+      "id": "m64.backend.actor.base-lowercase",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "helper and owner base actor identities are lowercase",
+      "found": true
+    },
+    {
+      "id": "m64.backend.actor.owner-xmtp-lowercase",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "owner XMTP actor identity is added lowercase",
+      "found": true
+    },
+    {
+      "id": "m64.backend.actor.seat-aliases-lowercase",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "seat actor aliases are all lowercased",
+      "found": true
+    },
+    {
+      "id": "m64.backend.actor.foreign-rejected-before-write",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "foreign helper actors are rejected before event persistence",
+      "found": true
+    },
+    {
+      "id": "m64.backend.actor.system-exact-positive",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "the exact system actor remains valid",
+      "found": true
+    },
+    {
+      "id": "m64.backend.actor.system-not-blanket",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "non-exact actor ids still require allowlist membership",
+      "found": true
+    },
+    {
+      "id": "m64.backend.checkpoint.active-seat-signer",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "live seat XMTP addresses are checkpoint signers",
+      "found": true
+    },
+    {
+      "id": "m64.backend.checkpoint.paused-seat-excluded",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "paused seats are excluded from helper checkpoint signers",
+      "found": true
+    },
+    {
+      "id": "m64.backend.checkpoint.removed-seat-excluded",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "removed seats are excluded from helper checkpoint signers",
+      "found": true
+    },
+    {
+      "id": "m64.backend.checkpoint.owner-xmtp-signer",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "owner XMTP address is a helper checkpoint signer",
+      "found": true
+    },
+    {
+      "id": "m64.backend.checkpoint.foreign-signer-rejected",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "foreign helper checkpoint signers are rejected",
+      "found": true
+    },
+    {
+      "id": "m64.backend.checkpoint.stream-owner-pinned",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "checkpoint stream ownership comparison is pinned case-insensitively",
+      "found": true
+    },
+    {
+      "id": "m64.backend.checkpoint.head-regression",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "checkpoint head regression is a conflict",
+      "found": true
+    },
+    {
+      "id": "m64.backend.checkpoint.identical-duplicate",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "identical checkpoint heads dedupe idempotently",
+      "found": true
+    },
+    {
+      "id": "m64.backend.checkpoint.same-seq-conflict",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "same-sequence different-hash checkpoints conflict",
+      "found": true
+    },
+    {
+      "id": "m64.backend.checkpoint.concurrent-rollback",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "concurrent checkpoint insert races roll back before conflict",
+      "found": true
+    },
+    {
+      "id": "m64.backend.checkpoint.room-lock-order",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "checkpoint room row locks are sorted deduplicated and taken before verification",
+      "found": true
+    },
+    {
+      "id": "m64.backend.activity.tie-item-id-desc",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "batched activity ties use descending item id",
+      "found": true
+    },
+    {
+      "id": "m64.backend.activity.grouped-sort-limit",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "grouped activity is newest-first then capped",
+      "found": true
+    },
+    {
+      "id": "m64.backend.activity.xmtp-title-withheld",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "XMTP approval titles are withheld while plaintext rooms retain safe titles",
+      "found": true
+    },
+    {
+      "id": "m64.backend.workstream.hyphen-capability-secret",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/workstream_models.py",
+      "meaning": "capability-shaped tokens use hyphen-aware boundaries",
+      "found": true
+    },
+    {
+      "id": "m64.backend.redis.same-loop-reuse",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "an existing Redis client is reused on its owning event loop",
+      "found": true
+    },
+    {
+      "id": "m64.backend.redis.loop-keyed-clients",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/workstream_storage.py",
+      "meaning": "Redis clients are registered under their owning event loop",
+      "found": true
+    },
+    {
+      "id": "m64.backend.redis.trip-clears-loop-clients",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/workstream_storage.py",
+      "meaning": "workstream breaker trips clear every loop-owned client",
+      "found": true
+    },
+    {
+      "id": "m64.backend.redis.per-loop-singleflight",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "per-loop async locks single-flight Redis client creation",
+      "found": true
+    },
+    {
+      "id": "m64.backend.email.breaker-clears-sync-async",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "email OTP breaker clears sync and all async Redis clients",
+      "found": true
+    },
+    {
+      "id": "m64.member.canonical.cycle-closed",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/canonical.ts",
+      "meaning": "canonical serialization fails closed on cycles",
+      "found": true
+    },
+    {
+      "id": "m64.member.canonical.depth-closed",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/canonical.ts",
+      "meaning": "canonical serialization fails closed at the depth budget",
+      "found": true
+    },
+    {
+      "id": "m64.member.canonical.array-cap-exact",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/canonical.ts",
+      "meaning": "the canonical array cap is exactly 4096 items",
+      "found": true
+    },
+    {
+      "id": "m64.member.canonical.array-over-cap",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/canonical.ts",
+      "meaning": "arrays over the canonical cap are rejected",
+      "found": true
+    },
+    {
+      "id": "m64.member.canonical.node-budget",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/canonical.ts",
+      "meaning": "canonical serialization enforces a total node budget",
+      "found": true
+    },
+    {
+      "id": "m64.member.canonical.sorted-keys",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/canonical.ts",
+      "meaning": "canonical object keys are sorted before serialization",
+      "found": true
+    },
+    {
+      "id": "m64.member.canonical.undefined-shape",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/canonical.ts",
+      "meaning": "undefined object fields drop while array holes become null",
+      "found": true
+    },
+    {
+      "id": "m64.member.canonical.shared-not-cycle",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/canonical.ts",
+      "meaning": "container ancestry is removed on exit so shared noncyclic references are accepted",
+      "found": true
+    },
+    {
+      "id": "m64.member.mcp.private-bounded-nofollow-read",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "approval reads are private bounded and no-follow",
+      "found": true
+    },
+    {
+      "id": "m64.member.mcp.malformed-pruned",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "malformed or implausible approvals are unlinked during pruning",
+      "found": true
+    },
+    {
+      "id": "m64.member.mcp.oversize-pruned",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "oversize approval files fail the bounded read and become prune candidates",
+      "found": true
+    },
+    {
+      "id": "m64.member.mcp.loose-mode-pruned",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "loose-mode approval files are not trusted",
+      "found": true
+    },
+    {
+      "id": "m64.member.mcp.symlink-victim-preserved",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "approval pruning unlinks only the approval directory entry",
+      "found": true
+    },
+    {
+      "id": "m64.member.mcp.prune-before-write-cap",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "approval pruning to 63 precedes the new write for a cap of 64",
+      "found": true
+    },
+    {
+      "id": "m64.member.mcp.issue-chain-serialized",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "approval issuance is serialized per resolved state directory",
+      "found": true
+    },
+    {
+      "id": "m64.member.mcp.consume-single-use",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "exact approval consumption is single-use and always removes the claim",
+      "found": true
+    },
+    {
+      "id": "m64.member.mcp.mismatch-retained",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "room or text mismatch does not consume an approval",
+      "found": true
+    },
+    {
+      "id": "m64.member.mcp.expired-unlinked",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "expired or implausible approvals unlink and fail",
+      "found": true
+    },
+    {
+      "id": "m64.member.pairing.private-bounded-nofollow-read",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "pairing ownership reads are private bounded and no-follow",
+      "found": true
+    },
+    {
+      "id": "m64.member.pairing.oversize-no-key-delete",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "unreadable or oversize ownership metadata cannot authorize key deletion",
+      "found": true
+    },
+    {
+      "id": "m64.member.pairing.wrong-seat-no-cleanup",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "wrong-seat ownership metadata authorizes neither key deletion nor ownership unlink",
+      "found": true
+    },
+    {
+      "id": "m64.member.secure.invalid-maxbytes-before-open",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "invalid maxBytes rejects before the file open",
+      "found": true
+    },
+    {
+      "id": "m64.member.secure.private-requires-maxbytes",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "private state reads require a byte cap",
+      "found": true
+    },
+    {
+      "id": "m64.member.secure.symlink-refused",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "state-file symlinks are refused without following",
+      "found": true
+    },
+    {
+      "id": "m64.member.history.invalid-maxpages-before-conversation",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "invalid maxPages rejects before conversation paging",
+      "found": true
+    },
+    {
+      "id": "m64.member.history.unsafe-number-rejected",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "unsafe numeric history timestamps are rejected",
+      "found": true
+    },
+    {
+      "id": "m64.member.history.nondigit-string-rejected",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "nondigit or overlong string timestamps are rejected",
+      "found": true
+    },
+    {
+      "id": "m64.member.history.negative-bigint-rejected",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "negative bigint history timestamps are rejected",
+      "found": true
+    },
+    {
+      "id": "m64.member.history.invalid-fallback-date-rejected",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "invalid fallback dates are rejected",
+      "found": true
+    },
+    {
+      "id": "m64.member.history.zero-cursor-overlap-deduped",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "zero cursors clamp and overlap is deduplicated",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.hidden-input-keyboard",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "the hidden file input is aria-hidden and untabbable",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.trigger-budget-disclosure",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "the trigger and note disclose the 10 MB end-to-end budget",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.disabled-choice-noop",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "disabled or empty file choices return before any read",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.oversize-before-read",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "oversize files return before startEncryption and arrayBuffer reads",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.oversize-aborts-no-retry",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "oversize selection aborts in-flight encryption and stores no retry file",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.stale-arraybuffer-no-ready",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "stale or aborted arrayBuffer completion returns before encryption and ready",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.abort-quiet",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "XMTP aborts return without an error card",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.chunked-abort-quiet",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "chunked aborts return without an error card",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.stale-progress-ignored",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "stale or aborted progress callbacks return before setState",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.progress-stays-encrypting",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "progress updates only inside the encrypting state",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.inline-threshold-exact",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "the inline/chunk decision is delegated to the exact size threshold",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.chunked-plus-one",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "files selected for chunking use the chunked encryption path",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.chunks-register-before-ready",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "outbound chunks register before the ready callback",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.ready-ciphertext-no-plaintext",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "the ready payload carries ciphertext envelope and key metadata rather than source bytes",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.failure-retry-original-not-sent",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "encryption failure keeps the file and states the original was not sent",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.unknown-failure-generic",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "unknown encryption failure uses generic safe copy",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.retry-same-file",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "encryption retry reuses the same stored failed file",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.cancel-generation-focus",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "cancel bumps generation aborts resets input and restores focus",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.send-cancel-prepared-id",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "sending cancellation targets the prepared attachment id",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.menu.below-exact-delta",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/composerMenuScroll.ts",
+      "meaning": "below-visible options scroll downward by the exact overflow delta",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.menu.above-exact-delta",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/composerMenuScroll.ts",
+      "meaning": "above-visible options scroll upward by the exact overflow delta",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.menu.visible-noop",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/composerMenuScroll.ts",
+      "meaning": "fully visible options fall through without a scroll write",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.menu.no-listbox-noop",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/composerMenuScroll.ts",
+      "meaning": "an option outside a listbox is a noop",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.menu.command-uses-utility",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerCommandMenu.tsx",
+      "meaning": "the command menu uses the nearest-listbox scroll utility",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.menu.mention-uses-utility",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/MentionPicker.tsx",
+      "meaning": "the mention menu uses the nearest-listbox scroll utility",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.menu.command-option-id-uri-encoded",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerCommandMenu.tsx",
+      "meaning": "command option ids are namespaced and URI encoded",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.shell.clearance-ceiling-plus-eight",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/RoomShell.tsx",
+      "meaning": "dock clearance is the ceiling height plus eight pixels",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.shell.zero-height-no-clearance",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/RoomShell.tsx",
+      "meaning": "zero-height docks do not write composer clearance",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.shell.resize-cleanup",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/RoomShell.tsx",
+      "meaning": "room shell cleanup disconnects the observer and resize listener",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.shell.drawer-focus-cancel-close",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/RoomShell.tsx",
+      "meaning": "the drawer focuses its close control and cancel routes to close",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -31059,6 +31689,816 @@
       "status": "proved",
       "states_explored": 48,
       "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "invariant": "missing helper permission fails closed before ingest",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "invariant": "a viewer permission cannot ingest helper events",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "invariant": "an inactive room is rejected before ingest",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "invariant": "the helper permission row is read once and reused",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "invariant": "helper base actor identities are lowercase",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "invariant": "owner XMTP actor identity is lowercase",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "invariant": "seat actor identity aliases are lowercase",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "invariant": "a foreign actor is rejected before any event write",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "invariant": "the exact system actor remains valid",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "invariant": "system actor kind does not authorize other ids",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "invariant": "an active seat XMTP address can sign checkpoints",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "invariant": "a paused seat cannot sign checkpoints",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "invariant": "a removed seat cannot sign checkpoints",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "invariant": "owner XMTP address is a checkpoint signer",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "invariant": "a foreign checkpoint signer is rejected before write",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "invariant": "checkpoint stream ownership is pinned case-insensitively",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "invariant": "checkpoint head regression conflicts without a write",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "invariant": "an identical checkpoint head is an idempotent duplicate",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "invariant": "same sequence with a different hash conflicts without a write",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "invariant": "a concurrent checkpoint insert rolls back before conflict",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "invariant": "checkpoint room locks are sorted deduplicated and before writes",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "invariant": "batched activity ties use descending item id",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "invariant": "the grouped activity feed is newest-first and capped",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "invariant": "XMTP approval titles are withheld while plaintext titles are retained",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "invariant": "a hyphenated capability-shaped token is rejected",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "invariant": "the same event loop reuses one Redis client",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "invariant": "distinct event loops own distinct Redis clients",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "invariant": "a breaker trip clears every loop-owned Redis client",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "invariant": "same-loop Redis creation is single-flighted",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "invariant": "the email breaker clears sync and all async clients",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "invariant": "canonical cycles fail closed",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "invariant": "canonical depth exhaustion fails closed",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "invariant": "a canonical array at the exact cap is accepted",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "invariant": "a canonical array over the cap is rejected",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "invariant": "canonical node-budget exhaustion is rejected",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "invariant": "canonical object keys are deterministically sorted",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "invariant": "undefined object fields drop and array items become null",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "invariant": "shared noncyclic references are not false cycles",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "invariant": "MCP approval reads are private bounded and no-follow",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "invariant": "malformed MCP approvals are not trusted or retained",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "invariant": "oversize MCP approvals are pruned",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "invariant": "loose-mode MCP approvals are pruned",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "invariant": "symlinked MCP approval victims are preserved",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "invariant": "MCP approval pruning precedes writes and caps at 64",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "invariant": "MCP approval issuance is serialized per state directory",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "invariant": "an exact MCP approval consumes once and removes the claim",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "invariant": "a mismatched MCP approval is not consumed",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "invariant": "an expired or implausible MCP approval unlinks and fails",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "invariant": "pairing ownership reads are private bounded and no-follow",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "invariant": "oversize pairing ownership cannot authorize key deletion",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "invariant": "wrong-seat pairing ownership authorizes no cleanup",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "invariant": "invalid state-file maxBytes rejects before open",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "invariant": "private state reads require a byte cap before open",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "invariant": "state-file symlinks are refused with their label",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "invariant": "invalid history maxPages rejects before conversation",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "invariant": "unsafe history number timestamps are rejected",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "invariant": "nondigit history string timestamps are rejected",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "invariant": "negative history bigint timestamps are rejected",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "invariant": "invalid history fallback dates are rejected",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "invariant": "zero history cursors clamp and overlap is deduplicated",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "invariant": "the hidden file input is not keyboard focusable",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "invariant": "the trigger discloses the end-to-end attachment budget",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "invariant": "a disabled attachment choice is an exact noop",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "invariant": "oversize files are rejected before read or encryption",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "invariant": "an oversize choice aborts in-flight encryption and has no retry file",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "invariant": "a stale arrayBuffer completion never readies an attachment",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "invariant": "an aborted arrayBuffer completion is quiet",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "invariant": "stale progress callbacks are ignored",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "invariant": "active progress updates inside the encrypting state",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "invariant": "the exact inline threshold does not chunk",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "invariant": "one byte over the inline threshold chunks",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "invariant": "outbound chunks register before the ready callback",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "invariant": "the ready payload carries ciphertext without plaintext",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "invariant": "XMTP abort is not a user error",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "invariant": "chunked abort is not a user error",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "invariant": "encryption failure keeps the file and says the original was not sent",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "invariant": "unknown encryption failure uses generic safe copy",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "invariant": "encryption retry reuses the same failed file",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "invariant": "cancel aborts generation resets input and restores focus",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "invariant": "sending cancel targets the prepared attachment id",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "invariant": "a below-visible option scrolls the nearest listbox by exact delta",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "invariant": "an above-visible option scrolls the nearest listbox by exact delta",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "invariant": "a visible option does not scroll",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "invariant": "an option without a listbox is a noop",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "invariant": "the command menu uses the nearest-listbox scroll utility",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "invariant": "the mention menu uses the nearest-listbox scroll utility",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "invariant": "dock clearance is ceiling height plus eight",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "invariant": "a zero-height dock does not write clearance",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "invariant": "the resize observer and window listener are cleaned up",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "invariant": "the drawer focuses close control and cancel routes to close",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 30,
       "max_depth": 1,
       "expected": "proved"
     }
