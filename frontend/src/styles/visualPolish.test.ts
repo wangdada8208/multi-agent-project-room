@@ -73,6 +73,8 @@ describe("Wave 30B focus and calm interaction contracts", () => {
     expect(tokens).toContain("--focus-field:");
     expect(tokens).toContain("--selection:");
     expect(tokens).not.toContain("outline-color: highlight");
+    const errorBoundary = await cssSource("../components/ErrorBoundary.css");
+    expect(errorBoundary).toMatch(/\.error-boundary__details summary:focus-visible\s*\{[^}]*box-shadow:\s*var\(--focus-ring\)/u);
   });
 
   it("keeps approval rows calm, compact on desktop, touch-sized on mobile, and free of long-name overflow", async () => {

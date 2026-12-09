@@ -85,6 +85,11 @@
   background: var(--bg-hover);
 }
 
+.error-boundary__details summary:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
 .error-boundary__details pre {
   margin: var(--s-2) 0;
   color: var(--text-1);
