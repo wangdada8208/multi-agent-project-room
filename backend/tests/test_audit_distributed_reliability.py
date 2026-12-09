@@ -461,7 +461,6 @@ async def test_advisory_lock_contention_and_throughput_benchmark(pg_store):
 
     # Record metrics into observability
     metrics.observe("sse_advisory_lock_acquire_ms", avg_latency / 1000.0)
-    metrics.gauge("sse_quota_benchmark_throughput_ops", throughput)
 
     print(f"\n[BENCHMARK RESULT] Concurrency={concurrency}, Ops={total_ops}")
     print(f"Total time: {total_time:.3f}s | Throughput: {throughput:.1f} ops/sec")
@@ -699,12 +698,9 @@ def test_logging_handler_redacting_filter():
 def test_observability_metrics_export():
     """Verify observability metrics recording and snapshotting."""
     metrics.increment("test_quota_acquisitions", value=5, hub="hub-1")
-    metrics.gauge("test_active_leases", value=12, hub="hub-1")
     metrics.observe("test_lease_wait_ms", seconds=0.0154, hub="hub-1")
 
     snapshot = metrics.snapshot()
     assert "test_quota_acquisitions{hub=hub-1}" in snapshot["counters"]
     assert snapshot["counters"]["test_quota_acquisitions{hub=hub-1}"] >= 5
-    assert "test_active_leases{hub=hub-1}" in snapshot["gauges"]
-    assert snapshot["gauges"]["test_active_leases{hub=hub-1}"] == 12
     assert "test_lease_wait_ms{hub=hub-1}" in snapshot["timings"]

@@ -38,8 +38,9 @@ from app.chat import ws_handler as chat_ws_handler
 from app.ws.connection_manager import connection_manager
 from app.auth import email_otp as email_otp_module
 from app.auth import google_oauth as google_oauth_module
-from app.auth.rate_limit import _attempts, _blocked_until, _flush_redis_state
+from app.auth.rate_limit import _attempts, _blocked_until
 from app.helper import work_state as work_state_module
+from app.activity import workstream_storage as workstream_storage_module
 
 
 def reset_session_state_for_tests() -> None:
@@ -63,7 +64,7 @@ async def flush_work_states_for_tests() -> None:
     keys = []
     try:
         async for raw_key in client.scan_iter(match=f"{work_state_module._KEY_PREFIX}*", count=500):
-            key = work_state_module._decode_key(raw_key)
+            key = decode_redis_key(raw_key)
             if key is not None and key.startswith(work_state_module._KEY_PREFIX):
                 keys.append(key)
         if keys:
@@ -109,6 +110,46 @@ def reset_email_otp_state() -> None:
         client.close()
     except Exception:
         pass
+
+
+def decode_redis_key(raw: object) -> str | None:
+    if isinstance(raw, bytes):
+        try:
+            return raw.decode("utf-8")
+        except UnicodeDecodeError:
+            return None
+    return raw if isinstance(raw, str) else None
+
+
+def flush_rate_limit_redis_state() -> None:
+    """Drop test-scoped Redis-backed limiter keys."""
+    from app.auth import rate_limit as rate_limit_module
+    from app.auth import redis_settings
+    from app.auth.rate_limit_state import _KEY_PREFIX
+
+    client = rate_limit_module._get_redis_sync()
+    if client is None:
+        return
+    try:
+        if not redis_settings.can_reset_redis():
+            return
+        keys = []
+        for key in client.scan_iter(match=f"{_KEY_PREFIX}*", count=500):
+            key_text = decode_redis_key(key)
+            if key_text is not None and key_text.startswith(_KEY_PREFIX):
+                keys.append(key)
+        if keys:
+            client.delete(*keys)
+    except Exception:
+        rate_limit_module._trip_breaker()
+
+
+def reset_workstream_redis_circuit_for_tests() -> None:
+    workstream_storage_module._redis_async_client = None
+    workstream_storage_module._redis_async_loop = None
+    workstream_storage_module._clear_redis_async_clients()
+    workstream_storage_module._redis_opened_at = 0.0
+    workstream_storage_module._redis_state = workstream_storage_module._STATE_CLOSED
 
 
 def reset_google_jwks_cache() -> None:
@@ -276,7 +317,7 @@ async def setup_db():
     connection_manager.reset()
     _attempts.clear()
     _blocked_until.clear()
-    _flush_redis_state()
+    flush_rate_limit_redis_state()
     reset_email_otp_state()
     reset_google_jwks_cache()
     async with engine.begin() as conn:
@@ -287,7 +328,7 @@ async def setup_db():
     connection_manager.reset()
     _attempts.clear()
     _blocked_until.clear()
-    _flush_redis_state()
+    flush_rate_limit_redis_state()
     reset_email_otp_state()
     reset_google_jwks_cache()
     async with engine.begin() as conn:

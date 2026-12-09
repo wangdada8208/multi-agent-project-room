@@ -182,12 +182,3 @@ async def open_redis_async() -> Any:
             _remember_redis_async_client(loop, client)
         _set_redis_state(_STATE_CLOSED, "(Redis reachable)")
         return client
-
-
-def reset_redis_circuit() -> None:
-    global _redis_async_client, _redis_async_loop, _redis_opened_at, _redis_state
-    _redis_async_client = None
-    _redis_async_loop = None
-    _clear_redis_async_clients()
-    _redis_opened_at = 0.0
-    _redis_state = _STATE_CLOSED
