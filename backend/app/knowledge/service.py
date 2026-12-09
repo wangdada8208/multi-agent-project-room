@@ -5,7 +5,9 @@ from __future__ import annotations
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.invites_support import _require_role_for_update
 from app.knowledge.models import KnowledgeDoc
+from app.models.user import User
 
 
 def _snippet(content: str, query: str, size: int = 120) -> str:
@@ -26,6 +28,12 @@ async def create_doc(
     content: str,
     author_id: str | None = None,
 ) -> KnowledgeDoc:
+    if author_id is None:
+        raise ValueError("knowledge documents require an authenticated author")
+    author = await db.get(User, author_id)
+    if author is None:
+        raise ValueError("knowledge document author does not exist")
+    await _require_role_for_update(db, room_id, author, min_role="member")
     doc = KnowledgeDoc(
         room_id=room_id,
         title=title,

@@ -184,9 +184,7 @@ def _validate_house_rules(value) -> dict:
         raise HTTPException(status_code=422, detail="house_rules must be an object")
     extra = set(value) - {"scopes", "notes"}
     if extra:
-        raise HTTPException(
-            status_code=422, detail=f"house_rules has unsupported keys: {sorted(extra)}"
-        )
+        raise HTTPException(status_code=422, detail="house_rules has unsupported keys")
     scopes = value.get("scopes") or {}
     notes = value.get("notes") or []
     if not isinstance(scopes, dict):

@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.helper import work_state as work_state_store
 from app.helper.models import AgentSeat, HelperDevice
+from app.helper.service_common import _room_permission
 from app.helper.service_seats import _can_manage_seat
 from app.models.room import Room
 from app.models.room_permission import RoomPermission
@@ -52,6 +53,9 @@ async def set_seat_work_state_by_helper(db: AsyncSession, helper: HelperDevice, 
         raise HTTPException(409, "Seat removed")
     if seat.paused_at is not None:
         raise HTTPException(409, "Seat paused")
+    locked_permission = await _room_permission(db, room_id, owner.id)
+    if locked_permission is None or locked_permission.role not in ("owner", "member"):
+        raise HTTPException(403, "Requires owner or member role")
     await work_state_store.set_seat_work_state(room_id, seat_id, state)
 
 
