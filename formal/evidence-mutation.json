@@ -15632,6 +15632,636 @@
       "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
       "meaning": "cloud token renewal follows an active seat check",
       "found": true
+    },
+    {
+      "id": "m64.backend.helper.missing-permission-closed",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "missing helper owner permission fails closed",
+      "found": true
+    },
+    {
+      "id": "m64.backend.helper.viewer-role-closed",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "viewer-role helper owners cannot ingest",
+      "found": true
+    },
+    {
+      "id": "m64.backend.helper.active-room-required",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "helper ingest requires an active room before returning permission",
+      "found": true
+    },
+    {
+      "id": "m64.backend.helper.permission-reused",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "event ingest reuses the authorized permission row and address",
+      "found": true
+    },
+    {
+      "id": "m64.backend.actor.base-lowercase",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "helper and owner base actor identities are lowercase",
+      "found": true
+    },
+    {
+      "id": "m64.backend.actor.owner-xmtp-lowercase",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "owner XMTP actor identity is added lowercase",
+      "found": true
+    },
+    {
+      "id": "m64.backend.actor.seat-aliases-lowercase",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "seat actor aliases are all lowercased",
+      "found": true
+    },
+    {
+      "id": "m64.backend.actor.foreign-rejected-before-write",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "foreign helper actors are rejected before event persistence",
+      "found": true
+    },
+    {
+      "id": "m64.backend.actor.system-exact-positive",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "the exact system actor remains valid",
+      "found": true
+    },
+    {
+      "id": "m64.backend.actor.system-not-blanket",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "non-exact actor ids still require allowlist membership",
+      "found": true
+    },
+    {
+      "id": "m64.backend.checkpoint.active-seat-signer",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "live seat XMTP addresses are checkpoint signers",
+      "found": true
+    },
+    {
+      "id": "m64.backend.checkpoint.paused-seat-excluded",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "paused seats are excluded from helper checkpoint signers",
+      "found": true
+    },
+    {
+      "id": "m64.backend.checkpoint.removed-seat-excluded",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "removed seats are excluded from helper checkpoint signers",
+      "found": true
+    },
+    {
+      "id": "m64.backend.checkpoint.owner-xmtp-signer",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "owner XMTP address is a helper checkpoint signer",
+      "found": true
+    },
+    {
+      "id": "m64.backend.checkpoint.foreign-signer-rejected",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "foreign helper checkpoint signers are rejected",
+      "found": true
+    },
+    {
+      "id": "m64.backend.checkpoint.stream-owner-pinned",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "checkpoint stream ownership comparison is pinned case-insensitively",
+      "found": true
+    },
+    {
+      "id": "m64.backend.checkpoint.head-regression",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "checkpoint head regression is a conflict",
+      "found": true
+    },
+    {
+      "id": "m64.backend.checkpoint.identical-duplicate",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "identical checkpoint heads dedupe idempotently",
+      "found": true
+    },
+    {
+      "id": "m64.backend.checkpoint.same-seq-conflict",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "same-sequence different-hash checkpoints conflict",
+      "found": true
+    },
+    {
+      "id": "m64.backend.checkpoint.concurrent-rollback",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "concurrent checkpoint insert races roll back before conflict",
+      "found": true
+    },
+    {
+      "id": "m64.backend.checkpoint.room-lock-order",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "checkpoint room row locks are sorted deduplicated and taken before verification",
+      "found": true
+    },
+    {
+      "id": "m64.backend.activity.tie-item-id-desc",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "batched activity ties use descending item id",
+      "found": true
+    },
+    {
+      "id": "m64.backend.activity.grouped-sort-limit",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "grouped activity is newest-first then capped",
+      "found": true
+    },
+    {
+      "id": "m64.backend.activity.xmtp-title-withheld",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "XMTP approval titles are withheld while plaintext rooms retain safe titles",
+      "found": true
+    },
+    {
+      "id": "m64.backend.workstream.hyphen-capability-secret",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/workstream_models.py",
+      "meaning": "capability-shaped tokens use hyphen-aware boundaries",
+      "found": true
+    },
+    {
+      "id": "m64.backend.redis.same-loop-reuse",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "an existing Redis client is reused on its owning event loop",
+      "found": true
+    },
+    {
+      "id": "m64.backend.redis.loop-keyed-clients",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/workstream_storage.py",
+      "meaning": "Redis clients are registered under their owning event loop",
+      "found": true
+    },
+    {
+      "id": "m64.backend.redis.trip-clears-loop-clients",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/activity/workstream_storage.py",
+      "meaning": "workstream breaker trips clear every loop-owned client",
+      "found": true
+    },
+    {
+      "id": "m64.backend.redis.per-loop-singleflight",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "per-loop async locks single-flight Redis client creation",
+      "found": true
+    },
+    {
+      "id": "m64.backend.email.breaker-clears-sync-async",
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "email OTP breaker clears sync and all async Redis clients",
+      "found": true
+    },
+    {
+      "id": "m64.member.canonical.cycle-closed",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/canonical.ts",
+      "meaning": "canonical serialization fails closed on cycles",
+      "found": true
+    },
+    {
+      "id": "m64.member.canonical.depth-closed",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/canonical.ts",
+      "meaning": "canonical serialization fails closed at the depth budget",
+      "found": true
+    },
+    {
+      "id": "m64.member.canonical.array-cap-exact",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/canonical.ts",
+      "meaning": "the canonical array cap is exactly 4096 items",
+      "found": true
+    },
+    {
+      "id": "m64.member.canonical.array-over-cap",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/canonical.ts",
+      "meaning": "arrays over the canonical cap are rejected",
+      "found": true
+    },
+    {
+      "id": "m64.member.canonical.node-budget",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/canonical.ts",
+      "meaning": "canonical serialization enforces a total node budget",
+      "found": true
+    },
+    {
+      "id": "m64.member.canonical.sorted-keys",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/canonical.ts",
+      "meaning": "canonical object keys are sorted before serialization",
+      "found": true
+    },
+    {
+      "id": "m64.member.canonical.undefined-shape",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/canonical.ts",
+      "meaning": "undefined object fields drop while array holes become null",
+      "found": true
+    },
+    {
+      "id": "m64.member.canonical.shared-not-cycle",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/canonical.ts",
+      "meaning": "container ancestry is removed on exit so shared noncyclic references are accepted",
+      "found": true
+    },
+    {
+      "id": "m64.member.mcp.private-bounded-nofollow-read",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "approval reads are private bounded and no-follow",
+      "found": true
+    },
+    {
+      "id": "m64.member.mcp.malformed-pruned",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "malformed or implausible approvals are unlinked during pruning",
+      "found": true
+    },
+    {
+      "id": "m64.member.mcp.oversize-pruned",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "oversize approval files fail the bounded read and become prune candidates",
+      "found": true
+    },
+    {
+      "id": "m64.member.mcp.loose-mode-pruned",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "loose-mode approval files are not trusted",
+      "found": true
+    },
+    {
+      "id": "m64.member.mcp.symlink-victim-preserved",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "approval pruning unlinks only the approval directory entry",
+      "found": true
+    },
+    {
+      "id": "m64.member.mcp.prune-before-write-cap",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "approval pruning to 63 precedes the new write for a cap of 64",
+      "found": true
+    },
+    {
+      "id": "m64.member.mcp.issue-chain-serialized",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "approval issuance is serialized per resolved state directory",
+      "found": true
+    },
+    {
+      "id": "m64.member.mcp.consume-single-use",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "exact approval consumption is single-use and always removes the claim",
+      "found": true
+    },
+    {
+      "id": "m64.member.mcp.mismatch-retained",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "room or text mismatch does not consume an approval",
+      "found": true
+    },
+    {
+      "id": "m64.member.mcp.expired-unlinked",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "expired or implausible approvals unlink and fail",
+      "found": true
+    },
+    {
+      "id": "m64.member.pairing.private-bounded-nofollow-read",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "pairing ownership reads are private bounded and no-follow",
+      "found": true
+    },
+    {
+      "id": "m64.member.pairing.oversize-no-key-delete",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "unreadable or oversize ownership metadata cannot authorize key deletion",
+      "found": true
+    },
+    {
+      "id": "m64.member.pairing.wrong-seat-no-cleanup",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "wrong-seat ownership metadata authorizes neither key deletion nor ownership unlink",
+      "found": true
+    },
+    {
+      "id": "m64.member.secure.invalid-maxbytes-before-open",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "invalid maxBytes rejects before the file open",
+      "found": true
+    },
+    {
+      "id": "m64.member.secure.private-requires-maxbytes",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "private state reads require a byte cap",
+      "found": true
+    },
+    {
+      "id": "m64.member.secure.symlink-refused",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "state-file symlinks are refused without following",
+      "found": true
+    },
+    {
+      "id": "m64.member.history.invalid-maxpages-before-conversation",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "invalid maxPages rejects before conversation paging",
+      "found": true
+    },
+    {
+      "id": "m64.member.history.unsafe-number-rejected",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "unsafe numeric history timestamps are rejected",
+      "found": true
+    },
+    {
+      "id": "m64.member.history.nondigit-string-rejected",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "nondigit or overlong string timestamps are rejected",
+      "found": true
+    },
+    {
+      "id": "m64.member.history.negative-bigint-rejected",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "negative bigint history timestamps are rejected",
+      "found": true
+    },
+    {
+      "id": "m64.member.history.invalid-fallback-date-rejected",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "invalid fallback dates are rejected",
+      "found": true
+    },
+    {
+      "id": "m64.member.history.zero-cursor-overlap-deduped",
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "zero cursors clamp and overlap is deduplicated",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.hidden-input-keyboard",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "the hidden file input is aria-hidden and untabbable",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.trigger-budget-disclosure",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "the trigger and note disclose the 10 MB end-to-end budget",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.disabled-choice-noop",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "disabled or empty file choices return before any read",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.oversize-before-read",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "oversize files return before startEncryption and arrayBuffer reads",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.oversize-aborts-no-retry",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "oversize selection aborts in-flight encryption and stores no retry file",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.stale-arraybuffer-no-ready",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "stale or aborted arrayBuffer completion returns before encryption and ready",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.abort-quiet",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "XMTP aborts return without an error card",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.chunked-abort-quiet",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "chunked aborts return without an error card",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.stale-progress-ignored",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "stale or aborted progress callbacks return before setState",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.progress-stays-encrypting",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "progress updates only inside the encrypting state",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.inline-threshold-exact",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "the inline/chunk decision is delegated to the exact size threshold",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.chunked-plus-one",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "files selected for chunking use the chunked encryption path",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.chunks-register-before-ready",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "outbound chunks register before the ready callback",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.ready-ciphertext-no-plaintext",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "the ready payload carries ciphertext envelope and key metadata rather than source bytes",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.failure-retry-original-not-sent",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "encryption failure keeps the file and states the original was not sent",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.unknown-failure-generic",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "unknown encryption failure uses generic safe copy",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.retry-same-file",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "encryption retry reuses the same stored failed file",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.cancel-generation-focus",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "cancel bumps generation aborts resets input and restores focus",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.attachment.send-cancel-prepared-id",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "sending cancellation targets the prepared attachment id",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.menu.below-exact-delta",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/composerMenuScroll.ts",
+      "meaning": "below-visible options scroll downward by the exact overflow delta",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.menu.above-exact-delta",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/composerMenuScroll.ts",
+      "meaning": "above-visible options scroll upward by the exact overflow delta",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.menu.visible-noop",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/composerMenuScroll.ts",
+      "meaning": "fully visible options fall through without a scroll write",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.menu.no-listbox-noop",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/composerMenuScroll.ts",
+      "meaning": "an option outside a listbox is a noop",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.menu.command-uses-utility",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerCommandMenu.tsx",
+      "meaning": "the command menu uses the nearest-listbox scroll utility",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.menu.mention-uses-utility",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/MentionPicker.tsx",
+      "meaning": "the mention menu uses the nearest-listbox scroll utility",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.menu.command-option-id-uri-encoded",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/ComposerCommandMenu.tsx",
+      "meaning": "command option ids are namespaced and URI encoded",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.shell.clearance-ceiling-plus-eight",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/RoomShell.tsx",
+      "meaning": "dock clearance is the ceiling height plus eight pixels",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.shell.zero-height-no-clearance",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/RoomShell.tsx",
+      "meaning": "zero-height docks do not write composer clearance",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.shell.resize-cleanup",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/RoomShell.tsx",
+      "meaning": "room shell cleanup disconnects the observer and resize listener",
+      "found": true
+    },
+    {
+      "id": "m64.frontend.shell.drawer-focus-cancel-close",
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary",
+      "path": "frontend/src/components/room/RoomShell.tsx",
+      "meaning": "the drawer focuses its close control and cancel routes to close",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -61121,6 +61751,1176 @@
       "shortest_counterexample": "1. evaluate the room revocation and seat lifecycle boundary  →  lifecycle63[cloud-renew-active-only, out=done, rejected=False, status=paused]\nviolation-state: lifecycle63[cloud-renew-active-only, out=done, rejected=False, status=paused]",
       "counterexample_actions": [
         "evaluate the room revocation and seat lifecycle boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary/missing-permission-allows-ingest",
+      "invariant": "mutation allowing a missing helper permission ingests cross-room activity",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 117B backend activity and Redis recovery boundary  →  backend64[missing-permission-rejected, status=0, writes=1, clients=0, order=()]\nviolation-state: backend64[missing-permission-rejected, status=0, writes=1, clients=0, order=()]",
+      "counterexample_actions": [
+        "evaluate the Wave 117B backend activity and Redis recovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary/viewer-permission-allows-ingest",
+      "invariant": "mutation allowing a viewer to ingest escalates read-only membership",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 117B backend activity and Redis recovery boundary  →  backend64[viewer-permission-rejected, status=0, writes=1, clients=0, order=()]\nviolation-state: backend64[viewer-permission-rejected, status=0, writes=1, clients=0, order=()]",
+      "counterexample_actions": [
+        "evaluate the Wave 117B backend activity and Redis recovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary/inactive-room-allows-ingest",
+      "invariant": "mutation writing into an inactive room resurrects a closed activity surface",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 117B backend activity and Redis recovery boundary  →  backend64[inactive-room-rejected, status=0, writes=1, clients=0, order=()]\nviolation-state: backend64[inactive-room-rejected, status=0, writes=1, clients=0, order=()]",
+      "counterexample_actions": [
+        "evaluate the Wave 117B backend activity and Redis recovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary/permission-row-read-twice",
+      "invariant": "mutation rereading the permission row reintroduces the hot-path duplicate query",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 117B backend activity and Redis recovery boundary  →  backend64[permission-row-reused-once, status=0, writes=0, clients=0, order=()]\nviolation-state: backend64[permission-row-reused-once, status=0, writes=0, clients=0, order=()]",
+      "counterexample_actions": [
+        "evaluate the Wave 117B backend activity and Redis recovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary/actor-base-identities-case-sensitive",
+      "invariant": "mutation case-sensitive base identities either rejects the owner or admits a case-variant",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 117B backend activity and Redis recovery boundary  →  backend64[actor-base-identities-lowercase, status=0, writes=0, clients=0, order=()]\nviolation-state: backend64[actor-base-identities-lowercase, status=0, writes=0, clients=0, order=()]",
+      "counterexample_actions": [
+        "evaluate the Wave 117B backend activity and Redis recovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary/owner-xmtp-actor-case-sensitive",
+      "invariant": "mutation case-sensitive owner XMTP matching admits or rejects the wrong actor",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 117B backend activity and Redis recovery boundary  →  backend64[owner-xmtp-actor-lowercase, status=0, writes=0, clients=0, order=()]\nviolation-state: backend64[owner-xmtp-actor-lowercase, status=0, writes=0, clients=0, order=()]",
+      "counterexample_actions": [
+        "evaluate the Wave 117B backend activity and Redis recovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary/seat-actor-identities-case-sensitive",
+      "invariant": "mutation case-sensitive seat aliases break the helper actor boundary",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 117B backend activity and Redis recovery boundary  →  backend64[seat-actor-identities-lowercase, status=0, writes=0, clients=0, order=()]\nviolation-state: backend64[seat-actor-identities-lowercase, status=0, writes=0, clients=0, order=()]",
+      "counterexample_actions": [
+        "evaluate the Wave 117B backend activity and Redis recovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary/foreign-actor-accepted",
+      "invariant": "mutation accepting a foreign actor forges another identity in the activity ledger",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 117B backend activity and Redis recovery boundary  →  backend64[foreign-actor-no-write, status=0, writes=1, clients=0, order=()]\nviolation-state: backend64[foreign-actor-no-write, status=0, writes=1, clients=0, order=()]",
+      "counterexample_actions": [
+        "evaluate the Wave 117B backend activity and Redis recovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary/system-actor-rejected",
+      "invariant": "mutation rejecting the exact system actor breaks legitimate system activity",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 117B backend activity and Redis recovery boundary  →  backend64[system-actor-exact-positive, status=403, writes=0, clients=0, order=()]\nviolation-state: backend64[system-actor-exact-positive, status=403, writes=0, clients=0, order=()]",
+      "counterexample_actions": [
+        "evaluate the Wave 117B backend activity and Redis recovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary/system-kind-blanket-acceptance",
+      "invariant": "mutation treating system kind as blanket authorization forges arbitrary actors",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 117B backend activity and Redis recovery boundary  →  backend64[system-id-not-blanket, status=0, writes=1, clients=0, order=()]\nviolation-state: backend64[system-id-not-blanket, status=0, writes=1, clients=0, order=()]",
+      "counterexample_actions": [
+        "evaluate the Wave 117B backend activity and Redis recovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary/active-seat-signer-rejected",
+      "invariant": "mutation rejecting a live seat signer prevents legitimate checkpoint recovery",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 117B backend activity and Redis recovery boundary  →  backend64[active-seat-signer-accepted, status=403, writes=0, clients=0, order=()]\nviolation-state: backend64[active-seat-signer-accepted, status=403, writes=0, clients=0, order=()]",
+      "counterexample_actions": [
+        "evaluate the Wave 117B backend activity and Redis recovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary/paused-seat-signer-allowed",
+      "invariant": "mutation letting a paused seat sign revokes the pause boundary",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 117B backend activity and Redis recovery boundary  →  backend64[paused-seat-signer-excluded, status=0, writes=1, clients=0, order=()]\nviolation-state: backend64[paused-seat-signer-excluded, status=0, writes=1, clients=0, order=()]",
+      "counterexample_actions": [
+        "evaluate the Wave 117B backend activity and Redis recovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary/removed-seat-signer-allowed",
+      "invariant": "mutation letting a removed seat sign resurrects revoked access",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 117B backend activity and Redis recovery boundary  →  backend64[removed-seat-signer-excluded, status=0, writes=1, clients=0, order=()]\nviolation-state: backend64[removed-seat-signer-excluded, status=0, writes=1, clients=0, order=()]",
+      "counterexample_actions": [
+        "evaluate the Wave 117B backend activity and Redis recovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary/owner-xmtp-signer-omitted",
+      "invariant": "mutation omitting the owner signer rejects valid recovery anchors",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 117B backend activity and Redis recovery boundary  →  backend64[owner-xmtp-signer-included, status=403, writes=0, clients=0, order=()]\nviolation-state: backend64[owner-xmtp-signer-included, status=403, writes=0, clients=0, order=()]",
+      "counterexample_actions": [
+        "evaluate the Wave 117B backend activity and Redis recovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary/foreign-signer-accepted",
+      "invariant": "mutation accepting a foreign checkpoint signer forges ledger anchors",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 117B backend activity and Redis recovery boundary  →  backend64[foreign-signer-no-write, status=0, writes=1, clients=0, order=()]\nviolation-state: backend64[foreign-signer-no-write, status=0, writes=1, clients=0, order=()]",
+      "counterexample_actions": [
+        "evaluate the Wave 117B backend activity and Redis recovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary/stream-owner-case-sensitive-or-rebindable",
+      "invariant": "mutation rebinding stream ownership lets a case-variant hijack the ledger",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 117B backend activity and Redis recovery boundary  →  backend64[stream-owner-pinned-case-insensitive, status=0, writes=1, clients=0, order=()]\nviolation-state: backend64[stream-owner-pinned-case-insensitive, status=0, writes=1, clients=0, order=()]",
+      "counterexample_actions": [
+        "evaluate the Wave 117B backend activity and Redis recovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary/checkpoint-head-regression-accepted",
+      "invariant": "mutation accepting a regressing head rewinds the checkpoint chain",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 117B backend activity and Redis recovery boundary  →  backend64[checkpoint-head-regression-conflict, status=0, writes=1, clients=0, order=()]\nviolation-state: backend64[checkpoint-head-regression-conflict, status=0, writes=1, clients=0, order=()]",
+      "counterexample_actions": [
+        "evaluate the Wave 117B backend activity and Redis recovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary/same-head-duplicate-writes",
+      "invariant": "mutation rewriting an identical checkpoint breaks idempotent retry semantics",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 117B backend activity and Redis recovery boundary  →  backend64[same-head-duplicate-idempotent, status=0, writes=1, clients=0, order=()]\nviolation-state: backend64[same-head-duplicate-idempotent, status=0, writes=1, clients=0, order=()]",
+      "counterexample_actions": [
+        "evaluate the Wave 117B backend activity and Redis recovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary/same-head-conflict-overwrites",
+      "invariant": "mutation overwriting a conflicting same-sequence head destroys fork evidence",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 117B backend activity and Redis recovery boundary  →  backend64[same-head-conflict, status=0, writes=1, clients=0, order=()]\nviolation-state: backend64[same-head-conflict, status=0, writes=1, clients=0, order=()]",
+      "counterexample_actions": [
+        "evaluate the Wave 117B backend activity and Redis recovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary/concurrent-insert-without-rollback",
+      "invariant": "mutation skipping rollback after an insert race poisons the batch transaction",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 117B backend activity and Redis recovery boundary  →  backend64[concurrent-insert-rollback-conflict, status=409, writes=1, clients=0, order=()]\nviolation-state: backend64[concurrent-insert-rollback-conflict, status=409, writes=1, clients=0, order=()]",
+      "counterexample_actions": [
+        "evaluate the Wave 117B backend activity and Redis recovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary/checkpoint-room-lock-after-write",
+      "invariant": "mutation taking room locks after writes races first-stream ownership claims",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 117B backend activity and Redis recovery boundary  →  backend64[checkpoint-room-lock-order, status=0, writes=1, clients=0, order=()]\nviolation-state: backend64[checkpoint-room-lock-order, status=0, writes=1, clients=0, order=()]",
+      "counterexample_actions": [
+        "evaluate the Wave 117B backend activity and Redis recovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary/batched-tie-item-id-asc",
+      "invariant": "mutation ascending tie order makes home and room feeds disagree",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 117B backend activity and Redis recovery boundary  →  backend64[batched-tie-item-id-desc, status=0, writes=0, clients=0, order=('evt:a1', 'evt:z9')]\nviolation-state: backend64[batched-tie-item-id-desc, status=0, writes=0, clients=0, order=('evt:a1', 'evt:z9')]",
+      "counterexample_actions": [
+        "evaluate the Wave 117B backend activity and Redis recovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary/grouped-feed-sort-ascending",
+      "invariant": "mutation oldest-first ordering hides fresh activity behind the cap",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 117B backend activity and Redis recovery boundary  →  backend64[grouped-feed-sort-limit, status=0, writes=0, clients=0, order=('old', 'new-a')]\nviolation-state: backend64[grouped-feed-sort-limit, status=0, writes=0, clients=0, order=('old', 'new-a')]",
+      "counterexample_actions": [
+        "evaluate the Wave 117B backend activity and Redis recovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary/xmtp-approval-title-leaks",
+      "invariant": "mutation retaining XMTP approval titles leaks encrypted-room plaintext metadata",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 117B backend activity and Redis recovery boundary  →  backend64[xmtp-title-omitted-plaintext-retained, status=0, writes=0, clients=0, order=()]\nviolation-state: backend64[xmtp-title-omitted-plaintext-retained, status=0, writes=0, clients=0, order=()]",
+      "counterexample_actions": [
+        "evaluate the Wave 117B backend activity and Redis recovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary/hyphenated-capability-token-missed",
+      "invariant": "mutation missing a hyphenated capability token stores a live secret in workstream metadata",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 117B backend activity and Redis recovery boundary  →  backend64[hyphenated-capability-token-rejected, status=0, writes=0, clients=0, order=()]\nviolation-state: backend64[hyphenated-capability-token-rejected, status=0, writes=0, clients=0, order=()]",
+      "counterexample_actions": [
+        "evaluate the Wave 117B backend activity and Redis recovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary/redis-same-loop-recreates",
+      "invariant": "mutation recreating clients on one loop multiplies connections and loses single ownership",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 117B backend activity and Redis recovery boundary  →  backend64[redis-same-loop-reused, status=0, writes=0, clients=2, order=()]\nviolation-state: backend64[redis-same-loop-reused, status=0, writes=0, clients=2, order=()]",
+      "counterexample_actions": [
+        "evaluate the Wave 117B backend activity and Redis recovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary/redis-loops-share-client",
+      "invariant": "mutation sharing one Redis client across loops reintroduces cross-loop invalidation",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 117B backend activity and Redis recovery boundary  →  backend64[redis-distinct-loops-isolated, status=0, writes=0, clients=1, order=()]\nviolation-state: backend64[redis-distinct-loops-isolated, status=0, writes=0, clients=1, order=()]",
+      "counterexample_actions": [
+        "evaluate the Wave 117B backend activity and Redis recovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary/redis-trip-keeps-stale-loop-clients",
+      "invariant": "mutation retaining stale loop clients after a breaker trip reuses broken connections",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 117B backend activity and Redis recovery boundary  →  backend64[redis-trip-clears-every-loop, status=0, writes=0, clients=2, order=()]\nviolation-state: backend64[redis-trip-clears-every-loop, status=0, writes=0, clients=2, order=()]",
+      "counterexample_actions": [
+        "evaluate the Wave 117B backend activity and Redis recovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary/redis-concurrent-create-not-singleflight",
+      "invariant": "mutation racing same-loop creation leaks duplicate Redis clients",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 117B backend activity and Redis recovery boundary  →  backend64[redis-same-loop-singleflight, status=0, writes=0, clients=2, order=()]\nviolation-state: backend64[redis-same-loop-singleflight, status=0, writes=0, clients=2, order=()]",
+      "counterexample_actions": [
+        "evaluate the Wave 117B backend activity and Redis recovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-activity-checkpoint-redis-recovery-boundary/email-breaker-keeps-sync-client",
+      "invariant": "mutation keeping the sync OTP client after a trip reuses a broken Redis connection",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 117B backend activity and Redis recovery boundary  →  backend64[email-breaker-clears-sync-and-async, status=0, writes=0, clients=0, order=()]\nviolation-state: backend64[email-breaker-clears-sync-and-async, status=0, writes=0, clients=0, order=()]",
+      "counterexample_actions": [
+        "evaluate the Wave 117B backend activity and Redis recovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary/canonical-cycle-serializes",
+      "invariant": "mutation serializing a cyclic value makes hashing depend on stack-overflow behavior",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 119D member canonical secure-file and history boundary  →  member64[canonical-cycle-rejected, rejected=False, error=-, files=0, after=-1]\nviolation-state: member64[canonical-cycle-rejected, rejected=False, error=-, files=0, after=-1]",
+      "counterexample_actions": [
+        "evaluate the Wave 119D member canonical secure-file and history boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary/canonical-depth-unbounded",
+      "invariant": "mutation removing the depth budget lets hostile input exhaust the serializer stack",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 119D member canonical secure-file and history boundary  →  member64[canonical-depth-exhaustion-rejected, rejected=False, error=-, files=0, after=-1]\nviolation-state: member64[canonical-depth-exhaustion-rejected, rejected=False, error=-, files=0, after=-1]",
+      "counterexample_actions": [
+        "evaluate the Wave 119D member canonical secure-file and history boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary/canonical-array-cap-off-by-one",
+      "invariant": "mutation rejecting the exact cap breaks valid canonical payloads at the boundary",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 119D member canonical secure-file and history boundary  →  member64[canonical-array-exact-cap-accepted, rejected=True, error=-, files=0, after=-1]\nviolation-state: member64[canonical-array-exact-cap-accepted, rejected=True, error=-, files=0, after=-1]",
+      "counterexample_actions": [
+        "evaluate the Wave 119D member canonical secure-file and history boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary/canonical-array-over-cap-accepted",
+      "invariant": "mutation accepting over-cap arrays turns canonicalization into a memory delivery surface",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 119D member canonical secure-file and history boundary  →  member64[canonical-array-over-cap-rejected, rejected=False, error=-, files=0, after=-1]\nviolation-state: member64[canonical-array-over-cap-rejected, rejected=False, error=-, files=0, after=-1]",
+      "counterexample_actions": [
+        "evaluate the Wave 119D member canonical secure-file and history boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary/canonical-node-budget-unbounded",
+      "invariant": "mutation removing the node budget lets structurally exhausting values through",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 119D member canonical secure-file and history boundary  →  member64[canonical-node-budget-rejected, rejected=False, error=-, files=0, after=-1]\nviolation-state: member64[canonical-node-budget-rejected, rejected=False, error=-, files=0, after=-1]",
+      "counterexample_actions": [
+        "evaluate the Wave 119D member canonical secure-file and history boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary/canonical-key-order-unstable",
+      "invariant": "mutation unstable key ordering breaks cross-party hash agreement",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 119D member canonical secure-file and history boundary  →  member64[canonical-key-order-deterministic, rejected=False, error=-, files=0, after=-1]\nviolation-state: member64[canonical-key-order-deterministic, rejected=False, error=-, files=0, after=-1]",
+      "counterexample_actions": [
+        "evaluate the Wave 119D member canonical secure-file and history boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary/canonical-undefined-shape-changed",
+      "invariant": "mutation changing undefined canonical shape breaks JSON-compatible canonicalization",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 119D member canonical secure-file and history boundary  →  member64[canonical-undefined-shape, rejected=False, error=-, files=0, after=-1]\nviolation-state: member64[canonical-undefined-shape, rejected=False, error=-, files=0, after=-1]",
+      "counterexample_actions": [
+        "evaluate the Wave 119D member canonical secure-file and history boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary/canonical-shared-reference-rejected",
+      "invariant": "mutation treating shared noncyclic references as cycles rejects valid payloads",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 119D member canonical secure-file and history boundary  →  member64[canonical-shared-noncycle-accepted, rejected=True, error=canonical_json_unsupported, files=0, after=-1]\nviolation-state: member64[canonical-shared-noncycle-accepted, rejected=True, error=canonical_json_unsupported, files=0, after=-1]",
+      "counterexample_actions": [
+        "evaluate the Wave 119D member canonical secure-file and history boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary/mcp-approval-unbounded-follow-read",
+      "invariant": "mutation reading approvals through unbounded symlink-following IO reopens file substitution attacks",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 119D member canonical secure-file and history boundary  →  member64[mcp-valid-private-approval-read, rejected=False, error=-, files=0, after=-1]\nviolation-state: member64[mcp-valid-private-approval-read, rejected=False, error=-, files=0, after=-1]",
+      "counterexample_actions": [
+        "evaluate the Wave 119D member canonical secure-file and history boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary/mcp-malformed-approval-retained",
+      "invariant": "mutation retaining malformed approvals lets bad files consume the approval cap",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 119D member canonical secure-file and history boundary  →  member64[mcp-malformed-approval-pruned, rejected=False, error=-, files=2, after=-1]\nviolation-state: member64[mcp-malformed-approval-pruned, rejected=False, error=-, files=2, after=-1]",
+      "counterexample_actions": [
+        "evaluate the Wave 119D member canonical secure-file and history boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary/mcp-oversize-approval-retained",
+      "invariant": "mutation retaining oversize approvals defeats the bounded state-file contract",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 119D member canonical secure-file and history boundary  →  member64[mcp-oversize-approval-pruned, rejected=False, error=-, files=2, after=-1]\nviolation-state: member64[mcp-oversize-approval-pruned, rejected=False, error=-, files=2, after=-1]",
+      "counterexample_actions": [
+        "evaluate the Wave 119D member canonical secure-file and history boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary/mcp-loose-mode-approval-retained",
+      "invariant": "mutation retaining world-readable approvals trusts secrets exposed to other users",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 119D member canonical secure-file and history boundary  →  member64[mcp-loose-mode-approval-pruned, rejected=False, error=-, files=2, after=-1]\nviolation-state: member64[mcp-loose-mode-approval-pruned, rejected=False, error=-, files=2, after=-1]",
+      "counterexample_actions": [
+        "evaluate the Wave 119D member canonical secure-file and history boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary/mcp-symlink-victim-deleted",
+      "invariant": "mutation deleting through a symlink destroys a victim approval outside the state directory",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 119D member canonical secure-file and history boundary  →  member64[mcp-symlink-victim-preserved, rejected=False, error=-, files=0, after=-1]\nviolation-state: member64[mcp-symlink-victim-preserved, rejected=False, error=-, files=0, after=-1]",
+      "counterexample_actions": [
+        "evaluate the Wave 119D member canonical secure-file and history boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary/mcp-write-before-prune-over-cap",
+      "invariant": "mutation writing before pruning exceeds the approval-file cap",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 119D member canonical secure-file and history boundary  →  member64[mcp-prune-before-write-cap, rejected=False, error=-, files=65, after=-1]\nviolation-state: member64[mcp-prune-before-write-cap, rejected=False, error=-, files=65, after=-1]",
+      "counterexample_actions": [
+        "evaluate the Wave 119D member canonical secure-file and history boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary/mcp-issue-chain-parallel",
+      "invariant": "mutation parallel issuance races pruning and writes in one state directory",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 119D member canonical secure-file and history boundary  →  member64[mcp-issue-chain-serialized, rejected=False, error=-, files=0, after=-1]\nviolation-state: member64[mcp-issue-chain-serialized, rejected=False, error=-, files=0, after=-1]",
+      "counterexample_actions": [
+        "evaluate the Wave 119D member canonical secure-file and history boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary/mcp-consume-replayable",
+      "invariant": "mutation replayable approval consumption permits duplicate sends",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 119D member canonical secure-file and history boundary  →  member64[mcp-consume-exact-single-use, rejected=False, error=-, files=0, after=-1]\nviolation-state: member64[mcp-consume-exact-single-use, rejected=False, error=-, files=0, after=-1]",
+      "counterexample_actions": [
+        "evaluate the Wave 119D member canonical secure-file and history boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary/mcp-consume-mismatch-consumes",
+      "invariant": "mutation consuming on room or text mismatch burns another approval",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 119D member canonical secure-file and history boundary  →  member64[mcp-consume-mismatch-retained, rejected=False, error=-, files=0, after=-1]\nviolation-state: member64[mcp-consume-mismatch-retained, rejected=False, error=-, files=0, after=-1]",
+      "counterexample_actions": [
+        "evaluate the Wave 119D member canonical secure-file and history boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary/mcp-expired-approval-retained-or-accepted",
+      "invariant": "mutation accepting or retaining expired approvals resurrects stale authorization",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 119D member canonical secure-file and history boundary  →  member64[mcp-expired-approval-unlinked, rejected=False, error=-, files=0, after=-1]\nviolation-state: member64[mcp-expired-approval-unlinked, rejected=False, error=-, files=0, after=-1]",
+      "counterexample_actions": [
+        "evaluate the Wave 119D member canonical secure-file and history boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary/pairing-ownership-unbounded-follow-read",
+      "invariant": "mutation unsafe ownership reads let substituted metadata authorize private-key deletion",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 119D member canonical secure-file and history boundary  →  member64[pairing-ownership-private-bounded-read, rejected=False, error=-, files=0, after=-1]\nviolation-state: member64[pairing-ownership-private-bounded-read, rejected=False, error=-, files=0, after=-1]",
+      "counterexample_actions": [
+        "evaluate the Wave 119D member canonical secure-file and history boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary/pairing-oversize-ownership-deletes-key",
+      "invariant": "mutation deleting keys on oversize ownership metadata destroys wallet recovery material",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 119D member canonical secure-file and history boundary  →  member64[pairing-oversize-ownership-no-key-delete, rejected=False, error=-, files=0, after=-1]\nviolation-state: member64[pairing-oversize-ownership-no-key-delete, rejected=False, error=-, files=0, after=-1]",
+      "counterexample_actions": [
+        "evaluate the Wave 119D member canonical secure-file and history boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary/pairing-wrong-seat-deletes-key",
+      "invariant": "mutation honoring wrong-seat ownership deletes another seat's generated keys",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 119D member canonical secure-file and history boundary  →  member64[pairing-wrong-seat-no-delete-or-unlink, rejected=False, error=-, files=0, after=-1]\nviolation-state: member64[pairing-wrong-seat-no-delete-or-unlink, rejected=False, error=-, files=0, after=-1]",
+      "counterexample_actions": [
+        "evaluate the Wave 119D member canonical secure-file and history boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary/secure-invalid-maxbytes-opens",
+      "invariant": "mutation opening before maxBytes validation performs IO for an invalid boundary",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 119D member canonical secure-file and history boundary  →  member64[secure-invalid-maxbytes-before-open, rejected=False, error=-, files=0, after=-1]\nviolation-state: member64[secure-invalid-maxbytes-before-open, rejected=False, error=-, files=0, after=-1]",
+      "counterexample_actions": [
+        "evaluate the Wave 119D member canonical secure-file and history boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary/secure-private-without-maxbytes-opens",
+      "invariant": "mutation allowing private reads without a cap removes the bounded-read invariant",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 119D member canonical secure-file and history boundary  →  member64[secure-private-requires-maxbytes, rejected=False, error=-, files=0, after=-1]\nviolation-state: member64[secure-private-requires-maxbytes, rejected=False, error=-, files=0, after=-1]",
+      "counterexample_actions": [
+        "evaluate the Wave 119D member canonical secure-file and history boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary/secure-symlink-read-followed",
+      "invariant": "mutation following a state-file symlink reads attacker-selected local files",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 119D member canonical secure-file and history boundary  →  member64[secure-symlink-read-refused, rejected=False, error=-, files=0, after=-1]\nviolation-state: member64[secure-symlink-read-refused, rejected=False, error=-, files=0, after=-1]",
+      "counterexample_actions": [
+        "evaluate the Wave 119D member canonical secure-file and history boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary/history-invalid-maxpages-calls-conversation",
+      "invariant": "mutation paging with invalid maxPages reaches the XMTP conversation boundary",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 119D member canonical secure-file and history boundary  →  member64[history-invalid-maxpages-before-conversation, rejected=False, error=-, files=0, after=-1]\nviolation-state: member64[history-invalid-maxpages-before-conversation, rejected=False, error=-, files=0, after=-1]",
+      "counterexample_actions": [
+        "evaluate the Wave 119D member canonical secure-file and history boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary/history-unsafe-number-coerced",
+      "invariant": "mutation coercing unsafe timestamp numbers corrupts nanosecond cursors",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 119D member canonical secure-file and history boundary  →  member64[history-unsafe-number-rejected, rejected=False, error=-, files=0, after=-1]\nviolation-state: member64[history-unsafe-number-rejected, rejected=False, error=-, files=0, after=-1]",
+      "counterexample_actions": [
+        "evaluate the Wave 119D member canonical secure-file and history boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary/history-nondigit-string-coerced",
+      "invariant": "mutation coercing nondigit timestamp strings corrupts history ordering",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 119D member canonical secure-file and history boundary  →  member64[history-nondigit-string-rejected, rejected=False, error=-, files=0, after=-1]\nviolation-state: member64[history-nondigit-string-rejected, rejected=False, error=-, files=0, after=-1]",
+      "counterexample_actions": [
+        "evaluate the Wave 119D member canonical secure-file and history boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary/history-negative-bigint-accepted",
+      "invariant": "mutation accepting negative bigint timestamps moves cursors before valid history",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 119D member canonical secure-file and history boundary  →  member64[history-negative-bigint-rejected, rejected=False, error=-, files=0, after=-1]\nviolation-state: member64[history-negative-bigint-rejected, rejected=False, error=-, files=0, after=-1]",
+      "counterexample_actions": [
+        "evaluate the Wave 119D member canonical secure-file and history boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary/history-invalid-date-fallback",
+      "invariant": "mutation accepting invalid fallback dates stores poisoned sync cursors",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 119D member canonical secure-file and history boundary  →  member64[history-invalid-fallback-date-rejected, rejected=False, error=-, files=0, after=-1]\nviolation-state: member64[history-invalid-fallback-date-rejected, rejected=False, error=-, files=0, after=-1]",
+      "counterexample_actions": [
+        "evaluate the Wave 119D member canonical secure-file and history boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119d-member-canonical-mcp-pairing-history-boundary/history-zero-cursor-underflows-or-duplicates",
+      "invariant": "mutation underflowing a zero cursor or duplicating overlap rewrites history recovery",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 119D member canonical secure-file and history boundary  →  member64[history-zero-cursor-overlap-deduped, rejected=False, error=-, files=0, after=-1]\nviolation-state: member64[history-zero-cursor-overlap-deduped, rejected=False, error=-, files=0, after=-1]",
+      "counterexample_actions": [
+        "evaluate the Wave 119D member canonical secure-file and history boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary/hidden-input-keyboard-focusable",
+      "invariant": "mutation making the hidden file input tabbable breaks keyboard navigation",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 111C encrypted attachment shell and keyboard boundary  →  frontend64[hidden-input-keyboard-excluded, ready=0, state=-, scroll=0, clearance=-]\nviolation-state: frontend64[hidden-input-keyboard-excluded, ready=0, state=-, scroll=0, clearance=-]",
+      "counterexample_actions": [
+        "evaluate the Wave 111C encrypted attachment shell and keyboard boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary/trigger-omits-budget-disclosure",
+      "invariant": "mutation omitting the budget disclosure hides the end-to-end attachment limit",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 111C encrypted attachment shell and keyboard boundary  →  frontend64[trigger-discloses-e2ee-budget, ready=0, state=-, scroll=0, clearance=-]\nviolation-state: frontend64[trigger-discloses-e2ee-budget, ready=0, state=-, scroll=0, clearance=-]",
+      "counterexample_actions": [
+        "evaluate the Wave 111C encrypted attachment shell and keyboard boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary/disabled-choice-encrypts",
+      "invariant": "mutation encrypting while disabled violates the composer disabled boundary",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 111C encrypted attachment shell and keyboard boundary  →  frontend64[disabled-choice-noop, ready=0, state=-, scroll=0, clearance=-]\nviolation-state: frontend64[disabled-choice-noop, ready=0, state=-, scroll=0, clearance=-]",
+      "counterexample_actions": [
+        "evaluate the Wave 111C encrypted attachment shell and keyboard boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary/oversize-reads-before-reject",
+      "invariant": "mutation reading oversize files before rejection consumes memory for a file that must never send",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 111C encrypted attachment shell and keyboard boundary  →  frontend64[oversize-before-read, ready=0, state=-, scroll=0, clearance=-]\nviolation-state: frontend64[oversize-before-read, ready=0, state=-, scroll=0, clearance=-]",
+      "counterexample_actions": [
+        "evaluate the Wave 111C encrypted attachment shell and keyboard boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary/oversize-keeps-inflight-or-retry",
+      "invariant": "mutation keeping in-flight encryption or retry state after oversize selection conflates files",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 111C encrypted attachment shell and keyboard boundary  →  frontend64[oversize-aborts-inflight-no-retry, ready=0, state=-, scroll=0, clearance=-]\nviolation-state: frontend64[oversize-aborts-inflight-no-retry, ready=0, state=-, scroll=0, clearance=-]",
+      "counterexample_actions": [
+        "evaluate the Wave 111C encrypted attachment shell and keyboard boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary/stale-arraybuffer-ready",
+      "invariant": "mutation readying a stale arrayBuffer can attach the wrong file after cancellation or replacement",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 111C encrypted attachment shell and keyboard boundary  →  frontend64[stale-arraybuffer-no-ready, ready=1, state=-, scroll=0, clearance=-]\nviolation-state: frontend64[stale-arraybuffer-no-ready, ready=1, state=-, scroll=0, clearance=-]",
+      "counterexample_actions": [
+        "evaluate the Wave 111C encrypted attachment shell and keyboard boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary/aborted-arraybuffer-shows-error",
+      "invariant": "mutation surfacing an intentional abort as an error misleads the user",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 111C encrypted attachment shell and keyboard boundary  →  frontend64[aborted-arraybuffer-no-error, ready=0, state=-, scroll=0, clearance=-]\nviolation-state: frontend64[aborted-arraybuffer-no-error, ready=0, state=-, scroll=0, clearance=-]",
+      "counterexample_actions": [
+        "evaluate the Wave 111C encrypted attachment shell and keyboard boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary/stale-progress-applied",
+      "invariant": "mutation applying stale progress corrupts the live encryption card",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 111C encrypted attachment shell and keyboard boundary  →  frontend64[stale-progress-ignored, ready=0, state=-, scroll=0, clearance=-]\nviolation-state: frontend64[stale-progress-ignored, ready=0, state=-, scroll=0, clearance=-]",
+      "counterexample_actions": [
+        "evaluate the Wave 111C encrypted attachment shell and keyboard boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary/active-progress-leaves-encrypting-state",
+      "invariant": "mutation leaving encrypting state during progress loses the cancelable operation",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 111C encrypted attachment shell and keyboard boundary  →  frontend64[active-progress-preserves-encrypting, ready=0, state=idle, scroll=0, clearance=-]\nviolation-state: frontend64[active-progress-preserves-encrypting, ready=0, state=idle, scroll=0, clearance=-]",
+      "counterexample_actions": [
+        "evaluate the Wave 111C encrypted attachment shell and keyboard boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary/inline-threshold-exact-chunks",
+      "invariant": "mutation chunking at the exact inline threshold changes the transfer boundary unnecessarily",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 111C encrypted attachment shell and keyboard boundary  →  frontend64[inline-threshold-exact-no-chunks, ready=1, state=-, scroll=0, clearance=-]\nviolation-state: frontend64[inline-threshold-exact-no-chunks, ready=1, state=-, scroll=0, clearance=-]",
+      "counterexample_actions": [
+        "evaluate the Wave 111C encrypted attachment shell and keyboard boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary/threshold-plus-one-inline",
+      "invariant": "mutation sending one byte over the threshold inline violates the chunking boundary",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 111C encrypted attachment shell and keyboard boundary  →  frontend64[threshold-plus-one-chunked, ready=1, state=-, scroll=0, clearance=-]\nviolation-state: frontend64[threshold-plus-one-chunked, ready=1, state=-, scroll=0, clearance=-]",
+      "counterexample_actions": [
+        "evaluate the Wave 111C encrypted attachment shell and keyboard boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary/chunk-ready-before-register",
+      "invariant": "mutation calling ready before chunk registration can send uncancellable untracked ciphertext",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 111C encrypted attachment shell and keyboard boundary  →  frontend64[chunk-registered-before-ready, ready=1, state=-, scroll=0, clearance=-]\nviolation-state: frontend64[chunk-registered-before-ready, ready=1, state=-, scroll=0, clearance=-]",
+      "counterexample_actions": [
+        "evaluate the Wave 111C encrypted attachment shell and keyboard boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary/ready-payload-exposes-plaintext",
+      "invariant": "mutation exposing plaintext in the ready payload breaks end-to-end attachment confidentiality",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 111C encrypted attachment shell and keyboard boundary  →  frontend64[ready-payload-no-plaintext, ready=1, state=-, scroll=0, clearance=-]\nviolation-state: frontend64[ready-payload-no-plaintext, ready=1, state=-, scroll=0, clearance=-]",
+      "counterexample_actions": [
+        "evaluate the Wave 111C encrypted attachment shell and keyboard boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary/xmtp-abort-shows-error",
+      "invariant": "mutation treating an XMTP abort as failure creates a false error state",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 111C encrypted attachment shell and keyboard boundary  →  frontend64[xmtp-abort-no-error, ready=0, state=-, scroll=0, clearance=-]\nviolation-state: frontend64[xmtp-abort-no-error, ready=0, state=-, scroll=0, clearance=-]",
+      "counterexample_actions": [
+        "evaluate the Wave 111C encrypted attachment shell and keyboard boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary/chunked-abort-shows-error",
+      "invariant": "mutation treating a chunked abort as failure creates a false error state",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 111C encrypted attachment shell and keyboard boundary  →  frontend64[chunked-abort-no-error, ready=0, state=-, scroll=0, clearance=-]\nviolation-state: frontend64[chunked-abort-no-error, ready=0, state=-, scroll=0, clearance=-]",
+      "counterexample_actions": [
+        "evaluate the Wave 111C encrypted attachment shell and keyboard boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary/failure-drops-retry-or-claims-sent",
+      "invariant": "mutation dropping retry state or omitting not-sent copy loses user data or misrepresents plaintext transmission",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 111C encrypted attachment shell and keyboard boundary  →  frontend64[failure-retry-file-original-not-sent, ready=0, state=-, scroll=0, clearance=-]\nviolation-state: frontend64[failure-retry-file-original-not-sent, ready=0, state=-, scroll=0, clearance=-]",
+      "counterexample_actions": [
+        "evaluate the Wave 111C encrypted attachment shell and keyboard boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary/unknown-failure-leaks-error-detail",
+      "invariant": "mutation surfacing unknown error details can leak local file or crypto internals",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 111C encrypted attachment shell and keyboard boundary  →  frontend64[unknown-failure-generic-safe, ready=0, state=-, scroll=0, clearance=-]\nviolation-state: frontend64[unknown-failure-generic-safe, ready=0, state=-, scroll=0, clearance=-]",
+      "counterexample_actions": [
+        "evaluate the Wave 111C encrypted attachment shell and keyboard boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary/retry-uses-different-file",
+      "invariant": "mutation retrying a different file can encrypt and send content the user did not choose",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 111C encrypted attachment shell and keyboard boundary  →  frontend64[retry-uses-same-file, ready=0, state=-, scroll=0, clearance=-]\nviolation-state: frontend64[retry-uses-same-file, ready=0, state=-, scroll=0, clearance=-]",
+      "counterexample_actions": [
+        "evaluate the Wave 111C encrypted attachment shell and keyboard boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary/cancel-misses-abort-reset-or-focus",
+      "invariant": "mutation incomplete cancellation can resurrect stale encryption or trap focus",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 111C encrypted attachment shell and keyboard boundary  →  frontend64[cancel-generation-abort-input-focus, ready=0, state=idle, scroll=0, clearance=-]\nviolation-state: frontend64[cancel-generation-abort-input-focus, ready=0, state=idle, scroll=0, clearance=-]",
+      "counterexample_actions": [
+        "evaluate the Wave 111C encrypted attachment shell and keyboard boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary/sending-cancel-loses-prepared-id",
+      "invariant": "mutation losing the prepared id makes chunked send cancellation miss its target",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 111C encrypted attachment shell and keyboard boundary  →  frontend64[sending-cancel-uses-prepared-id, ready=0, state=-, scroll=0, clearance=-]\nviolation-state: frontend64[sending-cancel-uses-prepared-id, ready=0, state=-, scroll=0, clearance=-]",
+      "counterexample_actions": [
+        "evaluate the Wave 111C encrypted attachment shell and keyboard boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary/menu-below-scroll-wrong-delta",
+      "invariant": "mutation using the wrong downward delta hides the active composer option",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 111C encrypted attachment shell and keyboard boundary  →  frontend64[menu-below-scroll-delta, ready=0, state=-, scroll=100, clearance=-]\nviolation-state: frontend64[menu-below-scroll-delta, ready=0, state=-, scroll=100, clearance=-]",
+      "counterexample_actions": [
+        "evaluate the Wave 111C encrypted attachment shell and keyboard boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary/menu-above-scroll-wrong-delta",
+      "invariant": "mutation using the wrong upward delta hides the active composer option",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 111C encrypted attachment shell and keyboard boundary  →  frontend64[menu-above-scroll-delta, ready=0, state=-, scroll=120, clearance=-]\nviolation-state: frontend64[menu-above-scroll-delta, ready=0, state=-, scroll=120, clearance=-]",
+      "counterexample_actions": [
+        "evaluate the Wave 111C encrypted attachment shell and keyboard boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary/menu-visible-scrolls",
+      "invariant": "mutation scrolling a visible option causes needless composer jump",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 111C encrypted attachment shell and keyboard boundary  →  frontend64[menu-visible-noop, ready=0, state=-, scroll=140, clearance=-]\nviolation-state: frontend64[menu-visible-noop, ready=0, state=-, scroll=140, clearance=-]",
+      "counterexample_actions": [
+        "evaluate the Wave 111C encrypted attachment shell and keyboard boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary/menu-without-listbox-scrolls-document",
+      "invariant": "mutation scrolling the document without a listbox moves the whole room unexpectedly",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 111C encrypted attachment shell and keyboard boundary  →  frontend64[menu-without-listbox-noop, ready=0, state=-, scroll=40, clearance=-]\nviolation-state: frontend64[menu-without-listbox-noop, ready=0, state=-, scroll=40, clearance=-]",
+      "counterexample_actions": [
+        "evaluate the Wave 111C encrypted attachment shell and keyboard boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary/command-menu-uses-document-scroll",
+      "invariant": "mutation using document scrolling in the command menu moves the room instead of the option list",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 111C encrypted attachment shell and keyboard boundary  →  frontend64[command-menu-uses-local-scroll, ready=0, state=-, scroll=0, clearance=-]\nviolation-state: frontend64[command-menu-uses-local-scroll, ready=0, state=-, scroll=0, clearance=-]",
+      "counterexample_actions": [
+        "evaluate the Wave 111C encrypted attachment shell and keyboard boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary/mention-menu-uses-document-scroll",
+      "invariant": "mutation using document scrolling in the mention menu moves the room instead of the option list",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 111C encrypted attachment shell and keyboard boundary  →  frontend64[mention-menu-uses-local-scroll, ready=0, state=-, scroll=0, clearance=-]\nviolation-state: frontend64[mention-menu-uses-local-scroll, ready=0, state=-, scroll=0, clearance=-]",
+      "counterexample_actions": [
+        "evaluate the Wave 111C encrypted attachment shell and keyboard boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary/dock-clearance-wrong-or-missing",
+      "invariant": "mutation wrong clearance lets the floating dock cover the message stream",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 111C encrypted attachment shell and keyboard boundary  →  frontend64[dock-clearance-ceiling-plus-eight, ready=0, state=-, scroll=0, clearance=180px]\nviolation-state: frontend64[dock-clearance-ceiling-plus-eight, ready=0, state=-, scroll=0, clearance=180px]",
+      "counterexample_actions": [
+        "evaluate the Wave 111C encrypted attachment shell and keyboard boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary/zero-height-clearance-written",
+      "invariant": "mutation writing clearance for a zero-height dock creates phantom stream spacing",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 111C encrypted attachment shell and keyboard boundary  →  frontend64[zero-height-clearance-unwritten, ready=0, state=-, scroll=0, clearance=8px]\nviolation-state: frontend64[zero-height-clearance-unwritten, ready=0, state=-, scroll=0, clearance=8px]",
+      "counterexample_actions": [
+        "evaluate the Wave 111C encrypted attachment shell and keyboard boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary/resize-observer-cleanup-missing",
+      "invariant": "mutation missing observer cleanup leaks room-specific listeners across navigation",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 111C encrypted attachment shell and keyboard boundary  →  frontend64[resize-observer-cleanup, ready=0, state=-, scroll=0, clearance=-]\nviolation-state: frontend64[resize-observer-cleanup, ready=0, state=-, scroll=0, clearance=-]",
+      "counterexample_actions": [
+        "evaluate the Wave 111C encrypted attachment shell and keyboard boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111c-encrypted-attachment-shell-keyboard-boundary/drawer-focus-cancel-broken",
+      "invariant": "mutation breaking drawer focus or cancel handling traps keyboard users in the checklist",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 30,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave 111C encrypted attachment shell and keyboard boundary  →  frontend64[drawer-focus-and-cancel-close, ready=0, state=-, scroll=0, clearance=-]\nviolation-state: frontend64[drawer-focus-and-cancel-close, ready=0, state=-, scroll=0, clearance=-]",
+      "counterexample_actions": [
+        "evaluate the Wave 111C encrypted attachment shell and keyboard boundary"
       ],
       "expected": "counterexample"
     }

@@ -152,6 +152,9 @@ import model63_wave116b_a2a_blocking_compensation_bounds as m63_a2a116b  # noqa:
 import model63_wave118d_member_registry_policy_bounds as m63_member118d  # noqa: E402
 import model63_wave111c_composer_recovery_lifecycle_bounds as m63_composer111c  # noqa: E402
 import model63_room_revocation_seat_cloud_lifecycle_bounds as m63_lifecycle  # noqa: E402
+import model64_wave117b_backend_activity_redis_recovery_bounds as m64_backend117b  # noqa: E402
+import model64_wave119d_member_canonical_mcp_pairing_history_bounds as m64_member119d  # noqa: E402
+import model64_wave111c_encrypted_attachment_shell_keyboard_bounds as m64_frontend111c  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -309,6 +312,9 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m63_member118d.run_checks(mutate=mutate))
     checks.extend(m63_composer111c.run_checks(mutate=mutate))
     checks.extend(m63_lifecycle.run_checks(mutate=mutate))
+    checks.extend(m64_backend117b.run_checks(mutate=mutate))
+    checks.extend(m64_member119d.run_checks(mutate=mutate))
+    checks.extend(m64_frontend111c.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
