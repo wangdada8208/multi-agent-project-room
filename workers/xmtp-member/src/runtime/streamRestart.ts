@@ -3,25 +3,32 @@ export interface StreamRestartOptions {
   capDelayMs?: number;
 }
 
+function restartJitterUnit(raw: number): number {
+  return Number.isFinite(raw) ? Math.min(0.999999, Math.max(0, raw)) : 0.5;
+}
+
 /** 指数退避加 50%–100% 区间抖动；返回值永远不超过 capDelayMs。 */
 export function streamRestartDelayMs(
   failure: number,
   random: () => number = Math.random,
   options: StreamRestartOptions = {}
 ): number {
-  const base = options.baseDelayMs ?? 1_000;
-  const cap = options.capDelayMs ?? 30_000;
+  failure = Number.isFinite(failure) ? Math.max(1, failure) : 1;
+  const baseInput = options.baseDelayMs ?? 1_000;
+  const capInput = options.capDelayMs ?? 30_000;
+  const base = Number.isFinite(baseInput) && baseInput > 0 ? baseInput : 1;
+  const cap = Number.isFinite(capInput) && capInput >= 1 ? capInput : Math.max(1, base);
   const exponential = Math.min(cap, base * 2 ** Math.max(0, failure - 1));
-  const jitter = 0.5 + Math.min(0.999999, Math.max(0, random())) * 0.5;
+  const jitter = 0.5 + restartJitterUnit(random()) * 0.5;
   return Math.max(1, Math.floor(exponential * jitter));
 }
 
-export interface StreamRestartSupervisorDeps extends StreamRestartOptions {
+interface StreamRestartSupervisorDeps extends StreamRestartOptions {
   start: () => Promise<void>;
   stop: () => Promise<void>;
   isStopped: () => boolean;
   random?: () => number;
-  sleep?: (ms: number) => Promise<void>;
+  sleep?: (ms: number, signal?: AbortSignal) => Promise<void>;
   stableMs?: number;
   onStopFailure?: () => void;
 }
@@ -40,6 +47,7 @@ export function createStreamRestartSupervisor(deps: StreamRestartSupervisorDeps)
   let stopped = false;
   let stableTimer: NodeJS.Timeout | undefined;
   let cancelSleep: (() => void) | undefined;
+  const stopController = new AbortController();
 
   const armStableReset = () => {
     if (stableTimer) clearTimeout(stableTimer);
@@ -59,7 +67,13 @@ export function createStreamRestartSupervisor(deps: StreamRestartSupervisorDeps)
     });
     const delay = streamRestartDelayMs(failures, random, deps);
     if (deps.sleep) {
-      await deps.sleep(delay);
+      await Promise.race([
+        deps.sleep(delay, stopController.signal),
+        new Promise<void>((resolve) => {
+          cancelSleep = resolve;
+        }),
+      ]);
+      cancelSleep = undefined;
     } else {
       await new Promise<void>((resolve) => {
         const timer = setTimeout(resolve, delay);
@@ -89,6 +103,12 @@ export function createStreamRestartSupervisor(deps: StreamRestartSupervisorDeps)
       if (!stopped && !deps.isStopped()) queued = true;
       return;
     }
+    if (stopped || deps.isStopped()) {
+      await deps.stop().catch(() => {
+        deps.onStopFailure?.();
+      });
+      return;
+    }
     armStableReset();
   };
 
@@ -113,6 +133,7 @@ export function createStreamRestartSupervisor(deps: StreamRestartSupervisorDeps)
     },
     stop(): void {
       stopped = true;
+      stopController.abort();
       if (stableTimer) clearTimeout(stableTimer);
       cancelSleep?.();
     },

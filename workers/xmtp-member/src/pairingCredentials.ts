@@ -1,11 +1,12 @@
 import { createHash, randomUUID } from "node:crypto";
 import { constants as fsConstants } from "node:fs";
-import { lstat, open, readFile, rename, unlink } from "node:fs/promises";
+import { lstat, open, rename, unlink } from "node:fs/promises";
 import path from "node:path";
 import { readStateFileNoFollow, writeJsonSecure } from "./secureFile.ts";
 
 const ownershipFile = "pairing-keys.json";
 const MAX_PAIRING_OWNERSHIP_BYTES = 16 * 1024;
+const MAX_PAIRING_ENV_BYTES = 64 * 1024;
 const ownedKeys = ["XMTP_WALLET_KEY", "XMTP_DB_ENCRYPTION_KEY"];
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");
 
@@ -24,6 +25,11 @@ function envValues(lines: EnvLine[]): Map<string, string> {
   return values;
 }
 
+function assertSecurePairingEnvInfo(info: { isFile(): boolean; mode: number; size: number }): void {
+  if (!info.isFile() || (info.mode & 0o077)) throw new Error("insecure_pairing_file");
+  if (info.size > MAX_PAIRING_ENV_BYTES) throw new Error("pairing_file_too_large");
+}
+
 async function readSecureEnvFile(envFile: string): Promise<{ contents: string } | null> {
   const handle = await open(envFile, fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW).catch((error: NodeJS.ErrnoException) => {
     if (error.code === "ENOENT") return null;
@@ -32,11 +38,19 @@ async function readSecureEnvFile(envFile: string): Promise<{ contents: string } 
   if (!handle) return null;
   try {
     const info = await handle.stat();
-    if (!info.isFile() || (info.mode & 0o077)) throw new Error("insecure_pairing_file");
-    return { contents: await handle.readFile("utf8") };
+    assertSecurePairingEnvInfo(info);
+    const contents = await handle.readFile("utf8");
+    if (Buffer.byteLength(contents, "utf8") > MAX_PAIRING_ENV_BYTES) throw new Error("pairing_file_too_large");
+    return { contents };
   } finally {
     await handle.close();
   }
+}
+
+async function readFile(envFile: string, _encoding: "utf8"): Promise<string> {
+  const current = await readSecureEnvFile(envFile);
+  if (!current) throw new Error("pairing_changed");
+  return current.contents;
 }
 
 async function replaceEnvFileAtomic(envFile: string, original: string, contents: string): Promise<void> {

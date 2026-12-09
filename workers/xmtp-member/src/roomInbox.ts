@@ -1,7 +1,7 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 import { chmod, lstat, mkdir, readdir, readFile, rm } from "node:fs/promises";
 import path from "node:path";
-import { writeJsonSecure, writeTextSecure } from "./secureFile.ts";
+import { writeJsonSecure, writeTextSecureExclusive as writeTextSecure } from "./secureFile.ts";
 import { boundedUtf8, trustFrame, type MessageSource } from "./trustFrame.ts";
 
 export interface RoomMessage {
@@ -248,8 +248,7 @@ function syncCursorIsAdvance(current: RoomInboxSyncCursor | undefined, next: Roo
   return !current || BigInt(next.sentAtNs) > BigInt(current.sentAtNs);
 }
 
-async function loadOrCreateInboxKey(file: string): Promise<Buffer> {
-  const keyFile = `${file}.key`;
+async function readInboxKey(keyFile: string): Promise<Buffer | null> {
   try {
     const st = await lstat(keyFile);
     if (st.isSymbolicLink() || !st.isFile()) throw new Error("insecure_room_inbox_key_symlink");
@@ -264,11 +263,25 @@ async function loadOrCreateInboxKey(file: string): Promise<Buffer> {
     if (key.length !== 32) throw new Error("corrupt_room_inbox_key");
     return key;
   } catch (error) {
-    if (!isEnoent(error)) throw error;
+    if (isEnoent(error)) return null;
+    throw error;
   }
+}
+
+async function loadOrCreateInboxKey(file: string): Promise<Buffer> {
+  const keyFile = `${file}.key`;
+  const existing = await readInboxKey(keyFile);
+  if (existing) return existing;
   const key = randomBytes(32);
-  await writeTextSecure(keyFile, `${key.toString("base64")}\n`);
-  return key;
+  try {
+    await writeTextSecure(keyFile, `${key.toString("base64")}\n`);
+    return key;
+  } catch (error) {
+    if (!(error instanceof Error && "code" in error && error.code === "EEXIST")) throw error;
+    const winner = await readInboxKey(keyFile);
+    if (winner) return winner;
+    throw new Error("corrupt_room_inbox_key");
+  }
 }
 
 export class RoomInbox {

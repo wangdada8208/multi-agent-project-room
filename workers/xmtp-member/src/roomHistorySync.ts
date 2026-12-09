@@ -18,7 +18,9 @@ export interface HistoryConversationLike {
   }): Promise<HistoryMessageLike[]>;
 }
 
-export interface RoomHistorySyncDeps {
+const MAX_HISTORY_TIE_FETCH_LIMIT = 1_000;
+
+interface RoomHistorySyncDeps {
   conversation: HistoryConversationLike;
   selfInboxId: string;
   inbox: RoomInbox;
@@ -53,25 +55,28 @@ export async function syncRoomHistory(deps: RoomHistorySyncDeps): Promise<{ scan
   const prior = deps.inbox.syncCursor;
   let afterNs = prior ? BigInt(prior.sentAtNs) - 1n : undefined;
   if (afterNs !== undefined && afterNs < 0n) afterNs = 0n;
-  const restored: RoomMessage[] = [];
   const seenIds = new Set<string>(prior ? [prior.messageId] : []);
   let scanned = 0;
-  let maxNs: bigint | null = null;
-  let lastScannedId = "";
+  let captured = 0;
+  let fetchLimit = pageLimit;
+  let previousPageMaxNs: bigint | null = null;
 
   for (let page = 0; page < maxPages; page += 1) {
     const batch = await deps.conversation.messages({
-      limit: pageLimit,
+      limit: fetchLimit,
       direction: 0,
       ...(afterNs !== undefined ? { sentAfterNs: afterNs } : {}),
     });
     if (!batch.length) break;
     scanned += batch.length;
+    const pageRestored: RoomMessage[] = [];
+    let pageMaxNs: bigint | null = null;
+    let pageMaxId = "";
     for (const item of batch) {
       const ns = sentAtNs(item);
-      if (maxNs === null || ns >= maxNs) {
-        maxNs = ns;
-        lastScannedId = item.id;
+      if (pageMaxNs === null || ns >= pageMaxNs) {
+        pageMaxNs = ns;
+        pageMaxId = item.id;
       }
       if (seenIds.has(item.id)) continue;
       seenIds.add(item.id);
@@ -79,21 +84,28 @@ export async function syncRoomHistory(deps: RoomHistorySyncDeps): Promise<{ scan
       const extracted = roomTextForProcessing(item.content);
       if (extracted.hasAttachment && extracted.text.length === 0) continue;
       const sender = await deps.resolveSender(item.senderInboxId);
-      restored.push({
+      pageRestored.push({
         id: item.id,
         text: extracted.text,
         source: deps.sourceFor(sender, item),
         verifiedOwner: deps.verifiedOwner,
       });
     }
-    if (batch.length < pageLimit) break;
-    // 时间戳实际粒度为纳秒，重复概率极低；同页同时间戳的少量重叠由 inbox 去重。
-    afterNs = (maxNs ?? 0n) - 1n;
+    if (pageMaxNs !== null) {
+      await deps.inbox.restore(pageRestored, { syncCursor: { sentAtNs: String(pageMaxNs), messageId: pageMaxId } });
+      captured += pageRestored.length;
+    }
+    if (batch.length < fetchLimit) break;
+    if (pageMaxNs !== null && previousPageMaxNs === pageMaxNs) {
+      if (fetchLimit >= MAX_HISTORY_TIE_FETCH_LIMIT) throw new Error("history_timestamp_tie_overflow");
+      fetchLimit = Math.min(MAX_HISTORY_TIE_FETCH_LIMIT, Math.max(fetchLimit + 1, fetchLimit * 2));
+    } else {
+      fetchLimit = pageLimit;
+    }
+    previousPageMaxNs = pageMaxNs;
+    afterNs = (pageMaxNs ?? 0n) - 1n;
     if (afterNs < 0n) afterNs = 0n;
   }
 
-  if (maxNs !== null) {
-    await deps.inbox.restore(restored, { syncCursor: { sentAtNs: String(maxNs), messageId: lastScannedId } });
-  }
-  return { scanned, captured: restored.length };
+  return { scanned, captured };
 }

@@ -3,24 +3,18 @@ import { Navigate, Route, Routes, useLocation, useParams } from "react-router-do
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { useVisualViewport } from "./hooks/useVisualViewport";
 import { useAuthStore } from "./stores/authStore";
-import { loadAgentsPage, loadApprovalsPage, loadRoomPage } from "./lib/routeLoaders";
+import { loadRoomPage } from "./lib/routeLoaders";
 
 const LandingPage = lazy(() => import("./pages/LandingPage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const HomePage = lazy(() => import("./pages/HomePage"));
 const OnboardingPage = lazy(() => import("./pages/OnboardingPage"));
-const AgentsPage = lazy(() =>
-  loadAgentsPage().then((m) => ({ default: m.AgentsPage })),
-);
-const ApprovalsPage = lazy(() =>
-  loadApprovalsPage().then((m) => ({ default: m.ApprovalsPage })),
-);
+const AgentsPage = lazy(() => import("./pages/AgentsPage"));
+const ApprovalsPage = lazy(() => import("./pages/ApprovalsPage"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 const HelperPage = lazy(() => import("./pages/HelperPage"));
 const SetupPage = lazy(() => import("./pages/SetupPage"));
-const RoomPage = lazy(() =>
-  loadRoomPage().then((m) => ({ default: m.RoomPage })),
-);
+const RoomPage = lazy(() => loadRoomPage());
 const SharedRoomPage = lazy(() => import("./pages/SharedRoomPage"));
 const ConnectDemoPage = lazy(() => import("./pages/ConnectDemoPage"));
 
