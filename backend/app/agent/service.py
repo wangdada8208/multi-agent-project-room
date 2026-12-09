@@ -111,7 +111,17 @@ async def find_username_matches(db: AsyncSession, username: str) -> list[User]:
 
 async def authorize_agent_registration(db: AsyncSession, user: User, name: str) -> str:
     """Require a real, unambiguous agent account; display names confer no rights."""
-    stored_user = await db.get(User, user.id, populate_existing=True) if user is not None else None
+    if user is None:
+        stored_user = None
+    elif db.get_bind().dialect.name == "postgresql":
+        stored_user = (await db.execute(
+            select(User)
+            .where(User.id == user.id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )).scalars().first()
+    else:
+        stored_user = await db.get(User, user.id, populate_existing=True)
     if stored_user is None:
         raise HTTPException(status_code=401, detail="Authentication required")
     if stored_user.user_type != "agent":
