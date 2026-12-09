@@ -1,7 +1,7 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
-import { chmod, lstat, mkdir, readdir, readFile, rm } from "node:fs/promises";
+import { chmod, lstat, mkdir, readdir, rm } from "node:fs/promises";
 import path from "node:path";
-import { writeJsonSecure, writeTextSecureExclusive as writeTextSecure } from "./secureFile.ts";
+import { readStateFileNoFollow, writeJsonSecure, writeTextSecureExclusive as writeTextSecure } from "./secureFile.ts";
 import { boundedUtf8, trustFrame, type MessageSource } from "./trustFrame.ts";
 
 export interface RoomMessage {
@@ -58,6 +58,13 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const MAX_STORED_TEXT_BYTES = 16 * 1024;
 const MAX_STORED_FIELD_BYTES = 256;
 const MAX_STORED_ID_BYTES = 256;
+const MAX_KEY_BYTES = 128;
+const MAX_SNAPSHOT_BYTES = 64 * 1024 * 1024;
+const MAX_SEGMENT_BYTES = 32 * 1024 * 1024;
+const MAX_RESTORE_BATCH = 1_000;
+const MAX_RETENTION = DEFAULT_RETENTION_MESSAGES;
+const MAX_DEDUPE = DEFAULT_DEDUPE_LIMIT;
+const MAX_COMPACTION = 1_024;
 
 function boundedMessageId(value: string): string {
   if (Buffer.byteLength(value, "utf8") <= MAX_STORED_ID_BYTES) return value;
@@ -253,7 +260,8 @@ async function readInboxKey(keyFile: string): Promise<Buffer | null> {
     const st = await lstat(keyFile);
     if (st.isSymbolicLink() || !st.isFile()) throw new Error("insecure_room_inbox_key_symlink");
     if (st.mode & 0o077) throw new Error("insecure_room_inbox_key");
-    const encoded = (await readFile(keyFile, "utf8")).trim();
+    const encoded = (await readStateFileNoFollow(keyFile, "inbox", MAX_KEY_BYTES, { requirePrivate: true }))?.trim();
+    if (encoded === undefined) return null;
     let key: Buffer;
     try {
       key = decodeBase64(encoded);
@@ -315,10 +323,10 @@ export class RoomInbox {
     this.compactionSegments = options.compactionSegments ?? DEFAULT_COMPACTION_SEGMENTS;
     this.now = options.now ?? Date.now;
     this.key = key;
-    if (!Number.isSafeInteger(this.retentionMessages) || this.retentionMessages < 1) throw new Error("invalid_room_inbox_options");
-    if (!Number.isSafeInteger(this.dedupeLimit) || this.dedupeLimit < 1) throw new Error("invalid_room_inbox_options");
-    if (!Number.isSafeInteger(this.compactionSegments) || this.compactionSegments < 1) throw new Error("invalid_room_inbox_options");
-    if (!Number.isFinite(this.retentionDays) || this.retentionDays <= 0) throw new Error("invalid_room_inbox_options");
+    if (!Number.isSafeInteger(this.retentionMessages) || this.retentionMessages < 1 || this.retentionMessages > MAX_RETENTION) throw new Error("invalid_room_inbox_options");
+    if (!Number.isSafeInteger(this.dedupeLimit) || this.dedupeLimit < 1 || this.dedupeLimit > MAX_DEDUPE) throw new Error("invalid_room_inbox_options");
+    if (!Number.isSafeInteger(this.compactionSegments) || this.compactionSegments < 1 || this.compactionSegments > MAX_COMPACTION) throw new Error("invalid_room_inbox_options");
+    if (!Number.isFinite(this.retentionDays) || this.retentionDays <= 0 || this.retentionDays > 3650) throw new Error("invalid_room_inbox_options");
   }
 
   static async open(file: string, options: RoomInboxStorageOptions = {}): Promise<RoomInbox> {
@@ -330,7 +338,7 @@ export class RoomInbox {
       const st = await lstat(file);
       if (st.isSymbolicLink() || !st.isFile()) throw new Error("insecure_room_inbox_symlink");
       if (st.mode & 0o077) throw new Error("insecure_room_inbox");
-      const raw = JSON.parse(await readFile(file, "utf8")) as unknown;
+      const raw = JSON.parse((await readStateFileNoFollow(file, "inbox", MAX_SNAPSHOT_BYTES, { requirePrivate: true }))!) as unknown;
       snapshotPresent = true;
       if (isRecord(raw) && raw.version === 3 && raw.kind === "room-inbox-snapshot") {
         const payload = decryptJson(key, SNAPSHOT_AAD, raw.payload, "corrupt_room_inbox");
@@ -365,7 +373,9 @@ export class RoomInbox {
       if (st.mode & 0o077) throw new Error("insecure_room_inbox_segment");
       let raw: unknown;
       try {
-        raw = JSON.parse(await readFile(full, "utf8")) as unknown;
+        const text = await readStateFileNoFollow(full, "inbox segment", MAX_SEGMENT_BYTES, { requirePrivate: true });
+        if (text === null) throw new Error("missing_room_inbox_segment");
+        raw = JSON.parse(text) as unknown;
       } catch {
         throw new Error("corrupt_room_inbox_segment");
       }
@@ -587,6 +597,7 @@ export class RoomInbox {
   // History fills gaps in the inbox. It never runs a model or sends a reply.
   restore(messages: RoomMessage[], options: { syncCursor?: RoomInboxSyncCursor } = {}): Promise<void> {
     return this.serial(async () => {
+      if (messages.length > MAX_RESTORE_BATCH) throw new Error("invalid_room_inbox_restore_batch");
       const fresh: RoomMessage[] = [];
       const seen = new Set<string>();
       for (const rawMessage of messages) {

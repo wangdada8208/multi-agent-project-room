@@ -11,6 +11,7 @@ import { engineConfigFromEnv } from "../engines/index.ts";
 import { createSeatStore, SEAT_PORT_BASE } from "../helper/seats.ts";
 import type { SeatRecord } from "../helper/types.ts";
 import { createHelperRuntime } from "../helper/up.ts";
+import { RoomInbox } from "../roomInbox.ts";
 import { hexText, propertySeed, withTmp } from "../__properties__/propertyTestUtils.ts";
 
 const EMPTY_DETECT = {
@@ -244,5 +245,32 @@ test("wave120d: engine timeout configuration is finite, integral and product-cap
       }
     }),
     { seed: propertySeed(12007), numRuns: 5 }
+  );
+});
+
+test("wave120d: room inbox keys and retention options are bounded before encrypted state is trusted", async () => {
+  await fc.assert(
+    fc.asyncProperty(fc.constantFrom("oversized-key", "huge-retention", "huge-restore"), async (hazard) => {
+      await withTmp("mapr-wave120d-room-inbox-", async (dir) => {
+        const file = path.join(dir, "room-inbox.json");
+        if (hazard === "oversized-key") {
+          const key = Buffer.alloc(32, 7).toString("base64");
+          await writeFile(`${file}.key`, `${key}\n${" ".repeat(256)}`, { mode: 0o600 });
+          await chmod(`${file}.key`, 0o600);
+          await assert.rejects(RoomInbox.open(file), /too large|insecure_room_inbox_key|corrupt_room_inbox_key/i);
+        } else if (hazard === "huge-retention") {
+          await assert.rejects(
+            RoomInbox.open(file, { retentionMessages: 2_001, dedupeLimit: 4_097, compactionSegments: 1_025 }),
+            /invalid_room_inbox_options/
+          );
+        } else {
+          const inbox = await RoomInbox.open(file, { retentionMessages: 4, dedupeLimit: 8, compactionSegments: 2 });
+          const source = { sender: "0x" + "d".repeat(40), role: "unknown" as const, roomId: "room-1", sentAt: "2026-12-09T00:00:00.000Z" };
+          const messages = Array.from({ length: 1_001 }, (_, index) => ({ id: `m-${index}`, text: "bounded", source }));
+          await assert.rejects(inbox.restore(messages), /invalid_room_inbox_restore|too_many/i);
+        }
+      });
+    }),
+    { seed: propertySeed(12008), numRuns: 3 }
   );
 });
