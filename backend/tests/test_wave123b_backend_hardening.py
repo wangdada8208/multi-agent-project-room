@@ -274,6 +274,18 @@ async def test_requires_approval_invite_obeys_member_removal_cutoff_property(cli
     else:
         assert response.status_code == 200, response.text
         assert response.json()["status"] == "pending"
+        approved = await client.post(
+            f"/api/v1/rooms/{fixture.room.id}/redemptions/{response.json()['redemption_id']}/approve",
+            headers=fixture.owner_headers,
+            json={},
+        )
+        assert approved.status_code == 200, approved.text
+        assert (await db.scalar(
+            select(func.count()).select_from(RoomPermission).where(
+                RoomPermission.room_id == fixture.room.id,
+                RoomPermission.user_id == fixture.applicant.id,
+            )
+        )) == 1
 
 
 @pytest.mark.asyncio
