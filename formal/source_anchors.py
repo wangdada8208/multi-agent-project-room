@@ -6109,8 +6109,11 @@ ANCHORS = [
       'the missing-or-inactive 404 is reached only after owner authorization'),
 
     A('m60.chatlock.postgres-select-for-update', 'wave112b-chat-idempotency-postgres-select-for-update-lock-boundary', 'backend/app/chat/service.py',
-      r'dialect\.name == "postgresql":[\s\S]{0,100}?select\(Room\.id\)\.where\(Room\.id == room_id\)\.with_for_update\(\)',
-      'chat idempotency uses PostgreSQL SELECT FOR UPDATE rather than a dead tuple write'),
+      r'dialect\.name == "postgresql":[\s\S]{0,100}?if not room_lock_held:[\s\S]{0,140}?select\(Room\.id\)\.where\(Room\.id == room_id\)\.with_for_update\(\)',
+      'chat idempotency uses PostgreSQL SELECT FOR UPDATE rather than a dead tuple write when no caller lock is held'),
+    A('m60.chatlock.ws-caller-lock-threaded', 'wave112b-chat-idempotency-postgres-select-for-update-lock-boundary', 'backend/app/chat/ws_handler.py',
+      r'if enforce_membership and db\.get_bind\(\)\.dialect\.name == "postgresql":[\s\S]{0,180}?select\(Room\)\.where\(Room\.id == room_id\)\.with_for_update\(\)[\s\S]{0,1700}?room_lock_held=enforce_membership and db\.get_bind\(\)\.dialect\.name == "postgresql"',
+      'the membership write path takes the room row lock and threads that held lock into idempotent save'),
     A('m60.chatlock.sqlite-self-update-fallback', 'wave112b-chat-idempotency-postgres-select-for-update-lock-boundary', 'backend/app/chat/service.py',
       r'else:[\s\S]{0,80}?update\(Room\)\.where\(Room\.id == room_id\)\.values\(message_seq=Room\.message_seq\)',
       'SQLite keeps the historical self-update serialization fence'),

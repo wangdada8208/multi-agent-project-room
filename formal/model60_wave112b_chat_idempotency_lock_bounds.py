@@ -2,8 +2,9 @@
 
 Grounding: ``backend/app/chat/service.py::save_message`` validates
 ``client_message_id`` as an exact fullmatch string of 1..128 characters from
-``[A-Za-z0-9_.:-]``.  On PostgreSQL it then locks the room row with
-``SELECT ... FOR UPDATE`` rather than a dead-tuple self update; SQLite keeps
+``[A-Za-z0-9_.:-]``.  On PostgreSQL the duplicate check is serialized either
+by a caller-held room row lock (the Wave 113B membership write path) or by a
+new ``SELECT ... FOR UPDATE`` rather than a dead-tuple self update; SQLite keeps
 the legacy self-update fence.  The duplicate lookup happens only after that
 lock and is scoped by room, sender, and key.  Equal duplicates replay the old
 row; different payloads conflict without a new write.  XMTP plaintext is
@@ -33,7 +34,9 @@ CASES = {
     "pg-nonstring": ("postgres", "invalid", "int", "123", False),
     "xmtp-valid-key": ("postgres", "new", "str", "client-1", True),
     "pg-no-key": ("postgres", "no-key", "none", "", False),
+    "pg-external-lock-valid": ("postgres", "new", "str", "client-1", False),
 }
+EXTERNAL_LOCK_CASES = {"pg-external-lock-valid"}
 
 
 @dataclass(frozen=True)
@@ -80,6 +83,7 @@ def steps(state: S, mutation: str) -> Iterable[tuple[str, S]]:
     if state.terminal:
         return
     dialect, scenario, kind, text, xmtp = CASES[state.case]
+    external_lock = state.case in EXTERNAL_LOCK_CASES
     events: list[str] = []
     lock_method = ""
     dead_update = False
@@ -123,7 +127,14 @@ def steps(state: S, mutation: str) -> Iterable[tuple[str, S]]:
             return
         lock_count = 1
         if dialect == "postgres":
-            if mutation == "postgres-dead-update":
+            if external_lock:
+                if mutation == "external-lock-ignored":
+                    lock_method = "none"
+                    events.append("mutation-ignore-caller-held-lock")
+                else:
+                    lock_method = "caller-held-select-for-update"
+                    events.append("caller-holds-room-row-lock")
+            elif mutation == "postgres-dead-update":
                 lock_method = "dead-tuple-update"
                 dead_update = True
                 events.append("mutation-update-room-message-seq-itself")
@@ -219,7 +230,7 @@ def invalid_keys_reject_before_lock_lookup_or_write(s: S) -> bool:
 def postgres_uses_select_for_update_without_dead_tuple_write(s: S) -> bool:
     if not s.terminal or not s.case.startswith("pg-") or s.case == "pg-no-key" or s.rejected:
         return True
-    return s.lock_method == "select-for-update" and not s.dead_update_used
+    return s.lock_method in {"select-for-update", "caller-held-select-for-update"} and not s.dead_update_used
 
 
 def sqlite_keeps_the_legacy_self_update_fence(s: S) -> bool:
@@ -231,7 +242,7 @@ def sqlite_keeps_the_legacy_self_update_fence(s: S) -> bool:
 def lock_precedes_duplicate_lookup(s: S) -> bool:
     if not s.terminal or not s.duplicate_lookup:
         return True
-    lock_events = ("select-room-row-for-update", "sqlite-self-update-fence")
+    lock_events = ("select-room-row-for-update", "caller-holds-room-row-lock", "sqlite-self-update-fence")
     try:
         lookup = s.events.index("lookup-duplicate-scoped-room-sender-key")
     except ValueError:
@@ -283,7 +294,7 @@ def duplicate_lookup_is_scoped_by_room_sender_and_key(s: S) -> bool:
 
 SPECS = (
     ("invalid keys reject before lock lookup or write", invalid_keys_reject_before_lock_lookup_or_write),
-    ("PostgreSQL uses SELECT FOR UPDATE without a dead tuple write", postgres_uses_select_for_update_without_dead_tuple_write),
+    ("PostgreSQL duplicate lookup is serialized by caller-held or newly acquired SELECT FOR UPDATE", postgres_uses_select_for_update_without_dead_tuple_write),
     ("SQLite keeps the legacy self update fence", sqlite_keeps_the_legacy_self_update_fence),
     ("the row lock precedes duplicate lookup", lock_precedes_duplicate_lookup),
     ("a duplicate same payload replays without a new row", duplicate_same_payload_replays_without_a_new_row),
@@ -313,6 +324,7 @@ def run_checks(*, mutate: bool = False):
         ("accept-invalid", "mutation accepting invalid keys admits unsafe idempotency identities", invalid_keys_reject_before_lock_lookup_or_write),
         ("coerce-nonstring", "mutation coercing nonstring keys weakens the exact type gate", invalid_keys_reject_before_lock_lookup_or_write),
         ("postgres-dead-update", "mutation restoring the PostgreSQL self update recreates dead tuples", postgres_uses_select_for_update_without_dead_tuple_write),
+        ("external-lock-ignored", "mutation ignoring the caller-held room lock leaves the membership write path unserialized", lock_precedes_duplicate_lookup),
         ("sqlite-fence-removed", "mutation removing the SQLite fence leaves retries unserialized", sqlite_keeps_the_legacy_self_update_fence),
         ("lookup-before-lock", "mutation looking up duplicates before locking reopens the retry race", lock_precedes_duplicate_lookup),
         ("duplicate-blind-insert", "mutation inserting duplicate retries creates duplicate messages", duplicate_same_payload_replays_without_a_new_row),

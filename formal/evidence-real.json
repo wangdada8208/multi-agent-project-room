@@ -13642,7 +13642,14 @@
       "id": "m60.chatlock.postgres-select-for-update",
       "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
       "path": "backend/app/chat/service.py",
-      "meaning": "chat idempotency uses PostgreSQL SELECT FOR UPDATE rather than a dead tuple write",
+      "meaning": "chat idempotency uses PostgreSQL SELECT FOR UPDATE rather than a dead tuple write when no caller lock is held",
+      "found": true
+    },
+    {
+      "id": "m60.chatlock.ws-caller-lock-threaded",
+      "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "the membership write path takes the room row lock and threads that held lock into idempotent save",
       "found": true
     },
     {
@@ -26083,17 +26090,17 @@
       "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
       "invariant": "invalid keys reject before lock lookup or write",
       "status": "proved",
-      "states_explored": 24,
-      "transitions_explored": 12,
+      "states_explored": 26,
+      "transitions_explored": 13,
       "max_depth": 1,
       "expected": "proved"
     },
     {
       "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
-      "invariant": "PostgreSQL uses SELECT FOR UPDATE without a dead tuple write",
+      "invariant": "PostgreSQL duplicate lookup is serialized by caller-held or newly acquired SELECT FOR UPDATE",
       "status": "proved",
-      "states_explored": 24,
-      "transitions_explored": 12,
+      "states_explored": 26,
+      "transitions_explored": 13,
       "max_depth": 1,
       "expected": "proved"
     },
@@ -26101,8 +26108,8 @@
       "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
       "invariant": "SQLite keeps the legacy self update fence",
       "status": "proved",
-      "states_explored": 24,
-      "transitions_explored": 12,
+      "states_explored": 26,
+      "transitions_explored": 13,
       "max_depth": 1,
       "expected": "proved"
     },
@@ -26110,8 +26117,8 @@
       "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
       "invariant": "the row lock precedes duplicate lookup",
       "status": "proved",
-      "states_explored": 24,
-      "transitions_explored": 12,
+      "states_explored": 26,
+      "transitions_explored": 13,
       "max_depth": 1,
       "expected": "proved"
     },
@@ -26119,8 +26126,8 @@
       "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
       "invariant": "a duplicate same payload replays without a new row",
       "status": "proved",
-      "states_explored": 24,
-      "transitions_explored": 12,
+      "states_explored": 26,
+      "transitions_explored": 13,
       "max_depth": 1,
       "expected": "proved"
     },
@@ -26128,8 +26135,8 @@
       "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
       "invariant": "a conflicting duplicate never writes or commits success",
       "status": "proved",
-      "states_explored": 24,
-      "transitions_explored": 12,
+      "states_explored": 26,
+      "transitions_explored": 13,
       "max_depth": 1,
       "expected": "proved"
     },
@@ -26137,8 +26144,8 @@
       "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
       "invariant": "the max128 key boundary is inclusive and exact",
       "status": "proved",
-      "states_explored": 24,
-      "transitions_explored": 12,
+      "states_explored": 26,
+      "transitions_explored": 13,
       "max_depth": 1,
       "expected": "proved"
     },
@@ -26146,8 +26153,8 @@
       "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
       "invariant": "keys are not trimmed or truncated into validity",
       "status": "proved",
-      "states_explored": 24,
-      "transitions_explored": 12,
+      "states_explored": 26,
+      "transitions_explored": 13,
       "max_depth": 1,
       "expected": "proved"
     },
@@ -26155,8 +26162,8 @@
       "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
       "invariant": "the XMTP plaintext guard precedes idempotency work",
       "status": "proved",
-      "states_explored": 24,
-      "transitions_explored": 12,
+      "states_explored": 26,
+      "transitions_explored": 13,
       "max_depth": 1,
       "expected": "proved"
     },
@@ -26164,8 +26171,8 @@
       "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
       "invariant": "no-key messages insert without the idempotency lock",
       "status": "proved",
-      "states_explored": 24,
-      "transitions_explored": 12,
+      "states_explored": 26,
+      "transitions_explored": 13,
       "max_depth": 1,
       "expected": "proved"
     },
@@ -26173,8 +26180,8 @@
       "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
       "invariant": "duplicate lookup is scoped by room sender and key",
       "status": "proved",
-      "states_explored": 24,
-      "transitions_explored": 12,
+      "states_explored": 26,
+      "transitions_explored": 13,
       "max_depth": 1,
       "expected": "proved"
     },

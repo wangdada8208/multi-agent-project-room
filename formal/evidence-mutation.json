@@ -13642,7 +13642,14 @@
       "id": "m60.chatlock.postgres-select-for-update",
       "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
       "path": "backend/app/chat/service.py",
-      "meaning": "chat idempotency uses PostgreSQL SELECT FOR UPDATE rather than a dead tuple write",
+      "meaning": "chat idempotency uses PostgreSQL SELECT FOR UPDATE rather than a dead tuple write when no caller lock is held",
+      "found": true
+    },
+    {
+      "id": "m60.chatlock.ws-caller-lock-threaded",
+      "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "the membership write path takes the room row lock and threads that held lock into idempotent save",
       "found": true
     },
     {
@@ -54622,8 +54629,8 @@
       "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary/accept-invalid",
       "invariant": "mutation accepting invalid keys admits unsafe idempotency identities",
       "status": "counterexample",
-      "states_explored": 24,
-      "transitions_explored": 12,
+      "states_explored": 26,
+      "transitions_explored": 13,
       "max_depth": 1,
       "shortest_counterexample": "1. finish message persistence inside the idempotency boundary  →  chat-idem[pg-invalid-space, method=select-for-update, rows=1, replay=False, conflict=False]\nviolation-state: chat-idem[pg-invalid-space, method=select-for-update, rows=1, replay=False, conflict=False]",
       "counterexample_actions": [
@@ -54635,8 +54642,8 @@
       "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary/coerce-nonstring",
       "invariant": "mutation coercing nonstring keys weakens the exact type gate",
       "status": "counterexample",
-      "states_explored": 24,
-      "transitions_explored": 12,
+      "states_explored": 26,
+      "transitions_explored": 13,
       "max_depth": 1,
       "shortest_counterexample": "1. finish message persistence inside the idempotency boundary  →  chat-idem[pg-nonstring, method=select-for-update, rows=1, replay=False, conflict=False]\nviolation-state: chat-idem[pg-nonstring, method=select-for-update, rows=1, replay=False, conflict=False]",
       "counterexample_actions": [
@@ -54648,10 +54655,23 @@
       "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary/postgres-dead-update",
       "invariant": "mutation restoring the PostgreSQL self update recreates dead tuples",
       "status": "counterexample",
-      "states_explored": 24,
-      "transitions_explored": 12,
+      "states_explored": 26,
+      "transitions_explored": 13,
       "max_depth": 1,
       "shortest_counterexample": "1. finish message persistence inside the idempotency boundary  →  chat-idem[pg-new-valid, method=dead-tuple-update, rows=1, replay=False, conflict=False]\nviolation-state: chat-idem[pg-new-valid, method=dead-tuple-update, rows=1, replay=False, conflict=False]",
+      "counterexample_actions": [
+        "finish message persistence inside the idempotency boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary/external-lock-ignored",
+      "invariant": "mutation ignoring the caller-held room lock leaves the membership write path unserialized",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish message persistence inside the idempotency boundary  →  chat-idem[pg-external-lock-valid, method=none, rows=1, replay=False, conflict=False]\nviolation-state: chat-idem[pg-external-lock-valid, method=none, rows=1, replay=False, conflict=False]",
       "counterexample_actions": [
         "finish message persistence inside the idempotency boundary"
       ],
@@ -54661,8 +54681,8 @@
       "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary/sqlite-fence-removed",
       "invariant": "mutation removing the SQLite fence leaves retries unserialized",
       "status": "counterexample",
-      "states_explored": 24,
-      "transitions_explored": 12,
+      "states_explored": 26,
+      "transitions_explored": 13,
       "max_depth": 1,
       "shortest_counterexample": "1. finish message persistence inside the idempotency boundary  →  chat-idem[sqlite-new-valid, method=none, rows=1, replay=False, conflict=False]\nviolation-state: chat-idem[sqlite-new-valid, method=none, rows=1, replay=False, conflict=False]",
       "counterexample_actions": [
@@ -54674,8 +54694,8 @@
       "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary/lookup-before-lock",
       "invariant": "mutation looking up duplicates before locking reopens the retry race",
       "status": "counterexample",
-      "states_explored": 24,
-      "transitions_explored": 12,
+      "states_explored": 26,
+      "transitions_explored": 13,
       "max_depth": 1,
       "shortest_counterexample": "1. finish message persistence inside the idempotency boundary  →  chat-idem[pg-new-valid, method=select-for-update, rows=1, replay=False, conflict=False]\nviolation-state: chat-idem[pg-new-valid, method=select-for-update, rows=1, replay=False, conflict=False]",
       "counterexample_actions": [
@@ -54687,8 +54707,8 @@
       "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary/duplicate-blind-insert",
       "invariant": "mutation inserting duplicate retries creates duplicate messages",
       "status": "counterexample",
-      "states_explored": 24,
-      "transitions_explored": 12,
+      "states_explored": 26,
+      "transitions_explored": 13,
       "max_depth": 1,
       "shortest_counterexample": "1. finish message persistence inside the idempotency boundary  →  chat-idem[pg-duplicate-same, method=select-for-update, rows=1, replay=False, conflict=False]\nviolation-state: chat-idem[pg-duplicate-same, method=select-for-update, rows=1, replay=False, conflict=False]",
       "counterexample_actions": [
@@ -54700,8 +54720,8 @@
       "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary/conflict-overwrite",
       "invariant": "mutation overwriting conflicting payloads destroys idempotency evidence",
       "status": "counterexample",
-      "states_explored": 24,
-      "transitions_explored": 12,
+      "states_explored": 26,
+      "transitions_explored": 13,
       "max_depth": 1,
       "shortest_counterexample": "1. finish message persistence inside the idempotency boundary  →  chat-idem[pg-duplicate-conflict, method=select-for-update, rows=0, replay=False, conflict=False]\nviolation-state: chat-idem[pg-duplicate-conflict, method=select-for-update, rows=0, replay=False, conflict=False]",
       "counterexample_actions": [
@@ -54713,8 +54733,8 @@
       "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary/reject-max-boundary",
       "invariant": "mutation rejecting the exact max key breaks valid clients",
       "status": "counterexample",
-      "states_explored": 24,
-      "transitions_explored": 12,
+      "states_explored": 26,
+      "transitions_explored": 13,
       "max_depth": 1,
       "shortest_counterexample": "1. reject an invalid idempotency key before locking or storage  →  chat-idem[pg-valid-max128, method=-, rows=0, replay=False, conflict=False]\nviolation-state: chat-idem[pg-valid-max128, method=-, rows=0, replay=False, conflict=False]",
       "counterexample_actions": [
@@ -54726,8 +54746,8 @@
       "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary/strip-key",
       "invariant": "mutation trimming keys changes client supplied idempotency identity",
       "status": "counterexample",
-      "states_explored": 24,
-      "transitions_explored": 12,
+      "states_explored": 26,
+      "transitions_explored": 13,
       "max_depth": 1,
       "shortest_counterexample": "1. finish message persistence inside the idempotency boundary  →  chat-idem[pg-invalid-space, method=select-for-update, rows=1, replay=False, conflict=False]\nviolation-state: chat-idem[pg-invalid-space, method=select-for-update, rows=1, replay=False, conflict=False]",
       "counterexample_actions": [
@@ -54739,8 +54759,8 @@
       "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary/truncate-key",
       "invariant": "mutation truncating keys collides distinct client retries",
       "status": "counterexample",
-      "states_explored": 24,
-      "transitions_explored": 12,
+      "states_explored": 26,
+      "transitions_explored": 13,
       "max_depth": 1,
       "shortest_counterexample": "1. finish message persistence inside the idempotency boundary  →  chat-idem[pg-invalid-overlong, method=select-for-update, rows=1, replay=False, conflict=False]\nviolation-state: chat-idem[pg-invalid-overlong, method=select-for-update, rows=1, replay=False, conflict=False]",
       "counterexample_actions": [
@@ -54752,8 +54772,8 @@
       "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary/xmtp-after-idempotency",
       "invariant": "mutation checking XMTP after idempotency writes plaintext before the guard",
       "status": "counterexample",
-      "states_explored": 24,
-      "transitions_explored": 12,
+      "states_explored": 26,
+      "transitions_explored": 13,
       "max_depth": 1,
       "shortest_counterexample": "1. finish message persistence inside the idempotency boundary  →  chat-idem[xmtp-valid-key, method=select-for-update, rows=1, replay=False, conflict=False]\nviolation-state: chat-idem[xmtp-valid-key, method=select-for-update, rows=1, replay=False, conflict=False]",
       "counterexample_actions": [
