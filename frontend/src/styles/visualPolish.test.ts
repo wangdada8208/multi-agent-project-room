@@ -22,11 +22,12 @@ function contrast(foreground: string, background: string): number {
 }
 
 describe("Wave 14C visual polish contracts", () => {
-  it("keeps room rows on one readable track at tablet and desktop widths", async () => {
+  it("keeps room rows readable while long names wrap instead of truncating", async () => {
     const home = await cssSource("../pages/HomePage.css");
     expect(home).toMatch(/\.wb-rooms-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/u);
     expect(home).toMatch(/\.wb-room-card__row\s*\{[^}]*grid-template-columns:[^;]*minmax\(0, 1fr\)/u);
-    expect(home).toMatch(/\.wb-room-card__title,[^{]+\{[^}]*text-overflow:\s*ellipsis/u);
+    expect(home).toMatch(/\.wb-room-card__title,[^{]+\{[^}]*overflow-wrap:\s*anywhere/u);
+    expect(home).not.toMatch(/\.wb-room-card__title,[^{]+\{[^}]*text-overflow:\s*ellipsis/u);
   });
 
   it("defines soft code and scrollbar tokens for both explicit and system dark mode", async () => {
@@ -55,6 +56,15 @@ describe("Wave 14C visual polish contracts", () => {
   });
 });
 
+
+  it("keeps onboarding scenario choices touch-sized and naturally wrapped", async () => {
+    const rooms = await cssSource("../components/rooms/Rooms.css");
+    expect(rooms).toMatch(/\.wb-onb-scenario\s*\{[^}]*min-height:\s*40px/u);
+    expect(rooms).toMatch(/\.wb-onb-scenario small\s*\{[^}]*overflow-wrap:\s*anywhere/u);
+    expect(rooms).toMatch(/\.wb-onb-scenario\s*\{[^}]*min-height:\s*44px/u);
+    expect(rooms).not.toMatch(/\.wb-onb-scenario[^{]*\{[^}]*text-overflow/u);
+  });
+
 describe("Wave 30B focus and calm interaction contracts", () => {
   it("keeps focus rings monochrome and crisp in explicit light, explicit dark, and system dark themes", async () => {
     const tokens = await cssSource("./tokens.css");
@@ -63,6 +73,8 @@ describe("Wave 30B focus and calm interaction contracts", () => {
     expect(tokens).toContain("--focus-field:");
     expect(tokens).toContain("--selection:");
     expect(tokens).not.toContain("outline-color: highlight");
+    const errorBoundary = await cssSource("../components/ErrorBoundary.css");
+    expect(errorBoundary).toMatch(/\.error-boundary__details summary:focus-visible\s*\{[^}]*box-shadow:\s*var\(--focus-ring\)/u);
   });
 
   it("keeps approval rows calm, compact on desktop, touch-sized on mobile, and free of long-name overflow", async () => {

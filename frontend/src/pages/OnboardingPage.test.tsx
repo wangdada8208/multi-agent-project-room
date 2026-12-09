@@ -98,6 +98,39 @@ describe("Q06 empty onboarding", () => {
     expect(container.textContent).not.toContain("请粘贴有效的房间邀请链接");
     expect(localStorage.getItem("mapr-onboarded")).toBeNull();
   });
+
+  it("makes the solo and team mental models switchable in plain language", async () => {
+    await renderOnboarding();
+
+    expect(container.querySelector('[role="radiogroup"][aria-label="选择使用方式"]')).not.toBeNull();
+    expect(container.textContent).toContain("一个人也可以先带一队助手开始");
+    expect(container.textContent).toContain("适合自己先整理事情");
+    expect(container.textContent).not.toContain("XMTP");
+    expect(container.textContent).not.toContain("智能助手");
+
+    const team = container.querySelector<HTMLInputElement>('input[name="onboarding-scenario"][value="team"]');
+    if (!team) throw new Error("missing team scenario radio");
+    await act(async () => team.click());
+
+    expect(team.checked).toBe(true);
+    expect(container.textContent).toContain("和同事从一个房间开始");
+    expect(container.textContent).toContain("适合一开始就要协作");
+  });
+
+  it("restores focus to the invite input when the pasted link is invalid", async () => {
+    await renderOnboarding();
+    const input = container.querySelector<HTMLInputElement>('input[aria-label="粘贴邀请链接"]');
+    if (!input) throw new Error("missing invite input");
+    await act(async () => {
+      setInputValue(input, "not-an-invite");
+    });
+    await act(async () => buttonByText("粘贴邀请链接加入").click());
+
+    expect(container.textContent).toContain("请粘贴有效的房间邀请链接");
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(input.getAttribute("aria-describedby")).toBe("onboarding-invite-error");
+    expect(document.activeElement).toBe(input);
+  });
 });
 
 describe("Q07 real onboarding progress", () => {
