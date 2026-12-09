@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -353,7 +353,7 @@ test("加密附件控制帧只转发人类附带文本，密钥和密文不进�
     attachment: {
       id: "bridge-attachment", fileName: "receipt.pdf", mimeType: "application/pdf", byteSize: 128,
       envelope: {
-        version: 1, ciphertextSizeBucket: 4 * 1024, ciphertextSha256: "a".repeat(64),
+        version: 1, ciphertextSizeBucket: 4 * 1024, ciphertextSha256: createHash("sha256").update(Buffer.from(ciphertext, "base64url")).digest("hex"),
         encryptedMetadata: { iv: randomBytes(12).toString("base64url"), ciphertext },
       },
       key,

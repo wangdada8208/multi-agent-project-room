@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 const ATTACHMENT_FRAME_PREFIX = "MAPRA1|";
 const CHUNKED_ATTACHMENT_FRAME_PREFIX = "MAPRA1C|";
 const MAX_ATTACHMENT_FRAME_BYTES = 512 * 1024;
@@ -34,6 +36,14 @@ function base64UrlDecodedLength(value: unknown): number | null {
   if (typeof value !== "string" || !BASE64URL_RE.test(value) || value.length % 4 === 1) return null;
   const remainder = value.length % 4;
   return Math.floor(value.length / 4) * 3 + (remainder === 0 ? 0 : remainder - 1);
+}
+
+function decodeBase64Url(value: unknown): Buffer | null {
+  if (typeof value !== "string") return null;
+  const expectedLength = base64UrlDecodedLength(value);
+  if (expectedLength === null) return null;
+  const bytes = Buffer.from(value, "base64url");
+  return bytes.length === expectedLength ? bytes : null;
 }
 
 function wellFormedUtf16(value: string): boolean {
@@ -75,6 +85,8 @@ function validInlineAttachment(value: unknown): boolean {
   if (!metadata) return false;
   if (base64UrlDecodedLength(metadata.iv) !== 12) return false;
   if (base64UrlDecodedLength(metadata.ciphertext) !== envelope.ciphertextSizeBucket) return false;
+  const ciphertext = decodeBase64Url(metadata.ciphertext);
+  if (!ciphertext || createHash("sha256").update(ciphertext).digest("hex") !== envelope.ciphertextSha256.toLowerCase()) return false;
   return base64UrlDecodedLength(attachment.key) === 32;
 }
 

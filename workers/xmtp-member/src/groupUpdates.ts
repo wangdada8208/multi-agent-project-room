@@ -7,3 +7,30 @@ export function isSelfRemovalUpdate(content: unknown, selfInboxId: string): bool
     Boolean(entry && typeof entry === "object" && (entry as { inboxId?: unknown }).inboxId === selfInboxId)
   );
 }
+
+function hasMembershipListMutation(content: unknown): boolean {
+  if (!content || typeof content !== "object") return false;
+  const update = content as { addedInboxes?: unknown; removedInboxes?: unknown };
+  return (Array.isArray(update.addedInboxes) && update.addedInboxes.length > 0)
+    || (Array.isArray(update.removedInboxes) && update.removedInboxes.length > 0);
+}
+
+interface GroupMembershipCacheUpdateContext {
+  conversation: { id: string };
+  message: { content: unknown };
+}
+
+interface GroupMembershipCacheUpdateDeps {
+  activeGroupId: () => string | null;
+  invalidateGroupMembers: (groupId: string) => void;
+}
+
+/** 当前物理群的成员增减先让授权缓存过期；其他群的更新不得误清本群缓存。 */
+export function invalidateGroupMembershipCacheUpdate(
+  ctx: GroupMembershipCacheUpdateContext,
+  deps: GroupMembershipCacheUpdateDeps,
+): void {
+  const activeGroupId = deps.activeGroupId();
+  if (!activeGroupId || ctx.conversation.id !== activeGroupId) return;
+  if (hasMembershipListMutation(ctx.message.content)) deps.invalidateGroupMembers(activeGroupId);
+}

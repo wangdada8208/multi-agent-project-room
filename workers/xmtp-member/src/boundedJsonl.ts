@@ -122,7 +122,9 @@ export async function appendJsonLineBounded(
       rememberFileState(key, state);
     }
     await mkdir(path.dirname(key), { recursive: true, mode: 0o700 });
-    await chmod(path.dirname(key), 0o700).catch(() => {});
+    const dir = await lstat(path.dirname(key));
+    if (dir.isSymbolicLink() || !dir.isDirectory()) throw new Error("unsafe_bounded_jsonl_directory");
+    await chmod(path.dirname(key), 0o700);
     await appendStateFileNoFollow(key, record);
     state.lines += 1;
     state.bytes += recordBytes;

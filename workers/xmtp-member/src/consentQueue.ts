@@ -25,8 +25,8 @@ export type ConsentStatus =
 /** data=私有数据披露（默认），action=写动作执行。 */
 export type ConsentKind = "data" | "action";
 
-export const DATA_CONSENT_TTL_MS = 10 * 60 * 1000;
-export const ACTION_CONSENT_TTL_MS = 24 * 60 * 60 * 1000;
+const DATA_CONSENT_TTL_MS = 10 * 60 * 1000;
+const ACTION_CONSENT_TTL_MS = 24 * 60 * 60 * 1000;
 
 export function consentTtl(kind: ConsentKind): number {
   return kind === "action" ? ACTION_CONSENT_TTL_MS : DATA_CONSENT_TTL_MS;
