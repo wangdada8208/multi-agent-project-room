@@ -111,7 +111,23 @@ test("property: history sync never persists attachment keys ciphertext or chunks
           v: 1,
           kind: "encrypted-attachment",
           text: input.humanText,
-          attachment: { key: input.key, encryptedMetadata: { ciphertext: input.ciphertext } },
+          attachment: {
+            id: "history-attachment",
+            fileName: "receipt.pdf",
+            mimeType: "application/pdf",
+            byteSize: 128,
+            envelope: {
+              version: 1,
+              ciphertextSizeBucket: 4 * 1024,
+              ciphertextSha256: "a".repeat(64),
+              encryptedMetadata: {
+                iv: Buffer.alloc(12, 3).toString("base64url"),
+                ciphertext: Buffer.alloc(4 * 1024, 9).toString("base64url"),
+              },
+            },
+            key: Buffer.alloc(32, 7).toString("base64url"),
+            nestedSecretProbe: { key: input.key, encryptedMetadata: { ciphertext: input.ciphertext } },
+          },
         })}`;
         const chunk = `MAPRA1C|${JSON.stringify({
           v: 1,
@@ -126,9 +142,9 @@ test("property: history sync never persists attachment keys ciphertext or chunks
           historyMessage("chunk", baseNs + 1n, chunk),
           historyMessage("plain", baseNs + 2n, input.normalText),
         ];
-        if (input.duplicate) items = [...items, ...items];
+        if (input.duplicate) items = items.flatMap((item) => [item, item]);
         if (input.reverse) items.reverse();
-        const result = await syncRoomHistory({
+        const syncInput: Parameters<typeof syncRoomHistory>[0] = {
           conversation: { messages: async () => items },
           selfInboxId: "self",
           inbox,
@@ -136,7 +152,13 @@ test("property: history sync never persists attachment keys ciphertext or chunks
           isEnvelope: () => false,
           resolveSender: async () => "0xpeer",
           pageLimit: 500,
-        });
+        };
+        if (input.reverse) {
+          await assert.rejects(syncRoomHistory(syncInput), /invalid_history_message_order/);
+          assert.equal(inbox.status.unread, 0, "out-of-order pages fail closed before capture");
+          return;
+        }
+        const result = await syncRoomHistory(syncInput);
         const batch = await inbox.read({ peek: true, limit: 100 });
         const serialized = JSON.stringify(batch);
         assert.equal(serialized.includes(input.key), false);

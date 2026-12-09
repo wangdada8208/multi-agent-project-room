@@ -11,6 +11,25 @@ function msg(id: string, ns: bigint, inboxId = "inbox-peer", content: unknown = 
   return { id, senderInboxId: inboxId, content, sentAt: new Date(Number(ns / 1_000_000n)), sentAtNs: ns };
 }
 
+function validInlineAttachment(key: string, ciphertext: string) {
+  return {
+    id: "attachment-test",
+    fileName: "receipt.pdf",
+    mimeType: "application/pdf",
+    byteSize: 128,
+    envelope: {
+      version: 1,
+      ciphertextSizeBucket: 4 * 1024,
+      ciphertextSha256: "a".repeat(64),
+      encryptedMetadata: {
+        iv: Buffer.alloc(12, 3).toString("base64url"),
+        ciphertext,
+      },
+    },
+    key,
+  };
+}
+
 function source(sender: string, item: HistoryMessageLike) {
   return { roomId: "room", sender, role: "agent" as const, seat: "Peer", sentAt: item.sentAt.toISOString() };
 }
@@ -63,14 +82,14 @@ test("history sync strips attachment keys and ciphertext before inbox capture", 
   const dir = await mkdtemp(path.join(os.tmpdir(), "mapr-history-attachment-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const inbox = await RoomInbox.open(path.join(dir, "inbox.json"));
-  const key = "history-attachment-key-sentinel";
-  const ciphertext = "history-attachment-ciphertext-sentinel";
+  const key = Buffer.alloc(32, 7).toString("base64url");
+  const ciphertext = Buffer.alloc(4 * 1024, 9).toString("base64url");
   const chunkSecret = "history-chunk-ciphertext-sentinel";
   const inline = `MAPRA1|${JSON.stringify({
     v: 1,
     kind: "encrypted-attachment",
     text: "@Codex 请处理附件",
-    attachment: { key, encryptedMetadata: { ciphertext } },
+    attachment: validInlineAttachment(key, ciphertext),
   })}`;
   const chunk = `MAPRA1C|${JSON.stringify({
     v: 1,
