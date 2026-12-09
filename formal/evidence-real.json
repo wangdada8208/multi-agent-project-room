@@ -17942,6 +17942,706 @@
       "path": "workers/xmtp-member/src/secureFile.ts",
       "meaning": "stale temp removal uses a conservative age threshold",
       "found": true
+    },
+    {
+      "id": "m67.route-register-path-opens-register",
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "the dedicated register route opens registration without relying on a mutable query parameter",
+      "found": true
+    },
+    {
+      "id": "m67.requireauth-next-includes-search-hash",
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "path": "frontend/src/App.tsx",
+      "meaning": "protected-route redirects preserve path query and hash in the encoded login next target",
+      "found": true
+    },
+    {
+      "id": "m67.login-route-keyed-by-search",
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "path": "frontend/src/App.tsx",
+      "meaning": "login state is remounted when the search portion carrying next changes",
+      "found": true
+    },
+    {
+      "id": "m67.safe-next-trims-before-policy",
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "safe next validation trims whitespace before applying the internal-path policy",
+      "found": true
+    },
+    {
+      "id": "m67.safe-next-empty-fallback-home",
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "missing or empty next values fall back to home instead of becoming navigation input",
+      "found": true
+    },
+    {
+      "id": "m67.otp-nondigit-only-input-ignored",
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "OTP edits containing no digits are ignored rather than erasing the current code",
+      "found": true
+    },
+    {
+      "id": "m67.otp-partial-edit-preserves-unedited-slots",
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "partial OTP edits splice only their covered slots and preserve every other digit",
+      "found": true
+    },
+    {
+      "id": "m67.otp-paste-prevents-default-before-update",
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "OTP paste handling cancels the browser paste before applying the normalized digit model",
+      "found": true
+    },
+    {
+      "id": "m67.otp-backspace-empty-moves-to-previous",
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "backspace in an empty OTP slot clears and focuses the previous slot",
+      "found": true
+    },
+    {
+      "id": "m67.otp-arrow-navigation-clamped",
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "OTP arrow navigation is clamped inside the six-slot boundary",
+      "found": true
+    },
+    {
+      "id": "m67.otp-error-links-every-cell",
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "an OTP validation error is exposed from every digit cell through shared aria wiring",
+      "found": true
+    },
+    {
+      "id": "m67.friendly-error-hides-technical-detail",
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "authentication errors suppress raw technical exception detail unless the server already supplies safe Chinese text",
+      "found": true
+    },
+    {
+      "id": "m67.field-error-alert-stable-id",
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "field errors use stable input-derived ids and alert semantics for assistive technology",
+      "found": true
+    },
+    {
+      "id": "m67.password-toggle-type-and-pressed-state",
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "the password visibility control synchronizes input type label and pressed state",
+      "found": true
+    },
+    {
+      "id": "m67.provider-requires-google-flag-and-client-id",
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "Google sign-in is enabled only when provider discovery returns both the flag and a nonempty client id",
+      "found": true
+    },
+    {
+      "id": "m67.provider-failure-disables-google",
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "provider discovery failure disables Google sign-in and clears the client id",
+      "found": true
+    },
+    {
+      "id": "m67.provider-late-response-cannot-write-unmounted",
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "late provider responses cannot write login state after the component unmounts",
+      "found": true
+    },
+    {
+      "id": "m67.gis-existing-script-reused-no-duplicate",
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "an existing Google Identity script element is reused instead of duplicated",
+      "found": true
+    },
+    {
+      "id": "m67.google-width-bounded-nonzero-deduped",
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "Google button rendering uses a positive width capped at the form width and skips duplicate renders",
+      "found": true
+    },
+    {
+      "id": "m67.google-render-replaces-children-before-rerender",
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "Google button rerenders remove the previous child tree before rendering a replacement",
+      "found": true
+    },
+    {
+      "id": "m67.google-observer-disconnects-on-cleanup",
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "the Google button resize observer is disconnected when the effect cleans up",
+      "found": true
+    },
+    {
+      "id": "m67.send-code-purpose-follows-active-mode",
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "email-code requests use the purpose of the active login or registration mode",
+      "found": true
+    },
+    {
+      "id": "m67.validation-order-deterministic-first-invalid",
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "validation focuses the first invalid field in one deterministic identifier email code password order",
+      "found": true
+    },
+    {
+      "id": "m67.register-short-password-stays-local",
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "a short registration password produces a local field error before any network submit",
+      "found": true
+    },
+    {
+      "id": "m67.mode-switch-clears-otp-and-messages",
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "switching authentication mode clears prior OTP digits and all visible messages",
+      "found": true
+    },
+    {
+      "id": "m67.role-change-reentry-blocked",
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "path": "frontend/src/components/panels/PermissionsMembersSection.tsx",
+      "meaning": "a busy role-change confirmation cannot be entered a second time",
+      "found": true
+    },
+    {
+      "id": "m67.role-change-success-clears-and-refocuses",
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "path": "frontend/src/components/panels/PermissionsMembersSection.tsx",
+      "meaning": "a successful role change closes its confirmation and returns focus to the same role control",
+      "found": true
+    },
+    {
+      "id": "m67.role-selection-clears-pending-removal",
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "path": "frontend/src/components/panels/PermissionsMembersSection.tsx",
+      "meaning": "starting a role change abandons any pending member-removal confirmation",
+      "found": true
+    },
+    {
+      "id": "m67.removal-selection-clears-pending-role",
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "path": "frontend/src/components/panels/PermissionsMembersSection.tsx",
+      "meaning": "starting a member removal abandons any pending role-change confirmation",
+      "found": true
+    },
+    {
+      "id": "m67.direct-removal-confirmed-before-delete",
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "path": "frontend/src/components/panels/PermissionsMembersSection.tsx",
+      "meaning": "direct member removal opens a confirmation state before invoking the delete handler",
+      "found": true
+    },
+    {
+      "id": "m67.missing-address-first-click-no-network",
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "path": "frontend/src/components/panels/PermissionsPanel.tsx",
+      "meaning": "the first removal click for a missing encryption address records confirmation and returns before network deletion",
+      "found": true
+    },
+    {
+      "id": "m67.missing-address-second-confirm-passes",
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "path": "frontend/src/components/panels/PermissionsPanel.tsx",
+      "meaning": "only the repeated confirmation for the same member proceeds into the removal workflow",
+      "found": true
+    },
+    {
+      "id": "m67.removal-delete-timeout-bounded-8s",
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "path": "frontend/src/components/panels/PermissionsPanel.tsx",
+      "meaning": "member removal deletion uses the bounded eight-second request timeout path",
+      "found": true
+    },
+    {
+      "id": "m67.removal-busy-always-cleared",
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "path": "frontend/src/components/panels/PermissionsPanel.tsx",
+      "meaning": "the member removal busy marker is cleared in a finally path after success failure or timeout",
+      "found": true
+    },
+    {
+      "id": "m67.removal-created-filter-revoking-only",
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "path": "frontend/src/components/panels/PermissionsPanel.tsx",
+      "meaning": "only newly created rows still in revoking state enter encrypted group settlement",
+      "found": true
+    },
+    {
+      "id": "m67.removal-empty-revocations-refresh-before-done",
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "path": "frontend/src/components/panels/PermissionsPanel.tsx",
+      "meaning": "a removal without created revocations refreshes revocation state before reporting completion",
+      "found": true
+    },
+    {
+      "id": "m67.active-revocations-polled-5s-cleanup",
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "path": "frontend/src/components/panels/usePermissionsMembership.ts",
+      "meaning": "encrypted-room revocation state polls every five seconds and cleans up its interval",
+      "found": true
+    },
+    {
+      "id": "m67.nonencrypted-revocations-cleared-no-poll",
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "path": "frontend/src/components/panels/usePermissionsMembership.ts",
+      "meaning": "non-encrypted rooms clear revocation state and do not start encrypted-group polling",
+      "found": true
+    },
+    {
+      "id": "m67.settle-non-revoking-noop-success",
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "path": "frontend/src/components/panels/usePermissionsMembership.ts",
+      "meaning": "settlement of a row no longer in revoking state is a successful no-op",
+      "found": true
+    },
+    {
+      "id": "m67.settle-missing-address-blocked-explicit",
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "path": "frontend/src/components/panels/usePermissionsMembership.ts",
+      "meaning": "a missing-address settlement result becomes an explicit blocked state with the old-group send pause explained",
+      "found": true
+    },
+    {
+      "id": "m67.revocation-busy-reset-finally",
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "path": "frontend/src/components/panels/usePermissionsMembership.ts",
+      "meaning": "the per-revocation busy marker is reset even when settlement throws",
+      "found": true
+    },
+    {
+      "id": "m67.invite-blank-username-no-network",
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "path": "frontend/src/components/panels/usePermissionsMembership.ts",
+      "meaning": "blank usernames return before any invite network request",
+      "found": true
+    },
+    {
+      "id": "m67.invite-role-body-exact-clears-success",
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "path": "frontend/src/components/panels/usePermissionsMembership.ts",
+      "meaning": "successful username invite sends the selected role and clears the username input",
+      "found": true
+    },
+    {
+      "id": "m67.owner-derived-only-current-user-owner-row",
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "path": "frontend/src/components/panels/usePermissionsMembership.ts",
+      "meaning": "owner authority is derived only from the current user's own owner membership row",
+      "found": true
+    },
+    {
+      "id": "m67.bind-requires-valid-unlocked-address-before-nonce",
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "path": "frontend/src/components/panels/usePermissionsMembership.ts",
+      "meaning": "address binding refuses missing or malformed unlocked addresses before nonce issuance",
+      "found": true
+    },
+    {
+      "id": "m67.bind-nonce-sign-then-put-order",
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "path": "frontend/src/components/panels/usePermissionsMembership.ts",
+      "meaning": "address binding obtains a nonce signs that exact challenge and only then submits the bind request",
+      "found": true
+    },
+    {
+      "id": "m67.invite-maxuses-clamped-integer-1-32",
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "generated invite max_uses is floored and clamped into the one-to-thirty-two range",
+      "found": true
+    },
+    {
+      "id": "m67.invite-scopes-sanitized-before-create",
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "invite scopes pass through the sanitizer before creation and dropped scopes are surfaced",
+      "found": true
+    },
+    {
+      "id": "m67.invite-url-token-room-encoded",
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "generated invite URLs percent-encode both room id and token before presentation or copy",
+      "found": true
+    },
+    {
+      "id": "m67.invite-regeneration-hides-url-by-default",
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "starting a new invite generation clears the old URL and returns the full link to hidden state",
+      "found": true
+    },
+    {
+      "id": "m67.quota-timing-finite-positive",
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "quota timing configuration rejects nonfinite and nonpositive values",
+      "found": true
+    },
+    {
+      "id": "m67.quota-renew-shorter-than-lease",
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "the renewal interval must remain strictly shorter than the lease TTL",
+      "found": true
+    },
+    {
+      "id": "m67.quota-timing-caps-exact",
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "quota lease and transaction timing cannot exceed their documented upper caps",
+      "found": true
+    },
+    {
+      "id": "m67.quota-active-session-transaction-rejected",
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "quota operations refuse a session already carrying another transaction",
+      "found": true
+    },
+    {
+      "id": "m67.quota-timeout-wraps-transaction",
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "the database timeout wraps transaction begin lock acquisition and quota mutation",
+      "found": true
+    },
+    {
+      "id": "m67.quota-autocommit-rejected",
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "virtual autocommit connections are rejected before quota mutation",
+      "found": true
+    },
+    {
+      "id": "m67.quota-postgres-read-committed",
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "PostgreSQL quota transactions require exactly READ COMMITTED isolation",
+      "found": true
+    },
+    {
+      "id": "m67.quota-postgres-lock-statement-timeouts",
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "PostgreSQL quota transactions install bounded lock and statement timeouts",
+      "found": true
+    },
+    {
+      "id": "m67.quota-advisory-lock-before-clock",
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "PostgreSQL quota capacity reads use the fixed advisory transaction lock before sampling the clock",
+      "found": true
+    },
+    {
+      "id": "m67.quota-sqlite-busy-timeout-before-immediate",
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "SQLite fallback configures bounded busy waiting before BEGIN IMMEDIATE serialization",
+      "found": true
+    },
+    {
+      "id": "m67.quota-sqlite-timezone-required",
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "SQLite quota clocks must produce timezone-aware datetimes normalized to UTC",
+      "found": true
+    },
+    {
+      "id": "m67.quota-unsupported-dialect-fails-closed",
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "unsupported database dialects fail closed instead of using an unserialized local path",
+      "found": true
+    },
+    {
+      "id": "m67.quota-errors-hide-sql-fail-closed",
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "SQLAlchemy and timeout failures collapse to QuotaUnavailable without chaining internal details",
+      "found": true
+    },
+    {
+      "id": "m67.quota-acquire-sweeps-before-count",
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "acquire deletes expired leases inside the serialized transaction before counting capacity",
+      "found": true
+    },
+    {
+      "id": "m67.quota-counts-unexpired-inside-lock",
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "capacity counts include only unexpired rows inside the same serialized transaction",
+      "found": true
+    },
+    {
+      "id": "m67.quota-caps-64-4-exact",
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "admission rejects at sixty-four total streams or four streams for one authenticated user",
+      "found": true
+    },
+    {
+      "id": "m67.quota-lease-id-server-uuid4",
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "new lease capabilities are fresh server-generated UUID4 values",
+      "found": true
+    },
+    {
+      "id": "m67.quota-expiry-server-now-plus-ttl",
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "new lease expiry derives from the post-lock server clock plus exactly the configured TTL",
+      "found": true
+    },
+    {
+      "id": "m67.quota-return-after-commit",
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "an acquired lease object returns only after the insertion transaction has committed",
+      "found": true
+    },
+    {
+      "id": "m67.quota-metadata-id-shape-closed",
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "user task and hub quota metadata use the closed ASCII identifier grammar before storage",
+      "found": true
+    },
+    {
+      "id": "m67.quota-lease-id-canonical-uuid4",
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "quota lease ids accepted at operation boundaries must be canonical UUID4 strings",
+      "found": true
+    },
+    {
+      "id": "m67.quota-bind-scoped-unexpired-rowcount",
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "task binding updates only the same-hub unexpired lease and reports success by exact rowcount",
+      "found": true
+    },
+    {
+      "id": "m67.quota-renew-expiry-owner-gated",
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "renewal updates only the same-hub unexpired lease and never resurrects an expired or foreign lease",
+      "found": true
+    },
+    {
+      "id": "m67.quota-release-owner-scoped-rowcount",
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "release deletes only the same-hub lease capability and reports exact rowcount",
+      "found": true
+    },
+    {
+      "id": "m67.quota-sweep-strict-bounded-deterministic",
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "sweep uses a strict integer bound and deterministic expiry plus lease-id ordering",
+      "found": true
+    },
+    {
+      "id": "m67.grant-message-binds-all-fields",
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "grant signatures bind every issued authorization field in one canonical message",
+      "found": true
+    },
+    {
+      "id": "m67.sign-grant-owner-key-exact",
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "grant signing rejects a private key whose address does not exactly match the grant owner",
+      "found": true
+    },
+    {
+      "id": "m67.action-result-binds-outcome-fields",
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "action result signatures bind status receipt and summary rather than only the grant parameters hash",
+      "found": true
+    },
+    {
+      "id": "m67.action-result-empty-signature-false",
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "missing or empty action-result signatures fail closed before verification",
+      "found": true
+    },
+    {
+      "id": "m67.action-result-verify-error-false",
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "signature verifier exceptions are contained and reported as verification failure",
+      "found": true
+    },
+    {
+      "id": "m67.grant-audience-shape-exact",
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "grant audiences must be either an address or a bounded safe identifier",
+      "found": true
+    },
+    {
+      "id": "m67.grant-text-control-free-bounded",
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "grant text fields reject empty overlong and control-character-bearing values",
+      "found": true
+    },
+    {
+      "id": "m67.grant-empty-range-exact-pair",
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "the empty write-action date range is accepted only when both endpoints are exactly empty strings",
+      "found": true
+    },
+    {
+      "id": "m67.grant-build-lowercases-owner-audience",
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "grant issuance canonicalizes owner and audience to lowercase before signing or verification",
+      "found": true
+    },
+    {
+      "id": "m67.mention-at-inside-word-ignored",
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "path": "workers/xmtp-member/src/turnPolicy.ts",
+      "meaning": "an at sign embedded in a word is not treated as a mention delimiter",
+      "found": true
+    },
+    {
+      "id": "m67.mention-candidates-deduplicated-casefold",
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "path": "workers/xmtp-member/src/turnPolicy.ts",
+      "meaning": "mention candidates are trimmed and deduplicated case-insensitively before scanning",
+      "found": true
+    },
+    {
+      "id": "m67.mention-longest-candidate-wins",
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "path": "workers/xmtp-member/src/turnPolicy.ts",
+      "meaning": "overlapping mention names are scanned longest-first so a longer participant name wins",
+      "found": true
+    },
+    {
+      "id": "m67.mention-other-candidate-scan-continues",
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "path": "workers/xmtp-member/src/turnPolicy.ts",
+      "meaning": "matching another participant does not end the scan before a later direct self mention",
+      "found": true
+    },
+    {
+      "id": "m67.broadcast-mention-nonword-boundary",
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "path": "workers/xmtp-member/src/turnPolicy.ts",
+      "meaning": "broadcast mentions require a nonword trailing boundary rather than a prefix inside another name",
+      "found": true
+    },
+    {
+      "id": "m67.broadcast-mention-all-or-chinese-casefold",
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "path": "workers/xmtp-member/src/turnPolicy.ts",
+      "meaning": "broadcast detection covers @all and the Chinese broadcast word case-insensitively",
+      "found": true
+    },
+    {
+      "id": "m67.empty-self-never-direct-mentioned",
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "path": "workers/xmtp-member/src/turnPolicy.ts",
+      "meaning": "an empty self name can never satisfy the direct-mention branch",
+      "found": true
+    },
+    {
+      "id": "m67.turn-index-modulo-participants",
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "path": "workers/xmtp-member/src/turnPolicy.ts",
+      "meaning": "turn ownership uses the safe turn index modulo the participant roster length",
+      "found": true
+    },
+    {
+      "id": "m67.turn-comparison-case-insensitive",
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "path": "workers/xmtp-member/src/turnPolicy.ts",
+      "meaning": "turn ownership compares participant and self names case-insensitively",
+      "found": true
+    },
+    {
+      "id": "m67.ipc-type-exact-required",
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "path": "workers/xmtp-member/src/workState.ts",
+      "meaning": "seat work-state IPC requires the exact mapr-seat-work-state type marker",
+      "found": true
+    },
+    {
+      "id": "m67.ipc-state-closed-four-enum",
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "path": "workers/xmtp-member/src/workState.ts",
+      "meaning": "seat work-state IPC accepts only the four closed Hub work-state enum values",
+      "found": true
+    },
+    {
+      "id": "m67.workstream-invalid-falls-back-state",
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "path": "workers/xmtp-member/src/workState.ts",
+      "meaning": "invalid or missing workstream payloads fall back to the event mapped from the validated seat state",
+      "found": true
+    },
+    {
+      "id": "m67.workstream-artifact-omitted-unless-defined",
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "path": "workers/xmtp-member/src/workState.ts",
+      "meaning": "workstream normalization omits the artifact field unless it was explicitly defined",
+      "found": true
+    },
+    {
+      "id": "m67.ipc-send-failure-contained",
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "path": "workers/xmtp-member/src/workState.ts",
+      "meaning": "IPC send failures are swallowed because work-state reporting must not break encrypted message processing",
+      "found": true
+    },
+    {
+      "id": "m67.complete-error-blocked-rethrows",
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "path": "workers/xmtp-member/src/workState.ts",
+      "meaning": "execution failure emits the blocked processing_failed state and then rethrows the original error",
+      "found": true
+    },
+    {
+      "id": "m67.complete-starts-working-before-await",
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "path": "workers/xmtp-member/src/workState.ts",
+      "meaning": "execution wrapping emits working assistant_started before awaiting the protected completion",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -36339,6 +37039,906 @@
       "status": "proved",
       "states_explored": 40,
       "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "invariant": "the dedicated register route opens registration without relying on a mutable query parameter",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "invariant": "protected-route redirects preserve path query and hash in the encoded login next target",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "invariant": "login state is remounted when the search portion carrying next changes",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "invariant": "safe next validation trims whitespace before applying the internal-path policy",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "invariant": "missing or empty next values fall back to home instead of becoming navigation input",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "invariant": "OTP edits containing no digits are ignored rather than erasing the current code",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "invariant": "partial OTP edits splice only their covered slots and preserve every other digit",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "invariant": "OTP paste handling cancels the browser paste before applying the normalized digit model",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "invariant": "backspace in an empty OTP slot clears and focuses the previous slot",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "invariant": "OTP arrow navigation is clamped inside the six-slot boundary",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "invariant": "an OTP validation error is exposed from every digit cell through shared aria wiring",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "invariant": "authentication errors suppress raw technical exception detail unless the server already supplies safe Chinese text",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "invariant": "field errors use stable input-derived ids and alert semantics for assistive technology",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "invariant": "the password visibility control synchronizes input type label and pressed state",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "invariant": "Google sign-in is enabled only when provider discovery returns both the flag and a nonempty client id",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "invariant": "provider discovery failure disables Google sign-in and clears the client id",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "invariant": "late provider responses cannot write login state after the component unmounts",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "invariant": "an existing Google Identity script element is reused instead of duplicated",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "invariant": "Google button rendering uses a positive width capped at the form width and skips duplicate renders",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "invariant": "Google button rerenders remove the previous child tree before rendering a replacement",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "invariant": "the Google button resize observer is disconnected when the effect cleans up",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "invariant": "email-code requests use the purpose of the active login or registration mode",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "invariant": "validation focuses the first invalid field in one deterministic identifier email code password order",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "invariant": "a short registration password produces a local field error before any network submit",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-login-register-recovery-boundary",
+      "invariant": "switching authentication mode clears prior OTP digits and all visible messages",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "invariant": "a busy role-change confirmation cannot be entered a second time",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "invariant": "a successful role change closes its confirmation and returns focus to the same role control",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "invariant": "starting a role change abandons any pending member-removal confirmation",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "invariant": "starting a member removal abandons any pending role-change confirmation",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "invariant": "direct member removal opens a confirmation state before invoking the delete handler",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "invariant": "the first removal click for a missing encryption address records confirmation and returns before network deletion",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "invariant": "only the repeated confirmation for the same member proceeds into the removal workflow",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "invariant": "member removal deletion uses the bounded eight-second request timeout path",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "invariant": "the member removal busy marker is cleared in a finally path after success failure or timeout",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "invariant": "only newly created rows still in revoking state enter encrypted group settlement",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "invariant": "a removal without created revocations refreshes revocation state before reporting completion",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "invariant": "encrypted-room revocation state polls every five seconds and cleans up its interval",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "invariant": "non-encrypted rooms clear revocation state and do not start encrypted-group polling",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "invariant": "settlement of a row no longer in revoking state is a successful no-op",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "invariant": "a missing-address settlement result becomes an explicit blocked state with the old-group send pause explained",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "invariant": "the per-revocation busy marker is reset even when settlement throws",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "invariant": "blank usernames return before any invite network request",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "invariant": "successful username invite sends the selected role and clears the username input",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "invariant": "owner authority is derived only from the current user's own owner membership row",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "invariant": "address binding refuses missing or malformed unlocked addresses before nonce issuance",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "invariant": "address binding obtains a nonce signs that exact challenge and only then submits the bind request",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "invariant": "generated invite max_uses is floored and clamped into the one-to-thirty-two range",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "invariant": "invite scopes pass through the sanitizer before creation and dropped scopes are surfaced",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "invariant": "generated invite URLs percent-encode both room id and token before presentation or copy",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113c-frontend-permissions-invites-house-rules-boundary",
+      "invariant": "starting a new invite generation clears the old URL and returns the full link to hidden state",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "invariant": "quota timing configuration rejects nonfinite and nonpositive values",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "invariant": "the renewal interval must remain strictly shorter than the lease TTL",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "invariant": "quota lease and transaction timing cannot exceed their documented upper caps",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "invariant": "quota operations refuse a session already carrying another transaction",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "invariant": "the database timeout wraps transaction begin lock acquisition and quota mutation",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "invariant": "virtual autocommit connections are rejected before quota mutation",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "invariant": "PostgreSQL quota transactions require exactly READ COMMITTED isolation",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "invariant": "PostgreSQL quota transactions install bounded lock and statement timeouts",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "invariant": "PostgreSQL quota capacity reads use the fixed advisory transaction lock before sampling the clock",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "invariant": "SQLite fallback configures bounded busy waiting before BEGIN IMMEDIATE serialization",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "invariant": "SQLite quota clocks must produce timezone-aware datetimes normalized to UTC",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "invariant": "unsupported database dialects fail closed instead of using an unserialized local path",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "invariant": "SQLAlchemy and timeout failures collapse to QuotaUnavailable without chaining internal details",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "invariant": "acquire deletes expired leases inside the serialized transaction before counting capacity",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "invariant": "capacity counts include only unexpired rows inside the same serialized transaction",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "invariant": "admission rejects at sixty-four total streams or four streams for one authenticated user",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "invariant": "new lease capabilities are fresh server-generated UUID4 values",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "invariant": "new lease expiry derives from the post-lock server clock plus exactly the configured TTL",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "invariant": "an acquired lease object returns only after the insertion transaction has committed",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "invariant": "user task and hub quota metadata use the closed ASCII identifier grammar before storage",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "invariant": "quota lease ids accepted at operation boundaries must be canonical UUID4 strings",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "invariant": "task binding updates only the same-hub unexpired lease and reports success by exact rowcount",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "invariant": "renewal updates only the same-hub unexpired lease and never resurrects an expired or foreign lease",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "invariant": "release deletes only the same-hub lease capability and reports exact rowcount",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave119b-backend-sse-quota-concurrency-boundary",
+      "invariant": "sweep uses a strict integer bound and deterministic expiry plus lease-id ordering",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "invariant": "grant signatures bind every issued authorization field in one canonical message",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "invariant": "grant signing rejects a private key whose address does not exactly match the grant owner",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "invariant": "action result signatures bind status receipt and summary rather than only the grant parameters hash",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "invariant": "missing or empty action-result signatures fail closed before verification",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "invariant": "signature verifier exceptions are contained and reported as verification failure",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "invariant": "grant audiences must be either an address or a bounded safe identifier",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "invariant": "grant text fields reject empty overlong and control-character-bearing values",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "invariant": "the empty write-action date range is accepted only when both endpoints are exactly empty strings",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "invariant": "grant issuance canonicalizes owner and audience to lowercase before signing or verification",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "invariant": "an at sign embedded in a word is not treated as a mention delimiter",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "invariant": "mention candidates are trimmed and deduplicated case-insensitively before scanning",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "invariant": "overlapping mention names are scanned longest-first so a longer participant name wins",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "invariant": "matching another participant does not end the scan before a later direct self mention",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "invariant": "broadcast mentions require a nonword trailing boundary rather than a prefix inside another name",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "invariant": "broadcast detection covers @all and the Chinese broadcast word case-insensitively",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "invariant": "an empty self name can never satisfy the direct-mention branch",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "invariant": "turn ownership uses the safe turn index modulo the participant roster length",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "invariant": "turn ownership compares participant and self names case-insensitively",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "invariant": "seat work-state IPC requires the exact mapr-seat-work-state type marker",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "invariant": "seat work-state IPC accepts only the four closed Hub work-state enum values",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "invariant": "invalid or missing workstream payloads fall back to the event mapped from the validated seat state",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "invariant": "workstream normalization omits the artifact field unless it was explicitly defined",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "invariant": "IPC send failures are swallowed because work-state reporting must not break encrypted message processing",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "invariant": "execution wrapping emits working assistant_started before awaiting the protected completion",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave122d-member-grant-turn-workstate-boundary",
+      "invariant": "execution failure emits the blocked processing_failed state and then rethrows the original error",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
       "max_depth": 1,
       "expected": "proved"
     }
