@@ -11,7 +11,8 @@ export interface TurnDecision {
   reason: "mentioned" | "turn" | "not_this_turn";
 }
 
-const BROADCAST_MENTION_RE = /(?:^|[^\w])@(?:all|全体)(?![\w-])/i;
+const WORD_OR_HYPHEN_RE = /[\p{L}\p{N}_-]/u;
+const BROADCAST_MENTION_RE = /(?:^|[^\w])@(?:all|全体)(?![\p{L}\p{N}_-])/iu;
 
 export function hasBroadcastMention(text: string): boolean {
   return BROADCAST_MENTION_RE.test(text);
@@ -50,7 +51,7 @@ function isSelfDirectlyMentioned(
       const endIdx = atIdx + 1 + candidate.length;
       if (endIdx > text.length) continue;
       if (text.slice(atIdx + 1, endIdx).toLowerCase() !== candidate.toLowerCase()) continue;
-      if (endIdx < text.length && /[a-zA-Z0-9_-]/.test(text[endIdx])) continue;
+      if (endIdx < text.length && WORD_OR_HYPHEN_RE.test(text[endIdx])) continue;
       matchedCandidate = candidate;
       break;
     }
@@ -81,7 +82,8 @@ export function decideReply(input: TurnPolicyInput): TurnDecision {
   }
 
   if (participants.length > 0) {
-    const currentParticipant = participants[turnIndex % participants.length];
+    const safeTurnIndex = Number.isSafeInteger(turnIndex) && turnIndex >= 0 ? turnIndex : 0;
+    const currentParticipant = participants[safeTurnIndex % participants.length];
     if (currentParticipant.toLowerCase() === selfName.toLowerCase()) {
       return { reply: true, reason: "turn" };
     }
