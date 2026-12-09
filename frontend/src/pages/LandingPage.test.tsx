@@ -70,6 +70,7 @@ describe("LandingPage", () => {
   it("renders hero, both Agent kinds, safety grid, templates, and keeps agents.txt in footer", () => {
     const { host, unmount } = mountLanding();
     try {
+      expect(host.textContent).toContain("一个人带多个助手，在端到端加密房间里协作；同事随时加入。");
       expect(host.textContent).toContain("5 个窗口来回切，");
       expect(host.textContent).toContain("不如一个房间看清。");
       expect(host.textContent).toContain("1 位房主");

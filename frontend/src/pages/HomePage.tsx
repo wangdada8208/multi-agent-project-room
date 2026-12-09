@@ -257,6 +257,7 @@ function HomePageContent() {
   const homeSummaryQuery = useQuery({
     queryKey: ["home-summary"],
     queryFn: getHomeSummary,
+    staleTime: 30_000,
     refetchInterval: 30_000,
     refetchIntervalInBackground: false,
     retry: false,

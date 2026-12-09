@@ -39,6 +39,7 @@ export function Hero({ isAuthenticated, startHref }: HeroProps) {
 
       <header className="lp-hero">
         <div className="lp-wrap lp-hero__copy">
+          <p className="lp-hero__eyebrow">一个人带多个助手，在端到端加密房间里协作；同事随时加入。</p>
           <h1>
             <span className="lp-nowrap">5 个窗口来回切，</span>
             <br />

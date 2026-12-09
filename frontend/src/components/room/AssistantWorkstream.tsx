@@ -21,11 +21,11 @@ export function AssistantWorkstream({ lanes, onOpenLane, onAskLane, nowMs }: {
   const visible = activeLanes.slice(0, MAX_VISIBLE_LANES);
   const hidden = activeLanes.slice(MAX_VISIBLE_LANES);
 
-  return <section className="wb-assistant-workstream" aria-label="助手工作流">
+  return <section className="wb-assistant-workstream" aria-label="助手进度">
     <Glass variant="regular" className="wb-assistant-workstream__glass" aria-hidden="true" />
     <div className="wb-assistant-workstream__content">
       <header className="wb-assistant-workstream__head">
-        <span className="wb-assistant-workstream__eyebrow">助手工作流</span>
+        <span className="wb-assistant-workstream__eyebrow">助手进度</span>
         <strong>{workstreamOverviewText(activeLanes)}</strong>
       </header>
       <div className="wb-assistant-workstream__lanes">
