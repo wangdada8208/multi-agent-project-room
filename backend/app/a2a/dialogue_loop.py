@@ -24,6 +24,7 @@ from app.a2a.dialogue_common import (
     _require_dialogue_capacity,
     _now,
     _require_dialogue_room_role,
+    _validate_dialogue_room_id,
     _save_room_message,
     _schedule_dialogue_cleanup,
     _serialize_dialogue,
@@ -235,7 +236,7 @@ async def _run_dialogue_loop(dialogue_id: str, *, _reserved: bool = False):
 @rpc_method("dialogues/run")
 async def rpc_dialogues_run(params: dict, user: User) -> dict:
     """Start an auto-running dialogue loop between two or more agents."""
-    room_id = _bounded_text(params.get("room_id", ""), MAX_DIALOGUE_ROOM_ID_CHARS, "room_id")
+    room_id = _validate_dialogue_room_id(_bounded_text(params.get("room_id", ""), MAX_DIALOGUE_ROOM_ID_CHARS, "room_id"))
     initiator = _bounded_text(params.get("initiator_agent", ""), MAX_DIALOGUE_AGENT_NAME_CHARS, "initiator_agent") or "hub"
     participants = [
         _bounded_text(p, MAX_DIALOGUE_AGENT_NAME_CHARS, "participant")

@@ -102,9 +102,14 @@ async def issue_invitation(payload: InvitationRequest, response: Response, db: A
     owner = await _human(db, user)
     _limit_attempt(owner.id, "issue", 10, 600)
     now = datetime.now(timezone.utc)
-    # UPDATE obtains a DB write/row lock, serializing issuance counts across workers.
-    await db.execute(update(User).where(User.id == owner.id, User.user_type == "human")
-                     .values(owner_user_id=User.owner_user_id).execution_options(synchronize_session=False))
+    # PostgreSQL row locks serialize issuance counts across workers without a dead-tuple write.
+    if db.get_bind().dialect.name == "postgresql":
+        lock_statement = select(User.id).where(User.id == owner.id, User.user_type == "human").with_for_update()
+        if (await db.execute(lock_statement)).scalar_one_or_none() is None:
+            raise HTTPException(403, "Owner unavailable")
+    else:
+        await db.execute(update(User).where(User.id == owner.id, User.user_type == "human")
+                         .values(owner_user_id=User.owner_user_id).execution_options(synchronize_session=False))
     count = await db.scalar(select(func.count()).select_from(AgentBindingInvite).where(
         AgentBindingInvite.issuer_user_id == owner.id,
         AgentBindingInvite.created_at > now - timedelta(minutes=10)))

@@ -48,7 +48,10 @@ async def save_message(
             raise ValueError("Invalid message idempotency key")
         # Same lock as counter allocation: concurrent retry cannot pass this
         # existence check before the original writer commits or rolls back.
-        await db.execute(update(Room).where(Room.id == room_id).values(message_seq=Room.message_seq))
+        if db.get_bind().dialect.name == "postgresql":
+            await db.execute(select(Room.id).where(Room.id == room_id).with_for_update())
+        else:
+            await db.execute(update(Room).where(Room.id == room_id).values(message_seq=Room.message_seq))
         previous = (await db.execute(select(Message).where(Message.room_id == room_id,
             Message.sender_id == sender_id, Message.client_message_id == client_message_id))).scalar_one_or_none()
         if previous is not None:
