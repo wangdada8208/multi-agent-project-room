@@ -81,7 +81,6 @@ from app.auth.rate_limit_adapters import (
     _check_rate_limit_sync,
     _clear_attempts_async,
     _clear_attempts_sync,
-    _flush_redis_state,
     _get_redis_sync,
 )
 from app.config import get_settings

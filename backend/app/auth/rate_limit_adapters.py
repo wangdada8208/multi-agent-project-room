@@ -33,26 +33,6 @@ def _canonical():
     return rate_limit
 
 
-def _flush_redis_state() -> None:
-    """Drop test-scoped Redis-backed limiter keys."""
-    rl = _canonical()
-    client = rl._get_redis_sync()
-    if client is None:
-        return
-    try:
-        if not redis_settings.can_reset_redis():
-            return
-        keys = []
-        for key in client.scan_iter(match=f"{_KEY_PREFIX}*", count=500):
-            k_str = key.decode("utf-8", "replace") if isinstance(key, bytes) else str(key)
-            if k_str.startswith(_KEY_PREFIX):
-                keys.append(key)
-        if keys:
-            client.delete(*keys)
-    except Exception:
-        rl._trip_breaker()
-
-
 def _get_redis_sync() -> Any:
     rl = _canonical()
     if not rl._breaker_allows_attempt(rl.time.time()):
