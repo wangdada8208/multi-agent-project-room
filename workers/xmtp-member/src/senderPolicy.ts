@@ -27,10 +27,11 @@ export interface GroupLike {
  * members() 拉取失败时不缓存空结果，下一条消息会重试。
  */
 const DEFAULT_MAX_GROUP_MEMBER_CACHE_GROUPS = 64;
+const MAX_GROUP_ROSTER_MEMBERS = 4096;
 
 function parseGroupMembers(list: unknown): Set<string> {
   const members = new Set<string>();
-  if (!Array.isArray(list) || list.length === 0) return members;
+  if (!Array.isArray(list) || list.length === 0 || list.length > MAX_GROUP_ROSTER_MEMBERS) return members;
   for (const member of list) {
     if (!member || typeof member !== "object" || !("accountIdentifiers" in member)
       || !Array.isArray(member.accountIdentifiers) || member.accountIdentifiers.length === 0) {

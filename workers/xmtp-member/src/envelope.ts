@@ -173,6 +173,11 @@ const ACTION_RESULT_STATUSES = ["executed", "failed", "uncertain"];
 const CONTROL_CHARS = /[\x00-\x1F\x7F]/;
 const TEXT_CONTROL_CHARS = /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/;
 const MAX_ENVELOPE_BYTES = 64 * 1024;
+const MAX_BUSY_SLOTS = 1024;
+const MAX_RECEIPT_SUBJECT_CHARS = 200;
+const MAX_RECEIPT_ATTACHMENT_CHARS = 200;
+const MAX_RECEIPT_EXCERPT_CHARS = 500;
+const ISO_TIMESTAMP_RE = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?Z$/;
 
 export function isAddress(value: unknown): value is string {
   return typeof value === "string" && ADDRESS_RE.test(value);
@@ -205,6 +210,63 @@ export function isDateRange(value: any): value is DateRange {
   const from = parseStrictUtcDate(value.date_from);
   const to = parseStrictUtcDate(value.date_to);
   return from !== null && to !== null && from <= to;
+}
+
+function hasExactKeys(value: unknown, keys: string[]): boolean {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  return Object.keys(value).length === keys.length && keys.every((key) => Object.prototype.hasOwnProperty.call(value, key));
+}
+
+function parseIsoTimestampMs(value: unknown): number | null {
+  if (typeof value !== "string") return null;
+  const match = ISO_TIMESTAMP_RE.exec(value);
+  if (!match) return null;
+  const millisecond = (match[7] ?? "0").padEnd(3, "0");
+  const canonical = `${match[1]}-${match[2]}-${match[3]}T${match[4]}:${match[5]}:${match[6]}.${millisecond}Z`;
+  const timestamp = Date.parse(canonical);
+  return Number.isFinite(timestamp) && new Date(timestamp).toISOString() === canonical ? timestamp : null;
+}
+
+function isBusySlot(value: unknown): boolean {
+  if (!hasExactKeys(value, ["start", "end"])) return false;
+  const slot = value as { start: unknown; end: unknown };
+  const start = parseIsoTimestampMs(slot.start);
+  const end = parseIsoTimestampMs(slot.end);
+  return start !== null && end !== null && end > start;
+}
+
+function isFreeBusyPayload(value: unknown): value is FreeBusyPayload {
+  if (!hasExactKeys(value, ["scope", "date_from", "date_to", "busy"])) return false;
+  const payload = value as FreeBusyPayload;
+  return (
+    payload.scope === "calendar.free_busy" &&
+    isDateRange(payload) &&
+    Array.isArray(payload.busy) &&
+    payload.busy.length <= MAX_BUSY_SLOTS &&
+    payload.busy.every(isBusySlot)
+  );
+}
+
+function isEmailReceiptPayload(value: unknown): value is EmailReceiptPayload {
+  if (!hasExactKeys(value, ["scope", "subject", "sent_at", "attachment_name", "attachment_sha256", "body_excerpt"])) return false;
+  const payload = value as EmailReceiptPayload;
+  return (
+    payload.scope === "email.receipt" &&
+    isBoundedText(payload.subject, MAX_RECEIPT_SUBJECT_CHARS) &&
+    parseIsoTimestampMs(payload.sent_at) !== null &&
+    (payload.attachment_name === null || isBoundedText(payload.attachment_name, MAX_RECEIPT_ATTACHMENT_CHARS)) &&
+    (payload.attachment_sha256 === null || (typeof payload.attachment_sha256 === "string" && /^[0-9a-f]{64}$/.test(payload.attachment_sha256))) &&
+    isBoundedText(payload.body_excerpt, MAX_RECEIPT_EXCERPT_CHARS)
+  );
+}
+
+function isDisclosurePayload(value: unknown, grantScope: unknown): value is DisclosurePayload {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const scope = Reflect.get(value, "scope");
+  if (scope !== grantScope) return false;
+  if (scope === "calendar.free_busy") return isFreeBusyPayload(value);
+  if (scope === "email.receipt") return isEmailReceiptPayload(value);
+  return false;
 }
 
 export function encodeEnvelope(envelope: Envelope): string {
@@ -292,7 +354,7 @@ export function decodeEnvelope(text: string): Envelope | null {
     case "disclosure":
       if (!raw.grant || typeof raw.grant !== "object") return null;
       if (!isShortString(raw.signature, 200)) return null;
-      if (!raw.payload || typeof raw.payload !== "object") return null;
+      if (!isDisclosurePayload(raw.payload, raw.grant.scope)) return null;
       return {
         kind: "disclosure",
         request_id: raw.request_id,
