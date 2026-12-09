@@ -888,7 +888,9 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
             const src = path.join(outboxDir, file);
             let text: string;
             try {
-              const read = await (deps.outboxReadImpl ?? readOutboxTextBounded)(src, MAX_REPLY_BYTES);
+              const read = deps.outboxReadImpl
+                ? await deps.outboxReadImpl(src, MAX_REPLY_BYTES)
+                : await readOutboxTextBounded(src, MAX_REPLY_BYTES);
               if (read.status === "too_large") {
                 const rejected = path.join(outboxDir, `${file}.${Date.now()}-${process.pid}.rejected`);
                 await rename(src, rejected);
