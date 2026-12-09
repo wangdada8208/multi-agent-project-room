@@ -31,6 +31,7 @@ interface StreamRestartSupervisorDeps extends StreamRestartOptions {
   sleep?: (ms: number, signal?: AbortSignal) => Promise<void>;
   stableMs?: number;
   onStopFailure?: () => void;
+  onStarted?: () => void;
 }
 
 /**
@@ -109,6 +110,7 @@ export function createStreamRestartSupervisor(deps: StreamRestartSupervisorDeps)
       });
       return;
     }
+    deps.onStarted?.();
     armStableReset();
   };
 

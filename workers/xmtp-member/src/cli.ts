@@ -78,9 +78,18 @@ function writeUsageFailure(command: string, mode: CliOutputMode, io: CliIO): num
   return 1;
 }
 
-function parseArgs(args: string[]): { command: string; subCommand?: string; flags: Record<string, string>; positional: string[] } {
+function parseArgs(args: string[]): {
+  command: string;
+  subCommand?: string;
+  flags: Record<string, string>;
+  positional: string[];
+  valuelessFlags: string[];
+  duplicateFlags: string[];
+} {
   const flags: Record<string, string> = {};
   const positional: string[] = [];
+  const valuelessFlags: string[] = [];
+  const duplicateFlags: string[] = [];
   let i = 0;
   const command = args[i++] || "";
   let subCommand: string | undefined;
@@ -97,6 +106,7 @@ function parseArgs(args: string[]): { command: string; subCommand?: string; flag
       const key = equals >= 0 ? raw.slice(0, equals) : raw;
       const inlineValue = equals >= 0 ? raw.slice(equals + 1) : undefined;
       const next = args[i + 1];
+      if (key !== "cap" && Object.prototype.hasOwnProperty.call(flags, key)) duplicateFlags.push(key);
       if (inlineValue !== undefined) {
         flags[key] = key === "cap" && flags.cap ? `${flags.cap},${inlineValue}` : inlineValue;
         i += 1;
@@ -105,6 +115,7 @@ function parseArgs(args: string[]): { command: string; subCommand?: string; flag
         i += 2;
       } else {
         flags[key] = "true";
+        valuelessFlags.push(key);
         i += 1;
       }
     } else {
@@ -113,7 +124,7 @@ function parseArgs(args: string[]): { command: string; subCommand?: string; flag
     }
   }
 
-  return { command, subCommand, flags, positional };
+  return { command, subCommand, flags, positional, valuelessFlags, duplicateFlags };
 }
 
 const COMMAND_FLAG_ALLOWLIST: Record<string, ReadonlySet<string>> = {
@@ -132,11 +143,20 @@ const COMMAND_FLAG_ALLOWLIST: Record<string, ReadonlySet<string>> = {
   task: new Set(["port", "to", "goal", "acceptance"]),
 };
 
-function assertKnownFlags(command: string, subCommand: string | undefined, flags: Record<string, string>): void {
+function assertKnownFlags(
+  command: string,
+  subCommand: string | undefined,
+  flags: Record<string, string>,
+  valuelessFlags: string[] = [],
+  duplicateFlags: string[] = []
+): void {
   const key = command === "identity" && subCommand ? `${command}:${subCommand}` : command;
   const allowed = COMMAND_FLAG_ALLOWLIST[key];
   if (!allowed) return;
   if (Object.keys(flags).some((flag) => !allowed.has(flag))) throw new Error("unknown_flag");
+  if (duplicateFlags.length > 0) throw new Error("duplicate_flag");
+  const booleanFlags = new Set(["browser", "no-browser"]);
+  if (valuelessFlags.some((flag) => !booleanFlags.has(flag))) throw new Error("missing_flag_value");
 }
 
 export async function runCli(
@@ -155,12 +175,12 @@ export async function runCli(
     io.stdout(CLI_HELP);
     return 0;
   }
-  const { command, subCommand, flags, positional } = parseArgs(cliArgs);
+  const { command, subCommand, flags, positional, valuelessFlags, duplicateFlags } = parseArgs(cliArgs);
   const port = flags.port || process.env.OWNER_NOTES_PORT || "8787";
 
   try {
     if (!command) return writeUsageFailure("", mode, io);
-    assertKnownFlags(command, subCommand, flags);
+    assertKnownFlags(command, subCommand, flags, valuelessFlags, duplicateFlags);
 
     if (command === "up") {
       // 本机助手是长驻进程：runHelper 直到收到 SIGINT/SIGTERM 才返回。

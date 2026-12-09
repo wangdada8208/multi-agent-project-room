@@ -75,12 +75,13 @@ interface SecureWriteOptions {
 
 async function prepareWriteDirectory(dir: string, options: SecureWriteOptions): Promise<void> {
   await mkdir(dir, { recursive: true, mode: 0o700 });
+  const st = await lstat(dir);
+  if (st.isSymbolicLink() || !st.isDirectory()) throw new Error("unsafe_write_directory");
   if (options.tightenDirectory !== false) {
     await chmod(dir, 0o700);
     return;
   }
-  const st = await lstat(dir);
-  if (st.isSymbolicLink() || !st.isDirectory() || (st.mode & 0o022)) throw new Error("unsafe_write_directory");
+  if (st.mode & 0o022) throw new Error("unsafe_write_directory");
 }
 
 export async function prepareUserStateDirectory(dir: string): Promise<void> {

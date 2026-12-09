@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { bindGroupToHub } from "./index.ts";
+import { bindGroupToHub } from "./runtime/config.ts";
 
 test("binding sends only the group ID as room metadata", async (t) => {
   const fetcher = t.mock.method(globalThis, "fetch", async () => Response.json({}));

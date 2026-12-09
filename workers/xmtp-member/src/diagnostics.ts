@@ -1,6 +1,9 @@
 import os from "node:os";
 import { appendJsonLineBounded } from "./boundedJsonl.ts";
 const SENSITIVE_KEY_RE = /(KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL|PRIVATE)/i;
+const URL_USERINFO_RE = /^((?:https?|wss?):\/\/)[^\s/@]+@/i;
+const URL_QUERY_VALUE_RE = /([?&][^&#=]+=)[^&#]*/g;
+const URL_TEXT_RE = /\b(?:https?|wss?):\/\/[^\s"'<>]+/gi;
 const MAX_FIELD_CHARS = 1200;
 
 
@@ -17,8 +20,8 @@ function secretValues(env: NodeJS.ProcessEnv): string[] {
 export function redactSensitiveText(input: string, env: NodeJS.ProcessEnv = process.env): string {
   let out = input;
   out = out.replace(/-----BEGIN [A-Z0-9_ -]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z0-9_ -]*PRIVATE KEY-----|$)/gi, "[redacted-private-key-pem]");
-  out = out.replace(/\b(?:https?|wss?):\/\/[^\s"'<>]+/gi, (url) => (
-    url.replace(/([?&][^&#=]+=)[^&#]*/g, "$1[redacted-query]")
+  out = out.replace(URL_TEXT_RE, (url) => (
+    url.replace(URL_USERINFO_RE, "$1[redacted-userinfo]@").replace(URL_QUERY_VALUE_RE, "$1[redacted-query]")
   ));
   for (const secret of secretValues(env)) out = out.split(secret).join("[redacted-env]");
   out = out.replace(/Bearer\s+[A-Za-z0-9._~+/=-]{6,}/gi, "Bearer [redacted]");
