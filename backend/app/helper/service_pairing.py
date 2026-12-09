@@ -99,6 +99,11 @@ async def issue_local_helper_session(
     seat = await db.get(AgentSeat, req.seat_id)
     if seat is None or seat.helper_id != device.id or seat.removed_at is not None:
         raise HTTPException(404, "Seat not found")
+    # Minting local control is a room write: the human must still be allowed
+    # to bring agents into this room, and a paused seat must stay stopped.
+    await require_role(seat.room_id, owner, db, min_role="member")
+    if seat.paused_at is not None:
+        raise HTTPException(409, "Seat paused")
     expires_at = int(time.time()) + 30
     message = f"mapr-helper-mode-v1:{device.id}:{req.instance}:{req.seat_id}:{expires_at}"
     signature = hmac.new(bytes.fromhex(device.token_hash), message.encode(), hashlib.sha256).hexdigest()

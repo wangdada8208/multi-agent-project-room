@@ -19,6 +19,7 @@ from app.core.eip191 import (
 )
 from app.core.security import bearer_scheme, get_current_user
 from app.core.timestamps import as_utc
+from app.helper.service_revocation import member_revocation_exists
 from app.models.room import Room
 from app.models.room_invite_redemption import RoomInviteRedemption
 from app.models.room_permission import RoomPermission
@@ -175,6 +176,29 @@ def _consumed_redeem_response(
         "status": "consumed",
     }
 
+async def _ensure_replayed_member_permission(
+    db: AsyncSession,
+    room_id: str,
+    user: User,
+    invited_by: str | None,
+    *,
+    role: str,
+    xmtp_address: str,
+) -> RoomPermission:
+    """Rebuild replayed membership only when it was never explicitly revoked.
+
+    A consumed redemption proves that the user once paid invite capacity; it
+    is not a permanent re-admission capability after the owner removes that
+    member.  The caller holds the room lifecycle lock before this check.
+    """
+    existing = await get_room_permission(room_id, user, db)
+    if existing is None and await member_revocation_exists(db, room_id, user.id):
+        raise HTTPException(status_code=409, detail="该成员已被移出房间，请等房主重新邀请")
+    return await _ensure_member_permission(
+        db, room_id, user, invited_by, role=role, xmtp_address=xmtp_address,
+    )
+
+
 async def redeem_room_invite(
     token: str,
     payload: RedeemInviteRequest,
@@ -210,11 +234,10 @@ async def redeem_room_invite(
     if existing is not None:
         existing = await _expire_due_pending_redemption(db, existing, now)
         if existing.status == "consumed":
-            if room is None or not room.is_active:
-                raise HTTPException(status_code=404, detail="房间不存在或已关闭")
+            room = await _lock_active_room_for_invite_write(db, room_id)
             if human_user is not None:
                 try:
-                    await _ensure_member_permission(
+                    await _ensure_replayed_member_permission(
                         db, room_id, human_user, invite.created_by,
                         role=invite.role, xmtp_address=normalized_address,
                     )
@@ -242,11 +265,10 @@ async def redeem_room_invite(
     if human_prior is not None:
         human_prior = await _expire_due_pending_redemption(db, human_prior, now)
     if human_prior is not None and human_prior.status == "consumed":
-        if room is None or not room.is_active:
-            raise HTTPException(status_code=404, detail="房间不存在或已关闭")
+        room = await _lock_active_room_for_invite_write(db, room_id)
         if human_prior.redeemer_address is None:
             human_prior.redeemer_address = normalized_address
-        await _ensure_member_permission(
+        await _ensure_replayed_member_permission(
             db, room_id, human_user, invite.created_by,
             role=invite.role, xmtp_address=normalized_address,
         )
