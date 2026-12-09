@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useRoomChecklist } from "../../hooks/room/useRoomChecklist";
 import { saveEncryptedRoomChecklist } from "../../lib/encryptedRoomChecklist";
 import type { RoomChecklistItem } from "../../lib/domain/roomChecklist";
-import { RoomChecklistCard } from "./RoomChecklistCard";
+import { RoomChecklistCard, useRoomChecklistEditorState } from "./RoomChecklistCard";
 
 const roomId = "room-checklist-ui";
 const identityAddress = "0xabc0000000000000000000000000000000000009";
@@ -29,7 +29,8 @@ function storedItem(overrides?: Partial<RoomChecklistItem>): RoomChecklistItem {
 
 function Probe({ locked = false }: { locked?: boolean }) {
   const checklist = useRoomChecklist({ roomId, identityAddress, keyMaterial: locked ? null : keyMaterial });
-  return <RoomChecklistCard roomId={roomId} checklist={checklist} currentUserLabel="房主" />;
+  const editor = useRoomChecklistEditorState(roomId);
+  return <RoomChecklistCard roomId={roomId} checklist={checklist} currentUserLabel="房主" editor={editor} />;
 }
 
 async function flushUntil(check: () => boolean, description: string) {
@@ -118,6 +119,29 @@ describe("RoomChecklistCard", () => {
     await flushUntil(() => host.textContent?.includes("周五前确认同事反馈并收尾") === true, "edited checklist item");
   });
 
+  it("keeps an unsubmitted manual note when the responsive shell swaps containers", async () => {
+    function ResponsiveProbe({ drawer }: { drawer: boolean }) {
+      const checklist = useRoomChecklist({ roomId, identityAddress, keyMaterial });
+      const editor = useRoomChecklistEditorState(roomId);
+      const card = <RoomChecklistCard roomId={roomId} checklist={checklist} currentUserLabel="房主" editor={editor} />;
+      return drawer ? <dialog open>{card}</dialog> : <aside>{card}</aside>;
+    }
+
+    act(() => root.render(<ResponsiveProbe drawer />));
+    await flushUntil(() => Boolean(host.querySelector(".wb-checklist-card__add")), "manual entry");
+    await act(async () => host.querySelector<HTMLButtonElement>(".wb-checklist-card__add")?.click());
+    const input = host.querySelector<HTMLInputElement>('input[aria-label="新待办内容"]');
+    if (!input) throw new Error("Missing manual checklist input");
+    setInput(input, "换窗口宽度前还没写完");
+
+    act(() => root.render(<ResponsiveProbe drawer={false} />));
+    const movedInput = host.querySelector<HTMLInputElement>('input[aria-label="新待办内容"]');
+    expect(movedInput?.value).toBe("换窗口宽度前还没写完");
+    const save = [...host.querySelectorAll<HTMLButtonElement>("button")].find((button) => button.textContent === "记下");
+    expect(save?.disabled).toBe(false);
+    await act(async () => save?.click());
+    await flushUntil(() => host.textContent?.includes("换窗口宽度前还没写完") === true, "manual checklist item after container swap");
+  });
 
   it("does not submit a manual or edited note while IME composition is being confirmed", async () => {
     act(() => root.render(<Probe />));

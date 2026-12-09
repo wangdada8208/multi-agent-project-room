@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Check, Pencil, Trash2, X } from "lucide-react";
 import { Avatar, type AvatarProps } from "../ui/Avatar";
 import { PaperIcon } from "../ui/PaperIcon";
@@ -16,10 +16,36 @@ import "./RoomChecklistCard.css";
 
 const statuses = ["doing", "needs_review", "done"] satisfies RoomChecklistStatus[];
 
-export function RoomChecklistCard({ roomId, checklist, currentUserLabel, onOpen, onClose, assignees = [] }: {
+export function useRoomChecklistEditorState(roomId: string) {
+  const [manualOpen, setManualOpen] = useState(false);
+  const [manualTitle, setManualTitle] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingTitle, setEditingTitle] = useState("");
+
+  useEffect(() => {
+    setManualOpen(false);
+    setManualTitle("");
+    setEditingId(null);
+    setEditingTitle("");
+  }, [roomId]);
+
+  return useMemo(() => ({
+    manualOpen,
+    setManualOpen,
+    manualTitle,
+    setManualTitle,
+    editingId,
+    setEditingId,
+    editingTitle,
+    setEditingTitle,
+  }), [manualOpen, manualTitle, editingId, editingTitle]);
+}
+
+export function RoomChecklistCard({ roomId, checklist, currentUserLabel, editor, onOpen, onClose, assignees = [] }: {
   roomId: string;
   checklist: RoomChecklistController;
   currentUserLabel: string;
+  editor: ReturnType<typeof useRoomChecklistEditorState>;
   onOpen?: () => void;
   onClose?: () => void;
   assignees?: readonly AvatarProps[];
@@ -27,10 +53,16 @@ export function RoomChecklistCard({ roomId, checklist, currentUserLabel, onOpen,
   const sectionRef = useRef<HTMLElement>(null);
   const manualInputRef = useRef<HTMLInputElement>(null);
   const editInputRef = useRef<HTMLInputElement>(null);
-  const [manualOpen, setManualOpen] = useState(false);
-  const [manualTitle, setManualTitle] = useState("");
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editingTitle, setEditingTitle] = useState("");
+  const {
+    manualOpen,
+    setManualOpen,
+    manualTitle,
+    setManualTitle,
+    editingId,
+    setEditingId,
+    editingTitle,
+    setEditingTitle,
+  } = editor;
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const imeEnterRef = useRef(false);
 
@@ -51,13 +83,6 @@ export function RoomChecklistCard({ roomId, checklist, currentUserLabel, onOpen,
     imeEnterRef.current = false;
     return ignore;
   };
-
-  useEffect(() => {
-    setManualOpen(false);
-    setManualTitle("");
-    setEditingId(null);
-    setEditingTitle("");
-  }, [roomId]);
 
   useEffect(() => {
     if (manualOpen) manualInputRef.current?.focus();

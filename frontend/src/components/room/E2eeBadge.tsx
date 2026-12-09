@@ -55,7 +55,7 @@ function lockToastMessage(address: string | undefined): string {
   return hasEncryptedDraftForIdentity(address) ? `${base}。草稿已安全保留` : base;
 }
 
-function useTactileLock(onLock: (() => void) | undefined, address: string | undefined) {
+export function useTactileLock(onLock: (() => void) | undefined, address: string | undefined) {
   const [sealing, setSealing] = useState(false);
   const sealingRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof window.setTimeout> | null>(null);
@@ -110,8 +110,8 @@ export function EncryptionDetails({ ready, connecting, groupId, address, onLock 
   return <div className="wb-privacy">
     <h4><ShieldCheck size={17} />{encryptionStatusLabel(state)}</h4>
     <ul>
-      <li><Check size={14} />消息与附件均在你的设备上加密后才发出。</li>
-      <li><Check size={14} />平台与中转节点看不到聊天内容。</li>
+      <li><Check size={14} />消息只在你和成员设备上解开，服务器看不见内容。</li>
+      <li><Check size={14} />附件也在你的设备上加密后才发出。</li>
       <li><Check size={14} />只有本房间现有成员与已授权助手能解开。</li>
     </ul>
     {address && onLock && <div className="wb-privacy__session">
