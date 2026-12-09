@@ -1,5 +1,5 @@
-import { useMemo } from "react";
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { useEffect, useMemo, useState } from "react";
+import { useQuery, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
 import {
   listAssistantWorkstreams,
   sortAssistantWorkstreams,
@@ -17,15 +17,32 @@ export function roomWorkstreamsQueryKey(roomId: string): readonly ["rooms", stri
   return ["rooms", roomId, "workstreams"] as const;
 }
 
-export function useRoomWorkstreams(roomId: string | null, enabled: boolean): {
+export const ROOM_WORKSTREAMS_FIRST_FETCH_DELAY_MS = import.meta.env.MODE === "test" ? 0 : 900;
+
+export function useRoomWorkstreams(roomId: string | null, enabled: boolean, immediate = false): {
   query: UseQueryResult<AssistantWorkstreamFeed | null, Error>;
   feed: AssistantWorkstreamFeed | null;
   workstreams: readonly AssistantWorkstream[];
 } {
+  const queryClient = useQueryClient();
+  const key = roomWorkstreamsQueryKey(roomId ?? "missing-room");
+  const [settled, setSettled] = useState(() => immediate || Boolean(roomId && queryClient.getQueryData(key)));
+  useEffect(() => {
+    if (!enabled || !roomId) {
+      setSettled(false);
+      return undefined;
+    }
+    if (immediate || queryClient.getQueryData(key) || ROOM_WORKSTREAMS_FIRST_FETCH_DELAY_MS === 0) {
+      setSettled(true);
+      return undefined;
+    }
+    const timer = window.setTimeout(() => setSettled(true), ROOM_WORKSTREAMS_FIRST_FETCH_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [enabled, immediate, key, queryClient, roomId]);
   const query = useQuery({
-    queryKey: roomWorkstreamsQueryKey(roomId ?? "missing-room"),
+    queryKey: key,
     queryFn: () => listAssistantWorkstreams(roomId ?? ""),
-    enabled: Boolean(roomId) && enabled,
+    enabled: Boolean(roomId) && enabled && settled,
     staleTime: ROOM_WORKSTREAMS_STALE_MS,
     gcTime: ROOM_WORKSTREAMS_GC_MS,
     refetchInterval: ROOM_WORKSTREAMS_REFETCH_MS,

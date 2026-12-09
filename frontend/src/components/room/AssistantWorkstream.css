@@ -4,7 +4,7 @@
   width: min(calc(100% - 32px), calc(var(--composer-max) + 48px));
   margin: 0 auto 6px;
   overflow: hidden;
-  border-radius: 22px;
+  border-radius: 18px;
   color: var(--text-1);
 }
 
@@ -25,10 +25,9 @@
   position: relative;
   z-index: 1;
   display: grid;
-  gap: 6px;
   width: 100%;
   min-width: 0;
-  padding: 8px;
+  padding: 7px;
 }
 
 .wb-assistant-workstream__head {
@@ -36,7 +35,7 @@
   align-items: baseline;
   gap: 8px;
   min-width: 0;
-  padding-inline: 2px;
+  padding: 0 3px 7px;
   line-height: 18px;
 }
 
@@ -44,8 +43,8 @@
   flex: none;
   color: var(--text-3);
   font-size: 11px;
-  font-weight: var(--fw-medium);
-  letter-spacing: 0.03em;
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.02em;
 }
 
 .wb-assistant-workstream__head strong {
@@ -60,13 +59,9 @@
 
 .wb-assistant-workstream__lanes {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   min-width: 0;
-}
-
-.wb-assistant-workstream__lane:nth-child(3):last-child {
-  grid-column: 1 / -1;
+  border-block-start: 1px solid var(--border-1);
 }
 
 .wb-assistant-workstream__lane {
@@ -74,11 +69,12 @@
   align-content: center;
   gap: 3px;
   min-width: 0;
-  min-height: 62px;
-  padding: 8px 10px;
-  border: 1px solid color-mix(in srgb, var(--border-1) 78%, transparent);
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--bg-surface) 68%, transparent);
+  min-height: 66px;
+  padding: 7px 9px;
+  border: 0;
+  border-inline-start: 1px solid var(--border-1);
+  border-radius: 0;
+  background: transparent;
   color: var(--text-1);
   font: inherit;
   text-align: left;
@@ -86,9 +82,12 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+.wb-assistant-workstream__lane:first-child {
+  border-inline-start: 0;
+}
+
 .wb-assistant-workstream__lane:hover {
-  border-color: var(--accent-hover);
-  background: color-mix(in srgb, var(--bg-surface) 82%, transparent);
+  background: var(--bg-hover);
 }
 
 .wb-assistant-workstream__lane:focus-visible,
@@ -122,7 +121,7 @@
 
 .wb-assistant-workstream__lane--review .wb-assistant-workstream__mark {
   border-radius: 2px;
-  background: var(--accent);
+  background: var(--attn-dot);
 }
 
 .wb-assistant-workstream__name {
@@ -137,7 +136,7 @@
 .wb-assistant-workstream__state {
   flex: none;
   padding: 1px 6px;
-  border-radius: var(--r-full);
+  border-radius: 6px;
   background: var(--info-bg);
   color: var(--text-1);
   font-size: 11px;
@@ -147,6 +146,11 @@
 .wb-assistant-workstream__lane--blocked .wb-assistant-workstream__state {
   background: var(--danger-bg);
   color: var(--danger);
+}
+
+.wb-assistant-workstream__lane--review .wb-assistant-workstream__state {
+  background: var(--attn-bg);
+  color: var(--attn);
 }
 
 .wb-assistant-workstream__phase {
@@ -164,6 +168,7 @@
   color: var(--text-3);
   font-size: 10.5px;
   line-height: 16px;
+  font-variant-numeric: tabular-nums;
 }
 
 .wb-assistant-workstream__action {
@@ -196,7 +201,7 @@
 
 .wb-assistant-workstream__cta {
   flex: none;
-  color: var(--accent);
+  color: var(--text-link);
   font-size: 11.5px;
   font-weight: var(--fw-semibold);
   line-height: 16px;
@@ -205,26 +210,31 @@
 .wb-assistant-workstream__more {
   min-width: 0;
   min-height: 40px;
+  margin-top: 1px;
   padding: 4px 10px;
-  border: 1px solid var(--border-1);
-  border-radius: var(--r-full);
-  background: color-mix(in srgb, var(--bg-surface) 72%, transparent);
+  border: 0;
+  border-block-start: 1px solid var(--border-1);
+  border-radius: 0;
+  background: transparent;
   color: var(--text-1);
   font: inherit;
   font-size: 12px;
   cursor: pointer;
 }
 
+.wb-assistant-workstream__more:hover {
+  background: var(--bg-hover);
+}
+
 @media (max-width: 767px) {
   .wb-assistant-workstream {
     width: calc(100% - 16px);
     margin-bottom: 5px;
-    border-radius: 18px;
+    border-radius: 16px;
   }
 
   .wb-assistant-workstream__content {
-    gap: 5px;
-    padding: 7px;
+    padding: 6px;
   }
 
   .wb-assistant-workstream__lanes {
@@ -234,10 +244,19 @@
   .wb-assistant-workstream__lane {
     min-height: 68px;
     padding: 8px 9px;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--border-1);
+  }
+
+  .wb-assistant-workstream__lane:first-child {
+    border-block-start: 0;
+  }
+
+  .wb-assistant-workstream__name {
+    max-width: 8em;
   }
 
   .wb-assistant-workstream__more {
     min-height: 44px;
   }
-
 }

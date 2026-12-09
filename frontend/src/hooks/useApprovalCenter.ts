@@ -211,6 +211,7 @@ export function useApprovalCenter({ currentRoomId, currentRoomPendingCount, meta
     queryKey: ["home-summary"],
     queryFn: getHomeSummary,
     enabled: metadataOnly,
+    staleTime: 30_000,
     refetchInterval: 30_000,
     refetchIntervalInBackground: false,
     retry: false,

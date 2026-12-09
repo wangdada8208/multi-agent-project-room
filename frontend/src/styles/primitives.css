@@ -48,7 +48,6 @@
 }
 .ui-icon-button { width: 40px; padding-inline: 0; border-radius: 9px; color: var(--text-2); }
 .ui-icon-button:hover:not(:disabled) { color: var(--text-1); }
-.ui-icon-button.ui-button--sm { width: 40px; }
 .ui-icon-button.ui-button--lg { width: var(--s-12); }
 .ui-spinner {
   width: var(--s-4);
@@ -152,7 +151,7 @@
 }
 .ui-toast-list:empty { display: none; }
 .ui-toast { border: 1px solid var(--border-1); border-radius: 12px; padding: var(--s-2) var(--s-3); }
-.ui-toast--danger { border: 1px solid var(--danger-border); }
-.ui-toast--ok { border: 1px solid var(--ok-border); }
+.ui-toast--danger { border-color: var(--danger-border); }
+.ui-toast--ok { border-color: var(--ok-border); }
 .ui-confirm { display: grid; gap: var(--s-2); color: var(--text-1); }
 .ui-confirm__actions { display: flex; gap: var(--s-2); justify-content: flex-end; }
