@@ -40,7 +40,7 @@ CASE_ORDER = (
     "batched-nonpositive-limit-no-query",
     "batched-limit-capped-200",
     "batched-source-rank-partition-order",
-    "batched-final-group-order-cap",
+    "batched-input-rooms-present-even-empty",
     "merged-projection-safe-metadata-only",
     "merged-approval-title-transport-boundary",
     "merged-viewer-access-before-read",
@@ -142,7 +142,7 @@ CASES = {
         "mutant": {"rejected": False, "status": 0, "writes": 1, "events": ("mutation-cross-room-event-written",)},
     },
     "agent-actor-aliases-lowercase-exact": {
-        "invariant": "agent actor aliases include only lowercase agent username permission and live-seat identities",
+        "invariant": "agent actor aliases include only lowercase agent username permission and non-removed seat identities",
         "mutation": "agent-actor-aliases-case-sensitive-or-foreign",
         "mutation_why": "mutation widening or case-confusing actor aliases permits identity substitution in activity",
         "expect": {"actor_aliases": ("agent-id", "agent-username", "permission-xmtp", "seat-id", "seat-agent-user", "seat-agent-key", "seat-xmtp")},
@@ -206,7 +206,7 @@ CASES = {
         "mutant": {"signer_vector": ("paused-seat-xmtp:accepted",), "rejected": False, "status": 0, "writes": 1, "events": ("mutation-paused-seat-signs",)},
     },
     "agent-checkpoint-member-viewer-signer-boundary": {
-        "invariant": "owner and member permission addresses sign agent checkpoints while viewer addresses do not",
+        "invariant": "controlled owner and member permission addresses sign agent checkpoints while viewer addresses do not",
         "mutation": "agent-checkpoint-viewer-signs-or-member-denied",
         "mutation_why": "mutation inverting this boundary either escalates read-only viewers or blocks legitimate members",
         "expect": {"signer_vector": ("owner-permission:accepted", "member-permission:accepted", "viewer-permission:excluded")},
@@ -269,13 +269,13 @@ CASES = {
         "normal": {"rank": ("partition:section+room", "created_at:desc", "item_id:desc", "source_rank<=limit"), "events": ("source-rank-exact",)},
         "mutant": {"rank": ("partition:room-only", "created_at:asc", "item_id:asc", "source_rank-unbounded"), "events": ("mutation-source-rank-wrong",)},
     },
-    "batched-final-group-order-cap": {
-        "invariant": "batched activity groups sort newest first with item-id tie order and apply the final cap",
-        "mutation": "batched-final-group-order-cap-broken",
-        "mutation_why": "mutation using oldest-first or missing the cap hides fresh activity behind stale rows",
-        "expect": {"order": ("new-b", "new-a"), "limit": 2},
-        "normal": {"order": ("new-b", "new-a"), "limit": 2, "events": ("grouped-newest-first-capped",)},
-        "mutant": {"order": ("old", "new-a"), "limit": 999, "events": ("mutation-group-order-cap-broken",)},
+    "batched-input-rooms-present-even-empty": {
+        "invariant": "batched activity results contain every deduplicated input room even when it has no rows",
+        "mutation": "batched-empty-room-key-omitted",
+        "mutation_why": "mutation omitting empty room keys makes callers mistake an authorized empty room for a missing room",
+        "expect": {"rooms": ("room-a", "room-b"), "result": ("room-a:empty", "room-b:empty")},
+        "normal": {"rooms": ("room-a", "room-b"), "result": ("room-a:empty", "room-b:empty"), "events": ("all-input-room-keys-present",)},
+        "mutant": {"result": ("room-a:empty",), "events": ("mutation-empty-room-key-omitted",)},
     },
     "merged-projection-safe-metadata-only": {
         "invariant": "merged activity projects safe metadata and never task queries results payloads or approval descriptions",

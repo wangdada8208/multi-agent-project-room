@@ -16271,17 +16271,17 @@
       "found": true
     },
     {
-      "id": "m65.member.ledger.caller-chain-fields-stripped",
+      "id": "m65.member.history.per-page-restore-before-next-fetch",
       "model": "wave120d-member-sync-ledger-restart-boundary",
-      "path": "workers/xmtp-member/src/ledger.ts",
-      "meaning": "caller supplied ledger chain fields are discarded before append",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "history restore and capture accounting complete for each page before the cursor advances",
       "found": true
     },
     {
-      "id": "m65.member.ledger.chain-position-generated",
+      "id": "m65.member.history.page-max-before-filters",
       "model": "wave120d-member-sync-ledger-restart-boundary",
-      "path": "workers/xmtp-member/src/ledger.ts",
-      "meaning": "ledger append derives sequence and previous link from the current file head",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "history page cursor tracks the scanned maximum before any message filtering",
       "found": true
     },
     {
@@ -16306,10 +16306,10 @@
       "found": true
     },
     {
-      "id": "m65.member.ledger.same-path-serialized",
+      "id": "m65.member.history.tie-fetch-widens-and-resets",
       "model": "wave120d-member-sync-ledger-restart-boundary",
-      "path": "workers/xmtp-member/src/ledger.ts",
-      "meaning": "same resolved path ledger appends are serialized through the prior promise",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "timestamp ties widen the next history fetch and progress resets the limit",
       "found": true
     },
     {
@@ -16327,24 +16327,24 @@
       "found": true
     },
     {
-      "id": "m65.member.ledger.compaction-signer-required",
+      "id": "m65.member.history.tie-overflow-fails-closed",
       "model": "wave120d-member-sync-ledger-restart-boundary",
-      "path": "workers/xmtp-member/src/ledger.ts",
-      "meaning": "ledger compaction requires a base signer",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "history timestamp tie overflow fails closed at the fetch cap",
       "found": true
     },
     {
-      "id": "m65.member.ledger.compaction-verify-before-rewrite",
+      "id": "m65.member.history.full-page-current-fetch-limit",
       "model": "wave120d-member-sync-ledger-restart-boundary",
-      "path": "workers/xmtp-member/src/ledger.ts",
-      "meaning": "ledger compaction verifies the chain before atomic rewrite",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "history full-page detection uses the current fetch limit",
       "found": true
     },
     {
-      "id": "m65.member.ledger.compaction-signed-base-retained",
+      "id": "m65.member.history.captured-restored-only",
       "model": "wave120d-member-sync-ledger-restart-boundary",
-      "path": "workers/xmtp-member/src/ledger.ts",
-      "meaning": "ledger compaction writes a signed base before the bounded retained suffix",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "history captured counts only restored page messages",
       "found": true
     },
     {
@@ -16376,24 +16376,24 @@
       "found": true
     },
     {
-      "id": "m65.member.inbox.ciphertext-aad",
+      "id": "m65.member.pairing.env-size-capped-before-after-read",
       "model": "wave120d-member-sync-ledger-restart-boundary",
-      "path": "workers/xmtp-member/src/roomInbox.ts",
-      "meaning": "inbox snapshots and segments use AES-GCM ciphertext with AAD",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "pairing env files are size capped by metadata and again after reading",
       "found": true
     },
     {
-      "id": "m65.member.inbox.segment-aad-position",
+      "id": "m65.member.pairing.missing-reread-changed",
       "model": "wave120d-member-sync-ledger-restart-boundary",
-      "path": "workers/xmtp-member/src/roomInbox.ts",
-      "meaning": "inbox segment event AAD binds the exact segment name and event index",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "a missing pairing env reread is a pairing_changed conflict",
       "found": true
     },
     {
-      "id": "m65.member.inbox.migration-snapshot-first",
+      "id": "m65.member.pairing.rotation-compares-before-rename",
       "model": "wave120d-member-sync-ledger-restart-boundary",
-      "path": "workers/xmtp-member/src/roomInbox.ts",
-      "meaning": "inbox compaction writes the encrypted snapshot before deleting replayed segments",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "pairing rotation compares current bytes with the original before rename",
       "found": true
     },
     {
@@ -16404,10 +16404,10 @@
       "found": true
     },
     {
-      "id": "m65.member.inbox.restore-dedupe-cursor",
+      "id": "m65.member.pairing.directory-sync-after-rename",
       "model": "wave120d-member-sync-ledger-restart-boundary",
-      "path": "workers/xmtp-member/src/roomInbox.ts",
-      "meaning": "history restore deduplicates messages and only advances the sync cursor",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "pairing rotation syncs the containing directory after rename",
       "found": true
     },
     {
@@ -16432,38 +16432,38 @@
       "found": true
     },
     {
-      "id": "m65.member.restart.delay-capped",
+      "id": "m65.member.inbox.restore-batch-capped",
       "model": "wave120d-member-sync-ledger-restart-boundary",
-      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
-      "meaning": "restart exponential delay is capped",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "inbox restore batches are capped before normalization or writes",
       "found": true
     },
     {
-      "id": "m65.member.restart.stop-failure-requeue",
+      "id": "m65.member.inbox.options-upper-bounds",
       "model": "wave120d-member-sync-ledger-restart-boundary",
-      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
-      "meaning": "a failed old-stream stop requeues without starting a replacement",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "inbox retention dedupe compaction and day options enforce upper bounds",
       "found": true
     },
     {
-      "id": "m65.member.restart.start-failure-requeue",
+      "id": "m65.member.inbox.snapshot-segment-bounded-private-reads",
       "model": "wave120d-member-sync-ledger-restart-boundary",
-      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
-      "meaning": "a failed stream start requeues inside the supervisor",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "inbox snapshots and segments use bounded private no-follow reads",
       "found": true
     },
     {
-      "id": "m65.member.restart.concurrent-singleflight",
+      "id": "m65.member.inbox.key-bounded-private-read",
       "model": "wave120d-member-sync-ledger-restart-boundary",
-      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
-      "meaning": "concurrent stream errors single-flight current restart and queue one follow-up",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "inbox key content is bounded private no-follow input before decoding",
       "found": true
     },
     {
-      "id": "m65.member.restart.stop-aborts-sleep",
+      "id": "m65.member.securefile.growth-race-detected",
       "model": "wave120d-member-sync-ledger-restart-boundary",
-      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
-      "meaning": "stopping the supervisor aborts restart sleep",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "bounded secure-file reads reject growth beyond the validated size",
       "found": true
     },
     {
@@ -16474,45 +16474,45 @@
       "found": true
     },
     {
-      "id": "m65.frontend.app.protected-redirect",
+      "id": "m65.frontend.fleet.groups-local-cloud-nonempty",
       "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
-      "path": "frontend/src/App.tsx",
-      "meaning": "unauthenticated protected routes redirect to login rather than render",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "fleet groups keep local before cloud and render only nonempty groups",
       "found": true
     },
     {
-      "id": "m65.frontend.app.next-path-query-hash",
+      "id": "m65.frontend.fleet.summary-order",
       "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
-      "path": "frontend/src/App.tsx",
-      "meaning": "login next target preserves path query and hash before encoding",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "fleet summary counts use the exact severity order",
       "found": true
     },
     {
-      "id": "m65.frontend.app.authenticated-children",
+      "id": "m65.frontend.approval.aria-facts-described",
       "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
-      "path": "frontend/src/App.tsx",
-      "meaning": "authenticated protected routes render their children",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval cards connect aria-describedby to the exact facts container",
       "found": true
     },
     {
-      "id": "m65.frontend.app.room-key-user-room",
+      "id": "m65.frontend.approval.triage-levels",
       "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
-      "path": "frontend/src/App.tsx",
-      "meaning": "room routes remount by user id and room id",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval scan structure exposes status scan focus and decision levels in order",
       "found": true
     },
     {
-      "id": "m65.frontend.app.login-key-search",
+      "id": "m65.frontend.approval.position-live",
       "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
-      "path": "frontend/src/App.tsx",
-      "meaning": "login routes remount when the search string changes",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval keyboard position is announced live with exact index and total",
       "found": true
     },
     {
-      "id": "m65.frontend.app.catchall-root-replace",
+      "id": "m65.frontend.approval.decision-focus-next-unqueued",
       "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary",
-      "path": "frontend/src/App.tsx",
-      "meaning": "unknown routes replace history with the root route",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "after a decision focus advances to the next unqueued approval or falls back to the current card",
       "found": true
     },
     {
@@ -16831,10 +16831,10 @@
       "found": true
     },
     {
-      "id": "m65.backend.batched.final-order-cap",
+      "id": "m65.backend.batched.input-rooms-present",
       "model": "wave117b-agent-activity-merged-read-boundary",
       "path": "backend/app/activity/service.py",
-      "meaning": "batched activity final groups are newest-first and capped",
+      "meaning": "batched activity initializes a result key for every deduplicated input room",
       "found": true
     },
     {
@@ -63638,26 +63638,26 @@
       "expected": "counterexample"
     },
     {
-      "model": "wave120d-member-sync-ledger-restart-boundary/ledger-caller-chain-fields-trusted",
-      "invariant": "mutation trusting caller chain fields lets an uploader forge sequence links",
+      "model": "wave120d-member-sync-ledger-restart-boundary/history-next-page-before-restore",
+      "invariant": "mutation fetching the next page before restoring the current page loses scanned history across a crash",
       "status": "counterexample",
       "states_explored": 60,
       "transitions_explored": 30,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate the Wave 120D member sync ledger inbox and stream restart boundary  →  member65[ledger-caller-chain-fields-stripped, writes=1, seq=999, issues=(), starts=0, stops=0, outcome=mutation]\nviolation-state: member65[ledger-caller-chain-fields-stripped, writes=1, seq=999, issues=(), starts=0, stops=0, outcome=mutation]",
+      "shortest_counterexample": "1. evaluate the Wave 120D member sync ledger inbox and stream restart boundary  →  member65[history-per-page-restore-before-next-fetch, writes=1, seq=0, issues=(), starts=0, stops=0, outcome=mutation]\nviolation-state: member65[history-per-page-restore-before-next-fetch, writes=1, seq=0, issues=(), starts=0, stops=0, outcome=mutation]",
       "counterexample_actions": [
         "evaluate the Wave 120D member sync ledger inbox and stream restart boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave120d-member-sync-ledger-restart-boundary/ledger-chain-position-restarted",
-      "invariant": "mutation restarting sequence or links forks the append-only ledger",
+      "model": "wave120d-member-sync-ledger-restart-boundary/history-filtered-max-not-in-cursor",
+      "invariant": "mutation ignoring a filtered maximum message rewinds the cursor and repeatedly restores overlapping history",
       "status": "counterexample",
       "states_explored": 60,
       "transitions_explored": 30,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate the Wave 120D member sync ledger inbox and stream restart boundary  →  member65[ledger-chain-position-generated, writes=1, seq=1, issues=(), starts=0, stops=0, outcome=mutation]\nviolation-state: member65[ledger-chain-position-generated, writes=1, seq=1, issues=(), starts=0, stops=0, outcome=mutation]",
+      "shortest_counterexample": "1. evaluate the Wave 120D member sync ledger inbox and stream restart boundary  →  member65[history-page-cursor-uses-page-max-even-filtered, writes=0, seq=0, issues=(), starts=0, stops=0, outcome=mutation]\nviolation-state: member65[history-page-cursor-uses-page-max-even-filtered, writes=0, seq=0, issues=(), starts=0, stops=0, outcome=mutation]",
       "counterexample_actions": [
         "evaluate the Wave 120D member sync ledger inbox and stream restart boundary"
       ],
@@ -63703,13 +63703,13 @@
       "expected": "counterexample"
     },
     {
-      "model": "wave120d-member-sync-ledger-restart-boundary/ledger-same-path-appends-concurrent",
-      "invariant": "mutation racing same-path appends can fork sequence allocation in the ledger",
+      "model": "wave120d-member-sync-ledger-restart-boundary/history-tie-limit-not-widened-or-not-reset",
+      "invariant": "mutation failing to widen timestamp ties can loop forever while failing to reset oversized windows wastes later scans",
       "status": "counterexample",
       "states_explored": 60,
       "transitions_explored": 30,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate the Wave 120D member sync ledger inbox and stream restart boundary  →  member65[ledger-same-path-appends-serialized, writes=2, seq=0, issues=(), starts=0, stops=0, outcome=mutation]\nviolation-state: member65[ledger-same-path-appends-serialized, writes=2, seq=0, issues=(), starts=0, stops=0, outcome=mutation]",
+      "shortest_counterexample": "1. evaluate the Wave 120D member sync ledger inbox and stream restart boundary  →  member65[history-tie-fetch-doubles-and-resets, writes=0, seq=0, issues=(), starts=0, stops=0, outcome=mutation]\nviolation-state: member65[history-tie-fetch-doubles-and-resets, writes=0, seq=0, issues=(), starts=0, stops=0, outcome=mutation]",
       "counterexample_actions": [
         "evaluate the Wave 120D member sync ledger inbox and stream restart boundary"
       ],
@@ -63742,39 +63742,39 @@
       "expected": "counterexample"
     },
     {
-      "model": "wave120d-member-sync-ledger-restart-boundary/ledger-compaction-unsigned-base",
-      "invariant": "mutation compacting without a signer destroys the trust anchor for retained history",
+      "model": "wave120d-member-sync-ledger-restart-boundary/history-tie-overflow-refetches",
+      "invariant": "mutation refetching beyond the tie cap makes history synchronization unbounded",
       "status": "counterexample",
       "states_explored": 60,
       "transitions_explored": 30,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate the Wave 120D member sync ledger inbox and stream restart boundary  →  member65[ledger-compaction-requires-signer, writes=0, seq=0, issues=(), starts=0, stops=0, outcome=mutation]\nviolation-state: member65[ledger-compaction-requires-signer, writes=0, seq=0, issues=(), starts=0, stops=0, outcome=mutation]",
+      "shortest_counterexample": "1. evaluate the Wave 120D member sync ledger inbox and stream restart boundary  →  member65[history-tie-overflow-fails-before-refetch, writes=1, seq=0, issues=(), starts=0, stops=0, outcome=mutation]\nviolation-state: member65[history-tie-overflow-fails-before-refetch, writes=1, seq=0, issues=(), starts=0, stops=0, outcome=mutation]",
       "counterexample_actions": [
         "evaluate the Wave 120D member sync ledger inbox and stream restart boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave120d-member-sync-ledger-restart-boundary/ledger-compaction-rewrites-before-verify",
-      "invariant": "mutation rewriting before verification can hide a tampered chain behind a fresh base",
+      "model": "wave120d-member-sync-ledger-restart-boundary/history-full-page-compare-fixed-limit",
+      "invariant": "mutation comparing with the original page limit misreads widened pages and can stop before tied history is drained",
       "status": "counterexample",
       "states_explored": 60,
       "transitions_explored": 30,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate the Wave 120D member sync ledger inbox and stream restart boundary  →  member65[ledger-compaction-verifies-before-rewrite, writes=0, seq=0, issues=(), starts=0, stops=0, outcome=mutation]\nviolation-state: member65[ledger-compaction-verifies-before-rewrite, writes=0, seq=0, issues=(), starts=0, stops=0, outcome=mutation]",
+      "shortest_counterexample": "1. evaluate the Wave 120D member sync ledger inbox and stream restart boundary  →  member65[history-full-page-compare-uses-current-fetch-limit, writes=0, seq=0, issues=(), starts=0, stops=0, outcome=mutation]\nviolation-state: member65[history-full-page-compare-uses-current-fetch-limit, writes=0, seq=0, issues=(), starts=0, stops=0, outcome=mutation]",
       "counterexample_actions": [
         "evaluate the Wave 120D member sync ledger inbox and stream restart boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave120d-member-sync-ledger-restart-boundary/ledger-compaction-base-or-retention-broken",
-      "invariant": "mutation corrupting the signed base or retention bound makes compacted history unverifiable or unbounded",
+      "model": "wave120d-member-sync-ledger-restart-boundary/history-captured-counts-scanned-or-skipped",
+      "invariant": "mutation counting scanned or skipped messages misreports recovery completeness",
       "status": "counterexample",
       "states_explored": 60,
       "transitions_explored": 30,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate the Wave 120D member sync ledger inbox and stream restart boundary  →  member65[ledger-compaction-signed-base-retained-suffix, writes=0, seq=0, issues=(), starts=0, stops=0, outcome=mutation]\nviolation-state: member65[ledger-compaction-signed-base-retained-suffix, writes=0, seq=0, issues=(), starts=0, stops=0, outcome=mutation]",
+      "shortest_counterexample": "1. evaluate the Wave 120D member sync ledger inbox and stream restart boundary  →  member65[history-captured-counts-restored-pages-only, writes=1, seq=0, issues=(), starts=0, stops=0, outcome=mutation]\nviolation-state: member65[history-captured-counts-restored-pages-only, writes=1, seq=0, issues=(), starts=0, stops=0, outcome=mutation]",
       "counterexample_actions": [
         "evaluate the Wave 120D member sync ledger inbox and stream restart boundary"
       ],
@@ -63833,39 +63833,39 @@
       "expected": "counterexample"
     },
     {
-      "model": "wave120d-member-sync-ledger-restart-boundary/inbox-plaintext-or-unbound-aad-at-rest",
-      "invariant": "mutation storing plaintext or unbound ciphertext exposes message bodies or enables relocation",
+      "model": "wave120d-member-sync-ledger-restart-boundary/pairing-env-size-only-precheck",
+      "invariant": "mutation checking only metadata or only post-read bytes leaves a file-size race or oversized secret file in use",
       "status": "counterexample",
       "states_explored": 60,
       "transitions_explored": 30,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate the Wave 120D member sync ledger inbox and stream restart boundary  →  member65[inbox-ciphertext-aad-at-rest, writes=1, seq=0, issues=(), starts=0, stops=0, outcome=mutation]\nviolation-state: member65[inbox-ciphertext-aad-at-rest, writes=1, seq=0, issues=(), starts=0, stops=0, outcome=mutation]",
+      "shortest_counterexample": "1. evaluate the Wave 120D member sync ledger inbox and stream restart boundary  →  member65[pairing-env-size-capped-before-after-read, writes=1, seq=0, issues=(), starts=0, stops=0, outcome=mutation]\nviolation-state: member65[pairing-env-size-capped-before-after-read, writes=1, seq=0, issues=(), starts=0, stops=0, outcome=mutation]",
       "counterexample_actions": [
         "evaluate the Wave 120D member sync ledger inbox and stream restart boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave120d-member-sync-ledger-restart-boundary/inbox-segment-aad-position-unbound",
-      "invariant": "mutation unbinding event position allows replay or reordering inside encrypted segments",
+      "model": "wave120d-member-sync-ledger-restart-boundary/pairing-env-missing-reread-original",
+      "invariant": "mutation treating a missing reread as unchanged lets rotation replace a concurrently removed credential file",
       "status": "counterexample",
       "states_explored": 60,
       "transitions_explored": 30,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate the Wave 120D member sync ledger inbox and stream restart boundary  →  member65[inbox-segment-aad-binds-position, writes=0, seq=0, issues=(), starts=0, stops=0, outcome=mutation]\nviolation-state: member65[inbox-segment-aad-binds-position, writes=0, seq=0, issues=(), starts=0, stops=0, outcome=mutation]",
+      "shortest_counterexample": "1. evaluate the Wave 120D member sync ledger inbox and stream restart boundary  →  member65[pairing-env-missing-reread-is-changed, writes=1, seq=0, issues=(), starts=0, stops=0, outcome=mutation]\nviolation-state: member65[pairing-env-missing-reread-is-changed, writes=1, seq=0, issues=(), starts=0, stops=0, outcome=mutation]",
       "counterexample_actions": [
         "evaluate the Wave 120D member sync ledger inbox and stream restart boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave120d-member-sync-ledger-restart-boundary/inbox-migration-deletes-before-snapshot",
-      "invariant": "mutation deleting segments before the encrypted snapshot can lose un replayed inbox state after a crash",
+      "model": "wave120d-member-sync-ledger-restart-boundary/pairing-rotation-renames-without-compare",
+      "invariant": "mutation renaming without the byte comparison overwrites concurrent pairing credential changes",
       "status": "counterexample",
       "states_explored": 60,
       "transitions_explored": 30,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate the Wave 120D member sync ledger inbox and stream restart boundary  →  member65[inbox-plaintext-migration-snapshot-first, writes=0, seq=0, issues=(), starts=0, stops=0, outcome=mutation]\nviolation-state: member65[inbox-plaintext-migration-snapshot-first, writes=0, seq=0, issues=(), starts=0, stops=0, outcome=mutation]",
+      "shortest_counterexample": "1. evaluate the Wave 120D member sync ledger inbox and stream restart boundary  →  member65[pairing-rotation-compares-original-before-rename, writes=1, seq=0, issues=(), starts=0, stops=0, outcome=mutation]\nviolation-state: member65[pairing-rotation-compares-original-before-rename, writes=1, seq=0, issues=(), starts=0, stops=0, outcome=mutation]",
       "counterexample_actions": [
         "evaluate the Wave 120D member sync ledger inbox and stream restart boundary"
       ],
@@ -63885,13 +63885,13 @@
       "expected": "counterexample"
     },
     {
-      "model": "wave120d-member-sync-ledger-restart-boundary/inbox-restore-duplicates-or-cursor-regresses",
-      "invariant": "mutation duplicating restore or regressing the cursor rewrites history and re-reads old messages",
+      "model": "wave120d-member-sync-ledger-restart-boundary/pairing-directory-sync-skipped",
+      "invariant": "mutation skipping the directory sync can lose the rotated credential rename across a crash",
       "status": "counterexample",
       "states_explored": 60,
       "transitions_explored": 30,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate the Wave 120D member sync ledger inbox and stream restart boundary  →  member65[inbox-restore-dedupe-cursor-monotone, writes=2, seq=0, issues=(), starts=0, stops=0, outcome=mutation]\nviolation-state: member65[inbox-restore-dedupe-cursor-monotone, writes=2, seq=0, issues=(), starts=0, stops=0, outcome=mutation]",
+      "shortest_counterexample": "1. evaluate the Wave 120D member sync ledger inbox and stream restart boundary  →  member65[pairing-directory-sync-after-rename, writes=0, seq=0, issues=(), starts=0, stops=0, outcome=mutation]\nviolation-state: member65[pairing-directory-sync-after-rename, writes=0, seq=0, issues=(), starts=0, stops=0, outcome=mutation]",
       "counterexample_actions": [
         "evaluate the Wave 120D member sync ledger inbox and stream restart boundary"
       ],
@@ -63937,65 +63937,65 @@
       "expected": "counterexample"
     },
     {
-      "model": "wave120d-member-sync-ledger-restart-boundary/restart-delay-exceeds-cap",
-      "invariant": "mutation exceeding the cap can stall stream recovery after repeated failures",
+      "model": "wave120d-member-sync-ledger-restart-boundary/inbox-restore-batch-unbounded",
+      "invariant": "mutation accepting unbounded restore batches turns history recovery into a memory and write amplification surface",
       "status": "counterexample",
       "states_explored": 60,
       "transitions_explored": 30,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate the Wave 120D member sync ledger inbox and stream restart boundary  →  member65[restart-delay-bounded-by-cap, writes=0, seq=0, issues=(), starts=0, stops=0, outcome=mutation]\nviolation-state: member65[restart-delay-bounded-by-cap, writes=0, seq=0, issues=(), starts=0, stops=0, outcome=mutation]",
+      "shortest_counterexample": "1. evaluate the Wave 120D member sync ledger inbox and stream restart boundary  →  member65[inbox-restore-batch-capped-1000, writes=1, seq=0, issues=(), starts=0, stops=0, outcome=mutation]\nviolation-state: member65[inbox-restore-batch-capped-1000, writes=1, seq=0, issues=(), starts=0, stops=0, outcome=mutation]",
       "counterexample_actions": [
         "evaluate the Wave 120D member sync ledger inbox and stream restart boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave120d-member-sync-ledger-restart-boundary/restart-stop-failure-starts-or-drops",
-      "invariant": "mutation starting after a failed stop can overlap two XMTP streams while dropping retry recovery",
+      "model": "wave120d-member-sync-ledger-restart-boundary/inbox-options-upper-bounds-missing",
+      "invariant": "mutation removing upper bounds allows unbounded retained plaintext metadata and compaction work",
       "status": "counterexample",
       "states_explored": 60,
       "transitions_explored": 30,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate the Wave 120D member sync ledger inbox and stream restart boundary  →  member65[restart-stop-failure-requeues-without-start, writes=0, seq=0, issues=(), starts=1, stops=1, outcome=mutation]\nviolation-state: member65[restart-stop-failure-requeues-without-start, writes=0, seq=0, issues=(), starts=1, stops=1, outcome=mutation]",
+      "shortest_counterexample": "1. evaluate the Wave 120D member sync ledger inbox and stream restart boundary  →  member65[inbox-options-upper-bounds-exact, writes=0, seq=0, issues=(), starts=0, stops=0, outcome=mutation]\nviolation-state: member65[inbox-options-upper-bounds-exact, writes=0, seq=0, issues=(), starts=0, stops=0, outcome=mutation]",
       "counterexample_actions": [
         "evaluate the Wave 120D member sync ledger inbox and stream restart boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave120d-member-sync-ledger-restart-boundary/restart-start-failure-dropped-or-overlapped",
-      "invariant": "mutation dropping start failure strands the stream while overlapping retries multiply connections",
+      "model": "wave120d-member-sync-ledger-restart-boundary/inbox-snapshot-segment-unbounded-read",
+      "invariant": "mutation reading unbounded inbox files turns corrupted local state into memory exhaustion",
       "status": "counterexample",
       "states_explored": 60,
       "transitions_explored": 30,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate the Wave 120D member sync ledger inbox and stream restart boundary  →  member65[restart-start-failure-requeues-serially, writes=0, seq=0, issues=(), starts=1, stops=0, outcome=mutation]\nviolation-state: member65[restart-start-failure-requeues-serially, writes=0, seq=0, issues=(), starts=1, stops=0, outcome=mutation]",
+      "shortest_counterexample": "1. evaluate the Wave 120D member sync ledger inbox and stream restart boundary  →  member65[inbox-snapshot-segment-bounded-private-reads, writes=0, seq=0, issues=(), starts=0, stops=0, outcome=mutation]\nviolation-state: member65[inbox-snapshot-segment-bounded-private-reads, writes=0, seq=0, issues=(), starts=0, stops=0, outcome=mutation]",
       "counterexample_actions": [
         "evaluate the Wave 120D member sync ledger inbox and stream restart boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave120d-member-sync-ledger-restart-boundary/restart-concurrent-errors-fanout",
-      "invariant": "mutation fanning out concurrent stream errors creates dense overlapping XMTP reconnects",
+      "model": "wave120d-member-sync-ledger-restart-boundary/inbox-key-unbounded-follow-read",
+      "invariant": "mutation using an unbounded or following read reopens key-file substitution and memory exhaustion",
       "status": "counterexample",
       "states_explored": 60,
       "transitions_explored": 30,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate the Wave 120D member sync ledger inbox and stream restart boundary  →  member65[restart-concurrent-errors-singleflight-followup, writes=0, seq=0, issues=(), starts=4, stops=0, outcome=mutation]\nviolation-state: member65[restart-concurrent-errors-singleflight-followup, writes=0, seq=0, issues=(), starts=4, stops=0, outcome=mutation]",
+      "shortest_counterexample": "1. evaluate the Wave 120D member sync ledger inbox and stream restart boundary  →  member65[inbox-key-bounded-private-nofollow-read, writes=0, seq=0, issues=(), starts=0, stops=0, outcome=mutation]\nviolation-state: member65[inbox-key-bounded-private-nofollow-read, writes=0, seq=0, issues=(), starts=0, stops=0, outcome=mutation]",
       "counterexample_actions": [
         "evaluate the Wave 120D member sync ledger inbox and stream restart boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave120d-member-sync-ledger-restart-boundary/restart-stop-sleep-still-starts",
-      "invariant": "mutation letting a stopped sleep complete starts a stream after its owner shut it down",
+      "model": "wave120d-member-sync-ledger-restart-boundary/secure-file-read-growth-race-missed",
+      "invariant": "mutation missing the growth race accepts bytes that were not covered by the size check",
       "status": "counterexample",
       "states_explored": 60,
       "transitions_explored": 30,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate the Wave 120D member sync ledger inbox and stream restart boundary  →  member65[restart-stop-aborts-sleep-before-start, writes=0, seq=0, issues=(), starts=1, stops=1, outcome=mutation]\nviolation-state: member65[restart-stop-aborts-sleep-before-start, writes=0, seq=0, issues=(), starts=1, stops=1, outcome=mutation]",
+      "shortest_counterexample": "1. evaluate the Wave 120D member sync ledger inbox and stream restart boundary  →  member65[secure-file-read-detects-growth-race, writes=0, seq=0, issues=(), starts=0, stops=0, outcome=mutation]\nviolation-state: member65[secure-file-read-detects-growth-race, writes=0, seq=0, issues=(), starts=0, stops=0, outcome=mutation]",
       "counterexample_actions": [
         "evaluate the Wave 120D member sync ledger inbox and stream restart boundary"
       ],
@@ -64015,78 +64015,78 @@
       "expected": "counterexample"
     },
     {
-      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary/app-protected-content-without-auth",
-      "invariant": "mutation rendering protected content without authentication exposes private room and approval state",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary/fleet-groups-order-or-empty-wrong",
+      "invariant": "mutation changing group order or rendering empty groups makes the fleet harder to scan and confusing to keyboard users",
       "status": "counterexample",
       "states_explored": 60,
       "transitions_explored": 30,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate the Wave 112C frontend auth recovery fleet and approval boundary  →  frontend65[app-protected-unauthenticated-redirect, redirect=, rows=(), decisions=(), outcome=mutation]\nviolation-state: frontend65[app-protected-unauthenticated-redirect, redirect=, rows=(), decisions=(), outcome=mutation]",
+      "shortest_counterexample": "1. evaluate the Wave 112C frontend auth recovery fleet and approval boundary  →  frontend65[fleet-groups-local-cloud-order-nonempty, redirect=, rows=('cloud:1', 'local:2', 'empty-groups:rendered'), decisions=(), outcome=mutation]\nviolation-state: frontend65[fleet-groups-local-cloud-order-nonempty, redirect=, rows=('cloud:1', 'local:2', 'empty-groups:rendered'), decisions=(), outcome=mutation]",
       "counterexample_actions": [
         "evaluate the Wave 112C frontend auth recovery fleet and approval boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary/app-next-drops-query-or-hash",
-      "invariant": "mutation dropping query or hash returns the user to the wrong room surface after login recovery",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary/fleet-summary-order-wrong",
+      "invariant": "mutation using arbitrary summary order can hide blocked assistants below lower-priority counts",
       "status": "counterexample",
       "states_explored": 60,
       "transitions_explored": 30,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate the Wave 112C frontend auth recovery fleet and approval boundary  →  frontend65[app-next-preserves-path-query-hash, redirect=, rows=(), decisions=(), outcome=mutation]\nviolation-state: frontend65[app-next-preserves-path-query-hash, redirect=, rows=(), decisions=(), outcome=mutation]",
+      "shortest_counterexample": "1. evaluate the Wave 112C frontend auth recovery fleet and approval boundary  →  frontend65[fleet-summary-order-exact, redirect=, rows=(), decisions=(), outcome=mutation]\nviolation-state: frontend65[fleet-summary-order-exact, redirect=, rows=(), decisions=(), outcome=mutation]",
       "counterexample_actions": [
         "evaluate the Wave 112C frontend auth recovery fleet and approval boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary/app-authenticated-user-redirected",
-      "invariant": "mutation redirecting authenticated users breaks recovery and creates a login loop",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary/approval-aria-facts-mislinked",
+      "invariant": "mutation breaking the description link hides decision facts from screen-reader users",
       "status": "counterexample",
       "states_explored": 60,
       "transitions_explored": 30,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate the Wave 112C frontend auth recovery fleet and approval boundary  →  frontend65[app-authenticated-protected-renders, redirect=login, rows=(), decisions=(), outcome=mutation]\nviolation-state: frontend65[app-authenticated-protected-renders, redirect=login, rows=(), decisions=(), outcome=mutation]",
+      "shortest_counterexample": "1. evaluate the Wave 112C frontend auth recovery fleet and approval boundary  →  frontend65[approval-aria-facts-described, redirect=, rows=(), decisions=(), outcome=mutation]\nviolation-state: frontend65[approval-aria-facts-described, redirect=, rows=(), decisions=(), outcome=mutation]",
       "counterexample_actions": [
         "evaluate the Wave 112C frontend auth recovery fleet and approval boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary/app-room-route-key-room-only",
-      "invariant": "mutation keying only by room can preserve one user's plaintext and room state across account recovery",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary/approval-triage-levels-missing",
+      "invariant": "mutation removing the scan levels makes dense approval facts indistinguishable from decision controls",
       "status": "counterexample",
       "states_explored": 60,
       "transitions_explored": 30,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate the Wave 112C frontend auth recovery fleet and approval boundary  →  frontend65[app-room-route-key-user-room, redirect=, rows=(), decisions=(), outcome=mutation]\nviolation-state: frontend65[app-room-route-key-user-room, redirect=, rows=(), decisions=(), outcome=mutation]",
+      "shortest_counterexample": "1. evaluate the Wave 112C frontend auth recovery fleet and approval boundary  →  frontend65[approval-triage-levels-exact, redirect=, rows=(), decisions=(), outcome=mutation]\nviolation-state: frontend65[approval-triage-levels-exact, redirect=, rows=(), decisions=(), outcome=mutation]",
       "counterexample_actions": [
         "evaluate the Wave 112C frontend auth recovery fleet and approval boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary/app-login-route-static-key",
-      "invariant": "mutation reusing login state across a changed next target can submit credentials into stale recovery context",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary/approval-position-live-wrong",
+      "invariant": "mutation announcing the wrong position or omitting live updates disorients keyboard approval triage",
       "status": "counterexample",
       "states_explored": 60,
       "transitions_explored": 30,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate the Wave 112C frontend auth recovery fleet and approval boundary  →  frontend65[app-login-route-keyed-by-search, redirect=, rows=(), decisions=(), outcome=mutation]\nviolation-state: frontend65[app-login-route-keyed-by-search, redirect=, rows=(), decisions=(), outcome=mutation]",
+      "shortest_counterexample": "1. evaluate the Wave 112C frontend auth recovery fleet and approval boundary  →  frontend65[approval-position-live-exact, redirect=, rows=(), decisions=(), outcome=mutation]\nviolation-state: frontend65[approval-position-live-exact, redirect=, rows=(), decisions=(), outcome=mutation]",
       "counterexample_actions": [
         "evaluate the Wave 112C frontend auth recovery fleet and approval boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary/app-catchall-pushes-or-renders",
-      "invariant": "mutation pushing or rendering unknown routes strands back navigation and can expose an unintended surface",
+      "model": "wave112c-frontend-auth-recovery-fleet-approval-boundary/approval-keyboard-decision-focus-queued-or-lost",
+      "invariant": "mutation moving focus to an already queued approval or losing fallback focus breaks keyboard triage",
       "status": "counterexample",
       "states_explored": 60,
       "transitions_explored": 30,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate the Wave 112C frontend auth recovery fleet and approval boundary  →  frontend65[app-catchall-root-replace, redirect=, rows=(), decisions=(), outcome=mutation]\nviolation-state: frontend65[app-catchall-root-replace, redirect=, rows=(), decisions=(), outcome=mutation]",
+      "shortest_counterexample": "1. evaluate the Wave 112C frontend auth recovery fleet and approval boundary  →  frontend65[approval-keyboard-decision-no-premature-advance, redirect=, rows=(), decisions=('focus-queued', 'fallback:lost'), outcome=mutation]\nviolation-state: frontend65[approval-keyboard-decision-no-premature-advance, redirect=, rows=(), decisions=('focus-queued', 'fallback:lost'), outcome=mutation]",
       "counterexample_actions": [
         "evaluate the Wave 112C frontend auth recovery fleet and approval boundary"
       ],
@@ -64678,13 +64678,13 @@
       "expected": "counterexample"
     },
     {
-      "model": "wave117b-agent-activity-merged-read-boundary/batched-final-group-order-cap-broken",
-      "invariant": "mutation using oldest-first or missing the cap hides fresh activity behind stale rows",
+      "model": "wave117b-agent-activity-merged-read-boundary/batched-empty-room-key-omitted",
+      "invariant": "mutation omitting empty room keys makes callers mistake an authorized empty room for a missing room",
       "status": "counterexample",
       "states_explored": 80,
       "transitions_explored": 40,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate the Wave 117B agent activity checkpoint and merged read boundary  →  backend65[batched-final-group-order-cap, status=0, writes=0, rooms=(), limit=999, outcome=mutation]\nviolation-state: backend65[batched-final-group-order-cap, status=0, writes=0, rooms=(), limit=999, outcome=mutation]",
+      "shortest_counterexample": "1. evaluate the Wave 117B agent activity checkpoint and merged read boundary  →  backend65[batched-input-rooms-present-even-empty, status=0, writes=0, rooms=('room-a', 'room-b'), limit=0, outcome=mutation]\nviolation-state: backend65[batched-input-rooms-present-even-empty, status=0, writes=0, rooms=('room-a', 'room-b'), limit=0, outcome=mutation]",
       "counterexample_actions": [
         "evaluate the Wave 117B agent activity checkpoint and merged read boundary"
       ],
