@@ -16962,6 +16962,986 @@
       "path": "backend/app/activity/service.py",
       "meaning": "comma filters trim whitespace discard empty parts and treat blank input as absent",
       "found": true
+    },
+    {
+      "id": "m66.settings-owner-lock-before-write",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "room settings writes lock and revalidate the owner permission before mutation",
+      "found": true
+    },
+    {
+      "id": "m66.settings-validation-before-mutation",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "safe settings validation is ordered before storage mutation",
+      "found": true
+    },
+    {
+      "id": "m66.settings-version-overflow-conflict",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "settings version overflow fails closed",
+      "found": true
+    },
+    {
+      "id": "m66.xmtp-binding-owner-lock-before-claim",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "XMTP binding uses the serialized owner-permission boundary",
+      "found": true
+    },
+    {
+      "id": "m66.xmtp-binding-first-claim-atomic",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "first XMTP binding is one conditional database claim",
+      "found": true
+    },
+    {
+      "id": "m66.xmtp-binding-retry-or-conflict-fresh-snapshot",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "XMTP binding races rollback and re-read before classification",
+      "found": true
+    },
+    {
+      "id": "m66.xmtp-binding-predicates-exact",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "XMTP binding predicates are exact",
+      "found": true
+    },
+    {
+      "id": "m66.share-xmtp-not-creatable",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "XMTP rooms cannot create Hub share tokens",
+      "found": true
+    },
+    {
+      "id": "m66.share-read-creator-room-boundary",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "shared room reads revalidate creator permission and room state",
+      "found": true
+    },
+    {
+      "id": "m66.agent-registration-postgres-row-lock",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/agent/service.py",
+      "meaning": "agent registration takes the account row lock on PostgreSQL",
+      "found": true
+    },
+    {
+      "id": "m66.agent-registration-type-exact",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/agent/service.py",
+      "meaning": "agent registration requires the stored agent account type",
+      "found": true
+    },
+    {
+      "id": "m66.agent-name-comparison-identity-exact",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/agent/service.py",
+      "meaning": "agent card names use exact comparison identity",
+      "found": true
+    },
+    {
+      "id": "m66.agent-ambiguous-identity-rejected",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/agent/service.py",
+      "meaning": "ambiguous agent identities fail closed",
+      "found": true
+    },
+    {
+      "id": "m66.registration-url-local-or-policy-sanitized",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/agent/service.py",
+      "meaning": "agent URLs are local-exact or policy checked without reflecting input",
+      "found": true
+    },
+    {
+      "id": "m66.registry-link-conditional-rowcount-conflict",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/agent/service.py",
+      "meaning": "agent registry linking is conditional and conflict-checked",
+      "found": true
+    },
+    {
+      "id": "m66.agent-list-dedupe-lower-name-latest-visible",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/agent/service.py",
+      "meaning": "agent card dedupe is ranked in SQL by lowercase name",
+      "found": true
+    },
+    {
+      "id": "m66.approval-metadata-before-create-write",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval creation validates metadata before persistence",
+      "found": true
+    },
+    {
+      "id": "m66.approval-task-room-match-before-insert",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval task ids are room-scoped before creation",
+      "found": true
+    },
+    {
+      "id": "m66.approval-decision-lock-order",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval decision locks follow room-then-permission order",
+      "found": true
+    },
+    {
+      "id": "m66.approval-decider-active-human-owner-member",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "decider authority is revalidated as active human owner or member",
+      "found": true
+    },
+    {
+      "id": "m66.approval-xmtp-hub-decision-conflict",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "XMTP approval decisions cannot carry plaintext on Hub",
+      "found": true
+    },
+    {
+      "id": "m66.approval-pending-claim-rowcount-rollback",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval terminal transition is a pending-only conditional claim",
+      "found": true
+    },
+    {
+      "id": "m66.approval-grant-same-transaction-before-commit",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval and ActionGrant share one commit boundary",
+      "found": true
+    },
+    {
+      "id": "m66.approval-grant-crash-leaves-pending",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "grant insertion failure cannot expose a partial approved approval",
+      "found": true
+    },
+    {
+      "id": "m66.approval-broadcast-after-commit-only",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval broadcasts are post-commit only",
+      "found": true
+    },
+    {
+      "id": "m66.grant-flush-explicit-commit-choice",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "ActionGrant insertion uses flush plus explicit commit control",
+      "found": true
+    },
+    {
+      "id": "m66.grant-single-use-conditional-consume",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "ActionGrant consumption is atomic and single-use",
+      "found": true
+    },
+    {
+      "id": "m66.grant-scope-agent-params-expiry-before-consume",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "all ActionGrant validity checks precede consumption",
+      "found": true
+    },
+    {
+      "id": "m66.params-hash-key-order-independent",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "ActionGrant parameter hashing canonicalizes key order",
+      "found": true
+    },
+    {
+      "id": "m66.upload-membership-rechecked-after-stream-before-commit",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "uploaded bytes do not commit on stale membership",
+      "found": true
+    },
+    {
+      "id": "m66.upload-recheck-failure-removes-temp",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "upload membership recheck failure cleans the temporary file",
+      "found": true
+    },
+    {
+      "id": "m66.upload-commit-failure-rollback-removes-temp",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "upload commit failure rolls back and cleans the temp file",
+      "found": true
+    },
+    {
+      "id": "m66.upload-room-path-containment-before-write",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "upload storage paths cannot escape the room directory",
+      "found": true
+    },
+    {
+      "id": "m66.upload-finalize-after-db-commit",
+      "model": "wave117b-backend-room-agent-approval-upload-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "file bytes finalize only after metadata commit",
+      "found": true
+    },
+    {
+      "id": "m66.login-safe-next-internal-room-preserved",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "post-login next accepts internal non-login paths",
+      "found": true
+    },
+    {
+      "id": "m66.login-safe-next-protocol-relative-rejected",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "protocol-relative post-login redirects are rejected",
+      "found": true
+    },
+    {
+      "id": "m66.login-safe-next-login-loop-rejected",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "post-login next cannot loop into login",
+      "found": true
+    },
+    {
+      "id": "m66.login-google-empty-credential-no-api",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "empty Google credentials are rejected before login",
+      "found": true
+    },
+    {
+      "id": "m66.login-google-success-session-before-safe-next",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "successful auth stores the session before navigation",
+      "found": true
+    },
+    {
+      "id": "m66.login-provider-email-disabled-method-fallback",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "disabled email auth switches available login and registration methods",
+      "found": true
+    },
+    {
+      "id": "m66.login-gis-script-singleton-timeout-reset",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "Google script loading is bounded and shared",
+      "found": true
+    },
+    {
+      "id": "m66.login-otp-nfkc-digits-only",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "OTP input uses NFKC digits only",
+      "found": true
+    },
+    {
+      "id": "m66.login-otp-full-paste-starts-zero",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "full OTP paste starts at the first slot",
+      "found": true
+    },
+    {
+      "id": "m66.login-otp-ime-keydown-ignored",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "IME composition key events do not mutate OTP slots",
+      "found": true
+    },
+    {
+      "id": "m66.login-submit-reentry-blocked-before-network",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "login submission is single-flight",
+      "found": true
+    },
+    {
+      "id": "m66.login-wrong-password-inline-field-focus",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "wrong-password feedback is field-linked and focused",
+      "found": true
+    },
+    {
+      "id": "m66.unlock-existing-vault-unlocks-not-creates",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "existing vaults use the unlock path",
+      "found": true
+    },
+    {
+      "id": "m66.unlock-new-password-min10-before-write",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "new passphrase length is enforced before vault creation",
+      "found": true
+    },
+    {
+      "id": "m66.unlock-invalid-legacy-key-no-overwrite",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "invalid legacy identities fail before storage mutation",
+      "found": true
+    },
+    {
+      "id": "m66.unlock-interrupted-migration-fails-closed",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "interrupted legacy migration cannot silently replace identity",
+      "found": true
+    },
+    {
+      "id": "m66.unlock-vault-write-readback-before-migration-finish",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "new vault writes are read back before migration completion",
+      "found": true
+    },
+    {
+      "id": "m66.unlock-local-open-bounded-3s",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "local unlock work has a bounded race",
+      "found": true
+    },
+    {
+      "id": "m66.unlock-inflight-attempt-reused",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "local unlock attempts are single-flight",
+      "found": true
+    },
+    {
+      "id": "m66.unlock-handoff-timeout-cancels-20s",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "timed out unlock handoffs are cancelled",
+      "found": true
+    },
+    {
+      "id": "m66.unlock-slow-handoff-recovery-hint-8s",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "slow handoffs surface recovery while preserving the attempt",
+      "found": true
+    },
+    {
+      "id": "m66.unlock-cancel-generation-cancels-handoff",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "unlock cancellation invalidates stale completion",
+      "found": true
+    },
+    {
+      "id": "m66.unlock-reset-exact-word-and-ime-guard",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "destructive local identity reset is explicitly gated",
+      "found": true
+    },
+    {
+      "id": "m66.unlock-first-draft-encrypted-then-cleared",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "first drafts move only into encrypted local storage",
+      "found": true
+    },
+    {
+      "id": "m66.unlock-diagnostics-stage-time-network-only",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/lib/xmtpModulePrewarm.ts",
+      "meaning": "unlock diagnostics are explicitly sanitized",
+      "found": true
+    },
+    {
+      "id": "m66.permissions-plain-room-removal-direct",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/panels/permissionsPanelShared.ts",
+      "meaning": "plaintext member removal plans skip the group step",
+      "found": true
+    },
+    {
+      "id": "m66.permissions-encrypted-valid-address-direct",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/panels/permissionsPanelShared.ts",
+      "meaning": "valid bound encrypted members use direct revocation",
+      "found": true
+    },
+    {
+      "id": "m66.permissions-encrypted-missing-address-needs-confirm",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/panels/permissionsPanelShared.ts",
+      "meaning": "missing encrypted addresses require confirmation",
+      "found": true
+    },
+    {
+      "id": "m66.permissions-hub-delete-before-group-settlement",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/panels/PermissionsPanel.tsx",
+      "meaning": "member removal is Hub-first before group settlement",
+      "found": true
+    },
+    {
+      "id": "m66.permissions-removal-failure-retry-visible",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/panels/PermissionsPanel.tsx",
+      "meaning": "member removal failure is honest and retryable",
+      "found": true
+    },
+    {
+      "id": "m66.permissions-role-change-confirm-cancel-focus",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/panels/PermissionsMembersSection.tsx",
+      "meaning": "role edits are confirmed and focus-restoring",
+      "found": true
+    },
+    {
+      "id": "m66.invite-summary-tail-only",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/panels/permissionsPanelShared.ts",
+      "meaning": "invite summaries hide the full token",
+      "found": true
+    },
+    {
+      "id": "m66.invite-full-hidden-until-explicit-reveal",
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary",
+      "path": "frontend/src/components/panels/PermissionsInviteSection.tsx",
+      "meaning": "full invite links require explicit reveal or copy",
+      "found": true
+    },
+    {
+      "id": "m66.diagnostics-env-secret-values-exact-redaction",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "environment secret values are exactly redacted longest-first",
+      "found": true
+    },
+    {
+      "id": "m66.diagnostics-pem-multiline-redacted",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "private key PEM blocks are redacted across lines",
+      "found": true
+    },
+    {
+      "id": "m66.diagnostics-url-query-values-redacted",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "URL query values are redacted",
+      "found": true
+    },
+    {
+      "id": "m66.diagnostics-nested-error-causes-redacted",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "nested diagnostic errors are recursively redacted",
+      "found": true
+    },
+    {
+      "id": "m66.diagnostics-object-sensitive-key-redacted-before-jsonl",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "sensitive object keys are redacted before JSONL append",
+      "found": true
+    },
+    {
+      "id": "m66.diagnostics-depth-and-array-truncated",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "diagnostic serialization is structurally bounded",
+      "found": true
+    },
+    {
+      "id": "m66.diagnostics-home-path-collapsed",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "home paths are collapsed in diagnostics",
+      "found": true
+    },
+    {
+      "id": "m66.bridge-exec-base-env-whitelist",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "bridge exec uses an explicit base environment whitelist",
+      "found": true
+    },
+    {
+      "id": "m66.bridge-exec-passthrough-valid-capped",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "bridge exec pass-through is valid and bounded",
+      "found": true
+    },
+    {
+      "id": "m66.bridge-exec-secret-names-denied",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "bridge exec denies secret-shaped environment names",
+      "found": true
+    },
+    {
+      "id": "m66.bridge-wake-key-never-crosses",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "wake key material never enters bridge exec children",
+      "found": true
+    },
+    {
+      "id": "m66.bridge-exec-exit-kills-process-group",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "bridge exec closes its process group after exit",
+      "found": true
+    },
+    {
+      "id": "m66.bridge-exec-output-utf8-byte-cap",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "bridge exec output is byte-bounded and UTF-8 safe",
+      "found": true
+    },
+    {
+      "id": "m66.bridge-exec-abort-term-then-kill-group",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "bridge exec termination escalates to the process group",
+      "found": true
+    },
+    {
+      "id": "m66.bridge-wake-url-policy-exact",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "wake URL policy is exact",
+      "found": true
+    },
+    {
+      "id": "m66.runcli-spawn-shell-free-detached-pipes",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "CLI subprocesses are shell-free detached and piped",
+      "found": true
+    },
+    {
+      "id": "m66.runcli-abort-term-kill-group-grace",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "CLI abort escalates against the whole process group",
+      "found": true
+    },
+    {
+      "id": "m66.runcli-normal-exit-final-group-sigkill",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "CLI process groups are killed after child exit and close",
+      "found": true
+    },
+    {
+      "id": "m66.runcli-output-copy-independent-and-bounded",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "CLI output chunks are independently copied within cap",
+      "found": true
+    },
+    {
+      "id": "m66.runcli-output-cap-kills",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "CLI output caps terminate runaway producers",
+      "found": true
+    },
+    {
+      "id": "m66.minimal-env-safe-pass-through-path",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "minimal engine environments reconstruct PATH without secrets",
+      "found": true
+    },
+    {
+      "id": "m66.child-env-provider-whitelist",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "CLI provider environments are whitelist-built",
+      "found": true
+    },
+    {
+      "id": "m66.engine-timeout-finite-integer-product-capped",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "engine timeout parsing is finite integral and capped",
+      "found": true
+    },
+    {
+      "id": "m66.engine-unknown-kind-fails-startup",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "unknown engine kinds are fatal",
+      "found": true
+    },
+    {
+      "id": "m66.legacy-model-url-key-paired-or-error",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "legacy model credentials are paired exactly",
+      "found": true
+    },
+    {
+      "id": "m66.seat-record-oversize-fails-before-parse",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "seat record reads are size bounded before parsing",
+      "found": true
+    },
+    {
+      "id": "m66.seat-record-magic-keys-rejected",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "seat records reject magic object keys",
+      "found": true
+    },
+    {
+      "id": "m66.seat-record-unknown-fields-stripped",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "seat records strip unknown fields before use",
+      "found": true
+    },
+    {
+      "id": "m66.seat-record-key-address-shape-exact",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "seat record security shapes are exact",
+      "found": true
+    },
+    {
+      "id": "m66.seat-save-serialized-atomic-private-write",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "seat saves are validated serialized and atomically private",
+      "found": true
+    },
+    {
+      "id": "m66.helper-config-private-nofollow-size-capped",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "helper config is private no-follow and bounded",
+      "found": true
+    },
+    {
+      "id": "m66.helper-manual-agent-shape-strict",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "manual agent config is strict and URL-policy checked",
+      "found": true
+    },
+    {
+      "id": "m66.inbox-key-options-restore-bounds-before-write",
+      "model": "wave120d-member-diagnostics-process-state-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "room inbox keys options and restore batches are bounded before trust",
+      "found": true
+    },
+    {
+      "id": "m66.task-read-initial-fetch-no-expiry",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "the first task read is expiry-free before authorization",
+      "found": true
+    },
+    {
+      "id": "m66.task-read-authorizes-before-expiry",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "single task expiry follows successful room authorization",
+      "found": true
+    },
+    {
+      "id": "m66.task-read-expiry-room-scoped",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "single task expiry is scoped to the authorized room",
+      "found": true
+    },
+    {
+      "id": "m66.task-read-refetch-no-expire",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "post-expiry task refetch disables nested expiry",
+      "found": true
+    },
+    {
+      "id": "m66.task-list-authorizes-before-expiry",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "list expiry follows successful viewer authorization",
+      "found": true
+    },
+    {
+      "id": "m66.task-list-expiry-scoped-read-no-expire",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "list expiry is room-scoped and nonrecursive",
+      "found": true
+    },
+    {
+      "id": "m66.task-list-xmtp-metadata-only",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "XMTP task lists are metadata-only",
+      "found": true
+    },
+    {
+      "id": "m66.task-events-xmtp-metadata-only",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "XMTP task event reads are metadata-only",
+      "found": true
+    },
+    {
+      "id": "m66.manager-get-expire-false-suppresses-global-expiry",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/task_manager.py",
+      "meaning": "task manager single reads have explicit expiry control",
+      "found": true
+    },
+    {
+      "id": "m66.manager-list-expiry-room-scoped",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/task_manager.py",
+      "meaning": "task manager room list expiry is scoped",
+      "found": true
+    },
+    {
+      "id": "m66.manager-expiry-commit-before-broadcast",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/task_manager.py",
+      "meaning": "task expiry broadcasts are post-commit",
+      "found": true
+    },
+    {
+      "id": "m66.service-expiry-selects-active-stale-only",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "task expiry selection is active and stale only",
+      "found": true
+    },
+    {
+      "id": "m66.service-expiry-room-filter-exact",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "expiry room filtering is exact",
+      "found": true
+    },
+    {
+      "id": "m66.service-expiry-deterministic-batch",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "task expiry scans are deterministic and bounded",
+      "found": true
+    },
+    {
+      "id": "m66.service-expiry-uses-fail-cas",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "task expiry reuses the guarded failure transition",
+      "found": true
+    },
+    {
+      "id": "m66.download-record-room-exact-before-filesystem",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "download records are room-exact before filesystem access",
+      "found": true
+    },
+    {
+      "id": "m66.download-strict-resolve-missing-404",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "download path resolution is strict and fail-closed",
+      "found": true
+    },
+    {
+      "id": "m66.download-symlinks-rejected",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "download never follows room or file symlinks",
+      "found": true
+    },
+    {
+      "id": "m66.download-parent-exact-regular-file",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "download containment and file type are exact",
+      "found": true
+    },
+    {
+      "id": "m66.download-response-resolved-path",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "download serves only the resolved contained path",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-poll-stop-checked-before-network",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "cloud polling refuses new work after stop",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-poll-stop-checked-after-network",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "cloud poll results are discarded after stop",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-token-callback-stop-recheck",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "in-flight token callbacks cannot resurrect a stopped seat",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-token-adoption-before-state-transition",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "live token renewal is adopted before state application",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-removed-terminal-before-callback",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "cloud removal is terminal before external callback",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-unknown-stale-unavailable-no-verify",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "unknown cloud state cannot revive the lease",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-paused-or-online-exact-state",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "cloud paused and online states map exactly",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-checknow-coalesces-inflight",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "cloud seat checks are single-flight",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-stop-aborts-suspends-clears",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "cloud poller stop is cancellation-complete",
+      "found": true
+    },
+    {
+      "id": "m66.checkpoint-verifies-ledger-before-write",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "checkpoint writes require a verified ledger head",
+      "found": true
+    },
+    {
+      "id": "m66.checkpoint-secure-write-before-upload",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "checkpoint persistence precedes Hub upload",
+      "found": true
+    },
+    {
+      "id": "m66.checkpoint-upload-gated-and-newer",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "checkpoint upload is configured and sequence-gated",
+      "found": true
+    },
+    {
+      "id": "m66.checkpoint-authorization-signal-dynamic",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "checkpoint cancellation reads current authorization dynamically",
+      "found": true
+    },
+    {
+      "id": "m66.checkpoint-upload-signal-combines-lifetime-seat",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "checkpoint upload cancellation combines lifetime and seat signals",
+      "found": true
+    },
+    {
+      "id": "m66.checkpoint-response-closed-before-seq-advance",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "checkpoint upload watermark advances only after success",
+      "found": true
+    },
+    {
+      "id": "m66.startmember-passes-current-seat-signal",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "member startup wires dynamic seat authorization into checkpoint upload",
+      "found": true
+    },
+    {
+      "id": "m66.secure-write-cleanup-before-new-temp",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "stale temp cleanup is ordered before a new write temp",
+      "found": true
+    },
+    {
+      "id": "m66.secure-cleanup-name-shape-exact",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "stale write cleanup name matching is exact",
+      "found": true
+    },
+    {
+      "id": "m66.secure-cleanup-file-or-symlink-only",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "stale write cleanup candidate types are constrained",
+      "found": true
+    },
+    {
+      "id": "m66.secure-cleanup-age-threshold-exact",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "stale temp removal uses a conservative age threshold",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -64921,6 +65901,1826 @@
       "shortest_counterexample": "1. evaluate the Wave 117B agent activity checkpoint and merged read boundary  →  backend65[merged-split-filter-normalizes-comma-whitespace, status=0, writes=0, rooms=(), limit=0, outcome=mutation]\nviolation-state: backend65[merged-split-filter-normalizes-comma-whitespace, status=0, writes=0, rooms=(), limit=0, outcome=mutation]",
       "counterexample_actions": [
         "evaluate the Wave 117B agent activity checkpoint and merged read boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/settings-owner-lock-before-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: room settings writes revalidate owner permission at the write serialization point",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[settings-owner-lock-before-write, facts=('use-stale-owner-permission', 'validate-settings', 'mutate-settings', 'commit'), outcome=mutation]\nviolation-state: model66[settings-owner-lock-before-write, facts=('use-stale-owner-permission', 'validate-settings', 'mutate-settings', 'commit'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/settings-validation-before-mutation-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: settings schema and plaintext-carrier validation complete before settings_json or version mutation",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[settings-validation-before-mutation, facts=('assign-settings', 'increment-version', 'validate-too-late', 'commit'), outcome=mutation]\nviolation-state: model66[settings-validation-before-mutation, facts=('assign-settings', 'increment-version', 'validate-too-late', 'commit'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/settings-version-overflow-conflict-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: settings version overflow is a 409 before another write",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[settings-version-overflow-conflict, facts=('version:int31-max', 'overflow-accepted', 'writes:1'), outcome=mutation]\nviolation-state: model66[settings-version-overflow-conflict, facts=('version:int31-max', 'overflow-accepted', 'writes:1'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/xmtp-binding-owner-lock-before-claim-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: XMTP binding revalidates owner permission before claiming the binding",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[xmtp-binding-owner-lock-before-claim, facts=('stale-owner-permission', 'claim-binding', 'commit'), outcome=mutation]\nviolation-state: model66[xmtp-binding-owner-lock-before-claim, facts=('stale-owner-permission', 'claim-binding', 'commit'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/xmtp-binding-first-claim-atomic-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the first XMTP group binding is claimed by one conditional UPDATE",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[xmtp-binding-first-claim-atomic, facts=('python-read-then-write', 'update-one-row', 'commit'), outcome=mutation]\nviolation-state: model66[xmtp-binding-first-claim-atomic, facts=('python-read-then-write', 'update-one-row', 'commit'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/xmtp-binding-retry-or-conflict-fresh-snapshot-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a lost XMTP binding race is reclassified on a fresh snapshot as retry or conflict",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[xmtp-binding-retry-or-conflict-fresh-snapshot, facts=('rowcount:0', 'stale-read', 'overwrite-winner'), outcome=mutation]\nviolation-state: model66[xmtp-binding-retry-or-conflict-fresh-snapshot, facts=('rowcount:0', 'stale-read', 'overwrite-winner'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/xmtp-binding-predicates-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: XMTP binding update requires xmtp transport active room and null prior binding",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[xmtp-binding-predicates-exact, facts=('transport:any', 'inactive-ok', 'binding:any', 'claim'), outcome=mutation]\nviolation-state: model66[xmtp-binding-predicates-exact, facts=('transport:any', 'inactive-ok', 'binding:any', 'claim'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/share-xmtp-not-creatable-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: encrypted rooms cannot create Hub read-only share links",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[share-xmtp-not-creatable, facts=('transport:xmtp', 'share-token-created', 'writes:1'), outcome=mutation]\nviolation-state: model66[share-xmtp-not-creatable, facts=('transport:xmtp', 'share-token-created', 'writes:1'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/share-read-creator-room-boundary-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: shared reads require an active creator with current owner or member permission and an active plaintext room",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[share-read-creator-room-boundary, facts=('token-unexpired', 'creator-removed', 'room-closed', 'messages-leaked'), outcome=mutation]\nviolation-state: model66[share-read-creator-room-boundary, facts=('token-unexpired', 'creator-removed', 'room-closed', 'messages-leaked'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/agent-registration-postgres-row-lock-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: agent registration serializes authorization on the PostgreSQL user row lock",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[agent-registration-postgres-row-lock, facts=('postgresql', 'unlocked-user-read', 'authorize'), outcome=mutation]\nviolation-state: model66[agent-registration-postgres-row-lock, facts=('postgresql', 'unlocked-user-read', 'authorize'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/agent-registration-type-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: only stored agent accounts may register agent cards",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[agent-registration-type-exact, facts=('stored-user', 'user_type:human', 'continue'), outcome=mutation]\nviolation-state: model66[agent-registration-type-exact, facts=('stored-user', 'user_type:human', 'continue'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/agent-name-comparison-identity-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the claimed agent name must equal the authenticated username under comparison_identity",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[agent-name-comparison-identity-exact, facts=('separator-or-case-variant-confused', 'foreign-name-authorized'), outcome=mutation]\nviolation-state: model66[agent-name-comparison-identity-exact, facts=('separator-or-case-variant-confused', 'foreign-name-authorized'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/agent-ambiguous-identity-rejected-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: ambiguous comparison identity matches reject registration",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[agent-ambiguous-identity-rejected, facts=('matches:2', 'ambiguous-authorized'), outcome=mutation]\nviolation-state: model66[agent-ambiguous-identity-rejected, facts=('matches:2', 'ambiguous-authorized'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/registration-url-local-or-policy-sanitized-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: agent registration accepts only the exact local marker or policy-valid URL and sanitizes failures",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[registration-url-local-or-policy-sanitized, facts=('raw-url-accepted', 'policy-text-echoed'), outcome=mutation]\nviolation-state: model66[registration-url-local-or-policy-sanitized, facts=('raw-url-accepted', 'policy-text-echoed'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/registry-link-conditional-rowcount-conflict-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: linking an existing agent card is a conditional single-row claim with conflict rollback",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[registry-link-conditional-rowcount-conflict, facts=('claim-any-owner', 'rowcount:0', 'update-anyway'), outcome=mutation]\nviolation-state: model66[registry-link-conditional-rowcount-conflict, facts=('claim-any-owner', 'rowcount:0', 'update-anyway'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/agent-list-dedupe-lower-name-latest-visible-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: agent listing deduplicates case-insensitive names inside one ranked SQL read",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[agent-list-dedupe-lower-name-latest-visible, facts=('read-all-history', 'python-dedupe', 'unbounded-read'), outcome=mutation]\nviolation-state: model66[agent-list-dedupe-lower-name-latest-visible, facts=('read-all-history', 'python-dedupe', 'unbounded-read'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/approval-metadata-before-create-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: approval metadata is validated before create inserts or broadcasts",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[approval-metadata-before-create-write, facts=('insert-pending', 'validate-too-late', 'commit', 'broadcast'), outcome=mutation]\nviolation-state: model66[approval-metadata-before-create-write, facts=('insert-pending', 'validate-too-late', 'commit', 'broadcast'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/approval-task-room-match-before-insert-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: approval task metadata must belong to the same room before insert",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[approval-task-room-match-before-insert, facts=('foreign-task-room', 'insert-approval', 'writes:1'), outcome=mutation]\nviolation-state: model66[approval-task-room-match-before-insert, facts=('foreign-task-room', 'insert-approval', 'writes:1'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/approval-decision-lock-order-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: approval decisions lock the room row before the decider permission row",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[approval-decision-lock-order, facts=('lock-permission', 'lock-room', 'deadlock-inversion', 'decide'), outcome=mutation]\nviolation-state: model66[approval-decision-lock-order, facts=('lock-permission', 'lock-room', 'deadlock-inversion', 'decide'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/approval-decider-active-human-owner-member-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: approval decisions require an active room active human and current owner or member permission",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[approval-decider-active-human-owner-member, facts=('room-inactive', 'decider-agent', 'role-viewer', 'decide'), outcome=mutation]\nviolation-state: model66[approval-decider-active-human-owner-member, facts=('room-inactive', 'decider-agent', 'role-viewer', 'decide'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/approval-xmtp-hub-decision-conflict-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Hub plaintext approval decisions fail closed for XMTP rooms",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[approval-xmtp-hub-decision-conflict, facts=('enforce-hub', 'transport:xmtp', 'plaintext-decision-written'), outcome=mutation]\nviolation-state: model66[approval-xmtp-hub-decision-conflict, facts=('enforce-hub', 'transport:xmtp', 'plaintext-decision-written'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/approval-pending-claim-rowcount-rollback-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: approval terminal state is claimed pending-only and rowcount failure rolls back",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[approval-pending-claim-rowcount-rollback, facts=('update-unconditional', 'rowcount:0', 'terminal-anyway'), outcome=mutation]\nviolation-state: model66[approval-pending-claim-rowcount-rollback, facts=('update-unconditional', 'rowcount:0', 'terminal-anyway'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/approval-grant-same-transaction-before-commit-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: approved terminal state and ActionGrant insertion commit atomically in one transaction",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[approval-grant-same-transaction-before-commit, facts=('commit-approval', 'issue-grant-later', 'partial-approved-no-grant'), outcome=mutation]\nviolation-state: model66[approval-grant-same-transaction-before-commit, facts=('commit-approval', 'issue-grant-later', 'partial-approved-no-grant'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/approval-grant-crash-leaves-pending-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a grant insertion crash before the shared commit leaves the approval pending with no grant",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[approval-grant-crash-leaves-pending, facts=('grant-crash', 'approval-approved', 'grants:0', 'partial-commit'), outcome=mutation]\nviolation-state: model66[approval-grant-crash-leaves-pending, facts=('grant-crash', 'approval-approved', 'grants:0', 'partial-commit'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/approval-broadcast-after-commit-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: approval update and system frames are broadcast only after the decision transaction commits",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[approval-broadcast-after-commit-only, facts=('broadcast-approval', 'commit', 'crash', 'clients-saw-uncommitted'), outcome=mutation]\nviolation-state: model66[approval-broadcast-after-commit-only, facts=('broadcast-approval', 'commit', 'crash', 'clients-saw-uncommitted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/grant-flush-explicit-commit-choice-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: issue_action_grant flushes the row and commits only when its explicit commit mode asks",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[grant-flush-explicit-commit-choice, facts=('add-grant', 'commit:true-inside-decision', 'partial-window'), outcome=mutation]\nviolation-state: model66[grant-flush-explicit-commit-choice, facts=('add-grant', 'commit:true-inside-decision', 'partial-window'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/grant-single-use-conditional-consume-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: ActionGrant consumption is one conditional update on an unconsumed row",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[grant-single-use-conditional-consume, facts=('pre-check-only', 'two-consumers', 'rowcount-ignored', 'consume-twice'), outcome=mutation]\nviolation-state: model66[grant-single-use-conditional-consume, facts=('pre-check-only', 'two-consumers', 'rowcount-ignored', 'consume-twice'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/grant-scope-agent-params-expiry-before-consume-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: grant expiry scope recipient and params hash all pass before consumption",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[grant-scope-agent-params-expiry-before-consume, facts=('expired-or-scope-or-recipient-or-params-wrong', 'consume'), outcome=mutation]\nviolation-state: model66[grant-scope-agent-params-expiry-before-consume, facts=('expired-or-scope-or-recipient-or-params-wrong', 'consume'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/params-hash-key-order-independent-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: ActionGrant params hashes are deterministic across JSON object key order",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[params-hash-key-order-independent, facts=('insertion-order-hash', 'different-hash-reordered-keys'), outcome=mutation]\nviolation-state: model66[params-hash-key-order-independent, facts=('insertion-order-hash', 'different-hash-reordered-keys'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/upload-membership-rechecked-after-stream-before-commit-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: file upload membership is rechecked after streaming before any database commit",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[upload-membership-rechecked-after-stream-before-commit, facts=('initial-member-check', 'stream-temp', 'stale-member', 'db-commit'), outcome=mutation]\nviolation-state: model66[upload-membership-rechecked-after-stream-before-commit, facts=('initial-member-check', 'stream-temp', 'stale-member', 'db-commit'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/upload-recheck-failure-removes-temp-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a failed post-stream membership recheck deletes the temporary upload before raising",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[upload-recheck-failure-removes-temp, facts=('recheck-fails', 'temp-left', 'db-writes:0'), outcome=mutation]\nviolation-state: model66[upload-recheck-failure-removes-temp, facts=('recheck-fails', 'temp-left', 'db-writes:0'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/upload-commit-failure-rollback-removes-temp-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a database commit failure rolls back and deletes the temporary upload before finalization",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[upload-commit-failure-rollback-removes-temp, facts=('commit-error', 'temp-left', 'finalize-anyway'), outcome=mutation]\nviolation-state: model66[upload-commit-failure-rollback-removes-temp, facts=('commit-error', 'temp-left', 'finalize-anyway'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/upload-room-path-containment-before-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: upload room ids and resolved stored paths are constrained before writes",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[upload-room-path-containment-before-write, facts=('room-id-traversal', 'resolved-outside', 'write'), outcome=mutation]\nviolation-state: model66[upload-room-path-containment-before-write, facts=('room-id-traversal', 'resolved-outside', 'write'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117b-backend-room-agent-approval-upload-boundary/upload-finalize-after-db-commit-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the temporary upload is finalized only after the RoomFile row commits and refreshes",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[upload-finalize-after-db-commit, facts=('finalize-upload', 'db-commit', 'crash', 'orphan-file'), outcome=mutation]\nviolation-state: model66[upload-finalize-after-db-commit, facts=('finalize-upload', 'db-commit', 'crash', 'orphan-file'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary/login-safe-next-internal-room-preserved-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: login preserves an internal room next path through authentication",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[login-safe-next-internal-room-preserved, facts=('next:/home', 'invite-target-lost'), outcome=mutation]\nviolation-state: model66[login-safe-next-internal-room-preserved, facts=('next:/home', 'invite-target-lost'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary/login-safe-next-protocol-relative-rejected-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: login rejects protocol-relative next URLs",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[login-safe-next-protocol-relative-rejected, facts=('raw://evil.example', 'next://evil.example', 'external-navigation'), outcome=mutation]\nviolation-state: model66[login-safe-next-protocol-relative-rejected, facts=('raw://evil.example', 'next://evil.example', 'external-navigation'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary/login-safe-next-login-loop-rejected-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: login rejects next paths that loop back into login",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[login-safe-next-login-loop-rejected, facts=('raw:/login?next=x', 'next:/login?next=x', 'loop'), outcome=mutation]\nviolation-state: model66[login-safe-next-login-loop-rejected, facts=('raw:/login?next=x', 'next:/login?next=x', 'loop'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary/login-google-empty-credential-no-api-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an empty Google credential fails locally without a login API call",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[login-google-empty-credential-no-api, facts=('credential:empty', 'login-api-called'), outcome=mutation]\nviolation-state: model66[login-google-empty-credential-no-api, facts=('credential:empty', 'login-api-called'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary/login-google-success-session-before-safe-next-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Google login stores the session before replacing navigation to the safe next path",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[login-google-success-session-before-safe-next, facts=('navigate-before-session', 'session-lost-on-reload'), outcome=mutation]\nviolation-state: model66[login-google-success-session-before-safe-next, facts=('navigate-before-session', 'session-lost-on-reload'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary/login-provider-email-disabled-method-fallback-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: provider discovery moves email-only flows to password or username when email is disabled",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[login-provider-email-disabled-method-fallback, facts=('email-disabled', 'email-code-still-default', 'dead-end'), outcome=mutation]\nviolation-state: model66[login-provider-email-disabled-method-fallback, facts=('email-disabled', 'email-code-still-default', 'dead-end'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary/login-gis-script-singleton-timeout-reset-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Google Identity script loading is singleton bounded and retriable after failure",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[login-gis-script-singleton-timeout-reset, facts=('new-script-every-render', 'unbounded-wait'), outcome=mutation]\nviolation-state: model66[login-gis-script-singleton-timeout-reset, facts=('new-script-every-render', 'unbounded-wait'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary/login-otp-nfkc-digits-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: OTP input normalizes full-width digits and drops non-digits",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[login-otp-nfkc-digits-only, facts=('raw-input-trusted', 'unicode-control-or-letters-accepted'), outcome=mutation]\nviolation-state: model66[login-otp-nfkc-digits-only, facts=('raw-input-trusted', 'unicode-control-or-letters-accepted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary/login-otp-full-paste-starts-zero-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a complete OTP paste replaces the code from slot zero regardless of target slot",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[login-otp-full-paste-starts-zero, facts=('paste-6-at-slot-3', 'start:3', 'digits-truncated'), outcome=mutation]\nviolation-state: model66[login-otp-full-paste-starts-zero, facts=('paste-6-at-slot-3', 'start:3', 'digits-truncated'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary/login-otp-ime-keydown-ignored-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: OTP key handling ignores IME composition events",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[login-otp-ime-keydown-ignored, facts=('ime-composing', 'backspace-processed', 'slot-corrupted'), outcome=mutation]\nviolation-state: model66[login-otp-ime-keydown-ignored, facts=('ime-composing', 'backspace-processed', 'slot-corrupted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary/login-submit-reentry-blocked-before-network-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a submitting login form ignores re-entry before validation or another network request",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[login-submit-reentry-blocked-before-network, facts=('submitting:true', 'second-submit', 'network-calls:2'), outcome=mutation]\nviolation-state: model66[login-submit-reentry-blocked-before-network, facts=('submitting:true', 'second-submit', 'network-calls:2'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary/login-wrong-password-inline-field-focus-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: wrong password errors attach to the password field and move focus there",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[login-wrong-password-inline-field-focus, facts=('wrong-password', 'top-error-only', 'focus-lost'), outcome=mutation]\nviolation-state: model66[login-wrong-password-inline-field-focus, facts=('wrong-password', 'top-error-only', 'focus-lost'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary/unlock-existing-vault-unlocks-not-creates-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an existing vault is unlocked rather than replaced",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[unlock-existing-vault-unlocks-not-creates, facts=('vault-present', 'generate-new-key', 'old-messages-unreadable'), outcome=mutation]\nviolation-state: model66[unlock-existing-vault-unlocks-not-creates, facts=('vault-present', 'generate-new-key', 'old-messages-unreadable'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary/unlock-new-password-min10-before-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: new vault passphrases require ten characters before key or storage mutation",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[unlock-new-password-min10-before-write, facts=('password-length<10', 'vault-written'), outcome=mutation]\nviolation-state: model66[unlock-new-password-min10-before-write, facts=('password-length<10', 'vault-written'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary/unlock-invalid-legacy-key-no-overwrite-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an invalid legacy XMTP key is rejected before overwriting identity storage",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[unlock-invalid-legacy-key-no-overwrite, facts=('legacy-invalid', 'replace-identity', 'old-key-lost'), outcome=mutation]\nviolation-state: model66[unlock-invalid-legacy-key-no-overwrite, facts=('legacy-invalid', 'replace-identity', 'old-key-lost'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary/unlock-interrupted-migration-fails-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an interrupted legacy migration without the original key fails closed",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[unlock-interrupted-migration-fails-closed, facts=('migration-marked', 'legacy-missing', 'random-new-identity'), outcome=mutation]\nviolation-state: model66[unlock-interrupted-migration-fails-closed, facts=('migration-marked', 'legacy-missing', 'random-new-identity'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary/unlock-vault-write-readback-before-migration-finish-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: vault creation verifies exact storage readback before finishing legacy migration",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[unlock-vault-write-readback-before-migration-finish, facts=('write-vault', 'no-readback', 'finish-migration', 'save-loss'), outcome=mutation]\nviolation-state: model66[unlock-vault-write-readback-before-migration-finish, facts=('write-vault', 'no-readback', 'finish-migration', 'save-loss'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary/unlock-local-open-bounded-3s-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: local vault opening is bounded by a three-second timeout",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[unlock-local-open-bounded-3s, facts=('local-open', 'hang-forever'), outcome=mutation]\nviolation-state: model66[unlock-local-open-bounded-3s, facts=('local-open', 'hang-forever'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary/unlock-inflight-attempt-reused-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a retry reuses the unsettled vault unlock attempt instead of racing a second write",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[unlock-inflight-attempt-reused, facts=('attempt-inflight', 'retry', 'second-promise', 'vault-writes:2'), outcome=mutation]\nviolation-state: model66[unlock-inflight-attempt-reused, facts=('attempt-inflight', 'retry', 'second-promise', 'vault-writes:2'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary/unlock-handoff-timeout-cancels-20s-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a handoff timeout cancels the active room connection at twenty seconds",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[unlock-handoff-timeout-cancels-20s, facts=('handoff-active', 'timeout', 'stream-leaks'), outcome=mutation]\nviolation-state: model66[unlock-handoff-timeout-cancels-20s, facts=('handoff-active', 'timeout', 'stream-leaks'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary/unlock-slow-handoff-recovery-hint-8s-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a slow handoff offers recovery after eight seconds without cancelling early",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[unlock-slow-handoff-recovery-hint-8s, facts=('elapsed:8000', 'cancel-immediately', 'or-no-recovery'), outcome=mutation]\nviolation-state: model66[unlock-slow-handoff-recovery-hint-8s, facts=('elapsed:8000', 'cancel-immediately', 'or-no-recovery'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary/unlock-cancel-generation-cancels-handoff-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: cancelling unlock increments the attempt generation and cancels the active handoff",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[unlock-cancel-generation-cancels-handoff, facts=('cancel', 'old-handoff-ready-later', 'state-corrupted'), outcome=mutation]\nviolation-state: model66[unlock-cancel-generation-cancels-handoff, facts=('cancel', 'old-handoff-ready-later', 'state-corrupted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary/unlock-reset-exact-word-and-ime-guard-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: destructive reset requires the exact confirmation word and ignores IME Enter",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[unlock-reset-exact-word-and-ime-guard, facts=('confirm:any', 'ime-enter-reset', 'identity-destroyed'), outcome=mutation]\nviolation-state: model66[unlock-reset-exact-word-and-ime-guard, facts=('confirm:any', 'ime-enter-reset', 'identity-destroyed'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary/unlock-first-draft-encrypted-then-cleared-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the waiting first draft is encrypted into the room draft store after unlock and then cleared",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[unlock-first-draft-encrypted-then-cleared, facts=('waiting-draft', 'hub-request-or-plaintext', 'clear'), outcome=mutation]\nviolation-state: model66[unlock-first-draft-encrypted-then-cleared, facts=('waiting-draft', 'hub-request-or-plaintext', 'clear'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary/unlock-diagnostics-stage-time-network-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: unlock diagnostics contain only stage timings and coarse network state",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[unlock-diagnostics-stage-time-network-only, facts=('copy-diagnostics', 'password-or-room-or-content-leaked'), outcome=mutation]\nviolation-state: model66[unlock-diagnostics-stage-time-network-only, facts=('copy-diagnostics', 'password-or-room-or-content-leaked'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary/permissions-plain-room-removal-direct-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: plaintext room member removal does not require encrypted-group confirmation",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[permissions-plain-room-removal-direct, facts=('transport:plaintext', 'plan:needs-confirm', 'removal-blocked'), outcome=mutation]\nviolation-state: model66[permissions-plain-room-removal-direct, facts=('transport:plaintext', 'plan:needs-confirm', 'removal-blocked'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary/permissions-encrypted-valid-address-direct-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: encrypted member removal with a valid bound address is direct hub-first revocation",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[permissions-encrypted-valid-address-direct, facts=('transport:xmtp', 'valid-address', 'plan:needs-confirm', 'revocation-delayed'), outcome=mutation]\nviolation-state: model66[permissions-encrypted-valid-address-direct, facts=('transport:xmtp', 'valid-address', 'plan:needs-confirm', 'revocation-delayed'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary/permissions-encrypted-missing-address-needs-confirm-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: encrypted removal without a valid bound address requires explicit risk confirmation",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[permissions-encrypted-missing-address-needs-confirm, facts=('transport:xmtp', 'address-missing', 'plan:direct', 'unverified-group-access'), outcome=mutation]\nviolation-state: model66[permissions-encrypted-missing-address-needs-confirm, facts=('transport:xmtp', 'address-missing', 'plan:direct', 'unverified-group-access'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary/permissions-hub-delete-before-group-settlement-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: member removal terminates Hub authorization before encrypted group settlement",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[permissions-hub-delete-before-group-settlement, facts=('settle-group', 'hub-delete', 'old-member-keeps-hub-access'), outcome=mutation]\nviolation-state: model66[permissions-hub-delete-before-group-settlement, facts=('settle-group', 'hub-delete', 'old-member-keeps-hub-access'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary/permissions-removal-failure-retry-visible-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: failed member removal keeps a visible retry state and does not close confirmation falsely",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[permissions-removal-failure-retry-visible, facts=('delete-fails', 'state:done', 'confirmation-closed'), outcome=mutation]\nviolation-state: model66[permissions-removal-failure-retry-visible, facts=('delete-fails', 'state:done', 'confirmation-closed'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary/permissions-role-change-confirm-cancel-focus-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: role changes require confirmation and cancellation returns focus to the role control",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[permissions-role-change-confirm-cancel-focus, facts=('select-new-role', 'immediate-write', 'focus-lost'), outcome=mutation]\nviolation-state: model66[permissions-role-change-confirm-cancel-focus, facts=('select-new-role', 'immediate-write', 'focus-lost'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary/invite-summary-tail-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: generated invite display exposes only host and token tail by default",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[invite-summary-tail-only, facts=('invite-generated', 'full-token-rendered-by-default'), outcome=mutation]\nviolation-state: model66[invite-summary-tail-only, facts=('invite-generated', 'full-token-rendered-by-default'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112c-frontend-auth-unlock-permissions-boundary/invite-full-hidden-until-explicit-reveal-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the full invite URL renders only after the explicit reveal control and copy remains a deliberate click",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[invite-full-hidden-until-explicit-reveal, facts=('full-url-rendered-default', 'clipboard-write-on-render'), outcome=mutation]\nviolation-state: model66[invite-full-hidden-until-explicit-reveal, facts=('full-url-rendered-default', 'clipboard-write-on-render'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary/diagnostics-env-secret-values-exact-redaction-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: diagnostics replace exact sensitive environment values before writing",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[diagnostics-env-secret-values-exact-redaction, facts=('env-secret-values', 'raw-value-written'), outcome=mutation]\nviolation-state: model66[diagnostics-env-secret-values-exact-redaction, facts=('env-secret-values', 'raw-value-written'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary/diagnostics-pem-multiline-redacted-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: multiline private key blocks are redacted from diagnostics",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[diagnostics-pem-multiline-redacted, facts=('pem-multiline', 'key-material-written'), outcome=mutation]\nviolation-state: model66[diagnostics-pem-multiline-redacted, facts=('pem-multiline', 'key-material-written'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary/diagnostics-url-query-values-redacted-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: URL query parameter values are redacted while keys remain diagnosable",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[diagnostics-url-query-values-redacted, facts=('url-query', 'auth-token-and-code-preserved'), outcome=mutation]\nviolation-state: model66[diagnostics-url-query-values-redacted, facts=('url-query', 'auth-token-and-code-preserved'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary/diagnostics-nested-error-causes-redacted-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: nested Error causes and aggregate errors are recursively redacted before JSONL output",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[diagnostics-nested-error-causes-redacted, facts=('outer-error', 'inner-secret-preserved'), outcome=mutation]\nviolation-state: model66[diagnostics-nested-error-causes-redacted, facts=('outer-error', 'inner-secret-preserved'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary/diagnostics-object-sensitive-key-redacted-before-jsonl-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: object fields with sensitive key names are replaced before diagnostics are appended",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[diagnostics-object-sensitive-key-redacted-before-jsonl, facts=('object-key-token', 'raw-value-appended'), outcome=mutation]\nviolation-state: model66[diagnostics-object-sensitive-key-redacted-before-jsonl, facts=('object-key-token', 'raw-value-appended'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary/diagnostics-depth-and-array-truncated-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: diagnostic objects and arrays are depth and count bounded",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[diagnostics-depth-and-array-truncated, facts=('unbounded-object', 'memory-amplification'), outcome=mutation]\nviolation-state: model66[diagnostics-depth-and-array-truncated, facts=('unbounded-object', 'memory-amplification'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary/diagnostics-home-path-collapsed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: diagnostics collapse the user home path to a tilde",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[diagnostics-home-path-collapsed, facts=('home-path', 'absolute-home-written'), outcome=mutation]\nviolation-state: model66[diagnostics-home-path-collapsed, facts=('home-path', 'absolute-home-written'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary/bridge-exec-base-env-whitelist-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: bridge exec children start from a minimal base environment whitelist",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[bridge-exec-base-env-whitelist, facts=('parent-env-copied', 'hub-and-xmtp-secrets-inherited'), outcome=mutation]\nviolation-state: model66[bridge-exec-base-env-whitelist, facts=('parent-env-copied', 'hub-and-xmtp-secrets-inherited'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary/bridge-exec-passthrough-valid-capped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: bridge exec pass-through names must be valid environment names and are capped at 32",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[bridge-exec-passthrough-valid-capped, facts=('invalid-names', 'unbounded-pass-through', 'control-variable-forwarded'), outcome=mutation]\nviolation-state: model66[bridge-exec-passthrough-valid-capped, facts=('invalid-names', 'unbounded-pass-through', 'control-variable-forwarded'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary/bridge-exec-secret-names-denied-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: bridge exec never passes XMTP Hub MAPR secret or private-key environment names",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[bridge-exec-secret-names-denied, facts=('xmtp-hub-mapr-secrets-passed',), outcome=mutation]\nviolation-state: model66[bridge-exec-secret-names-denied, facts=('xmtp-hub-mapr-secrets-passed',), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary/bridge-wake-key-never-crosses-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the wake key itself is removed from the child even when requested or injected",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[bridge-wake-key-never-crosses, facts=('wake-key-env', 'present-in-child-env', 'webhook-secret-leaked'), outcome=mutation]\nviolation-state: model66[bridge-wake-key-never-crosses, facts=('wake-key-env', 'present-in-child-env', 'webhook-secret-leaked'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary/bridge-exec-exit-kills-process-group-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: normal bridge exec exit sends a final SIGKILL to the child process group",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[bridge-exec-exit-kills-process-group, facts=('child-exit', 'grandchildren-inherit-pipes', 'bridge-hangs'), outcome=mutation]\nviolation-state: model66[bridge-exec-exit-kills-process-group, facts=('child-exit', 'grandchildren-inherit-pipes', 'bridge-hangs'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary/bridge-exec-output-utf8-byte-cap-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: bridge exec replies are capped at 64 KiB without splitting UTF-8 characters",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[bridge-exec-output-utf8-byte-cap, facts=('unbounded-stdout', 'memory-exhaustion-or-split-character'), outcome=mutation]\nviolation-state: model66[bridge-exec-output-utf8-byte-cap, facts=('unbounded-stdout', 'memory-exhaustion-or-split-character'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary/bridge-exec-abort-term-then-kill-group-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: bridge exec abort or timeout escalates SIGTERM to SIGKILL against the process group",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[bridge-exec-abort-term-then-kill-group, facts=('abort-or-timeout', 'child-only-signal', 'shell-grandchildren-survive'), outcome=mutation]\nviolation-state: model66[bridge-exec-abort-term-then-kill-group, facts=('abort-or-timeout', 'child-only-signal', 'shell-grandchildren-survive'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary/bridge-wake-url-policy-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: wake URLs require HTTPS or loopback HTTP and forbid embedded credentials",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[bridge-wake-url-policy-exact, facts=('http-remote-or-credential-url', 'accepted'), outcome=mutation]\nviolation-state: model66[bridge-wake-url-policy-exact, facts=('http-remote-or-credential-url', 'accepted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary/runcli-spawn-shell-free-detached-pipes-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: runCli spawns argv directly without shell using pipes and a POSIX process group",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[runcli-spawn-shell-free-detached-pipes, facts=('shell-string', 'process-group-shared', 'stdio-inherit'), outcome=mutation]\nviolation-state: model66[runcli-spawn-shell-free-detached-pipes, facts=('shell-string', 'process-group-shared', 'stdio-inherit'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary/runcli-abort-term-kill-group-grace-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: runCli abort sends SIGTERM then SIGKILL to the child process group after five seconds",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[runcli-abort-term-kill-group-grace, facts=('abort', 'sigterm-only', 'grandchildren-survive'), outcome=mutation]\nviolation-state: model66[runcli-abort-term-kill-group-grace, facts=('abort', 'sigterm-only', 'grandchildren-survive'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary/runcli-normal-exit-final-group-sigkill-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: runCli normal exit also closes the process group so grandchildren cannot hold pipes open",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[runcli-normal-exit-final-group-sigkill, facts=('normal-exit', 'grandchild-pipe-open', 'close-never-arrives'), outcome=mutation]\nviolation-state: model66[runcli-normal-exit-final-group-sigkill, facts=('normal-exit', 'grandchild-pipe-open', 'close-never-arrives'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary/runcli-output-copy-independent-and-bounded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: runCli output copies bounded independent chunks rather than retaining mutable oversized buffers",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[runcli-output-copy-independent-and-bounded, facts=('buffer-reference', 'oversized-retained', 'mutation-aliasing'), outcome=mutation]\nviolation-state: model66[runcli-output-copy-independent-and-bounded, facts=('buffer-reference', 'oversized-retained', 'mutation-aliasing'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary/runcli-output-cap-kills-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: crossing the stdout or stderr byte cap marks truncation and terminates the child",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[runcli-output-cap-kills, facts=('cap-crossed', 'process-keeps-running', 'unbounded-output'), outcome=mutation]\nviolation-state: model66[runcli-output-cap-kills, facts=('cap-crossed', 'process-keeps-running', 'unbounded-output'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary/minimal-env-safe-pass-through-path-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: minimalEnv passes only basic non-sensitive variables and reconstructs PATH",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[minimal-env-safe-pass-through-path, facts=('copy-parent-env', 'openai-xmtp-hub-keys-passed'), outcome=mutation]\nviolation-state: model66[minimal-env-safe-pass-through-path, facts=('copy-parent-env', 'openai-xmtp-hub-keys-passed'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary/child-env-provider-whitelist-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: provider child environments contain only that provider’s exact credential whitelist",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[child-env-provider-whitelist, facts=('all-parent-env', 'member-secrets-leak-to-cli'), outcome=mutation]\nviolation-state: model66[child-env-provider-whitelist, facts=('all-parent-env', 'member-secrets-leak-to-cli'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary/engine-timeout-finite-integer-product-capped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: engine timeout configuration must be a positive integer no greater than fifteen minutes",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[engine-timeout-finite-integer-product-capped, facts=('float-or-negative-or-huge', 'runaway-or-zero-timeout'), outcome=mutation]\nviolation-state: model66[engine-timeout-finite-integer-product-capped, facts=('float-or-negative-or-huge', 'runaway-or-zero-timeout'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary/engine-unknown-kind-fails-startup-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: unknown engine kinds fail startup instead of silently disabling safety policy",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[engine-unknown-kind-fails-startup, facts=('kind-unknown', 'listen-anyway', 'unsafe-default'), outcome=mutation]\nviolation-state: model66[engine-unknown-kind-fails-startup, facts=('kind-unknown', 'listen-anyway', 'unsafe-default'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary/legacy-model-url-key-paired-or-error-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: legacy model URL and API key must be configured together or startup fails",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[legacy-model-url-key-paired-or-error, facts=('only-url-or-only-key', 'partial-config-runs'), outcome=mutation]\nviolation-state: model66[legacy-model-url-key-paired-or-error, facts=('only-url-or-only-key', 'partial-config-runs'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary/seat-record-oversize-fails-before-parse-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: seat records over one MiB fail closed before JSON parsing or trust",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[seat-record-oversize-fails-before-parse, facts=('oversize', 'json-parse', 'memory-amplification'), outcome=mutation]\nviolation-state: model66[seat-record-oversize-fails-before-parse, facts=('oversize', 'json-parse', 'memory-amplification'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary/seat-record-magic-keys-rejected-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: seat records reject prototype constructor and prototype magic keys",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[seat-record-magic-keys-rejected, facts=('magic-key-present', 'trusted', 'prototype-pollution'), outcome=mutation]\nviolation-state: model66[seat-record-magic-keys-rejected, facts=('magic-key-present', 'trusted', 'prototype-pollution'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary/seat-record-unknown-fields-stripped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: valid seat records are reconstructed from known fields and unknown fields do not enter trust",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[seat-record-unknown-fields-stripped, facts=('parse', 'use-original-object', 'unexpected-field-trusted'), outcome=mutation]\nviolation-state: model66[seat-record-unknown-fields-stripped, facts=('parse', 'use-original-object', 'unexpected-field-trusted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary/seat-record-key-address-shape-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: seat record XMTP keys addresses senders ports and timestamps must match exact bounded shapes",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[seat-record-key-address-shape-exact, facts=('shape-loose', 'foreign-key-or-port-trusted'), outcome=mutation]\nviolation-state: model66[seat-record-key-address-shape-exact, facts=('shape-loose', 'foreign-key-or-port-trusted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary/seat-save-serialized-atomic-private-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: seat saves validate shape serialize same-file writes and use secure atomic private writes",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[seat-save-serialized-atomic-private-write, facts=('concurrent-writes', 'partial-seat-json', 'world-readable'), outcome=mutation]\nviolation-state: model66[seat-save-serialized-atomic-private-write, facts=('concurrent-writes', 'partial-seat-json', 'world-readable'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary/helper-config-private-nofollow-size-capped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: helper config is a private no-follow regular file capped at 64 KiB before parsing",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[helper-config-private-nofollow-size-capped, facts=('symlink-or-world-readable-or-oversize', 'parse-trusted'), outcome=mutation]\nviolation-state: model66[helper-config-private-nofollow-size-capped, facts=('symlink-or-world-readable-or-oversize', 'parse-trusted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary/helper-manual-agent-shape-strict-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: helper manual agents are capped strictly shaped URL policy checked and cannot carry inline secrets",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[helper-manual-agent-shape-strict, facts=('manual-agent-arbitrary-keys', 'javascript-url-or-inline-secret-trusted'), outcome=mutation]\nviolation-state: model66[helper-manual-agent-shape-strict, facts=('manual-agent-arbitrary-keys', 'javascript-url-or-inline-secret-trusted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave120d-member-diagnostics-process-state-boundary/inbox-key-options-restore-bounds-before-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: room inbox key reads options and restore batches enforce exact bounds before encrypted state writes",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 33,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[inbox-key-options-restore-bounds-before-write, facts=('unbounded-key-or-options-or-restore', 'encrypted-state-write'), outcome=mutation]\nviolation-state: model66[inbox-key-options-restore-bounds-before-write, facts=('unbounded-key-or-options-or-restore', 'encrypted-state-write'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/cloud-poll-stop-checked-before-network-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: cloud seat polling checks the stopped flag before starting a network poll",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[cloud-poll-stop-checked-before-network, facts=('stop-called', 'network-starts', 'late-state-write'), outcome=mutation]\nviolation-state: model66[cloud-poll-stop-checked-before-network, facts=('stop-called', 'network-starts', 'late-state-write'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/cloud-poll-stop-checked-after-network-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: cloud seat polling rechecks stop after the network await before trusting the result",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[cloud-poll-stop-checked-after-network, facts=('network-returns', 'stopped', 'state-applied'), outcome=mutation]\nviolation-state: model66[cloud-poll-stop-checked-after-network, facts=('network-returns', 'stopped', 'state-applied'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/cloud-token-callback-stop-recheck-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: token renewal callbacks are rechecked for cancellation before the renewed token is adopted",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[cloud-token-callback-stop-recheck, facts=('token-renewed', 'callback-await', 'stopped', 'token-adopted-online'), outcome=mutation]\nviolation-state: model66[cloud-token-callback-stop-recheck, facts=('token-renewed', 'callback-await', 'stopped', 'token-adopted-online'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/cloud-token-adoption-before-state-transition-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a live poller adopts the renewed token before applying the seat state transition",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[cloud-token-adoption-before-state-transition, facts=('not-stopped', 'apply-state', 'old-token-next-poll'), outcome=mutation]\nviolation-state: model66[cloud-token-adoption-before-state-transition, facts=('not-stopped', 'apply-state', 'old-token-next-poll'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/cloud-removed-terminal-before-callback-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: confirmed removal marks the lease revoked stops polling and clears the timer before the removal callback",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[cloud-removed-terminal-before-callback, facts=('removed', 'on-removed', 'poller-still-live', 'resurrected'), outcome=mutation]\nviolation-state: model66[cloud-removed-terminal-before-callback, facts=('removed', 'on-removed', 'poller-still-live', 'resurrected'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/cloud-unknown-stale-unavailable-no-verify-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: unknown cloud poll results only expose stale leases as unavailable and never verify the seat",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[cloud-unknown-stale-unavailable-no-verify, facts=('unknown', 'verify-online', 'availability-restored'), outcome=mutation]\nviolation-state: model66[cloud-unknown-stale-unavailable-no-verify, facts=('unknown', 'verify-online', 'availability-restored'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/cloud-paused-or-online-exact-state-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: paused responses suspend the lease while other valid responses verify activity",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[cloud-paused-or-online-exact-state, facts=('paused', 'verify-online', 'work-continues'), outcome=mutation]\nviolation-state: model66[cloud-paused-or-online-exact-state, facts=('paused', 'verify-online', 'work-continues'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/cloud-checknow-coalesces-inflight-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: manual and timer cloud checks reuse the in-flight check promise",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[cloud-checknow-coalesces-inflight, facts=('check-inflight', 'second-checknow', 'second-network-pass'), outcome=mutation]\nviolation-state: model66[cloud-checknow-coalesces-inflight, facts=('check-inflight', 'second-checknow', 'second-network-pass'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/cloud-stop-aborts-suspends-clears-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: stopping the cloud poller aborts network work suspends availability and clears the interval",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[cloud-stop-aborts-suspends-clears, facts=('stop', 'timer-live', 'network-unaborted', 'state-online'), outcome=mutation]\nviolation-state: model66[cloud-stop-aborts-suspends-clears, facts=('stop', 'timer-live', 'network-unaborted', 'state-online'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/checkpoint-verifies-ledger-before-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: checkpoint writing verifies the local ledger and refuses untrusted heads before any state write",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[checkpoint-verifies-ledger-before-write, facts=('bad-or-empty', 'checkpoint-written', 'corrupt-head-trusted'), outcome=mutation]\nviolation-state: model66[checkpoint-verifies-ledger-before-write, facts=('bad-or-empty', 'checkpoint-written', 'corrupt-head-trusted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/checkpoint-secure-write-before-upload-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: checkpoint state is signed and securely persisted before any Hub upload",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[checkpoint-secure-write-before-upload, facts=('hub-upload', 'write-json-secure', 'crash', 'hub-ahead-of-local'), outcome=mutation]\nviolation-state: model66[checkpoint-secure-write-before-upload, facts=('hub-upload', 'write-json-secure', 'crash', 'hub-ahead-of-local'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/checkpoint-upload-gated-and-newer-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: checkpoint upload requires cloud seat hub room token and a newer head sequence",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[checkpoint-upload-gated-and-newer, facts=('missing-config-or-same-seq', 'duplicate-or-unauthenticated-upload'), outcome=mutation]\nviolation-state: model66[checkpoint-upload-gated-and-newer, facts=('missing-config-or-same-seq', 'duplicate-or-unauthenticated-upload'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/checkpoint-authorization-signal-dynamic-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: checkpoint upload reads the current seat authorization signal at upload time rather than capturing a stale controller",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[checkpoint-authorization-signal-dynamic, facts=('startup-captured-signal', 'old-seat-authorization-used'), outcome=mutation]\nviolation-state: model66[checkpoint-authorization-signal-dynamic, facts=('startup-captured-signal', 'old-seat-authorization-used'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/checkpoint-upload-signal-combines-lifetime-seat-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: checkpoint upload aborts when either process lifetime or current seat authorization aborts",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[checkpoint-upload-signal-combines-lifetime-seat, facts=('lifetime-only-signal', 'seat-cancelled', 'fetch-outlives-seat'), outcome=mutation]\nviolation-state: model66[checkpoint-upload-signal-combines-lifetime-seat, facts=('lifetime-only-signal', 'seat-cancelled', 'fetch-outlives-seat'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/checkpoint-response-closed-before-seq-advance-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: checkpoint response bodies are closed and only successful responses advance the dedupe watermark",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[checkpoint-response-closed-before-seq-advance, facts=('response', 'res-not-ok', 'advance-seq', 'checkpoint-lost'), outcome=mutation]\nviolation-state: model66[checkpoint-response-closed-before-seq-advance, facts=('response', 'res-not-ok', 'advance-seq', 'checkpoint-lost'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/startmember-passes-current-seat-signal-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: member startup wires the checkpoint writer to the live seat signal provider",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[startmember-passes-current-seat-signal, facts=('checkpoint-writer', 'no-authorizationSignal', 'upload-outlives-seat-removal'), outcome=mutation]\nviolation-state: model66[startmember-passes-current-seat-signal, facts=('checkpoint-writer', 'no-authorizationSignal', 'upload-outlives-seat-removal'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/secure-write-cleanup-before-new-temp-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: secure writes reclaim stale crash leftovers before creating the next temporary file",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[secure-write-cleanup-before-new-temp, facts=('create-random-temp', 'cleanup-stale-temps', 'active-temp-deleted'), outcome=mutation]\nviolation-state: model66[secure-write-cleanup-before-new-temp, facts=('create-random-temp', 'cleanup-stale-temps', 'active-temp-deleted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/secure-cleanup-name-shape-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: secure-write cleanup only considers temp names for the same target basename and .tmp suffix",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[secure-cleanup-name-shape-exact, facts=('other-target-or-suffix', 'candidate', 'wrong-file-deleted'), outcome=mutation]\nviolation-state: model66[secure-cleanup-name-shape-exact, facts=('other-target-or-suffix', 'candidate', 'wrong-file-deleted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/secure-cleanup-file-or-symlink-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: secure-write cleanup removes only regular files or symlinks and ignores other directory entries",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[secure-cleanup-file-or-symlink-only, facts=('directory-or-device', 'candidate', 'removed'), outcome=mutation]\nviolation-state: model66[secure-cleanup-file-or-symlink-only, facts=('directory-or-device', 'candidate', 'removed'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/secure-cleanup-age-threshold-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: secure-write cleanup removes crash temp files only at or beyond the twenty-four-hour threshold",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[secure-cleanup-age-threshold-exact, facts=('age<24h', 'remove', 'fresh-writer-state-lost'), outcome=mutation]\nviolation-state: model66[secure-cleanup-age-threshold-exact, facts=('age<24h', 'remove', 'fresh-writer-state-lost'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/task-read-initial-fetch-no-expiry-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: task reads do not run lazy global expiry before room authorization",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[task-read-initial-fetch-no-expiry, facts=('fetch-expire:true', 'mutate-before-authorize'), outcome=mutation]\nviolation-state: model66[task-read-initial-fetch-no-expiry, facts=('fetch-expire:true', 'mutate-before-authorize'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/task-read-authorizes-before-expiry-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: task expiry mutation happens only after the viewer permission check succeeds",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[task-read-authorizes-before-expiry, facts=('viewer-denied', 'expire-room-anyway', 'task-mutated'), outcome=mutation]\nviolation-state: model66[task-read-authorizes-before-expiry, facts=('viewer-denied', 'expire-room-anyway', 'task-mutated'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/task-read-expiry-room-scoped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: authorized task reads expire only tasks in the resolved room",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[task-read-expiry-room-scoped, facts=('room-resolved', 'expire-all-rooms', 'cross-room-mutation'), outcome=mutation]\nviolation-state: model66[task-read-expiry-room-scoped, facts=('room-resolved', 'expire-all-rooms', 'cross-room-mutation'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/task-read-refetch-no-expire-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the post-expiry task refetch cannot recursively trigger another expiry pass",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[task-read-refetch-no-expire, facts=('expire-once', 'refetch-expire:true', 'recursive-expiry'), outcome=mutation]\nviolation-state: model66[task-read-refetch-no-expire, facts=('expire-once', 'refetch-expire:true', 'recursive-expiry'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/task-list-authorizes-before-expiry-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: room task listing checks viewer permission before expiring stale tasks",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[task-list-authorizes-before-expiry, facts=('resolve-room', 'expire-before-authorize', 'outsider-mutates-tasks'), outcome=mutation]\nviolation-state: model66[task-list-authorizes-before-expiry, facts=('resolve-room', 'expire-before-authorize', 'outsider-mutates-tasks'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/task-list-expiry-scoped-read-no-expire-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: room task listing scopes expiry to the room and suppresses nested expiry in the read",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[task-list-expiry-scoped-read-no-expire, facts=('expire-all', 'list-expire:true', 'double-expiry'), outcome=mutation]\nviolation-state: model66[task-list-expiry-scoped-read-no-expire, facts=('expire-all', 'list-expire:true', 'double-expiry'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/task-list-xmtp-metadata-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: XMTP room task lists expose metadata rather than query or result plaintext",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[task-list-xmtp-metadata-only, facts=('transport:xmtp', 'query-result-plaintext-returned'), outcome=mutation]\nviolation-state: model66[task-list-xmtp-metadata-only, facts=('transport:xmtp', 'query-result-plaintext-returned'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/task-events-xmtp-metadata-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: XMTP task events expose metadata rather than event payload plaintext",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[task-events-xmtp-metadata-only, facts=('transport:xmtp', 'payload-plaintext-returned'), outcome=mutation]\nviolation-state: model66[task-events-xmtp-metadata-only, facts=('transport:xmtp', 'payload-plaintext-returned'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/manager-get-expire-false-suppresses-global-expiry-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: task manager get_task honors expire=False and avoids the implicit global expiry pass",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[manager-get-expire-false-suppresses-global-expiry, facts=('expire:false-ignored', 'global-expiry', 'db-read'), outcome=mutation]\nviolation-state: model66[manager-get-expire-false-suppresses-global-expiry, facts=('expire:false-ignored', 'global-expiry', 'db-read'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/manager-list-expiry-room-scoped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: task manager room list expiry uses the supplied room id when expiry is enabled",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[manager-list-expiry-room-scoped, facts=('expire:true', 'expire-all-rooms', 'cross-room-mutation'), outcome=mutation]\nviolation-state: model66[manager-list-expiry-room-scoped, facts=('expire:true', 'expire-all-rooms', 'cross-room-mutation'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/manager-expiry-commit-before-broadcast-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: task expiry broadcasts only rows whose failure transitions committed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[manager-expiry-commit-before-broadcast, facts=('broadcast-before-commit', 'uncommitted-failure-visible'), outcome=mutation]\nviolation-state: model66[manager-expiry-commit-before-broadcast, facts=('broadcast-before-commit', 'uncommitted-failure-visible'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/service-expiry-selects-active-stale-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: task expiry selects only submitted or working tasks older than the cutoff",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[service-expiry-selects-active-stale-only, facts=('terminal-status-included', 'fresh-task-expired'), outcome=mutation]\nviolation-state: model66[service-expiry-selects-active-stale-only, facts=('terminal-status-included', 'fresh-task-expired'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/service-expiry-room-filter-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the expiry room filter is an exact room_id predicate when supplied",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[service-expiry-room-filter-exact, facts=('room-id-present', 'no-room-filter', 'cross-room'), outcome=mutation]\nviolation-state: model66[service-expiry-room-filter-exact, facts=('room-id-present', 'no-room-filter', 'cross-room'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/service-expiry-deterministic-batch-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: task expiry uses deterministic creation/id ordering and a bounded batch",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[service-expiry-deterministic-batch, facts=('unordered-scan', 'unbounded-expiry'), outcome=mutation]\nviolation-state: model66[service-expiry-deterministic-batch, facts=('unordered-scan', 'unbounded-expiry'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/service-expiry-uses-fail-cas-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: task expiry transitions each stale task through the same fail_task CAS boundary and returns only successful failures",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[service-expiry-uses-fail-cas, facts=('for-stale', 'direct-status-write', 'terminal-overridden'), outcome=mutation]\nviolation-state: model66[service-expiry-uses-fail-cas, facts=('for-stale', 'direct-status-write', 'terminal-overridden'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/download-record-room-exact-before-filesystem-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: file downloads require the database record to belong to the authorized room before any filesystem use",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[download-record-room-exact-before-filesystem, facts=('record-cross-room', 'filesystem-read', 'file-leaked'), outcome=mutation]\nviolation-state: model66[download-record-room-exact-before-filesystem, facts=('record-cross-room', 'filesystem-read', 'file-leaked'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/download-strict-resolve-missing-404-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: download resolution is strict and missing or unresolvable data is a 404",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[download-strict-resolve-missing-404, facts=('nonstrict-resolve', 'missing-file-response'), outcome=mutation]\nviolation-state: model66[download-strict-resolve-missing-404, facts=('nonstrict-resolve', 'missing-file-response'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/download-symlinks-rejected-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: download rejects symlinked room directories and symlinked stored files",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[download-symlinks-rejected, facts=('symlink-followed', 'outside-secret-returned'), outcome=mutation]\nviolation-state: model66[download-symlinks-rejected, facts=('symlink-followed', 'outside-secret-returned'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/download-parent-exact-regular-file-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: downloaded data must be a regular file whose resolved parent is exactly the resolved room directory",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[download-parent-exact-regular-file, facts=('parent-outside-or-not-file', 'serve'), outcome=mutation]\nviolation-state: model66[download-parent-exact-regular-file, facts=('parent-outside-or-not-file', 'serve'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/download-response-resolved-path-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: FileResponse receives the resolved contained path rather than the unchecked database-controlled path",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[download-response-resolved-path, facts=('file-response-raw-path', 'symlink-or-escape-used'), outcome=mutation]\nviolation-state: model66[download-response-resolved-path, facts=('file-response-raw-path', 'symlink-or-escape-used'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
       ],
       "expected": "counterexample"
     }
