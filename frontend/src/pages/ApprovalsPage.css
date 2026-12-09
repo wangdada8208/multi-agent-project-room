@@ -1,4 +1,14 @@
 .approvals-page {
+.approvals-page .ui-glisse-button.ui-button--primary {
+  color: var(--accent-fg);
+  background-color: var(--accent);
+}
+
+.approvals-page .ui-glisse-button.ui-button--primary:hover:not(:disabled) {
+  color: var(--accent-fg);
+  background-color: var(--accent-hover);
+}
+
   box-sizing: content-box;
   max-width: 760px;
   margin-inline: auto;

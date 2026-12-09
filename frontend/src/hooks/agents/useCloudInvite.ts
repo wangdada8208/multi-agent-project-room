@@ -48,10 +48,11 @@ export function useCloudInvite({ preset, roomId, hubOrigin, defaultApproval }: {
   });
   const token = "token" in flow ? flow.token : undefined;
   const command = "command" in flow ? flow.command : "";
-  const { query: pending, requests: allRequests, decide } = usePendingRequests(roomId, true, POLL_INTERVAL_MS);
+  const { query: pending, requests: allRequests, decide } = usePendingRequests(roomId, Boolean(token), POLL_INTERVAL_MS);
   const seats = useQuery({
     queryKey: roomSeatsKey(roomId),
     queryFn: () => listRoomSeats(roomId),
+    enabled: Boolean(token),
     refetchInterval: POLL_INTERVAL_MS,
     refetchIntervalInBackground: false,
     retry: false,
