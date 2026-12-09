@@ -2,9 +2,10 @@ import { createHash, randomUUID } from "node:crypto";
 import { constants as fsConstants } from "node:fs";
 import { lstat, open, readFile, rename, unlink } from "node:fs/promises";
 import path from "node:path";
-import { writeJsonSecure } from "./secureFile.ts";
+import { readStateFileNoFollow, writeJsonSecure } from "./secureFile.ts";
 
 const ownershipFile = "pairing-keys.json";
+const MAX_PAIRING_OWNERSHIP_BYTES = 16 * 1024;
 const ownedKeys = ["XMTP_WALLET_KEY", "XMTP_DB_ENCRYPTION_KEY"];
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");
 
@@ -101,13 +102,22 @@ export async function rotatePairingToken(options: {
   return "rotated";
 }
 
+async function readPairingOwnershipText(file: string): Promise<string> {
+  try {
+    const text = await readStateFileNoFollow(file, "Pairing key ownership", MAX_PAIRING_OWNERSHIP_BYTES, { requirePrivate: true });
+    return text ?? "";
+  } catch {
+    return "";
+  }
+}
+
 export async function clearRevokedPairing(options: { envFile: string; stateDir: string; seatId: string; token: string }) {
   const { envFile, stateDir, seatId, token } = options;
   const ownership = path.join(stateDir, ownershipFile);
   let recorded: unknown;
   try {
     const st = await lstat(ownership);
-    if (st.isFile() && !(st.mode & 0o077)) recorded = JSON.parse(await readFile(ownership, "utf8"));
+    if (st.isFile() && !(st.mode & 0o077)) recorded = JSON.parse(await readPairingOwnershipText(ownership));
   } catch { /* older pairings did not record which keys they generated */ }
   const owned = recorded && typeof recorded === "object" && "seatId" in recorded && recorded.seatId === seatId &&
     "keys" in recorded && recorded.keys && typeof recorded.keys === "object" ? recorded.keys : {};

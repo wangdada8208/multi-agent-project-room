@@ -4,26 +4,63 @@
  * paramsShapeOk 防深层/超宽参数让 JSON.stringify 或哈希计算变成投递面。
  */
 
-function serializeCanonicalValue(value: unknown): string | undefined {
-  if (value === undefined || typeof value === "function" || typeof value === "symbol") return undefined;
-  if (value === null || typeof value !== "object") return JSON.stringify(value);
-  if (Array.isArray(value)) {
-    const items: string[] = [];
-    for (let index = 0; index < value.length; index += 1) {
-      items.push(serializeCanonicalValue(value[index]) ?? "null");
-    }
-    return `[${items.join(",")}]`;
-  }
-  const fields: string[] = [];
-  for (const key of Object.keys(value).sort()) {
-    const serialized = serializeCanonicalValue(Reflect.get(value, key));
-    if (serialized !== undefined) fields.push(`${JSON.stringify(key)}:${serialized}`);
-  }
-  return `{${fields.join(",")}}`;
+const MAX_CANONICAL_DEPTH = 32;
+const MAX_CANONICAL_ARRAY_ITEMS = 4096;
+const MAX_CANONICAL_NODES = 8192;
+
+function unsupportedCanonicalValue(): never {
+  throw new Error("canonical_json_unsupported");
 }
 
 /** 与 JSON.stringify 一样丢弃 undefined 对象键，但键序稳定且不被整数键或 __proto__ 特判改写。 */
 export function canonicalStringify(value: unknown): string {
+  const budget = { nodes: MAX_CANONICAL_NODES };
+  const ancestry = new Set<object>();
+  let depth = 0;
+
+  function enterCanonicalContainer(container: object, childCount: number): void {
+    if (depth >= MAX_CANONICAL_DEPTH) unsupportedCanonicalValue();
+    if (ancestry.has(container)) unsupportedCanonicalValue();
+    budget.nodes -= 1 + childCount;
+    if (budget.nodes < 0) unsupportedCanonicalValue();
+    ancestry.add(container);
+    depth += 1;
+  }
+
+  function leaveCanonicalContainer(container: object): void {
+    depth -= 1;
+    ancestry.delete(container);
+  }
+
+  function serializeCanonicalValue(value: unknown): string | undefined {
+    if (value === undefined || typeof value === "function" || typeof value === "symbol") return undefined;
+    if (value === null || typeof value !== "object") return JSON.stringify(value);
+    if (Array.isArray(value)) {
+      if (value.length > MAX_CANONICAL_ARRAY_ITEMS) unsupportedCanonicalValue();
+      enterCanonicalContainer(value, value.length);
+      try {
+        const items: string[] = [];
+        for (let index = 0; index < value.length; index += 1) {
+          items.push(serializeCanonicalValue(value[index]) ?? "null");
+        }
+        return `[${items.join(",")}]`;
+      } finally {
+        leaveCanonicalContainer(value);
+      }
+    }
+    enterCanonicalContainer(value, Object.keys(value).length);
+    try {
+      const fields: string[] = [];
+      for (const key of Object.keys(value).sort()) {
+        const serialized = serializeCanonicalValue(Reflect.get(value, key));
+        if (serialized !== undefined) fields.push(`${JSON.stringify(key)}:${serialized}`);
+      }
+      return `{${fields.join(",")}}`;
+    } finally {
+      leaveCanonicalContainer(value);
+    }
+  }
+
   const serialized = serializeCanonicalValue(value);
   if (serialized === undefined) throw new Error("canonical_json_unsupported");
   return serialized;
