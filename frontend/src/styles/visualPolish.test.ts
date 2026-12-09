@@ -204,7 +204,7 @@ describe("Wave 110C composer mobile contracts", () => {
     const roomShell = await cssSource("../components/room/RoomShell.css");
     expect(roomShell).toMatch(/\.wb-room-dock\s*\{[^}]*bottom:\s*var\(--kb, 0px\)/u);
     expect(roomShell).toContain("padding-bottom: calc(var(--wb-composer-clearance, 136px) + var(--kb, 0px));");
-    expect(roomShell).toContain(".wb-room-dock:has(.wb-mobile-command-deck--with-footer)");
+    expect(roomShell).toContain(".wb-room-dock:has(.composer-command-menu-shell) .wb-mobile-command-deck");
 
     const component = await cssSource("../components/room/RoomShell.tsx");
     expect(component).toContain("ResizeObserver");

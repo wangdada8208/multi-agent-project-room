@@ -168,9 +168,8 @@
   display: block;
   border: 0;
   border-radius: 14px;
-  background: var(--paper-card);
+  background: transparent;
   box-shadow: var(--sh-3);
-  backdrop-filter: none;
 }
 .wb-paper-room .wb-composer .composer-attachment-dock__note { display: none; }
 .wb-paper-room .wb-composer .wb-composer__input { display: block; width: 100%; min-height: 41px; height: auto; padding: 12px 14px 0; line-height: 23px; }

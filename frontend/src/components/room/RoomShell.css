@@ -268,7 +268,7 @@
 .wb-message:not(.wb-message--me){background:transparent;border:0}
 .wb-message:not(.wb-message--me):hover{background:var(--ws-surface-hover)}
 .wb-code{background:var(--code-bg);border:1px solid var(--code-border);border-radius:8px}
-.wb-composer{border-radius:18px;background:var(--ws-composer-bg);border-color:var(--ws-hairline-strong);box-shadow:var(--ws-rim-top), var(--ws-shadow-float)}
+.wb-composer{border-radius:18px;background:transparent;border-color:var(--ws-hairline-strong);box-shadow:var(--ws-rim-top), var(--ws-shadow-float)}
 .wb-composer__bar svg{color:var(--text-3)}.wb-composer__bar .wb-send svg{color:var(--accent-fg)}
 .wb-inspector{width:280px;background:var(--bg-canvas);border-left-color:var(--border-1)}
 .wb-inspector__tabs{background:transparent;padding:0;margin:0;border-bottom:1px solid var(--border-1);border-radius:0}
@@ -568,6 +568,11 @@
   pointer-events: none;
 }
 
+
+.wb-room-dock:has(.composer-command-menu-shell) .wb-mobile-command-deck {
+  visibility: hidden;
+}
+
 .wb-room-dock > * {
   pointer-events: auto;
 }
@@ -579,7 +584,7 @@
 .wb-composer {
   overflow: visible;
   border-color: var(--ws-hairline-strong);
-  background: var(--ws-composer-bg);
+  background: transparent;
   box-shadow: var(--ws-rim-top), var(--ws-shadow-float);
 }
 
@@ -847,16 +852,7 @@
   }
 
   .wb-room-dock {
-    padding-bottom: 0;
     background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg-surface) 82%, transparent) 42%, var(--bg-surface) 78%);
-  }
-
-  .wb-room-dock:has(.wb-mobile-command-deck) {
-    padding-bottom: 88px;
-  }
-
-  .wb-room-dock:has(.wb-mobile-command-deck--with-footer) {
-    padding-bottom: 140px;
   }
 }
 
@@ -1271,11 +1267,10 @@
 
   .wb-chat .wb-composer {
     display: block;
-    background: var(--ws-composer-bg);
+    background: transparent;
     color: var(--ws-ink-1);
   }
 
-  .wb-chat .wb-composer__glass,
   .wb-chat .wb-composer > .wb-mention-trigger {
     display: none;
   }
