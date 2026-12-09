@@ -11,6 +11,7 @@ import {
   Search,
   UserPlus,
 } from "lucide-react";
+import { scrollComposerOptionIntoView } from "./composerMenuScroll";
 import type { ComposerMenuAction, ComposerMenuActionId } from "./composerMenuActions";
 
 const icons: Record<ComposerMenuActionId, typeof Search> = {
@@ -36,7 +37,8 @@ export function ComposerCommandMenu({ id, items, activeId, onChoose }: {
 }) {
   useEffect(() => {
     if (!activeId) return;
-    document.getElementById(composerCommandOptionId(id, activeId))?.scrollIntoView?.({ block: "nearest" });
+    const option = document.getElementById(composerCommandOptionId(id, activeId));
+    if (option) scrollComposerOptionIntoView(option);
   }, [activeId, id]);
 
   return (

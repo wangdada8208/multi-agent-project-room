@@ -109,6 +109,7 @@ async def create_approval(
                 **({"requested_action": payload.requested_action} if payload.requested_action else {}),
                 **({"risk_summary": payload.risk_summary} if payload.risk_summary else {}),
             } or None,
+            transport=room.transport,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc

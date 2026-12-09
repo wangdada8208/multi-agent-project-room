@@ -224,10 +224,15 @@ async def lifespan(app: FastAPI):
     try:
         yield
     finally:
-        await reconciler.stop()
-        await room_sync.stop()
-        await sweeper.stop()
-        await quota_sweeper.stop()
+        first_stop_error = None
+        for stop in (reconciler.stop, room_sync.stop, sweeper.stop, quota_sweeper.stop):
+            try:
+                await stop()
+            except Exception as exc:
+                if first_stop_error is None:
+                    first_stop_error = exc
+        if first_stop_error is not None:
+            raise first_stop_error
 
 
 app = FastAPI(
