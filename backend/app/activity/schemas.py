@@ -15,6 +15,7 @@ precision.
 from __future__ import annotations
 
 import re
+import unicodedata
 from datetime import datetime, timezone
 from typing import Literal, Optional
 
@@ -45,6 +46,13 @@ def parse_iso_datetime(value: str, *, field: str = "created_at") -> datetime:
     return parsed
 
 
+def reject_unicode_control_text(value: str, *, field: str) -> str:
+    """Reject invisible/control text in single-line metadata identifiers."""
+    if any(unicodedata.category(char) in {"Cc", "Cf", "Cs", "Zl", "Zp"} for char in value):
+        raise ValueError(f"{field} must not contain Unicode control characters")
+    return value
+
+
 class SafeActivityEventIn(_Strict):
     """Whitelist mirror of ``SafeActivityEvent`` in workers activity.ts
     (plus the Hub-only ``app``/``stream_seq`` metadata fields)."""
@@ -59,6 +67,13 @@ class SafeActivityEventIn(_Strict):
     subject_id: Optional[str] = Field(default=None, max_length=64)
     stream_seq: Optional[int] = Field(default=None, ge=0, le=MAX_POSTGRES_INTEGER)
     created_at: datetime
+
+    @field_validator("id", "room_id", "actor_id", "kind", "app", "status", "subject_id")
+    @classmethod
+    def _check_control_text(cls, v: str | None) -> str | None:
+        if v is not None:
+            reject_unicode_control_text(v, field="activity metadata")
+        return v
 
 
 class ActivityEventBatchIn(_Strict):
@@ -81,6 +96,11 @@ class SignedCheckpointIn(_Strict):
     created_at: str = Field(min_length=1, max_length=64)
     signer: str = Field(min_length=42, max_length=42)
     signature: str = Field(min_length=132, max_length=132)
+
+    @field_validator("room_id", "stream_id")
+    @classmethod
+    def _check_control_text(cls, v: str) -> str:
+        return reject_unicode_control_text(v, field="checkpoint metadata")
 
     @field_validator("head_hash")
     @classmethod
