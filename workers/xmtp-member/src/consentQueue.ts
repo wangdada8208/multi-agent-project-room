@@ -96,6 +96,7 @@ export interface PendingConsent {
   outbox_at?: string;
   /** outbox 已重发次数（有界，防无限重发）。 */
   resend_count?: number;
+  receipt_retry_at?: string;
   /** 终态时的外部回执状态。 */
   result_status?: "executed" | "failed" | "uncertain";
   /** 终态时的外部回执 id（如 gmail messageId），审批卡/人工对账用。 */
@@ -272,6 +273,7 @@ export class ConsentQueue {
           if (value === undefined) delete (found as any)[key];
           else (found as any)[key] = value;
         }
+        if ((patch.resend_count ?? 0) > 0) found.receipt_retry_at = now.toISOString();
       }
       try {
         await this.save();
@@ -363,7 +365,8 @@ export class ConsentQueue {
         PendingConsent,
         "outbox" | "outbox_at" | "resend_count" | "result_status" | "result_receipt" | "result_summary"
       >
-    >
+    >,
+    now: Date = new Date()
   ): Promise<PendingConsent | null> {
     return this.enqueue(async () => {
       const found = this.items.find((i) => i.request_id === requestId);
@@ -373,6 +376,7 @@ export class ConsentQueue {
         if (value === undefined) delete (found as any)[key];
         else (found as any)[key] = value;
       }
+      if ((patch.resend_count ?? 0) > 0) found.receipt_retry_at = now.toISOString();
       try {
         await this.save();
         return copy(found);

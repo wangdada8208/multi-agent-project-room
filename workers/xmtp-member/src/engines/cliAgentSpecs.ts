@@ -132,7 +132,7 @@ export const CLI_AGENT_SPECS: readonly CliAgentSpec[] = [
     argvPrefix: ["--print"],
     promptVia: "argv",
     modelFlag: "--model",
-    envKeys: ["DEVIN_API_KEY", "DEVIN_MODEL", "DEVIN_PERMISSION_MODE", "WINDSURF_API_KEY"],
+    envKeys: ["DEVIN_API_KEY", "DEVIN_MODEL", "DEVIN_PERMISSION_MODE"],
   },
   {
     // droid exec "msg"（-o text、-m model）

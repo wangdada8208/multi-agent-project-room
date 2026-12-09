@@ -117,7 +117,7 @@ class Parser {
   }
 }
 
-export function parseJsonc(text: string): ObjectNode {
+function parseJsonc(text: string): ObjectNode {
   const p = new Parser(text);
   const node = p.value();
   p.skipWs();
