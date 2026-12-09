@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { chmod, mkdir, readdir, symlink, writeFile } from "node:fs/promises";
+import { mkdir, readdir, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { PassThrough } from "node:stream";
 import test from "node:test";
@@ -102,6 +102,7 @@ test("发件箱读取失败会进入有界退避，不形成高频重试循环",
       input,
       outboxRetryBaseDelayMs: 10_000,
       outboxRetryRandom: () => 0,
+      outboxReadImpl: async () => { throw new Error("injected read failure"); },
     });
     void run.catch(() => {});
     let stopped = false;
@@ -120,7 +121,6 @@ test("发件箱读取失败会进入有界退避，不形成高频重试循环",
     await mkdir(outboxDir, { recursive: true });
     const unreadable = path.join(outboxDir, "stuck.txt");
     await writeFile(unreadable, "queued outbound", { mode: 0o600 });
-    await chmod(unreadable, 0o000);
     await until(() => log.some((line) => line.includes("读取发件箱失败")));
     log.length = 0;
     await sleep(1_650);

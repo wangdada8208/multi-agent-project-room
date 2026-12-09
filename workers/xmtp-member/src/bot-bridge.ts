@@ -601,6 +601,7 @@ interface BridgeDeps {
   input?: NodeJS.ReadableStream;
   outboxRetryBaseDelayMs?: number;
   outboxRetryRandom?: () => number;
+  outboxReadImpl?: typeof readOutboxTextBounded;
 }
 
 export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps: BridgeDeps = {}): Promise<void> {
@@ -887,7 +888,7 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
             const src = path.join(outboxDir, file);
             let text: string;
             try {
-              const read = await readOutboxTextBounded(src, MAX_REPLY_BYTES);
+              const read = await (deps.outboxReadImpl ?? readOutboxTextBounded)(src, MAX_REPLY_BYTES);
               if (read.status === "too_large") {
                 const rejected = path.join(outboxDir, `${file}.${Date.now()}-${process.pid}.rejected`);
                 await rename(src, rejected);
