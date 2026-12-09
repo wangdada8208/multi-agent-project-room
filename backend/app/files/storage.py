@@ -32,7 +32,7 @@ class UploadDiskScan:
 
 
 def new_stored_name(clean_name: str) -> str:
-    return f"{uuid.uuid4().hex[:12]}_{clean_name}"
+    return f"{uuid.uuid4().hex}_{clean_name}"
 
 
 def temp_name_for(stored_name: str) -> str:

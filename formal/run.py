@@ -176,6 +176,11 @@ import model69_backend_room_settings_eip191_bounds as m69_backend_settings_eip  
 import model69_wave123d_member_protocol_http_bounds as m69_member123d  # noqa: E402
 import model69_wave122d_member_cli_recovery_bounds as m69_member122d  # noqa: E402
 import model69_frontend_chunked_attachment_api_bounds as m69_frontend_chunks  # noqa: E402
+import model70_wave124d_member_seat_lifecycle_bounds as m70_member124d  # noqa: E402
+import model70_wave124d_connector_trigger_recovery_bounds as m70_connector124d  # noqa: E402
+import model70_helper_local_session_security_bounds as m70_helper_session  # noqa: E402
+import model70_frontend_command_palette_inspector_bounds as m70_frontend_palette  # noqa: E402
+import model70_backend_wakeup_ratelimit_concurrency_bounds as m70_backend_wakeup  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -357,6 +362,11 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m69_member123d.run_checks(mutate=mutate))
     checks.extend(m69_member122d.run_checks(mutate=mutate))
     checks.extend(m69_frontend_chunks.run_checks(mutate=mutate))
+    checks.extend(m70_member124d.run_checks(mutate=mutate))
+    checks.extend(m70_connector124d.run_checks(mutate=mutate))
+    checks.extend(m70_helper_session.run_checks(mutate=mutate))
+    checks.extend(m70_frontend_palette.run_checks(mutate=mutate))
+    checks.extend(m70_backend_wakeup.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
