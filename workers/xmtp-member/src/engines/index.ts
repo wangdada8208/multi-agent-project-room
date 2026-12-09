@@ -21,7 +21,7 @@ function optionalEnv(env: NodeJS.ProcessEnv, name: string): string | undefined {
 function requireAbsolutePath(env: NodeJS.ProcessEnv, name: string): string {
   const value = requiredEnv(env, name);
   if (!path.isAbsolute(value)) {
-    throw new Error(`${name} must be an absolute path, got: ${value}`);
+    throw new Error(`${name} must be an absolute path`);
   }
   return value;
 }
@@ -31,7 +31,7 @@ function parseTimeoutMs(env: NodeJS.ProcessEnv): number {
   if (!raw) return DEFAULT_TIMEOUT_MS;
   const value = Number(raw);
   if (!Number.isFinite(value) || value <= 0) {
-    throw new Error(`invalid MEMBER_AGENT_TIMEOUT_MS: ${raw}`);
+    throw new Error("invalid MEMBER_AGENT_TIMEOUT_MS");
   }
   return Math.floor(value);
 }
@@ -64,7 +64,7 @@ export function engineConfigFromEnv(env: NodeJS.ProcessEnv): EngineConfig | null
   }
 
   if (!(AGENT_KINDS as readonly string[]).includes(rawKind)) {
-    throw new Error(`unknown MEMBER_AGENT_KIND: ${rawKind}`);
+    throw new Error("unknown MEMBER_AGENT_KIND");
   }
   const kind = rawKind as AgentKind;
 

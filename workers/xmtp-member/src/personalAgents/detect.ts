@@ -2,7 +2,7 @@ import path from "node:path";
 import { PERSONAL_AGENT_SPECS } from "./specs.ts";
 import type { ConfigTarget, PersonalAgentDetection, PersonalAgentSpec } from "./types.ts";
 import { targetPathFor } from "./types.ts";
-import type { DetectDeps } from "../helper/knownAgents.ts";
+import { sanitizeDiscoveredText, type DetectDeps } from "../helper/knownAgents.ts";
 
 export type PersonalAgentDetectDeps = Pick<DetectDeps, "findOnPath" | "readVersion" | "exists"> & { platform?: NodeJS.Platform };
 
@@ -30,7 +30,7 @@ export async function detectOnePersonalAgent(spec: PersonalAgentSpec, deps: Pers
   let version: string | undefined;
   if (binaryPath && spec.verificationProbe) {
     const probeOutput = (await deps.readVersion(binaryPath, [...spec.verificationProbe.argv], spec.verificationProbe.timeoutMs)) ?? undefined;
-    version = spec.verificationProbe.argv[0] === "--version" ? probeOutput : undefined;
+    version = spec.verificationProbe.argv[0] === "--version" ? sanitizeDiscoveredText(probeOutput) : undefined;
     probeState = probeOutput ? "passed" : "failed";
   }
   const detected = spec.requiresEvidenceMarker ? Boolean((markerHit || hasConfig) && binaryPath) : Boolean(binaryPath || markerHit || hasConfig);
@@ -40,7 +40,7 @@ export async function detectOnePersonalAgent(spec: PersonalAgentSpec, deps: Pers
     detected,
     loginState: markerHit ? "likely-ready" : detected ? "needs-login" : "unknown",
     probeState,
-    ...(version ? { version: version.slice(0, 80) } : {}),
+    ...(version ? { version } : {}),
     binaryName,
     configPresent: hasConfig,
   };

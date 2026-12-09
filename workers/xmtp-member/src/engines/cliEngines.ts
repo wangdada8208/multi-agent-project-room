@@ -23,7 +23,7 @@ export interface CliRun {
   maxOutputBytes: number;
 }
 
-export interface CliResult {
+interface CliResult {
   code: number | null;
   stdout: string;
   stderr: string;
@@ -148,6 +148,8 @@ export async function runCli(run: CliRun): Promise<CliResult> {
       if (killTimer) {
         killGroup("SIGKILL");
         clearTimeout(killTimer);
+      } else {
+        killGroup("SIGKILL");
       }
       run.signal.removeEventListener("abort", onAbort);
       if (run.signal.aborted) {
@@ -263,6 +265,7 @@ async function readUtf8FileBounded(file: string, maxBytes: number): Promise<stri
   try {
     const stat = await handle.stat();
     if (!stat.isFile()) throw new Error("cli_output_not_regular_file");
+    if (stat.nlink !== 1) throw new Error("cli_output_hardlink_rejected");
     return await readUtf8BoundedLoop(async (buffer, offset, length, position) => {
       const { bytesRead } = await handle.read(buffer, offset, length, position);
       return bytesRead;
@@ -691,7 +694,7 @@ export function buildDarwinSeatbeltProfile(
   return lines.join("\n");
 }
 
-export interface CodexEngineDeps {
+interface CodexEngineDeps {
   platform?: NodeJS.Platform;
   accessImpl?: (filePath: string, mode?: number) => void;
   realpathImpl?: (filePath: string) => string;
@@ -819,7 +822,7 @@ export function codexEngine(config: CliConfig<"codex">, deps?: CodexEngineDeps):
   };
 }
 
-export interface GeminiCliEngineDeps {
+interface GeminiCliEngineDeps {
   runCliImpl?: typeof runCli;
   env?: NodeJS.ProcessEnv;
 }
@@ -884,7 +887,7 @@ export function cliAgentEngine(
   deps?: { runCliImpl?: typeof runCli; env?: NodeJS.ProcessEnv }
 ): ReplyEngine {
   const spec = cliAgentSpec(config.agentKey);
-  if (!spec) throw new Error(`unknown cli-agent spec: ${config.agentKey}`);
+  if (!spec) throw new Error("unknown cli-agent spec");
   const runCliFn = deps?.runCliImpl ?? runCli;
   const envSrc = deps?.env ?? process.env;
   return {
