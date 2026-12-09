@@ -44,7 +44,7 @@ describe("ErrorBoundary", () => {
     expect(host.textContent).toContain("重新加载当前页面");
     expect(host.textContent).toContain("回到房间列表");
     expect(host.textContent).toContain("复制脱敏排错摘要");
-    expect(host.querySelector('a[href="/home"]')).not.toBeNull();
+    expect(host.querySelector('a.error-boundary__button[href="/home"]')).not.toBeNull();
     expect(host.textContent).not.toContain("测试渲染错误");
     expect(host.textContent).not.toContain("调用栈");
     expect(host.textContent).not.toContain("组件位置");
