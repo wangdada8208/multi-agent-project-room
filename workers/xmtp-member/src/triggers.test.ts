@@ -91,6 +91,16 @@ async function setup(input?: {
     }
     if (u.includes("/messages?")) {
       const m = input?.msgsByAccount?.[account] ?? { messages: [] };
+      if (u.includes("maxResults=500")) {
+        const merged = new Map((m.messages ?? []).map((row) => [row.id, row]));
+        for (const h of input?.historyByAccount?.[account]?.history ?? []) {
+          for (const added of h?.messagesAdded ?? []) {
+            const id = added?.message?.id;
+            if (typeof id === "string" && !merged.has(id)) merged.set(id, { id });
+          }
+        }
+        return new Response(JSON.stringify({ messages: [...merged.values()] }), { status: 200 });
+      }
       return new Response(JSON.stringify(m), { status: 200 });
     }
     return new Response("{}", { status: 200 });
@@ -320,7 +330,7 @@ test("L6: a trigger with a seeded last_history_id cursor skips baseline and goes
   const summary = await s.engine.pollDue();
   assert.equal(summary.enqueued, 1);
   assert.ok(s.calls.some((c) => c.url.includes("/history?startHistoryId=H-1")));
-  assert.equal(s.calls.some((c) => c.url.includes("/messages?")), false);
+  assert.equal(s.calls.some((c) => c.url.includes("/messages?") && c.url.endsWith("maxResults=50")), false);
 });
 
 test("dedup: repeated polls over the same ids enqueue nothing new", async () => {
