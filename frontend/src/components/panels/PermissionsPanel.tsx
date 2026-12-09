@@ -12,6 +12,7 @@ import { PermissionsMembersSection } from "./PermissionsMembersSection";
 import { PermissionsRedemptionsSection } from "./PermissionsRedemptionsSection";
 import { PermissionsRulesSection } from "./PermissionsRulesSection";
 import { usePermissionsPanelController } from "./usePermissionsPanelController";
+import "./PermissionsPanel.css";
 
 function createMemberRemovalHandler({
   roomId,
@@ -101,7 +102,7 @@ export function PermissionsPanel(props: PermissionsPanelProps) {
   const { section, isEncrypted, effectiveIsOwner, redemptions } = controller;
 
   return (
-    <div className="panel-section" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <div className="panel-section permissions-panel">
       {/* ── 可复用加密入群邀请（加密房间房主首选） ── */}
       {(!section || section === "invite") && isEncrypted && effectiveIsOwner && (
         <PermissionsInviteSection {...controller} />

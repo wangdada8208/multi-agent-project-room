@@ -46,9 +46,14 @@ export function PermissionsMembersSection({
   const [roleChangeBusy, setRoleChangeBusy] = useState(false);
   const [pendingRemoval, setPendingRemoval] = useState<PendingRemoval | null>(null);
   const roleSelectRefs = useRef(new Map<string, HTMLSelectElement>());
+  const removeButtonRefs = useRef(new Map<string, HTMLButtonElement>());
 
   const focusRoleSelect = (userId: string) => {
     window.requestAnimationFrame(() => roleSelectRefs.current.get(userId)?.focus({ preventScroll: true }));
+  };
+
+  const focusRemoveButton = (userId: string) => {
+    window.requestAnimationFrame(() => removeButtonRefs.current.get(userId)?.focus({ preventScroll: true }));
   };
 
   const confirmRoleChange = async () => {
@@ -64,27 +69,25 @@ export function PermissionsMembersSection({
   };
 
   return (
-    <>
+    <div className="permissions-members">
       {(!section || effectiveIsOwner) && (
         <div className="field">
           <label style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "var(--text-1)" }}>
             <UserPlus size={14} strokeWidth={1.8} />
             <span>按用户名添加成员</span>
           </label>
-          <div style={{ display: "flex", gap: 6 }}>
+          <div className="permissions-add-member__controls">
             <input
               className="input"
               value={inviteUsername}
               onChange={(e) => setInviteUsername(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && void handleInvite()}
               placeholder="输入对方用户名…"
-              style={{ flex: "1 1 0%", minWidth: 0 }}
             />
             <select
               className="role-select"
               value={inviteRole}
               onChange={(e) => setInviteRole(e.target.value as typeof inviteRole)}
-              style={{ flex: "0 0 auto", width: "auto", minWidth: 80 }}
             >
               <option value="member">成员</option>
               <option value="viewer">观察者</option>
@@ -94,7 +97,6 @@ export function PermissionsMembersSection({
               className="btn btn-primary btn-sm"
               onClick={() => void handleInvite()}
               disabled={!inviteUsername.trim() || loading}
-              style={{ flex: "0 0 auto", whiteSpace: "nowrap" }}
             >
               添加
             </button>
@@ -170,10 +172,7 @@ export function PermissionsMembersSection({
           }}
         >
           {boundAddress ? (
-            <span>
-              已绑定加密地址{" "}
-              <code style={{ fontFamily: "var(--font-mono-compact)" }}>{boundAddress.slice(0, 10)}…</code>
-            </span>
+            <span>已绑定这台设备的加密地址</span>
           ) : (
             <span>你的成员行尚未绑定加密地址</span>
           )}
@@ -186,7 +185,7 @@ export function PermissionsMembersSection({
               style={{ fontSize: 11.5, padding: "2px 10px" }}
               title={hasUnlockedXmtpKey() ? "用本机身份签名后绑定" : "请先在聊天区解锁加密身份"}
             >
-              {bindingAddress ? "签名绑定中…" : `绑定我的地址 ${unlockedAddress?.slice(0, 8)}…`}
+              {bindingAddress ? "签名绑定中…" : "绑定这台设备的加密地址"}
             </button>
           )}
           {bindFeedback && (
@@ -211,11 +210,7 @@ export function PermissionsMembersSection({
                 <strong>{m.display_name || m.username || m.user_id}</strong>
                 <small>
                   {m.username && `@${m.username}`}
-                  {m.xmtp_address && (
-                    <code style={{ fontFamily: "var(--font-mono-compact)", marginLeft: 6 }}>
-                      {m.xmtp_address.slice(0, 6)}…{m.xmtp_address.slice(-4)}
-                    </code>
-                  )}
+                  {m.xmtp_address && <span className="permissions-address-state"> · 已登记加密地址</span>}
                 </small>
               </div>
               <select
@@ -244,8 +239,12 @@ export function PermissionsMembersSection({
               {effectiveIsOwner && m.role !== "owner" && (
                 <button
                   type="button"
-                  className="icon-btn"
-                  style={{ width: 44, height: 44, minWidth: 44, minHeight: 44 }}
+                  ref={(element) => {
+                    if (element) removeButtonRefs.current.set(m.user_id, element);
+                    else removeButtonRefs.current.delete(m.user_id);
+                  }}
+                  className="icon-btn permissions-member-remove"
+                  aria-label={`移除 ${m.display_name || m.username || m.user_id}`}
                   disabled={removingId === m.user_id || revocationBusyId !== null}
                   onClick={() => {
                     setPendingRoleChange(null);
@@ -277,7 +276,10 @@ export function PermissionsMembersSection({
               <ConfirmInline
                 loading={removingId === m.user_id}
                 confirmLabel="确认移出"
-                onCancel={() => setPendingRemoval(null)}
+                onCancel={() => {
+                  setPendingRemoval(null);
+                  focusRemoveButton(m.user_id);
+                }}
                 onConfirm={() => {
                   void handleRemove(m).then((removed) => {
                     if (removed) setPendingRemoval(null);
@@ -329,7 +331,10 @@ export function PermissionsMembersSection({
                   type="button"
                   className="btn btn-ghost btn-sm"
                   style={{ fontSize: 11, padding: "2px 8px" }}
-                  onClick={() => setConfirmRemoveId(null)}
+                  onClick={() => {
+                    setConfirmRemoveId(null);
+                    focusRemoveButton(m.user_id);
+                  }}
                 >
                   取消
                 </button>
@@ -338,6 +343,6 @@ export function PermissionsMembersSection({
           </div>
         ))}
       </div>
-    </>
+    </div>
   );
 }

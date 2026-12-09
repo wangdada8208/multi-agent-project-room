@@ -155,7 +155,7 @@ function InviteWaitingPage({ roomName, compact, onRefresh }: { roomName: string;
     border: "1px solid var(--border-1)",
     borderRadius: compact ? 22 : 28,
     background: "var(--bg-surface)",
-    boxShadow: "var(--sh-3)",
+    boxShadow: "var(--sh-lift)",
   };
   const actionStyle: CSSProperties = {
     display: "flex",

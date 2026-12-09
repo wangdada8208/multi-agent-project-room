@@ -293,6 +293,8 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
   const [resetConfirmation, setResetConfirmation] = useState("");
   const [workState, setWorkState] = useState<UnlockWorkState>({ kind: "idle" });
   const [error, setError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [confirmationError, setConfirmationError] = useState("");
   const [notice, setNotice] = useState("");
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle");
   const [draftPreserved] = useState(() => hasEncryptedDraftCiphertext());
@@ -309,6 +311,10 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
   const unlockAttempt = useRef<UnlockAttempt | null>(null);
   const attemptSequence = useRef(0);
   const activeHandoff = useRef<XmtpUnlockHandoff | null>(null);
+  const passwordInputRef = useRef<HTMLInputElement | null>(null);
+  const confirmationInputRef = useRef<HTMLInputElement | null>(null);
+  const resetLinkRef = useRef<HTMLButtonElement | null>(null);
+  const resetInputRef = useRef<HTMLInputElement | null>(null);
   const startPrewarm = useCallback((intent: Exclude<XmtpPrewarmIntent, "none">) => {
     if (prewarmStarted.current) return;
     let request: Promise<void> | null = null;
@@ -335,9 +341,24 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
     activeHandoff.current = null;
     setPassword("");
     setConfirmation("");
+    setPasswordError("");
+    setConfirmationError("");
     setWaitingDraft("");
     setWorkState({ kind: "idle" });
   }), []);
+
+  useEffect(() => {
+    if (!confirmingReset) return;
+    const frame = window.requestAnimationFrame(() => resetInputRef.current?.focus({ preventScroll: true }));
+    return () => window.cancelAnimationFrame(frame);
+  }, [confirmingReset]);
+
+  function focusInput(input: HTMLInputElement | null, select = false) {
+    window.setTimeout(() => {
+      input?.focus({ preventScroll: true });
+      if (select) input?.select();
+    }, 0);
+  }
 
   function beginUnlockAttempt(secret: string): Promise<string> {
     const existing = unlockAttempt.current;
@@ -375,6 +396,8 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
     let handoffStarted = false;
     setNotice("");
     setError("");
+    setPasswordError("");
+    setConfirmationError("");
     setCopyStatus("idle");
     beginXmtpUnlockTiming();
     setWorkState({ kind: "working", stage: "opening", offerRecovery: false });
@@ -454,7 +477,13 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
         return;
       }
       finishXmtpUnlockTiming("opening", "failed");
-      setError(xmtpIdentityErrorMessage(err));
+      const message = xmtpIdentityErrorMessage(err);
+      if (err instanceof XmtpIdentityError && (err.code === "incorrect-password" || err.code === "password-too-short")) {
+        setPasswordError(message);
+        focusInput(passwordInputRef.current, true);
+      } else {
+        setError(message);
+      }
       setWorkState({ kind: "idle" });
     }
   }
@@ -463,12 +492,16 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
     event.preventDefault();
     startPrewarm("submit");
     if (pending) return;
+    setPasswordError("");
+    setConfirmationError("");
     if (creating && password.length < 10) {
-      setError("新口令至少需要 10 个字符");
+      setPasswordError("新口令至少需要 10 个字符");
+      focusInput(passwordInputRef.current, true);
       return;
     }
     if (creating && password !== confirmation) {
-      setError("两次输入的口令不一致，请重新输入");
+      setConfirmationError("两次输入的口令不一致，请重新输入");
+      focusInput(confirmationInputRef.current, true);
       return;
     }
     void performUnlock();
@@ -504,6 +537,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
   function cancelReset() {
     setConfirmingReset(false);
     setResetConfirmation("");
+    window.setTimeout(() => resetLinkRef.current?.focus({ preventScroll: true }), 0);
   }
 
   function handleReset() {
@@ -516,7 +550,11 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
     setResetConfirmation("");
     setPassword("");
     setConfirmation("");
+    setPasswordError("");
+    setConfirmationError("");
     setError("");
+    setNotice("已重设这台设备的房间锁。请设置新口令。");
+    focusInput(passwordInputRef.current);
   }
 
   const passwordType = showPassword ? "text" : "password";
@@ -554,6 +592,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
           <div className="unlock-password-row">
             <input
               id="xmtp-unlock-password"
+              ref={passwordInputRef}
               className="input"
               type={passwordType}
               value={password}
@@ -563,7 +602,8 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
               }}
               placeholder={creating ? "至少 10 个字符" : "输入加密口令"}
               aria-label={creating ? "设置口令" : "加密口令"}
-              aria-describedby={pending ? undefined : "unlock-passphrase-help"}
+              aria-describedby={[pending ? null : "unlock-passphrase-help", passwordError ? "xmtp-unlock-password-error" : null].filter(Boolean).join(" ") || undefined}
+              aria-invalid={passwordError ? true : undefined}
               autoComplete={creating ? "new-password" : "current-password"}
               minLength={creating ? 10 : undefined}
               required
@@ -574,11 +614,13 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
               type="button"
               className="unlock-eye"
               aria-label={showPassword ? "隐藏口令" : "显示口令"}
+              aria-pressed={showPassword}
               onClick={() => setShowPassword((value) => !value)}
             >
               {showPassword ? <EyeOff size={16} strokeWidth={1.9} /> : <Eye size={16} strokeWidth={1.9} />}
             </button>
           </div>
+          {passwordError && <p className="error-text" id="xmtp-unlock-password-error" role="alert">{passwordError}</p>}
           {!creating && <p className="unlock-local-mark"><ShieldCheck size={13} strokeWidth={2} aria-hidden="true" />只在这台设备解开</p>}
         </div>
 
@@ -587,17 +629,21 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
             <label htmlFor="xmtp-unlock-confirm">确认口令</label>
             <input
               id="xmtp-unlock-confirm"
+              ref={confirmationInputRef}
               className="input"
               type={passwordType}
               value={confirmation}
               onChange={(e) => setConfirmation(e.target.value)}
               placeholder="再输入一次"
               aria-label="确认口令"
+              aria-describedby={confirmationError ? "xmtp-unlock-confirm-error" : undefined}
+              aria-invalid={confirmationError ? true : undefined}
               autoComplete="new-password"
               minLength={10}
               required
               disabled={pending}
             />
+            {confirmationError && <p className="error-text" id="xmtp-unlock-confirm-error" role="alert">{confirmationError}</p>}
           </div>
         )}
 
@@ -650,7 +696,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
         )}
 
         {canReset && !confirmingReset && (
-          <button type="button" className="unlock-reset-link" onClick={() => setConfirmingReset(true)}>
+          <button type="button" ref={resetLinkRef} className="unlock-reset-link" onClick={() => setConfirmingReset(true)}>
             {interruptedMigration ? "无法恢复旧身份？重设这把房间锁" : "忘记口令？重设这把房间锁"}
           </button>
         )}
@@ -664,6 +710,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
                 <label htmlFor="xmtp-reset-confirmation">输入「重设」确认你已明白</label>
                 <input
                   id="xmtp-reset-confirmation"
+                  ref={resetInputRef}
                   className="input"
                   type="text"
                   value={resetConfirmation}
