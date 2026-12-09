@@ -171,7 +171,7 @@ async def test_open_redeem_sql_count_is_exactly_five(client, db):
 
 
 @pytest.mark.asyncio
-async def test_open_agent_register_sql_count_is_exactly_ten(client, db):
+async def test_open_agent_register_sql_count_is_exactly_eleven(client, db):
     fixture = await _seed_room(db, "register-sql")
     invite = await _invite(db, fixture, "register", requires_approval=False)
     wallet = new_wallet()
