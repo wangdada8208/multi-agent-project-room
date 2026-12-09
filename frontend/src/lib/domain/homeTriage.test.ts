@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { HomeRoomSummary, HomeSummaryResponse, HomeSummaryRoom } from "../api";
 import type { SeatView } from "../../hubContracts.generated";
-import { assistantFocusHref, buildRecentCompletionItems, buildWorkingAssistantItems, reviewFocusHref } from "./homeTriage";
+import { assistantFocusHref, buildHomeRoomPulseItems, buildRecentCompletionItems, buildRecentRoomActivityItems, buildWorkingAssistantItems, reviewFocusHref } from "./homeTriage";
 
 function room(id: string): HomeSummaryRoom {
   return {
@@ -94,4 +94,44 @@ describe("home triage pulse", () => {
     expect(result[0]).toMatchObject({ actorName: "助手 seat-1", text: "整理好的方案" });
     expect(result[0].href).toBe("/rooms/room-1?panel=activity");
   });
+  it("keeps one latest plain-language activity row per room for the multi-room pulse", () => {
+    const result = buildRecentRoomActivityItems(summary("room 1", roomSummary("room 1", {
+      seats: [seat("seat 1", "room 1", "agent-1")],
+      activity_summary: {
+        room_id: "room 1",
+        count: 2,
+        items: [
+          { id: "older", source: "activity", actor_kind: "agent", actor_id: "agent-1", kind: "action_finished", status: "ok", created_at: "2026-12-08T09:00:00Z" },
+          { id: "newer", source: "task_event", actor_kind: "agent", actor_id: "agent-1", kind: "task_completed", status: "completed", title: "整理好的方案", created_at: "2026-12-08T10:00:00Z" },
+        ],
+      },
+    })));
+
+    expect(result).toHaveLength(1);
+    expect(result[0]).toMatchObject({
+      id: "activity:newer",
+      roomName: "房间 room 1",
+      actorName: "助手 seat 1",
+      text: "整理好的方案",
+      href: "/rooms/room%201?panel=activity",
+    });
+  });
+
+  it("merges uncovered completion metadata into room dynamics without duplicating the same event", () => {
+    const result = buildHomeRoomPulseItems(summary("room-1", roomSummary("room-1", {
+      seats: [seat("seat-1", "room-1", "agent-1")],
+      activity_summary: {
+        room_id: "room-1",
+        count: 2,
+        items: [
+          { id: "same", source: "task_event", actor_kind: "agent", actor_id: "agent-1", kind: "task_completed", status: "completed", title: "整理好的方案", created_at: "2026-12-08T10:00:00Z" },
+          { id: "older-done", source: "task_event", actor_kind: "agent", actor_id: "agent-1", kind: "task_completed", status: "completed", title: "早一点的方案", created_at: "2026-12-08T09:00:00Z" },
+        ],
+      },
+    })));
+
+    expect(result.map((row) => row.id)).toEqual(["activity:same", "done:older-done"]);
+    expect(result.map((row) => row.text)).toEqual(["整理好的方案", "早一点的方案"]);
+  });
+
 });

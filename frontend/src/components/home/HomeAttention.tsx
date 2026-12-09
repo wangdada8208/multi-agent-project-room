@@ -1,4 +1,5 @@
 import { m } from "motion/react";
+import { Glass } from "glisse";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import type { AttentionDecisionState, AttentionItemVm } from "../../lib/domain/attentionQueue";
@@ -50,20 +51,23 @@ export function HomeTriagePulse({
   completedItems?: readonly HomeCompletionItem[];
 }) {
   if (waitingCount === 0 && workingItems.length === 0 && completedItems.length === 0) return null;
+  const roomActivityItems = completedItems;
   return (
-    <section className="wb-attention-pulse" aria-label="首页分诊总览">
+    <section className="wb-attention-pulse" aria-label="首页态势总览">
       <div className="wb-attention-triage">
-        <section className="wb-attention-triage__lane wb-attention-triage__lane--waiting" aria-label="等你处理">
-          <div className="wb-attention-triage__lane-head"><span>等你处理</span><strong>{waitingCount}</strong></div>
-          <p>{waitingTitle || "现在没有等你拍板、查看或验收的事。"}</p>
+        <section className="wb-attention-triage__lane wb-attention-triage__lane--waiting" aria-label="等你拍板">
+          <Glass variant="regular" className="wb-glass-bg" aria-hidden="true" />
+          <div className="wb-attention-triage__lane-head"><span>等你拍板</span><strong>{waitingCount}</strong></div>
+          <p>{waitingTitle || "现在没有等你拍板的事。"}</p>
         </section>
-        <section className="wb-attention-triage__lane wb-attention-triage__lane--working" aria-label="正在干活">
-          <div className="wb-attention-triage__lane-head"><span>正在干活</span><strong>{workingItems.length}</strong></div>
+        <section className="wb-attention-triage__lane wb-attention-triage__lane--working" aria-label="正在干活的助手">
+          <Glass variant="regular" className="wb-glass-bg" aria-hidden="true" />
+          <div className="wb-attention-triage__lane-head"><span>正在干活的助手</span><strong>{workingItems.length}</strong></div>
           {workingItems.length === 0 ? <p>现在没有助手在干活。</p> : (
             <ul>
               {workingItems.slice(0, 2).map((item) => (
                 <li key={item.id}>
-                  <Link to={item.href}>
+                  <Link to={item.href} aria-label={`${item.name}，在${item.roomName}，进房查看`}>
                     <b>{item.name}</b><span>在「{item.roomName}」</span>
                     {formatRelativeTime(item.updatedAt) && <small>{formatRelativeTime(item.updatedAt)}</small>}
                   </Link>
@@ -72,14 +76,15 @@ export function HomeTriagePulse({
             </ul>
           )}
         </section>
-        <section className="wb-attention-triage__lane wb-attention-triage__lane--done" aria-label="最近完成">
-          <div className="wb-attention-triage__lane-head"><span>最近完成</span><strong>{completedItems.length}</strong></div>
-          {completedItems.length === 0 ? <p>还没有可显示的完成记录。</p> : (
+        <section className="wb-attention-triage__lane wb-attention-triage__lane--done" aria-label="近期房间动态">
+          <Glass variant="regular" className="wb-glass-bg" aria-hidden="true" />
+          <div className="wb-attention-triage__lane-head"><span>近期房间动态</span><strong>{roomActivityItems.length}</strong></div>
+          {roomActivityItems.length === 0 ? <p>还没有可显示的房间动态。</p> : (
             <ul>
-              {completedItems.slice(0, 2).map((item) => (
+              {roomActivityItems.slice(0, 2).map((item) => (
                 <li key={item.id}>
-                  <Link to={item.href}>
-                    <b>{item.actorName}</b><span>{item.text}</span>
+                  <Link to={item.href} aria-label={`${item.roomName}，${item.actorName}${item.text}，进房查看`}>
+                    <b>{item.roomName}</b><span>{item.actorName} · {item.text}</span>
                     {formatRelativeTime(item.createdAt) && <small>{formatRelativeTime(item.createdAt)}</small>}
                   </Link>
                 </li>

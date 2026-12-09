@@ -179,13 +179,16 @@
   margin-bottom: 10px;
 }
 .wb-attention-triage__lane {
+  position: relative;
   min-width: 0;
   min-height: 82px;
+  overflow: hidden;
   padding: 10px 12px;
-  border: 1px solid var(--border-1);
-  border-radius: var(--r-lg);
-  background: var(--paper-card);
-  box-shadow: var(--sh-1);
+  border-radius: var(--r-xl);
+}
+.wb-attention-triage__lane > :not(.wb-glass-bg) {
+  position: relative;
+  z-index: 1;
 }
 .wb-attention-triage__lane-head {
   display: flex;
@@ -203,14 +206,11 @@
   font-variant-numeric: tabular-nums;
 }
 .wb-attention-triage__lane p {
-  display: -webkit-box;
   margin: 0;
-  overflow: hidden;
-  color: var(--text-3);
+  color: var(--text-2);
   font-size: 12.5px;
   line-height: 18px;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
 }
 .wb-attention-triage__lane ul {
   display: grid;
@@ -222,9 +222,10 @@
 .wb-attention-triage__lane li + li { border-top: 1px solid var(--border-1); }
 .wb-attention-triage__lane a {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
   align-items: center;
-  gap: 7px;
+  column-gap: 8px;
   min-height: 40px;
   margin-inline: -6px;
   padding: 3px 6px;
@@ -236,14 +237,17 @@
 .wb-attention-triage__lane a:focus-visible { background: var(--bg-hover); }
 .wb-attention-triage__lane a b,
 .wb-attention-triage__lane a span {
-  overflow: hidden;
+  grid-column: 1;
+  grid-row: auto;
+  min-width: 0;
   font-size: 12.5px;
   font-weight: var(--fw-medium);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
-.wb-attention-triage__lane a span { color: var(--text-2); font-weight: var(--fw-regular); }
-.wb-attention-triage__lane a small { color: var(--text-3); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.wb-attention-triage__lane a b { grid-row: 1; }
+.wb-attention-triage__lane a span { grid-row: 2; color: var(--text-2); font-weight: var(--fw-regular); }
+.wb-attention-triage__lane a small { grid-column: 2; grid-row: 1 / span 2; align-self: start; color: var(--text-3); font-size: 11.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .wb-attention-triage__lane--working .wb-attention-triage__lane-head strong { color: var(--info); }
 .wb-attention-triage__lane--done .wb-attention-triage__lane-head strong { color: var(--ok); }
 .wb-attention-triage__lane--waiting .wb-attention-triage__lane-head strong { color: var(--warn); }
@@ -278,9 +282,8 @@
 .wb-attention__text p, .wb-attention__text small {
   display: block;
   margin: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 .wb-attention__where, .wb-attention__text small, .wb-attention__time {
   color: var(--text-3);
