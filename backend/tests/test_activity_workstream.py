@@ -8,7 +8,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 
 import pytest
-from conftest import flush_work_states_for_tests, reset_work_state_circuit_for_tests
+from conftest import flush_work_states_for_tests, reset_work_state_circuit_for_tests, reset_workstream_redis_circuit_for_tests
 import pytest_asyncio
 from hypothesis import given, settings, strategies as st
 from pydantic import ValidationError
@@ -109,7 +109,7 @@ def fake_redis(monkeypatch):
     work_state_store._fallback.clear()
     workstream._fallback.clear()
     reset_work_state_circuit_for_tests()
-    workstream_storage.reset_redis_circuit()
+    reset_workstream_redis_circuit_for_tests()
     yield fake
     work_state_store._fallback.clear()
     workstream._fallback.clear()

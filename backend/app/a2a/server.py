@@ -78,7 +78,7 @@ async def handle_dialogue_jsonrpc(raw_request: Request, current_user: User = Dep
 
     handler = DIALOGUE_METHODS.get(request.method)
     if not handler:
-        raise HTTPException(status_code=404, detail=f"Method not found: {request.method}")
+        raise HTTPException(status_code=404, detail="Method not found")
     try:
         import inspect
         sig = inspect.signature(handler)

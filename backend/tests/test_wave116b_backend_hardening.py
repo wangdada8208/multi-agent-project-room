@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from contextlib import contextmanager
 
 import pytest
-from conftest import reset_work_state_circuit_for_tests
+from conftest import reset_work_state_circuit_for_tests, reset_workstream_redis_circuit_for_tests
 import redis.asyncio as redis_asyncio
 from hypothesis import given, settings as hypothesis_settings, strategies as st
 from sqlalchemy import event
@@ -170,7 +170,7 @@ def test_workstream_redis_clients_are_isolated_per_event_loop(monkeypatch):
         workstream_storage,
         workstream_storage.open_redis_async,
         monkeypatch,
-        workstream_storage.reset_redis_circuit,
+        reset_workstream_redis_circuit_for_tests,
     )
 
 
