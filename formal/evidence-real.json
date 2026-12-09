@@ -13469,6 +13469,258 @@
       "path": "frontend/src/lib/xmtpModulePrewarm.ts",
       "meaning": "failed prewarm clears the cached in-flight promise so later user intent can retry",
       "found": true
+    },
+    {
+      "id": "m60.roompath.dialogue-shared-regex",
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "dialogue room storage ids use the shared ASCII alphanumeric first-character 36 character grammar",
+      "found": true
+    },
+    {
+      "id": "m60.roompath.dialogue-create-validator",
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "dialogue create validates the bounded room id before room lookup or insert",
+      "found": true
+    },
+    {
+      "id": "m60.roompath.dialogue-run-validator",
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "dialogue run uses the same pre-SQL storage shape validator as create",
+      "found": true
+    },
+    {
+      "id": "m60.roompath.file-shared-regex",
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "file storage rejects unsafe room ids before returning an upload directory",
+      "found": true
+    },
+    {
+      "id": "m60.roompath.upload-validate-before-mkdir",
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "upload validates the room storage id before directory creation and byte writes",
+      "found": true
+    },
+    {
+      "id": "m60.roompath.download-shared-validator",
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "download uses the same safe room directory boundary even after a file record exists",
+      "found": true
+    },
+    {
+      "id": "m60.clientkey.closed-regex",
+      "model": "wave112b-a2a-client-idempotency-key-exact-string-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "A2A idempotency keys use a closed bounded alphabet with no truncation",
+      "found": true
+    },
+    {
+      "id": "m60.clientkey.presence-strict-type",
+      "model": "wave112b-a2a-client-idempotency-key-exact-string-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "a present client idempotency key must already be a nonempty exact string",
+      "found": true
+    },
+    {
+      "id": "m60.clientkey.invalid-400",
+      "model": "wave112b-a2a-client-idempotency-key-exact-string-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "invalid client key shape fails closed with 400 before task storage",
+      "found": true
+    },
+    {
+      "id": "m60.clientkey.fallback-only-absent",
+      "model": "wave112b-a2a-client-idempotency-key-exact-string-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "the legacy messageId fallback runs only when no client key survived",
+      "found": true
+    },
+    {
+      "id": "m60.clientkey.full-key-regex-gate",
+      "model": "wave112b-a2a-client-idempotency-key-exact-string-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "accepted client or fallback keys must pass the bounded regex before storage",
+      "found": true
+    },
+    {
+      "id": "m60.listtasks.int64-bound",
+      "model": "wave112b-listtasks-int64-token-permission-filtered-scan-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "ListTasks rejects negative and over-int64 offsets before pagination",
+      "found": true
+    },
+    {
+      "id": "m60.listtasks.invalid-before-offset",
+      "model": "wave112b-listtasks-int64-token-permission-filtered-scan-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "invalid page tokens are rejected before the first OFFSET query executes",
+      "found": true
+    },
+    {
+      "id": "m60.listtasks.scan-batch-limit",
+      "model": "wave112b-listtasks-int64-token-permission-filtered-scan-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "permission-filtered ListTasks scans are bounded to 64-row batches and 4096 rows",
+      "found": true
+    },
+    {
+      "id": "m60.listtasks.visible-next-token",
+      "model": "wave112b-listtasks-int64-token-permission-filtered-scan-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "the next token points at the first extra visible row rather than skipping it",
+      "found": true
+    },
+    {
+      "id": "m60.listtasks.scan-limit-probe",
+      "model": "wave112b-listtasks-int64-token-permission-filtered-scan-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "hitting the scan limit probes one further row before exposing a continuation token",
+      "found": true
+    },
+    {
+      "id": "m60.taskevents.parent-returning-scalar-one",
+      "model": "wave112b-task-event-parent-returning-failclosed-sequence-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "event append uses the parent UPDATE RETURNING sequence and scalar_one fail-closed semantics",
+      "found": true
+    },
+    {
+      "id": "m60.taskevents.sanitize-before-event",
+      "model": "wave112b-task-event-parent-returning-failclosed-sequence-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "event payloads are sanitized before the TaskEvent row is constructed",
+      "found": true
+    },
+    {
+      "id": "m60.taskevents.insert-flush-notify-order",
+      "model": "wave112b-task-event-parent-returning-failclosed-sequence-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "task event notification happens only after insert and flush",
+      "found": true
+    },
+    {
+      "id": "m60.taskevents.explicit-create-seq",
+      "model": "wave112b-task-event-parent-returning-failclosed-sequence-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "explicit sequence assignment is reserved for the initial task_created event",
+      "found": true
+    },
+    {
+      "id": "m60.roomclose.lock-populate-existing",
+      "model": "wave112b-room-close-lock-before-owner-oracle-indistinguishability",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "room close locks and freshly reads the candidate room row",
+      "found": true
+    },
+    {
+      "id": "m60.roomclose.permission-after-lock",
+      "model": "wave112b-room-close-lock-before-owner-oracle-indistinguishability",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "owner permission is evaluated after the candidate row lock",
+      "found": true
+    },
+    {
+      "id": "m60.roomclose.uniform-owner-403",
+      "model": "wave112b-room-close-lock-before-owner-oracle-indistinguishability",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "missing and foreign rooms share the same owner-only 403 denial",
+      "found": true
+    },
+    {
+      "id": "m60.roomclose.owner-then-404",
+      "model": "wave112b-room-close-lock-before-owner-oracle-indistinguishability",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "the missing-or-inactive 404 is reached only after owner authorization",
+      "found": true
+    },
+    {
+      "id": "m60.chatlock.postgres-select-for-update",
+      "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "chat idempotency uses PostgreSQL SELECT FOR UPDATE rather than a dead tuple write",
+      "found": true
+    },
+    {
+      "id": "m60.chatlock.sqlite-self-update-fallback",
+      "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "SQLite keeps the historical self-update serialization fence",
+      "found": true
+    },
+    {
+      "id": "m60.chatlock.scoped-duplicate-lookup",
+      "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "duplicate lookup is scoped to room sender and exact client key",
+      "found": true
+    },
+    {
+      "id": "m60.chatlock.conflict-no-overwrite",
+      "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "payload mismatch under the same idempotency key conflicts instead of overwriting",
+      "found": true
+    },
+    {
+      "id": "m60.invitelock.postgres-owner-select",
+      "model": "wave112b-agent-invite-owner-row-lock-count-cap-storage-boundary",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "PostgreSQL invitation issuance locks the human owner row with SELECT FOR UPDATE",
+      "found": true
+    },
+    {
+      "id": "m60.invitelock.missing-owner-403",
+      "model": "wave112b-agent-invite-owner-row-lock-count-cap-storage-boundary",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "a vanished owner row fails closed before counting or inserting invitations",
+      "found": true
+    },
+    {
+      "id": "m60.invitelock.count-cap-rollback",
+      "model": "wave112b-agent-invite-owner-row-lock-count-cap-storage-boundary",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "the ten minute invitation cap rolls back before any insert",
+      "found": true
+    },
+    {
+      "id": "m60.invitelock.salted-hash-expiry-nostore",
+      "model": "wave112b-agent-invite-owner-row-lock-count-cap-storage-boundary",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "invitations store a salted digest, expire in ten minutes, and responses are no-store",
+      "found": true
+    },
+    {
+      "id": "m60.reconciler.repair-lock-before-refresh",
+      "model": "wave112b-task-reconciler-batch-in-query-repair-lock-isolation-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "delivery repair locks the parent task before refreshing or offering",
+      "found": true
+    },
+    {
+      "id": "m60.reconciler.batch-task-in-query",
+      "model": "wave112b-task-reconciler-batch-in-query-repair-lock-isolation-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "scan reads the page task rows with one IN query rather than per-row gets",
+      "found": true
+    },
+    {
+      "id": "m60.reconciler.cancel-before-validation",
+      "model": "wave112b-task-reconciler-batch-in-query-repair-lock-isolation-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "cancellation control is emitted before access validation and carries no body",
+      "found": true
+    },
+    {
+      "id": "m60.reconciler.repair-error-continues",
+      "model": "wave112b-task-reconciler-batch-in-query-repair-lock-isolation-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "one delivery repair failure is isolated so later rows continue",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -25215,6 +25467,816 @@
       "status": "proved",
       "states_explored": 20,
       "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary",
+      "invariant": "valid room ids are accepted on create run upload and download",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary",
+      "invariant": "dot and dotdot never validate as room storage ids",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary",
+      "invariant": "path separators and NUL never validate as room storage ids",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary",
+      "invariant": "whitespace and unicode stay outside the portable storage grammar",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary",
+      "invariant": "the first room id character must be ASCII alphanumeric",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary",
+      "invariant": "length 36 is inclusive and length 37 is rejected",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary",
+      "invariant": "rejected dialogue ids never touch room SQL",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary",
+      "invariant": "rejected upload ids never create directories or write bytes",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary",
+      "invariant": "unsafe download ids never read file bytes even with a record",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary",
+      "invariant": "accepted file paths stay inside the upload tree",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary",
+      "invariant": "dialogue create and run share the same validation result",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-a2a-client-idempotency-key-exact-string-boundary",
+      "invariant": "present nonstring or empty client keys reject before insertion",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-a2a-client-idempotency-key-exact-string-boundary",
+      "invariant": "present client keys are never type coerced",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-a2a-client-idempotency-key-exact-string-boundary",
+      "invariant": "present client keys are never trimmed into validity",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-a2a-client-idempotency-key-exact-string-boundary",
+      "invariant": "overlong client keys are rejected not truncated",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-a2a-client-idempotency-key-exact-string-boundary",
+      "invariant": "the client key alphabet is closed and bounded",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-a2a-client-idempotency-key-exact-string-boundary",
+      "invariant": "exact boundary and punctuation keys round trip unchanged",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-a2a-client-idempotency-key-exact-string-boundary",
+      "invariant": "snake client key has deterministic precedence over camel key",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-a2a-client-idempotency-key-exact-string-boundary",
+      "invariant": "an invalid present client key never falls back to messageId",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-a2a-client-idempotency-key-exact-string-boundary",
+      "invariant": "an absent client key uses only the legacy stripped messageId fallback",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-a2a-client-idempotency-key-exact-string-boundary",
+      "invariant": "an empty legacy messageId means no idempotency key",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-a2a-client-idempotency-key-exact-string-boundary",
+      "invariant": "idempotency validation precedes task SQL and insertion",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-a2a-client-idempotency-key-exact-string-boundary",
+      "invariant": "a valid client key wins over the standard messageId",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-listtasks-int64-token-permission-filtered-scan-boundary",
+      "invariant": "negative page tokens reject before SQL",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-listtasks-int64-token-permission-filtered-scan-boundary",
+      "invariant": "over-int64 page tokens reject before SQL",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-listtasks-int64-token-permission-filtered-scan-boundary",
+      "invariant": "the max int64 page token is inclusive and exact",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-listtasks-int64-token-permission-filtered-scan-boundary",
+      "invariant": "absent zero and canonical integer forms keep exact offsets",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-listtasks-int64-token-permission-filtered-scan-boundary",
+      "invariant": "malformed tokens reject without decimal truncation",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-listtasks-int64-token-permission-filtered-scan-boundary",
+      "invariant": "page size bounds reject before SQL",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-listtasks-int64-token-permission-filtered-scan-boundary",
+      "invariant": "rejected input never executes OFFSET SQL",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-listtasks-int64-token-permission-filtered-scan-boundary",
+      "invariant": "permission-filtered scanning fills pages across hidden rows",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-listtasks-int64-token-permission-filtered-scan-boundary",
+      "invariant": "next token points at the first extra visible row",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-listtasks-int64-token-permission-filtered-scan-boundary",
+      "invariant": "exact pages do not invent a next token",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-listtasks-int64-token-permission-filtered-scan-boundary",
+      "invariant": "scan batches and the scan limit are bounded",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-task-event-parent-returning-failclosed-sequence-boundary",
+      "invariant": "missing parent raises before event insert or wakeup",
+      "status": "proved",
+      "states_explored": 259,
+      "transitions_explored": 254,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-task-event-parent-returning-failclosed-sequence-boundary",
+      "invariant": "normal append uses exactly one parent increment returned sequence",
+      "status": "proved",
+      "states_explored": 259,
+      "transitions_explored": 254,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-task-event-parent-returning-failclosed-sequence-boundary",
+      "invariant": "concurrent event sequences are unique",
+      "status": "proved",
+      "states_explored": 259,
+      "transitions_explored": 254,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-task-event-parent-returning-failclosed-sequence-boundary",
+      "invariant": "the parent counter finishes at the max allocated sequence",
+      "status": "proved",
+      "states_explored": 259,
+      "transitions_explored": 254,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-task-event-parent-returning-failclosed-sequence-boundary",
+      "invariant": "event insert never precedes the parent claim",
+      "status": "proved",
+      "states_explored": 259,
+      "transitions_explored": 254,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-task-event-parent-returning-failclosed-sequence-boundary",
+      "invariant": "wakeup never precedes event insert",
+      "status": "proved",
+      "states_explored": 259,
+      "transitions_explored": 254,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-task-event-parent-returning-failclosed-sequence-boundary",
+      "invariant": "the explicit initial event uses seq1 without parent increment",
+      "status": "proved",
+      "states_explored": 259,
+      "transitions_explored": 254,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-task-event-parent-returning-failclosed-sequence-boundary",
+      "invariant": "sensitive payloads are sanitized before insert",
+      "status": "proved",
+      "states_explored": 259,
+      "transitions_explored": 254,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-task-event-parent-returning-failclosed-sequence-boundary",
+      "invariant": "missing parent failure leaves no partial event",
+      "status": "proved",
+      "states_explored": 259,
+      "transitions_explored": 254,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-task-event-parent-returning-failclosed-sequence-boundary",
+      "invariant": "concurrent appends both finish with one wakeup per event",
+      "status": "proved",
+      "states_explored": 259,
+      "transitions_explored": 254,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-task-event-parent-returning-failclosed-sequence-boundary",
+      "invariant": "allocated event sequences are positive",
+      "status": "proved",
+      "states_explored": 259,
+      "transitions_explored": 254,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-room-close-lock-before-owner-oracle-indistinguishability",
+      "invariant": "the candidate row lock precedes owner authorization",
+      "status": "proved",
+      "states_explored": 29,
+      "transitions_explored": 20,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-room-close-lock-before-owner-oracle-indistinguishability",
+      "invariant": "foreign missing and foreign active rooms share one 403 response",
+      "status": "proved",
+      "states_explored": 29,
+      "transitions_explored": 20,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-room-close-lock-before-owner-oracle-indistinguishability",
+      "invariant": "denial never discloses existence through status or detail",
+      "status": "proved",
+      "states_explored": 29,
+      "transitions_explored": 20,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-room-close-lock-before-owner-oracle-indistinguishability",
+      "invariant": "non-owner close attempts have no side effects",
+      "status": "proved",
+      "states_explored": 29,
+      "transitions_explored": 20,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-room-close-lock-before-owner-oracle-indistinguishability",
+      "invariant": "owner missing or inactive is 404 only after owner authorization",
+      "status": "proved",
+      "states_explored": 29,
+      "transitions_explored": 20,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-room-close-lock-before-owner-oracle-indistinguishability",
+      "invariant": "a successful close writes once and commits once",
+      "status": "proved",
+      "states_explored": 29,
+      "transitions_explored": 20,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-room-close-lock-before-owner-oracle-indistinguishability",
+      "invariant": "created_by never substitutes for owner permission",
+      "status": "proved",
+      "states_explored": 29,
+      "transitions_explored": 20,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-room-close-lock-before-owner-oracle-indistinguishability",
+      "invariant": "concurrent owner closes have exactly one success",
+      "status": "proved",
+      "states_explored": 29,
+      "transitions_explored": 20,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-room-close-lock-before-owner-oracle-indistinguishability",
+      "invariant": "concurrent close commits exactly one inactive write",
+      "status": "proved",
+      "states_explored": 29,
+      "transitions_explored": 20,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-room-close-lock-before-owner-oracle-indistinguishability",
+      "invariant": "close uses the fresh locked row not a stale active copy",
+      "status": "proved",
+      "states_explored": 29,
+      "transitions_explored": 20,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-room-close-lock-before-owner-oracle-indistinguishability",
+      "invariant": "denied close never commits a partial transition",
+      "status": "proved",
+      "states_explored": 29,
+      "transitions_explored": 20,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
+      "invariant": "invalid keys reject before lock lookup or write",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
+      "invariant": "PostgreSQL uses SELECT FOR UPDATE without a dead tuple write",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
+      "invariant": "SQLite keeps the legacy self update fence",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
+      "invariant": "the row lock precedes duplicate lookup",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
+      "invariant": "a duplicate same payload replays without a new row",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
+      "invariant": "a conflicting duplicate never writes or commits success",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
+      "invariant": "the max128 key boundary is inclusive and exact",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
+      "invariant": "keys are not trimmed or truncated into validity",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
+      "invariant": "the XMTP plaintext guard precedes idempotency work",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
+      "invariant": "no-key messages insert without the idempotency lock",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
+      "invariant": "duplicate lookup is scoped by room sender and key",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-agent-invite-owner-row-lock-count-cap-storage-boundary",
+      "invariant": "PostgreSQL owner lock is SELECT FOR UPDATE not a dead update",
+      "status": "proved",
+      "states_explored": 29,
+      "transitions_explored": 18,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-agent-invite-owner-row-lock-count-cap-storage-boundary",
+      "invariant": "SQLite owner lock keeps the self update fence",
+      "status": "proved",
+      "states_explored": 29,
+      "transitions_explored": 18,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-agent-invite-owner-row-lock-count-cap-storage-boundary",
+      "invariant": "the owner lock precedes invitation counting",
+      "status": "proved",
+      "states_explored": 29,
+      "transitions_explored": 18,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-agent-invite-owner-row-lock-count-cap-storage-boundary",
+      "invariant": "ten or more existing invitations roll back with 429",
+      "status": "proved",
+      "states_explored": 29,
+      "transitions_explored": 18,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-agent-invite-owner-row-lock-count-cap-storage-boundary",
+      "invariant": "a missing or nonhuman owner never issues",
+      "status": "proved",
+      "states_explored": 29,
+      "transitions_explored": 18,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-agent-invite-owner-row-lock-count-cap-storage-boundary",
+      "invariant": "unavailable or ambiguous targets roll back without an invite",
+      "status": "proved",
+      "states_explored": 29,
+      "transitions_explored": 18,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-agent-invite-owner-row-lock-count-cap-storage-boundary",
+      "invariant": "a successful invite stores a salted hash not raw code",
+      "status": "proved",
+      "states_explored": 29,
+      "transitions_explored": 18,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-agent-invite-owner-row-lock-count-cap-storage-boundary",
+      "invariant": "a successful invite expires in ten minutes and is no-store",
+      "status": "proved",
+      "states_explored": 29,
+      "transitions_explored": 18,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-agent-invite-owner-row-lock-count-cap-storage-boundary",
+      "invariant": "concurrent count-nine issuance admits exactly one invite",
+      "status": "proved",
+      "states_explored": 29,
+      "transitions_explored": 18,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-agent-invite-owner-row-lock-count-cap-storage-boundary",
+      "invariant": "failed issuance rolls back without a partial insert",
+      "status": "proved",
+      "states_explored": 29,
+      "transitions_explored": 18,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-agent-invite-owner-row-lock-count-cap-storage-boundary",
+      "invariant": "the count is read inside every PostgreSQL owner lock",
+      "status": "proved",
+      "states_explored": 29,
+      "transitions_explored": 18,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-task-reconciler-batch-in-query-repair-lock-isolation-boundary",
+      "invariant": "PostgreSQL repair lock is SELECT FOR UPDATE without dead update",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-task-reconciler-batch-in-query-repair-lock-isolation-boundary",
+      "invariant": "SQLite repair lock keeps the self update fence",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-task-reconciler-batch-in-query-repair-lock-isolation-boundary",
+      "invariant": "repair refresh and offer never precede the task lock",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-task-reconciler-batch-in-query-repair-lock-isolation-boundary",
+      "invariant": "stale fresh or nonpending deliveries skip without offer",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-task-reconciler-batch-in-query-repair-lock-isolation-boundary",
+      "invariant": "a missing delivery is a no-op before locking",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-task-reconciler-batch-in-query-repair-lock-isolation-boundary",
+      "invariant": "a nonempty scan reads tasks with one IN query",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-task-reconciler-batch-in-query-repair-lock-isolation-boundary",
+      "invariant": "an empty scan never queries tasks",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-task-reconciler-batch-in-query-repair-lock-isolation-boundary",
+      "invariant": "missing task rows do not crash or emit frames",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-task-reconciler-batch-in-query-repair-lock-isolation-boundary",
+      "invariant": "cancel control is emitted before validation without a body",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-task-reconciler-batch-in-query-repair-lock-isolation-boundary",
+      "invariant": "one repair error does not stop later rows",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-task-reconciler-batch-in-query-repair-lock-isolation-boundary",
+      "invariant": "the database session closes before network send",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112b-task-reconciler-batch-in-query-repair-lock-isolation-boundary",
+      "invariant": "the scan remains bounded to the page rows",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
       "max_depth": 1,
       "expected": "proved"
     }

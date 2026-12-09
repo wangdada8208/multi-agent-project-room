@@ -13469,6 +13469,258 @@
       "path": "frontend/src/lib/xmtpModulePrewarm.ts",
       "meaning": "failed prewarm clears the cached in-flight promise so later user intent can retry",
       "found": true
+    },
+    {
+      "id": "m60.roompath.dialogue-shared-regex",
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "dialogue room storage ids use the shared ASCII alphanumeric first-character 36 character grammar",
+      "found": true
+    },
+    {
+      "id": "m60.roompath.dialogue-create-validator",
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "dialogue create validates the bounded room id before room lookup or insert",
+      "found": true
+    },
+    {
+      "id": "m60.roompath.dialogue-run-validator",
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "dialogue run uses the same pre-SQL storage shape validator as create",
+      "found": true
+    },
+    {
+      "id": "m60.roompath.file-shared-regex",
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "file storage rejects unsafe room ids before returning an upload directory",
+      "found": true
+    },
+    {
+      "id": "m60.roompath.upload-validate-before-mkdir",
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "upload validates the room storage id before directory creation and byte writes",
+      "found": true
+    },
+    {
+      "id": "m60.roompath.download-shared-validator",
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "download uses the same safe room directory boundary even after a file record exists",
+      "found": true
+    },
+    {
+      "id": "m60.clientkey.closed-regex",
+      "model": "wave112b-a2a-client-idempotency-key-exact-string-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "A2A idempotency keys use a closed bounded alphabet with no truncation",
+      "found": true
+    },
+    {
+      "id": "m60.clientkey.presence-strict-type",
+      "model": "wave112b-a2a-client-idempotency-key-exact-string-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "a present client idempotency key must already be a nonempty exact string",
+      "found": true
+    },
+    {
+      "id": "m60.clientkey.invalid-400",
+      "model": "wave112b-a2a-client-idempotency-key-exact-string-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "invalid client key shape fails closed with 400 before task storage",
+      "found": true
+    },
+    {
+      "id": "m60.clientkey.fallback-only-absent",
+      "model": "wave112b-a2a-client-idempotency-key-exact-string-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "the legacy messageId fallback runs only when no client key survived",
+      "found": true
+    },
+    {
+      "id": "m60.clientkey.full-key-regex-gate",
+      "model": "wave112b-a2a-client-idempotency-key-exact-string-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "accepted client or fallback keys must pass the bounded regex before storage",
+      "found": true
+    },
+    {
+      "id": "m60.listtasks.int64-bound",
+      "model": "wave112b-listtasks-int64-token-permission-filtered-scan-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "ListTasks rejects negative and over-int64 offsets before pagination",
+      "found": true
+    },
+    {
+      "id": "m60.listtasks.invalid-before-offset",
+      "model": "wave112b-listtasks-int64-token-permission-filtered-scan-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "invalid page tokens are rejected before the first OFFSET query executes",
+      "found": true
+    },
+    {
+      "id": "m60.listtasks.scan-batch-limit",
+      "model": "wave112b-listtasks-int64-token-permission-filtered-scan-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "permission-filtered ListTasks scans are bounded to 64-row batches and 4096 rows",
+      "found": true
+    },
+    {
+      "id": "m60.listtasks.visible-next-token",
+      "model": "wave112b-listtasks-int64-token-permission-filtered-scan-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "the next token points at the first extra visible row rather than skipping it",
+      "found": true
+    },
+    {
+      "id": "m60.listtasks.scan-limit-probe",
+      "model": "wave112b-listtasks-int64-token-permission-filtered-scan-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "hitting the scan limit probes one further row before exposing a continuation token",
+      "found": true
+    },
+    {
+      "id": "m60.taskevents.parent-returning-scalar-one",
+      "model": "wave112b-task-event-parent-returning-failclosed-sequence-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "event append uses the parent UPDATE RETURNING sequence and scalar_one fail-closed semantics",
+      "found": true
+    },
+    {
+      "id": "m60.taskevents.sanitize-before-event",
+      "model": "wave112b-task-event-parent-returning-failclosed-sequence-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "event payloads are sanitized before the TaskEvent row is constructed",
+      "found": true
+    },
+    {
+      "id": "m60.taskevents.insert-flush-notify-order",
+      "model": "wave112b-task-event-parent-returning-failclosed-sequence-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "task event notification happens only after insert and flush",
+      "found": true
+    },
+    {
+      "id": "m60.taskevents.explicit-create-seq",
+      "model": "wave112b-task-event-parent-returning-failclosed-sequence-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "explicit sequence assignment is reserved for the initial task_created event",
+      "found": true
+    },
+    {
+      "id": "m60.roomclose.lock-populate-existing",
+      "model": "wave112b-room-close-lock-before-owner-oracle-indistinguishability",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "room close locks and freshly reads the candidate room row",
+      "found": true
+    },
+    {
+      "id": "m60.roomclose.permission-after-lock",
+      "model": "wave112b-room-close-lock-before-owner-oracle-indistinguishability",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "owner permission is evaluated after the candidate row lock",
+      "found": true
+    },
+    {
+      "id": "m60.roomclose.uniform-owner-403",
+      "model": "wave112b-room-close-lock-before-owner-oracle-indistinguishability",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "missing and foreign rooms share the same owner-only 403 denial",
+      "found": true
+    },
+    {
+      "id": "m60.roomclose.owner-then-404",
+      "model": "wave112b-room-close-lock-before-owner-oracle-indistinguishability",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "the missing-or-inactive 404 is reached only after owner authorization",
+      "found": true
+    },
+    {
+      "id": "m60.chatlock.postgres-select-for-update",
+      "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "chat idempotency uses PostgreSQL SELECT FOR UPDATE rather than a dead tuple write",
+      "found": true
+    },
+    {
+      "id": "m60.chatlock.sqlite-self-update-fallback",
+      "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "SQLite keeps the historical self-update serialization fence",
+      "found": true
+    },
+    {
+      "id": "m60.chatlock.scoped-duplicate-lookup",
+      "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "duplicate lookup is scoped to room sender and exact client key",
+      "found": true
+    },
+    {
+      "id": "m60.chatlock.conflict-no-overwrite",
+      "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "payload mismatch under the same idempotency key conflicts instead of overwriting",
+      "found": true
+    },
+    {
+      "id": "m60.invitelock.postgres-owner-select",
+      "model": "wave112b-agent-invite-owner-row-lock-count-cap-storage-boundary",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "PostgreSQL invitation issuance locks the human owner row with SELECT FOR UPDATE",
+      "found": true
+    },
+    {
+      "id": "m60.invitelock.missing-owner-403",
+      "model": "wave112b-agent-invite-owner-row-lock-count-cap-storage-boundary",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "a vanished owner row fails closed before counting or inserting invitations",
+      "found": true
+    },
+    {
+      "id": "m60.invitelock.count-cap-rollback",
+      "model": "wave112b-agent-invite-owner-row-lock-count-cap-storage-boundary",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "the ten minute invitation cap rolls back before any insert",
+      "found": true
+    },
+    {
+      "id": "m60.invitelock.salted-hash-expiry-nostore",
+      "model": "wave112b-agent-invite-owner-row-lock-count-cap-storage-boundary",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "invitations store a salted digest, expire in ten minutes, and responses are no-store",
+      "found": true
+    },
+    {
+      "id": "m60.reconciler.repair-lock-before-refresh",
+      "model": "wave112b-task-reconciler-batch-in-query-repair-lock-isolation-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "delivery repair locks the parent task before refreshing or offering",
+      "found": true
+    },
+    {
+      "id": "m60.reconciler.batch-task-in-query",
+      "model": "wave112b-task-reconciler-batch-in-query-repair-lock-isolation-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "scan reads the page task rows with one IN query rather than per-row gets",
+      "found": true
+    },
+    {
+      "id": "m60.reconciler.cancel-before-validation",
+      "model": "wave112b-task-reconciler-batch-in-query-repair-lock-isolation-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "cancellation control is emitted before access validation and carries no body",
+      "found": true
+    },
+    {
+      "id": "m60.reconciler.repair-error-continues",
+      "model": "wave112b-task-reconciler-batch-in-query-repair-lock-isolation-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "one delivery repair failure is isolated so later rows continue",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -53543,6 +53795,1127 @@
       "shortest_counterexample": "1. evaluate user intent network state and explicit XMTP prewarm  →  zero-wasm[failure-retry, modules=0, wasm=False, starts=1, fetches=0]\nviolation-state: zero-wasm[failure-retry, modules=0, wasm=False, starts=1, fetches=0]",
       "counterexample_actions": [
         "evaluate user intent network state and explicit XMTP prewarm"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary/accept-dotdot",
+      "invariant": "mutation accepting dotdot reopens upload root escape",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. use the validated room storage id for the surface-specific operation  →  room-path[create-dot, surface=create, id='.', status=200, escape=False]\nviolation-state: room-path[create-dot, surface=create, id='.', status=200, escape=False]",
+      "counterexample_actions": [
+        "use the validated room storage id for the surface-specific operation"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary/accept-separator",
+      "invariant": "mutation accepting separators reopens nested path traversal",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. use the validated room storage id for the surface-specific operation  →  room-path[upload-forward-slash, surface=upload, id='a/b', status=200, escape=True]\nviolation-state: room-path[upload-forward-slash, surface=upload, id='a/b', status=200, escape=True]",
+      "counterexample_actions": [
+        "use the validated room storage id for the surface-specific operation"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary/accept-control-unicode",
+      "invariant": "mutation accepting control whitespace or unicode widens the portable storage grammar",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. use the validated room storage id for the surface-specific operation  →  room-path[upload-whitespace, surface=upload, id='white space', status=200, escape=False]\nviolation-state: room-path[upload-whitespace, surface=upload, id='white space', status=200, escape=False]",
+      "counterexample_actions": [
+        "use the validated room storage id for the surface-specific operation"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary/accept-leading-punctuation",
+      "invariant": "mutation accepting leading punctuation weakens the first character boundary",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. use the validated room storage id for the surface-specific operation  →  room-path[create-leading-hyphen, surface=create, id='-abc', status=200, escape=False]\nviolation-state: room-path[create-leading-hyphen, surface=create, id='-abc', status=200, escape=False]",
+      "counterexample_actions": [
+        "use the validated room storage id for the surface-specific operation"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary/accept-overlong",
+      "invariant": "mutation accepting length 37 breaks the storage id ceiling",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. use the validated room storage id for the surface-specific operation  →  room-path[create-overlong37, surface=create, id='a111111111111111111111111111111111111', status=200, escape=False]\nviolation-state: room-path[create-overlong37, surface=create, id='a111111111111111111111111111111111111', status=200, escape=False]",
+      "counterexample_actions": [
+        "use the validated room storage id for the surface-specific operation"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary/boundary-off-by-one",
+      "invariant": "mutation rejecting length 36 breaks the inclusive boundary",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. validate the shared room storage id before path use  →  room-path[create-valid-max36, surface=create, id='a11111111111111111111111111111111111', status=400, escape=False]\nviolation-state: room-path[create-valid-max36, surface=create, id='a11111111111111111111111111111111111', status=400, escape=False]",
+      "counterexample_actions": [
+        "validate the shared room storage id before path use"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary/sql-before-validation",
+      "invariant": "mutation doing dialogue SQL before validation reverses the boundary",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. validate the shared room storage id before path use  →  room-path[create-empty, surface=create, id='', status=400, escape=False]\nviolation-state: room-path[create-empty, surface=create, id='', status=400, escape=False]",
+      "counterexample_actions": [
+        "validate the shared room storage id before path use"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary/mkdir-before-validation",
+      "invariant": "mutation creating directories before validation leaves filesystem effects",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. validate the shared room storage id before path use  →  room-path[upload-dotdot, surface=upload, id='..', status=400, escape=False]\nviolation-state: room-path[upload-dotdot, surface=upload, id='..', status=400, escape=False]",
+      "counterexample_actions": [
+        "validate the shared room storage id before path use"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary/download-validation-missing",
+      "invariant": "mutation removing download validation reads legacy unsafe room paths",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. use the validated room storage id for the surface-specific operation  →  room-path[download-dotdot, surface=download, id='..', status=200, escape=True]\nviolation-state: room-path[download-dotdot, surface=download, id='..', status=200, escape=True]",
+      "counterexample_actions": [
+        "use the validated room storage id for the surface-specific operation"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary/accept-dotdot",
+      "invariant": "mutation accepting dotdot escapes the upload tree",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. use the validated room storage id for the surface-specific operation  →  room-path[upload-dotdot, surface=upload, id='..', status=200, escape=True]\nviolation-state: room-path[upload-dotdot, surface=upload, id='..', status=200, escape=True]",
+      "counterexample_actions": [
+        "use the validated room storage id for the surface-specific operation"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-shared-room-storage-id-path-containment-boundary/run-validation-missing",
+      "invariant": "mutation removing run validation diverges from create validation",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. use the validated room storage id for the surface-specific operation  →  room-path[run-dotdot, surface=run, id='..', status=200, escape=False]\nviolation-state: room-path[run-dotdot, surface=run, id='..', status=200, escape=False]",
+      "counterexample_actions": [
+        "use the validated room storage id for the surface-specific operation"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-a2a-client-idempotency-key-exact-string-boundary/coerce-nonstring",
+      "invariant": "mutation coercing nonstring client keys weakens the exact type gate",
+      "status": "counterexample",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "shortest_counterexample": "1. store the task with the validated key or with no key  →  idem[camel-int-zero, status=200, key='0', fallback=False, inserted=True]\nviolation-state: idem[camel-int-zero, status=200, key='0', fallback=False, inserted=True]",
+      "counterexample_actions": [
+        "store the task with the validated key or with no key"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-a2a-client-idempotency-key-exact-string-boundary/coerce-nonstring",
+      "invariant": "mutation coercing key types hides the original schema violation",
+      "status": "counterexample",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "shortest_counterexample": "1. store the task with the validated key or with no key  →  idem[camel-int-zero, status=200, key='0', fallback=False, inserted=True]\nviolation-state: idem[camel-int-zero, status=200, key='0', fallback=False, inserted=True]",
+      "counterexample_actions": [
+        "store the task with the validated key or with no key"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-a2a-client-idempotency-key-exact-string-boundary/strip-key",
+      "invariant": "mutation stripping client keys silently changes the idempotency identity",
+      "status": "counterexample",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "shortest_counterexample": "1. store the task with the validated key or with no key  →  idem[camel-padded-valid-inside, status=200, key='client-1', fallback=False, inserted=True]\nviolation-state: idem[camel-padded-valid-inside, status=200, key='client-1', fallback=False, inserted=True]",
+      "counterexample_actions": [
+        "store the task with the validated key or with no key"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-a2a-client-idempotency-key-exact-string-boundary/truncate-key",
+      "invariant": "mutation truncating overlong keys collides distinct idempotency identities",
+      "status": "counterexample",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "shortest_counterexample": "1. store the task with the validated key or with no key  →  idem[camel-overlong129, status=200, key='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', fallback=False, inserted=True]\nviolation-state: idem[camel-overlong129, status=200, key='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', fallback=False, inserted=True]",
+      "counterexample_actions": [
+        "store the task with the validated key or with no key"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-a2a-client-idempotency-key-exact-string-boundary/regex-omitted",
+      "invariant": "mutation omitting the closed alphabet admits unsafe key text",
+      "status": "counterexample",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "shortest_counterexample": "1. store the task with the validated key or with no key  →  idem[camel-slash, status=200, key='a/b', fallback=False, inserted=True]\nviolation-state: idem[camel-slash, status=200, key='a/b', fallback=False, inserted=True]",
+      "counterexample_actions": [
+        "store the task with the validated key or with no key"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-a2a-client-idempotency-key-exact-string-boundary/reject-max-boundary",
+      "invariant": "mutation rejecting the exact 128 byte boundary breaks valid clients",
+      "status": "counterexample",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "shortest_counterexample": "1. validate the client idempotency key before task storage  →  idem[camel-valid-max128, status=400, key='', fallback=False, inserted=False]\nviolation-state: idem[camel-valid-max128, status=400, key='', fallback=False, inserted=False]",
+      "counterexample_actions": [
+        "validate the client idempotency key before task storage"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-a2a-client-idempotency-key-exact-string-boundary/camel-overrides-snake",
+      "invariant": "mutation reversing key precedence makes the wire contract nondeterministic",
+      "status": "counterexample",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "shortest_counterexample": "1. store the task with the validated key or with no key  →  idem[both-snake-invalid-camel-valid, status=200, key='camel-ok', fallback=False, inserted=True]\nviolation-state: idem[both-snake-invalid-camel-valid, status=200, key='camel-ok', fallback=False, inserted=True]",
+      "counterexample_actions": [
+        "store the task with the validated key or with no key"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-a2a-client-idempotency-key-exact-string-boundary/fallback-overrides-invalid",
+      "invariant": "mutation falling back after an invalid client key bypasses fail closed validation",
+      "status": "counterexample",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "shortest_counterexample": "1. store the task with the validated key or with no key  →  idem[invalid-client-plus-valid-messageid, status=200, key='standard-1', fallback=True, inserted=True]\nviolation-state: idem[invalid-client-plus-valid-messageid, status=200, key='standard-1', fallback=True, inserted=True]",
+      "counterexample_actions": [
+        "store the task with the validated key or with no key"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-a2a-client-idempotency-key-exact-string-boundary/drop-client-key",
+      "invariant": "mutation dropping the client key lets messageId replace the explicit identity",
+      "status": "counterexample",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "shortest_counterexample": "1. store the task with the validated key or with no key  →  idem[valid-client-plus-different-messageid, status=200, key='standard-loses', fallback=True, inserted=True]\nviolation-state: idem[valid-client-plus-different-messageid, status=200, key='standard-loses', fallback=True, inserted=True]",
+      "counterexample_actions": [
+        "store the task with the validated key or with no key"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-a2a-client-idempotency-key-exact-string-boundary/sql-before-validation",
+      "invariant": "mutation touching task SQL before validation reverses the boundary",
+      "status": "counterexample",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "shortest_counterexample": "1. store the task with the validated key or with no key  →  idem[camel-valid-simple, status=200, key='client-1', fallback=False, inserted=True]\nviolation-state: idem[camel-valid-simple, status=200, key='client-1', fallback=False, inserted=True]",
+      "counterexample_actions": [
+        "store the task with the validated key or with no key"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-a2a-client-idempotency-key-exact-string-boundary/empty-fallback",
+      "invariant": "mutation treating an empty client key as absent reopens silent fallback",
+      "status": "counterexample",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "shortest_counterexample": "1. store the task with the validated key or with no key  →  idem[camel-empty, status=200, key='', fallback=False, inserted=True]\nviolation-state: idem[camel-empty, status=200, key='', fallback=False, inserted=True]",
+      "counterexample_actions": [
+        "store the task with the validated key or with no key"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-listtasks-int64-token-permission-filtered-scan-boundary/clamp-negative",
+      "invariant": "mutation clamping negative tokens hides invalid client input",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. scan the permission-filtered task stream in bounded batches  →  listtasks[token-negative, offset=0, rejected=False, emitted=(), next=-]\nviolation-state: listtasks[token-negative, offset=0, rejected=False, emitted=(), next=-]",
+      "counterexample_actions": [
+        "scan the permission-filtered task stream in bounded batches"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-listtasks-int64-token-permission-filtered-scan-boundary/accept-overmax",
+      "invariant": "mutation accepting over-int64 offsets reaches SQL bigint overflow",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. scan the permission-filtered task stream in bounded batches  →  listtasks[token-over-int64, offset=9223372036854775808, rejected=False, emitted=(), next=-]\nviolation-state: listtasks[token-over-int64, offset=9223372036854775808, rejected=False, emitted=(), next=-]",
+      "counterexample_actions": [
+        "scan the permission-filtered task stream in bounded batches"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-listtasks-int64-token-permission-filtered-scan-boundary/reject-max-boundary",
+      "invariant": "mutation rejecting the exact int64 maximum breaks valid pagination",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. reject the page token before SQL pagination  →  listtasks[token-max-int64, offset=-1, rejected=True, emitted=(), next=-]\nviolation-state: listtasks[token-max-int64, offset=-1, rejected=True, emitted=(), next=-]",
+      "counterexample_actions": [
+        "reject the page token before SQL pagination"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-listtasks-int64-token-permission-filtered-scan-boundary/round-negative",
+      "invariant": "mutation rewriting negative offsets corrupts the requested page",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. reject the page token before SQL pagination  →  listtasks[token-one, offset=-1, rejected=True, emitted=(), next=-]\nviolation-state: listtasks[token-one, offset=-1, rejected=True, emitted=(), next=-]",
+      "counterexample_actions": [
+        "reject the page token before SQL pagination"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-listtasks-int64-token-permission-filtered-scan-boundary/truncate-decimal",
+      "invariant": "mutation truncating decimal tokens silently accepts malformed input",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. scan the permission-filtered task stream in bounded batches  →  listtasks[token-decimal, offset=1, rejected=False, emitted=(), next=-]\nviolation-state: listtasks[token-decimal, offset=1, rejected=False, emitted=(), next=-]",
+      "counterexample_actions": [
+        "scan the permission-filtered task stream in bounded batches"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-listtasks-int64-token-permission-filtered-scan-boundary/ignore-page-size",
+      "invariant": "mutation ignoring page size admits unbounded pages",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. scan the permission-filtered task stream in bounded batches  →  listtasks[page-size-negative, offset=0, rejected=False, emitted=(), next=-]\nviolation-state: listtasks[page-size-negative, offset=0, rejected=False, emitted=(), next=-]",
+      "counterexample_actions": [
+        "scan the permission-filtered task stream in bounded batches"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-listtasks-int64-token-permission-filtered-scan-boundary/sql-before-validation",
+      "invariant": "mutation executing OFFSET before validation reverses the boundary",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. reject the page token before SQL pagination  →  listtasks[token-negative, offset=-1, rejected=True, emitted=(), next=-]\nviolation-state: listtasks[token-negative, offset=-1, rejected=True, emitted=(), next=-]",
+      "counterexample_actions": [
+        "reject the page token before SQL pagination"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-listtasks-int64-token-permission-filtered-scan-boundary/raw-window",
+      "invariant": "mutation returning the raw SQL window leaks hidden rows and skips visible ones",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. scan the permission-filtered task stream in bounded batches  →  listtasks[scan-hidden-gap, offset=0, rejected=False, emitted=('r0', 'r1'), next=2]\nviolation-state: listtasks[scan-hidden-gap, offset=0, rejected=False, emitted=('r0', 'r1'), next=2]",
+      "counterexample_actions": [
+        "scan the permission-filtered task stream in bounded batches"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-listtasks-int64-token-permission-filtered-scan-boundary/next-token-skips",
+      "invariant": "mutation advancing next token past the extra row skips a visible task",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. scan the permission-filtered task stream in bounded batches  →  listtasks[scan-hidden-gap, offset=0, rejected=False, emitted=('v2', 'v3'), next=5]\nviolation-state: listtasks[scan-hidden-gap, offset=0, rejected=False, emitted=('v2', 'v3'), next=5]",
+      "counterexample_actions": [
+        "scan the permission-filtered task stream in bounded batches"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-listtasks-int64-token-permission-filtered-scan-boundary/no-next-token",
+      "invariant": "mutation omitting the scan-limit probe truncates the visible stream",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. scan the permission-filtered task stream in bounded batches  →  listtasks[scan-limit-hidden, offset=0, rejected=False, emitted=(), next=-]\nviolation-state: listtasks[scan-limit-hidden, offset=0, rejected=False, emitted=(), next=-]",
+      "counterexample_actions": [
+        "scan the permission-filtered task stream in bounded batches"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-listtasks-int64-token-permission-filtered-scan-boundary/unbounded-scan",
+      "invariant": "mutation removing the scan limit allows unbounded reconciliation work",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. scan the permission-filtered task stream in bounded batches  →  listtasks[scan-limit-hidden, offset=0, rejected=False, emitted=('tail',), next=-]\nviolation-state: listtasks[scan-limit-hidden, offset=0, rejected=False, emitted=('tail',), next=-]",
+      "counterexample_actions": [
+        "scan the permission-filtered task stream in bounded batches"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-task-event-parent-returning-failclosed-sequence-boundary/fallback-missing",
+      "invariant": "mutation falling back to child max writes orphan events",
+      "status": "counterexample",
+      "states_explored": 11,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: fall back to a child-sequence probe for a missing parent  →  append[single-missing, parent=1, rows=(('single', 1, 'probe', True),), error=-, notify=0]\nviolation-state: append[single-missing, parent=1, rows=(('single', 1, 'probe', True),), error=-, notify=0]",
+      "counterexample_actions": [
+        "mutation: fall back to a child-sequence probe for a missing parent"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-task-event-parent-returning-failclosed-sequence-boundary/skip-parent-increment",
+      "invariant": "mutation skipping parent increment reuses the initial sequence",
+      "status": "counterexample",
+      "states_explored": 11,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "shortest_counterexample": "1. append one event through the parent counter boundary  →  append[single-present, parent=1, rows=(('system', 1, 'task_created', True), ('single', 1, 'probe', True)), error=-, notify=1]\nviolation-state: append[single-present, parent=1, rows=(('system', 1, 'task_created', True), ('single', 1, 'probe', True)), error=-, notify=1]",
+      "counterexample_actions": [
+        "append one event through the parent counter boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-task-event-parent-returning-failclosed-sequence-boundary/read-before-increment",
+      "invariant": "mutation using stale reads before increment duplicates concurrent sequences",
+      "status": "counterexample",
+      "states_explored": 44,
+      "transitions_explored": 39,
+      "max_depth": 5,
+      "shortest_counterexample": "1. a: atomically claim the next parent event sequence  →  append[concurrent, parent=2, rows=(('system', 1, 'task_created', True),), error=-, notify=0]\n2. a: insert the event row after the parent claim  →  append[concurrent, parent=2, rows=(('system', 1, 'task_created', True), ('a', 2, 'probe', True)), error=-, notify=0]\n3. b: atomically claim the next parent event sequence  →  append[concurrent, parent=2, rows=(('system', 1, 'task_created', True), ('a', 2, 'probe', True)), error=-, notify=0]\n4. b: insert the event row after the parent claim  →  append[concurrent, parent=2, rows=(('system', 1, 'task_created', True), ('a', 2, 'probe', True), ('b', 2, 'probe', True)), error=-, notify=0]\nviolation-state: append[concurrent, parent=2, rows=(('system', 1, 'task_created', True), ('a', 2, 'probe', True), ('b', 2, 'probe', True)), error=-, notify=0]",
+      "counterexample_actions": [
+        "a: atomically claim the next parent event sequence",
+        "a: insert the event row after the parent claim",
+        "b: atomically claim the next parent event sequence",
+        "b: insert the event row after the parent claim"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-task-event-parent-returning-failclosed-sequence-boundary/counter-not-returned",
+      "invariant": "mutation not using the returned counter desynchronizes parent and child sequences",
+      "status": "counterexample",
+      "states_explored": 259,
+      "transitions_explored": 254,
+      "max_depth": 8,
+      "shortest_counterexample": "1. a: atomically claim the next parent event sequence  →  append[concurrent, parent=1, rows=(('system', 1, 'task_created', True),), error=-, notify=0]\n2. a: insert the event row after the parent claim  →  append[concurrent, parent=1, rows=(('system', 1, 'task_created', True), ('a', 2, 'probe', True)), error=-, notify=0]\n3. a: notify after flushing the inserted event  →  append[concurrent, parent=1, rows=(('system', 1, 'task_created', True), ('a', 2, 'probe', True)), error=-, notify=1]\n4. a: finish the append transaction  →  append[concurrent, parent=1, rows=(('system', 1, 'task_created', True), ('a', 2, 'probe', True)), error=-, notify=1]\n5. b: atomically claim the next parent event sequence  →  append[concurrent, parent=1, rows=(('system', 1, 'task_created', True), ('a', 2, 'probe', True)), error=-, notify=1]\n6. b: insert the event row after the parent claim  →  append[concurrent, parent=1, rows=(('system', 1, 'task_created', True), ('a', 2, 'probe', True), ('b', 2, 'probe', True)), error=-, notify=1]\n7. b: notify after flushing the inserted event  →  append[concurrent, parent=1, rows=(('system', 1, 'task_created', True), ('a', 2, 'probe', True), ('b', 2, 'probe', True)), error=-, notify=2]\n8. b: finish the append transaction  →  append[concurrent, parent=1, rows=(('system', 1, 'task_created', True), ('a', 2, 'probe', True), ('b', 2, 'probe', True)), error=-, notify=2]\nviolation-state: append[concurrent, parent=1, rows=(('system', 1, 'task_created', True), ('a', 2, 'probe', True), ('b', 2, 'probe', True)), error=-, notify=2]",
+      "counterexample_actions": [
+        "a: atomically claim the next parent event sequence",
+        "a: insert the event row after the parent claim",
+        "a: notify after flushing the inserted event",
+        "a: finish the append transaction",
+        "b: atomically claim the next parent event sequence",
+        "b: insert the event row after the parent claim",
+        "b: notify after flushing the inserted event",
+        "b: finish the append transaction"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-task-event-parent-returning-failclosed-sequence-boundary/child-before-parent",
+      "invariant": "mutation inserting before the parent claim reverses the atomic boundary",
+      "status": "counterexample",
+      "states_explored": 11,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "shortest_counterexample": "1. a: mutation inserts before claiming the parent counter  →  append[concurrent, parent=1, rows=(('system', 1, 'task_created', True), ('a', 2, 'probe', True)), error=-, notify=0]\nviolation-state: append[concurrent, parent=1, rows=(('system', 1, 'task_created', True), ('a', 2, 'probe', True)), error=-, notify=0]",
+      "counterexample_actions": [
+        "a: mutation inserts before claiming the parent counter"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-task-event-parent-returning-failclosed-sequence-boundary/notify-before-insert",
+      "invariant": "mutation notifying before insert can wake readers for a missing event",
+      "status": "counterexample",
+      "states_explored": 15,
+      "transitions_explored": 10,
+      "max_depth": 2,
+      "shortest_counterexample": "1. a: atomically claim the next parent event sequence  →  append[concurrent, parent=2, rows=(('system', 1, 'task_created', True),), error=-, notify=0]\n2. a: mutation notifies before the event row exists  →  append[concurrent, parent=2, rows=(('system', 1, 'task_created', True),), error=-, notify=1]\nviolation-state: append[concurrent, parent=2, rows=(('system', 1, 'task_created', True),), error=-, notify=1]",
+      "counterexample_actions": [
+        "a: atomically claim the next parent event sequence",
+        "a: mutation notifies before the event row exists"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-task-event-parent-returning-failclosed-sequence-boundary/explicit-seq-shifted",
+      "invariant": "mutation shifting the explicit initial sequence breaks creation ordering",
+      "status": "counterexample",
+      "states_explored": 11,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "shortest_counterexample": "1. insert the initial task_created event at its explicit sequence  →  append[explicit-create, parent=1, rows=(('single', 2, 'task_created', True),), error=-, notify=1]\nviolation-state: append[explicit-create, parent=1, rows=(('single', 2, 'task_created', True),), error=-, notify=1]",
+      "counterexample_actions": [
+        "insert the initial task_created event at its explicit sequence"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-task-event-parent-returning-failclosed-sequence-boundary/unsanitized-payload",
+      "invariant": "mutation storing payloads before sanitization leaks sensitive fields",
+      "status": "counterexample",
+      "states_explored": 11,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "shortest_counterexample": "1. append one event through the parent counter boundary  →  append[payload-sensitive, parent=2, rows=(('system', 1, 'task_created', True), ('single', 2, 'probe', False)), error=-, notify=1]\nviolation-state: append[payload-sensitive, parent=2, rows=(('system', 1, 'task_created', True), ('single', 2, 'probe', False)), error=-, notify=1]",
+      "counterexample_actions": [
+        "append one event through the parent counter boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-task-event-parent-returning-failclosed-sequence-boundary/orphan-notify",
+      "invariant": "mutation notifying an orphan event compounds partial write visibility",
+      "status": "counterexample",
+      "states_explored": 11,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: fall back to a child-sequence probe for a missing parent  →  append[single-missing, parent=1, rows=(('single', 1, 'probe', True),), error=-, notify=1]\nviolation-state: append[single-missing, parent=1, rows=(('single', 1, 'probe', True),), error=-, notify=1]",
+      "counterexample_actions": [
+        "mutation: fall back to a child-sequence probe for a missing parent"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-task-event-parent-returning-failclosed-sequence-boundary/no-notify",
+      "invariant": "mutation dropping wakeup leaves durable events invisible to listeners",
+      "status": "counterexample",
+      "states_explored": 77,
+      "transitions_explored": 72,
+      "max_depth": 6,
+      "shortest_counterexample": "1. a: atomically claim the next parent event sequence  →  append[concurrent, parent=2, rows=(('system', 1, 'task_created', True),), error=-, notify=0]\n2. a: insert the event row after the parent claim  →  append[concurrent, parent=2, rows=(('system', 1, 'task_created', True), ('a', 2, 'probe', True)), error=-, notify=0]\n3. a: mutation finishes without wakeup notification  →  append[concurrent, parent=2, rows=(('system', 1, 'task_created', True), ('a', 2, 'probe', True)), error=-, notify=0]\n4. b: atomically claim the next parent event sequence  →  append[concurrent, parent=3, rows=(('system', 1, 'task_created', True), ('a', 2, 'probe', True)), error=-, notify=0]\n5. b: insert the event row after the parent claim  →  append[concurrent, parent=3, rows=(('system', 1, 'task_created', True), ('a', 2, 'probe', True), ('b', 3, 'probe', True)), error=-, notify=0]\n6. b: mutation finishes without wakeup notification  →  append[concurrent, parent=3, rows=(('system', 1, 'task_created', True), ('a', 2, 'probe', True), ('b', 3, 'probe', True)), error=-, notify=0]\nviolation-state: append[concurrent, parent=3, rows=(('system', 1, 'task_created', True), ('a', 2, 'probe', True), ('b', 3, 'probe', True)), error=-, notify=0]",
+      "counterexample_actions": [
+        "a: atomically claim the next parent event sequence",
+        "a: insert the event row after the parent claim",
+        "a: mutation finishes without wakeup notification",
+        "b: atomically claim the next parent event sequence",
+        "b: insert the event row after the parent claim",
+        "b: mutation finishes without wakeup notification"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-room-close-lock-before-owner-oracle-indistinguishability/auth-before-lock",
+      "invariant": "mutation authorizing before locking reverses the close critical section",
+      "status": "counterexample",
+      "states_explored": 19,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. close the active room under the row lock and commit  →  close[owner-active, status=200, detail=ok, writes=1, commits=1]\nviolation-state: close[owner-active, status=200, detail=ok, writes=1, commits=1]",
+      "counterexample_actions": [
+        "close the active room under the row lock and commit"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-room-close-lock-before-owner-oracle-indistinguishability/missing-404-for-foreign",
+      "invariant": "mutation returning 404 for foreign missing rooms reopens the existence oracle",
+      "status": "counterexample",
+      "states_explored": 19,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. deny a non-owner after the locked candidate read  →  close[foreign-missing, status=404, detail=房间不存在或已关闭, writes=0, commits=0]\nviolation-state: close[foreign-missing, status=404, detail=房间不存在或已关闭, writes=0, commits=0]",
+      "counterexample_actions": [
+        "deny a non-owner after the locked candidate read"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-room-close-lock-before-owner-oracle-indistinguishability/foreign-distinct-detail",
+      "invariant": "mutation changing detail for existing foreign rooms discloses existence",
+      "status": "counterexample",
+      "states_explored": 19,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. deny a non-owner after the locked candidate read  →  close[foreign-active, status=403, detail=room-exists-but-not-yours, writes=0, commits=0]\nviolation-state: close[foreign-active, status=403, detail=room-exists-but-not-yours, writes=0, commits=0]",
+      "counterexample_actions": [
+        "deny a non-owner after the locked candidate read"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-room-close-lock-before-owner-oracle-indistinguishability/close-before-auth",
+      "invariant": "mutation closing before authorization gives non-owners a side effect",
+      "status": "counterexample",
+      "states_explored": 19,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. deny a non-owner after the locked candidate read  →  close[member-active, status=403, detail=只有房主可以执行此操作, writes=1, commits=0]\nviolation-state: close[member-active, status=403, detail=只有房主可以执行此操作, writes=1, commits=0]",
+      "counterexample_actions": [
+        "deny a non-owner after the locked candidate read"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-room-close-lock-before-owner-oracle-indistinguishability/inactive-200-repeat",
+      "invariant": "mutation repeating close with 200 hides the inactive state",
+      "status": "counterexample",
+      "states_explored": 19,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: repeat close as a success  →  close[owner-inactive, status=200, detail=ok, writes=1, commits=1]\nviolation-state: close[owner-inactive, status=200, detail=ok, writes=1, commits=1]",
+      "counterexample_actions": [
+        "mutation: repeat close as a success"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-room-close-lock-before-owner-oracle-indistinguishability/deny-commit",
+      "invariant": "mutation reporting success without commit loses the close transition",
+      "status": "counterexample",
+      "states_explored": 19,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. close the active room under the row lock and commit  →  close[owner-active, status=200, detail=ok, writes=1, commits=0]\nviolation-state: close[owner-active, status=200, detail=ok, writes=1, commits=0]",
+      "counterexample_actions": [
+        "close the active room under the row lock and commit"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-room-close-lock-before-owner-oracle-indistinguishability/created-by-authorizes",
+      "invariant": "mutation treating creator as permission bypasses owner authorization",
+      "status": "counterexample",
+      "states_explored": 19,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. close the active room under the row lock and commit  →  close[created-by-without-permission, status=200, detail=ok, writes=1, commits=1]\nviolation-state: close[created-by-without-permission, status=200, detail=ok, writes=1, commits=1]",
+      "counterexample_actions": [
+        "close the active room under the row lock and commit"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-room-close-lock-before-owner-oracle-indistinguishability/no-lock",
+      "invariant": "mutation removing the row lock lets concurrent closes both succeed",
+      "status": "counterexample",
+      "states_explored": 85,
+      "transitions_explored": 76,
+      "max_depth": 6,
+      "shortest_counterexample": "1. a: acquire the room row lock and read fresh state  →  close[concurrent, a=0, b=0, writes=0, commits=0]\n2. a: authorize the owner while holding the row lock  →  close[concurrent, a=0, b=0, writes=0, commits=0]\n3. b: acquire the room row lock and read fresh state  →  close[concurrent, a=0, b=0, writes=0, commits=0]\n4. a: finish the serialized close attempt  →  close[concurrent, a=200, b=0, writes=1, commits=1]\n5. b: authorize the owner while holding the row lock  →  close[concurrent, a=200, b=0, writes=1, commits=1]\n6. b: finish the serialized close attempt  →  close[concurrent, a=200, b=200, writes=2, commits=2]\nviolation-state: close[concurrent, a=200, b=200, writes=2, commits=2]",
+      "counterexample_actions": [
+        "a: acquire the room row lock and read fresh state",
+        "a: authorize the owner while holding the row lock",
+        "b: acquire the room row lock and read fresh state",
+        "a: finish the serialized close attempt",
+        "b: authorize the owner while holding the row lock",
+        "b: finish the serialized close attempt"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-room-close-lock-before-owner-oracle-indistinguishability/no-lock",
+      "invariant": "mutation removing the row lock duplicates close writes",
+      "status": "counterexample",
+      "states_explored": 85,
+      "transitions_explored": 76,
+      "max_depth": 6,
+      "shortest_counterexample": "1. a: acquire the room row lock and read fresh state  →  close[concurrent, a=0, b=0, writes=0, commits=0]\n2. a: authorize the owner while holding the row lock  →  close[concurrent, a=0, b=0, writes=0, commits=0]\n3. b: acquire the room row lock and read fresh state  →  close[concurrent, a=0, b=0, writes=0, commits=0]\n4. a: finish the serialized close attempt  →  close[concurrent, a=200, b=0, writes=1, commits=1]\n5. b: authorize the owner while holding the row lock  →  close[concurrent, a=200, b=0, writes=1, commits=1]\n6. b: finish the serialized close attempt  →  close[concurrent, a=200, b=200, writes=2, commits=2]\nviolation-state: close[concurrent, a=200, b=200, writes=2, commits=2]",
+      "counterexample_actions": [
+        "a: acquire the room row lock and read fresh state",
+        "a: authorize the owner while holding the row lock",
+        "b: acquire the room row lock and read fresh state",
+        "a: finish the serialized close attempt",
+        "b: authorize the owner while holding the row lock",
+        "b: finish the serialized close attempt"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-room-close-lock-before-owner-oracle-indistinguishability/stale-copy",
+      "invariant": "mutation trusting a stale active copy repeats close on an inactive room",
+      "status": "counterexample",
+      "states_explored": 19,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. close the active room under the row lock and commit  →  close[owner-inactive, status=200, detail=ok, writes=1, commits=1]\nviolation-state: close[owner-inactive, status=200, detail=ok, writes=1, commits=1]",
+      "counterexample_actions": [
+        "close the active room under the row lock and commit"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary/accept-invalid",
+      "invariant": "mutation accepting invalid keys admits unsafe idempotency identities",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish message persistence inside the idempotency boundary  →  chat-idem[pg-invalid-space, method=select-for-update, rows=1, replay=False, conflict=False]\nviolation-state: chat-idem[pg-invalid-space, method=select-for-update, rows=1, replay=False, conflict=False]",
+      "counterexample_actions": [
+        "finish message persistence inside the idempotency boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary/coerce-nonstring",
+      "invariant": "mutation coercing nonstring keys weakens the exact type gate",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish message persistence inside the idempotency boundary  →  chat-idem[pg-nonstring, method=select-for-update, rows=1, replay=False, conflict=False]\nviolation-state: chat-idem[pg-nonstring, method=select-for-update, rows=1, replay=False, conflict=False]",
+      "counterexample_actions": [
+        "finish message persistence inside the idempotency boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary/postgres-dead-update",
+      "invariant": "mutation restoring the PostgreSQL self update recreates dead tuples",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish message persistence inside the idempotency boundary  →  chat-idem[pg-new-valid, method=dead-tuple-update, rows=1, replay=False, conflict=False]\nviolation-state: chat-idem[pg-new-valid, method=dead-tuple-update, rows=1, replay=False, conflict=False]",
+      "counterexample_actions": [
+        "finish message persistence inside the idempotency boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary/sqlite-fence-removed",
+      "invariant": "mutation removing the SQLite fence leaves retries unserialized",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish message persistence inside the idempotency boundary  →  chat-idem[sqlite-new-valid, method=none, rows=1, replay=False, conflict=False]\nviolation-state: chat-idem[sqlite-new-valid, method=none, rows=1, replay=False, conflict=False]",
+      "counterexample_actions": [
+        "finish message persistence inside the idempotency boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary/lookup-before-lock",
+      "invariant": "mutation looking up duplicates before locking reopens the retry race",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish message persistence inside the idempotency boundary  →  chat-idem[pg-new-valid, method=select-for-update, rows=1, replay=False, conflict=False]\nviolation-state: chat-idem[pg-new-valid, method=select-for-update, rows=1, replay=False, conflict=False]",
+      "counterexample_actions": [
+        "finish message persistence inside the idempotency boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary/duplicate-blind-insert",
+      "invariant": "mutation inserting duplicate retries creates duplicate messages",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish message persistence inside the idempotency boundary  →  chat-idem[pg-duplicate-same, method=select-for-update, rows=1, replay=False, conflict=False]\nviolation-state: chat-idem[pg-duplicate-same, method=select-for-update, rows=1, replay=False, conflict=False]",
+      "counterexample_actions": [
+        "finish message persistence inside the idempotency boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary/conflict-overwrite",
+      "invariant": "mutation overwriting conflicting payloads destroys idempotency evidence",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish message persistence inside the idempotency boundary  →  chat-idem[pg-duplicate-conflict, method=select-for-update, rows=0, replay=False, conflict=False]\nviolation-state: chat-idem[pg-duplicate-conflict, method=select-for-update, rows=0, replay=False, conflict=False]",
+      "counterexample_actions": [
+        "finish message persistence inside the idempotency boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary/reject-max-boundary",
+      "invariant": "mutation rejecting the exact max key breaks valid clients",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. reject an invalid idempotency key before locking or storage  →  chat-idem[pg-valid-max128, method=-, rows=0, replay=False, conflict=False]\nviolation-state: chat-idem[pg-valid-max128, method=-, rows=0, replay=False, conflict=False]",
+      "counterexample_actions": [
+        "reject an invalid idempotency key before locking or storage"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary/strip-key",
+      "invariant": "mutation trimming keys changes client supplied idempotency identity",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish message persistence inside the idempotency boundary  →  chat-idem[pg-invalid-space, method=select-for-update, rows=1, replay=False, conflict=False]\nviolation-state: chat-idem[pg-invalid-space, method=select-for-update, rows=1, replay=False, conflict=False]",
+      "counterexample_actions": [
+        "finish message persistence inside the idempotency boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary/truncate-key",
+      "invariant": "mutation truncating keys collides distinct client retries",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish message persistence inside the idempotency boundary  →  chat-idem[pg-invalid-overlong, method=select-for-update, rows=1, replay=False, conflict=False]\nviolation-state: chat-idem[pg-invalid-overlong, method=select-for-update, rows=1, replay=False, conflict=False]",
+      "counterexample_actions": [
+        "finish message persistence inside the idempotency boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-chat-idempotency-postgres-select-for-update-lock-boundary/xmtp-after-idempotency",
+      "invariant": "mutation checking XMTP after idempotency writes plaintext before the guard",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish message persistence inside the idempotency boundary  →  chat-idem[xmtp-valid-key, method=select-for-update, rows=1, replay=False, conflict=False]\nviolation-state: chat-idem[xmtp-valid-key, method=select-for-update, rows=1, replay=False, conflict=False]",
+      "counterexample_actions": [
+        "finish message persistence inside the idempotency boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-agent-invite-owner-row-lock-count-cap-storage-boundary/postgres-dead-update",
+      "invariant": "mutation replacing the owner row lock with a self update recreates dead tuples",
+      "status": "counterexample",
+      "states_explored": 23,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. issue one invitation inside the serialized owner-count boundary  →  invite[pg-open-notarget, status=201, method=dead-tuple-update, inserts=1]\nviolation-state: invite[pg-open-notarget, status=201, method=dead-tuple-update, inserts=1]",
+      "counterexample_actions": [
+        "issue one invitation inside the serialized owner-count boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-agent-invite-owner-row-lock-count-cap-storage-boundary/sqlite-fence-removed",
+      "invariant": "mutation removing the SQLite owner fence leaves count checks unserialized",
+      "status": "counterexample",
+      "states_explored": 23,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. issue one invitation inside the serialized owner-count boundary  →  invite[sqlite-open, status=201, method=none, inserts=1]\nviolation-state: invite[sqlite-open, status=201, method=none, inserts=1]",
+      "counterexample_actions": [
+        "issue one invitation inside the serialized owner-count boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-agent-invite-owner-row-lock-count-cap-storage-boundary/count-before-lock",
+      "invariant": "mutation counting before locking reopens the issuance race",
+      "status": "counterexample",
+      "states_explored": 23,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. issue one invitation inside the serialized owner-count boundary  →  invite[pg-open-notarget, status=201, method=select-user-human-for-update, inserts=1]\nviolation-state: invite[pg-open-notarget, status=201, method=select-user-human-for-update, inserts=1]",
+      "counterexample_actions": [
+        "issue one invitation inside the serialized owner-count boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-agent-invite-owner-row-lock-count-cap-storage-boundary/count-ignore-cap",
+      "invariant": "mutation ignoring the ten invite cap exceeds the owner budget",
+      "status": "counterexample",
+      "states_explored": 23,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. issue one invitation inside the serialized owner-count boundary  →  invite[pg-count10, status=201, method=select-user-human-for-update, inserts=1]\nviolation-state: invite[pg-count10, status=201, method=select-user-human-for-update, inserts=1]",
+      "counterexample_actions": [
+        "issue one invitation inside the serialized owner-count boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-agent-invite-owner-row-lock-count-cap-storage-boundary/missing-row-continues",
+      "invariant": "mutation continuing when the owner lock finds no row issues after ownership vanished",
+      "status": "counterexample",
+      "states_explored": 23,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. issue one invitation inside the serialized owner-count boundary  →  invite[owner-disappears-after-precheck, status=201, method=select-user-human-for-update, inserts=1]\nviolation-state: invite[owner-disappears-after-precheck, status=201, method=select-user-human-for-update, inserts=1]",
+      "counterexample_actions": [
+        "issue one invitation inside the serialized owner-count boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-agent-invite-owner-row-lock-count-cap-storage-boundary/target-validation-skipped",
+      "invariant": "mutation skipping target validation issues invitations to unavailable agents",
+      "status": "counterexample",
+      "states_explored": 23,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. issue one invitation inside the serialized owner-count boundary  →  invite[target-missing, status=201, method=select-user-human-for-update, inserts=1]\nviolation-state: invite[target-missing, status=201, method=select-user-human-for-update, inserts=1]",
+      "counterexample_actions": [
+        "issue one invitation inside the serialized owner-count boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-agent-invite-owner-row-lock-count-cap-storage-boundary/raw-token-stored",
+      "invariant": "mutation storing raw invitation codes defeats the salted digest boundary",
+      "status": "counterexample",
+      "states_explored": 23,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. issue one invitation inside the serialized owner-count boundary  →  invite[pg-open-notarget, status=201, method=select-user-human-for-update, inserts=1]\nviolation-state: invite[pg-open-notarget, status=201, method=select-user-human-for-update, inserts=1]",
+      "counterexample_actions": [
+        "issue one invitation inside the serialized owner-count boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-agent-invite-owner-row-lock-count-cap-storage-boundary/cache-store",
+      "invariant": "mutation allowing invite responses to cache extends secret lifetime",
+      "status": "counterexample",
+      "states_explored": 23,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. issue one invitation inside the serialized owner-count boundary  →  invite[pg-open-notarget, status=201, method=select-user-human-for-update, inserts=1]\nviolation-state: invite[pg-open-notarget, status=201, method=select-user-human-for-update, inserts=1]",
+      "counterexample_actions": [
+        "issue one invitation inside the serialized owner-count boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-agent-invite-owner-row-lock-count-cap-storage-boundary/no-lock",
+      "invariant": "mutation removing the owner lock lets two count-nine workers both insert",
+      "status": "counterexample",
+      "states_explored": 39,
+      "transitions_explored": 28,
+      "max_depth": 4,
+      "shortest_counterexample": "1. a: lock the owner row and read the count  →  invite[concurrent, a=0, b=0, count=9, inserts=0]\n2. b: lock the owner row and read the count  →  invite[concurrent, a=0, b=0, count=9, inserts=0]\n3. a: finish one invitation issuance attempt  →  invite[concurrent, a=201, b=0, count=10, inserts=1]\n4. b: finish one invitation issuance attempt  →  invite[concurrent, a=201, b=201, count=11, inserts=2]\nviolation-state: invite[concurrent, a=201, b=201, count=11, inserts=2]",
+      "counterexample_actions": [
+        "a: lock the owner row and read the count",
+        "b: lock the owner row and read the count",
+        "a: finish one invitation issuance attempt",
+        "b: finish one invitation issuance attempt"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-agent-invite-owner-row-lock-count-cap-storage-boundary/expiry-over10",
+      "invariant": "mutation extending expiry beyond ten minutes widens the invitation window",
+      "status": "counterexample",
+      "states_explored": 23,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. issue one invitation inside the serialized owner-count boundary  →  invite[pg-open-notarget, status=201, method=select-user-human-for-update, inserts=1]\nviolation-state: invite[pg-open-notarget, status=201, method=select-user-human-for-update, inserts=1]",
+      "counterexample_actions": [
+        "issue one invitation inside the serialized owner-count boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-task-reconciler-batch-in-query-repair-lock-isolation-boundary/postgres-dead-update",
+      "invariant": "mutation repairing through a self update recreates PostgreSQL dead tuples",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. repair an expired pending delivery only inside the parent task lock  →  reconciler[pg-repair-expired, method=dead-tuple-update, offered=True, queries=0, frames=()]\nviolation-state: reconciler[pg-repair-expired, method=dead-tuple-update, offered=True, queries=0, frames=()]",
+      "counterexample_actions": [
+        "repair an expired pending delivery only inside the parent task lock"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-task-reconciler-batch-in-query-repair-lock-isolation-boundary/sqlite-fence-removed",
+      "invariant": "mutation removing the SQLite repair fence leaves delivery recovery unserialized",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. repair an expired pending delivery only inside the parent task lock  →  reconciler[sqlite-repair-expired, method=none, offered=True, queries=0, frames=()]\nviolation-state: reconciler[sqlite-repair-expired, method=none, offered=True, queries=0, frames=()]",
+      "counterexample_actions": [
+        "repair an expired pending delivery only inside the parent task lock"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-task-reconciler-batch-in-query-repair-lock-isolation-boundary/work-before-lock",
+      "invariant": "mutation offering before locking reverses repair serialization",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. repair an expired pending delivery only inside the parent task lock  →  reconciler[pg-repair-expired, method=select-for-update-task-row, offered=True, queries=0, frames=()]\nviolation-state: reconciler[pg-repair-expired, method=select-for-update-task-row, offered=True, queries=0, frames=()]",
+      "counterexample_actions": [
+        "repair an expired pending delivery only inside the parent task lock"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-task-reconciler-batch-in-query-repair-lock-isolation-boundary/unbounded-scan",
+      "invariant": "mutation removing the page bound scans beyond the bounded batch",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. scan one bounded delivery page with batched task reads  →  reconciler[scan-valid-two, method=-, offered=False, queries=1, frames=('agent_task', 'agent_task', 'agent_task')]\nviolation-state: reconciler[scan-valid-two, method=-, offered=False, queries=1, frames=('agent_task', 'agent_task', 'agent_task')]",
+      "counterexample_actions": [
+        "scan one bounded delivery page with batched task reads"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-task-reconciler-batch-in-query-repair-lock-isolation-boundary/n-plus-one-task-gets",
+      "invariant": "mutation restoring per-row task gets reintroduces N+1 scan reads",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. scan one bounded delivery page with batched task reads  →  reconciler[scan-valid-two, method=-, offered=False, queries=2, frames=('agent_task', 'agent_task')]\nviolation-state: reconciler[scan-valid-two, method=-, offered=False, queries=2, frames=('agent_task', 'agent_task')]",
+      "counterexample_actions": [
+        "scan one bounded delivery page with batched task reads"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-task-reconciler-batch-in-query-repair-lock-isolation-boundary/missing-task-crashes",
+      "invariant": "mutation crashing on a missing task suppresses the rest of the page",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. scan one bounded delivery page with batched task reads  →  reconciler[scan-missing-task, method=-, offered=False, queries=1, frames=()]\nviolation-state: reconciler[scan-missing-task, method=-, offered=False, queries=1, frames=()]",
+      "counterexample_actions": [
+        "scan one bounded delivery page with batched task reads"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-task-reconciler-batch-in-query-repair-lock-isolation-boundary/cancel-requires-validation",
+      "invariant": "mutation validating before cancel suppresses revocation-safe stop control",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. scan one bounded delivery page with batched task reads  →  reconciler[scan-cancelled-foreign, method=-, offered=False, queries=1, frames=()]\nviolation-state: reconciler[scan-cancelled-foreign, method=-, offered=False, queries=1, frames=()]",
+      "counterexample_actions": [
+        "scan one bounded delivery page with batched task reads"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-task-reconciler-batch-in-query-repair-lock-isolation-boundary/drop-cancel-frame",
+      "invariant": "mutation dropping cancel control leaves revoked executors running",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. scan one bounded delivery page with batched task reads  →  reconciler[scan-cancelled-foreign, method=-, offered=False, queries=1, frames=()]\nviolation-state: reconciler[scan-cancelled-foreign, method=-, offered=False, queries=1, frames=()]",
+      "counterexample_actions": [
+        "scan one bounded delivery page with batched task reads"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-task-reconciler-batch-in-query-repair-lock-isolation-boundary/repair-error-stops-scan",
+      "invariant": "mutation letting one repair error stop the scan strands later deliveries",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. scan one bounded delivery page with batched task reads  →  reconciler[scan-repair-error-continues, method=-, offered=False, queries=1, frames=()]\nviolation-state: reconciler[scan-repair-error-continues, method=-, offered=False, queries=1, frames=()]",
+      "counterexample_actions": [
+        "scan one bounded delivery page with batched task reads"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112b-task-reconciler-batch-in-query-repair-lock-isolation-boundary/scan-before-session-close",
+      "invariant": "mutation sending before session close retains database resources across network waits",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. scan one bounded delivery page with batched task reads  →  reconciler[scan-empty, method=-, offered=False, queries=0, frames=()]\nviolation-state: reconciler[scan-empty, method=-, offered=False, queries=0, frames=()]",
+      "counterexample_actions": [
+        "scan one bounded delivery page with batched task reads"
       ],
       "expected": "counterexample"
     }
