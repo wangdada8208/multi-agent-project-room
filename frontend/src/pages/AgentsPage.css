@@ -1,14 +1,4 @@
 .wb-agents-page button,
-.wb-agents-page .ui-glisse-button.ui-button--primary {
-  color: var(--accent-fg);
-  background-color: var(--accent);
-}
-
-.wb-agents-page .ui-glisse-button.ui-button--primary:hover:not(:disabled) {
-  color: var(--accent-fg);
-  background-color: var(--accent-hover);
-}
-
 .wb-agents-page summary,
 .wb-agents-page select,
 .wb-agents-page input,
@@ -828,4 +818,14 @@
     min-height: 44px;
     border-top: 1px solid var(--border-1);
   }
+}
+
+.wb-agents-page .ui-glisse-button.ui-button--primary {
+  color: var(--accent-fg);
+  background-color: var(--accent);
+}
+
+.wb-agents-page .ui-glisse-button.ui-button--primary:hover:not(:disabled) {
+  color: var(--accent-fg);
+  background-color: var(--accent-hover);
 }
