@@ -126,6 +126,15 @@ import model59_wave114d_helper_console_log_redaction_bounds as m59_helper114d  #
 import model59_wave114d_owner_notes_inbox_cursor_bounds as m59_owner_inbox114d  # noqa: E402
 import model59_wave109c_room_search_keyboard_focus_bounds as m59_search109c  # noqa: E402
 import model59_wave109c_landing_zero_wasm_prewarm_bounds as m59_landing109c  # noqa: E402
+import model60_wave112b_room_storage_path_bounds as m60_roompath112b  # noqa: E402
+import model60_wave112b_client_idempotency_key_bounds as m60_clientkey112b  # noqa: E402
+import model60_wave112b_list_tasks_page_token_bounds as m60_listtasks112b  # noqa: E402
+import model60_wave112b_task_event_failclosed_bounds as m60_taskevents112b  # noqa: E402
+import model60_wave112b_room_close_lock_oracle_bounds as m60_roomclose112b  # noqa: E402
+import model60_wave112b_chat_idempotency_lock_bounds as m60_chatlock112b  # noqa: E402
+import model60_wave112b_agent_invite_issue_lock_bounds as m60_invitelock112b  # noqa: E402
+import model60_wave112b_reconciler_batch_repair_bounds as m60_reconciler112b  # noqa: E402
+import model60_wave115d_member_integration_bounds as m60_member115d  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -257,6 +266,15 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m59_owner_inbox114d.run_checks(mutate=mutate))
     checks.extend(m59_search109c.run_checks(mutate=mutate))
     checks.extend(m59_landing109c.run_checks(mutate=mutate))
+    checks.extend(m60_roompath112b.run_checks(mutate=mutate))
+    checks.extend(m60_clientkey112b.run_checks(mutate=mutate))
+    checks.extend(m60_listtasks112b.run_checks(mutate=mutate))
+    checks.extend(m60_taskevents112b.run_checks(mutate=mutate))
+    checks.extend(m60_roomclose112b.run_checks(mutate=mutate))
+    checks.extend(m60_chatlock112b.run_checks(mutate=mutate))
+    checks.extend(m60_invitelock112b.run_checks(mutate=mutate))
+    checks.extend(m60_reconciler112b.run_checks(mutate=mutate))
+    checks.extend(m60_member115d.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
