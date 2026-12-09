@@ -181,6 +181,11 @@ import model70_wave124d_connector_trigger_recovery_bounds as m70_connector124d  
 import model70_helper_local_session_security_bounds as m70_helper_session  # noqa: E402
 import model70_frontend_command_palette_inspector_bounds as m70_frontend_palette  # noqa: E402
 import model70_backend_wakeup_ratelimit_concurrency_bounds as m70_backend_wakeup  # noqa: E402
+import model71_wave125d_member_sync_recovery_bounds as m71_member125d  # noqa: E402
+import model71_wave121b_backend_crossmodule_write_bounds as m71_backend121b  # noqa: E402
+import model71_frontend_home_onboarding_privacy_bounds as m71_frontend_home  # noqa: E402
+import model71_member_owner_console_local_security_bounds as m71_owner_console  # noqa: E402
+import model71_frontend_e2ee_draft_session_zero_plaintext_bounds as m71_e2ee_drafts  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -367,6 +372,11 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m70_helper_session.run_checks(mutate=mutate))
     checks.extend(m70_frontend_palette.run_checks(mutate=mutate))
     checks.extend(m70_backend_wakeup.run_checks(mutate=mutate))
+    checks.extend(m71_member125d.run_checks(mutate=mutate))
+    checks.extend(m71_backend121b.run_checks(mutate=mutate))
+    checks.extend(m71_frontend_home.run_checks(mutate=mutate))
+    checks.extend(m71_owner_console.run_checks(mutate=mutate))
+    checks.extend(m71_e2ee_drafts.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:

@@ -20742,6 +20742,706 @@
       "path": "backend/app/auth/rate_limit_fallback.py",
       "meaning": "fallback dirty markers are dropped only when their version still matches the synchronized writeback",
       "found": true
+    },
+    {
+      "id": "m71.calendar-nofollow-private-byte-bound",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/calendar.ts",
+      "meaning": "calendar state reads use no-follow private bounded input",
+      "found": true
+    },
+    {
+      "id": "m71.calendar-json-array-required",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/calendar.ts",
+      "meaning": "calendar state must decode to a JSON array",
+      "found": true
+    },
+    {
+      "id": "m71.calendar-entry-shape-filtered",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/calendar.ts",
+      "meaning": "calendar entries require string start and end fields",
+      "found": true
+    },
+    {
+      "id": "m71.freebusy-invalid-nonoverlap-filtered",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/calendar.ts",
+      "meaning": "free-busy drops invalid or non-overlapping events",
+      "found": true
+    },
+    {
+      "id": "m71.freebusy-clamped-sorted-approved-window",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/calendar.ts",
+      "meaning": "free-busy clamps results to the approved window and sorts them",
+      "found": true
+    },
+    {
+      "id": "m71.hub-settings-nofollow-private-64k",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "Hub room settings use no-follow private 64 KiB input",
+      "found": true
+    },
+    {
+      "id": "m71.hub-settings-version-nonnegative-integer",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "Hub settings versions must be nonnegative integers",
+      "found": true
+    },
+    {
+      "id": "m71.hub-scope-grammar-or-star-bounded",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "Hub rule scopes accept only star or the closed scope grammar",
+      "found": true
+    },
+    {
+      "id": "m71.hub-notes-count-item-bounds",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "Hub rule notes are count and length bounded",
+      "found": true
+    },
+    {
+      "id": "m71.hub-team-markdown-bound",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "Hub team configuration markdown is bounded before use",
+      "found": true
+    },
+    {
+      "id": "m71.team-prompt-nonauthoritative-bounded",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "team configuration prompt text is bounded and marked non-authoritative",
+      "found": true
+    },
+    {
+      "id": "m71.history-start-signal-checked",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "history sync checks cancellation before paging starts",
+      "found": true
+    },
+    {
+      "id": "m71.history-after-fetch-signal-checked",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "history sync checks cancellation after every fetched page",
+      "found": true
+    },
+    {
+      "id": "m71.history-before-restore-signal-checked",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "history sync rechecks cancellation before persisting a page",
+      "found": true
+    },
+    {
+      "id": "m71.history-page-limit-and-max-pages-bounded",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "history paging parameters use closed safe-integer ranges",
+      "found": true
+    },
+    {
+      "id": "m71.connection-seat-signal-passed-history",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "room runtime passes the live seat signal into history sync",
+      "found": true
+    },
+    {
+      "id": "m71.connection-conversation-sync-cancel-checked",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "room runtime checks cancellation after local and room conversation syncs",
+      "found": true
+    },
+    {
+      "id": "m71.outbox-canrun-gate-before-flush",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "outbox flushing is non-reentrant aborted-aware and retry-gated",
+      "found": true
+    },
+    {
+      "id": "m71.outbox-read-or-send-failure-marks-round",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "outbox read failure continues while send failure marks failure and stops ordering",
+      "found": true
+    },
+    {
+      "id": "m71.outbox-final-failure-success-retry-accounting",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "only a clean unaborted outbox round resets retry backoff",
+      "found": true
+    },
+    {
+      "id": "m71.template-unsupported-key-fixed-detail",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "unsupported template house-rule keys use fixed non-reflecting errors",
+      "found": true
+    },
+    {
+      "id": "m71.template-decision-closed-ask-cannot",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "template house-rule decisions are closed to ask or cannot",
+      "found": true
+    },
+    {
+      "id": "m71.template-scope-hard-rules-validated",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "non-wildcard template scopes use the shared hard-forbidden scope validator",
+      "found": true
+    },
+    {
+      "id": "m71.template-house-rules-bounded",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "template house rules enforce scope note count and note length bounds",
+      "found": true
+    },
+    {
+      "id": "m71.template-default-rounds-exact-integer-range",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "template default rounds reject bools and values outside one through sixty-four",
+      "found": true
+    },
+    {
+      "id": "m71.knowledge-requires-authenticated-author",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/knowledge/service.py",
+      "meaning": "knowledge document creation requires an authenticated author id",
+      "found": true
+    },
+    {
+      "id": "m71.knowledge-author-row-required",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/knowledge/service.py",
+      "meaning": "knowledge document creation requires the author row to exist",
+      "found": true
+    },
+    {
+      "id": "m71.knowledge-write-revalidates-member-under-lock",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/knowledge/service.py",
+      "meaning": "knowledge creation revalidates member role at the write serialization point",
+      "found": true
+    },
+    {
+      "id": "m71.knowledge-authorization-before-add-commit",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/knowledge/service.py",
+      "meaning": "knowledge authorization completes before document insertion and commit",
+      "found": true
+    },
+    {
+      "id": "m71.activity-helper-permission-row-for-update",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "helper activity authorization locks the owner permission row on PostgreSQL",
+      "found": true
+    },
+    {
+      "id": "m71.activity-helper-owner-role-rechecked-under-lock",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "helper activity rereads owner or member role from the locked row",
+      "found": true
+    },
+    {
+      "id": "m71.activity-locked-permission-feeds-actor-allowlist",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "helper actor allowlists are derived from the locked permission row address",
+      "found": true
+    },
+    {
+      "id": "m71.service-common-permission-for-update",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/helper/service_common.py",
+      "meaning": "the shared room permission helper locks rows on PostgreSQL",
+      "found": true
+    },
+    {
+      "id": "m71.manage-gate-room-lock-before-permission",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "seat management takes the room lifecycle lock before reading permission",
+      "found": true
+    },
+    {
+      "id": "m71.create-seat-helper-lock-before-room-lock",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "seat creation locks the helper row before the room lifecycle row",
+      "found": true
+    },
+    {
+      "id": "m71.create-seat-revoked-helper-rechecked",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "seat creation rejects a freshly reread revoked helper before room writes",
+      "found": true
+    },
+    {
+      "id": "m71.mark-group-added-gate-before-conditional-write",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "group-added uses the manage gate before its conditional pending update",
+      "found": true
+    },
+    {
+      "id": "m71.pause-gate-before-write",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "seat pause and resume use the manage gate before mutation and commit",
+      "found": true
+    },
+    {
+      "id": "m71.helper-workstate-locked-owner-role-before-write",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "helper work-state writes recheck the locked owner permission immediately before writing",
+      "found": true
+    },
+    {
+      "id": "m71.user-workstate-manage-and-state-gates-before-write",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "user work-state writes pass manage removed and paused gates before writing",
+      "found": true
+    },
+    {
+      "id": "m71.assistant-href-encodes-room-seat",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/lib/domain/homeTriage.ts",
+      "meaning": "assistant focus links encode room and seat ids",
+      "found": true
+    },
+    {
+      "id": "m71.working-excludes-viewer",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/lib/domain/homeTriage.ts",
+      "meaning": "working assistant rows exclude viewer-only rooms",
+      "found": true
+    },
+    {
+      "id": "m71.working-state-exact",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/lib/domain/homeTriage.ts",
+      "meaning": "working assistant rows admit only exact working states",
+      "found": true
+    },
+    {
+      "id": "m71.working-sort-time-then-id",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/lib/domain/homeTriage.ts",
+      "meaning": "working assistant ordering is newest first with id tie-break",
+      "found": true
+    },
+    {
+      "id": "m71.completion-kind-allowlist",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/lib/domain/homeTriage.ts",
+      "meaning": "completion rows use a closed kind allowlist",
+      "found": true
+    },
+    {
+      "id": "m71.completion-status-allowlist",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/lib/domain/homeTriage.ts",
+      "meaning": "completion rows reject non-success statuses",
+      "found": true
+    },
+    {
+      "id": "m71.completion-excludes-viewer",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/lib/domain/homeTriage.ts",
+      "meaning": "completion rows exclude viewer-only rooms",
+      "found": true
+    },
+    {
+      "id": "m71.completion-limit-applied",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/lib/domain/homeTriage.ts",
+      "meaning": "completion rows are sorted then bounded to the requested limit",
+      "found": true
+    },
+    {
+      "id": "m71.latest-activity-one-per-room",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/lib/domain/homeTriage.ts",
+      "meaning": "room pulse keeps only the latest activity row per room",
+      "found": true
+    },
+    {
+      "id": "m71.pulse-duplicate-suppressed",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/lib/domain/homeTriage.ts",
+      "meaning": "room pulse suppresses duplicate completion metadata",
+      "found": true
+    },
+    {
+      "id": "m71.pulse-sorted-bounded",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/lib/domain/homeTriage.ts",
+      "meaning": "room pulse output is sorted newest first and bounded",
+      "found": true
+    },
+    {
+      "id": "m71.triage-pulse-empty-hidden",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/components/home/HomeAttention.tsx",
+      "meaning": "the triage pulse renders nothing when all lanes are empty",
+      "found": true
+    },
+    {
+      "id": "m71.triage-lanes-display-bounded",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/components/home/HomeAttention.tsx",
+      "meaning": "working and recent lanes mount at most two rows each",
+      "found": true
+    },
+    {
+      "id": "m71.attention-expansion-pruned",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/components/home/HomeAttention.tsx",
+      "meaning": "expanded attention state is cleared when the item disappears or selection starts",
+      "found": true
+    },
+    {
+      "id": "m71.batch-toggle-requires-two-items",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/components/home/HomeAttention.tsx",
+      "meaning": "batch processing is offered only when at least two attention items exist",
+      "found": true
+    },
+    {
+      "id": "m71.error-report-shared-path-redacted",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/components/ErrorBoundary.tsx",
+      "meaning": "error reports hide shared-room path suffixes",
+      "found": true
+    },
+    {
+      "id": "m71.error-type-closed-shape",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/components/ErrorBoundary.tsx",
+      "meaning": "copied error types use a closed alphanumeric shape or plain Error",
+      "found": true
+    },
+    {
+      "id": "m71.invite-target-only-path-or-http",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/pages/OnboardingPage.tsx",
+      "meaning": "onboarding invite links accept only local paths or HTTP(S) URLs",
+      "found": true
+    },
+    {
+      "id": "m71.invite-room-path-exact-reencoded",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/pages/OnboardingPage.tsx",
+      "meaning": "onboarding invite targets require an exact room path and re-encode ids and tokens",
+      "found": true
+    },
+    {
+      "id": "m71.onboarding-progress-live-seats-and-humans",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/pages/OnboardingPage.tsx",
+      "meaning": "onboarding completion requires a non-removed seat and more than one human member",
+      "found": true
+    },
+    {
+      "id": "m71.console-csp-sha256-framing",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "owner console HTML uses a sha256 script CSP with framing and base-uri closed",
+      "found": true
+    },
+    {
+      "id": "m71.state-consents-redacted",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "unauthenticated state lists consents only through parameter redaction",
+      "found": true
+    },
+    {
+      "id": "m71.state-inbox-redacted",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "unauthenticated state lists inbox entries only through payload redaction",
+      "found": true
+    },
+    {
+      "id": "m71.state-ledger-reason-sanitized",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "unauthenticated state ledger entries pass through reason sanitization",
+      "found": true
+    },
+    {
+      "id": "m71.secret-params-never-preview-content",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "secret parameter keys render only lengths counts or types",
+      "found": true
+    },
+    {
+      "id": "m71.inbox-full-requires-owner",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "full inbox disclosure requires the owner header",
+      "found": true
+    },
+    {
+      "id": "m71.consent-detail-requires-owner",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "full consent parameters require the owner header",
+      "found": true
+    },
+    {
+      "id": "m71.observer-write-routes-readonly",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "observer role cannot submit requests action requests or tasks",
+      "found": true
+    },
+    {
+      "id": "m71.connect-approve-redirect-before-fetch",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "connect approval validates redirect before connector fetch or grant issuance",
+      "found": true
+    },
+    {
+      "id": "m71.connect-deny-redirect-before-ledger",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "connect denial validates redirect before ledger write or redirect construction",
+      "found": true
+    },
+    {
+      "id": "m71.accounts-get-requires-owner",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "account metadata reads including GET require the owner header",
+      "found": true
+    },
+    {
+      "id": "m71.account-cred-path-before-write",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "account credential paths are shape validated before secure credential writes",
+      "found": true
+    },
+    {
+      "id": "m71.account-cred-write-failure-rolls-back",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "failed credential writes remove the newly registered account row",
+      "found": true
+    },
+    {
+      "id": "m71.shared-cred-file-preserved",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "account deletion removes a credential file only when no remaining account uses it",
+      "found": true
+    },
+    {
+      "id": "m71.triggers-get-requires-owner",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "trigger metadata reads including GET require the owner header",
+      "found": true
+    },
+    {
+      "id": "m71.trigger-list-hides-seen-ids",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "trigger lists hide seen id arrays and expose only counts",
+      "found": true
+    },
+    {
+      "id": "m71.trigger-validation-before-add-refresh",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "trigger writes validate policy before insertion and refresh after mutation",
+      "found": true
+    },
+    {
+      "id": "m71.activity-query-bounds-validated",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "activity query limits filters and dates are bounded and validated before reads",
+      "found": true
+    },
+    {
+      "id": "m71.activity-anchor-verified-before-use",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "activity ledger checkpoints must verify for this self address before use",
+      "found": true
+    },
+    {
+      "id": "m71.activity-response-sanitized-event-id-exact",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "activity responses sanitize reasons and mint event ids only for positive integer sequences with hashes",
+      "found": true
+    },
+    {
+      "id": "m71.legacy-startup-scrub-both-storages",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "module startup removes legacy XMTP keys from both browser storage areas",
+      "found": true
+    },
+    {
+      "id": "m71.legacy-migration-memory-only",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "legacy migration keeps key material only in page memory or a WeakMap",
+      "found": true
+    },
+    {
+      "id": "m71.legacy-migration-finish-scrubs",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "finishing legacy migration clears memory copies and scrubs durable storage",
+      "found": true
+    },
+    {
+      "id": "m71.lock-generation-fresh-random",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "lock invalidation generations use fresh random values",
+      "found": true
+    },
+    {
+      "id": "m71.lock-persisted-generation-before-broadcast",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "lock writes the durable generation before broadcasting invalidation",
+      "found": true
+    },
+    {
+      "id": "m71.invalidation-generation-deduplicated",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "already-delivered invalidation generations are not replayed",
+      "found": true
+    },
+    {
+      "id": "m71.invalidation-clears-key-before-listeners",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "session invalidation clears key material and waiting draft before listeners run",
+      "found": true
+    },
+    {
+      "id": "m71.cross-tab-legacy-write-rescrubbed",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "cross-tab writes of legacy key storage are scrubbed again",
+      "found": true
+    },
+    {
+      "id": "m71.visible-pageshow-reconciles-durable-generations",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "pageshow and visibility restoration reconcile durable lock and logout generations",
+      "found": true
+    },
+    {
+      "id": "m71.clear-key-nulls-identity-and-migration",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "clearing the unlocked key also clears identity and pending migration material",
+      "found": true
+    },
+    {
+      "id": "m71.draft-generation-key-encoded-identity",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "draft generation keys lowercase and URL-encode the identity",
+      "found": true
+    },
+    {
+      "id": "m71.draft-generation-safe-nonnegative",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "stored draft generations must be safe nonnegative integers",
+      "found": true
+    },
+    {
+      "id": "m71.device-entropy-zeroed-after-import",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "device HKDF entropy is zeroed after import attempt",
+      "found": true
+    },
+    {
+      "id": "m71.device-key-first-write-winner-reread",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "device key persistence uses add and rereads the first-write winner after conflict",
+      "found": true
+    },
+    {
+      "id": "m71.device-key-delete-all-generations-close",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "device key deletion removes every generation-prefixed key and closes the database",
+      "found": true
+    },
+    {
+      "id": "m71.identity-generation-max-memory-durable",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "identity generation is the maximum of memory and durable generations",
+      "found": true
+    },
+    {
+      "id": "m71.device-key-waits-deletion-rechecks-active-generation",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "device key loading waits for deletion and rejects stale inactive generations",
+      "found": true
+    },
+    {
+      "id": "m71.draft-hkdf-binds-identity-generation",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "draft key derivation binds lowercase identity and generation in HKDF info",
+      "found": true
+    },
+    {
+      "id": "m71.fallback-material-random-zeroed",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "fallback draft material is random thirty-two bytes and the source bytes are zeroed",
+      "found": true
+    },
+    {
+      "id": "m71.retire-closes-handles-clears-keys",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "retiring an identity closes handles clears key material caches and queues device deletion",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -75721,6 +76421,1306 @@
       "shortest_counterexample": "1. commit the modeled Wave 127A production boundary  →  model70[ratelimit-dirty-drop-version-matched, facts=('guard-broken:ratelimit-dirty-drop-version-matched', 'risk:stale-writeback-unblocks-newer-local-attempts'), outcome=mutation]\nviolation-state: model70[ratelimit-dirty-drop-version-matched, facts=('guard-broken:ratelimit-dirty-drop-version-matched', 'risk:stale-writeback-unblocks-newer-local-attempts'), outcome=mutation]",
       "counterexample_actions": [
         "commit the modeled Wave 127A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary/calendar-nofollow-private-byte-bound-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: calendar state reads use no-follow private bounded input",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[calendar-nofollow-private-byte-bound, facts=('guard-broken:calendar-nofollow-private-byte-bound', 'risk:calendar-nofollow-private-byte-bound-boundary-broken'), outcome=mutation]\nviolation-state: model71[calendar-nofollow-private-byte-bound, facts=('guard-broken:calendar-nofollow-private-byte-bound', 'risk:calendar-nofollow-private-byte-bound-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary/calendar-json-array-required-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: calendar state must decode to a JSON array",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[calendar-json-array-required, facts=('guard-broken:calendar-json-array-required', 'risk:calendar-json-array-required-boundary-broken'), outcome=mutation]\nviolation-state: model71[calendar-json-array-required, facts=('guard-broken:calendar-json-array-required', 'risk:calendar-json-array-required-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary/calendar-entry-shape-filtered-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: calendar entries require string start and end fields",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[calendar-entry-shape-filtered, facts=('guard-broken:calendar-entry-shape-filtered', 'risk:calendar-entry-shape-filtered-boundary-broken'), outcome=mutation]\nviolation-state: model71[calendar-entry-shape-filtered, facts=('guard-broken:calendar-entry-shape-filtered', 'risk:calendar-entry-shape-filtered-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary/freebusy-invalid-nonoverlap-filtered-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: free-busy drops invalid or non-overlapping events",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[freebusy-invalid-nonoverlap-filtered, facts=('guard-broken:freebusy-invalid-nonoverlap-filtered', 'risk:freebusy-invalid-nonoverlap-filtered-boundary-broken'), outcome=mutation]\nviolation-state: model71[freebusy-invalid-nonoverlap-filtered, facts=('guard-broken:freebusy-invalid-nonoverlap-filtered', 'risk:freebusy-invalid-nonoverlap-filtered-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary/freebusy-clamped-sorted-approved-window-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: free-busy clamps results to the approved window and sorts them",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[freebusy-clamped-sorted-approved-window, facts=('guard-broken:freebusy-clamped-sorted-approved-window', 'risk:freebusy-clamped-sorted-approved-window-boundary-broken'), outcome=mutation]\nviolation-state: model71[freebusy-clamped-sorted-approved-window, facts=('guard-broken:freebusy-clamped-sorted-approved-window', 'risk:freebusy-clamped-sorted-approved-window-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary/hub-settings-nofollow-private-64k-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Hub room settings use no-follow private 64 KiB input",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[hub-settings-nofollow-private-64k, facts=('guard-broken:hub-settings-nofollow-private-64k', 'risk:hub-settings-nofollow-private-64k-boundary-broken'), outcome=mutation]\nviolation-state: model71[hub-settings-nofollow-private-64k, facts=('guard-broken:hub-settings-nofollow-private-64k', 'risk:hub-settings-nofollow-private-64k-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary/hub-settings-version-nonnegative-integer-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Hub settings versions must be nonnegative integers",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[hub-settings-version-nonnegative-integer, facts=('guard-broken:hub-settings-version-nonnegative-integer', 'risk:hub-settings-version-nonnegative-integer-boundary-broken'), outcome=mutation]\nviolation-state: model71[hub-settings-version-nonnegative-integer, facts=('guard-broken:hub-settings-version-nonnegative-integer', 'risk:hub-settings-version-nonnegative-integer-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary/hub-scope-grammar-or-star-bounded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Hub rule scopes accept only star or the closed scope grammar",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[hub-scope-grammar-or-star-bounded, facts=('guard-broken:hub-scope-grammar-or-star-bounded', 'risk:hub-scope-grammar-or-star-bounded-boundary-broken'), outcome=mutation]\nviolation-state: model71[hub-scope-grammar-or-star-bounded, facts=('guard-broken:hub-scope-grammar-or-star-bounded', 'risk:hub-scope-grammar-or-star-bounded-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary/hub-notes-count-item-bounds-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Hub rule notes are count and length bounded",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[hub-notes-count-item-bounds, facts=('guard-broken:hub-notes-count-item-bounds', 'risk:hub-notes-count-item-bounds-boundary-broken'), outcome=mutation]\nviolation-state: model71[hub-notes-count-item-bounds, facts=('guard-broken:hub-notes-count-item-bounds', 'risk:hub-notes-count-item-bounds-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary/hub-team-markdown-bound-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Hub team configuration markdown is bounded before use",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[hub-team-markdown-bound, facts=('guard-broken:hub-team-markdown-bound', 'risk:hub-team-markdown-bound-boundary-broken'), outcome=mutation]\nviolation-state: model71[hub-team-markdown-bound, facts=('guard-broken:hub-team-markdown-bound', 'risk:hub-team-markdown-bound-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary/team-prompt-nonauthoritative-bounded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: team configuration prompt text is bounded and marked non-authoritative",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[team-prompt-nonauthoritative-bounded, facts=('guard-broken:team-prompt-nonauthoritative-bounded', 'risk:team-prompt-nonauthoritative-bounded-boundary-broken'), outcome=mutation]\nviolation-state: model71[team-prompt-nonauthoritative-bounded, facts=('guard-broken:team-prompt-nonauthoritative-bounded', 'risk:team-prompt-nonauthoritative-bounded-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary/history-start-signal-checked-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: history sync checks cancellation before paging starts",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[history-start-signal-checked, facts=('guard-broken:history-start-signal-checked', 'risk:history-start-signal-checked-boundary-broken'), outcome=mutation]\nviolation-state: model71[history-start-signal-checked, facts=('guard-broken:history-start-signal-checked', 'risk:history-start-signal-checked-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary/history-after-fetch-signal-checked-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: history sync checks cancellation after every fetched page",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[history-after-fetch-signal-checked, facts=('guard-broken:history-after-fetch-signal-checked', 'risk:history-after-fetch-signal-checked-boundary-broken'), outcome=mutation]\nviolation-state: model71[history-after-fetch-signal-checked, facts=('guard-broken:history-after-fetch-signal-checked', 'risk:history-after-fetch-signal-checked-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary/history-before-restore-signal-checked-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: history sync rechecks cancellation before persisting a page",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[history-before-restore-signal-checked, facts=('guard-broken:history-before-restore-signal-checked', 'risk:history-before-restore-signal-checked-boundary-broken'), outcome=mutation]\nviolation-state: model71[history-before-restore-signal-checked, facts=('guard-broken:history-before-restore-signal-checked', 'risk:history-before-restore-signal-checked-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary/history-page-limit-and-max-pages-bounded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: history paging parameters use closed safe-integer ranges",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[history-page-limit-and-max-pages-bounded, facts=('guard-broken:history-page-limit-and-max-pages-bounded', 'risk:history-page-limit-and-max-pages-bounded-boundary-broken'), outcome=mutation]\nviolation-state: model71[history-page-limit-and-max-pages-bounded, facts=('guard-broken:history-page-limit-and-max-pages-bounded', 'risk:history-page-limit-and-max-pages-bounded-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary/connection-seat-signal-passed-history-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: room runtime passes the live seat signal into history sync",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[connection-seat-signal-passed-history, facts=('guard-broken:connection-seat-signal-passed-history', 'risk:connection-seat-signal-passed-history-boundary-broken'), outcome=mutation]\nviolation-state: model71[connection-seat-signal-passed-history, facts=('guard-broken:connection-seat-signal-passed-history', 'risk:connection-seat-signal-passed-history-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary/connection-conversation-sync-cancel-checked-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: room runtime checks cancellation after local and room conversation syncs",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[connection-conversation-sync-cancel-checked, facts=('guard-broken:connection-conversation-sync-cancel-checked', 'risk:connection-conversation-sync-cancel-checked-boundary-broken'), outcome=mutation]\nviolation-state: model71[connection-conversation-sync-cancel-checked, facts=('guard-broken:connection-conversation-sync-cancel-checked', 'risk:connection-conversation-sync-cancel-checked-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary/outbox-canrun-gate-before-flush-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: outbox flushing is non-reentrant aborted-aware and retry-gated",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[outbox-canrun-gate-before-flush, facts=('guard-broken:outbox-canrun-gate-before-flush', 'risk:outbox-canrun-gate-before-flush-boundary-broken'), outcome=mutation]\nviolation-state: model71[outbox-canrun-gate-before-flush, facts=('guard-broken:outbox-canrun-gate-before-flush', 'risk:outbox-canrun-gate-before-flush-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary/outbox-read-or-send-failure-marks-round-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: outbox read failure continues while send failure marks failure and stops ordering",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[outbox-read-or-send-failure-marks-round, facts=('guard-broken:outbox-read-or-send-failure-marks-round', 'risk:outbox-read-or-send-failure-marks-round-boundary-broken'), outcome=mutation]\nviolation-state: model71[outbox-read-or-send-failure-marks-round, facts=('guard-broken:outbox-read-or-send-failure-marks-round', 'risk:outbox-read-or-send-failure-marks-round-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary/outbox-final-failure-success-retry-accounting-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: only a clean unaborted outbox round resets retry backoff",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[outbox-final-failure-success-retry-accounting, facts=('guard-broken:outbox-final-failure-success-retry-accounting', 'risk:outbox-final-failure-success-retry-accounting-boundary-broken'), outcome=mutation]\nviolation-state: model71[outbox-final-failure-success-retry-accounting, facts=('guard-broken:outbox-final-failure-success-retry-accounting', 'risk:outbox-final-failure-success-retry-accounting-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary/template-unsupported-key-fixed-detail-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: unsupported template house-rule keys use fixed non-reflecting errors",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[template-unsupported-key-fixed-detail, facts=('guard-broken:template-unsupported-key-fixed-detail', 'risk:template-unsupported-key-fixed-detail-boundary-broken'), outcome=mutation]\nviolation-state: model71[template-unsupported-key-fixed-detail, facts=('guard-broken:template-unsupported-key-fixed-detail', 'risk:template-unsupported-key-fixed-detail-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary/template-decision-closed-ask-cannot-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: template house-rule decisions are closed to ask or cannot",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[template-decision-closed-ask-cannot, facts=('guard-broken:template-decision-closed-ask-cannot', 'risk:template-decision-closed-ask-cannot-boundary-broken'), outcome=mutation]\nviolation-state: model71[template-decision-closed-ask-cannot, facts=('guard-broken:template-decision-closed-ask-cannot', 'risk:template-decision-closed-ask-cannot-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary/template-scope-hard-rules-validated-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: non-wildcard template scopes use the shared hard-forbidden scope validator",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[template-scope-hard-rules-validated, facts=('guard-broken:template-scope-hard-rules-validated', 'risk:template-scope-hard-rules-validated-boundary-broken'), outcome=mutation]\nviolation-state: model71[template-scope-hard-rules-validated, facts=('guard-broken:template-scope-hard-rules-validated', 'risk:template-scope-hard-rules-validated-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary/template-house-rules-bounded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: template house rules enforce scope note count and note length bounds",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[template-house-rules-bounded, facts=('guard-broken:template-house-rules-bounded', 'risk:template-house-rules-bounded-boundary-broken'), outcome=mutation]\nviolation-state: model71[template-house-rules-bounded, facts=('guard-broken:template-house-rules-bounded', 'risk:template-house-rules-bounded-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary/template-default-rounds-exact-integer-range-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: template default rounds reject bools and values outside one through sixty-four",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[template-default-rounds-exact-integer-range, facts=('guard-broken:template-default-rounds-exact-integer-range', 'risk:template-default-rounds-exact-integer-range-boundary-broken'), outcome=mutation]\nviolation-state: model71[template-default-rounds-exact-integer-range, facts=('guard-broken:template-default-rounds-exact-integer-range', 'risk:template-default-rounds-exact-integer-range-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary/knowledge-requires-authenticated-author-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: knowledge document creation requires an authenticated author id",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[knowledge-requires-authenticated-author, facts=('guard-broken:knowledge-requires-authenticated-author', 'risk:knowledge-requires-authenticated-author-boundary-broken'), outcome=mutation]\nviolation-state: model71[knowledge-requires-authenticated-author, facts=('guard-broken:knowledge-requires-authenticated-author', 'risk:knowledge-requires-authenticated-author-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary/knowledge-author-row-required-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: knowledge document creation requires the author row to exist",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[knowledge-author-row-required, facts=('guard-broken:knowledge-author-row-required', 'risk:knowledge-author-row-required-boundary-broken'), outcome=mutation]\nviolation-state: model71[knowledge-author-row-required, facts=('guard-broken:knowledge-author-row-required', 'risk:knowledge-author-row-required-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary/knowledge-write-revalidates-member-under-lock-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: knowledge creation revalidates member role at the write serialization point",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[knowledge-write-revalidates-member-under-lock, facts=('guard-broken:knowledge-write-revalidates-member-under-lock', 'risk:knowledge-write-revalidates-member-under-lock-boundary-broken'), outcome=mutation]\nviolation-state: model71[knowledge-write-revalidates-member-under-lock, facts=('guard-broken:knowledge-write-revalidates-member-under-lock', 'risk:knowledge-write-revalidates-member-under-lock-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary/knowledge-authorization-before-add-commit-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: knowledge authorization completes before document insertion and commit",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[knowledge-authorization-before-add-commit, facts=('guard-broken:knowledge-authorization-before-add-commit', 'risk:knowledge-authorization-before-add-commit-boundary-broken'), outcome=mutation]\nviolation-state: model71[knowledge-authorization-before-add-commit, facts=('guard-broken:knowledge-authorization-before-add-commit', 'risk:knowledge-authorization-before-add-commit-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary/activity-helper-permission-row-for-update-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: helper activity authorization locks the owner permission row on PostgreSQL",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[activity-helper-permission-row-for-update, facts=('guard-broken:activity-helper-permission-row-for-update', 'risk:activity-helper-permission-row-for-update-boundary-broken'), outcome=mutation]\nviolation-state: model71[activity-helper-permission-row-for-update, facts=('guard-broken:activity-helper-permission-row-for-update', 'risk:activity-helper-permission-row-for-update-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary/activity-helper-owner-role-rechecked-under-lock-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: helper activity rereads owner or member role from the locked row",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[activity-helper-owner-role-rechecked-under-lock, facts=('guard-broken:activity-helper-owner-role-rechecked-under-lock', 'risk:activity-helper-owner-role-rechecked-under-lock-boundary-broken'), outcome=mutation]\nviolation-state: model71[activity-helper-owner-role-rechecked-under-lock, facts=('guard-broken:activity-helper-owner-role-rechecked-under-lock', 'risk:activity-helper-owner-role-rechecked-under-lock-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary/activity-locked-permission-feeds-actor-allowlist-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: helper actor allowlists are derived from the locked permission row address",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[activity-locked-permission-feeds-actor-allowlist, facts=('guard-broken:activity-locked-permission-feeds-actor-allowlist', 'risk:activity-locked-permission-feeds-actor-allowlist-boundary-broken'), outcome=mutation]\nviolation-state: model71[activity-locked-permission-feeds-actor-allowlist, facts=('guard-broken:activity-locked-permission-feeds-actor-allowlist', 'risk:activity-locked-permission-feeds-actor-allowlist-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary/service-common-permission-for-update-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the shared room permission helper locks rows on PostgreSQL",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[service-common-permission-for-update, facts=('guard-broken:service-common-permission-for-update', 'risk:service-common-permission-for-update-boundary-broken'), outcome=mutation]\nviolation-state: model71[service-common-permission-for-update, facts=('guard-broken:service-common-permission-for-update', 'risk:service-common-permission-for-update-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary/manage-gate-room-lock-before-permission-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: seat management takes the room lifecycle lock before reading permission",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[manage-gate-room-lock-before-permission, facts=('guard-broken:manage-gate-room-lock-before-permission', 'risk:manage-gate-room-lock-before-permission-boundary-broken'), outcome=mutation]\nviolation-state: model71[manage-gate-room-lock-before-permission, facts=('guard-broken:manage-gate-room-lock-before-permission', 'risk:manage-gate-room-lock-before-permission-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary/create-seat-helper-lock-before-room-lock-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: seat creation locks the helper row before the room lifecycle row",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[create-seat-helper-lock-before-room-lock, facts=('guard-broken:create-seat-helper-lock-before-room-lock', 'risk:create-seat-helper-lock-before-room-lock-boundary-broken'), outcome=mutation]\nviolation-state: model71[create-seat-helper-lock-before-room-lock, facts=('guard-broken:create-seat-helper-lock-before-room-lock', 'risk:create-seat-helper-lock-before-room-lock-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary/create-seat-revoked-helper-rechecked-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: seat creation rejects a freshly reread revoked helper before room writes",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[create-seat-revoked-helper-rechecked, facts=('guard-broken:create-seat-revoked-helper-rechecked', 'risk:create-seat-revoked-helper-rechecked-boundary-broken'), outcome=mutation]\nviolation-state: model71[create-seat-revoked-helper-rechecked, facts=('guard-broken:create-seat-revoked-helper-rechecked', 'risk:create-seat-revoked-helper-rechecked-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary/mark-group-added-gate-before-conditional-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: group-added uses the manage gate before its conditional pending update",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[mark-group-added-gate-before-conditional-write, facts=('guard-broken:mark-group-added-gate-before-conditional-write', 'risk:mark-group-added-gate-before-conditional-write-boundary-broken'), outcome=mutation]\nviolation-state: model71[mark-group-added-gate-before-conditional-write, facts=('guard-broken:mark-group-added-gate-before-conditional-write', 'risk:mark-group-added-gate-before-conditional-write-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary/pause-gate-before-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: seat pause and resume use the manage gate before mutation and commit",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[pause-gate-before-write, facts=('guard-broken:pause-gate-before-write', 'risk:pause-gate-before-write-boundary-broken'), outcome=mutation]\nviolation-state: model71[pause-gate-before-write, facts=('guard-broken:pause-gate-before-write', 'risk:pause-gate-before-write-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary/helper-workstate-locked-owner-role-before-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: helper work-state writes recheck the locked owner permission immediately before writing",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[helper-workstate-locked-owner-role-before-write, facts=('guard-broken:helper-workstate-locked-owner-role-before-write', 'risk:helper-workstate-locked-owner-role-before-write-boundary-broken'), outcome=mutation]\nviolation-state: model71[helper-workstate-locked-owner-role-before-write, facts=('guard-broken:helper-workstate-locked-owner-role-before-write', 'risk:helper-workstate-locked-owner-role-before-write-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary/user-workstate-manage-and-state-gates-before-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: user work-state writes pass manage removed and paused gates before writing",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[user-workstate-manage-and-state-gates-before-write, facts=('guard-broken:user-workstate-manage-and-state-gates-before-write', 'risk:user-workstate-manage-and-state-gates-before-write-boundary-broken'), outcome=mutation]\nviolation-state: model71[user-workstate-manage-and-state-gates-before-write, facts=('guard-broken:user-workstate-manage-and-state-gates-before-write', 'risk:user-workstate-manage-and-state-gates-before-write-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary/assistant-href-encodes-room-seat-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: assistant focus links encode room and seat ids",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[assistant-href-encodes-room-seat, facts=('guard-broken:assistant-href-encodes-room-seat', 'risk:assistant-href-encodes-room-seat-boundary-broken'), outcome=mutation]\nviolation-state: model71[assistant-href-encodes-room-seat, facts=('guard-broken:assistant-href-encodes-room-seat', 'risk:assistant-href-encodes-room-seat-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary/working-excludes-viewer-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: working assistant rows exclude viewer-only rooms",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[working-excludes-viewer, facts=('guard-broken:working-excludes-viewer', 'risk:working-excludes-viewer-boundary-broken'), outcome=mutation]\nviolation-state: model71[working-excludes-viewer, facts=('guard-broken:working-excludes-viewer', 'risk:working-excludes-viewer-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary/working-state-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: working assistant rows admit only exact working states",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[working-state-exact, facts=('guard-broken:working-state-exact', 'risk:working-state-exact-boundary-broken'), outcome=mutation]\nviolation-state: model71[working-state-exact, facts=('guard-broken:working-state-exact', 'risk:working-state-exact-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary/working-sort-time-then-id-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: working assistant ordering is newest first with id tie-break",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[working-sort-time-then-id, facts=('guard-broken:working-sort-time-then-id', 'risk:working-sort-time-then-id-boundary-broken'), outcome=mutation]\nviolation-state: model71[working-sort-time-then-id, facts=('guard-broken:working-sort-time-then-id', 'risk:working-sort-time-then-id-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary/completion-kind-allowlist-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: completion rows use a closed kind allowlist",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[completion-kind-allowlist, facts=('guard-broken:completion-kind-allowlist', 'risk:completion-kind-allowlist-boundary-broken'), outcome=mutation]\nviolation-state: model71[completion-kind-allowlist, facts=('guard-broken:completion-kind-allowlist', 'risk:completion-kind-allowlist-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary/completion-status-allowlist-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: completion rows reject non-success statuses",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[completion-status-allowlist, facts=('guard-broken:completion-status-allowlist', 'risk:completion-status-allowlist-boundary-broken'), outcome=mutation]\nviolation-state: model71[completion-status-allowlist, facts=('guard-broken:completion-status-allowlist', 'risk:completion-status-allowlist-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary/completion-excludes-viewer-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: completion rows exclude viewer-only rooms",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[completion-excludes-viewer, facts=('guard-broken:completion-excludes-viewer', 'risk:completion-excludes-viewer-boundary-broken'), outcome=mutation]\nviolation-state: model71[completion-excludes-viewer, facts=('guard-broken:completion-excludes-viewer', 'risk:completion-excludes-viewer-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary/completion-limit-applied-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: completion rows are sorted then bounded to the requested limit",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[completion-limit-applied, facts=('guard-broken:completion-limit-applied', 'risk:completion-limit-applied-boundary-broken'), outcome=mutation]\nviolation-state: model71[completion-limit-applied, facts=('guard-broken:completion-limit-applied', 'risk:completion-limit-applied-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary/latest-activity-one-per-room-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: room pulse keeps only the latest activity row per room",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[latest-activity-one-per-room, facts=('guard-broken:latest-activity-one-per-room', 'risk:latest-activity-one-per-room-boundary-broken'), outcome=mutation]\nviolation-state: model71[latest-activity-one-per-room, facts=('guard-broken:latest-activity-one-per-room', 'risk:latest-activity-one-per-room-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary/pulse-duplicate-suppressed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: room pulse suppresses duplicate completion metadata",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[pulse-duplicate-suppressed, facts=('guard-broken:pulse-duplicate-suppressed', 'risk:pulse-duplicate-suppressed-boundary-broken'), outcome=mutation]\nviolation-state: model71[pulse-duplicate-suppressed, facts=('guard-broken:pulse-duplicate-suppressed', 'risk:pulse-duplicate-suppressed-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary/pulse-sorted-bounded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: room pulse output is sorted newest first and bounded",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[pulse-sorted-bounded, facts=('guard-broken:pulse-sorted-bounded', 'risk:pulse-sorted-bounded-boundary-broken'), outcome=mutation]\nviolation-state: model71[pulse-sorted-bounded, facts=('guard-broken:pulse-sorted-bounded', 'risk:pulse-sorted-bounded-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary/triage-pulse-empty-hidden-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the triage pulse renders nothing when all lanes are empty",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[triage-pulse-empty-hidden, facts=('guard-broken:triage-pulse-empty-hidden', 'risk:triage-pulse-empty-hidden-boundary-broken'), outcome=mutation]\nviolation-state: model71[triage-pulse-empty-hidden, facts=('guard-broken:triage-pulse-empty-hidden', 'risk:triage-pulse-empty-hidden-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary/triage-lanes-display-bounded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: working and recent lanes mount at most two rows each",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[triage-lanes-display-bounded, facts=('guard-broken:triage-lanes-display-bounded', 'risk:triage-lanes-display-bounded-boundary-broken'), outcome=mutation]\nviolation-state: model71[triage-lanes-display-bounded, facts=('guard-broken:triage-lanes-display-bounded', 'risk:triage-lanes-display-bounded-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary/attention-expansion-pruned-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: expanded attention state is cleared when the item disappears or selection starts",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[attention-expansion-pruned, facts=('guard-broken:attention-expansion-pruned', 'risk:attention-expansion-pruned-boundary-broken'), outcome=mutation]\nviolation-state: model71[attention-expansion-pruned, facts=('guard-broken:attention-expansion-pruned', 'risk:attention-expansion-pruned-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary/batch-toggle-requires-two-items-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: batch processing is offered only when at least two attention items exist",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[batch-toggle-requires-two-items, facts=('guard-broken:batch-toggle-requires-two-items', 'risk:batch-toggle-requires-two-items-boundary-broken'), outcome=mutation]\nviolation-state: model71[batch-toggle-requires-two-items, facts=('guard-broken:batch-toggle-requires-two-items', 'risk:batch-toggle-requires-two-items-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary/error-report-shared-path-redacted-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: error reports hide shared-room path suffixes",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[error-report-shared-path-redacted, facts=('guard-broken:error-report-shared-path-redacted', 'risk:error-report-shared-path-redacted-boundary-broken'), outcome=mutation]\nviolation-state: model71[error-report-shared-path-redacted, facts=('guard-broken:error-report-shared-path-redacted', 'risk:error-report-shared-path-redacted-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary/error-type-closed-shape-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: copied error types use a closed alphanumeric shape or plain Error",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[error-type-closed-shape, facts=('guard-broken:error-type-closed-shape', 'risk:error-type-closed-shape-boundary-broken'), outcome=mutation]\nviolation-state: model71[error-type-closed-shape, facts=('guard-broken:error-type-closed-shape', 'risk:error-type-closed-shape-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary/invite-target-only-path-or-http-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: onboarding invite links accept only local paths or HTTP(S) URLs",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[invite-target-only-path-or-http, facts=('guard-broken:invite-target-only-path-or-http', 'risk:invite-target-only-path-or-http-boundary-broken'), outcome=mutation]\nviolation-state: model71[invite-target-only-path-or-http, facts=('guard-broken:invite-target-only-path-or-http', 'risk:invite-target-only-path-or-http-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary/invite-room-path-exact-reencoded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: onboarding invite targets require an exact room path and re-encode ids and tokens",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[invite-room-path-exact-reencoded, facts=('guard-broken:invite-room-path-exact-reencoded', 'risk:invite-room-path-exact-reencoded-boundary-broken'), outcome=mutation]\nviolation-state: model71[invite-room-path-exact-reencoded, facts=('guard-broken:invite-room-path-exact-reencoded', 'risk:invite-room-path-exact-reencoded-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary/onboarding-progress-live-seats-and-humans-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: onboarding completion requires a non-removed seat and more than one human member",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[onboarding-progress-live-seats-and-humans, facts=('guard-broken:onboarding-progress-live-seats-and-humans', 'risk:onboarding-progress-live-seats-and-humans-boundary-broken'), outcome=mutation]\nviolation-state: model71[onboarding-progress-live-seats-and-humans, facts=('guard-broken:onboarding-progress-live-seats-and-humans', 'risk:onboarding-progress-live-seats-and-humans-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary/console-csp-sha256-framing-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: owner console HTML uses a sha256 script CSP with framing and base-uri closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[console-csp-sha256-framing, facts=('guard-broken:console-csp-sha256-framing', 'risk:console-csp-sha256-framing-boundary-broken'), outcome=mutation]\nviolation-state: model71[console-csp-sha256-framing, facts=('guard-broken:console-csp-sha256-framing', 'risk:console-csp-sha256-framing-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary/state-consents-redacted-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: unauthenticated state lists consents only through parameter redaction",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[state-consents-redacted, facts=('guard-broken:state-consents-redacted', 'risk:state-consents-redacted-boundary-broken'), outcome=mutation]\nviolation-state: model71[state-consents-redacted, facts=('guard-broken:state-consents-redacted', 'risk:state-consents-redacted-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary/state-inbox-redacted-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: unauthenticated state lists inbox entries only through payload redaction",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[state-inbox-redacted, facts=('guard-broken:state-inbox-redacted', 'risk:state-inbox-redacted-boundary-broken'), outcome=mutation]\nviolation-state: model71[state-inbox-redacted, facts=('guard-broken:state-inbox-redacted', 'risk:state-inbox-redacted-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary/state-ledger-reason-sanitized-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: unauthenticated state ledger entries pass through reason sanitization",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[state-ledger-reason-sanitized, facts=('guard-broken:state-ledger-reason-sanitized', 'risk:state-ledger-reason-sanitized-boundary-broken'), outcome=mutation]\nviolation-state: model71[state-ledger-reason-sanitized, facts=('guard-broken:state-ledger-reason-sanitized', 'risk:state-ledger-reason-sanitized-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary/secret-params-never-preview-content-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: secret parameter keys render only lengths counts or types",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[secret-params-never-preview-content, facts=('guard-broken:secret-params-never-preview-content', 'risk:secret-params-never-preview-content-boundary-broken'), outcome=mutation]\nviolation-state: model71[secret-params-never-preview-content, facts=('guard-broken:secret-params-never-preview-content', 'risk:secret-params-never-preview-content-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary/inbox-full-requires-owner-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: full inbox disclosure requires the owner header",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[inbox-full-requires-owner, facts=('guard-broken:inbox-full-requires-owner', 'risk:inbox-full-requires-owner-boundary-broken'), outcome=mutation]\nviolation-state: model71[inbox-full-requires-owner, facts=('guard-broken:inbox-full-requires-owner', 'risk:inbox-full-requires-owner-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary/consent-detail-requires-owner-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: full consent parameters require the owner header",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[consent-detail-requires-owner, facts=('guard-broken:consent-detail-requires-owner', 'risk:consent-detail-requires-owner-boundary-broken'), outcome=mutation]\nviolation-state: model71[consent-detail-requires-owner, facts=('guard-broken:consent-detail-requires-owner', 'risk:consent-detail-requires-owner-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary/observer-write-routes-readonly-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: observer role cannot submit requests action requests or tasks",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[observer-write-routes-readonly, facts=('guard-broken:observer-write-routes-readonly', 'risk:observer-write-routes-readonly-boundary-broken'), outcome=mutation]\nviolation-state: model71[observer-write-routes-readonly, facts=('guard-broken:observer-write-routes-readonly', 'risk:observer-write-routes-readonly-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary/connect-approve-redirect-before-fetch-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: connect approval validates redirect before connector fetch or grant issuance",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[connect-approve-redirect-before-fetch, facts=('guard-broken:connect-approve-redirect-before-fetch', 'risk:connect-approve-redirect-before-fetch-boundary-broken'), outcome=mutation]\nviolation-state: model71[connect-approve-redirect-before-fetch, facts=('guard-broken:connect-approve-redirect-before-fetch', 'risk:connect-approve-redirect-before-fetch-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary/connect-deny-redirect-before-ledger-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: connect denial validates redirect before ledger write or redirect construction",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[connect-deny-redirect-before-ledger, facts=('guard-broken:connect-deny-redirect-before-ledger', 'risk:connect-deny-redirect-before-ledger-boundary-broken'), outcome=mutation]\nviolation-state: model71[connect-deny-redirect-before-ledger, facts=('guard-broken:connect-deny-redirect-before-ledger', 'risk:connect-deny-redirect-before-ledger-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary/accounts-get-requires-owner-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: account metadata reads including GET require the owner header",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[accounts-get-requires-owner, facts=('guard-broken:accounts-get-requires-owner', 'risk:accounts-get-requires-owner-boundary-broken'), outcome=mutation]\nviolation-state: model71[accounts-get-requires-owner, facts=('guard-broken:accounts-get-requires-owner', 'risk:accounts-get-requires-owner-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary/account-cred-path-before-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: account credential paths are shape validated before secure credential writes",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[account-cred-path-before-write, facts=('guard-broken:account-cred-path-before-write', 'risk:account-cred-path-before-write-boundary-broken'), outcome=mutation]\nviolation-state: model71[account-cred-path-before-write, facts=('guard-broken:account-cred-path-before-write', 'risk:account-cred-path-before-write-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary/account-cred-write-failure-rolls-back-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: failed credential writes remove the newly registered account row",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[account-cred-write-failure-rolls-back, facts=('guard-broken:account-cred-write-failure-rolls-back', 'risk:account-cred-write-failure-rolls-back-boundary-broken'), outcome=mutation]\nviolation-state: model71[account-cred-write-failure-rolls-back, facts=('guard-broken:account-cred-write-failure-rolls-back', 'risk:account-cred-write-failure-rolls-back-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary/shared-cred-file-preserved-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: account deletion removes a credential file only when no remaining account uses it",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[shared-cred-file-preserved, facts=('guard-broken:shared-cred-file-preserved', 'risk:shared-cred-file-preserved-boundary-broken'), outcome=mutation]\nviolation-state: model71[shared-cred-file-preserved, facts=('guard-broken:shared-cred-file-preserved', 'risk:shared-cred-file-preserved-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary/triggers-get-requires-owner-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: trigger metadata reads including GET require the owner header",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[triggers-get-requires-owner, facts=('guard-broken:triggers-get-requires-owner', 'risk:triggers-get-requires-owner-boundary-broken'), outcome=mutation]\nviolation-state: model71[triggers-get-requires-owner, facts=('guard-broken:triggers-get-requires-owner', 'risk:triggers-get-requires-owner-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary/trigger-list-hides-seen-ids-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: trigger lists hide seen id arrays and expose only counts",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[trigger-list-hides-seen-ids, facts=('guard-broken:trigger-list-hides-seen-ids', 'risk:trigger-list-hides-seen-ids-boundary-broken'), outcome=mutation]\nviolation-state: model71[trigger-list-hides-seen-ids, facts=('guard-broken:trigger-list-hides-seen-ids', 'risk:trigger-list-hides-seen-ids-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary/trigger-validation-before-add-refresh-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: trigger writes validate policy before insertion and refresh after mutation",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[trigger-validation-before-add-refresh, facts=('guard-broken:trigger-validation-before-add-refresh', 'risk:trigger-validation-before-add-refresh-boundary-broken'), outcome=mutation]\nviolation-state: model71[trigger-validation-before-add-refresh, facts=('guard-broken:trigger-validation-before-add-refresh', 'risk:trigger-validation-before-add-refresh-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary/activity-query-bounds-validated-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: activity query limits filters and dates are bounded and validated before reads",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[activity-query-bounds-validated, facts=('guard-broken:activity-query-bounds-validated', 'risk:activity-query-bounds-validated-boundary-broken'), outcome=mutation]\nviolation-state: model71[activity-query-bounds-validated, facts=('guard-broken:activity-query-bounds-validated', 'risk:activity-query-bounds-validated-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary/activity-anchor-verified-before-use-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: activity ledger checkpoints must verify for this self address before use",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[activity-anchor-verified-before-use, facts=('guard-broken:activity-anchor-verified-before-use', 'risk:activity-anchor-verified-before-use-boundary-broken'), outcome=mutation]\nviolation-state: model71[activity-anchor-verified-before-use, facts=('guard-broken:activity-anchor-verified-before-use', 'risk:activity-anchor-verified-before-use-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary/activity-response-sanitized-event-id-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: activity responses sanitize reasons and mint event ids only for positive integer sequences with hashes",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[activity-response-sanitized-event-id-exact, facts=('guard-broken:activity-response-sanitized-event-id-exact', 'risk:activity-response-sanitized-event-id-exact-boundary-broken'), outcome=mutation]\nviolation-state: model71[activity-response-sanitized-event-id-exact, facts=('guard-broken:activity-response-sanitized-event-id-exact', 'risk:activity-response-sanitized-event-id-exact-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary/legacy-startup-scrub-both-storages-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: module startup removes legacy XMTP keys from both browser storage areas",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[legacy-startup-scrub-both-storages, facts=('guard-broken:legacy-startup-scrub-both-storages', 'risk:legacy-startup-scrub-both-storages-boundary-broken'), outcome=mutation]\nviolation-state: model71[legacy-startup-scrub-both-storages, facts=('guard-broken:legacy-startup-scrub-both-storages', 'risk:legacy-startup-scrub-both-storages-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary/legacy-migration-memory-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: legacy migration keeps key material only in page memory or a WeakMap",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[legacy-migration-memory-only, facts=('guard-broken:legacy-migration-memory-only', 'risk:legacy-migration-memory-only-boundary-broken'), outcome=mutation]\nviolation-state: model71[legacy-migration-memory-only, facts=('guard-broken:legacy-migration-memory-only', 'risk:legacy-migration-memory-only-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary/legacy-migration-finish-scrubs-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: finishing legacy migration clears memory copies and scrubs durable storage",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[legacy-migration-finish-scrubs, facts=('guard-broken:legacy-migration-finish-scrubs', 'risk:legacy-migration-finish-scrubs-boundary-broken'), outcome=mutation]\nviolation-state: model71[legacy-migration-finish-scrubs, facts=('guard-broken:legacy-migration-finish-scrubs', 'risk:legacy-migration-finish-scrubs-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary/lock-generation-fresh-random-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: lock invalidation generations use fresh random values",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[lock-generation-fresh-random, facts=('guard-broken:lock-generation-fresh-random', 'risk:lock-generation-fresh-random-boundary-broken'), outcome=mutation]\nviolation-state: model71[lock-generation-fresh-random, facts=('guard-broken:lock-generation-fresh-random', 'risk:lock-generation-fresh-random-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary/lock-persisted-generation-before-broadcast-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: lock writes the durable generation before broadcasting invalidation",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[lock-persisted-generation-before-broadcast, facts=('guard-broken:lock-persisted-generation-before-broadcast', 'risk:lock-persisted-generation-before-broadcast-boundary-broken'), outcome=mutation]\nviolation-state: model71[lock-persisted-generation-before-broadcast, facts=('guard-broken:lock-persisted-generation-before-broadcast', 'risk:lock-persisted-generation-before-broadcast-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary/invalidation-generation-deduplicated-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: already-delivered invalidation generations are not replayed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[invalidation-generation-deduplicated, facts=('guard-broken:invalidation-generation-deduplicated', 'risk:invalidation-generation-deduplicated-boundary-broken'), outcome=mutation]\nviolation-state: model71[invalidation-generation-deduplicated, facts=('guard-broken:invalidation-generation-deduplicated', 'risk:invalidation-generation-deduplicated-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary/invalidation-clears-key-before-listeners-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: session invalidation clears key material and waiting draft before listeners run",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[invalidation-clears-key-before-listeners, facts=('guard-broken:invalidation-clears-key-before-listeners', 'risk:invalidation-clears-key-before-listeners-boundary-broken'), outcome=mutation]\nviolation-state: model71[invalidation-clears-key-before-listeners, facts=('guard-broken:invalidation-clears-key-before-listeners', 'risk:invalidation-clears-key-before-listeners-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary/cross-tab-legacy-write-rescrubbed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: cross-tab writes of legacy key storage are scrubbed again",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[cross-tab-legacy-write-rescrubbed, facts=('guard-broken:cross-tab-legacy-write-rescrubbed', 'risk:cross-tab-legacy-write-rescrubbed-boundary-broken'), outcome=mutation]\nviolation-state: model71[cross-tab-legacy-write-rescrubbed, facts=('guard-broken:cross-tab-legacy-write-rescrubbed', 'risk:cross-tab-legacy-write-rescrubbed-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary/visible-pageshow-reconciles-durable-generations-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: pageshow and visibility restoration reconcile durable lock and logout generations",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[visible-pageshow-reconciles-durable-generations, facts=('guard-broken:visible-pageshow-reconciles-durable-generations', 'risk:visible-pageshow-reconciles-durable-generations-boundary-broken'), outcome=mutation]\nviolation-state: model71[visible-pageshow-reconciles-durable-generations, facts=('guard-broken:visible-pageshow-reconciles-durable-generations', 'risk:visible-pageshow-reconciles-durable-generations-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary/clear-key-nulls-identity-and-migration-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: clearing the unlocked key also clears identity and pending migration material",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[clear-key-nulls-identity-and-migration, facts=('guard-broken:clear-key-nulls-identity-and-migration', 'risk:clear-key-nulls-identity-and-migration-boundary-broken'), outcome=mutation]\nviolation-state: model71[clear-key-nulls-identity-and-migration, facts=('guard-broken:clear-key-nulls-identity-and-migration', 'risk:clear-key-nulls-identity-and-migration-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary/draft-generation-key-encoded-identity-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: draft generation keys lowercase and URL-encode the identity",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[draft-generation-key-encoded-identity, facts=('guard-broken:draft-generation-key-encoded-identity', 'risk:draft-generation-key-encoded-identity-boundary-broken'), outcome=mutation]\nviolation-state: model71[draft-generation-key-encoded-identity, facts=('guard-broken:draft-generation-key-encoded-identity', 'risk:draft-generation-key-encoded-identity-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary/draft-generation-safe-nonnegative-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: stored draft generations must be safe nonnegative integers",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[draft-generation-safe-nonnegative, facts=('guard-broken:draft-generation-safe-nonnegative', 'risk:draft-generation-safe-nonnegative-boundary-broken'), outcome=mutation]\nviolation-state: model71[draft-generation-safe-nonnegative, facts=('guard-broken:draft-generation-safe-nonnegative', 'risk:draft-generation-safe-nonnegative-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary/device-entropy-zeroed-after-import-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: device HKDF entropy is zeroed after import attempt",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[device-entropy-zeroed-after-import, facts=('guard-broken:device-entropy-zeroed-after-import', 'risk:device-entropy-zeroed-after-import-boundary-broken'), outcome=mutation]\nviolation-state: model71[device-entropy-zeroed-after-import, facts=('guard-broken:device-entropy-zeroed-after-import', 'risk:device-entropy-zeroed-after-import-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary/device-key-first-write-winner-reread-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: device key persistence uses add and rereads the first-write winner after conflict",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[device-key-first-write-winner-reread, facts=('guard-broken:device-key-first-write-winner-reread', 'risk:device-key-first-write-winner-reread-boundary-broken'), outcome=mutation]\nviolation-state: model71[device-key-first-write-winner-reread, facts=('guard-broken:device-key-first-write-winner-reread', 'risk:device-key-first-write-winner-reread-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary/device-key-delete-all-generations-close-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: device key deletion removes every generation-prefixed key and closes the database",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[device-key-delete-all-generations-close, facts=('guard-broken:device-key-delete-all-generations-close', 'risk:device-key-delete-all-generations-close-boundary-broken'), outcome=mutation]\nviolation-state: model71[device-key-delete-all-generations-close, facts=('guard-broken:device-key-delete-all-generations-close', 'risk:device-key-delete-all-generations-close-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary/identity-generation-max-memory-durable-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: identity generation is the maximum of memory and durable generations",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[identity-generation-max-memory-durable, facts=('guard-broken:identity-generation-max-memory-durable', 'risk:identity-generation-max-memory-durable-boundary-broken'), outcome=mutation]\nviolation-state: model71[identity-generation-max-memory-durable, facts=('guard-broken:identity-generation-max-memory-durable', 'risk:identity-generation-max-memory-durable-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary/device-key-waits-deletion-rechecks-active-generation-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: device key loading waits for deletion and rejects stale inactive generations",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[device-key-waits-deletion-rechecks-active-generation, facts=('guard-broken:device-key-waits-deletion-rechecks-active-generation', 'risk:device-key-waits-deletion-rechecks-active-generation-boundary-broken'), outcome=mutation]\nviolation-state: model71[device-key-waits-deletion-rechecks-active-generation, facts=('guard-broken:device-key-waits-deletion-rechecks-active-generation', 'risk:device-key-waits-deletion-rechecks-active-generation-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary/draft-hkdf-binds-identity-generation-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: draft key derivation binds lowercase identity and generation in HKDF info",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[draft-hkdf-binds-identity-generation, facts=('guard-broken:draft-hkdf-binds-identity-generation', 'risk:draft-hkdf-binds-identity-generation-boundary-broken'), outcome=mutation]\nviolation-state: model71[draft-hkdf-binds-identity-generation, facts=('guard-broken:draft-hkdf-binds-identity-generation', 'risk:draft-hkdf-binds-identity-generation-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary/fallback-material-random-zeroed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: fallback draft material is random thirty-two bytes and the source bytes are zeroed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[fallback-material-random-zeroed, facts=('guard-broken:fallback-material-random-zeroed', 'risk:fallback-material-random-zeroed-boundary-broken'), outcome=mutation]\nviolation-state: model71[fallback-material-random-zeroed, facts=('guard-broken:fallback-material-random-zeroed', 'risk:fallback-material-random-zeroed-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary/retire-closes-handles-clears-keys-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: retiring an identity closes handles clears key material caches and queues device deletion",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 128A production boundary  →  model71[retire-closes-handles-clears-keys, facts=('guard-broken:retire-closes-handles-clears-keys', 'risk:retire-closes-handles-clears-keys-boundary-broken'), outcome=mutation]\nviolation-state: model71[retire-closes-handles-clears-keys, facts=('guard-broken:retire-closes-handles-clears-keys', 'risk:retire-closes-handles-clears-keys-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 128A production boundary"
       ],
       "expected": "counterexample"
     }
