@@ -20042,6 +20042,706 @@
       "path": "backend/app/core/eip191.py",
       "meaning": "nonce consumption is one conditional update checked by rowcount and a lost race is reread as replay or expiry",
       "found": true
+    },
+    {
+      "id": "m70.create-via-closed",
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "seat creation accepts exactly the ticket or local issuance modes",
+      "found": true
+    },
+    {
+      "id": "m70.create-hub-before-agent-lookup",
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "seat creation requires a paired Hub before agent lookup or key generation",
+      "found": true
+    },
+    {
+      "id": "m70.create-local-room-required",
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "local seat creation cannot proceed without its explicit room id",
+      "found": true
+    },
+    {
+      "id": "m70.create-existing-exact-agent-room",
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "local idempotency reuses only the exact agent and room pair",
+      "found": true
+    },
+    {
+      "id": "m70.create-removed-hub-seat-cleanup",
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "a Hub-removed existing seat is stopped before its local record is removed",
+      "found": true
+    },
+    {
+      "id": "m70.create-late-group-writeback",
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "a late Hub group id is written back before the existing seat view returns",
+      "found": true
+    },
+    {
+      "id": "m70.create-paused-existing-no-restart",
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "reusing a paused seat does not restart its member process",
+      "found": true
+    },
+    {
+      "id": "m70.create-ticket-required",
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "ticket seat creation requires the Hub-issued ticket before redemption",
+      "found": true
+    },
+    {
+      "id": "m70.create-fresh-key-material",
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "every new seat receives a fresh wallet key and thirty-two byte database key",
+      "found": true
+    },
+    {
+      "id": "m70.create-hub-before-local-write",
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "the Hub grant must exist before any local seat record is saved",
+      "found": true
+    },
+    {
+      "id": "m70.create-stale-copy-stop-before-remove",
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "stale same-agent same-room copies stop before their records are removed",
+      "found": true
+    },
+    {
+      "id": "m70.create-same-seat-stops-old-process",
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "rejoining the same Hub seat stops the old process before new keys are saved",
+      "found": true
+    },
+    {
+      "id": "m70.create-owner-binding-single-sender-ticket",
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "owner XMTP binding is recorded only for a ticket grant with exactly one allowed sender",
+      "found": true
+    },
+    {
+      "id": "m70.create-save-failure-compensates-hub",
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "a failed local seat save compensates the Hub grant before rethrowing",
+      "found": true
+    },
+    {
+      "id": "m70.mode-write-before-process-restart",
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "response mode is persisted before the running member process is restarted",
+      "found": true
+    },
+    {
+      "id": "m70.mode-paused-seat-no-restart",
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "response mode changes never restart a paused or already stopped seat",
+      "found": true
+    },
+    {
+      "id": "m70.pause-persist-before-stop",
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "local pause state is durable before the member process is stopped",
+      "found": true
+    },
+    {
+      "id": "m70.resume-clear-before-start",
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "resume clears both pause fields durably before starting the member process",
+      "found": true
+    },
+    {
+      "id": "m70.delete-hub-failure-keeps-local",
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "a non missing Hub delete failure keeps the local record for retry",
+      "found": true
+    },
+    {
+      "id": "m70.lifecycle-public-wrappers-serialized",
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "every public seat lifecycle mutation enters the shared serialized lifecycle lock",
+      "found": true
+    },
+    {
+      "id": "m70.gmail-first-401-close-before-refresh",
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailSend.ts",
+      "meaning": "the first Gmail unauthorized response body closes before token refresh",
+      "found": true
+    },
+    {
+      "id": "m70.gmail-retry-401-close-before-fail",
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailSend.ts",
+      "meaning": "the retried Gmail unauthorized response body closes before auth failure",
+      "found": true
+    },
+    {
+      "id": "m70.gmail-message-id-strict",
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailSend.ts",
+      "meaning": "a sent Gmail receipt accepts only a bounded printable ASCII message id",
+      "found": true
+    },
+    {
+      "id": "m70.gmail-network-uncertain-no-retry",
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailSend.ts",
+      "meaning": "network failure maps to uncertain timeout or network_error rather than silent retry",
+      "found": true
+    },
+    {
+      "id": "m70.trigger-error-body-closed-before-status",
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "failed Gmail trigger responses close their bodies before status classification",
+      "found": true
+    },
+    {
+      "id": "m70.trigger-query-pagination-fails-closed",
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "query pagination truncation fails closed instead of silently filtering incompletely",
+      "found": true
+    },
+    {
+      "id": "m70.trigger-query-id-shape-bounded",
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "query-filtered Gmail identifiers must be nonempty strings bounded to 128 bytes of id text",
+      "found": true
+    },
+    {
+      "id": "m70.trigger-history-record-id-bounded",
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "Gmail history cursor record ids must be nonempty and bounded",
+      "found": true
+    },
+    {
+      "id": "m70.trigger-poll-nonreentrant",
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "trigger polling returns immediately when the prior poll is still running",
+      "found": true
+    },
+    {
+      "id": "m70.trigger-failure-reason-closed",
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "trigger failure ledger reasons collapse into the closed history timeout network connector classes",
+      "found": true
+    },
+    {
+      "id": "m70.trigger-stale-history-clears-cursor",
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "a stale Gmail history cursor is cleared before the messages.list fallback path",
+      "found": true
+    },
+    {
+      "id": "m70.manual-secret-before-config",
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "manual agent secret material is written before metadata enters helper configuration",
+      "found": true
+    },
+    {
+      "id": "m70.manual-config-failure-removes-secret",
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "failed manual agent configuration removes the newly written secret before rethrowing",
+      "found": true
+    },
+    {
+      "id": "m70.manual-config-copy-before-write",
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "manual agent configuration writes a copied list instead of mutating the live config first",
+      "found": true
+    },
+    {
+      "id": "m70.manual-remove-active-seat-closed",
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "manual agent removal fails closed while any seat still uses that agent",
+      "found": true
+    },
+    {
+      "id": "m70.agent-test-error-scrubs-secrets",
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "manual agent probe errors scrub configured secrets before bounded display",
+      "found": true
+    },
+    {
+      "id": "m70.unpair-request-timeout-no-redirect-close",
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "helper unpair uses a bounded nonredirect DELETE and closes its response body",
+      "found": true
+    },
+    {
+      "id": "m70.unpair-unconfirmed-fails-closed",
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "any unconfirmed or failed unpair attempt raises the closed unconfirmed error",
+      "found": true
+    },
+    {
+      "id": "m70.remove-seat-uncertain-report-before-delete",
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "uncertain external actions are written to a review report before seat state deletion",
+      "found": true
+    },
+    {
+      "id": "m70.remove-seat-forgets-progress-and-sandbox",
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "seat removal forgets reporters progress supervisor state and the sandbox after record removal",
+      "found": true
+    },
+    {
+      "id": "m70.pause-resume-owner-write-classification",
+      "model": "helper-local-session-security-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "pause and resume routes are owner-write rather than the narrower seat-mode capability class",
+      "found": true
+    },
+    {
+      "id": "m70.session-mode-routes-narrow-classification",
+      "model": "helper-local-session-security-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "session proof and response-mode routes use the narrow seat-mode write class",
+      "found": true
+    },
+    {
+      "id": "m70.seatwrite-body-dependent-classification",
+      "model": "helper-local-session-security-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "seat creation is classified only after body.via chooses local owner-write or ticket-write",
+      "found": true
+    },
+    {
+      "id": "m70.uri-segment-decode-fails-closed",
+      "model": "helper-local-session-security-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "malformed URI route segments fail closed as bad_uri_segment",
+      "found": true
+    },
+    {
+      "id": "m70.capability-compare-length-before-timing-safe",
+      "model": "helper-local-session-security-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "capability comparison requires equal byte length before timingSafeEqual",
+      "found": true
+    },
+    {
+      "id": "m70.local-session-random-32-byte-capability",
+      "model": "helper-local-session-security-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "each local session capability is fresh thirty-two byte randomness in base64url form",
+      "found": true
+    },
+    {
+      "id": "m70.session-expiry-safe-integer-bounded",
+      "model": "helper-local-session-security-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "session expiry must be a safe integer in the future and inside TTL plus clock skew",
+      "found": true
+    },
+    {
+      "id": "m70.ambiguous-security-headers-forbidden",
+      "model": "helper-local-session-security-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "missing or repeated host and repeated origin owner capability security headers fail closed",
+      "found": true
+    },
+    {
+      "id": "m70.local-session-helper-token-reread",
+      "model": "helper-local-session-security-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "local session validation rereads the live helper token instead of trusting only the original snapshot",
+      "found": true
+    },
+    {
+      "id": "m70.local-session-origin-and-capability-required",
+      "model": "helper-local-session-security-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "local session validation requires a same-origin browser or no browser origin plus the exact capability",
+      "found": true
+    },
+    {
+      "id": "m70.local-bootstrap-single-use",
+      "model": "helper-local-session-security-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "the local session bootstrap is consumed before the replacement capability is issued",
+      "found": true
+    },
+    {
+      "id": "m70.session-proof-seat-id-grammar",
+      "model": "helper-local-session-security-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "session proof seat ids use the closed alphanumeric underscore dash grammar",
+      "found": true
+    },
+    {
+      "id": "m70.session-proof-exact-shape",
+      "model": "helper-local-session-security-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "session proofs must exactly contain ten digit expiry thirty-two hex salt and sixty-four hex signature fields",
+      "found": true
+    },
+    {
+      "id": "m70.session-proof-binds-helper-instance-seat-expiry",
+      "model": "helper-local-session-security-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "the session HMAC message binds helper id server instance seat id and expiry",
+      "found": true
+    },
+    {
+      "id": "m70.mode-capability-seat-scoped",
+      "model": "helper-local-session-security-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "response mode capabilities are HMACed per helper seat and expiry",
+      "found": true
+    },
+    {
+      "id": "m70.pair-existing-requires-local-session",
+      "model": "helper-local-session-security-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "re-pairing an already paired helper requires a valid local session before pairing starts",
+      "found": true
+    },
+    {
+      "id": "m70.unpair-resets-local-session-and-bootstrap",
+      "model": "helper-local-session-security-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "successful unpair clears both the local session capability and any bootstrap secret",
+      "found": true
+    },
+    {
+      "id": "m70.owner-write-seat-create-requires-session",
+      "model": "helper-local-session-security-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "local owner-write seat creation requires a local session after classification",
+      "found": true
+    },
+    {
+      "id": "m70.mode-hub-session-expiry-hmac-required",
+      "model": "helper-local-session-security-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "Hub-originated mode changes require valid expiry and exact per-seat HMAC unless a local session exists",
+      "found": true
+    },
+    {
+      "id": "m70.pause-resume-delete-require-local-session",
+      "model": "helper-local-session-security-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "pause resume and delete seat routes all require a local session before dispatch",
+      "found": true
+    },
+    {
+      "id": "m70.palette-lock-action-only-xmtp",
+      "model": "frontend-command-palette-inspector-boundary",
+      "path": "frontend/src/components/layout/CommandPalette.tsx",
+      "meaning": "the room lock command is offered only for XMTP encrypted rooms",
+      "found": true
+    },
+    {
+      "id": "m70.palette-working-excludes-viewer",
+      "model": "frontend-command-palette-inspector-boundary",
+      "path": "frontend/src/components/layout/CommandPalette.tsx",
+      "meaning": "working assistant entries ignore rooms where the user is only a viewer",
+      "found": true
+    },
+    {
+      "id": "m70.palette-attention-focus-retry-bounded",
+      "model": "frontend-command-palette-inspector-boundary",
+      "path": "frontend/src/components/layout/CommandPalette.tsx",
+      "meaning": "attention target focusing retries are bounded to forty attempts",
+      "found": true
+    },
+    {
+      "id": "m70.palette-later-parse-fails-empty",
+      "model": "frontend-command-palette-inspector-boundary",
+      "path": "frontend/src/components/layout/CommandPalette.tsx",
+      "meaning": "corrupt deferred-attention session state parses as an empty map instead of throwing",
+      "found": true
+    },
+    {
+      "id": "m70.palette-selection-pruned-to-visible",
+      "model": "frontend-command-palette-inspector-boundary",
+      "path": "frontend/src/components/layout/CommandPalette.tsx",
+      "meaning": "selected attention ids are pruned to currently visible items after every refresh",
+      "found": true
+    },
+    {
+      "id": "m70.palette-busy-approval-excluded",
+      "model": "frontend-command-palette-inspector-boundary",
+      "path": "frontend/src/components/layout/CommandPalette.tsx",
+      "meaning": "approval batch selection skips approvals that already have a decision in flight",
+      "found": true
+    },
+    {
+      "id": "m70.palette-later-excludes-approval-and-busy",
+      "model": "frontend-command-palette-inspector-boundary",
+      "path": "frontend/src/components/layout/CommandPalette.tsx",
+      "meaning": "the defer action excludes approvals and any busy attention item",
+      "found": true
+    },
+    {
+      "id": "m70.palette-close-focus-before-continuation",
+      "model": "frontend-command-palette-inspector-boundary",
+      "path": "frontend/src/components/layout/CommandPalette.tsx",
+      "meaning": "palette close restores the invoking focus before running a deferred continuation",
+      "found": true
+    },
+    {
+      "id": "m70.palette-open-resets-query-selection-hotkeys",
+      "model": "frontend-command-palette-inspector-boundary",
+      "path": "frontend/src/components/layout/CommandPalette.tsx",
+      "meaning": "opening the palette resets query active key hotkey state and selected attention items",
+      "found": true
+    },
+    {
+      "id": "m70.palette-composition-keys-do-not-execute",
+      "model": "frontend-command-palette-inspector-boundary",
+      "path": "frontend/src/components/layout/CommandPalette.tsx",
+      "meaning": "IME composition key events stop before command or approval hotkeys can execute",
+      "found": true
+    },
+    {
+      "id": "m70.palette-room-lock-local-command",
+      "model": "frontend-command-palette-inspector-boundary",
+      "path": "frontend/src/components/layout/CommandPalette.tsx",
+      "meaning": "the lock action emits the local room command instead of navigating away or calling a remote API",
+      "found": true
+    },
+    {
+      "id": "m70.inspector-summary-uses-locked-gate",
+      "model": "frontend-command-palette-inspector-boundary",
+      "path": "frontend/src/components/room/RoomInspector.tsx",
+      "meaning": "assistant activity summaries are derived with the locked privacy gate",
+      "found": true
+    },
+    {
+      "id": "m70.inspector-review-actions-disabled-locked",
+      "model": "frontend-command-palette-inspector-boundary",
+      "path": "frontend/src/components/room/RoomInspector.tsx",
+      "meaning": "review and takeover controls are disabled while encrypted content is locked",
+      "found": true
+    },
+    {
+      "id": "m70.inspector-pass-exact-assignee",
+      "model": "frontend-command-palette-inspector-boundary",
+      "path": "frontend/src/components/room/RoomInspector.tsx",
+      "meaning": "in-place approval clicks only the checklist pass control for the exact assignee label",
+      "found": true
+    },
+    {
+      "id": "m70.inspector-prefill-preserves-draft",
+      "model": "frontend-command-palette-inspector-boundary",
+      "path": "frontend/src/components/room/RoomInspector.tsx",
+      "meaning": "assistant command prefill appends to an existing draft instead of replacing it",
+      "found": true
+    },
+    {
+      "id": "m70.inspector-locate-exact-message",
+      "model": "frontend-command-palette-inspector-boundary",
+      "path": "frontend/src/components/room/RoomInspector.tsx",
+      "meaning": "blocked assistant navigation finds the exact data-message-id before scrolling or highlighting",
+      "found": true
+    },
+    {
+      "id": "m70.inspector-lock-uses-shared-tactile-lock",
+      "model": "frontend-command-palette-inspector-boundary",
+      "path": "frontend/src/components/room/RoomInspector.tsx",
+      "meaning": "the inspector lock control uses the shared tactile lock lifecycle for the active identity",
+      "found": true
+    },
+    {
+      "id": "m70.checklist-editor-resets-per-room",
+      "model": "frontend-command-palette-inspector-boundary",
+      "path": "frontend/src/components/room/RoomChecklistCard.tsx",
+      "meaning": "manual and edit checklist drafts reset whenever the room id changes",
+      "found": true
+    },
+    {
+      "id": "m70.checklist-locked-hides-data-controls",
+      "model": "frontend-command-palette-inspector-boundary",
+      "path": "frontend/src/components/room/RoomChecklistCard.tsx",
+      "meaning": "a locked checklist shows only the locked notice and hides counts progress items and editors",
+      "found": true
+    },
+    {
+      "id": "m70.checklist-focus-exact-room-cleanup",
+      "model": "frontend-command-palette-inspector-boundary",
+      "path": "frontend/src/components/room/RoomChecklistCard.tsx",
+      "meaning": "checklist focus events require the exact room and cleanup cancels both frame and timer",
+      "found": true
+    },
+    {
+      "id": "m70.wakeup-hint-closed-shape",
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "path": "backend/app/chat/pg_wakeup.py",
+      "meaning": "wakeup hints admit only the closed kind set and bounded ASCII identifier grammar",
+      "found": true
+    },
+    {
+      "id": "m70.sync-wakeup-requires-transaction",
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "path": "backend/app/chat/pg_wakeup.py",
+      "meaning": "synchronous wakeup emission rejects calls outside a non-autocommit transaction",
+      "found": true
+    },
+    {
+      "id": "m70.async-wakeup-rejects-autocommit",
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "path": "backend/app/chat/pg_wakeup.py",
+      "meaning": "async wakeup emission checks the real connection isolation rather than only the virtual transaction flag",
+      "found": true
+    },
+    {
+      "id": "m70.wakeup-payload-canonical-minimal",
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "path": "backend/app/chat/pg_wakeup.py",
+      "meaning": "wakeup payloads are compact versioned JSON containing only kind and id",
+      "found": true
+    },
+    {
+      "id": "m70.wakeup-start-idempotent-under-lock",
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "path": "backend/app/chat/pg_wakeup.py",
+      "meaning": "wakeup startup is serialized and an already running instance returns without duplicate tasks",
+      "found": true
+    },
+    {
+      "id": "m70.wakeup-stop-cancels-clears-callbacks",
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "path": "backend/app/chat/pg_wakeup.py",
+      "meaning": "wakeup shutdown cancels tasks clears pending queue state and drops callbacks",
+      "found": true
+    },
+    {
+      "id": "m70.wakeup-callback-timeout-isolated",
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "path": "backend/app/chat/pg_wakeup.py",
+      "meaning": "callback exceptions self cancellation and timeout are isolated from wakeup infrastructure",
+      "found": true
+    },
+    {
+      "id": "m70.wakeup-callbacks-serialized",
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "path": "backend/app/chat/pg_wakeup.py",
+      "meaning": "reconcile and hint dispatch callbacks share the same async callback lock",
+      "found": true
+    },
+    {
+      "id": "m70.wakeup-notification-strict-shape",
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "path": "backend/app/chat/pg_wakeup.py",
+      "meaning": "listener notifications require the live connection exact channel bounded payload exact keys and valid hint",
+      "found": true
+    },
+    {
+      "id": "m70.wakeup-full-queue-requests-reconcile",
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "path": "backend/app/chat/pg_wakeup.py",
+      "meaning": "a full wakeup queue coalesces into database reconciliation instead of pretending delivery",
+      "found": true
+    },
+    {
+      "id": "m70.wakeup-dispatch-failure-requests-reconcile",
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "path": "backend/app/chat/pg_wakeup.py",
+      "meaning": "a failed hint dispatch requests database reconciliation after queue removal",
+      "found": true
+    },
+    {
+      "id": "m70.wakeup-listener-idle-private-connection",
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "path": "backend/app/chat/pg_wakeup.py",
+      "meaning": "the PG listener rejects a connection already inside a transaction before LISTEN starts",
+      "found": true
+    },
+    {
+      "id": "m70.sse-subscription-single-slot-coalesced",
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "path": "backend/app/a2a/event_wakeup.py",
+      "meaning": "each A2A SSE subscription coalesces repeated wakeups into one bounded queue slot",
+      "found": true
+    },
+    {
+      "id": "m70.sse-subscribe-starts-once-under-lock",
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "path": "backend/app/a2a/event_wakeup.py",
+      "meaning": "the first subscriber starts the shared wakeup bus exactly once under the subscriber lock",
+      "found": true
+    },
+    {
+      "id": "m70.sse-last-unsubscribe-stops-bus",
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "path": "backend/app/a2a/event_wakeup.py",
+      "meaning": "removing the final subscriber stops the shared wakeup bus",
+      "found": true
+    },
+    {
+      "id": "m70.sse-room-hint-exact-targets",
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "path": "backend/app/a2a/event_wakeup.py",
+      "meaning": "A2A wakeup fanout handles only room hints and notifies exactly that room subscriber set",
+      "found": true
+    },
+    {
+      "id": "m70.ratelimit-account-key-normalized",
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "path": "backend/app/auth/rate_limit_fallback.py",
+      "meaning": "account rate-limit keys strip and casefold the identifier before bucketing",
+      "found": true
+    },
+    {
+      "id": "m70.ratelimit-member-unique-under-same-timestamp",
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "path": "backend/app/auth/rate_limit_fallback.py",
+      "meaning": "fallback reservations combine wall time monotonic nanoseconds and random entropy so identical timestamps cannot overwrite each other",
+      "found": true
+    },
+    {
+      "id": "m70.ratelimit-release-exact-member-cleanup",
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "path": "backend/app/auth/rate_limit_fallback.py",
+      "meaning": "fallback release removes one exact reservation and deletes empty per-key state",
+      "found": true
+    },
+    {
+      "id": "m70.ratelimit-dirty-drop-version-matched",
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "path": "backend/app/auth/rate_limit_fallback.py",
+      "meaning": "fallback dirty markers are dropped only when their version still matches the synchronized writeback",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -41136,6 +41836,906 @@
     {
       "model": "frontend-chunked-attachment-api-boundary",
       "invariant": "an authenticated 401 logs out locally and redirects to login with the full current path query and hash encoded as next",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "invariant": "seat creation accepts exactly the ticket or local issuance modes",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "invariant": "seat creation requires a paired Hub before agent lookup or key generation",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "invariant": "local seat creation cannot proceed without its explicit room id",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "invariant": "local idempotency reuses only the exact agent and room pair",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "invariant": "a Hub-removed existing seat is stopped before its local record is removed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "invariant": "a late Hub group id is written back before the existing seat view returns",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "invariant": "reusing a paused seat does not restart its member process",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "invariant": "ticket seat creation requires the Hub-issued ticket before redemption",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "invariant": "every new seat receives a fresh wallet key and thirty-two byte database key",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "invariant": "the Hub grant must exist before any local seat record is saved",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "invariant": "stale same-agent same-room copies stop before their records are removed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "invariant": "rejoining the same Hub seat stops the old process before new keys are saved",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "invariant": "owner XMTP binding is recorded only for a ticket grant with exactly one allowed sender",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "invariant": "a failed local seat save compensates the Hub grant before rethrowing",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "invariant": "response mode is persisted before the running member process is restarted",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "invariant": "response mode changes never restart a paused or already stopped seat",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "invariant": "local pause state is durable before the member process is stopped",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "invariant": "resume clears both pause fields durably before starting the member process",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "invariant": "a non missing Hub delete failure keeps the local record for retry",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-member-seat-lifecycle-boundary",
+      "invariant": "every public seat lifecycle mutation enters the shared serialized lifecycle lock",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "invariant": "the first Gmail unauthorized response body closes before token refresh",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "invariant": "the retried Gmail unauthorized response body closes before auth failure",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "invariant": "a sent Gmail receipt accepts only a bounded printable ASCII message id",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "invariant": "network failure maps to uncertain timeout or network_error rather than silent retry",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "invariant": "failed Gmail trigger responses close their bodies before status classification",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "invariant": "query pagination truncation fails closed instead of silently filtering incompletely",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "invariant": "query-filtered Gmail identifiers must be nonempty strings bounded to 128 bytes of id text",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "invariant": "Gmail history cursor record ids must be nonempty and bounded",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "invariant": "trigger polling returns immediately when the prior poll is still running",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "invariant": "trigger failure ledger reasons collapse into the closed history timeout network connector classes",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "invariant": "a stale Gmail history cursor is cleared before the messages.list fallback path",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "invariant": "manual agent secret material is written before metadata enters helper configuration",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "invariant": "failed manual agent configuration removes the newly written secret before rethrowing",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "invariant": "manual agent configuration writes a copied list instead of mutating the live config first",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "invariant": "manual agent removal fails closed while any seat still uses that agent",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "invariant": "manual agent probe errors scrub configured secrets before bounded display",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "invariant": "helper unpair uses a bounded nonredirect DELETE and closes its response body",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "invariant": "any unconfirmed or failed unpair attempt raises the closed unconfirmed error",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "invariant": "uncertain external actions are written to a review report before seat state deletion",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave124d-connector-trigger-recovery-boundary",
+      "invariant": "seat removal forgets reporters progress supervisor state and the sandbox after record removal",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-local-session-security-boundary",
+      "invariant": "pause and resume routes are owner-write rather than the narrower seat-mode capability class",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-local-session-security-boundary",
+      "invariant": "session proof and response-mode routes use the narrow seat-mode write class",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-local-session-security-boundary",
+      "invariant": "seat creation is classified only after body.via chooses local owner-write or ticket-write",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-local-session-security-boundary",
+      "invariant": "malformed URI route segments fail closed as bad_uri_segment",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-local-session-security-boundary",
+      "invariant": "capability comparison requires equal byte length before timingSafeEqual",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-local-session-security-boundary",
+      "invariant": "each local session capability is fresh thirty-two byte randomness in base64url form",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-local-session-security-boundary",
+      "invariant": "session expiry must be a safe integer in the future and inside TTL plus clock skew",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-local-session-security-boundary",
+      "invariant": "missing or repeated host and repeated origin owner capability security headers fail closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-local-session-security-boundary",
+      "invariant": "local session validation rereads the live helper token instead of trusting only the original snapshot",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-local-session-security-boundary",
+      "invariant": "local session validation requires a same-origin browser or no browser origin plus the exact capability",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-local-session-security-boundary",
+      "invariant": "the local session bootstrap is consumed before the replacement capability is issued",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-local-session-security-boundary",
+      "invariant": "session proof seat ids use the closed alphanumeric underscore dash grammar",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-local-session-security-boundary",
+      "invariant": "session proofs must exactly contain ten digit expiry thirty-two hex salt and sixty-four hex signature fields",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-local-session-security-boundary",
+      "invariant": "the session HMAC message binds helper id server instance seat id and expiry",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-local-session-security-boundary",
+      "invariant": "response mode capabilities are HMACed per helper seat and expiry",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-local-session-security-boundary",
+      "invariant": "re-pairing an already paired helper requires a valid local session before pairing starts",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-local-session-security-boundary",
+      "invariant": "successful unpair clears both the local session capability and any bootstrap secret",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-local-session-security-boundary",
+      "invariant": "local owner-write seat creation requires a local session after classification",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-local-session-security-boundary",
+      "invariant": "Hub-originated mode changes require valid expiry and exact per-seat HMAC unless a local session exists",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-local-session-security-boundary",
+      "invariant": "pause resume and delete seat routes all require a local session before dispatch",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-command-palette-inspector-boundary",
+      "invariant": "the room lock command is offered only for XMTP encrypted rooms",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-command-palette-inspector-boundary",
+      "invariant": "working assistant entries ignore rooms where the user is only a viewer",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-command-palette-inspector-boundary",
+      "invariant": "attention target focusing retries are bounded to forty attempts",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-command-palette-inspector-boundary",
+      "invariant": "corrupt deferred-attention session state parses as an empty map instead of throwing",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-command-palette-inspector-boundary",
+      "invariant": "selected attention ids are pruned to currently visible items after every refresh",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-command-palette-inspector-boundary",
+      "invariant": "approval batch selection skips approvals that already have a decision in flight",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-command-palette-inspector-boundary",
+      "invariant": "the defer action excludes approvals and any busy attention item",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-command-palette-inspector-boundary",
+      "invariant": "palette close restores the invoking focus before running a deferred continuation",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-command-palette-inspector-boundary",
+      "invariant": "opening the palette resets query active key hotkey state and selected attention items",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-command-palette-inspector-boundary",
+      "invariant": "IME composition key events stop before command or approval hotkeys can execute",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-command-palette-inspector-boundary",
+      "invariant": "the lock action emits the local room command instead of navigating away or calling a remote API",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-command-palette-inspector-boundary",
+      "invariant": "assistant activity summaries are derived with the locked privacy gate",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-command-palette-inspector-boundary",
+      "invariant": "review and takeover controls are disabled while encrypted content is locked",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-command-palette-inspector-boundary",
+      "invariant": "in-place approval clicks only the checklist pass control for the exact assignee label",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-command-palette-inspector-boundary",
+      "invariant": "assistant command prefill appends to an existing draft instead of replacing it",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-command-palette-inspector-boundary",
+      "invariant": "blocked assistant navigation finds the exact data-message-id before scrolling or highlighting",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-command-palette-inspector-boundary",
+      "invariant": "the inspector lock control uses the shared tactile lock lifecycle for the active identity",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-command-palette-inspector-boundary",
+      "invariant": "manual and edit checklist drafts reset whenever the room id changes",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-command-palette-inspector-boundary",
+      "invariant": "a locked checklist shows only the locked notice and hides counts progress items and editors",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-command-palette-inspector-boundary",
+      "invariant": "checklist focus events require the exact room and cleanup cancels both frame and timer",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "invariant": "wakeup hints admit only the closed kind set and bounded ASCII identifier grammar",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "invariant": "synchronous wakeup emission rejects calls outside a non-autocommit transaction",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "invariant": "async wakeup emission checks the real connection isolation rather than only the virtual transaction flag",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "invariant": "wakeup payloads are compact versioned JSON containing only kind and id",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "invariant": "wakeup startup is serialized and an already running instance returns without duplicate tasks",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "invariant": "wakeup shutdown cancels tasks clears pending queue state and drops callbacks",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "invariant": "callback exceptions self cancellation and timeout are isolated from wakeup infrastructure",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "invariant": "reconcile and hint dispatch callbacks share the same async callback lock",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "invariant": "listener notifications require the live connection exact channel bounded payload exact keys and valid hint",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "invariant": "a full wakeup queue coalesces into database reconciliation instead of pretending delivery",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "invariant": "a failed hint dispatch requests database reconciliation after queue removal",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "invariant": "the PG listener rejects a connection already inside a transaction before LISTEN starts",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "invariant": "each A2A SSE subscription coalesces repeated wakeups into one bounded queue slot",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "invariant": "the first subscriber starts the shared wakeup bus exactly once under the subscriber lock",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "invariant": "removing the final subscriber stops the shared wakeup bus",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "invariant": "A2A wakeup fanout handles only room hints and notifies exactly that room subscriber set",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "invariant": "account rate-limit keys strip and casefold the identifier before bucketing",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "invariant": "fallback reservations combine wall time monotonic nanoseconds and random entropy so identical timestamps cannot overwrite each other",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "invariant": "fallback release removes one exact reservation and deletes empty per-key state",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-wakeup-ratelimit-concurrency-boundary",
+      "invariant": "fallback dirty markers are dropped only when their version still matches the synchronized writeback",
       "status": "proved",
       "states_explored": 40,
       "transitions_explored": 20,
