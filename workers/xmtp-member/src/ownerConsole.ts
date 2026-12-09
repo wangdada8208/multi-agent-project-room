@@ -113,7 +113,7 @@ function previewParamFor(key: string, value: unknown): string {
   return previewParam(value);
 }
 
-export function redactConsent(item: PendingConsent): Omit<PendingConsent, "params" | "outbox"> & {
+function redactConsent(item: PendingConsent): Omit<PendingConsent, "params" | "outbox"> & {
   params_meta?: { keys: string[]; preview: Record<string, string> };
 } {
   const { params, outbox, ...rest } = item;
@@ -127,7 +127,7 @@ export function redactConsent(item: PendingConsent): Omit<PendingConsent, "param
  * L1：未认证的 /api/state 不吐原始披露载荷——主题、body_excerpt、附件名、
  * 忙碌时段明细都只在 owner 头的 /api/inbox 给。这里只留元数据与计数。
  */
-export function redactInboxEntry(entry: InboxEntry): InboxEntry {
+function redactInboxEntry(entry: InboxEntry): InboxEntry {
   const p: any = entry.payload ?? {};
   let payload: any;
   if (p.kind === "action_result") {
@@ -158,7 +158,7 @@ export function redactInboxEntry(entry: InboxEntry): InboxEntry {
  * 未认证的 /api/state 与 /api/activity：攻击者键名整体剥掉、再按安全字符集
  * 过滤——宁可截掉也不回显任意键名。
  */
-export function sanitizeReason(reason: string | null | undefined): string | null {
+function sanitizeReason(reason: string | null | undefined): string | null {
   if (reason === null || reason === undefined) return null;
   // JSON 键名可含空格/HTML——未知键名从 unknown_key: 起整条剥掉，不猜边界。
   const cleaned = reason.replace(/unknown_key:[\s\S]*$/g, "unknown_key");
@@ -173,7 +173,7 @@ function sanitizeLedgerEntry(entry: LedgerEntry): LedgerEntry {
  * M5：读本地签名锚点——签名必须属于本机 selfAddress 才可信；
  * 文件缺失/损坏/伪造一律回 null，/api/activity 降级为无锚校验，不拿可疑锚点当真。
  */
-export async function readVerifiedLedgerAnchor(
+async function readVerifiedLedgerAnchor(
   file: string,
   expectedSigner: string
 ): Promise<LedgerAnchor | null> {

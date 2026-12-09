@@ -33,6 +33,8 @@ interface RoomHistorySyncDeps {
   maxPages?: number;
   /** 测试注入的本地毫秒时钟；生产缺省 Date.now。 */
   now?: () => number;
+  /** 席位暂停/移除或进程关闭时取消本轮回填；已持久化的页面可安全续扫。 */
+  signal?: AbortSignal;
 }
 
 function sentAtNs(item: HistoryMessageLike, nowMs: number): bigint {
@@ -59,6 +61,10 @@ function sentAtNs(item: HistoryMessageLike, nowMs: number): bigint {
   return ns;
 }
 
+function throwIfHistorySyncAborted(signal: AbortSignal | undefined): void {
+  if (signal?.aborted) throw new Error("history_sync_cancelled");
+}
+
 function checkHistoryPageOrder(previous: bigint | null, current: bigint): bigint {
   if (previous !== null && current < previous) throw new Error("invalid_history_message_order");
   return current;
@@ -69,6 +75,7 @@ function checkHistoryPageOrder(previous: bigint | null, current: bigint): bigint
  * 游标回退 1ns 形成极小重叠，重复项由 inbox 的持久去重 ID 集合兜底。
  */
 export async function syncRoomHistory(deps: RoomHistorySyncDeps): Promise<{ scanned: number; captured: number }> {
+  throwIfHistorySyncAborted(deps.signal);
   const pageLimit = deps.pageLimit ?? 200;
   const maxPages = deps.maxPages ?? 20;
   if (!Number.isSafeInteger(pageLimit) || pageLimit < 1 || pageLimit > 500) throw new Error("invalid_history_page_limit");
@@ -89,6 +96,7 @@ export async function syncRoomHistory(deps: RoomHistorySyncDeps): Promise<{ scan
       direction: 0,
       ...(afterNs !== undefined ? { sentAfterNs: afterNs } : {}),
     });
+    deps.signal?.throwIfAborted();
     if (!batch.length) break;
     scanned += batch.length;
     const pageRestored: RoomMessage[] = [];
@@ -116,6 +124,7 @@ export async function syncRoomHistory(deps: RoomHistorySyncDeps): Promise<{ scan
       });
     }
     if (pageMaxNs !== null) {
+      throwIfHistorySyncAborted(deps.signal);
       await deps.inbox.restore(pageRestored, { syncCursor: { sentAtNs: String(pageMaxNs), messageId: pageMaxId } });
       captured += pageRestored.length;
     }
