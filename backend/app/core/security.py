@@ -593,16 +593,3 @@ async def get_current_user(
     if not getattr(user, "is_active", True):
         raise HTTPException(status_code=401, detail="Inactive account")
     return user
-
-
-def reset_session_state_for_tests() -> None:
-    """Clear only process-local auth session state; Redis keys expire naturally."""
-    global _redis_down_until
-    with _memory_lock:
-        _memory_revoked.clear()
-        _memory_revoked_before.clear()
-        _memory_session_index.clear()
-        _memory_ws_tickets.clear()
-    with _redis_lock:
-        _redis_down_until = 0.0
-        _close_redis_client()

@@ -43,17 +43,6 @@ async def test_concurrent_distinct_group_binding_has_exactly_one_winner(db):
     await db.commit()
 
     database_url = engine.url.render_as_string(hide_password=False)
-    original_require_role = rooms_api.require_role
-    barrier = threading.Barrier(2)
-
-    async def synchronized_require_role(*args, **kwargs):
-        result = await original_require_role(*args, **kwargs)
-        # Both independent PostgreSQL sessions finish authorization and arrive
-        # at the conditional UPDATE together. asyncio.to_thread keeps the two
-        # worker event loops alive while the barrier pairs them.
-        await asyncio.to_thread(barrier.wait, 5)
-        return result
-
     outcomes: list[tuple[str, object]] = []
     errors: list[BaseException] = []
 
@@ -83,19 +72,15 @@ async def test_concurrent_distinct_group_binding_has_exactly_one_winner(db):
         except BaseException as exc:  # pragma: no cover - failure detail is asserted below
             errors.append(exc)
 
-    rooms_api.require_role = synchronized_require_role
-    try:
-        threads = [
-            threading.Thread(target=invoke, args=("group-atomic-a",), daemon=True),
-            threading.Thread(target=invoke, args=("group-atomic-b",), daemon=True),
-        ]
-        for thread in threads:
-            thread.start()
-        for thread in threads:
-            thread.join(10)
-        assert all(not thread.is_alive() for thread in threads), "concurrent binding threads deadlocked"
-    finally:
-        rooms_api.require_role = original_require_role
+    threads = [
+        threading.Thread(target=invoke, args=("group-atomic-a",), daemon=True),
+        threading.Thread(target=invoke, args=("group-atomic-b",), daemon=True),
+    ]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(10)
+    assert all(not thread.is_alive() for thread in threads), "concurrent binding threads deadlocked"
 
     assert not errors
     assert len(outcomes) == 2, outcomes

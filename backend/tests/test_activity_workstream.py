@@ -8,6 +8,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 
 import pytest
+from conftest import flush_work_states_for_tests, reset_work_state_circuit_for_tests
 import pytest_asyncio
 from hypothesis import given, settings, strategies as st
 from pydantic import ValidationError
@@ -16,6 +17,7 @@ from sqlalchemy import event, select
 from app.a2a.models import A2ATask
 from app.activity.models import ActivityEvent
 from app.activity import workstream
+from app.activity import workstream_storage
 from app.activity.workstream_models import _contains_secret_like_text
 from app.core.security import create_access_token
 from app.core.text import normalize_visible_name
@@ -106,8 +108,8 @@ def fake_redis(monkeypatch):
     monkeypatch.setattr(workstream, "_get_redis_async", get_fake)
     work_state_store._fallback.clear()
     workstream._fallback.clear()
-    work_state_store.reset_work_state_circuit_for_tests()
-    workstream.reset_workstream_circuit_for_tests()
+    reset_work_state_circuit_for_tests()
+    workstream_storage.reset_redis_circuit()
     yield fake
     work_state_store._fallback.clear()
     workstream._fallback.clear()

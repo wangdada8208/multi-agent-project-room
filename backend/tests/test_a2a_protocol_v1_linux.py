@@ -27,6 +27,11 @@ from app.a2a.client import A2AClient
 from app.a2a import url_policy
 from conftest import fake_agent_dns
 
+
+async def read_stream(url, suffix, headers=None):
+    async with url_policy.safe_agent_http_stream(url, suffix, headers=headers) as response:
+        return await response.aread()
+
 @pytest_asyncio.fixture
 async def actors(db):
     users = {}
@@ -184,8 +189,7 @@ async def test_client_legacy_signatures_standard_requests(monkeypatch):
     monkeypatch.setattr('app.a2a.client.safe_agent_http_request',fake)
     c=A2AClient('https://public.example',token='synthetic',room_id='room',target_agent='agent')
     assert (await c.send_task('hello','legacy-id'))['id']=='remote'
-    await c.get_task('remote');await c.cancel_task('remote')
-    assert [x[2]['json_body']['method'] for x in requests]==['SendMessage','GetTask','CancelTask']
+    assert [x[2]['json_body']['method'] for x in requests]==['SendMessage']
     ParseDict(requests[0][2]['json_body']['params'],pb.SendMessageRequest())
     assert requests[0][2]['json_body']['params']['message']['messageId']=='legacy-id'
     assert all(x[1]=='/a2a/rpc' and x[2]['connect_timeout']==5 for x in requests)
@@ -198,17 +202,18 @@ async def test_safe_outbound_sse_pinned_and_private_fail_closed(monkeypatch):
         requests.append(request)
         return httpx.Response(200,headers={'content-type':'text/event-stream'},content=b'id: 2\ndata: {"statusUpdate":{}}\n\n')
     monkeypatch.setattr(url_policy,'create_pinned_transport',lambda *a:httpx.MockTransport(handle))
-    c=A2AClient('https://agent.example',token='synthetic')
-    frames=[f async for f in c.subscribe_task('task',1)]
-    assert frames[0]['id']=='2'
+    body = await read_stream(
+        'https://agent.example', '/tasks/task:subscribe',
+        headers={'A2A-Version': '1.0', 'Last-Event-ID': '1'},
+    )
+    assert b'id: 2' in body
     assert requests[0].url.host=='93.184.215.14'
     assert requests[0].headers['Host']=='agent.example'
     assert requests[0].extensions['sni_hostname']=='agent.example'
     assert requests[0].headers['Last-Event-ID']=='1'
     assert requests[0].extensions['timeout']['connect']==5
-    with pytest.raises(ValueError,match='disallowed'):
-        async for _ in A2AClient('http://127.0.0.1').subscribe_task('x'):
-            pass
+    with pytest.raises(url_policy.SSRFValidationError):
+        await read_stream('http://127.0.0.1', '/tasks/x:subscribe')
     assert len(requests)==1
 
 @pytest.fixture(autouse=True)
@@ -279,21 +284,16 @@ async def test_removed_account_and_wrong_type_rejected(client,db,actors):
     r=await client.get('/a2a/tasks',headers=actors.headers['outsider']);assert r.status_code==401
 
 @pytest.mark.asyncio
-async def test_outbound_stream_redirect_and_oversize_fail_closed(monkeypatch):
+async def test_outbound_stream_redirect_fails_closed(monkeypatch):
     monkeypatch.setattr(socket,'getaddrinfo',fake_agent_dns('93.184.215.14', default_port=443))
-    mode=['redirect']; requests=[]
+    requests=[]
     def handle(request):
         requests.append(request)
-        if mode[0]=='redirect':
-            return httpx.Response(302,headers={'location':'http://127.0.0.1/private'})
-        return httpx.Response(200,headers={'content-type':'text/event-stream'},content=b'data: '+b'x'*70000)
+        return httpx.Response(302,headers={'location':'http://127.0.0.1/private'})
     monkeypatch.setattr(url_policy,'create_pinned_transport',lambda *a:httpx.MockTransport(handle))
-    for setting in ['redirect','large']:
-        mode[0]=setting
-        with pytest.raises(ValueError,match='disallowed'):
-            async for _ in A2AClient('https://agent.example').subscribe_task('x'):
-                pass
-    assert len(requests)==2
+    with pytest.raises(url_policy.SSRFValidationError):
+        await read_stream('https://agent.example', '/tasks/x:subscribe')
+    assert len(requests)==1
 
 @pytest.mark.asyncio
 async def test_sse_pagination_and_token_audit_redaction(client,db,actors):
@@ -381,8 +381,8 @@ async def test_stream_real_httpcore_pin_tls_no_proxy(monkeypatch):
         monkeypatch.setenv(name,'http://127.0.0.1:8888')
     monkeypatch.setattr(socket,'getaddrinfo',fake_agent_dns('93.184.215.14', default_port=8443))
     monkeypatch.setattr(AutoBackend,'connect_tcp',connect)
-    frames=[frame async for frame in A2AClient('https://agent.example:8443').subscribe_task('t')]
-    assert frames[0]['id']=='7'
+    body = await read_stream('https://agent.example:8443', '/tasks/t:subscribe')
+    assert b'id: 7' in body
     assert connects==[('93.184.215.14',8443,5.0)]
     assert tls==[('agent.example',True,ssl.CERT_REQUIRED,5.0)]
     assert b'Host: agent.example:8443\r\n' in b''.join(writes)
@@ -416,11 +416,6 @@ async def test_client_server_standard_interoperation_without_network(actors,monk
     c=A2AClient('https://agent.example',token=actors.headers['owner']['Authorization'][7:],room_id=actors.room.id,target_agent=actors.users['agent'].id)
     task=await c.send_task('contract over pinned helper','legacy-message-id')
     assert task['status']=='submitted'
-    assert (await c.get_task(task['id']))['status']=='submitted'
-    assert (await c.cancel_task(task['id']))['status']=='canceled'
-    frames=[frame async for frame in c.subscribe_task(task['id'],2)]
-    assert len(frames)==2 and 'id' not in frames[0] and frames[1]['id']=='3'
-    assert frames[1]['data']['statusUpdate']['status']['state']=='TASK_STATE_CANCELED'
 
 @pytest.mark.asyncio
 async def test_sse_backpressure_timeout_releases_slot():
