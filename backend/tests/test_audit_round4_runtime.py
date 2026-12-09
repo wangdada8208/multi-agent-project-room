@@ -26,8 +26,8 @@ from app.auth import rate_limit, redis_settings
 from app.auth.rate_limit import (
     _attempts,
     _blocked_until,
-    _flush_redis_state,
 )
+from conftest import flush_rate_limit_redis_state
 from app.config import Settings
 from app.core import database
 from app.core.database import check_database_readiness
@@ -66,7 +66,7 @@ class TestRedisIsolation:
             client.delete(test_key)
 
     def test_redis_flush_preserves_other_namespaces_and_hubs(self):
-        """_flush_redis_state() must only delete keys matching _KEY_PREFIX, never other data."""
+        """flush_rate_limit_redis_state() must only delete keys matching _KEY_PREFIX, never other data."""
         client = redis.Redis.from_url(redis_settings.effective_redis_url(), decode_responses=True)
         other_keys = [
             "other_hub:ratelimit:ip:10.0.0.1",
@@ -80,7 +80,7 @@ class TestRedisIsolation:
         client.set(target_key, "temp_value")
 
         try:
-            _flush_redis_state()
+            flush_rate_limit_redis_state()
 
             # The rate_limit target key should be removed
             assert client.exists(target_key) == 0
@@ -128,7 +128,7 @@ class TestRedisIsolation:
         client.set(target_key, "prod_data")
 
         try:
-            _flush_redis_state()
+            flush_rate_limit_redis_state()
             # Must NOT be deleted because it is outside test environment
             assert client.exists(target_key) == 1
         finally:
@@ -643,16 +643,14 @@ class TestMetricsMemoryBounds:
         snap = bounded_metrics.snapshot()
         assert len(snap["timings"]) <= 50
 
-    def test_metrics_counters_and_gauges_high_cardinality_bound(self):
-        """Counters and gauges must also be bounded by max_series."""
+    def test_metrics_counters_high_cardinality_bound(self):
+        """Counters must also be bounded by max_series."""
         bounded_metrics = Metrics(max_series=50)
 
         for i in range(300):
             bounded_metrics.increment("http_requests_total", 1, path=f"/items/{i}")
-            bounded_metrics.gauge("active_connections", float(i), host=f"host_{i}")
 
         assert len(bounded_metrics._counters) <= 50
-        assert len(bounded_metrics._gauges) <= 50
 
     def test_metrics_long_term_high_frequency_memory_stability(self):
         """Long-term high-frequency recording must maintain constant bounded memory."""

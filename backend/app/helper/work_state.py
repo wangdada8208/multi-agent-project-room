@@ -377,15 +377,6 @@ async def _get_redis_async() -> Any:
         return client
 
 
-def _decode_key(raw: object) -> str | None:
-    if isinstance(raw, bytes):
-        try:
-            return raw.decode("utf-8")
-        except UnicodeDecodeError:
-            return None
-    return raw if isinstance(raw, str) else None
-
-
 _REMOTE_NOT_PROVIDED = object()
 
 

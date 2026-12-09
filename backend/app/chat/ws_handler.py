@@ -117,6 +117,23 @@ async def _receive_frame(websocket):
         raise FrameRejected("invalid_frame") from None
 
 
+async def _load_live_actor_state(db, room_id: str, user_id: str, user_type: str, is_agent_channel: bool, claims):
+    if is_agent_channel:
+        user, role = await db.get(User, user_id, populate_existing=True), None
+    else:
+        row = (await db.execute(
+            select(User, RoomPermission)
+            .select_from(User)
+            .join(RoomPermission, (RoomPermission.room_id == room_id) & (RoomPermission.user_id == User.id))
+            .where(User.id == user_id)
+            .execution_options(populate_existing=True)
+        )).first()
+        user, role = (row[0], row[1].role) if row is not None else (None, None)
+    valid = bool(user and getattr(user, "is_active", True) and user.user_type == user_type
+        and claims.get("sub") == user_id and claims.get("typ") == user_type)
+    return valid, role
+
+
 def _agent_slug(value: str) -> str:
     """Normalize an account/Agent name for the private channel convention."""
     return re.sub(r"\s+", "_", value.strip().casefold())
@@ -468,17 +485,17 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
             if not user_ids:
                 return result
             async with async_session() as db:
-                users = (await db.execute(
-                    select(User).where(User.id.in_(user_ids)).execution_options(populate_existing=True)
-                )).scalars().all()
-                actors = {actor.id: actor for actor in users}
-                active_ws = {}
-                for ws, claims in claims_by_ws.items():
-                    actor = actors.get(str(claims["sub"]))
-                    if (actor and getattr(actor, "is_active", True)
-                            and actor.user_type == claims.get("typ")):
-                        active_ws[ws] = actor
                 if is_agent_channel:
+                    users = (await db.execute(
+                        select(User).where(User.id.in_(user_ids)).execution_options(populate_existing=True)
+                    )).scalars().all()
+                    actors = {actor.id: actor for actor in users}
+                    active_ws = {}
+                    for ws, claims in claims_by_ws.items():
+                        actor = actors.get(str(claims["sub"]))
+                        if (actor and getattr(actor, "is_active", True)
+                                and actor.user_type == claims.get("typ")):
+                            active_ws[ws] = actor
                     requested_slug = room_id[len("_agent_"):]
                     stmt = select(User).where(
                         (func.lower(User.username) == requested_slug)
@@ -496,11 +513,23 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
                             and room_id == "_agent_" + requested_slug
                         )
                     return result
-                room = (await db.execute(
-                    select(Room).where(Room.id == room_id).execution_options(populate_existing=True)
-                )).scalar_one_or_none()
+                rows = (await db.execute(
+                    select(User, Room)
+                    .select_from(User)
+                    .join(Room, Room.id == room_id)
+                    .where(User.id.in_(user_ids))
+                    .execution_options(populate_existing=True)
+                )).all()
+                actors = {actor.id: actor for actor, _room_row in rows}
+                room = rows[0][1] if rows else None
                 if not (room and room.is_active and room.transport == authenticated_transport):
                     return result
+                active_ws = {}
+                for ws, claims in claims_by_ws.items():
+                    actor = actors.get(str(claims["sub"]))
+                    if (actor and getattr(actor, "is_active", True)
+                            and actor.user_type == claims.get("typ")):
+                        active_ws[ws] = actor
                 permissions = (await db.execute(select(RoomPermission).where(
                     RoomPermission.room_id == room_id,
                     RoomPermission.user_id.in_([actor.id for actor in active_ws.values()] or [""]),
@@ -575,10 +604,9 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
             try:
                 live_claims_now = live_claims(credential_context)
                 async with async_session() as db:
-                    live_user = await db.get(User, authenticated_user_id, populate_existing=True)
-                    valid_identity = bool(live_user and getattr(live_user, "is_active", True) and live_user.user_type == authenticated_user_type
-                        and live_claims_now.get("sub") == authenticated_user_id
-                        and live_claims_now.get("typ") == authenticated_user_type)
+                    valid_identity, role = await _load_live_actor_state(
+                        db, room_id, authenticated_user_id, authenticated_user_type, is_agent_channel, live_claims_now
+                    )
                 if not valid_identity:
                     raise ValueError()
             except Exception:
@@ -696,13 +724,6 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
 
             # ── Typing indicator ──
             if msg_type == "typing":
-                if not is_agent_channel:
-                    async with async_session() as db:
-                        live_perm = (await db.execute(select(RoomPermission).where(
-                            RoomPermission.room_id == room_id,
-                            RoomPermission.user_id == authenticated_user_id,
-                        ))).scalar_one_or_none()
-                        role = live_perm.role if live_perm else None
                 if role != "owner" and role != "member":
                     continue
                 await connection_manager.broadcast(
@@ -713,16 +734,6 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
 
             # ── Chat message ──
             if msg_type == "message":
-                if not is_agent_channel:
-                    async with async_session() as db:
-                        actor = await db.get(User, authenticated_user_id, populate_existing=True)
-                        current_permission = (await db.execute(select(RoomPermission).where(
-                            RoomPermission.room_id == room_id, RoomPermission.user_id == authenticated_user_id
-                        ))).scalar_one_or_none()
-                        if not actor or not getattr(actor, "is_active", True) or actor.user_type != authenticated_user_type or not current_permission:
-                            await connection_manager.send_checked(websocket, {"type": "error", "code": "room_access_denied"})
-                            continue
-                        role = current_permission.role
                 if role not in {"owner", "member"} and not is_agent_channel:
                     await connection_manager.send_checked(websocket, {"type": "error", "code": "read_only", "message": "Viewer access is read-only"})
                     continue

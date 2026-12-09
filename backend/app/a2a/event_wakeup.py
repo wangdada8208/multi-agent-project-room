@@ -44,10 +44,6 @@ class A2ASSEWakeupBus:
         self._lock = asyncio.Lock()
         self._started = False
 
-    @property
-    def listening(self) -> bool:
-        return self._wakeup.listening
-
     async def subscribe(self, room_id: str) -> WakeupSubscription:
         subscription = WakeupSubscription()
         async with self._lock:

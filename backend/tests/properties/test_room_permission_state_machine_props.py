@@ -14,7 +14,8 @@ from hypothesis import HealthCheck, given, settings, strategies as st
 from sqlalchemy import select
 
 from properties.db_utils import reset_database
-from app.auth.rate_limit import _attempts, _blocked_until, _flush_redis_state
+from app.auth.rate_limit import _attempts, _blocked_until
+from conftest import flush_rate_limit_redis_state
 from app.core.security import create_access_token
 from app.helper.models import AgentSeat
 from app.models.room_permission import RoomPermission
@@ -63,7 +64,7 @@ async def test_room_seat_invite_permission_random_sequences_never_leak_or_escala
     await reset_database(db)
     _attempts.clear()
     _blocked_until.clear()
-    _flush_redis_state()
+    flush_rate_limit_redis_state()
     label = uuid.uuid4().hex[:8]
     owner = User(username=f"w50sm-owner-{label}", display_name=f"W50 owner {label}", user_type="human")
     people = [owner]

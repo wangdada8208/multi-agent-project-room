@@ -69,7 +69,7 @@ async def _buffer_json_request_body(receive):
         if message["type"] == "http.request":
             total_size += len(message.get("body", b""))
             if total_size > limit:
-                messages.clear()
+                return [], b"", True, False
         if message["type"] != "http.request" or not message.get("more_body"):
             break
     body = b"".join(message.get("body", b"") for message in messages)
@@ -82,6 +82,20 @@ class EmbeddedNulRejectionMiddleware:
 
     def __init__(self, app):
         self.app = app
+
+    @staticmethod
+    def _max_declared_content_length(headers) -> int | None:
+        values = []
+        for name, value in headers:
+            if name.lower() == b"content-length":
+                try:
+                    parsed = int(value.decode("latin-1").strip())
+                except (TypeError, ValueError, UnicodeDecodeError):
+                    return None
+                if parsed < 0:
+                    return None
+                values.append(parsed)
+        return max(values) if values else None
 
     @staticmethod
     def _json_contains_nul(value) -> bool:
@@ -122,6 +136,11 @@ class EmbeddedNulRejectionMiddleware:
         messages = []
 
         if not rejected and self._is_json_content_type(scope.get("headers", [])):
+            declared_length = self._max_declared_content_length(scope.get("headers", []))
+            if declared_length is not None and declared_length > MAX_HTTP_JSON_BODY_BYTES:
+                response = JSONResponse({"detail": "JSON body too large"}, status_code=413)
+                await response(scope, receive, send)
+                return
             messages, body, too_large, has_escaped_nul = await _buffer_json_request_body(receive)
             if too_large:
                 response = JSONResponse({"detail": "JSON body too large"}, status_code=413)
