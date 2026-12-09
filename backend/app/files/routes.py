@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import logging
+from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import FileResponse
@@ -11,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.permissions.service import require_role
+from app.api.invites_support import _require_role_for_update
 from app.files.storage import (
     MAX_FILE_SIZE,
     UPLOAD_DIR,
@@ -45,6 +47,23 @@ async def _reject_encrypted_room(db: AsyncSession, room_id: str) -> None:
     room = await db.get(Room, room_id)
     if room is not None and room.transport == "xmtp":
         raise HTTPException(status_code=409, detail="body_not_on_hub")
+
+
+async def _recheck_upload_membership(
+    db: AsyncSession,
+    room_id: str,
+    current_user: User,
+    temp_path: Path,
+) -> None:
+    try:
+        room, _permission = await _require_role_for_update(
+            db, room_id, current_user, min_role="member"
+        )
+        if room.transport == "xmtp":
+            raise HTTPException(status_code=409, detail="body_not_on_hub")
+    except Exception:
+        temp_path.unlink(missing_ok=True)
+        raise
 
 
 @router.get("")
@@ -126,6 +145,8 @@ async def upload_file(
         total_size = await write_upload_temp(temp_path, upload_chunks(), max_bytes=MAX_FILE_SIZE)
     except UploadTooLargeError:
         raise HTTPException(status_code=413, detail="File too large (max 50MB)")
+
+    await _recheck_upload_membership(db, room_id, current_user, temp_path)
 
     record = RoomFile(
         room_id=room_id,

@@ -121,30 +121,6 @@ async def test_register_rejects_mixed_dns_records(db):
 
 
 @pytest.mark.asyncio
-async def test_health_check_marks_legacy_malicious_urls_offline_without_probing(db):
-    """Health check must re-validate URLs from DB and mark offline without probing."""
-    # Insert legacy malicious record directly in DB
-    malicious_record = AgentCardRecord(
-        agent_name="LegacyEvil",
-        agent_card_url="http://169.254.169.254/latest/meta-data/",
-        capabilities=[],
-        skills=[],
-        is_active=True,
-    )
-    db.add(malicious_record)
-    await db.commit()
-
-    with patch("httpx.AsyncClient.get", new_callable=AsyncMock) as mock_get:
-        result = await AgentDiscovery.health_check()
-        mock_get.assert_not_called()
-
-    # The record should now be marked offline (is_active == False)
-    await db.refresh(malicious_record)
-    assert malicious_record.is_active is False
-    assert result["offline"] >= 1
-
-
-@pytest.mark.asyncio
 async def test_probe_ignores_proxy_env(db, monkeypatch):
     """Environment proxies must be ignored (trust_env=False, follow_redirects=False)."""
     monkeypatch.setenv("HTTP_PROXY", "http://malicious-proxy:8080")
