@@ -67,7 +67,6 @@ class ValidatedTarget:
     pinned_ip: str
     is_ipv6: bool
     base_path: str
-    is_allowlisted_local: bool = False
 
 
 def is_disallowed_ip(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> tuple[bool, str]:
@@ -270,7 +269,6 @@ def validate_agent_card_url(card_url: str) -> ValidatedTarget:
                 pinned_ip=str(parsed_ip),
                 is_ipv6=is_ipv6,
                 base_path=base_path,
-                is_allowlisted_local=True,
             )
 
         disallowed, reason = is_disallowed_ip(parsed_ip)
@@ -284,7 +282,6 @@ def validate_agent_card_url(card_url: str) -> ValidatedTarget:
             pinned_ip=str(parsed_ip),
             is_ipv6=is_ipv6,
             base_path=base_path,
-            is_allowlisted_local=False,
         )
 
     # Host is a hostname (domain name)
@@ -298,8 +295,7 @@ def validate_agent_card_url(card_url: str) -> ValidatedTarget:
                 pinned_ip="127.0.0.1",
                 is_ipv6=False,
                 base_path=base_path,
-                is_allowlisted_local=True,
-            )
+                )
         raise SSRFValidationError(f"Access to local host {host} is forbidden")
 
     # Check forbidden internal suffixes
@@ -345,7 +341,6 @@ def validate_agent_card_url(card_url: str) -> ValidatedTarget:
         pinned_ip=str(chosen_ip),
         is_ipv6=isinstance(chosen_ip, ipaddress.IPv6Address),
         base_path=base_path,
-        is_allowlisted_local=False,
     )
 
 
