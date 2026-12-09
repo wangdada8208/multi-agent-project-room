@@ -652,6 +652,13 @@ export async function startMember(): Promise<void> {
     stop: () => agent.stop(),
     isStopped: () => lease.stopping(),
     onStopFailure: () => console.error("XMTP stream stop failed; restart deferred"),
+    onStarted: () => {
+      void restoreInbox();
+      if (access.mode === "active" && !seatUnavailable()) {
+        void reconcileConsentLifecycle();
+        triggerEngine.refresh();
+      }
+    },
   });
   // 流错误必须由这里接管。若交给 SDK 默认错误处理器，它会在监督器之外自行重试。
   agent.errors.use((error, _ctx, next) => {

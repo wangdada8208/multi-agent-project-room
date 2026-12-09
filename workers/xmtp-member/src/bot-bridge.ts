@@ -122,6 +122,13 @@ function wakeUrl(value: string): string {
   throw new BridgeUsageError("--wake-url 必须使用 HTTPS 或本机回环 HTTP，且 URL 中不可含账号或密码");
 }
 
+function strictDecimalInteger(raw: string, min: number, max: number, message: string): number {
+  if (!/^\d+$/.test(raw)) throw new BridgeUsageError(message);
+  const value = Number(raw);
+  if (!Number.isSafeInteger(value) || value < min || value > max) throw new BridgeUsageError(message);
+  return value;
+}
+
 export function parseBridgeArgs(argv: string[], env: NodeJS.ProcessEnv = process.env): BridgeArgs {
   let hub = env.MAPR_HUB_URL || env.MAPR_HUB_ORIGIN;
   let explicitHub: string | undefined;
@@ -170,21 +177,13 @@ export function parseBridgeArgs(argv: string[], env: NodeJS.ProcessEnv = process
         break;
       }
       case "--poll-ms": {
-        const value = Number(next());
-        if (!Number.isSafeInteger(value) || value <= 0 || value > 2_147_483_647) {
-          throw new BridgeUsageError("--poll-ms 必须为正整数");
-        }
+        const value = strictDecimalInteger(next(), 1, 2_147_483_647, "--poll-ms 必须为正整数");
         args.pollMs = Math.max(50, value);
         break;
       }
-      case "--wait": {
-        const value = Number(next());
-        if (!Number.isSafeInteger(value) || value < 0 || value > 2_147_483) {
-          throw new BridgeUsageError("--wait 必须为非负整数秒");
-        }
-        args.waitSec = value;
+      case "--wait":
+        args.waitSec = strictDecimalInteger(next(), 0, 2_147_483, "--wait 必须为非负整数秒");
         break;
-      }
       case "--wake-url": args.wakeUrl = wakeUrl(next()); break;
       case "--wake-key-env": {
         const name = next();
@@ -746,6 +745,9 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
       stop: () => client.stop(),
       isStopped: () => signal.aborted,
       onStopFailure: () => io.stderr("XMTP 旧流停止失败，已推迟重启"),
+      onStarted: () => {
+        void client.syncGroup(roomGroup).catch(() => {});
+      },
     });
     streamRestarts = restarts;
     client.onStreamError?.(() => void restarts.noteStreamError());
