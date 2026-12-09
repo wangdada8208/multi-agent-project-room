@@ -1,5 +1,5 @@
 import { isDateRange } from "../envelope.ts";
-import { readJsonResponseBounded } from "../hubHttp.ts";
+import { closeResponseBody, readJsonResponseBounded } from "../hubHttp.ts";
 import { loadGoogleAccessToken } from "./googleCredential.ts";
 import { connectorFetchInit, normalizeConnectorTimeoutMs } from "./http.ts";
 import type { Connector, DateRange, FreeBusyPayload } from "./types.ts";
@@ -61,6 +61,7 @@ export class GoogleCalendarConnector implements Connector {
     }, this.timeoutMs));
 
     if (!res.ok) {
+      await closeResponseBody(res);
       throw new Error(`Google Calendar freeBusy request failed with status: ${res.status}`);
     }
 

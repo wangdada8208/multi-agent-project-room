@@ -19,6 +19,7 @@ export interface HistoryConversationLike {
 }
 
 const MAX_HISTORY_TIE_FETCH_LIMIT = 1_000;
+const MAX_HISTORY_CLOCK_SKEW_MS = 5 * 60_000;
 
 interface RoomHistorySyncDeps {
   conversation: HistoryConversationLike;
@@ -30,17 +31,37 @@ interface RoomHistorySyncDeps {
   resolveSender: (inboxId: string) => Promise<string>;
   pageLimit?: number;
   maxPages?: number;
+  /** 测试注入的本地毫秒时钟；生产缺省 Date.now。 */
+  now?: () => number;
 }
 
-function sentAtNs(item: HistoryMessageLike): bigint {
+function sentAtNs(item: HistoryMessageLike, nowMs: number): bigint {
   const raw = item.sentAtNs;
-  if (typeof raw === "bigint" && raw >= 0n) return raw;
-  if (typeof raw === "number" && Number.isSafeInteger(raw) && raw >= 0) return BigInt(raw);
-  if (typeof raw === "string" && /^\d{1,32}$/.test(raw)) return BigInt(raw);
-  if (raw !== undefined) throw new Error("invalid_history_message_timestamp");
+  let ns: bigint;
+  if (typeof raw === "bigint" && raw >= 0n) ns = raw;
+  else if (typeof raw === "number" && Number.isSafeInteger(raw) && raw >= 0) ns = BigInt(raw);
+  else if (typeof raw === "string" && /^\d{1,32}$/.test(raw)) ns = BigInt(raw);
+  else if (raw !== undefined) throw new Error("invalid_history_message_timestamp");
+  else {
+    const ms = item.sentAt.getTime();
+    if (!Number.isFinite(ms) || ms < 0) throw new Error("invalid_history_message_timestamp");
+    ns = BigInt(ms) * 1_000_000n;
+  }
+
+  // sentAt 是 sentAtNs 的毫秒投影；多端重放里二者不一致说明上游消息形状已损坏。
+  // sentAtNs 也是设备自报时间，不允许把游标推到远未来而吞掉后来的真实历史。
   const ms = item.sentAt.getTime();
-  if (!Number.isFinite(ms) || ms < 0) throw new Error("invalid_history_message_timestamp");
-  return BigInt(ms) * 1_000_000n;
+  const wholeMs = ns / 1_000_000n;
+  if (!Number.isFinite(ms) || ms < 0 || !Number.isFinite(nowMs) || BigInt(ms) !== wholeMs) {
+    throw new Error("invalid_history_message_timestamp");
+  }
+  if (Number(wholeMs) - nowMs > MAX_HISTORY_CLOCK_SKEW_MS) throw new Error("invalid_history_message_timestamp");
+  return ns;
+}
+
+function checkHistoryPageOrder(previous: bigint | null, current: bigint): bigint {
+  if (previous !== null && current < previous) throw new Error("invalid_history_message_order");
+  return current;
 }
 
 /**
@@ -60,6 +81,7 @@ export async function syncRoomHistory(deps: RoomHistorySyncDeps): Promise<{ scan
   let captured = 0;
   let fetchLimit = pageLimit;
   let previousPageMaxNs: bigint | null = null;
+  const nowMs = deps.now?.() ?? Date.now();
 
   for (let page = 0; page < maxPages; page += 1) {
     const batch = await deps.conversation.messages({
@@ -72,8 +94,10 @@ export async function syncRoomHistory(deps: RoomHistorySyncDeps): Promise<{ scan
     const pageRestored: RoomMessage[] = [];
     let pageMaxNs: bigint | null = null;
     let pageMaxId = "";
+    let previousInPageNs: bigint | null = null;
     for (const item of batch) {
-      const ns = sentAtNs(item);
+      const ns = sentAtNs(item, nowMs);
+      previousInPageNs = checkHistoryPageOrder(previousInPageNs, ns);
       if (pageMaxNs === null || ns >= pageMaxNs) {
         pageMaxNs = ns;
         pageMaxId = item.id;

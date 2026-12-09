@@ -11,6 +11,25 @@ import { GroupMemberCache } from "../senderPolicy.ts";
 import { createLocalLoop, type LocalLoopState } from "../localLoop.ts";
 import { createRoomEventRuntime, type RoomEventContext } from "./roomEvents.ts";
 
+function validInlineAttachment(key: string, ciphertext: string) {
+  return {
+    id: "attachment-test",
+    fileName: "receipt.pdf",
+    mimeType: "application/pdf",
+    byteSize: 128,
+    envelope: {
+      version: 1,
+      ciphertextSizeBucket: 4 * 1024,
+      ciphertextSha256: "a".repeat(64),
+      encryptedMetadata: {
+        iv: Buffer.alloc(12, 3).toString("base64url"),
+        ciphertext,
+      },
+    },
+    key,
+  };
+}
+
 const A = "0x1111111111111111111111111111111111111111";
 const B = "0x2222222222222222222222222222222222222222";
 
@@ -30,8 +49,8 @@ test("room runtime strips attachment secrets before inbox capture and model prom
   const inbox = await RoomInbox.open(path.join(dir, "inbox.json"));
   const prompts: string[] = [];
   const sent: string[] = [];
-  const key = "room-attachment-key-sentinel";
-  const ciphertext = "room-attachment-ciphertext-sentinel";
+  const key = Buffer.alloc(32, 7).toString("base64url");
+  const ciphertext = Buffer.alloc(4 * 1024, 9).toString("base64url");
   const loop = createLocalLoop({ participants: [], selfName: "Codex" });
   const operation = new AsyncLocalStorage<AbortSignal>();
   const runtime = createRoomEventRuntime<RoomEventContext>({
@@ -75,7 +94,7 @@ test("room runtime strips attachment secrets before inbox capture and model prom
   });
   const frame = `MAPRA1|${JSON.stringify({
     v: 1, kind: "encrypted-attachment", text: "@Codex 请处理附件",
-    attachment: { key, encryptedMetadata: { ciphertext } },
+    attachment: validInlineAttachment(key, ciphertext),
   })}`;
   runtime.enqueue({
     conversation: {

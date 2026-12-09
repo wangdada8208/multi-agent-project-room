@@ -362,8 +362,25 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
     const ownerHeader = ownerHeaders.length === 1 ? ownerHeaders[0] : undefined;
     const ambiguousSecurityHeader =
       hostHeaders.length !== 1 || originHeaders.length > 1 || ownerHeaders.length > 1 || capabilityHeaders.length > 1;
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Referrer-Policy", "no-referrer");
+    res.setHeader("Cache-Control", "no-store");
     const method = (req.method || "GET").toUpperCase();
-    const url = new URL(req.url || "/", "http://127.0.0.1");
+    const target = req.url || "/";
+    const badTarget = !target.startsWith("/") || target.startsWith("//") || /[\s\x00-\x1f\x7f]/.test(target);
+    if (badTarget) {
+      res.writeHead(400, { "Content-Type": "application/json; charset=utf-8", Connection: "close" });
+      res.end(JSON.stringify({ ok: false, reason: "bad_request_target" }));
+      return;
+    }
+    let url: URL;
+    try {
+      url = new URL(target, "http://127.0.0.1");
+    } catch {
+      res.writeHead(400, { "Content-Type": "application/json; charset=utf-8", Connection: "close" });
+      res.end(JSON.stringify({ ok: false, reason: "bad_request_target" }));
+      return;
+    }
     const hubOrigin = deps.config()?.hubOrigin ?? null;
 
     const send = (status: number, payload: unknown): void => {
