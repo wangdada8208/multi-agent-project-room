@@ -67,6 +67,7 @@ const TRANSITIONS: Record<ConsentStatus, readonly ConsentStatus[]> = {
 };
 
 export const MAX_QUEUE_ITEMS = 1000;
+export const MAX_RECEIPT_RESEND_COUNT = 10;
 export const MAX_PENDING_ITEMS = 200;
 export const MAX_PENDING_PER_REQUESTER = 50;
 
@@ -139,6 +140,17 @@ function normalize(raw: any): PendingConsent | null {
   const created = new Date(createdMs).toISOString();
   const status = normalizeStatus(raw.status, kind);
   if (status === null) return null;
+  const validOptionalTime = (value: unknown): boolean =>
+    value === undefined || (typeof value === "string" && Number.isFinite(Date.parse(value)));
+  if (
+    (raw.outbox !== undefined && typeof raw.outbox !== "string") ||
+    !validOptionalTime(raw.outbox_at) ||
+    !validOptionalTime(raw.receipt_retry_at) ||
+    (raw.resend_count !== undefined &&
+      (!Number.isInteger(raw.resend_count) || raw.resend_count < 0 || raw.resend_count > MAX_RECEIPT_RESEND_COUNT))
+  ) {
+    return null;
+  }
   return {
     ...raw,
     kind,

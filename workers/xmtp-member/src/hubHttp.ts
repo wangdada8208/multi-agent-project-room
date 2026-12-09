@@ -42,6 +42,9 @@ async function readTextBounded(response: Response, maxBytes: number): Promise<st
       }
       chunks.push(value);
     }
+  } catch (error) {
+    await reader.cancel().catch(() => {});
+    throw error;
   } finally {
     reader.releaseLock();
   }
