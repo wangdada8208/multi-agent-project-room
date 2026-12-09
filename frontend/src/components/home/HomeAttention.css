@@ -254,7 +254,7 @@
 .wb-attention__list {
   border-radius: 12px;
   background: var(--paper-card);
-  box-shadow: var(--sh-2);
+  box-shadow: var(--sh-card);
 }
 .wb-attention__item { position: relative; min-width: 0; }
 .wb-attention__item + .wb-attention__item::before {
@@ -310,7 +310,7 @@
 .wb-attention__hint { margin-inline-end: auto; }
 .wb-attention__pending, .wb-attention__snooze-panel { color: var(--text-2); font-size: 12.5px; }
 .wb-attention__error { padding: 0 18px 10px; color: var(--danger); }
-.wb-attention__snooze-panel { padding: 8px 14px; margin-bottom: 8px; background: var(--paper-card); border-radius: 12px; box-shadow: var(--sh-2); }
+.wb-attention__snooze-panel { padding: 8px 14px; margin-bottom: 8px; background: var(--paper-card); border-radius: 12px; box-shadow: var(--sh-card); }
 .wb-attention__snooze-panel-head, .wb-attention__snooze-panel li { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
 .wb-attention__select { position: relative; width: 40px; height: 40px; display: grid; place-items: center; flex: none; cursor: pointer; }
 .wb-attention__select input { position: absolute; inset: 0; opacity: 0; cursor: inherit; }
@@ -332,10 +332,10 @@
 [data-theme="light"] .wb-attention__item {
   border-radius: 14px;
   background: var(--paper-card);
-  box-shadow: var(--sh-2);
+  box-shadow: var(--sh-card);
   transition: box-shadow var(--dur-3) var(--ease-paper);
 }
-[data-theme="light"] .wb-attention__item--expanded { box-shadow: var(--sh-3); }
+[data-theme="light"] .wb-attention__item--expanded { box-shadow: var(--sh-lift); }
 [data-theme="light"] .wb-attention__item + .wb-attention__item::before { display: none; }
 @media (max-width: 767px) {
   .wb-attention-triage { grid-template-columns: minmax(0, 1fr); }

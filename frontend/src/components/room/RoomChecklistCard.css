@@ -6,7 +6,7 @@
   min-height: 0;
   border-radius: 12px;
   background: var(--paper-card);
-  box-shadow: var(--sh-2);
+  box-shadow: var(--sh-card);
   color: var(--text-1);
 }
 .wb-checklist-card__head {

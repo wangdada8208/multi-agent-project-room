@@ -48,7 +48,7 @@
 .ui-glisse-button.ui-button--primary[data-variant="filled"]:hover:not(:disabled) {
   color: var(--accent-fg);
   background-color: var(--accent-hover);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--accent-fg) 18%, transparent), var(--sh-2);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--accent-fg) 18%, transparent), var(--sh-card);
 }
 
 .ui-glisse-button.ui-button--primary:not([data-variant="filled"]),
