@@ -1,11 +1,11 @@
 /** 统一个人代理产品模型。所有路径均为相对用户主目录的白名单路径，绝不接受外部传入。 */
-export type PersonalAgentFamily = "claw" | "dev-cli" | "desktop-agent" | "ide-extension" | "self-hosted-cloud";
-export type McpClientMode = "streamable-http" | "stdio" | "unknown";
+type PersonalAgentFamily = "claw" | "dev-cli" | "desktop-agent" | "ide-extension" | "self-hosted-cloud";
+type McpClientMode = "streamable-http" | "stdio" | "unknown";
 export type ConfigFormat = "json" | "yaml" | "toml" | "cli" | "copy-only";
-export type ProbeState = "passed" | "failed" | "unavailable";
-export type IntegrationState = "not-configured" | "configured" | "configured-but-probe-failed" | "copy-only" | "unsupported";
+type ProbeState = "passed" | "failed" | "unavailable";
+type IntegrationState = "not-configured" | "configured" | "configured-but-probe-failed" | "copy-only" | "unsupported";
 
-export type HomeRelativePath = string & { readonly __brand: "HomeRelativePath" };
+type HomeRelativePath = string & { readonly __brand: "HomeRelativePath" };
 export function homePath(value: string): HomeRelativePath {
   if (!value || value.startsWith("/") || /^[A-Za-z]:[\\/]/.test(value) || value.split(/[\\/]+/).includes("..")) {
     throw new Error("unsafe_home_relative_path");
@@ -13,13 +13,13 @@ export function homePath(value: string): HomeRelativePath {
   return value as HomeRelativePath;
 }
 
-export interface ProbePath {
+interface ProbePath {
   path: HomeRelativePath;
   minBytes?: number;
   kind?: "file" | "directory";
 }
 
-export interface JsonEntryShape {
+interface JsonEntryShape {
   urlField: "url" | "httpUrl" | "serverUrl";
   typeField?: string;
   typeValue?: string;
@@ -51,7 +51,7 @@ export interface TomlConfigTarget {
 }
 export type ConfigTarget = JsonConfigTarget | YamlConfigTarget | TomlConfigTarget;
 
-export type PersonalAgentTrigger =
+type PersonalAgentTrigger =
   | { mode: "one-shot-cli"; cliAgentKey?: string }
   | { mode: "persistent-mcp-client" }
   | { mode: "manual-gui" }
@@ -59,7 +59,7 @@ export type PersonalAgentTrigger =
 export interface PersonalAgentCliRegistration {
   argv: (ctx: { serverName: string; url: string }) => string[];
 }
-export type PersonalAgentRegistration =
+type PersonalAgentRegistration =
   | { mode: "file-first" }
   | { mode: "copy-only" };
 

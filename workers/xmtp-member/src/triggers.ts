@@ -8,7 +8,7 @@ import { jsonUtf8Bytes, MAX_PARAM_BYTES, normalizeScope, paramsShapeOk } from ".
 import { validateActionParams } from "./connectors/actionSchemas.ts";
 import { consentTtl, type ConsentQueue } from "./consentQueue.ts";
 import { hashPayload } from "./grant.ts";
-import { readJsonResponseBounded } from "./hubHttp.ts";
+import { closeResponseBody, readJsonResponseBounded } from "./hubHttp.ts";
 import type { InboxEntry } from "./inbox.ts";
 import { buildLedgerEntry, type LedgerEntry } from "./ledger.ts";
 import type { Policy } from "./policy.ts";
@@ -366,6 +366,7 @@ async function gmailGet(fetchImpl: typeof fetch, url: string, token: string): Pr
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   });
   if (!res.ok) {
+    await closeResponseBody(res);
     if (res.status === 404) throw new HistoryStaleError("history cursor stale");
     throw new Error(`gmail_${res.status}`);
   }
@@ -426,6 +427,7 @@ async function listQueryMatchingIds(
     pageToken = typeof data?.nextPageToken === "string" ? data.nextPageToken : undefined;
     if (!pageToken) break;
   }
+  if (pageToken) throw new Error("gmail_query_pagination_truncated");
   return ids;
 }
 
