@@ -14,7 +14,7 @@ import { completeMobileCommandDeckAction, MobileCommandDeck, type MobileCommandD
 import { RoomHeader } from "../components/room/RoomHeader";
 import { inspectorTab, InspectorStatusPill, RoomInspector, type InspectorTab } from "../components/room/RoomInspector";
 import { openRoomChecklist } from "../components/room/roomChecklistFocus";
-import { RoomChecklistCard } from "../components/room/RoomChecklistCard";
+import { RoomChecklistCard, useRoomChecklistEditorState } from "../components/room/RoomChecklistCard";
 import { AssistantStatusStrip } from "../components/room/AssistantStatusStrip";
 import { RoomSearch } from "../components/room/RoomSearch";
 import { SeatGuardNotice } from "../components/room/SeatGuardNotice";
@@ -249,6 +249,7 @@ function RoomPageContent() {
     xmtpGroupId: workspace.isEncrypted ? workspace.room?.xmtp_group_id : null,
     publishGate: workspace.checklistPublishGate,
   });
+  const checklistEditor = useRoomChecklistEditorState(roomId);
   const checklistLocked = workspace.isEncrypted && !workspace.draftKeyMaterial;
   useDocumentTitle(workspace.room?.name ? `${workspace.room.name} · Parlor` : "房间 · Parlor");
   const { room, user, isEncrypted, myXmtpAddress, seats, pending, requests, search, statusView } = workspace;
@@ -634,7 +635,7 @@ function RoomPageContent() {
       checklist={checklistVisible ? {
         id: checklistId, open: checklistOpen, drawer: checklistDrawer, close: closeChecklist,
         content: <RoomChecklistCard roomId={roomId} checklist={checklist} currentUserLabel={user?.display_name || user?.username || "我"}
-          onOpen={revealChecklist} onClose={closeChecklist} assignees={avatars} />,
+          editor={checklistEditor} onOpen={revealChecklist} onClose={closeChecklist} assignees={avatars} />,
       } : undefined}
       search={!isEncrypted || workspace.xmtpPlaintextVisible
         ? <RoomSearch search={search} encrypted={isEncrypted} onSelectMessage={jumpToMessage} onClose={closeRoomSearch} />
@@ -700,8 +701,8 @@ function RoomPageContent() {
               replyTarget={workspace.replyTarget} onCancelReply={() => workspace.setReplyTarget(null)} />
           </div>}
         </div>}
-      inspector={<RoomInspector level={inspectorLevel} tab={tab} pending={pending.length} peek={peekModel}
-        onTab={openFocus} onClose={closeInspector} onChecklist={focusChecklist}>
+      inspector={<RoomInspector level={inspectorLevel} tab={tab} pending={pending.length} peek={peekModel} encryption={encryption}
+        onTab={openFocus} onClose={closeInspector} onChecklist={focusChecklist} onUnlock={focusUnlock}>
         {tab === "members" && <MembersTab requests={isOwner ? pending : []} requestActions={requestActions}
           seats={seats} localSeats={workspace.localSeats} seatActions={workspace.seatActions} permissions={permissions} currentUserId={user?.id}
           online={new Set(workspace.participants.map((participant) => participant.sender_id))} onInvite={() => openFocus("invite")}

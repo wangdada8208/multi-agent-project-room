@@ -86,7 +86,35 @@
   max-height: 528px;
   overflow: auto;
   overscroll-behavior: contain;
+  scrollbar-gutter: stable;
   padding: var(--s-2);
+}
+.command-palette__group {
+  display: grid;
+  gap: 2px;
+  padding-bottom: var(--s-2);
+}
+.command-palette__group:last-child {
+  padding-bottom: 0;
+}
+.command-palette__group-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 24px;
+  padding: 0 var(--s-3);
+  color: var(--text-3);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  font-weight: var(--fw-medium);
+}
+.command-palette__group-heading kbd {
+  padding: 1px 5px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-sm);
+  background: var(--bg-subtle);
+  color: var(--text-2);
+  font: var(--fs-caption)/var(--lh-caption) var(--font-mono);
 }
 .command-palette__item {
   display: flex;

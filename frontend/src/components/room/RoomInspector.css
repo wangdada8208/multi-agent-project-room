@@ -125,3 +125,126 @@
     padding-inline: 6px;
   }
 }
+
+.wb-lock-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 10px;
+  margin: 10px 12px 0;
+  padding: 10px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--sh-1);
+}
+.wb-inspector-peek > .wb-lock-card {
+  margin: 0;
+}
+.wb-lock-card__icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-md);
+  background: var(--bg-subtle);
+  color: var(--text-2);
+}
+.wb-lock-card--unlocked .wb-lock-card__icon {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+.wb-lock-card--locked .wb-lock-card__icon {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+.wb-lock-card__copy {
+  min-width: 0;
+}
+.wb-lock-card__copy strong {
+  display: block;
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+}
+.wb-lock-card__copy p {
+  margin: 1px 0 0;
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+}
+.wb-lock-card__actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.wb-lock-card__action {
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--border-2);
+  border-radius: 9px;
+  background: var(--bg-surface);
+  color: var(--text-1);
+  font-size: var(--fs-caption);
+  cursor: pointer;
+}
+.wb-lock-card__action--primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+.wb-lock-card__action:disabled {
+  cursor: default;
+  opacity: 0.62;
+}
+.wb-lock-card__action:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+@media (max-width: 1023px) {
+  .wb-lock-card__action {
+    min-height: 44px;
+  }
+}
+@media (max-width: 767px) {
+  .wb-lock-card {
+    margin: 8px 10px 0;
+    padding: 9px;
+  }
+  .wb-inspector-peek > .wb-lock-card {
+    margin: 0;
+  }
+  .wb-lock-card__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .wb-lock-card__action {
+    width: 100%;
+    padding-inline: 6px;
+  }
+}
+
+.wb-peek-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.wb-peek-empty-actions button {
+  flex: 1;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--border-2);
+  border-radius: 9px;
+  background: var(--bg-surface);
+  color: var(--text-1);
+  font-size: var(--fs-caption);
+  cursor: pointer;
+}
+.wb-peek-empty-actions button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+@media (max-width: 1023px) {
+  .wb-peek-empty-actions button { min-height: 44px; }
+}

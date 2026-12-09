@@ -13,7 +13,7 @@ import { useRoomChecklist, type RoomChecklistController } from "../../hooks/room
 import { Composer } from "./Composer";
 import { ROOM_ATTACHMENT_FOCUS_EVENT } from "./roomAttachmentFocus";
 import { MessageItem } from "./MessageItem";
-import { RoomChecklistCard } from "./RoomChecklistCard";
+import { RoomChecklistCard, useRoomChecklistEditorState } from "./RoomChecklistCard";
 
 const identityAddress = "0xabc00000000000000000000000000000000000aa";
 const keyMaterial = "attachment-checklist-key-material";
@@ -100,8 +100,9 @@ describe("EncryptedAttachmentMessage", () => {
     let checklist: RoomChecklistController | undefined;
     function Probe() {
       checklist = useRoomChecklist({ roomId: "room-attachment", identityAddress, keyMaterial });
+      const editor = useRoomChecklistEditorState("room-attachment");
       return <>
-        <RoomChecklistCard roomId="room-attachment" checklist={checklist} currentUserLabel="我" />
+        <RoomChecklistCard roomId="room-attachment" checklist={checklist} currentUserLabel="我" editor={editor} />
         <MessageItem message={message(visibleText)} />
         <Composer disabled={false} onlineAgents={[]} onSend={() => true} encrypted roomId="room-attachment" identityAddress={identityAddress} draftKeyMaterial={keyMaterial} />
       </>;

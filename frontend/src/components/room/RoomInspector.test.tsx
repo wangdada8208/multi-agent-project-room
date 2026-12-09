@@ -480,3 +480,51 @@ it("moves inspector tabs with left and right arrow keys", () => {
     vi.unstubAllGlobals();
   }
 });
+
+it("shows the room lock state in plain language and routes to details", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const width = renderWidth(1440);
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  const onTab = vi.fn();
+  try {
+    act(() => root.render(<RoomInspector level="peek" tab="members" pending={0} peek={emptyPeek}
+      encryption={{ ready: true, groupId: "group", address: "0x1111111111111111111111111111111111111111", onLock: () => {} }}
+      onTab={onTab} onClose={() => {}}><p>完整内容</p></RoomInspector>));
+    expect(host.textContent).toContain("房间锁已解锁");
+    expect(host.textContent).toContain("消息只在你和成员设备上解开，服务器看不见内容。");
+    const details = [...host.querySelectorAll("button")].find((button) => button.textContent === "加密细节");
+    act(() => details?.click());
+    expect(onTab).toHaveBeenCalledWith("rules");
+    expect(host.textContent).toContain("邀请成员或助手");
+  } finally {
+    act(() => root.unmount());
+    host.remove();
+    width.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});
+
+it("offers a direct unlock action while the room lock is locked", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const width = renderWidth(390);
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  const onUnlock = vi.fn();
+  try {
+    act(() => root.render(<RoomInspector level="focus" tab="members" pending={0} peek={emptyPeek}
+      encryption={{ ready: false }} onUnlock={onUnlock}
+      onTab={() => {}} onClose={() => {}}><p>成员内容</p></RoomInspector>));
+    expect(host.textContent).toContain("房间锁已锁定");
+    const unlock = [...host.querySelectorAll("button")].find((button) => button.textContent === "去解锁");
+    act(() => unlock?.click());
+    expect(onUnlock).toHaveBeenCalledOnce();
+  } finally {
+    act(() => root.unmount());
+    host.remove();
+    width.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});
