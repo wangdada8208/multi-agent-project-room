@@ -17802,6 +17802,146 @@
       "path": "backend/app/files/routes.py",
       "meaning": "download serves only the resolved contained path",
       "found": true
+    },
+    {
+      "id": "m66.cloud-poll-stop-checked-before-network",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "cloud polling refuses new work after stop",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-poll-stop-checked-after-network",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "cloud poll results are discarded after stop",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-token-callback-stop-recheck",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "in-flight token callbacks cannot resurrect a stopped seat",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-token-adoption-before-state-transition",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "live token renewal is adopted before state application",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-removed-terminal-before-callback",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "cloud removal is terminal before external callback",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-unknown-stale-unavailable-no-verify",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "unknown cloud state cannot revive the lease",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-paused-or-online-exact-state",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "cloud paused and online states map exactly",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-checknow-coalesces-inflight",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "cloud seat checks are single-flight",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-stop-aborts-suspends-clears",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "cloud poller stop is cancellation-complete",
+      "found": true
+    },
+    {
+      "id": "m66.checkpoint-verifies-ledger-before-write",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "checkpoint writes require a verified ledger head",
+      "found": true
+    },
+    {
+      "id": "m66.checkpoint-secure-write-before-upload",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "checkpoint persistence precedes Hub upload",
+      "found": true
+    },
+    {
+      "id": "m66.checkpoint-upload-gated-and-newer",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "checkpoint upload is configured and sequence-gated",
+      "found": true
+    },
+    {
+      "id": "m66.checkpoint-authorization-signal-dynamic",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "checkpoint cancellation reads current authorization dynamically",
+      "found": true
+    },
+    {
+      "id": "m66.checkpoint-upload-signal-combines-lifetime-seat",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "checkpoint upload cancellation combines lifetime and seat signals",
+      "found": true
+    },
+    {
+      "id": "m66.checkpoint-response-closed-before-seq-advance",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "checkpoint upload watermark advances only after success",
+      "found": true
+    },
+    {
+      "id": "m66.startmember-passes-current-seat-signal",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "member startup wires dynamic seat authorization into checkpoint upload",
+      "found": true
+    },
+    {
+      "id": "m66.secure-write-cleanup-before-new-temp",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "stale temp cleanup is ordered before a new write temp",
+      "found": true
+    },
+    {
+      "id": "m66.secure-cleanup-name-shape-exact",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "stale write cleanup name matching is exact",
+      "found": true
+    },
+    {
+      "id": "m66.secure-cleanup-file-or-symlink-only",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "stale write cleanup candidate types are constrained",
+      "found": true
+    },
+    {
+      "id": "m66.secure-cleanup-age-threshold-exact",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "stale temp removal uses a conservative age threshold",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -67061,6 +67201,266 @@
       "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[inbox-key-options-restore-bounds-before-write, facts=('unbounded-key-or-options-or-restore', 'encrypted-state-write'), outcome=mutation]\nviolation-state: model66[inbox-key-options-restore-bounds-before-write, facts=('unbounded-key-or-options-or-restore', 'encrypted-state-write'), outcome=mutation]",
       "counterexample_actions": [
         "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/cloud-poll-stop-checked-before-network-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: cloud seat polling checks the stopped flag before starting a network poll",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[cloud-poll-stop-checked-before-network, facts=('stop-called', 'network-starts', 'late-state-write'), outcome=mutation]\nviolation-state: model66[cloud-poll-stop-checked-before-network, facts=('stop-called', 'network-starts', 'late-state-write'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/cloud-poll-stop-checked-after-network-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: cloud seat polling rechecks stop after the network await before trusting the result",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[cloud-poll-stop-checked-after-network, facts=('network-returns', 'stopped', 'state-applied'), outcome=mutation]\nviolation-state: model66[cloud-poll-stop-checked-after-network, facts=('network-returns', 'stopped', 'state-applied'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/cloud-token-callback-stop-recheck-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: token renewal callbacks are rechecked for cancellation before the renewed token is adopted",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[cloud-token-callback-stop-recheck, facts=('token-renewed', 'callback-await', 'stopped', 'token-adopted-online'), outcome=mutation]\nviolation-state: model66[cloud-token-callback-stop-recheck, facts=('token-renewed', 'callback-await', 'stopped', 'token-adopted-online'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/cloud-token-adoption-before-state-transition-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a live poller adopts the renewed token before applying the seat state transition",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[cloud-token-adoption-before-state-transition, facts=('not-stopped', 'apply-state', 'old-token-next-poll'), outcome=mutation]\nviolation-state: model66[cloud-token-adoption-before-state-transition, facts=('not-stopped', 'apply-state', 'old-token-next-poll'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/cloud-removed-terminal-before-callback-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: confirmed removal marks the lease revoked stops polling and clears the timer before the removal callback",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[cloud-removed-terminal-before-callback, facts=('removed', 'on-removed', 'poller-still-live', 'resurrected'), outcome=mutation]\nviolation-state: model66[cloud-removed-terminal-before-callback, facts=('removed', 'on-removed', 'poller-still-live', 'resurrected'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/cloud-unknown-stale-unavailable-no-verify-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: unknown cloud poll results only expose stale leases as unavailable and never verify the seat",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[cloud-unknown-stale-unavailable-no-verify, facts=('unknown', 'verify-online', 'availability-restored'), outcome=mutation]\nviolation-state: model66[cloud-unknown-stale-unavailable-no-verify, facts=('unknown', 'verify-online', 'availability-restored'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/cloud-paused-or-online-exact-state-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: paused responses suspend the lease while other valid responses verify activity",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[cloud-paused-or-online-exact-state, facts=('paused', 'verify-online', 'work-continues'), outcome=mutation]\nviolation-state: model66[cloud-paused-or-online-exact-state, facts=('paused', 'verify-online', 'work-continues'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/cloud-checknow-coalesces-inflight-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: manual and timer cloud checks reuse the in-flight check promise",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[cloud-checknow-coalesces-inflight, facts=('check-inflight', 'second-checknow', 'second-network-pass'), outcome=mutation]\nviolation-state: model66[cloud-checknow-coalesces-inflight, facts=('check-inflight', 'second-checknow', 'second-network-pass'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/cloud-stop-aborts-suspends-clears-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: stopping the cloud poller aborts network work suspends availability and clears the interval",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[cloud-stop-aborts-suspends-clears, facts=('stop', 'timer-live', 'network-unaborted', 'state-online'), outcome=mutation]\nviolation-state: model66[cloud-stop-aborts-suspends-clears, facts=('stop', 'timer-live', 'network-unaborted', 'state-online'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/checkpoint-verifies-ledger-before-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: checkpoint writing verifies the local ledger and refuses untrusted heads before any state write",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[checkpoint-verifies-ledger-before-write, facts=('bad-or-empty', 'checkpoint-written', 'corrupt-head-trusted'), outcome=mutation]\nviolation-state: model66[checkpoint-verifies-ledger-before-write, facts=('bad-or-empty', 'checkpoint-written', 'corrupt-head-trusted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/checkpoint-secure-write-before-upload-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: checkpoint state is signed and securely persisted before any Hub upload",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[checkpoint-secure-write-before-upload, facts=('hub-upload', 'write-json-secure', 'crash', 'hub-ahead-of-local'), outcome=mutation]\nviolation-state: model66[checkpoint-secure-write-before-upload, facts=('hub-upload', 'write-json-secure', 'crash', 'hub-ahead-of-local'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/checkpoint-upload-gated-and-newer-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: checkpoint upload requires cloud seat hub room token and a newer head sequence",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[checkpoint-upload-gated-and-newer, facts=('missing-config-or-same-seq', 'duplicate-or-unauthenticated-upload'), outcome=mutation]\nviolation-state: model66[checkpoint-upload-gated-and-newer, facts=('missing-config-or-same-seq', 'duplicate-or-unauthenticated-upload'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/checkpoint-authorization-signal-dynamic-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: checkpoint upload reads the current seat authorization signal at upload time rather than capturing a stale controller",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[checkpoint-authorization-signal-dynamic, facts=('startup-captured-signal', 'old-seat-authorization-used'), outcome=mutation]\nviolation-state: model66[checkpoint-authorization-signal-dynamic, facts=('startup-captured-signal', 'old-seat-authorization-used'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/checkpoint-upload-signal-combines-lifetime-seat-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: checkpoint upload aborts when either process lifetime or current seat authorization aborts",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[checkpoint-upload-signal-combines-lifetime-seat, facts=('lifetime-only-signal', 'seat-cancelled', 'fetch-outlives-seat'), outcome=mutation]\nviolation-state: model66[checkpoint-upload-signal-combines-lifetime-seat, facts=('lifetime-only-signal', 'seat-cancelled', 'fetch-outlives-seat'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/checkpoint-response-closed-before-seq-advance-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: checkpoint response bodies are closed and only successful responses advance the dedupe watermark",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[checkpoint-response-closed-before-seq-advance, facts=('response', 'res-not-ok', 'advance-seq', 'checkpoint-lost'), outcome=mutation]\nviolation-state: model66[checkpoint-response-closed-before-seq-advance, facts=('response', 'res-not-ok', 'advance-seq', 'checkpoint-lost'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/startmember-passes-current-seat-signal-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: member startup wires the checkpoint writer to the live seat signal provider",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[startmember-passes-current-seat-signal, facts=('checkpoint-writer', 'no-authorizationSignal', 'upload-outlives-seat-removal'), outcome=mutation]\nviolation-state: model66[startmember-passes-current-seat-signal, facts=('checkpoint-writer', 'no-authorizationSignal', 'upload-outlives-seat-removal'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/secure-write-cleanup-before-new-temp-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: secure writes reclaim stale crash leftovers before creating the next temporary file",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[secure-write-cleanup-before-new-temp, facts=('create-random-temp', 'cleanup-stale-temps', 'active-temp-deleted'), outcome=mutation]\nviolation-state: model66[secure-write-cleanup-before-new-temp, facts=('create-random-temp', 'cleanup-stale-temps', 'active-temp-deleted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/secure-cleanup-name-shape-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: secure-write cleanup only considers temp names for the same target basename and .tmp suffix",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[secure-cleanup-name-shape-exact, facts=('other-target-or-suffix', 'candidate', 'wrong-file-deleted'), outcome=mutation]\nviolation-state: model66[secure-cleanup-name-shape-exact, facts=('other-target-or-suffix', 'candidate', 'wrong-file-deleted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/secure-cleanup-file-or-symlink-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: secure-write cleanup removes only regular files or symlinks and ignores other directory entries",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[secure-cleanup-file-or-symlink-only, facts=('directory-or-device', 'candidate', 'removed'), outcome=mutation]\nviolation-state: model66[secure-cleanup-file-or-symlink-only, facts=('directory-or-device', 'candidate', 'removed'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary/secure-cleanup-age-threshold-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: secure-write cleanup removes crash temp files only at or beyond the twenty-four-hour threshold",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 121D production boundary  →  model66[secure-cleanup-age-threshold-exact, facts=('age<24h', 'remove', 'fresh-writer-state-lost'), outcome=mutation]\nviolation-state: model66[secure-cleanup-age-threshold-exact, facts=('age<24h', 'remove', 'fresh-writer-state-lost'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 121D production boundary"
       ],
       "expected": "counterexample"
     },

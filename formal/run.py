@@ -161,6 +161,7 @@ import model65_wave117b_agent_activity_merged_read_bounds as m65_backend117b  # 
 import model66_wave117b_backend_room_agent_approval_upload_bounds as m66_wave117b  # noqa: E402
 import model66_wave112c_frontend_auth_unlock_permissions_bounds as m66_wave112c  # noqa: E402
 import model66_wave120d_member_diagnostics_process_state_bounds as m66_wave120d  # noqa: E402
+import model66_wave121d_member_cancellation_state_cleanup_bounds as m66_wave121d  # noqa: E402
 import model66_wave118b_backend_task_expiry_download_export_bounds as m66_wave118b  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
@@ -328,6 +329,7 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m66_wave117b.run_checks(mutate=mutate))
     checks.extend(m66_wave112c.run_checks(mutate=mutate))
     checks.extend(m66_wave120d.run_checks(mutate=mutate))
+    checks.extend(m66_wave121d.run_checks(mutate=mutate))
     checks.extend(m66_wave118b.run_checks(mutate=mutate))
     results = []
     failures = 0

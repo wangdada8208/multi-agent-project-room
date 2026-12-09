@@ -17802,6 +17802,146 @@
       "path": "backend/app/files/routes.py",
       "meaning": "download serves only the resolved contained path",
       "found": true
+    },
+    {
+      "id": "m66.cloud-poll-stop-checked-before-network",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "cloud polling refuses new work after stop",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-poll-stop-checked-after-network",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "cloud poll results are discarded after stop",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-token-callback-stop-recheck",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "in-flight token callbacks cannot resurrect a stopped seat",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-token-adoption-before-state-transition",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "live token renewal is adopted before state application",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-removed-terminal-before-callback",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "cloud removal is terminal before external callback",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-unknown-stale-unavailable-no-verify",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "unknown cloud state cannot revive the lease",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-paused-or-online-exact-state",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "cloud paused and online states map exactly",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-checknow-coalesces-inflight",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "cloud seat checks are single-flight",
+      "found": true
+    },
+    {
+      "id": "m66.cloud-stop-aborts-suspends-clears",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "cloud poller stop is cancellation-complete",
+      "found": true
+    },
+    {
+      "id": "m66.checkpoint-verifies-ledger-before-write",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "checkpoint writes require a verified ledger head",
+      "found": true
+    },
+    {
+      "id": "m66.checkpoint-secure-write-before-upload",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "checkpoint persistence precedes Hub upload",
+      "found": true
+    },
+    {
+      "id": "m66.checkpoint-upload-gated-and-newer",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "checkpoint upload is configured and sequence-gated",
+      "found": true
+    },
+    {
+      "id": "m66.checkpoint-authorization-signal-dynamic",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "checkpoint cancellation reads current authorization dynamically",
+      "found": true
+    },
+    {
+      "id": "m66.checkpoint-upload-signal-combines-lifetime-seat",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "checkpoint upload cancellation combines lifetime and seat signals",
+      "found": true
+    },
+    {
+      "id": "m66.checkpoint-response-closed-before-seq-advance",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "checkpoint upload watermark advances only after success",
+      "found": true
+    },
+    {
+      "id": "m66.startmember-passes-current-seat-signal",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "member startup wires dynamic seat authorization into checkpoint upload",
+      "found": true
+    },
+    {
+      "id": "m66.secure-write-cleanup-before-new-temp",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "stale temp cleanup is ordered before a new write temp",
+      "found": true
+    },
+    {
+      "id": "m66.secure-cleanup-name-shape-exact",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "stale write cleanup name matching is exact",
+      "found": true
+    },
+    {
+      "id": "m66.secure-cleanup-file-or-symlink-only",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "stale write cleanup candidate types are constrained",
+      "found": true
+    },
+    {
+      "id": "m66.secure-cleanup-age-threshold-exact",
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "stale temp removal uses a conservative age threshold",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -35839,6 +35979,186 @@
       "status": "proved",
       "states_explored": 66,
       "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "cloud seat polling checks the stopped flag before starting a network poll",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "cloud seat polling rechecks stop after the network await before trusting the result",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "token renewal callbacks are rechecked for cancellation before the renewed token is adopted",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "a live poller adopts the renewed token before applying the seat state transition",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "confirmed removal marks the lease revoked stops polling and clears the timer before the removal callback",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "unknown cloud poll results only expose stale leases as unavailable and never verify the seat",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "paused responses suspend the lease while other valid responses verify activity",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "manual and timer cloud checks reuse the in-flight check promise",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "stopping the cloud poller aborts network work suspends availability and clears the interval",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "checkpoint writing verifies the local ledger and refuses untrusted heads before any state write",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "checkpoint state is signed and securely persisted before any Hub upload",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "checkpoint upload requires cloud seat hub room token and a newer head sequence",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "checkpoint upload reads the current seat authorization signal at upload time rather than capturing a stale controller",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "checkpoint upload aborts when either process lifetime or current seat authorization aborts",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "checkpoint response bodies are closed and only successful responses advance the dedupe watermark",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "member startup wires the checkpoint writer to the live seat signal provider",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "secure writes reclaim stale crash leftovers before creating the next temporary file",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "secure-write cleanup only considers temp names for the same target basename and .tmp suffix",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "secure-write cleanup removes only regular files or symlinks and ignores other directory entries",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121d-member-cancellation-state-write-cleanup-boundary",
+      "invariant": "secure-write cleanup removes crash temp files only at or beyond the twenty-four-hour threshold",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
       "max_depth": 1,
       "expected": "proved"
     },
