@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 /** 对浏览器与本机页面开放的封闭错误码。新增错误必须先进这个枚举。 */
-export const STRUCTURED_ERROR_CODES = [
+const STRUCTURED_ERROR_CODES = [
   "seat_record_missing",
   "agent_unavailable",
   "engine_config_invalid",
