@@ -1,5 +1,5 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
-import { link, lstat, opendir, readFile, unlink } from "node:fs/promises";
+import { link, lstat, opendir, unlink } from "node:fs/promises";
 import { createServer, type IncomingMessage } from "node:http";
 import path from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -7,7 +7,7 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import { z } from "zod";
 import type { MemberAccess } from "./capabilities.ts";
 import type { RoomInbox } from "./roomInbox.ts";
-import { writeJsonSecure } from "./secureFile.ts";
+import { readStateFileNoFollow, writeJsonSecure } from "./secureFile.ts";
 import type { SeatWorkStateEmit } from "./workState.ts";
 
 export const MCP_CONNECTION_FILE = "mcp.json";
@@ -26,7 +26,9 @@ export const MAX_MCP_APPROVAL_FILES = 64;
 
 async function readApprovalFile(file: string): Promise<{ expiresAt: number } | null> {
   try {
-    const parsed = approvedSend.safeParse(JSON.parse(await readFile(file, "utf8")));
+    const text = await readStateFileNoFollow(file, "MCP approval", 4096, { requirePrivate: true });
+    if (text === null) return null;
+    const parsed = approvedSend.safeParse(JSON.parse(text));
     return parsed.success ? parsed.data : null;
   } catch {
     return null;
@@ -112,7 +114,9 @@ async function consumeApproval(dir: string, id: string, roomId: string, text: st
       return false;
     }
     claimed = true;
-    const record = approvedSend.safeParse(JSON.parse(await readFile(claim, "utf8")));
+    const contents = await readStateFileNoFollow(claim, "MCP approval", 4096, { requirePrivate: true });
+    if (contents === null) return false;
+    const record = approvedSend.safeParse(JSON.parse(contents));
     if (!record.success) return false;
     if (!plausibleApprovalExpiry(record.data.expiresAt)) {
       await unlink(file);
