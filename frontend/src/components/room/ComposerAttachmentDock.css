@@ -108,6 +108,41 @@
   margin-top: 1px;
 }
 
+
+.composer-attachment-dock__error-copy > div {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.composer-attachment-dock__error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.composer-attachment-dock__error-action {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 11px;
+  border: 1px solid var(--danger-border);
+  border-radius: var(--r-full);
+  background: var(--bg-surface);
+  color: var(--danger);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+}
+
+.composer-attachment-dock__error-action:hover {
+  background: var(--bg-hover);
+}
+
+.composer-attachment-dock__error-action:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
 .composer-attachment-dock__error-copy p {
   margin: 0;
   font-size: var(--fs-sm);
@@ -140,12 +175,17 @@
     position: fixed;
     left: 12px;
     right: 12px;
-    bottom: calc(92px + var(--safe-bottom, 0px));
+    bottom: calc(var(--wb-composer-clearance, 136px) + var(--kb, 0px) + 8px);
     z-index: var(--z-popover);
     width: auto;
   }
 
+  .composer-attachment-dock__note {
+    display: none;
+  }
+
   .composer-attachment-dock__card-foot .ui-button,
+  .composer-attachment-dock__error-action,
   .composer-attachment-dock__dismiss {
     min-width: 44px;
     min-height: 44px;
