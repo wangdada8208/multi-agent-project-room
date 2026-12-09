@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { loadConfigFromEnv } from "./index.ts";
 import { createLocalLoop, ingest } from "./localLoop.ts";
-import { decideReply, hasBroadcastMention } from "./turnPolicy.ts";
+import { decideReply } from "./turnPolicy.ts";
+
+function broadcastMentionReply(text: string): boolean {
+  return decideReply({ text, selfName: "Codex", participants: [], turnIndex: 0 }).reply;
+}
 
 test("mention of self allows a reply", () => {
   const decision = decideReply({
@@ -38,14 +42,14 @@ test("unmentioned message on own turn allows a reply", () => {
 });
 
 test("hasBroadcastMention recognizes @all and @全体 without matching substrings or emails", () => {
-  assert.equal(hasBroadcastMention("@all 大家给个意见"), true);
-  assert.equal(hasBroadcastMention("请 @ALL 同步方案"), true);
-  assert.equal(hasBroadcastMention("@全体 报一下进度"), true);
-  assert.equal(hasBroadcastMention("辛苦@全体，对齐一下"), true);
-  assert.equal(hasBroadcastMention("contact@all.example.com"), false);
-  assert.equal(hasBroadcastMention("@allen 你好"), false);
-  assert.equal(hasBroadcastMention("@all-hands meeting"), false);
-  assert.equal(hasBroadcastMention("user@全体"), false);
+  assert.equal(broadcastMentionReply("@all 大家给个意见"), true);
+  assert.equal(broadcastMentionReply("请 @ALL 同步方案"), true);
+  assert.equal(broadcastMentionReply("@全体 报一下进度"), true);
+  assert.equal(broadcastMentionReply("辛苦@全体，对齐一下"), true);
+  assert.equal(broadcastMentionReply("contact@all.example.com"), false);
+  assert.equal(broadcastMentionReply("@allen 你好"), false);
+  assert.equal(broadcastMentionReply("@all-hands meeting"), false);
+  assert.equal(broadcastMentionReply("user@全体"), false);
 });
 
 test("broadcast mention wakes every seat even when participants is empty, while respecting loop_guard", () => {
