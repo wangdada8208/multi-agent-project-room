@@ -20,7 +20,7 @@ _BEARER_RE = re.compile(r"(?i)\bbearer\s+[A-Za-z0-9_\-.]{8,}")
 _API_KEY_RE = re.compile(r"(?i)\b(?:sk|pk|token|api|key)[-_][A-Za-z0-9_\-]{8,}\b")
 _HELPER_SECRET_RE = re.compile(r"(?i)\b(?:mhp|mpc|mjt)_[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b")
 _PRIVATE_KEY_RE = re.compile(r"-----BEGIN [A-Z0-9_ \-]*PRIVATE KEY-----", re.IGNORECASE)
-_CAPABILITY_TOKEN_RE = re.compile(r"\b[A-Za-z0-9_-]{40,128}\b")
+_CAPABILITY_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9_-])[A-Za-z0-9_-]{40,128}(?![A-Za-z0-9_-])")
 
 class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
