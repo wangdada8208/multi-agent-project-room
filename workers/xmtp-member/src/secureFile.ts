@@ -5,8 +5,11 @@ import path from "node:path";
 
 const writeChains = new Map<string, Promise<void>>();
 
-class ExclusiveWriteError extends Error {
-  readonly code = "EEXIST";
+function normalizedExclusiveWriteError(error: unknown): Error {
+  const failure = new Error("command_failed") as Error & { code?: string };
+  if (error && typeof error === "object" && Reflect.get(error, "code") === "EEXIST") failure.code = "EEXIST";
+  if (!failure.code) throw new Error("command_failed");
+  return failure;
 }
 
 async function linkExclusive(tmp: string, file: string): Promise<void> {
@@ -15,8 +18,7 @@ async function linkExclusive(tmp: string, file: string): Promise<void> {
     await link(tmp, file);
   } catch (error) {
     if (error && typeof error === "object" && Reflect.get(error, "code") === "EEXIST") {
-      const Error = ExclusiveWriteError;
-      throw new Error("command_failed");
+      throw normalizedExclusiveWriteError(error);
     }
     throw error;
   }
