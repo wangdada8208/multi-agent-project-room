@@ -183,8 +183,15 @@ async def download_file(
     if not record or record.room_id != room_id:
         raise HTTPException(status_code=404, detail="File not found")
 
+    room_upload_dir = _safe_room_upload_dir(room_id)
     file_path = _safe_room_upload_dir(room_id) / record.stored_name
-    if not file_path.exists():
+    try:
+        resolved_room_dir = room_upload_dir.resolve(strict=True)
+        resolved_file_path = file_path.resolve(strict=True)
+    except (OSError, RuntimeError):
+        raise HTTPException(status_code=404, detail="File data missing on disk") from None
+    if (room_upload_dir.is_symlink() or file_path.is_symlink()
+            or resolved_file_path.parent != resolved_room_dir or not resolved_file_path.is_file()):
         raise HTTPException(status_code=404, detail="File data missing on disk")
 
-    return FileResponse(file_path, filename=record.filename)
+    return FileResponse(resolved_file_path, filename=record.filename)

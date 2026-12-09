@@ -170,9 +170,10 @@ async def fail_task(task_id: str, error: str) -> dict:
     return {"id": task_id, "status": "failed", "error": error}
 
 
-async def get_task(task_id: str) -> dict | None:
+async def get_task(task_id: str, *, expire: bool = True) -> dict | None:
     """Get task status and result."""
-    await expire_stale_tasks()
+    if expire:
+        await expire_stale_tasks()
     async with async_session() as db:
         db_task = await TaskService.get_task(db, task_id)
         return db_task.to_dict() if db_task else None
@@ -190,9 +191,12 @@ async def list_room_tasks(
     page: int = 1,
     limit: int = 50,
     status: str | None = None,
+    *,
+    expire: bool = True,
 ) -> list[dict]:
     """List tasks for a room, optionally filtered by status."""
-    await expire_stale_tasks()
+    if expire:
+        await expire_stale_tasks(room_id=room_id)
     async with async_session() as db:
         tasks = await TaskService.list_room_tasks(
             db, room_id=room_id, page=page, limit=limit, status=status
@@ -252,11 +256,11 @@ async def cancel_task(task_id: str) -> dict:
     return {"id": task_id, "status": "canceled"}
 
 
-async def expire_stale_tasks(timeout_seconds: int | None = None) -> dict:
+async def expire_stale_tasks(timeout_seconds: int | None = None, room_id: str | None = None) -> dict:
     """Mark submitted/working tasks as failed after the configured timeout."""
     timeout = timeout_seconds or settings.a2a_task_timeout_seconds
     async with async_session() as db:
-        expired = await TaskService.expire_stale_tasks(db, timeout)
+        expired = await TaskService.expire_stale_tasks(db, timeout, room_id=room_id)
         await db.commit()
         for db_task in expired:
             await _broadcast_task_update(db_task)
