@@ -15,7 +15,7 @@ import {
   type TaskEnvelope,
 } from "../envelope.ts";
 import { hashPayload } from "../grant.ts";
-import { isSelfRemovalUpdate } from "../groupUpdates.ts";
+import { invalidateGroupMembershipCacheUpdate, isSelfRemovalUpdate } from "../groupUpdates.ts";
 import type { HandleEnvelopeDeps } from "../handleEnvelope.ts";
 import { appendInboxOnce, readInbox } from "../inbox.ts";
 import { appendLedger, buildLedgerEntry, readLedger, type LedgerEntry } from "../ledger.ts";
@@ -669,6 +669,10 @@ export async function startMember(): Promise<void> {
     return next(error);
   });
   agent.on("group-update", (ctx) => {
+    invalidateGroupMembershipCacheUpdate(ctx, {
+      activeGroupId: () => activeGroupId,
+      invalidateGroupMembers: (groupId) => groupMembers.invalidate(groupId),
+    });
     if (ctx.conversation.id === activeGroupId && isSelfRemovalUpdate(ctx.message.content, agent.client.inboxId)) {
       terminateActiveGroup();
     }
