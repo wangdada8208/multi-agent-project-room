@@ -1,10 +1,9 @@
 import { randomBytes } from "node:crypto";
-import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { cleanDisplayName } from "./helper/displayName.ts";
 import type { CliIO, CliOutputMode, JoinDeps } from "./cli.ts";
 import type { Policy } from "./policy.ts";
-import { writeJsonSecure, writeTextSecure as writeTextSecureBase, prepareUserStateDirectory } from "./secureFile.ts";
+import { readStateFileNoFollow, writeJsonSecure, writeTextSecure as writeTextSecureBase, prepareUserStateDirectory } from "./secureFile.ts";
 
 type JoinFailureKind = "invite_required" | "invite_invalid" | "network" | "pending" | "denied" | "registration_failed";
 
@@ -75,19 +74,23 @@ export { classifyJoinReason, joinFailureText };
 
 // ── mapr join：云端 Agent 持邀请链接自助注册（WP6） ──
 
+const JOIN_ENV_MAX_BYTES = 64 * 1024;
+
 async function readEnvVars(file: string): Promise<Map<string, string>> {
   const vars = new Map<string, string>();
+  let text: string | null;
   try {
-    const text = await readFile(file, "utf8");
-    for (const line of text.split("\n")) {
-      const t = line.trim();
-      if (!t || t.startsWith("#")) continue;
-      const eq = t.indexOf("=");
-      if (eq <= 0) continue;
-      vars.set(t.slice(0, eq).trim(), t.slice(eq + 1).trim());
-    }
+    text = await readStateFileNoFollow(file, "join env", JOIN_ENV_MAX_BYTES, { requirePrivate: true });
   } catch {
-    // 没有 .env 就当空表，后面补齐。
+    throw new Error("unsafe_join_env_file");
+  }
+  if (text === null) return vars;
+  for (const line of text.split("\n")) {
+    const t = line.trim();
+    if (!t || t.startsWith("#")) continue;
+    const eq = t.indexOf("=");
+    if (eq <= 0) continue;
+    vars.set(t.slice(0, eq).trim(), t.slice(eq + 1).trim());
   }
   return vars;
 }
@@ -310,7 +313,8 @@ async function joinWithInvite(
   const policyFile = path.join(dir, ".state", "policy.json");
   let policy: Policy;
   try {
-    policy = normalizePolicy(JSON.parse(await readFile(policyFile, "utf8")));
+    const priorPolicy = await readStateFileNoFollow(policyFile, "join policy", JOIN_ENV_MAX_BYTES, { requirePrivate: true });
+    policy = normalizePolicy(JSON.parse(priorPolicy ?? "null"));
   } catch {
     policy = defaultPolicy();
   }
