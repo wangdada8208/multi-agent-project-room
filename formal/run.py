@@ -135,6 +135,11 @@ import model60_wave112b_chat_idempotency_lock_bounds as m60_chatlock112b  # noqa
 import model60_wave112b_agent_invite_issue_lock_bounds as m60_invitelock112b  # noqa: E402
 import model60_wave112b_reconciler_batch_repair_bounds as m60_reconciler112b  # noqa: E402
 import model60_wave115d_member_integration_bounds as m60_member115d  # noqa: E402
+import model61_wave113b_revocation_query_bounds as m61_revocation_query113b  # noqa: E402
+import model61_wave113b_direct_invite_revoking_bounds as m61_direct_invite113b  # noqa: E402
+import model61_wave113b_invite_replay_revocation_bounds as m61_invite_replay113b  # noqa: E402
+import model61_wave113b_local_helper_session_bounds as m61_local_session113b  # noqa: E402
+import model61_wave113b_ws_room_lock_idempotency_bounds as m61_ws_lock113b  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -275,6 +280,11 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m60_invitelock112b.run_checks(mutate=mutate))
     checks.extend(m60_reconciler112b.run_checks(mutate=mutate))
     checks.extend(m60_member115d.run_checks(mutate=mutate))
+    checks.extend(m61_revocation_query113b.run_checks(mutate=mutate))
+    checks.extend(m61_direct_invite113b.run_checks(mutate=mutate))
+    checks.extend(m61_invite_replay113b.run_checks(mutate=mutate))
+    checks.extend(m61_local_session113b.run_checks(mutate=mutate))
+    checks.extend(m61_ws_lock113b.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:

@@ -13833,6 +13833,223 @@
       "path": "workers/xmtp-member/src/consentActions.ts",
       "meaning": "a refreshed receipt outbox is durably persisted before any network send",
       "found": true
+    },
+    {
+      "id": "m61.revquery.active-room-user-status",
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary",
+      "path": "backend/app/helper/service_revocation.py",
+      "meaning": "active reinvite debt is scoped to exact room, exact user, and revoking status",
+      "found": true
+    },
+    {
+      "id": "m61.revquery.active-generation-limit",
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary",
+      "path": "backend/app/helper/service_revocation.py",
+      "meaning": "active lookup orders newest generation first and limits before scalarization",
+      "found": true
+    },
+    {
+      "id": "m61.revquery.member-exact-key",
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary",
+      "path": "backend/app/helper/service_revocation.py",
+      "meaning": "member replay history is an exact member target-key existence lookup",
+      "found": true
+    },
+    {
+      "id": "m61.direct.owner-lock-before-owner-role",
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "direct invitations lock the room before owner authorization",
+      "found": true
+    },
+    {
+      "id": "m61.direct.existing-before-active-debt",
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "existing membership is considered before active revocation debt",
+      "found": true
+    },
+    {
+      "id": "m61.direct.active-debt-before-insert",
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "active revocation debt is checked before inserting direct membership",
+      "found": true
+    },
+    {
+      "id": "m61.direct.role-schema-bounded",
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "direct invite roles remain bounded to owner member or viewer",
+      "found": true
+    },
+    {
+      "id": "m61.direct.support-active-clear-409",
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "shared permission creation rejects active room-user revocation with 409",
+      "found": true
+    },
+    {
+      "id": "m61.direct.support-clear-before-permission",
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "shared permission insertion happens only after the active revocation gate",
+      "found": true
+    },
+    {
+      "id": "m61.replay.existing-then-member-history",
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "consumed replay checks exact member history only when rebuilding missing permission",
+      "found": true
+    },
+    {
+      "id": "m61.replay.history-conflict-409",
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "member revocation history blocks consumed-link resurrection with 409",
+      "found": true
+    },
+    {
+      "id": "m61.replay.lock-rechecks-active-room",
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "invite write replay locks then freshly rechecks room activity",
+      "found": true
+    },
+    {
+      "id": "m61.replay.consumed-lock-before-ensure",
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "the consumed-redemption replay branch locks the room before rebuilding permission",
+      "found": true
+    },
+    {
+      "id": "m61.replay.human-prior-lock-before-ensure",
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "the human-prior replay branch also locks before rebuilding permission",
+      "found": true
+    },
+    {
+      "id": "m61.replay.ensure-before-commit",
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "consumed replay commits only after the membership resurrection gate succeeds",
+      "found": true
+    },
+    {
+      "id": "m61.local.device-seat-before-role",
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary",
+      "path": "backend/app/helper/service_pairing.py",
+      "meaning": "local session issuance binds device and seat before checking the current room role",
+      "found": true
+    },
+    {
+      "id": "m61.local.role-before-paused-409",
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary",
+      "path": "backend/app/helper/service_pairing.py",
+      "meaning": "current member authorization precedes the paused-seat 409",
+      "found": true
+    },
+    {
+      "id": "m61.local.paused-before-expiry",
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary",
+      "path": "backend/app/helper/service_pairing.py",
+      "meaning": "paused-seat rejection happens before any thirty-second proof expiry is minted",
+      "found": true
+    },
+    {
+      "id": "m61.local.hmac-binds-device-instance-seat-expiry",
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary",
+      "path": "backend/app/helper/service_pairing.py",
+      "meaning": "the local-session HMAC binds device instance seat and expiry",
+      "found": true
+    },
+    {
+      "id": "m61.local.proof-shape-no-hash",
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary",
+      "path": "backend/app/helper/service_pairing.py",
+      "meaning": "the proof wire shape exposes expiry salt and signature, not the stored token hash",
+      "found": true
+    },
+    {
+      "id": "m61.local.instance-exact-43",
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary",
+      "path": "backend/app/helper/schemas.py",
+      "meaning": "local-session instance ids are exact 43-character bounded wire values",
+      "found": true
+    },
+    {
+      "id": "m61.local.seat-id-bounded",
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary",
+      "path": "backend/app/helper/schemas.py",
+      "meaning": "local-session seat ids are bounded alphanumeric underscore hyphen values",
+      "found": true
+    },
+    {
+      "id": "m61.local.route-no-store",
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary",
+      "path": "backend/app/helper/routes.py",
+      "meaning": "local-session proof responses are marked no-store",
+      "found": true
+    },
+    {
+      "id": "m61.ws.outer-room-lock-before-auth",
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "membership-enforced websocket writes take the outer PostgreSQL room row lock",
+      "found": true
+    },
+    {
+      "id": "m61.ws.membership-before-save",
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "membership authorization happens before websocket message persistence",
+      "found": true
+    },
+    {
+      "id": "m61.ws.thread-room-lock-held",
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "the websocket write path threads its caller-held PostgreSQL room lock into save_message",
+      "found": true
+    },
+    {
+      "id": "m61.ws.service-skips-inner-lock-when-held",
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "save_message skips a duplicate PostgreSQL lock only when the caller already holds it",
+      "found": true
+    },
+    {
+      "id": "m61.ws.sqlite-self-update-fence",
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "SQLite retains the legacy room self-update idempotency fence",
+      "found": true
+    },
+    {
+      "id": "m61.ws.lock-before-scoped-duplicate-lookup",
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "the scoped duplicate lookup remains after the idempotency serialization fence",
+      "found": true
+    },
+    {
+      "id": "m61.ws.xmtp-before-membership-write",
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "XMTP rooms return before membership enforcement can write Hub plaintext",
+      "found": true
+    },
+    {
+      "id": "m61.ws.parent-before-save",
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "cross-room parent validation happens before websocket message persistence",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -26498,6 +26715,699 @@
       "states_explored": 31,
       "transitions_explored": 30,
       "max_depth": 15,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary",
+      "invariant": "a matching active member row is returned",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary",
+      "invariant": "the highest revocation generation wins among active rows",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary",
+      "invariant": "confirmed revoked rows are invisible to the active lookup",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary",
+      "invariant": "the active lookup is scoped to the exact room",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary",
+      "invariant": "the active lookup is scoped to the exact user",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary",
+      "invariant": "a seat revocation for the same user is still active reinvite debt",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary",
+      "invariant": "confirmed member history still exists",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary",
+      "invariant": "active member history exists",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary",
+      "invariant": "member history requires the exact member target key rather than loose room-user columns",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary",
+      "invariant": "seat history is not member history",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary",
+      "invariant": "a user-id prefix collision does not create member history",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary",
+      "invariant": "a cross-room member key does not count as local history",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary",
+      "invariant": "member history returns a boolean rather than leaking a row object",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary",
+      "invariant": "the active lookup orders and limits before scalarization",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary",
+      "invariant": "the active lookup returns the scoped row object",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary",
+      "invariant": "a valid owner invite writes exactly one requested-role permission",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary",
+      "invariant": "active member revocation blocks direct reinvite with 409 and no write",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary",
+      "invariant": "active seat revocation blocks direct user reinvite",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary",
+      "invariant": "confirmed revocation does not block a fresh owner invitation",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary",
+      "invariant": "cross-room revocation debt does not block a local invite",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary",
+      "invariant": "another user's revocation debt does not block this invite",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary",
+      "invariant": "an existing member conflicts without a duplicate write",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary",
+      "invariant": "an ambiguous username never picks a target",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary",
+      "invariant": "a missing user never gets a permission row",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary",
+      "invariant": "nonowners are denied before target lookup or writes",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary",
+      "invariant": "an inactive room denies the owner write",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary",
+      "invariant": "an invalid role is rejected before handler locking or writes",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary",
+      "invariant": "the owner-transition lock precedes authorization",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary",
+      "invariant": "the active revocation check precedes permission insertion",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary",
+      "invariant": "consumed replay locks the active room before revocation checks or writes",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary",
+      "invariant": "consumed replay in an inactive room fails before writes",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary",
+      "invariant": "a missing member without history is rebuilt exactly once",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary",
+      "invariant": "an existing permission is reused without duplication",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary",
+      "invariant": "active member history blocks consumed replay resurrection",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary",
+      "invariant": "confirmed member history still blocks consumed replay resurrection",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary",
+      "invariant": "active seat debt blocks replayed permission rebuilding",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary",
+      "invariant": "confirmed seat history does not impersonate member history",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary",
+      "invariant": "an existing permission is not turned into resurrection",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary",
+      "invariant": "agent replay never writes human membership",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary",
+      "invariant": "human-prior replay binds the verified address before commit",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary",
+      "invariant": "replay never consumes another invite slot",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary",
+      "invariant": "fresh redemption with active member revocation never writes the first permission",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary",
+      "invariant": "fresh redemption with active seat revocation never writes the first permission",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary",
+      "invariant": "fresh redemption after confirmed member removal may use a new invite",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary",
+      "invariant": "a fresh success consumes capacity and commits exactly once",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary",
+      "invariant": "replay revocation rejection is a conflict and atomically write-free",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary",
+      "invariant": "an active member seat mints exactly one proof",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary",
+      "invariant": "owner satisfies the member minimum role",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary",
+      "invariant": "viewer cannot mint local control",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary",
+      "invariant": "missing room permission cannot mint",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary",
+      "invariant": "an inactive room cannot mint",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary",
+      "invariant": "a paused seat conflicts without a proof",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary",
+      "invariant": "a removed seat is not found and never mints",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary",
+      "invariant": "the seat must belong to the same helper device",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary",
+      "invariant": "a missing foreign or revoked device never mints",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary",
+      "invariant": "malformed wire shapes reject before service lookups",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary",
+      "invariant": "the current role check precedes paused handling and minting",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary",
+      "invariant": "proof expiry is exactly thirty seconds",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary",
+      "invariant": "the proof message binds device instance seat and expiry",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary",
+      "invariant": "the proof uses HMAC and never echoes the stored token hash",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary",
+      "invariant": "the proof response is no-store",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary",
+      "invariant": "an enforced PostgreSQL write uses exactly one room lock",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary",
+      "invariant": "the outer room lock precedes membership authorization",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary",
+      "invariant": "the held room lock is threaded into save_message",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary",
+      "invariant": "an unheld PostgreSQL caller self-locks exactly once",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary",
+      "invariant": "SQLite enforced writes use the self-update fence rather than a PostgreSQL lock",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary",
+      "invariant": "viewer or outside senders never reach save",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary",
+      "invariant": "an inactive room never reaches save",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary",
+      "invariant": "an XMTP room returns before permission or Hub plaintext write",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary",
+      "invariant": "a cross-room parent never reaches save",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary",
+      "invariant": "an unknown room materializes encrypted and stores no plaintext",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary",
+      "invariant": "an enforced no-key write has the outer lock but no inner idempotency lock",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary",
+      "invariant": "an unheld no-key write needs no idempotency lock",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary",
+      "invariant": "a valid new message inserts exactly once",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary",
+      "invariant": "duplicate lookup happens after the idempotency fence",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary",
+      "invariant": "a same-payload duplicate replays without a new message",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary",
+      "invariant": "a conflicting duplicate never overwrites or commits success",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
       "expected": "proved"
     }
   ]
