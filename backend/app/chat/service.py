@@ -36,6 +36,7 @@ async def save_message(
     msg_type: MessageType = "text",
     parent_id: str | None = None,
     client_message_id: str | None = None,
+    room_lock_held: bool = False,
 ) -> Message:
     """Persist a message and return it."""
     room = await db.get(Room, room_id)
@@ -49,7 +50,8 @@ async def save_message(
         # Same lock as counter allocation: concurrent retry cannot pass this
         # existence check before the original writer commits or rolls back.
         if db.get_bind().dialect.name == "postgresql":
-            await db.execute(select(Room.id).where(Room.id == room_id).with_for_update())
+            if not room_lock_held:
+                await db.execute(select(Room.id).where(Room.id == room_id).with_for_update())
         else:
             await db.execute(update(Room).where(Room.id == room_id).values(message_seq=Room.message_seq))
         previous = (await db.execute(select(Message).where(Message.room_id == room_id,

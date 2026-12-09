@@ -15,6 +15,7 @@ from sqlalchemy.orm import aliased
 from app.permissions.service import PermissionDenied, ensure_room_role, get_room_permission
 from app.core.security import decode_access_token
 from app.core.timestamps import as_utc
+from app.helper.service_revocation import active_revocation_for_room_user
 from app.models.room import Room
 from app.models.room_invite import RoomInvite
 from app.models.room_invite_redemption import RoomInviteRedemption
@@ -75,6 +76,11 @@ async def _optional_human_user(
         return None
     return user
 
+async def _ensure_member_revocation_clear(db: AsyncSession, room_id: str, user_id: str) -> None:
+    if await active_revocation_for_room_user(db, room_id, user_id) is not None:
+        raise HTTPException(status_code=409, detail="该成员仍在撤权核对中，请等原房主确认后再邀请")
+
+
 async def _ensure_member_permission(
     db: AsyncSession,
     room_id: str,
@@ -90,6 +96,7 @@ async def _ensure_member_permission(
             existing.xmtp_address = xmtp_address
             await db.flush()
         return existing
+    await _ensure_member_revocation_clear(db, room_id, user.id)
     perm = RoomPermission(
         room_id=room_id,
         user_id=user.id,
