@@ -134,6 +134,7 @@ import model60_wave112b_room_close_lock_oracle_bounds as m60_roomclose112b  # no
 import model60_wave112b_chat_idempotency_lock_bounds as m60_chatlock112b  # noqa: E402
 import model60_wave112b_agent_invite_issue_lock_bounds as m60_invitelock112b  # noqa: E402
 import model60_wave112b_reconciler_batch_repair_bounds as m60_reconciler112b  # noqa: E402
+import model60_wave115d_member_integration_bounds as m60_member115d  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -273,6 +274,7 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m60_chatlock112b.run_checks(mutate=mutate))
     checks.extend(m60_invitelock112b.run_checks(mutate=mutate))
     checks.extend(m60_reconciler112b.run_checks(mutate=mutate))
+    checks.extend(m60_member115d.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:

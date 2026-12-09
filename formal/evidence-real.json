@@ -13721,6 +13721,111 @@
       "path": "backend/app/chat/task_reconciler.py",
       "meaning": "one delivery repair failure is isolated so later rows continue",
       "found": true
+    },
+    {
+      "id": "m60.member115.env-timeout-noecho",
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "invalid timeout rejection does not echo the operator-controlled value",
+      "found": true
+    },
+    {
+      "id": "m60.member115.env-kind-noecho",
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "unknown engine kind rejection does not echo the operator-controlled value",
+      "found": true
+    },
+    {
+      "id": "m60.member115.cli-env-whitelist",
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "generic CLI children receive only explicit whitelisted environment keys",
+      "found": true
+    },
+    {
+      "id": "m60.member115.process-kill-on-normal-close",
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "the process group is killed even when the child exits normally",
+      "found": true
+    },
+    {
+      "id": "m60.member115.output-hardlink-rejected",
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "hardlinked output artifacts are rejected before content is read",
+      "found": true
+    },
+    {
+      "id": "m60.member115.atomic-target-hardlink",
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "hardlinked config targets are rejected before rotation or overwrite",
+      "found": true
+    },
+    {
+      "id": "m60.member115.backup-purge-five-rotations",
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "backup purge covers all five rotated backup slots",
+      "found": true
+    },
+    {
+      "id": "m60.member115.remove-enables-backup-purge",
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "path": "workers/xmtp-member/src/configWrite/remove.ts",
+      "meaning": "personal-agent MCP removal enables post-success backup purge",
+      "found": true
+    },
+    {
+      "id": "m60.member115.probe-sanitize-before-view",
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "path": "workers/xmtp-member/src/personalAgents/detect.ts",
+      "meaning": "probe output is sanitized before entering helper-facing detection views",
+      "found": true
+    },
+    {
+      "id": "m60.member115.heartbeat-schema-fields",
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "path": "workers/xmtp-member/src/helper/hubClient.ts",
+      "meaning": "heartbeat validation requires the exact trusted reconciliation field shapes",
+      "found": true
+    },
+    {
+      "id": "m60.member115.heartbeat-validator-wired",
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "path": "workers/xmtp-member/src/helper/hubClient.ts",
+      "meaning": "the heartbeat client wires the schema validator into the response path",
+      "found": true
+    },
+    {
+      "id": "m60.member115.receipt-backoff-constants",
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "receipt retry backoff starts at thirty seconds and is capped at ten minutes",
+      "found": true
+    },
+    {
+      "id": "m60.member115.receipt-backoff-gate",
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "receipt retry due time is the last attempt plus the computed bounded delay",
+      "found": true
+    },
+    {
+      "id": "m60.member115.receipt-backoff-maintenance-gate",
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "maintenance skips receipt resend until the computed backoff deadline",
+      "found": true
+    },
+    {
+      "id": "m60.member115.persist-before-network-send",
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "a refreshed receipt outbox is durably persisted before any network send",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -26278,6 +26383,114 @@
       "states_explored": 24,
       "transitions_explored": 12,
       "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "invariant": "invalid engine environment never echoes operator secret",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 30,
+      "max_depth": 15,
+      "expected": "proved"
+    },
+    {
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "invariant": "invalid engine environment never echoes control characters",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 30,
+      "max_depth": 15,
+      "expected": "proved"
+    },
+    {
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "invariant": "generic cli child environment excludes unrelated provider and wallet secrets",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 30,
+      "max_depth": 15,
+      "expected": "proved"
+    },
+    {
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "invariant": "normal cli exit closes process group before completion",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 30,
+      "max_depth": 15,
+      "expected": "proved"
+    },
+    {
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "invariant": "hardlinked codex output is rejected before content can cross output channel",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 30,
+      "max_depth": 15,
+      "expected": "proved"
+    },
+    {
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "invariant": "successful mcp removal purges rotated backups containing seat token",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 30,
+      "max_depth": 15,
+      "expected": "proved"
+    },
+    {
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "invariant": "personal agent probe text is sanitized before helper views",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 30,
+      "max_depth": 15,
+      "expected": "proved"
+    },
+    {
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "invariant": "malformed heartbeat schema fails closed before trusted reconciliation",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 30,
+      "max_depth": 15,
+      "expected": "proved"
+    },
+    {
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "invariant": "first failed receipt resend waits for initial thirty second backoff",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 30,
+      "max_depth": 15,
+      "expected": "proved"
+    },
+    {
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "invariant": "repeated failed receipt resend backoff is capped at ten minutes",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 30,
+      "max_depth": 15,
+      "expected": "proved"
+    },
+    {
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "invariant": "refreshed receipt outbox is durable before any network send",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 30,
+      "max_depth": 15,
+      "expected": "proved"
+    },
+    {
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "invariant": "atomic config write rejects hardlinked target before rotation or overwrite",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 30,
+      "max_depth": 15,
       "expected": "proved"
     }
   ]

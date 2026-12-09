@@ -13721,6 +13721,111 @@
       "path": "backend/app/chat/task_reconciler.py",
       "meaning": "one delivery repair failure is isolated so later rows continue",
       "found": true
+    },
+    {
+      "id": "m60.member115.env-timeout-noecho",
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "invalid timeout rejection does not echo the operator-controlled value",
+      "found": true
+    },
+    {
+      "id": "m60.member115.env-kind-noecho",
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "unknown engine kind rejection does not echo the operator-controlled value",
+      "found": true
+    },
+    {
+      "id": "m60.member115.cli-env-whitelist",
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "generic CLI children receive only explicit whitelisted environment keys",
+      "found": true
+    },
+    {
+      "id": "m60.member115.process-kill-on-normal-close",
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "the process group is killed even when the child exits normally",
+      "found": true
+    },
+    {
+      "id": "m60.member115.output-hardlink-rejected",
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "hardlinked output artifacts are rejected before content is read",
+      "found": true
+    },
+    {
+      "id": "m60.member115.atomic-target-hardlink",
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "hardlinked config targets are rejected before rotation or overwrite",
+      "found": true
+    },
+    {
+      "id": "m60.member115.backup-purge-five-rotations",
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "backup purge covers all five rotated backup slots",
+      "found": true
+    },
+    {
+      "id": "m60.member115.remove-enables-backup-purge",
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "path": "workers/xmtp-member/src/configWrite/remove.ts",
+      "meaning": "personal-agent MCP removal enables post-success backup purge",
+      "found": true
+    },
+    {
+      "id": "m60.member115.probe-sanitize-before-view",
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "path": "workers/xmtp-member/src/personalAgents/detect.ts",
+      "meaning": "probe output is sanitized before entering helper-facing detection views",
+      "found": true
+    },
+    {
+      "id": "m60.member115.heartbeat-schema-fields",
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "path": "workers/xmtp-member/src/helper/hubClient.ts",
+      "meaning": "heartbeat validation requires the exact trusted reconciliation field shapes",
+      "found": true
+    },
+    {
+      "id": "m60.member115.heartbeat-validator-wired",
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "path": "workers/xmtp-member/src/helper/hubClient.ts",
+      "meaning": "the heartbeat client wires the schema validator into the response path",
+      "found": true
+    },
+    {
+      "id": "m60.member115.receipt-backoff-constants",
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "receipt retry backoff starts at thirty seconds and is capped at ten minutes",
+      "found": true
+    },
+    {
+      "id": "m60.member115.receipt-backoff-gate",
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "receipt retry due time is the last attempt plus the computed bounded delay",
+      "found": true
+    },
+    {
+      "id": "m60.member115.receipt-backoff-maintenance-gate",
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "maintenance skips receipt resend until the computed backoff deadline",
+      "found": true
+    },
+    {
+      "id": "m60.member115.persist-before-network-send",
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "a refreshed receipt outbox is durably persisted before any network send",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -54916,6 +55021,231 @@
       "shortest_counterexample": "1. scan one bounded delivery page with batched task reads  →  reconciler[scan-empty, method=-, offered=False, queries=0, frames=()]\nviolation-state: reconciler[scan-empty, method=-, offered=False, queries=0, frames=()]",
       "counterexample_actions": [
         "scan one bounded delivery page with batched task reads"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary/echo-env-secret",
+      "invariant": "mutation echoing invalid engine env values leaks operator-controlled secrets",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. parse hostile invalid engine environment  →  member115[env=True/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\nviolation-state: member115[env=True/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]",
+      "counterexample_actions": [
+        "parse hostile invalid engine environment"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary/echo-env-control",
+      "invariant": "mutation echoing invalid engine env values carries control characters into operator surfaces",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. parse hostile invalid engine environment  →  member115[env=False/True, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\nviolation-state: member115[env=False/True, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]",
+      "counterexample_actions": [
+        "parse hostile invalid engine environment"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary/copy-all-env",
+      "invariant": "mutation copying all parent environment leaks unrelated provider and wallet secrets",
+      "status": "counterexample",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "shortest_counterexample": "1. parse hostile invalid engine environment  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n2. spawn generic cli agent with inherited parent environment  →  member115[env=False/False, cli=True/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\nviolation-state: member115[env=False/False, cli=True/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]",
+      "counterexample_actions": [
+        "parse hostile invalid engine environment",
+        "spawn generic cli agent with inherited parent environment"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary/skip-normal-exit-kill",
+      "invariant": "mutation skipping normal-exit process-group cleanup leaves a detached grandchild",
+      "status": "counterexample",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
+      "shortest_counterexample": "1. parse hostile invalid engine environment  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n2. spawn generic cli agent with inherited parent environment  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n3. normally exiting cli child reaches close event  →  member115[env=False/False, cli=False/True, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\nviolation-state: member115[env=False/False, cli=False/True, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]",
+      "counterexample_actions": [
+        "parse hostile invalid engine environment",
+        "spawn generic cli agent with inherited parent environment",
+        "normally exiting cli child reaches close event"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary/accept-hardlink-output",
+      "invariant": "mutation accepting hardlinked output artifacts lets host content cross the output channel",
+      "status": "counterexample",
+      "states_explored": 5,
+      "transitions_explored": 4,
+      "max_depth": 4,
+      "shortest_counterexample": "1. parse hostile invalid engine environment  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n2. spawn generic cli agent with inherited parent environment  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n3. normally exiting cli child reaches close event  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n4. read codex output artifact that is a host hardlink  →  member115[env=False/False, cli=False/False, out=True, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\nviolation-state: member115[env=False/False, cli=False/False, out=True, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]",
+      "counterexample_actions": [
+        "parse hostile invalid engine environment",
+        "spawn generic cli agent with inherited parent environment",
+        "normally exiting cli child reaches close event",
+        "read codex output artifact that is a host hardlink"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary/skip-backup-purge",
+      "invariant": "mutation skipping backup purge retains rotated files containing the removed seat token",
+      "status": "counterexample",
+      "states_explored": 6,
+      "transitions_explored": 5,
+      "max_depth": 5,
+      "shortest_counterexample": "1. parse hostile invalid engine environment  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n2. spawn generic cli agent with inherited parent environment  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n3. normally exiting cli child reaches close event  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n4. read codex output artifact that is a host hardlink  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n5. remove personal-agent MCP configuration with token-bearing rotated backups  →  member115[env=False/False, cli=False/False, out=False, backups=True, probe=False, hub=False, retry=0/0, send=False, atomic=False]\nviolation-state: member115[env=False/False, cli=False/False, out=False, backups=True, probe=False, hub=False, retry=0/0, send=False, atomic=False]",
+      "counterexample_actions": [
+        "parse hostile invalid engine environment",
+        "spawn generic cli agent with inherited parent environment",
+        "normally exiting cli child reaches close event",
+        "read codex output artifact that is a host hardlink",
+        "remove personal-agent MCP configuration with token-bearing rotated backups"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary/unsafe-probe-version",
+      "invariant": "mutation admitting raw probe text exposes control secrets or private paths in helper views",
+      "status": "counterexample",
+      "states_explored": 7,
+      "transitions_explored": 6,
+      "max_depth": 6,
+      "shortest_counterexample": "1. parse hostile invalid engine environment  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n2. spawn generic cli agent with inherited parent environment  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n3. normally exiting cli child reaches close event  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n4. read codex output artifact that is a host hardlink  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n5. remove personal-agent MCP configuration with token-bearing rotated backups  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n6. personal agent probe emits control characters secret and private path  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=True, hub=False, retry=0/0, send=False, atomic=False]\nviolation-state: member115[env=False/False, cli=False/False, out=False, backups=False, probe=True, hub=False, retry=0/0, send=False, atomic=False]",
+      "counterexample_actions": [
+        "parse hostile invalid engine environment",
+        "spawn generic cli agent with inherited parent environment",
+        "normally exiting cli child reaches close event",
+        "read codex output artifact that is a host hardlink",
+        "remove personal-agent MCP configuration with token-bearing rotated backups",
+        "personal agent probe emits control characters secret and private path"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary/skip-heartbeat-schema",
+      "invariant": "mutation skipping heartbeat schema validation turns malformed JSON into trusted reconciliation",
+      "status": "counterexample",
+      "states_explored": 8,
+      "transitions_explored": 7,
+      "max_depth": 7,
+      "shortest_counterexample": "1. parse hostile invalid engine environment  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n2. spawn generic cli agent with inherited parent environment  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n3. normally exiting cli child reaches close event  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n4. read codex output artifact that is a host hardlink  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n5. remove personal-agent MCP configuration with token-bearing rotated backups  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n6. personal agent probe emits control characters secret and private path  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n7. hub heartbeat response has malformed empty schema  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=True, retry=0/0, send=False, atomic=False]\nviolation-state: member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=True, retry=0/0, send=False, atomic=False]",
+      "counterexample_actions": [
+        "parse hostile invalid engine environment",
+        "spawn generic cli agent with inherited parent environment",
+        "normally exiting cli child reaches close event",
+        "read codex output artifact that is a host hardlink",
+        "remove personal-agent MCP configuration with token-bearing rotated backups",
+        "personal agent probe emits control characters secret and private path",
+        "hub heartbeat response has malformed empty schema"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary/no-receipt-backoff",
+      "invariant": "mutation removing receipt backoff retries every maintenance tick",
+      "status": "counterexample",
+      "states_explored": 13,
+      "transitions_explored": 12,
+      "max_depth": 10,
+      "shortest_counterexample": "1. parse hostile invalid engine environment  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n2. spawn generic cli agent with inherited parent environment  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n3. normally exiting cli child reaches close event  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n4. read codex output artifact that is a host hardlink  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n5. remove personal-agent MCP configuration with token-bearing rotated backups  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n6. personal agent probe emits control characters secret and private path  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n7. hub heartbeat response has malformed empty schema  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n8. first receipt resend failure records retry timestamp  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n9. first receipt backoff clock reaches 29999 ms  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=29999/0, send=False, atomic=False]\n10. maintenance tick considers first failed receipt  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=29999/0, send=False, atomic=False]\nviolation-state: member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=29999/0, send=False, atomic=False]",
+      "counterexample_actions": [
+        "parse hostile invalid engine environment",
+        "spawn generic cli agent with inherited parent environment",
+        "normally exiting cli child reaches close event",
+        "read codex output artifact that is a host hardlink",
+        "remove personal-agent MCP configuration with token-bearing rotated backups",
+        "personal agent probe emits control characters secret and private path",
+        "hub heartbeat response has malformed empty schema",
+        "first receipt resend failure records retry timestamp",
+        "first receipt backoff clock reaches 29999 ms",
+        "maintenance tick considers first failed receipt"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary/uncapped-receipt-backoff",
+      "invariant": "mutation using uncapped short retry delay violates the ten minute high-count boundary",
+      "status": "counterexample",
+      "states_explored": 23,
+      "transitions_explored": 22,
+      "max_depth": 13,
+      "shortest_counterexample": "1. parse hostile invalid engine environment  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n2. spawn generic cli agent with inherited parent environment  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n3. normally exiting cli child reaches close event  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n4. read codex output artifact that is a host hardlink  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n5. remove personal-agent MCP configuration with token-bearing rotated backups  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n6. personal agent probe emits control characters secret and private path  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n7. hub heartbeat response has malformed empty schema  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n8. first receipt resend failure records retry timestamp  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n9. first receipt backoff clock reaches 29999 ms  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=29999/0, send=False, atomic=False]\n10. maintenance tick considers first failed receipt  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=29999/0, send=False, atomic=False]\n11. eighth receipt resend failure records capped retry timestamp  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=29999/0, send=False, atomic=False]\n12. capped receipt backoff clock reaches 599999 ms  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=29999/599999, send=False, atomic=False]\n13. maintenance tick considers eighth failed receipt  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=29999/599999, send=False, atomic=False]\nviolation-state: member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=29999/599999, send=False, atomic=False]",
+      "counterexample_actions": [
+        "parse hostile invalid engine environment",
+        "spawn generic cli agent with inherited parent environment",
+        "normally exiting cli child reaches close event",
+        "read codex output artifact that is a host hardlink",
+        "remove personal-agent MCP configuration with token-bearing rotated backups",
+        "personal agent probe emits control characters secret and private path",
+        "hub heartbeat response has malformed empty schema",
+        "first receipt resend failure records retry timestamp",
+        "first receipt backoff clock reaches 29999 ms",
+        "maintenance tick considers first failed receipt",
+        "eighth receipt resend failure records capped retry timestamp",
+        "capped receipt backoff clock reaches 599999 ms",
+        "maintenance tick considers eighth failed receipt"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary/send-before-persist",
+      "invariant": "mutation sending before durable queue persistence publishes an unpersisted refreshed grant",
+      "status": "counterexample",
+      "states_explored": 27,
+      "transitions_explored": 26,
+      "max_depth": 14,
+      "shortest_counterexample": "1. parse hostile invalid engine environment  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n2. spawn generic cli agent with inherited parent environment  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n3. normally exiting cli child reaches close event  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n4. read codex output artifact that is a host hardlink  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n5. remove personal-agent MCP configuration with token-bearing rotated backups  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n6. personal agent probe emits control characters secret and private path  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n7. hub heartbeat response has malformed empty schema  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n8. first receipt resend failure records retry timestamp  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n9. first receipt backoff clock reaches 29999 ms  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=29999/0, send=False, atomic=False]\n10. maintenance tick considers first failed receipt  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=29999/0, send=False, atomic=False]\n11. eighth receipt resend failure records capped retry timestamp  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=29999/0, send=False, atomic=False]\n12. capped receipt backoff clock reaches 599999 ms  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=29999/599999, send=False, atomic=False]\n13. maintenance tick considers eighth failed receipt  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=29999/599999, send=False, atomic=False]\n14. refresh expired receipt grant while queue persistence reports failure  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=29999/599999, send=True, atomic=False]\nviolation-state: member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=29999/599999, send=True, atomic=False]",
+      "counterexample_actions": [
+        "parse hostile invalid engine environment",
+        "spawn generic cli agent with inherited parent environment",
+        "normally exiting cli child reaches close event",
+        "read codex output artifact that is a host hardlink",
+        "remove personal-agent MCP configuration with token-bearing rotated backups",
+        "personal agent probe emits control characters secret and private path",
+        "hub heartbeat response has malformed empty schema",
+        "first receipt resend failure records retry timestamp",
+        "first receipt backoff clock reaches 29999 ms",
+        "maintenance tick considers first failed receipt",
+        "eighth receipt resend failure records capped retry timestamp",
+        "capped receipt backoff clock reaches 599999 ms",
+        "maintenance tick considers eighth failed receipt",
+        "refresh expired receipt grant while queue persistence reports failure"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115d-member-engine-integration-config-hub-response-boundary/accept-target-hardlink",
+      "invariant": "mutation accepting a hardlinked config target overwrites an attacker-controlled alias",
+      "status": "counterexample",
+      "states_explored": 31,
+      "transitions_explored": 30,
+      "max_depth": 15,
+      "shortest_counterexample": "1. parse hostile invalid engine environment  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n2. spawn generic cli agent with inherited parent environment  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n3. normally exiting cli child reaches close event  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n4. read codex output artifact that is a host hardlink  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n5. remove personal-agent MCP configuration with token-bearing rotated backups  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n6. personal agent probe emits control characters secret and private path  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n7. hub heartbeat response has malformed empty schema  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n8. first receipt resend failure records retry timestamp  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=0/0, send=False, atomic=False]\n9. first receipt backoff clock reaches 29999 ms  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=29999/0, send=False, atomic=False]\n10. maintenance tick considers first failed receipt  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=29999/0, send=False, atomic=False]\n11. eighth receipt resend failure records capped retry timestamp  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=29999/0, send=False, atomic=False]\n12. capped receipt backoff clock reaches 599999 ms  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=29999/599999, send=False, atomic=False]\n13. maintenance tick considers eighth failed receipt  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=29999/599999, send=False, atomic=False]\n14. refresh expired receipt grant while queue persistence reports failure  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=29999/599999, send=False, atomic=False]\n15. atomic config edit sees hard-linked target  →  member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=29999/599999, send=False, atomic=True]\nviolation-state: member115[env=False/False, cli=False/False, out=False, backups=False, probe=False, hub=False, retry=29999/599999, send=False, atomic=True]",
+      "counterexample_actions": [
+        "parse hostile invalid engine environment",
+        "spawn generic cli agent with inherited parent environment",
+        "normally exiting cli child reaches close event",
+        "read codex output artifact that is a host hardlink",
+        "remove personal-agent MCP configuration with token-bearing rotated backups",
+        "personal agent probe emits control characters secret and private path",
+        "hub heartbeat response has malformed empty schema",
+        "first receipt resend failure records retry timestamp",
+        "first receipt backoff clock reaches 29999 ms",
+        "maintenance tick considers first failed receipt",
+        "eighth receipt resend failure records capped retry timestamp",
+        "capped receipt backoff clock reaches 599999 ms",
+        "maintenance tick considers eighth failed receipt",
+        "refresh expired receipt grant while queue persistence reports failure",
+        "atomic config edit sees hard-linked target"
       ],
       "expected": "counterexample"
     }
