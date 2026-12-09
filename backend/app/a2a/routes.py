@@ -32,7 +32,7 @@ async def _get_accessible_task(
     db: AsyncSession,
     current_user: User,
 ) -> tuple[dict, object]:
-    task = await tm.get_task(task_id)
+    task = await tm.get_task(task_id, expire=False)
     task_room_id = task.get("room_id") if task else None
     room = await chat_service.resolve_room(db, task_room_id) if task_room_id else None
     if room is None:
@@ -42,6 +42,8 @@ async def _get_accessible_task(
         await require_role(room.id, current_user, db, min_role="viewer")
     except PermissionDenied:
         raise HTTPException(status_code=403, detail="No access to task room") from None
+    await tm.expire_stale_tasks(room_id=room.id)
+    task = await tm.get_task(task_id, expire=False)
     return task, room
 
 
@@ -60,7 +62,8 @@ async def list_room_tasks(
         raise HTTPException(status_code=404, detail="Room not found")
     await require_role(room.id, current_user, db, min_role="viewer")
 
-    tasks = await tm.list_room_tasks(room_id=room.id, status=status, page=page, limit=limit)
+    await tm.expire_stale_tasks(room_id=room.id)
+    tasks = await tm.list_room_tasks(room_id=room.id, status=status, page=page, limit=limit, expire=False)
     if room.transport == "xmtp":
         tasks = [_metadata_only_task(task) for task in tasks]
     return {"tasks": tasks}

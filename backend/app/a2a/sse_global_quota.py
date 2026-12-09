@@ -234,7 +234,6 @@ class SSEGlobalQuota:
             changed = result.rowcount
         return changed
 
-
 _default = SSEGlobalQuota()
 
 
