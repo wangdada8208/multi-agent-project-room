@@ -14995,6 +14995,643 @@
       "path": "backend/app/a2a/task_service.py",
       "meaning": "event sequence allocation is an atomic parent-row increment",
       "found": true
+    },
+    {
+      "id": "m63.a2a.blocking.monotonic-deadline",
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "blocking waits use a monotonic sixty-second deadline",
+      "found": true
+    },
+    {
+      "id": "m63.a2a.blocking.no-sql-transaction",
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "blocking polling does not hold the original SQL transaction",
+      "found": true
+    },
+    {
+      "id": "m63.a2a.blocking.disconnect-fail-closed",
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "caller disconnect raises while preserving the durable task",
+      "found": true
+    },
+    {
+      "id": "m63.a2a.blocking.terminal-set",
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "terminal states end blocking polling",
+      "found": true
+    },
+    {
+      "id": "m63.a2a.blocking.timeout-task-id",
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "blocking timeout returns an error carrying the task id",
+      "found": true
+    },
+    {
+      "id": "m63.a2a.push.committed-best-effort",
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "push failure is best-effort after the committed send",
+      "found": true
+    },
+    {
+      "id": "m63.a2a.push.log-type-only",
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "push warnings log only the exception class name",
+      "found": true
+    },
+    {
+      "id": "m63.a2a.idempotency.no-duplicate-frame",
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "adopted idempotent tasks suppress duplicate offer frames",
+      "found": true
+    },
+    {
+      "id": "m63.a2a.get.xmtp-artifact-clear",
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "XMTP GetTask results clear artifacts",
+      "found": true
+    },
+    {
+      "id": "m63.a2a.get.failed-artifact-clear",
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "failed GetTask results clear artifacts",
+      "found": true
+    },
+    {
+      "id": "m63.a2a.get.hub-positive-control",
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "artifact clearing is conditional so active Hub tasks remain the positive control",
+      "found": true
+    },
+    {
+      "id": "m63.a2a.cancel.frames-only-canceled",
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "cancel delivery frames are emitted only for canceled tasks",
+      "found": true
+    },
+    {
+      "id": "m63.a2a.cancel.terminal-conflict",
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "already terminal cancellation raises a conflict",
+      "found": true
+    },
+    {
+      "id": "m63.a2a.compensation.retry-bound",
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "SSE bind compensation retries are bounded at two",
+      "found": true
+    },
+    {
+      "id": "m63.a2a.compensation.terminal-fail",
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "exhausted lease compensation marks the task failed",
+      "found": true
+    },
+    {
+      "id": "m63.a2a.compensation.commit-before-broadcast",
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "compensation cancellation commits before frames broadcast",
+      "found": true
+    },
+    {
+      "id": "m63.a2a.compensation.log-type-only",
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "compensation warnings log only exception class names",
+      "found": true
+    },
+    {
+      "id": "m63.a2a.sse.shield-scope",
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "the SSE shield covers bounded SQL cleanup rather than network sends",
+      "found": true
+    },
+    {
+      "id": "m63.a2a.sse.close-budget",
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "AsyncSession close is bounded by the one-second hard budget",
+      "found": true
+    },
+    {
+      "id": "m63.a2a.list.xmtp-artifact-clear",
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "XMTP list rows clear artifacts",
+      "found": true
+    },
+    {
+      "id": "m63.a2a.list.failed-artifact-clear",
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "failed list rows clear artifacts",
+      "found": true
+    },
+    {
+      "id": "m63.a2a.list.scan-limit-probe",
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "scan-limit next tokens require a real extra row",
+      "found": true
+    },
+    {
+      "id": "m63.member.iso.real-calendar-day",
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "disclosure timestamps must represent real canonical calendar instants",
+      "found": true
+    },
+    {
+      "id": "m63.member.iso.hour-below-24",
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "the canonical timestamp comparison rejects impossible hours",
+      "found": true
+    },
+    {
+      "id": "m63.member.iso.zulu-only",
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "timestamps use the strict Zulu ISO shape",
+      "found": true
+    },
+    {
+      "id": "m63.member.receipt.control-chars",
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "receipt subjects reject control characters",
+      "found": true
+    },
+    {
+      "id": "m63.member.receipt.subject-cap",
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "receipt subjects are capped at 200 characters",
+      "found": true
+    },
+    {
+      "id": "m63.member.receipt.null-attachment",
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "null is the explicit absent attachment name",
+      "found": true
+    },
+    {
+      "id": "m63.member.receipt.lowercase-sha",
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "receipt attachment hashes are lowercase SHA-256 hex",
+      "found": true
+    },
+    {
+      "id": "m63.member.busy.exact-cap",
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "free-busy payloads accept exactly up to 1024 slots",
+      "found": true
+    },
+    {
+      "id": "m63.member.registry.duplicate-id",
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "duplicate registry request ids corrupt the whole load",
+      "found": true
+    },
+    {
+      "id": "m63.member.registry.all-or-nothing",
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "one malformed registry entry invalidates the entire file",
+      "found": true
+    },
+    {
+      "id": "m63.member.registry.evict-terminal-first",
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "capacity eviction chooses responded or expired entries first",
+      "found": true
+    },
+    {
+      "id": "m63.member.registry.full-active-no-write",
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "a full active registry refuses without overwriting",
+      "found": true
+    },
+    {
+      "id": "m63.member.registry.save-rollback",
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "failed registration save rolls back memory",
+      "found": true
+    },
+    {
+      "id": "m63.member.registry.terminal-once",
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "terminal responses are marked at most once",
+      "found": true
+    },
+    {
+      "id": "m63.member.registry.mark-rollback",
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "failed terminal-mark save restores unset fields",
+      "found": true
+    },
+    {
+      "id": "m63.member.registry.response-singleflight",
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "response processing claims are singleflight until release",
+      "found": true
+    },
+    {
+      "id": "m63.member.registry.expiry-equality",
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "expiry equal to now is expired",
+      "found": true
+    },
+    {
+      "id": "m63.member.policy.hard-forbidden-first",
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "hard-forbidden normalized scopes are decided before house rules",
+      "found": true
+    },
+    {
+      "id": "m63.member.policy.legacy-data-ask",
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "legacy data allow maps only to ask",
+      "found": true
+    },
+    {
+      "id": "m63.member.policy.hub-allow-downgrade",
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "Hub allow suggestions are downgraded to ask",
+      "found": true
+    },
+    {
+      "id": "m63.member.sender.epoch-recheck",
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "revoked group sender authorization fails closed across epoch changes",
+      "found": true
+    },
+    {
+      "id": "m63.member.sender.dm-no-roster",
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "direct messages never consult group rosters",
+      "found": true
+    },
+    {
+      "id": "m63.composer.enter-submit",
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "plain Enter is the only keyboard submit shape",
+      "found": true
+    },
+    {
+      "id": "m63.composer.shift-enter-newline",
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "Shift+Enter is excluded from submission",
+      "found": true
+    },
+    {
+      "id": "m63.composer.ime-composition",
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "IME composition key events return before submit handling",
+      "found": true
+    },
+    {
+      "id": "m63.composer.keycode-229",
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "keyCode 229 composition is explicitly ignored",
+      "found": true
+    },
+    {
+      "id": "m63.composer.whitespace-skip",
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "whitespace-only submissions skip send",
+      "found": true
+    },
+    {
+      "id": "m63.composer.false-send-failed",
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "a false send result is failed recovery",
+      "found": true
+    },
+    {
+      "id": "m63.composer.throw-send-failed",
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "a thrown send result is failed recovery",
+      "found": true
+    },
+    {
+      "id": "m63.composer.autoresize-under-cap",
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "textarea height follows scrollHeight below the cap",
+      "found": true
+    },
+    {
+      "id": "m63.composer.autoresize-over-cap",
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "textarea scrolling starts only after the 160px cap",
+      "found": true
+    },
+    {
+      "id": "m63.composer.room-switch-reset",
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "room switches reset draft recipients intent attachment and recovery state",
+      "found": true
+    },
+    {
+      "id": "m63.composer.recipient-dedupe-key",
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "recipient keys are deduped before pill insertion",
+      "found": true
+    },
+    {
+      "id": "m63.composer.disabled-mention-noop",
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "disabled mention choices return before recipient or text edits",
+      "found": true
+    },
+    {
+      "id": "m63.composer.online-return-with-draft",
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "online return with content offers resend without erasing it",
+      "found": true
+    },
+    {
+      "id": "m63.composer.online-return-empty",
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "empty online recovery clears the offline banner",
+      "found": true
+    },
+    {
+      "id": "m63.composer.close-recovery-saves",
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "closing recovery saves the current textarea value first",
+      "found": true
+    },
+    {
+      "id": "m63.composer.save-failure-surfaced",
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "draft save failure is surfaced while the text remains in state",
+      "found": true
+    },
+    {
+      "id": "m63.composer.pagehide-beforeunload-flush",
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "pagehide and beforeunload both flush the draft",
+      "found": true
+    },
+    {
+      "id": "m63.composer.invalidation-flush-close",
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "session invalidation flushes before closing the encrypted draft",
+      "found": true
+    },
+    {
+      "id": "m63.composer.waiting-draft-merge",
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "saved and waiting drafts merge deduplicated in order",
+      "found": true
+    },
+    {
+      "id": "m63.composer.attachment-requires-encrypted",
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "attachments are blocked before serialization when encryption is not ready",
+      "found": true
+    },
+    {
+      "id": "m63.composer.backspace-recipient-pill",
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "Backspace at position zero removes the recipient pill before text",
+      "found": true
+    },
+    {
+      "id": "m63.composer.menu-arrow-wrap",
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "command menu arrow navigation wraps modulo candidates",
+      "found": true
+    },
+    {
+      "id": "m63.composer.escape-preserves-draft",
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "Escape dismisses the picker without editing draft text",
+      "found": true
+    },
+    {
+      "id": "m63.room.role.lock-first",
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "role writes are serialized by the room lock before authorization and mutation",
+      "found": true
+    },
+    {
+      "id": "m63.room.owner-count-under-lock",
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "owner survival count is read inside the locked transition",
+      "found": true
+    },
+    {
+      "id": "m63.room.final-owner-demotion",
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "final-owner demotion is rejected",
+      "found": true
+    },
+    {
+      "id": "m63.room.ordinary-role-write",
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "ordinary role update commits the requested role",
+      "found": true
+    },
+    {
+      "id": "m63.room.removal.lock-first",
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "member removal is serialized by the room lock",
+      "found": true
+    },
+    {
+      "id": "m63.room.final-owner-removal",
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "final-owner removal is rejected",
+      "found": true
+    },
+    {
+      "id": "m63.room.human-removal-atomic-debt",
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "human removal persists member revocation debt before Hub deletion commits",
+      "found": true
+    },
+    {
+      "id": "m63.room.agent-seat-order",
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "live agent seats retire in created-at/id order",
+      "found": true
+    },
+    {
+      "id": "m63.room.seat-only-no-redundant-member",
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "member debt is conditional rather than redundant for seat-only agents",
+      "found": true
+    },
+    {
+      "id": "m63.room.bound-address-member-debt",
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "a bound member address forces member revocation debt even when seats exist",
+      "found": true
+    },
+    {
+      "id": "m63.room.bind-nonce-before-write",
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "the signed single-use nonce is verified before the normalized address write",
+      "found": true
+    },
+    {
+      "id": "m63.room.confirm-pinned",
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "revocation confirmation is pinned to generation group and address",
+      "found": true
+    },
+    {
+      "id": "m63.room.confirm-replay-idempotent",
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "same-generation revoked confirmation replay is idempotent",
+      "found": true
+    },
+    {
+      "id": "m63.seat.stable-resets-failures",
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "a crash after a stable run restarts the failure count at one",
+      "found": true
+    },
+    {
+      "id": "m63.seat.five-failures-exhaust",
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "the fifth consecutive failure exhausts restart",
+      "found": true
+    },
+    {
+      "id": "m63.seat.missing-identity-no-restart",
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "missing identity update is nonretryable",
+      "found": true
+    },
+    {
+      "id": "m63.seat.sigkill-grace",
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "stop escalates SIGTERM to SIGKILL after the grace period",
+      "found": true
+    },
+    {
+      "id": "m63.seat.output-bytecount-redacted",
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "member output is redacted and diagnostics keep byte counts only",
+      "found": true
+    },
+    {
+      "id": "m63.seat.stop-cancels-start-first",
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "stop cancellation is visible before waiting for in-flight starts",
+      "found": true
+    },
+    {
+      "id": "m63.seat.stale-exit-ignored",
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "stale child exits cannot overwrite replacement state",
+      "found": true
+    },
+    {
+      "id": "m63.cloud.confirmed-removal-cleanup",
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "explicit cloud removal confirms credential cleanup",
+      "found": true
+    },
+    {
+      "id": "m63.cloud.ambiguous-no-cleanup",
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "ambiguous 403/404 fails closed without confirmed cleanup",
+      "found": true
+    },
+    {
+      "id": "m63.cloud.unknown-not-terminal",
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "unknown cloud seat state is retryable rather than terminal",
+      "found": true
+    },
+    {
+      "id": "m63.cloud.renew-active-only",
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "cloud token renewal follows an active seat check",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -29603,6 +30240,825 @@
       "status": "proved",
       "states_explored": 28,
       "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "invariant": "the blocking deadline is monotonic and capped",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "invariant": "blocking wait releases the original SQL transaction",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "invariant": "caller disconnect raises without losing the persisted task",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "invariant": "a terminal task state stops the blocking poll",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "invariant": "blocking timeout raises with the task id instead of returning nonterminal",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "invariant": "push failure never turns a committed send into an error",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "invariant": "push failure logging contains exception type but no payload",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "invariant": "idempotent task adoption broadcasts no duplicate offer",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "invariant": "XMTP GetTask never returns artifacts",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "invariant": "failed GetTask never returns artifacts",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "invariant": "active Hub GetTask preserves positive-control artifacts",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "invariant": "a noncanceled cancel commits without cancel frames",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "invariant": "terminal cancel conflict is not silently successful",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "invariant": "compensation retry count is bounded",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "invariant": "exhausted compensation marks the task failed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "invariant": "compensation frames follow the cancel commit",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "invariant": "compensation logging contains exception type but no payload",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "invariant": "the SSE cleanup shield never covers network sends",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "invariant": "SSE async-session close has a hard one-second budget",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "invariant": "XMTP list rows never return artifacts",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "invariant": "failed list rows never return artifacts",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116b-a2a-blocking-artifact-compensation-boundary",
+      "invariant": "the scan limit requires a real extra row before a next token",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "invariant": "an invalid calendar day is rejected",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "invariant": "hour 24 is rejected",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "invariant": "timezone offsets are rejected",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "invariant": "receipt subject control characters are rejected",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "invariant": "overlong receipt subjects are rejected",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "invariant": "a null attachment name is a valid absent value",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "invariant": "uppercase receipt hashes are rejected",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "invariant": "exactly 1024 busy slots are accepted",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "invariant": "duplicate registry request ids fail the entire load",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "invariant": "one malformed registry entry invalidates the whole file",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "invariant": "the registry cap evicts responded or expired entries before active entries",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "invariant": "a full active registry refuses without a write",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "invariant": "failed registration save rolls back memory",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "invariant": "a terminal response is marked exactly once",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "invariant": "failed terminal-mark save restores unset fields",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "invariant": "response processing claim is singleflight until release",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "invariant": "expiry equal to now is expired",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "invariant": "a normalized hard-forbidden scope beats house allow",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "invariant": "legacy data allow maps to ask rather than execution",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "invariant": "Hub allow suggestions never execute without approval",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "invariant": "revoked sender authorization fails closed across a roster epoch change",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118d-member-registry-policy-sender-boundary",
+      "invariant": "direct-message authorization never queries a group roster",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "invariant": "plain Enter submits",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "invariant": "Shift+Enter never submits",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "invariant": "IME composition Enter never submits",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "invariant": "keyCode 229 never submits",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "invariant": "a whitespace-only submission never calls send",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "invariant": "a false send result enters failed recovery",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "invariant": "a thrown send result enters failed recovery",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "invariant": "under-cap textarea height is exact without scrolling",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "invariant": "over-cap textarea height clamps to 160 with internal scrolling",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "invariant": "room switch resets all composer domain state",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "invariant": "recipient keys are deduped without reordering",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "invariant": "a disabled mention choice is an exact no-op",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "invariant": "online return with a draft offers resend without erasing it",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "invariant": "online return with no content clears the offline banner",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "invariant": "closing recovery saves current text first",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "invariant": "draft save failure is surfaced without dropping text",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "invariant": "pagehide and beforeunload each flush the draft",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "invariant": "session invalidation flushes before closing the draft",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "invariant": "waiting and saved drafts merge deduplicated in order",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "invariant": "an unencrypted-room attachment never reaches serialization or send",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "invariant": "Backspace at start removes the recipient pill before text",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "invariant": "menu arrow navigation wraps modulo candidates",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111c-composer-recovery-autoresize-focus-boundary",
+      "invariant": "Escape dismisses the menu without erasing draft",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 23,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "invariant": "role writes follow the room lock",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "invariant": "owner demotion count is read under the room lock",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "invariant": "final-owner demotion is rejected before write",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "invariant": "ordinary role update commits the requested role",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "invariant": "member removal follows the room lock",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "invariant": "final-owner removal is rejected before delete or revocation debt",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "invariant": "human removal creates member debt and deletes Hub access atomically",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "invariant": "live agent seats retire in created-id order",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "invariant": "seat-only agent removal avoids redundant member debt",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "invariant": "a bound member address gets member debt even with seats",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "invariant": "signed single-use nonce verifies before address write",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "invariant": "revocation confirmation is pinned to generation group and address",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "invariant": "same-generation confirmation replay is idempotent",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "invariant": "stable-run crash resets the restart failure count",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "invariant": "the fifth consecutive crash exhausts restart",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "invariant": "missing identity update never restart-loops",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "invariant": "stop escalates SIGTERM to SIGKILL after five seconds",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "invariant": "member output diagnostics keep redacted bytecounts not text",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "invariant": "stop cancellation is visible before an in-flight start can land",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "invariant": "stale child exit never overwrites replacement state",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "invariant": "confirmed cloud removal allows cleanup and stops polling",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "invariant": "ambiguous cloud removal fails closed without confirmed cleanup",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "invariant": "unknown cloud state is retried not terminal",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave120a-room-revocation-seat-cloud-lifecycle-boundary",
+      "invariant": "cloud token renews only after an active seat check",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
       "max_depth": 1,
       "expected": "proved"
     }
