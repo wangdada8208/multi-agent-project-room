@@ -614,4 +614,3 @@ def test_agent_comparison_identity_folds_separator_spellings(
     first = f"{left_part}{first_separator}{right_part}"
     second = f"{left_part.upper()}{second_separator}{right_part.upper()}"
     assert comparison_identity(first) == comparison_identity(second)
-
