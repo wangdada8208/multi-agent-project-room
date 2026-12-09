@@ -43,3 +43,33 @@ it("moves focus into the mobile checklist drawer when it opens", async () => {
     vi.unstubAllGlobals();
   }
 });
+
+
+it("measures the real floating dock height into stream clearance", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  let resizeCallback: ResizeObserverCallback | undefined;
+  class MockResizeObserver {
+    constructor(callback: ResizeObserverCallback) { resizeCallback = callback; }
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+  vi.stubGlobal("ResizeObserver", MockResizeObserver);
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+
+  try {
+    act(() => root.render(<RoomShell roomId="room" pendingCount={0} header={<div>头部</div>} messages={<div>消息流</div>} composer={<div>输入区</div>} />));
+    const chat = host.querySelector<HTMLElement>(".wb-chat");
+    const dock = host.querySelector<HTMLElement>(".wb-room-dock");
+    if (!chat || !dock || !resizeCallback) throw new Error("Missing room dock measurement pieces");
+    dock.getBoundingClientRect = () => ({ height: 180, width: 390, top: 500, bottom: 680, left: 0, right: 390, x: 0, y: 500, toJSON: () => ({}) }) as DOMRect;
+    act(() => resizeCallback?.([], {} as ResizeObserver));
+    expect(chat.style.getPropertyValue("--wb-composer-clearance")).toBe("188px");
+  } finally {
+    act(() => root.unmount());
+    host.remove();
+    vi.unstubAllGlobals();
+  }
+});

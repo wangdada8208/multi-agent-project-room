@@ -590,10 +590,14 @@ describe("Composer 2.0 pills intents and actions", () => {
       expect(input.placeholder).toContain("发消息");
       act(() => key(input, "Tab", { shiftKey: true }));
       expect(input.placeholder).toContain("发消息");
+      expect(host.textContent).toContain("只聊天");
+      expect(host.querySelector('button[aria-label="发送"]')?.textContent).toContain("发送");
       act(() => key(input, "m", { code: "KeyM", altKey: true }));
       expect(input.placeholder).toBe("说清要助手做成什么样…");
       expect(host.textContent).toContain("当前是交办方式");
+      expect(host.textContent).toContain("交给助手做");
       expect(host.querySelector('button[aria-label="交办"]')).not.toBeNull();
+      expect(host.querySelector('button[aria-label="交办"]')?.textContent).toContain("交办");
 
       typeText(input, "请把这三项整理成今天能验收的结果");
       await act(async () => key(input, "Enter"));

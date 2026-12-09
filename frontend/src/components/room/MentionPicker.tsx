@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Glass } from "glisse";
 import { AtSign } from "lucide-react";
 import "../ui/glisseCompat";
+import { scrollComposerOptionIntoView } from "./composerMenuScroll";
 import type { MentionCandidate } from "../../lib/domain/mentions";
 import type { RecipientRef } from "../../lib/domain/composerCommands";
 import { Avatar } from "../ui/Avatar";
@@ -32,7 +33,8 @@ export function MentionPicker({ id, items, activeId, onChoose }: {
 }) {
   useEffect(() => {
     if (!activeId) return;
-    document.getElementById(mentionOptionId(id, activeId))?.scrollIntoView?.({ block: "nearest" });
+    const option = document.getElementById(mentionOptionId(id, activeId));
+    if (option) scrollComposerOptionIntoView(option);
   }, [activeId, id]);
 
   return (

@@ -43,7 +43,7 @@ interface ComposerAttachmentDockProps {
 type DockState =
   | { kind: "idle" }
   | { kind: "encrypting"; fileName: string; byteSize: number; progress: number }
-  | { kind: "error"; message: string };
+  | { kind: "error"; message: string; retryFile: File | null };
 
 function attachmentId(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
@@ -55,10 +55,10 @@ function tooLargeMessage(byteSize: number): string {
 }
 
 function encryptionErrorMessage(error: unknown): string {
-  if (error instanceof ChunkedAttachmentError) return error.message;
+  if (error instanceof ChunkedAttachmentError) return `${error.message} 原文件没有发出。`;
   if (error instanceof XmtpAttachmentError && error.code === "too_large") return tooLargeMessage(MAX_ENCRYPTED_ATTACHMENT_BYTES + 1);
-  if (error instanceof XmtpAttachmentError) return error.message;
-  return "附件加密失败。请再试一次。";
+  if (error instanceof XmtpAttachmentError) return `${error.message} 原文件没有发出。`;
+  return "附件加密失败，原文件没有发出。请再试一次。";
 }
 
 export function ComposerAttachmentDock({ disabled = false, onReady, triggerRef }: ComposerAttachmentDockProps) {
@@ -155,7 +155,7 @@ export function ComposerAttachmentDock({ disabled = false, onReady, triggerRef }
       if (generationRef.current !== generation || controller.signal.aborted) return;
       if (error instanceof XmtpAttachmentError && error.code === "aborted") return;
       if (error instanceof ChunkedAttachmentError && error.code === "aborted") return;
-      setState({ kind: "error", message: encryptionErrorMessage(error) });
+      setState({ kind: "error", message: encryptionErrorMessage(error), retryFile: file });
     } finally {
       if (controllerRef.current === controller) controllerRef.current = null;
       resetInput();
@@ -167,11 +167,22 @@ export function ComposerAttachmentDock({ disabled = false, onReady, triggerRef }
     if (file.size > MAX_ENCRYPTED_ATTACHMENT_BYTES) {
       generationRef.current += 1;
       controllerRef.current?.abort();
-      setState({ kind: "error", message: tooLargeMessage(file.size) });
+      setState({ kind: "error", message: tooLargeMessage(file.size), retryFile: null });
       resetInput();
       return;
     }
     void startEncryption(file);
+  };
+
+  const chooseAgain = () => {
+    resetInput();
+    inputRef.current?.click();
+  };
+
+  const retryEncryption = () => {
+    if (state.kind !== "error" || !state.retryFile) return;
+    restoreTriggerFocus();
+    void startEncryption(state.retryFile);
   };
 
   const encrypting = state.kind === "encrypting";
@@ -185,7 +196,8 @@ export function ComposerAttachmentDock({ disabled = false, onReady, triggerRef }
         ref={inputRef}
         className="composer-attachment-dock__input"
         type="file"
-        aria-label="选择要加密的附件"
+        aria-hidden="true"
+        tabIndex={-1}
         disabled={disabled || encrypting}
         onChange={(event) => chooseFile(event.currentTarget.files?.[0])}
       />
@@ -238,7 +250,13 @@ export function ComposerAttachmentDock({ disabled = false, onReady, triggerRef }
         <div className="composer-attachment-dock__card composer-attachment-dock__card--error" role="alert">
           <div className="composer-attachment-dock__error-copy">
             <CircleAlert size={17} aria-hidden />
-            <p>{state.message}</p>
+            <div>
+              <p>{state.message}</p>
+              <div className="composer-attachment-dock__error-actions">
+                {state.retryFile && <button type="button" className="composer-attachment-dock__error-action" onClick={retryEncryption}>重试加密</button>}
+                <button type="button" className="composer-attachment-dock__error-action" onClick={chooseAgain}>{state.retryFile ? "换一个文件" : "选择其他文件"}</button>
+              </div>
+            </div>
           </div>
           <button type="button" className="composer-attachment-dock__dismiss" aria-label="关闭附件提示" onClick={() => {
             setState({ kind: "idle" });
