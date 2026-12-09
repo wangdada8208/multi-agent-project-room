@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { chmod, mkdir, symlink, readFile, stat } from "node:fs/promises";
+import { chmod, mkdir, symlink, lstat, stat } from "node:fs/promises";
+import net from "node:net";
 import path from "node:path";
 import test from "node:test";
 import * as fc from "fast-check";
@@ -139,12 +140,22 @@ test("固定种子属性：有界 JSONL 拒绝符号链接状态目录，不能�
         const linked = path.join(dir, "linked-state");
         await mkdir(outside, { recursive: true, mode: 0o700 });
         await symlink(outside, linked, "dir");
+        const stateFile = path.join(outside, "events.jsonl");
+        const socketServer = net.createServer();
+        await new Promise<void>((resolve, reject) => {
+          socketServer.once("error", reject);
+          socketServer.listen(stateFile, () => resolve());
+        });
 
-        await assert.rejects(
-          appendJsonLineBounded(path.join(linked, "events.jsonl"), { wave: "127d" }),
-          /unsafe_bounded_jsonl_directory/,
-        );
-        await assert.rejects(readFile(path.join(outside, "events.jsonl"), "utf8"), /ENOENT/);
+        try {
+          await assert.rejects(
+            appendJsonLineBounded(path.join(linked, "events.jsonl"), { wave: "127d" }),
+            /unsafe_bounded_jsonl_directory/,
+          );
+          assert.equal((await lstat(stateFile)).isSocket(), true, "拒绝前不得读取或替换目录外状态文件");
+        } finally {
+          await new Promise<void>((resolve) => socketServer.close(() => resolve()));
+        }
       });
     }),
     { seed: propertySeed(WAVE127D_SEED + 2), numRuns: 2 },

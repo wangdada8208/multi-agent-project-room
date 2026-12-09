@@ -92,6 +92,28 @@ function fitTail(lines: string[], maxLines: number, maxBytes: number): string[] 
   return kept;
 }
 
+async function assertSafeBoundedJsonlDirectory(key: string): Promise<void> {
+  const dir = await lstat(path.dirname(key));
+  if (dir.isSymbolicLink() || !dir.isDirectory()) throw new Error("unsafe_bounded_jsonl_directory");
+}
+
+async function boundedJsonlStateBeforeAppend(key: string): Promise<RollingJsonlState> {
+  let state = cachedFileState(key);
+  let diskBytes = 0;
+  try {
+    diskBytes = (await lstat(key)).size;
+  } catch {
+    diskBytes = 0;
+  }
+  if (!state || diskBytes !== state.bytes) {
+    const scanned = await scanFile(key);
+    if (scanned.dirty) await writeTextSecure(key, scanned.text);
+    state = { lines: scanned.lines, bytes: scanned.bytes };
+    rememberFileState(key, state);
+  }
+  return state;
+}
+
 export async function appendJsonLineBounded(
   filePath: string,
   value: unknown,
@@ -108,22 +130,9 @@ export async function appendJsonLineBounded(
   const key = path.resolve(filePath);
   const previous = writeChains.get(key) ?? Promise.resolve();
   const current = previous.then(async () => {
-    let state = cachedFileState(key);
-    let diskBytes = 0;
-    try {
-      diskBytes = (await lstat(key)).size;
-    } catch {
-      diskBytes = 0;
-    }
-    if (!state || diskBytes !== state.bytes) {
-      const scanned = await scanFile(key);
-      if (scanned.dirty) await writeTextSecure(key, scanned.text);
-      state = { lines: scanned.lines, bytes: scanned.bytes };
-      rememberFileState(key, state);
-    }
     await mkdir(path.dirname(key), { recursive: true, mode: 0o700 });
-    const dir = await lstat(path.dirname(key));
-    if (dir.isSymbolicLink() || !dir.isDirectory()) throw new Error("unsafe_bounded_jsonl_directory");
+    await assertSafeBoundedJsonlDirectory(key);
+    const state = await boundedJsonlStateBeforeAppend(key);
     await chmod(path.dirname(key), 0o700);
     await appendStateFileNoFollow(key, record);
     state.lines += 1;
