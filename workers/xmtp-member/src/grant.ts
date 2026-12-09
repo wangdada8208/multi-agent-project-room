@@ -48,7 +48,7 @@ export function buildGrant(input: {
   };
 }
 
-export function grantMessage(grant: Grant): string {
+function grantMessage(grant: Grant): string {
   return (
     "MAPR1-GRANT " +
     JSON.stringify([
@@ -79,7 +79,7 @@ export async function signGrant(grant: Grant, privateKey: string): Promise<strin
  * status/receipt/summary 必须由 owner 单独签名，否则转发路径上任何一环
  * 都能把 executed 改成 failed/uncertain 或换掉外部回执号而不被发现。
  */
-export function actionResultMessage(input: {
+function actionResultMessage(input: {
   grant_id: string;
   request_id: string;
   params_hash: string;
@@ -138,7 +138,7 @@ export async function verifyActionResultSignature(input: {
   }
 }
 
-export function isValidAudience(value: unknown): value is string {
+function isValidAudience(value: unknown): value is string {
   return typeof value === "string" && (isAddress(value) || /^[a-zA-Z0-9_.-]{1,64}$/.test(value));
 }
 
@@ -173,7 +173,7 @@ function isGrantTimestamp(value: unknown): value is string {
   );
 }
 
-export function isGrant(value: any): value is Grant {
+function isGrant(value: any): value is Grant {
   return (
     !!value &&
     typeof value === "object" &&

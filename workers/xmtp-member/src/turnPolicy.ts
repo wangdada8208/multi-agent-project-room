@@ -14,7 +14,7 @@ export interface TurnDecision {
 const WORD_OR_HYPHEN_RE = /[\p{L}\p{N}_-]/u;
 const BROADCAST_MENTION_RE = /(?:^|[^\w])@(?:all|全体)(?![\p{L}\p{N}_-])/iu;
 
-export function hasBroadcastMention(text: string): boolean {
+function hasBroadcastMention(text: string): boolean {
   return BROADCAST_MENTION_RE.test(text);
 }
 
