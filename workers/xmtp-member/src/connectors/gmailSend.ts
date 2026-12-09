@@ -1,4 +1,4 @@
-import { readJsonResponseBounded } from "../hubHttp.ts";
+import { closeResponseBody, readJsonResponseBounded } from "../hubHttp.ts";
 import { validateGmailSendParams } from "./actionSchemas.ts";
 import { readGoogleCredentials } from "./googleCredential.ts";
 import { connectorFetchInit, normalizeConnectorTimeoutMs } from "./http.ts";
@@ -139,7 +139,10 @@ export class GmailSendConnector implements Connector {
           client_secret: creds.client_secret!,
         }).toString(),
       }, this.timeoutMs));
-      if (!res.ok) return null;
+      if (!res.ok) {
+        await closeResponseBody(res);
+        return null;
+      }
       const data: any = await readJsonResponseBounded(res, TOKEN_RESPONSE_MAX_BYTES);
       return typeof data?.access_token === "string" && data.access_token.length > 0
         ? data.access_token
@@ -209,6 +212,7 @@ export class GmailSendConnector implements Connector {
       res = await this.postSend(raw, token);
       if (res.status === 401) {
         // 服务端判 token 失效：有刷新条件就刷一次重试，没有直接收 auth_required。
+        await closeResponseBody(res);
         const refreshed = await this.refreshAccessToken(creds);
         if (!refreshed) return failed("auth_required");
         token = refreshed;
@@ -232,6 +236,7 @@ export class GmailSendConnector implements Connector {
       return { status: "executed", external_id: messageId, summary: "sent" };
     }
     // 400/401/403 是发送前的确定性拒绝；其余一律按「结果不明」收口，绝不自动重试。
+    await closeResponseBody(res);
     if (res.status === 400 || res.status === 401 || res.status === 403) {
       return failed(res.status === 401 ? "auth_required" : `gmail_rejected_${res.status}`);
     }
