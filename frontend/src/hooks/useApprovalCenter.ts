@@ -210,12 +210,10 @@ export function useApprovalCenter({ currentRoomId, currentRoomPendingCount, meta
   const homeSummaryQuery = useQuery({
     queryKey: ["home-summary"],
     queryFn: getHomeSummary,
-    enabled: metadataOnly && !currentRoomId,
+    enabled: metadataOnly,
     staleTime: 30_000,
     refetchInterval: currentRoomId ? false : 30_000,
     refetchIntervalInBackground: false,
-    refetchOnMount: false,
-    refetchOnWindowFocus: false,
     retry: false,
   });
   const globalApprovalsQuery = useQuery({
