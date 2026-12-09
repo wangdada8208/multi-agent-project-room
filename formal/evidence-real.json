@@ -14897,6 +14897,104 @@
       "path": "workers/xmtp-member/src/bot-bridge.ts",
       "meaning": "impossible read byte counts fail closed as unsafe outbox reads",
       "found": true
+    },
+    {
+      "id": "m62.wave115b.list-selects-transport",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "the task list query selects room transport with its authoritative room and permission joins",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.human-no-row-reread",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "only agents pay check_task per row; human authorization remains in the SQL join",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.agent-check-task",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "agent task rows still pass through check_task before becoming visible",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.approval-direct-task-room",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval task validation performs one direct task-room lookup",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.approval-missing-or-cross-room",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "missing and cross-room approval task links are rejected",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.no-task-manager-expiry-scan",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval validation uses the direct lookup result rather than the expiry-scanning task manager",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.max-event-seq",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "task event sequences are bounded by signed int4",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.explicit-type-shape",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "explicit sequences must be true integers inside the signed int4 range",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.explicit-rejected-before-sql",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "invalid explicit sequences raise before payload handling or SQL",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.explicit-one-boundary",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "the valid explicit-sequence interval starts at one",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.explicit-max-boundary",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "the valid explicit-sequence interval ends at signed int4 max",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.append-cas-int4-guard",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "the atomic append CAS refuses to increment a full signed-int4 sequence",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.append-overflow-fail-closed",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "a guarded append must return exactly one new sequence or fail closed",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.atomic-increment",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "event sequence allocation is an atomic parent-row increment",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -29379,6 +29477,132 @@
       "status": "proved",
       "states_explored": 32,
       "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary",
+      "invariant": "human task rows never reread room or permission rows",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary",
+      "invariant": "agent task rows still require check_task",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary",
+      "invariant": "a valid approval task link avoids the expiry-scanning lookup",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary",
+      "invariant": "a missing approval task is rejected",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary",
+      "invariant": "a cross-room approval task is rejected",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary",
+      "invariant": "explicit event sequence one is valid",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary",
+      "invariant": "explicit event sequence int4 max is valid",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary",
+      "invariant": "explicit event sequence zero is rejected before SQL",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary",
+      "invariant": "an overflowing explicit event sequence is rejected before SQL",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary",
+      "invariant": "boolean explicit event sequences are rejected before SQL",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary",
+      "invariant": "float explicit event sequences are rejected before SQL",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary",
+      "invariant": "text explicit event sequences are rejected before SQL",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary",
+      "invariant": "append at int4 max fails closed without overflow",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary",
+      "invariant": "append below max is atomic and unique",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
       "max_depth": 1,
       "expected": "proved"
     }

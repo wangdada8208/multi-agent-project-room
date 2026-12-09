@@ -14897,6 +14897,104 @@
       "path": "workers/xmtp-member/src/bot-bridge.ts",
       "meaning": "impossible read byte counts fail closed as unsafe outbox reads",
       "found": true
+    },
+    {
+      "id": "m62.wave115b.list-selects-transport",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "the task list query selects room transport with its authoritative room and permission joins",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.human-no-row-reread",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "only agents pay check_task per row; human authorization remains in the SQL join",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.agent-check-task",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "agent task rows still pass through check_task before becoming visible",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.approval-direct-task-room",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval task validation performs one direct task-room lookup",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.approval-missing-or-cross-room",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "missing and cross-room approval task links are rejected",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.no-task-manager-expiry-scan",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval validation uses the direct lookup result rather than the expiry-scanning task manager",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.max-event-seq",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "task event sequences are bounded by signed int4",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.explicit-type-shape",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "explicit sequences must be true integers inside the signed int4 range",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.explicit-rejected-before-sql",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "invalid explicit sequences raise before payload handling or SQL",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.explicit-one-boundary",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "the valid explicit-sequence interval starts at one",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.explicit-max-boundary",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "the valid explicit-sequence interval ends at signed int4 max",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.append-cas-int4-guard",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "the atomic append CAS refuses to increment a full signed-int4 sequence",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.append-overflow-fail-closed",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "a guarded append must return exactly one new sequence or fail closed",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.atomic-increment",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "event sequence allocation is an atomic parent-row increment",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -59021,6 +59119,188 @@
       "shortest_counterexample": "1. evaluate the Wave117D bridge boundary  →  wave117d[outbox-unsafe-read-count, out=accepted, decision=-, bytes=0]\nviolation-state: wave117d[outbox-unsafe-read-count, out=accepted, decision=-, bytes=0]",
       "counterexample_actions": [
         "evaluate the Wave117D bridge boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary/human-reread-per-row",
+      "invariant": "mutation rereading room and permission per human row restores the N+1 authorization cost",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave115B hot-path boundary  →  wave115b[human-list-three-visible, out=listed, visible=3, seq=0]\nviolation-state: wave115b[human-list-three-visible, out=listed, visible=3, seq=0]",
+      "counterexample_actions": [
+        "evaluate the Wave115B hot-path boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary/skip-agent-task-check",
+      "invariant": "mutation trusting only the SQL prefilter exposes tasks to the wrong agent",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave115B hot-path boundary  →  wave115b[agent-list-one-hidden, out=listed, visible=1, seq=0]\nviolation-state: wave115b[agent-list-one-hidden, out=listed, visible=1, seq=0]",
+      "counterexample_actions": [
+        "evaluate the Wave115B hot-path boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary/approval-expiry-scan",
+      "invariant": "mutation using the expiry-scanning task manager couples approval creation to unrelated scans",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave115B hot-path boundary  →  wave115b[approval-valid-task, out=created, visible=0, seq=0]\nviolation-state: wave115b[approval-valid-task, out=created, visible=0, seq=0]",
+      "counterexample_actions": [
+        "evaluate the Wave115B hot-path boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary/accept-missing-task",
+      "invariant": "mutation accepting a missing task links approvals to nonexistent work",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave115B hot-path boundary  →  wave115b[approval-missing-task, out=created, visible=0, seq=0]\nviolation-state: wave115b[approval-missing-task, out=created, visible=0, seq=0]",
+      "counterexample_actions": [
+        "evaluate the Wave115B hot-path boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary/accept-cross-room-task",
+      "invariant": "mutation accepting a cross-room task leaks approval context across rooms",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave115B hot-path boundary  →  wave115b[approval-wrong-room, out=created, visible=0, seq=0]\nviolation-state: wave115b[approval-wrong-room, out=created, visible=0, seq=0]",
+      "counterexample_actions": [
+        "evaluate the Wave115B hot-path boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary/reject-explicit-min",
+      "invariant": "mutation rejecting sequence one breaks valid replay migration input",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave115B hot-path boundary  →  wave115b[eventseq-explicit-one, out=rejected, visible=0, seq=0]\nviolation-state: wave115b[eventseq-explicit-one, out=rejected, visible=0, seq=0]",
+      "counterexample_actions": [
+        "evaluate the Wave115B hot-path boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary/reject-explicit-max",
+      "invariant": "mutation rejecting int4 max breaks the last valid explicit sequence",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave115B hot-path boundary  →  wave115b[eventseq-explicit-max, out=rejected, visible=0, seq=0]\nviolation-state: wave115b[eventseq-explicit-max, out=rejected, visible=0, seq=0]",
+      "counterexample_actions": [
+        "evaluate the Wave115B hot-path boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary/accept-zero-seq",
+      "invariant": "mutation accepting zero corrupts the one-based event sequence",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave115B hot-path boundary  →  wave115b[eventseq-zero, out=appended, visible=0, seq=0]\nviolation-state: wave115b[eventseq-zero, out=appended, visible=0, seq=0]",
+      "counterexample_actions": [
+        "evaluate the Wave115B hot-path boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary/accept-overflow-explicit-seq",
+      "invariant": "mutation accepting int4 max plus one creates database overflow input",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave115B hot-path boundary  →  wave115b[eventseq-overflow-int, out=appended, visible=0, seq=2147483648]\nviolation-state: wave115b[eventseq-overflow-int, out=appended, visible=0, seq=2147483648]",
+      "counterexample_actions": [
+        "evaluate the Wave115B hot-path boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary/accept-bool-seq",
+      "invariant": "mutation accepting bool conflates truth values with integer sequences",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave115B hot-path boundary  →  wave115b[eventseq-bool, out=appended, visible=0, seq=0]\nviolation-state: wave115b[eventseq-bool, out=appended, visible=0, seq=0]",
+      "counterexample_actions": [
+        "evaluate the Wave115B hot-path boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary/accept-float-seq",
+      "invariant": "mutation accepting floats destroys integral event ordering",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave115B hot-path boundary  →  wave115b[eventseq-float, out=appended, visible=0, seq=0]\nviolation-state: wave115b[eventseq-float, out=appended, visible=0, seq=0]",
+      "counterexample_actions": [
+        "evaluate the Wave115B hot-path boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary/accept-text-seq",
+      "invariant": "mutation accepting text defers type confusion into SQL",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave115B hot-path boundary  →  wave115b[eventseq-text, out=appended, visible=0, seq=0]\nviolation-state: wave115b[eventseq-text, out=appended, visible=0, seq=0]",
+      "counterexample_actions": [
+        "evaluate the Wave115B hot-path boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary/ignore-int4-append-bound",
+      "invariant": "mutation incrementing at int4 max turns a fail-closed boundary into database overflow",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave115B hot-path boundary  →  wave115b[append-at-max, out=overflow, visible=0, seq=2147483648]\nviolation-state: wave115b[append-at-max, out=overflow, visible=0, seq=2147483648]",
+      "counterexample_actions": [
+        "evaluate the Wave115B hot-path boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary/non-atomic-increment",
+      "invariant": "mutation using read-modify-write allows concurrent event sequence collisions",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave115B hot-path boundary  →  wave115b[append-below-max, out=appended, visible=0, seq=8]\nviolation-state: wave115b[append-below-max, out=appended, visible=0, seq=8]",
+      "counterexample_actions": [
+        "evaluate the Wave115B hot-path boundary"
       ],
       "expected": "counterexample"
     }
