@@ -38,9 +38,9 @@ CASES = {
     "mention-exact-self": ("mention", "exact-self"),
     "runtime-negative-turn": ("turn", "negative"),
     # Durable pending-revocation recovery.
-    "revocation-valid-casefold": ("revocation", "valid-casefold"),
+    "revocation-valid-canonical": ("revocation", "valid-canonical"),
+    "revocation-malformed-address": ("revocation", "malformed-address"),
     "revocation-duplicate-exact": ("revocation", "duplicate-exact"),
-    "revocation-duplicate-casefold": ("revocation", "duplicate-casefold"),
     "revocation-overcap": ("revocation", "overcap"),
     # Gmail trigger reconciliation and liveness.
     "trigger-truncated": ("trigger", "truncated"),
@@ -266,10 +266,18 @@ def steps(state: S, mutation: str) -> Iterable[tuple[str, S]]:
         result = {"outcome": "decided", "reply": reply, "events": tuple(events)}
     elif domain == "revocation":
         events.append("read-pending-revocations-through-nofollow")
-        if variant == "valid-casefold":
+        if variant == "valid-canonical":
             result = {
                 "outcome": "loaded", "loaded_entries": 1, "loaded_addresses": ("0x" + "2" * 40,),
                 "events": tuple(events + ["normalize-address-and-restore-unique-key"]),
+            }
+        elif variant == "malformed-address":
+            accepted = mutation == "accept-malformed-revocations"
+            result = {
+                "outcome": "loaded" if accepted else "rejected",
+                "error": "" if accepted else "corrupt-malformed-entry",
+                "loaded_entries": 1 if accepted else 0,
+                "events": tuple(events + (["mutation-malformed-revocation-accepted"] if accepted else ["reject-malformed-revocation-entry"])),
             }
         elif variant == "overcap":
             ok = mutation == "ignore-revocation-cap"
@@ -279,19 +287,15 @@ def steps(state: S, mutation: str) -> Iterable[tuple[str, S]]:
                 "events": tuple(events + (["mutation-overcap-store-loaded"] if ok else ["reject-overcap-pending-store"])),
             }
         else:
-            casefolded_duplicate = variant == "duplicate-casefold"
-            duplicates = variant in {"duplicate-exact", "duplicate-casefold"}
-            if casefolded_duplicate and mutation == "case-sensitive-revocations":
-                duplicates = False
-                events.append("mutation-revocation-keys-case-sensitive")
+            duplicates = variant == "duplicate-exact"
             if duplicates and mutation == "allow-duplicate-revocations":
                 duplicates = False
                 events.append("mutation-duplicate-revocations-last-write-wins")
             result = {
                 "outcome": "rejected" if duplicates else "loaded",
                 "error": "corrupt-duplicate-key" if duplicates else "",
-                "loaded_entries": 0 if duplicates else 2,
-                "events": tuple(events + (["reject-duplicate-normalized-pending-key"] if duplicates else ["load-duplicate-looking-store"])),
+                "loaded_entries": 0 if duplicates else 1,
+                "events": tuple(events + (["reject-duplicate-normalized-pending-key"] if duplicates else ["overwrite-duplicate-pending-key"])),
             }
     else:
         result = _trigger_steps(variant, mutation, events)
@@ -352,13 +356,19 @@ def malformed_runtime_turn_index_falls_back_safely(s: S) -> bool:
 
 
 def duplicate_revocation_keys_fail_closed(s: S) -> bool:
-    return not s.terminal or s.case not in {"revocation-duplicate-exact", "revocation-duplicate-casefold"} or (
+    return not s.terminal or s.case != "revocation-duplicate-exact" or (
         s.outcome == "rejected" and s.error == "corrupt-duplicate-key" and s.loaded_entries == 0
     )
 
 
-def valid_revocation_entry_restores_casefolded(s: S) -> bool:
-    return not s.terminal or s.case != "revocation-valid-casefold" or (
+def malformed_revocation_entries_fail_closed(s: S) -> bool:
+    return not s.terminal or s.case != "revocation-malformed-address" or (
+        s.outcome == "rejected" and s.error == "corrupt-malformed-entry" and s.loaded_entries == 0
+    )
+
+
+def valid_revocation_entry_restores_canonical_address(s: S) -> bool:
+    return not s.terminal or s.case != "revocation-valid-canonical" or (
         s.outcome == "loaded" and s.loaded_entries == 1 and s.loaded_addresses == ("0x" + "2" * 40,)
     )
 
@@ -439,7 +449,8 @@ SPECS = (
     ("an exact self mention still replies", exact_self_mention_still_replies),
     ("a malformed runtime turn index falls back safely", malformed_runtime_turn_index_falls_back_safely),
     ("duplicate revocation keys fail closed", duplicate_revocation_keys_fail_closed),
-    ("a valid revocation entry restores casefolded", valid_revocation_entry_restores_casefolded),
+    ("malformed revocation entries fail closed", malformed_revocation_entries_fail_closed),
+    ("a valid revocation entry restores its canonical address", valid_revocation_entry_restores_canonical_address),
     ("an over-cap revocation store fails closed", overcap_revocation_store_fails_closed),
     ("truncated history advances only to the last processed record", truncated_history_cursor_is_last_processed_not_mailbox_final),
     ("untruncated history may reach the final cursor", untruncated_history_cursor_can_reach_final),
@@ -477,7 +488,7 @@ def run_checks(*, mutate: bool = False):
         ("ascii-mention-boundary", "mutation using ASCII-only boundaries treats Unicode suffixes as separate mentions", unicode_name_suffixes_are_not_mention_boundaries),
         ("unsafe-negative-turn", "mutation using a negative turn index misschedules the speaker", malformed_runtime_turn_index_falls_back_safely),
         ("allow-duplicate-revocations", "mutation letting duplicate revocation keys overwrite each other loses recovery debt", duplicate_revocation_keys_fail_closed),
-        ("case-sensitive-revocations", "mutation using case-sensitive revocation keys bypasses duplicate detection", duplicate_revocation_keys_fail_closed),
+        ("accept-malformed-revocations", "mutation accepting malformed revocation entries imports corrupt recovery state", malformed_revocation_entries_fail_closed),
         ("ignore-revocation-cap", "mutation ignoring the pending cap admits unbounded recovery state", overcap_revocation_store_fails_closed),
         ("truncate-final-cursor", "mutation using the mailbox final cursor skips unread history pages", truncated_history_cursor_is_last_processed_not_mailbox_final),
         ("drop-cursor-truncated", "mutation dropping the truncated cursor forces unsafe replay or reconciliation drift", truncated_history_cursor_is_last_processed_not_mailbox_final),

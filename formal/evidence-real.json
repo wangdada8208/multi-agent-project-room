@@ -14108,10 +14108,17 @@
       "found": true
     },
     {
+      "id": "m61.wave116d.revocation-schema-canonical-address",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "pending revocation recovery validates the canonical lowercase address schema before trusting an entry",
+      "found": true
+    },
+    {
       "id": "m61.wave116d.revocation-casefold-key",
       "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
       "path": "workers/xmtp-member/src/revocations.ts",
-      "meaning": "restored revocation addresses are casefolded before duplicate detection",
+      "meaning": "schema-valid restored entries are canonicalized to lowercase before duplicate detection",
       "found": true
     },
     {
@@ -27646,7 +27653,16 @@
     },
     {
       "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
-      "invariant": "a valid revocation entry restores casefolded",
+      "invariant": "malformed revocation entries fail closed",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "invariant": "a valid revocation entry restores its canonical address",
       "status": "proved",
       "states_explored": 58,
       "transitions_explored": 29,

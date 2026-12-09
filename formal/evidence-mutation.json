@@ -14108,10 +14108,17 @@
       "found": true
     },
     {
+      "id": "m61.wave116d.revocation-schema-canonical-address",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "pending revocation recovery validates the canonical lowercase address schema before trusting an entry",
+      "found": true
+    },
+    {
       "id": "m61.wave116d.revocation-casefold-key",
       "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
       "path": "workers/xmtp-member/src/revocations.ts",
-      "meaning": "restored revocation addresses are casefolded before duplicate detection",
+      "meaning": "schema-valid restored entries are canonicalized to lowercase before duplicate detection",
       "found": true
     },
     {
@@ -56861,13 +56868,13 @@
       "expected": "counterexample"
     },
     {
-      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/case-sensitive-revocations",
-      "invariant": "mutation using case-sensitive revocation keys bypasses duplicate detection",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/accept-malformed-revocations",
+      "invariant": "mutation accepting malformed revocation entries imports corrupt recovery state",
       "status": "counterexample",
       "states_explored": 58,
       "transitions_explored": 29,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[revocation-duplicate-casefold, out=loaded, err=-, q=0, cursor=-]\nviolation-state: wave116d[revocation-duplicate-casefold, out=loaded, err=-, q=0, cursor=-]",
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[revocation-malformed-address, out=loaded, err=-, q=0, cursor=-]\nviolation-state: wave116d[revocation-malformed-address, out=loaded, err=-, q=0, cursor=-]",
       "counterexample_actions": [
         "evaluate the Wave116D boundary"
       ],
