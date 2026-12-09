@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { chmod, mkdir, readdir, rename, rm } from "node:fs/promises";
+import { constants } from "node:fs";
+import { chmod, mkdir, open, readdir, rename, rm, type FileHandle } from "node:fs/promises";
 import path from "node:path";
 import { canonicalStringify } from "./canonical.ts";
 import { appendStateFileNoFollow, readStateFileNoFollow, writeTextSecure } from "./secureFile.ts";
@@ -224,8 +225,56 @@ async function cleanupLedgerCompactionArtifacts(file: string, now = Date.now()):
   }));
 }
 
+async function readExactChunk(handle: FileHandle, length: number, position: number): Promise<Buffer> {
+  const buffer = Buffer.alloc(length);
+  let offset = 0;
+  while (offset < length) {
+    const { bytesRead } = await handle.read(buffer, offset, length - offset, position + offset);
+    if (bytesRead === 0) break;
+    offset += bytesRead;
+  }
+  return buffer.subarray(0, offset);
+}
+
+async function discardUncommittedJsonlTail(file: string): Promise<void> {
+  let handle: FileHandle;
+  try {
+    handle = await open(file, constants.O_RDWR | constants.O_NOFOLLOW);
+  } catch (error) {
+    if (error && typeof error === "object" && Reflect.get(error, "code") === "ENOENT") return;
+    throw error;
+  }
+  try {
+    const st = await handle.stat();
+    if (!st.isFile()) throw new Error("Ledger is not a regular file; refusing to append");
+    let end = st.size;
+    while (end > 0) {
+      const length = Math.min(64 * 1024, end);
+      const start = end - length;
+      const chunk = await readExactChunk(handle, length, start);
+      const newline = chunk.lastIndexOf(0x0a);
+      if (newline >= 0) {
+        const committedEnd = start + newline + 1;
+        if (committedEnd < st.size) {
+          await handle.truncate(committedEnd);
+          await handle.sync();
+        }
+        return;
+      }
+      end = start;
+    }
+    if (st.size > 0) {
+      await handle.truncate(0);
+      await handle.sync();
+    }
+  } finally {
+    await handle.close();
+  }
+}
+
 async function appendChained(file: string, entry: LedgerEntry, options: ResolvedAppendLedgerOptions): Promise<void> {
   await cleanupLedgerCompactionArtifacts(file);
+  await discardUncommittedJsonlTail(file);
   let prev = await lastChainedEntry(file);
   if (prev.chainedEntries + 1 > options.maxEntries) {
     if (!options.baseSignerKey) throw new Error("ledger_base_signer_required");
