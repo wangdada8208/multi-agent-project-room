@@ -72,7 +72,7 @@ else:
     _upstream_payload_builder = _upstream_build_rest_error_payload
 
     def build_rest_error_payload(error):
-        # a2a-sdk 1.2.2 has no HTTPException hook in its REST decorator. Keep the
+        # The installed a2a-sdk REST decorator has no HTTPException hook. Keep the
         # application-specific status boundary instead of collapsing it to 500.
         if isinstance(error, HTTPException):
             message = error.detail if isinstance(error.detail, str) else 'Request failed'
