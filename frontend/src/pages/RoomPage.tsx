@@ -1,6 +1,6 @@
 import { AppQueryProvider } from "../lib/appQueryClient";
 import { subscribeSessionInvalidation } from "../lib/xmtpUnlockSession";
-import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { Suspense, lazy, useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { AlertCircle, Clock3, RefreshCw, X } from "lucide-react";
@@ -22,7 +22,9 @@ import { RoomChecklistCard, useRoomChecklistEditorState } from "../components/ro
 import { AssistantStatusStrip } from "../components/room/AssistantStatusStrip";
 import { RoomSearch } from "../components/room/RoomSearch";
 import { SeatGuardNotice } from "../components/room/SeatGuardNotice";
-import { AtmosphereWallpaper } from "../components/ui/AtmosphereWallpaper";
+const AtmosphereWallpaper = lazy(() =>
+  import("../components/ui/AtmosphereWallpaper").then((m) => ({ default: m.AtmosphereWallpaper })),
+);
 import { RoomShell } from "../components/room/RoomShell";
 import { RoomStatusCard } from "../components/room/RoomStatusCard";
 import { ActivityTab } from "../components/room/tabs/ActivityTab";
@@ -634,8 +636,8 @@ function RoomPageContent() {
   }
   return (
     <RoomShell roomId={roomId} pendingCount={pending.length} searchOpen={visibleSearch} mobileDeck={<MobileCommandDeck key={roomId} actions={mobileCommands} />}
-      atmosphere={<AtmosphereWallpaper mode="stage" seed={roomId}
-        pulse={streamItems.at(-1)?.id} dormant={isEncrypted && !workspace.xmtpPlaintextVisible} />}
+      atmosphere={<Suspense fallback={null}><AtmosphereWallpaper mode="stage" seed={roomId}
+        pulse={streamItems.at(-1)?.id} dormant={isEncrypted && !workspace.xmtpPlaintextVisible} /></Suspense>}
       header={<div className="wb-room-head-wrap">
         <RoomHeader name={room?.name ?? "加载中…"}
           checklist={checklistVisible ? { id: checklistId, open: checklistOpen,
