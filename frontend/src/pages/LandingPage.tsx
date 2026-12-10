@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { ParlorMark } from "../components/BrandMark";
@@ -5,21 +6,24 @@ import { AgentKinds } from "../components/landing/AgentKinds";
 import { Hero } from "../components/landing/Hero";
 import { SafetyGrid } from "../components/landing/SafetyGrid";
 import { TemplateGrid } from "../components/landing/TemplateGrid";
-import { BrandIcon, type BrandKey } from "../components/ui/BrandIcon";
+import { AtmosphereWallpaper } from "../components/ui/AtmosphereWallpaper";
+import { BRAND_COLOR, type BrandId } from "../components/ui/brand/brandIcons";
+import { BrandIcon } from "../components/ui/BrandIcon";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { useAuthStore } from "../stores/authStore";
 import "../components/landing/Landing.css";
 
-const ECOSYSTEM: Array<{ key: BrandKey; name: string }> = [
-  { key: "claude", name: "Claude Code" },
-  { key: "codex", name: "Codex" },
-  { key: "gemini", name: "Gemini CLI" },
-  { key: "grok", name: "Grok Bot" },
-  { key: "agent", name: "Devin" },
-  { key: "muse", name: "Muse" },
-  { key: "ollama", name: "Ollama" },
-  { key: "github", name: "GitHub" },
+const ECOSYSTEM: Array<{ brand: BrandId; name: string }> = [
+  { brand: "claude-code", name: "Claude Code" },
+  { brand: "codex", name: "Codex" },
+  { brand: "gemini-cli", name: "Gemini CLI" },
+  { brand: "grok", name: "Grok Bot" },
 ];
+
+const LOCAL_BRANDS = [
+  { kind: "agent", name: "Devin" },
+  { kind: "github", name: "GitHub" },
+] as const;
 
 const ASSISTANT_ROLES = [
   {
@@ -55,18 +59,42 @@ export function LandingPage() {
 
   return (
     <div className="lp" data-glisse-backdrop="">
+      <AtmosphereWallpaper mode="landing" seed="parlor-landing" />
       <Hero isAuthenticated={isAuthenticated} startHref={startHref} />
 
       <section className="lp-ecosystem" aria-label="支持的助手生态">
         <div className="lp-wrap">
           <p>常用云端与电脑端助手，都能进同一个房间</p>
-          <div className="lp-ecosystem__grid">
-            {ECOSYSTEM.map(({ key, name }) => (
-              <div className="lp-ecosystem__tile" key={key}>
-                <BrandIcon kind={key} size={24} strokeWidth={1.7} />
-                <span>{name}</span>
-              </div>
-            ))}
+          <div className="lp-ecosystem__field">
+            <svg className="lp-ecosystem__wires" viewBox="0 0 1200 180" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <path d="M100 168 C320 120 470 60 600 14" />
+              <path d="M300 174 C420 120 520 64 600 14" />
+              <path d="M500 178 C550 118 580 66 600 14" />
+              <path d="M700 178 C650 118 620 66 600 14" />
+              <path d="M900 174 C780 120 680 64 600 14" />
+              <path d="M1100 168 C880 120 730 60 600 14" />
+            </svg>
+            <div className="lp-ecosystem__grid">
+              {ECOSYSTEM.map(({ brand, name }) => {
+                const Icon = BRAND_COLOR[brand];
+                return (
+                  <div className="lp-ecosystem__tile" key={brand}>
+                    <span className="lp-ecosystem__icon" aria-hidden="true">
+                      <Suspense fallback={<span className="lp-ecosystem__icon--pending" />}>
+                        <Icon size={24} />
+                      </Suspense>
+                    </span>
+                    <span>{name}</span>
+                  </div>
+                );
+              })}
+              {LOCAL_BRANDS.map(({ kind, name }) => (
+                <div className="lp-ecosystem__tile" key={kind}>
+                  <BrandIcon kind={kind} size={24} strokeWidth={1.7} />
+                  <span>{name}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>

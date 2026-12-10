@@ -78,6 +78,12 @@ describe("LandingPage", () => {
       expect(host.textContent).toContain("端到端加密");
       expect(host.querySelector(".lp-stage-glass")).not.toBeNull();
       expect(host.querySelector(".lp")?.getAttribute("data-glisse-backdrop")).toBe("");
+      const wallpaper = host.querySelector(".lp")?.firstElementChild;
+      expect(wallpaper?.matches('.pd-atmo[data-atmo-mode="landing"]')).toBe(true);
+      expect(wallpaper?.querySelectorAll("ellipse")).toHaveLength(4);
+      expect(host.querySelector(".lp-hero h1 .lp-hero__aurora")?.textContent).toBe("不如一个房间看清。");
+      expect(host.querySelector(".lp-hero-stage.lp-stage-glass .lp-product-window")).not.toBeNull();
+      expect(host.querySelector(".lp-stage-glow")).toBeNull();
       expect(host.textContent).toContain("Claude Code、Codex、Gemini CLI 和 Grok Bot 在同一间房里干活");
       expect(host.textContent).toContain("发一条链接，同事和他们的助手也能加入");
       expect(host.textContent).toContain("不再逐个窗口问进度");
@@ -104,6 +110,10 @@ describe("LandingPage", () => {
       expect(ecosystem.textContent).toContain("Gemini CLI");
       expect(ecosystem.textContent).toContain("Grok Bot");
       expect(ecosystem.textContent).toContain("Devin");
+      expect([...ecosystem.querySelectorAll(".lp-ecosystem__tile")].map((tile) => tile.textContent)).toEqual([
+        "Claude Code", "Codex", "Gemini CLI", "Grok Bot", "Devin", "GitHub",
+      ]);
+      expect(ecosystem.querySelector(".lp-ecosystem__wires")?.getAttribute("aria-hidden")).toBe("true");
 
       expect(host.textContent).toContain("先给助手一张岗位名片。");
       const roleCards = [...host.querySelectorAll(".lp-role-card")];

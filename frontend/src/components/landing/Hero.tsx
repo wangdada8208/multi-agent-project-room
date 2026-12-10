@@ -43,7 +43,7 @@ export function Hero({ isAuthenticated, startHref }: HeroProps) {
           <h1>
             <span className="lp-nowrap">5 个窗口来回切，</span>
             <br />
-            <span className="lp-nowrap">不如一个房间看清。</span>
+            <span className="lp-nowrap lp-hero__aurora">不如一个房间看清。</span>
           </h1>
           <p className="lp-hero__lead">
             Claude Code、Codex、Gemini CLI 和 Grok Bot 在同一间房里干活。
