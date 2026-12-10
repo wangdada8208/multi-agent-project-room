@@ -307,7 +307,12 @@ def test_postgresql_offline_ddl_and_revision_head():
                                 if "o50c20261202" in revisions:
                                     # 双域撤权意图迁移挂在 n40c20261202 之后，它是唯一的链头。
                                     assert revisions["o50c20261202"] == "n40c20261202"
-                                    assert set(revisions) - set(revisions.values()) == {"o50c20261202"}
+                                    if "q70c20261206" in revisions:
+                                        # Remote MCP token migration chains directly after revocation intents.
+                                        assert revisions["q70c20261206"] == "o50c20261202"
+                                        assert set(revisions) - set(revisions.values()) == {"q70c20261206"}
+                                    else:
+                                        assert set(revisions) - set(revisions.values()) == {"o50c20261202"}
                                 else:
                                     assert set(revisions) - set(revisions.values()) == {"n40c20261202"}
                             else:
@@ -324,7 +329,7 @@ def test_postgresql_offline_ddl_and_revision_head():
             assert set(revisions) - set(revisions.values()) == {"h80c20261015"}
     else:
         assert set(revisions) - set(revisions.values()) == {"g70c20261012"}
-    old = {r: parent for r, parent in revisions.items() if r not in (new, "b20c20261010", "c30c20261010", "d40c20261010", "e50c20261011", "f60c20261011", "g70c20261012", "h80c20261015", "i90c20261017", "j00c20261117", "k10c20261118", "l20c20261120", "m30c20261120", "n40c20261202", "o50c20261202")}
+    old = {r: parent for r, parent in revisions.items() if r not in (new, "b20c20261010", "c30c20261010", "d40c20261010", "e50c20261011", "f60c20261011", "g70c20261012", "h80c20261015", "i90c20261017", "j00c20261117", "k10c20261118", "l20c20261120", "m30c20261120", "n40c20261202", "o50c20261202", "q70c20261206")}
     assert len(old) == 11 and set(old) - set(old.values()) == {"f9a1c2d3e4b5"}
     spec = importlib.util.spec_from_file_location("binding_offline_migration", versions / "a10c20261010_agent_owner_binding.py")
     migration = importlib.util.module_from_spec(spec)
