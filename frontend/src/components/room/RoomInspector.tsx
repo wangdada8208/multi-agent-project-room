@@ -1,3 +1,4 @@
+import { StatusDot } from "../ui/StatusDot";
 import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { LockKeyhole, LockKeyholeOpen, X } from "lucide-react";
 import { Glass } from "glisse";
@@ -150,7 +151,7 @@ function AssistantPeekItem({ row, locked, onTab, onChecklist }: {
   const blocked = row.workState === "blocked";
 
   return <article className={`wb-peek-assistant wb-peek-assistant--${row.workState}`} data-assistant-seat={row.seatId}>
-    <button type="button" className="wb-peek-assistant__main"
+    <button type="button" className="wb-peek-assistant__main pd-row"
       onClick={() => openAssistantDefault(row, onTab, onChecklist)}
       aria-label={`${row.label} ${stateLabel}，${summary}，${actionLabel}`}>
       <span className="wb-peek-assistant__mark" aria-hidden="true" />
@@ -193,7 +194,9 @@ function InspectorEncryptionCard({ encryption, onUnlock, onShowDetails }: {
       ? "连接完成前，聊天内容仍保持加密保护。"
       : "聊天内容仍然加密。输入口令后，这台设备才能解开。";
   return <section className={`wb-lock-card wb-lock-card--${state}`} aria-label={title} data-state={state}>
-    <span className="wb-lock-card__icon" aria-hidden="true">{encryption.ready ? <LockKeyholeOpen size={17} /> : <LockKeyhole size={17} />}</span>
+    <span className="wb-lock-card__icon" aria-hidden="true">{encryption.ready ? <LockKeyholeOpen size={17} /> : <LockKeyhole size={17} />}
+      <StatusDot kind={state === "unlocked" ? "done" : state === "connecting" ? "working" : "idle"} />
+    </span>
     <div className="wb-lock-card__copy">
       <strong>{title}</strong>
       <p>{copy}</p>

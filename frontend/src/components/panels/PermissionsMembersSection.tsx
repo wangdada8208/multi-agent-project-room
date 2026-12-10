@@ -199,7 +199,7 @@ export function PermissionsMembersSection({
       <div>
         {members.map((m) => (
           <div key={m.user_id} style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-            <div className="permission-row">
+            <div className="permission-row pd-row">
               <span
                 className={`msg__avatar ${m.user_type === "agent" ? "msg__avatar--agent" : ""}`}
                 style={{ width: 28, height: 28, fontSize: 12 }}

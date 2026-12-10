@@ -105,7 +105,7 @@ function StaticMessageList({ streamItems, notice, renderItem, decisionCount, jum
 }) {
   const jumpText = `${jump.unread > 0 ? `${jump.unread} 条新消息 ↓` : "回到最新消息 ↓"}${decisionCount > 0 ? ` · ${decisionCount} 件等你拍板` : ""}`;
   return <div className="wb-stream-shell">
-    <div className="wb-stream" ref={refObject} role="log" aria-label="房间消息" data-glisse-backdrop=""
+    <div className="wb-stream pd-fade-y" ref={refObject} role="log" aria-label="房间消息" data-glisse-backdrop=""
       onScroll={({ currentTarget: el }) => updateScrollState(el)}>
       <div className="wb-stream__inner" data-rendered-count={streamItems.length}>
         {notice}
@@ -152,6 +152,7 @@ export function MessageList({ roomId, messages, byId, notice, items, decisionAct
     jumpRef.current = next;
     setJumpState(next);
   };
+  const dateFadeTimer = useRef<number | undefined>(undefined);
   const clearFadeTimer = () => window.clearTimeout(fadeTimer.current);
   const scheduleJumpRemoval = () => {
     clearFadeTimer();
@@ -162,6 +163,7 @@ export function MessageList({ roomId, messages, byId, notice, items, decisionAct
   useEffect(() => () => {
     window.clearTimeout(fadeTimer.current);
     window.clearTimeout(highlightTimer.current);
+    window.clearTimeout(dateFadeTimer.current);
     if (scrollFrame.current !== undefined) window.cancelAnimationFrame(scrollFrame.current);
   }, []);
   const lastId = streamItemsLastId(items, messages);
@@ -185,10 +187,14 @@ export function MessageList({ roomId, messages, byId, notice, items, decisionAct
     const previousMessage = item.type === "message" && previous?.type === "message" ? previous.message : undefined;
     const message = item.type === "message" ? item.message : undefined;
     const dateLabel = dateLabels.get(item.id);
+    const next = allItems[index + 1];
+    const nextContinued = Boolean(message && next?.type === "message" && !dateLabels.has(next.id)
+      && isContinuation(next.message, message));
     return <Fragment key={item.id}>
       {dateLabel && message && <div className="wb-stream-day"><time dateTime={message.created_at}>{dateLabel}</time></div>}
       <StreamItemView item={item}
         continued={Boolean(!dateLabel && message && previousMessage && isContinuation(message, previousMessage))}
+        nextContinued={nextContinued}
         replyTo={message?.replyToId ? byId.get(message.replyToId) : undefined}
         decisionActions={decisionActions} onAssistantStatusSelect={onAssistantStatusSelect} {...actions} />
     </Fragment>;
@@ -244,6 +250,12 @@ export function MessageList({ roomId, messages, byId, notice, items, decisionAct
 
   const updateScrollState = useCallback((el: HTMLDivElement) => {
     updateViewport(el);
+    if (!virtualized) {
+      const shell = el.closest(".wb-stream-shell");
+      shell?.classList.add("wb-stream-shell--scrolling");
+      window.clearTimeout(dateFadeTimer.current);
+      dateFadeTimer.current = window.setTimeout(() => shell?.classList.remove("wb-stream-shell--scrolling"), 160);
+    }
     const distance = el.scrollHeight - el.scrollTop - el.clientHeight;
     const nearBottom = distance <= BOTTOM_DISTANCE_PX;
     atBottom.current = nearBottom;
@@ -372,7 +384,7 @@ export function MessageList({ roomId, messages, byId, notice, items, decisionAct
 
   return (
     <div className="wb-stream-shell">
-      <div className="wb-stream" ref={ref} role="log" aria-label="房间消息" data-glisse-backdrop=""
+      <div className="wb-stream pd-fade-y" ref={ref} role="log" aria-label="房间消息" data-glisse-backdrop=""
         onScroll={({ currentTarget: el }) => onScroll(el)}>
         <div className="wb-stream__inner wb-stream__inner--virtual">
           {notice}
