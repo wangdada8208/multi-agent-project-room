@@ -24,8 +24,8 @@ import { ShellSidebar, useRailRoomMarkers } from "./ShellSidebar";
 import { ShellNavButton, ShellTopbarSlot, type ShellTopbarProps } from "./ShellTopbar";
 import { useRailResize } from "./useRailResize";
 import type { Room } from "../../types/chat";
-import { CommandPalette } from "./CommandPalette";
 
+const CommandPalette = lazy(async () => ({ default: (await import("./CommandPalette")).CommandPalette }));
 const LazyNavDrawer = lazy(async () => ({ default: (await import("../ui/NavDrawer")).NavDrawer }));
 
 const themes = [
@@ -79,6 +79,7 @@ export function AppShell({ children, roomId, pending, topbar }: {
   }
   const theme = useThemePreference();
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [paletteArmed, setPaletteArmed] = useState(false);
   const paletteTrigger = useRef<{ button: HTMLButtonElement; locationKey: string } | null>(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [signoutOtherBrowsersOpen, setSignoutOtherBrowsersOpen] = useState(false);
@@ -91,6 +92,7 @@ export function AppShell({ children, roomId, pending, topbar }: {
     void prefetchAuthenticatedRoute(route);
   };
   const openPalette = useCallback(() => {
+    setPaletteArmed(true);
     setPaletteOpen(true);
   }, []);
 
@@ -158,7 +160,10 @@ export function AppShell({ children, roomId, pending, topbar }: {
 
   useGlobalShortcuts({
     toggleCommandPalette: () => {
-      if (!navOpen) setPaletteOpen((open) => !open);
+      if (!navOpen) {
+        setPaletteArmed(true);
+        setPaletteOpen((open) => !open);
+      }
     },
     focusRoomSearch,
     openCreateRoom,
@@ -325,21 +330,25 @@ export function AppShell({ children, roomId, pending, topbar }: {
           </LazyNavDrawer>
         </Suspense>
       )}
-      <CommandPalette
-        open={paletteOpen}
-        rooms={rooms}
-        onClose={() => setPaletteOpen(false)}
-        onCreateRoom={openCreateRoom}
-        onShowShortcuts={() => {
-          setPaletteOpen(false);
-          setShortcutsOpen(true);
-        }}
-        approvalDecisionEntries={approvalDecisionQueue.entries}
-        approvalDecisionErrors={approvalDecisionQueue.errors}
-        approvalUndoWindowMs={approvalDecisionQueue.undoWindowMs}
-        onScheduleApprovalDecisions={approvalDecisionQueue.scheduleMany}
-        onUndoApprovalDecisionBatch={approvalDecisionQueue.undo}
-      />
+      {paletteArmed && (
+        <Suspense fallback={null}>
+          <CommandPalette
+            open={paletteOpen}
+            rooms={rooms}
+            onClose={() => setPaletteOpen(false)}
+            onCreateRoom={openCreateRoom}
+            onShowShortcuts={() => {
+              setPaletteOpen(false);
+              setShortcutsOpen(true);
+            }}
+            approvalDecisionEntries={approvalDecisionQueue.entries}
+            approvalDecisionErrors={approvalDecisionQueue.errors}
+            approvalUndoWindowMs={approvalDecisionQueue.undoWindowMs}
+            onScheduleApprovalDecisions={approvalDecisionQueue.scheduleMany}
+            onUndoApprovalDecisionBatch={approvalDecisionQueue.undo}
+          />
+        </Suspense>
+      )}
       <ShortcutHelpModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
       <SignOutOtherBrowsersDialog open={signoutOtherBrowsersOpen} onClose={() => setSignoutOtherBrowsersOpen(false)} />
       <CreateRoomDrawer open={createRoomOpen} onClose={closeCreateRoom} />

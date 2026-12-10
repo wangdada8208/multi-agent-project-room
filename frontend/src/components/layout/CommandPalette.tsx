@@ -1,3 +1,4 @@
+import { Command } from "cmdk";
 import {
   Activity,
   AlertTriangle,
@@ -21,7 +22,7 @@ import {
   X,
 } from "lucide-react";
 import { Modal } from "glisse";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentPropsWithRef, type KeyboardEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { getHomeSummary, roomsFromHomeSummary, type HomeSummaryResponse } from "../../lib/api";
@@ -565,6 +566,10 @@ function EntryIcon({ entry }: { entry: PaletteEntry }) {
   return <Keyboard size={16} strokeWidth={1.8} />;
 }
 
+function PaletteListElement(props: ComponentPropsWithRef<"div">) {
+  return <div {...props} />;
+}
+
 export function CommandPalette({
   open,
   rooms,
@@ -1090,53 +1095,59 @@ export function CommandPalette({
           />
           <button type="button" aria-label="关闭命令面板" onClick={onClose}><X size={15} strokeWidth={1.9} /></button>
         </div>
-        <div className="command-palette__list" id="command-palette-list" ref={listRef} role="listbox" aria-label="可用命令">
-          {groupedEntries.map((group) => (
-            <div className="command-palette__group" role="group" aria-labelledby={`command-palette-group-${group.id}`} key={group.id}>
-              <div className="command-palette__group-heading" id={`command-palette-group-${group.id}`}>
-                <span>{group.title}</span>
-                {group.hint && <kbd aria-label={`按 ${group.hint} 快速切房`}>{group.hint}</kbd>}
-              </div>
-              {group.rows.map(({ entry, index }) => {
-            const attentionState = entry.kind === "attention" ? attentionRowState(entry.item) : null;
-            const batchSelected = entry.kind === "attention" && selectedAttentionIds.includes(entry.item.id);
-            const stateLabel = attentionState && attentionState.tone !== "intent" ? attentionState.label : null;
-            return (
-            <button
-              type="button"
-              role="option"
-              id={`command-palette-option-${index}`}
-              data-command-index={index}
-              tabIndex={-1}
-              aria-selected={index === active}
-              aria-label={entry.kind === "attention"
-                ? `${batchSelected ? "已选中，" : ""}${stateLabel ? `${stateLabel}，` : ""}${entry.item.primaryLabel}，${entry.label}，${entry.hint}`
-                : `${entry.label}，${entry.hint}${entry.kind === "room" ? `，${HOME_STATUS_LABELS[entry.status]}` : ""}`}
-              className={`command-palette__item command-palette__item--${entry.kind}${entry.kind === "attention" ? ` command-palette__item--${entry.item.kind}` : ""}${index === active ? " command-palette__item--active" : ""}${batchSelected ? " command-palette__item--selected" : ""}${attentionState ? ` command-palette__item--state-${attentionState.tone}` : ""}`}
-              key={entry.key}
-              onClick={() => execute(entry)}
-            >
-              {entry.kind === "attention" && (
-                <span className={`command-palette__select${batchSelected ? " command-palette__select--selected" : ""}`} aria-hidden="true">
-                  {batchSelected && <Check size={13} strokeWidth={2.2} />}
-                </span>
-              )}
-              <span className="command-palette__icon" aria-hidden="true"><EntryIcon entry={entry} /></span>
-              <span className="command-palette__copy"><strong>{entry.label}</strong><small>{entry.hint}</small></span>
-              {entry.kind === "room" ? (
-                <span className={`command-palette__status command-palette__status--${entry.status}`}>
-                  {HOME_STATUS_LABELS[entry.status]}
-                </span>
-              ) : entry.kind === "attention" && attentionState ? (
-                <span className={`command-palette__intent command-palette__intent--${attentionState.tone}`}>{attentionState.label}</span>
-              ) : null}
-            </button>
-            );
-              })}
-            </div>
-          ))}
-          {entries.length === 0 && <p className="command-palette__empty">没有找到匹配操作</p>}
-        </div>
+        <Command className="pd-cmdk" shouldFilter={false} value={entries[active]?.key ?? ""} onValueChange={setActiveKey}
+          label="命令面板" vimBindings={false} onKeyDown={(event) => {
+            if (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "Home" || event.key === "End") event.preventDefault();
+          }}>
+          <Command.List asChild ref={listRef} label="可用命令">
+            <PaletteListElement className="command-palette__list pd-cmdk__list" id="command-palette-list" aria-activedescendant={undefined}>
+              {groupedEntries.map((group) => (
+                <Command.Group className="command-palette__group" key={group.id} value={group.id} heading={
+                  <div className="command-palette__group-heading">
+                    <span>{group.title}</span>
+                    {group.hint && <kbd className="pd-kbd" aria-label={`按 ${group.hint} 快速切房`}>{group.hint}</kbd>}
+                  </div>
+                }>
+                  {group.rows.map(({ entry, index }) => {
+                  const attentionState = entry.kind === "attention" ? attentionRowState(entry.item) : null;
+                  const batchSelected = entry.kind === "attention" && selectedAttentionIds.includes(entry.item.id);
+                  const stateLabel = attentionState && attentionState.tone !== "intent" ? attentionState.label : null;
+                  return (
+                  <Command.Item asChild value={entry.key} key={entry.key} onSelect={() => execute(entry)}>
+                  <button
+                    type="button"
+                    id={`command-palette-option-${index}`}
+                    data-command-index={index}
+                    tabIndex={-1}
+                    aria-label={entry.kind === "attention"
+                      ? `${batchSelected ? "已选中，" : ""}${stateLabel ? `${stateLabel}，` : ""}${entry.item.primaryLabel}，${entry.label}，${entry.hint}`
+                      : `${entry.label}，${entry.hint}${entry.kind === "room" ? `，${HOME_STATUS_LABELS[entry.status]}` : ""}`}
+                    className={`command-palette__item pd-cmdk__item command-palette__item--${entry.kind}${entry.kind === "attention" ? ` command-palette__item--${entry.item.kind}` : ""}${index === active ? " command-palette__item--active" : ""}${batchSelected ? " command-palette__item--selected" : ""}${attentionState ? ` command-palette__item--state-${attentionState.tone}` : ""}`}
+                  >
+                    {entry.kind === "attention" && (
+                      <span className={`command-palette__select${batchSelected ? " command-palette__select--selected" : ""}`} aria-hidden="true">
+                        {batchSelected && <Check size={13} strokeWidth={2.2} />}
+                      </span>
+                    )}
+                    <span className="command-palette__icon" aria-hidden="true"><EntryIcon entry={entry} /></span>
+                    <span className="command-palette__copy"><strong>{entry.label}</strong><small>{entry.hint}</small></span>
+                    {entry.kind === "room" ? (
+                      <span className={`command-palette__status command-palette__status--${entry.status}`}>
+                        {HOME_STATUS_LABELS[entry.status]}
+                      </span>
+                    ) : entry.kind === "attention" && attentionState ? (
+                      <span className={`command-palette__intent command-palette__intent--${attentionState.tone}`}>{attentionState.label}</span>
+                    ) : null}
+                  </button>
+                  </Command.Item>
+                  );
+                  })}
+                </Command.Group>
+              ))}
+              {entries.length === 0 && <p className="command-palette__empty">没有找到匹配操作</p>}
+            </PaletteListElement>
+          </Command.List>
+        </Command>
         {hasBatchFeedback && (
           <div className="command-palette__result" role="status" aria-live="polite">
             <span className="command-palette__result-title">批量结果</span>
@@ -1156,7 +1167,7 @@ export function CommandPalette({
           <div className="command-palette__hints" aria-label="当前可用快捷键">
             {footerModel.hints.map((hint) => (
               <span className="command-palette__hint" key={`${hint.key}-${hint.label}`}>
-                <kbd>{hint.key}</kbd>
+                <kbd className="pd-kbd">{hint.key}</kbd>
                 <span>{hint.label}</span>
               </span>
             ))}

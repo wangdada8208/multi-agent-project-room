@@ -330,6 +330,44 @@ describe("AppShell approvals navigation", () => {
     expect(document.activeElement).toBe(trigger);
   });
 
+  it("keeps rail and command palette room labels in the same four-state vocabulary", async () => {
+    await renderShell();
+    press("k", { ctrlKey: true });
+    await vi.waitFor(() => {
+      expect(document.querySelector(".command-palette [role=option]")).not.toBeNull();
+    });
+    const labels = ["等你拍板", "刚刚完成", "正在干活", "空闲待命"];
+
+    await fc.assert(fc.asyncProperty(
+      fc.integer({ min: 1, max: 3 }),
+      fc.array(fc.constantFrom("idle", "working", "blocked", "needs_review"), { maxLength: 5 }),
+      async (pendingCount, generatedStates) => {
+        const payload = homeSummaryPayload(pendingCount);
+        addSummaryRoom(payload, "room-generated", "组合房间", generatedStates.map((workState, index) => ({
+          seatId: `seat-${index}`,
+          workState,
+          updatedAt: null,
+        })));
+        addSummaryRoom(payload, "room-review", "验收房间", [{ seatId: "review", workState: "needs_review", updatedAt: null }]);
+        addSummaryRoom(payload, "room-working", "施工房间", [{ seatId: "working", workState: "working", updatedAt: null }]);
+        addSummaryRoom(payload, "room-idle", "安静房间");
+
+        await act(async () => { queryClient.setQueryData(HOME_SUMMARY_QUERY_KEY, payload); });
+        const rail = new Map([...host.querySelectorAll(".app-rail__rooms > a")].map((row) => [
+          row.querySelector("strong")?.textContent,
+          row.querySelector(".app-rail__status-pill")?.textContent,
+        ]));
+        const palette = new Map([...document.querySelectorAll(".command-palette__item--room")].map((row) => [
+          row.querySelector("strong")?.textContent,
+          row.querySelector(".command-palette__status")?.textContent,
+        ]));
+        expect(rail.size).toBe(5);
+        expect(rail).toEqual(palette);
+        expect(new Set(rail.values())).toEqual(new Set(labels));
+      },
+    ), { numRuns: 80 });
+  });
+
   it("marks the scrolling shell content as the glass substrate and keeps navigation accessible", async () => {
     await renderShell();
 

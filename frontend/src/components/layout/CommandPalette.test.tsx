@@ -143,6 +143,10 @@ describe("CommandPalette", () => {
 
   beforeEach(() => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+    if (!HTMLElement.prototype.scrollIntoView) {
+      HTMLElement.prototype.scrollIntoView = vi.fn();
+    }
     vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
       callback(0);
       return 1;
@@ -769,6 +773,26 @@ describe("CommandPalette", () => {
     expect(routerProbe.navigateCalls).toBe(0);
     await press("a");
     expect(onScheduleApprovalDecisions).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the cmdk highlight and the input's active descendant in sync when wrapping", async () => {
+    renderPalette();
+    const list = host.querySelector("#command-palette-list");
+    const options = [...(list?.querySelectorAll('[role="option"]') ?? [])];
+    expect(list?.hasAttribute("cmdk-list")).toBe(true);
+    expect(options.length).toBeGreaterThan(1);
+    const expectActive = (option: Element) => {
+      expect([...list!.querySelectorAll('[aria-selected="true"]')]).toEqual([option]);
+      expect(option.getAttribute("data-selected")).toBe("true");
+      expect(input().getAttribute("aria-activedescendant")).toBe(option.id);
+    };
+    expectActive(options[0]);
+    await press("ArrowUp");
+    expectActive(options.at(-1)!);
+    await press("ArrowDown");
+    expectActive(options[0]);
+    await act(async () => options[1].dispatchEvent(new MouseEvent("pointermove", { bubbles: true })));
+    expectActive(options[1]);
   });
 
   it("keeps keyboard selection, empty state, create-room, navigation, and shortcut help behavior", async () => {
