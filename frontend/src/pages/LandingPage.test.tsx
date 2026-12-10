@@ -113,7 +113,9 @@ describe("LandingPage", () => {
       expect(ecosystem.textContent).toContain("Gemini CLI");
       expect(ecosystem.textContent).toContain("Grok Bot");
       expect(ecosystem.textContent).toContain("Devin");
-      expect([...ecosystem.querySelectorAll(".lp-ecosystem__tile")].map((tile) => tile.textContent)).toEqual([
+      // Brand icons carry an SVG <title> inside an aria-hidden wrapper; the
+      // visible tile name is the tile's last element child.
+      expect([...ecosystem.querySelectorAll(".lp-ecosystem__tile")].map((tile) => tile.lastElementChild?.textContent)).toEqual([
         "Claude Code", "Codex", "Gemini CLI", "Grok Bot", "Devin", "GitHub",
       ]);
       expect(ecosystem.querySelector(".lp-ecosystem__wires")?.getAttribute("aria-hidden")).toBe("true");

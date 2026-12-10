@@ -74,8 +74,9 @@ describe("production static asset compression contract", () => {
 
   it("authorizes only the known static inline styles used by the authenticated UI", () => {
     const styleSources = nginxConf.match(/\bstyle-src ([^;]+);/)?.[1] ?? "";
+    expect(unlockSource).not.toContain("UNLOCK_TOUCH_CSS");
+    expect(unlockSource).not.toContain("<style");
     const staticStyles = [
-      unlockSource.match(/const UNLOCK_TOUCH_CSS = `([^`]+)`;/)?.[1],
       keyboardHelpSource.match(/const SHORTCUT_HELP_LAYOUT_CSS = `([^`]+)`;/)?.[1],
     ];
     const expectedHashes = staticStyles.map((style) => {
