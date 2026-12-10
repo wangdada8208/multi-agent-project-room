@@ -24942,6 +24942,762 @@
       "path": "frontend/src/hooks/room/useGroupSync.ts",
       "meaning": "group sync cleanup clears timer and visibility listener",
       "found": true
+    },
+    {
+      "id": "m77.cli.positional-before-side-effects",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/cli.ts",
+      "meaning": "CLI positional arity is rejected before command dispatch",
+      "found": true
+    },
+    {
+      "id": "m77.cli.discover-sanitized-before-output",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "discovery output is sanitized before rendering",
+      "found": true
+    },
+    {
+      "id": "m77.cli.discover-failure-fixed-closed",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "discovery failure uses fixed closed output",
+      "found": true
+    },
+    {
+      "id": "m77.cli.request-local-validation-before-network",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "request validation runs before owner API network work",
+      "found": true
+    },
+    {
+      "id": "m77.cli.request-purpose-controlfree-280",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "request purpose is length and control bounded",
+      "found": true
+    },
+    {
+      "id": "m77.cli.task-acceptance-count-item-bounds",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "task acceptance count and item shapes are bounded",
+      "found": true
+    },
+    {
+      "id": "m77.cli.consent-id-required-before-network",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "consent id is required before approve or deny network calls",
+      "found": true
+    },
+    {
+      "id": "m77.cli.agent-action-closed",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "agent MCP action vocabulary is closed",
+      "found": true
+    },
+    {
+      "id": "m77.cli.agent-install-remove-explicit-confirm",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "agent MCP mutation requires explicit confirmed seat body",
+      "found": true
+    },
+    {
+      "id": "m77.cli.mcp-approval-input-order",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "MCP approval inputs are validated before local approval lookup",
+      "found": true
+    },
+    {
+      "id": "m77.cli.mcp-approval-error-collapsed",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "MCP approval failure uses the closed error",
+      "found": true
+    },
+    {
+      "id": "m77.cli.atomic-read-nofollow-open",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "configuration reads open with O_NOFOLLOW",
+      "found": true
+    },
+    {
+      "id": "m77.cli.atomic-postopen-fstat-shape",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "opened config inode shape is fstat revalidated",
+      "found": true
+    },
+    {
+      "id": "m77.cli.atomic-config-error-preserved",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "closed config security errors are preserved",
+      "found": true
+    },
+    {
+      "id": "m77.cli.atomic-backup-entry-failclosed",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "backup entries with unsafe filesystem shape fail closed",
+      "found": true
+    },
+    {
+      "id": "m77.cli.atomic-backup-copy-not-live-rename",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "live config content is copied into backup one",
+      "found": true
+    },
+    {
+      "id": "m77.cli.atomic-chmod-nofollow-fstat",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "backup chmod validates the no-follow opened inode",
+      "found": true
+    },
+    {
+      "id": "m77.cli.atomic-output-byte-cap-before-write",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "replacement config text is capped before write",
+      "found": true
+    },
+    {
+      "id": "m77.cli.mcptarget-seat-server-name-exact",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/configWrite/mcpTargets.ts",
+      "meaning": "MCP server names derive from validated seat ids",
+      "found": true
+    },
+    {
+      "id": "m77.cli.json-target-authoritative-url-auth-headers",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/configWrite/mcpTargets.ts",
+      "meaning": "JSON MCP extra fields cannot override authoritative URL or auth",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.search-dirs-require-absolute",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/detectedAssistants.ts",
+      "meaning": "assistant search dirs must be absolute",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.windows-dir-key-normalized",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/detectedAssistants.ts",
+      "meaning": "Windows search-dir keys are normalized case-insensitively",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.expanded-path-relative-filtered",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "expanded PATH entries must be absolute unique directories",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.discovery-injected-dirs-deduped",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/discoverAssistants.ts",
+      "meaning": "injected discovery search dirs pass through the same dedupe gate",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.discovery-probe-process-group-kill",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/discoverAssistants.ts",
+      "meaning": "discovery probe timeout escalates SIGTERM then bounded SIGKILL",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.discovery-version-output-cap-kills",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/discoverAssistants.ts",
+      "meaning": "oversized version output terminates the probe",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.claude-desktop-cli-binary-separated",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/personalAgents/specs.ts",
+      "meaning": "Claude Desktop uses its own binary and no CLI credential marker",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.devin-login-markers-platform-split",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/engines/cliAgentSpecs.ts",
+      "meaning": "Devin login markers are platform split",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.home-path-platform-gate",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "Library and AppData home paths are platform gated",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.login-marker-platform-and-path-gate",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "login markers must pass explicit and path platform gates",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.codex-sandbox-missing-unknown",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "missing Codex sandbox marks readiness unknown",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.magpie-managed-cli-promoted-no-duplicate",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "Magpie-managed CLI agents are promoted without duplicate seats",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.process-group-alive-negative-pid",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "process-group liveness probes the negative pid",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.terminate-tree-group-before-child",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "member termination signals the process group then child",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.discard-cancelled-child-bounded-cleanup",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "cancelled child discard uses bounded cleanup",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.spawn-detached-ipc-private-env",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "seat spawn uses private env cwd IPC and process group",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.seat-restart-backoff-exponential-capped",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "seat restart backoff doubles and caps before scheduling",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.process-alive-eperm-treated-alive",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "process liveness signal-zero probing treats EPERM as alive",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.stop-process-group-term-kill-reap",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "seat stop escalates reaps and destroys pipes",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.reap-group-waits-then-kills",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "process-group reap deadline ends in SIGKILL",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.workstream-timing-budgets-exact",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/hooks/room/useRoomWorkstreams.ts",
+      "meaning": "workstream timing budgets are exact",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.home-summary-shape-gated",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "home summary shape is gated before use",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.owned-rooms-created-by-current-user",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "owned rooms require exact current-user creation",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.current-room-count-live-replacement-clamped",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "current room live count replacement is clamped",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.decide-many-only-succeeded-cache-remove",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "only successful decisions are optimistically removed",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.home-summary-decision-count-recomputed",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "home summary pending count is recomputed",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.global-approval-decision-count-recomputed",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "global approval count is recomputed",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.decide-many-room-global-invalidations",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "successful decisions invalidate exact room and global queries",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.home-real-applicant-human-only",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "real applicant names apply only to human requests",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.home-pending-rows-closed-kind",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "home attention rows are pending closed-kind and carry applicant metadata",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.attention-selectable-excludes-active-decisions",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "active decision items are not selectable",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.undo-expiry-before-action",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "expired undo entries are discarded before action",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.cancel-decision-waiting-only-cleanup",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "decision cancellation is waiting-only and cleans state",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.empty-detached-batch-timer-undo-cleanup",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "empty detached batches clear timer and undo state",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.submit-requires-waiting-before-submitting",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "decision submission requires waiting state before network work",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.summary-cancel-before-optimistic-removal",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "home summary query is cancelled before optimistic removal",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.snapshots-before-optimistic-removal",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "redemption snapshots are captured before optimistic removal",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.failures-restore-exact-snapshots",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "failed decisions restore exact snapshots",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.room-invalidations-before-active-summary-refetch",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "room invalidations finish before active home refetch",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.schedule-detaches-waiting-skips-submitting",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "new scheduling skips submitting items and detaches waiting items",
+      "found": true
+    },
+    {
+      "id": "m77.backend.workstream-short-text-secret-credential-rejected",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/activity/workstream_models.py",
+      "meaning": "workstream short text rejects credential-shaped content",
+      "found": true
+    },
+    {
+      "id": "m77.backend.workstream-projection-updated-clamps-activity",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/activity/workstream_projection.py",
+      "meaning": "workstream projection freshness clamps forward to latest activity",
+      "found": true
+    },
+    {
+      "id": "m77.backend.workstream-heartbeat-ordering-positive-bound",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/activity/workstream.py",
+      "meaning": "workstream heartbeat ordering integers are positive and bounded",
+      "found": true
+    },
+    {
+      "id": "m77.backend.wakeup-non-postgres-null",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/event_wakeup.py",
+      "meaning": "non-PostgreSQL wakeup uses null subscription",
+      "found": true
+    },
+    {
+      "id": "m77.backend.wakeup-loop-local-bus-cache",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/event_wakeup.py",
+      "meaning": "wakeup buses are loop-local weakly held caches",
+      "found": true
+    },
+    {
+      "id": "m77.backend.wakeup-unsubscribe-bounded-shielded",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/event_wakeup.py",
+      "meaning": "wakeup unsubscribe is bounded shielded finally-path and fixed-log",
+      "found": true
+    },
+    {
+      "id": "m77.backend.sweeper-start-single-named-task",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/sse_sweeper.py",
+      "meaning": "SSE sweeper starts one named task",
+      "found": true
+    },
+    {
+      "id": "m77.backend.sweeper-stop-clear-cancel-gather",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/sse_sweeper.py",
+      "meaning": "SSE sweeper stop clears then cancellation-safe gathers",
+      "found": true
+    },
+    {
+      "id": "m77.backend.taskstore-queued-folds-submitted",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "SDK queued state folds into submitted",
+      "found": true
+    },
+    {
+      "id": "m77.backend.taskstore-create-initial-target-one-commit",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "new SDK tasks reach target state before one commit",
+      "found": true
+    },
+    {
+      "id": "m77.backend.taskstore-delete-cancels-not-erases",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "TaskStore delete commits cancellation rather than erasure",
+      "found": true
+    },
+    {
+      "id": "m77.backend.taskstore-sdk-artifact-ids-stable",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "SDK artifact ids are stable task-index identities",
+      "found": true
+    },
+    {
+      "id": "m77.backend.room-executor-text-parts-only-newline",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/room_executor.py",
+      "meaning": "room executor uses only newline-joined text parts",
+      "found": true
+    },
+    {
+      "id": "m77.backend.room-executor-failure-details-suppressed",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/room_executor.py",
+      "meaning": "room executor suppresses submission failure details",
+      "found": true
+    },
+    {
+      "id": "m77.backend.room-executor-unknown-state-submitted-closed",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/room_executor.py",
+      "meaning": "unknown room task state falls back to submitted",
+      "found": true
+    },
+    {
+      "id": "m77.backend.workstream-wire-v1-ordering-pair-fingerprint",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/activity/workstream_codec.py",
+      "meaning": "stored workstream wire shape is strict versioned and ordered",
+      "found": true
+    },
+    {
+      "id": "m77.backend.workstream-wire-canonical-json",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/activity/workstream_codec.py",
+      "meaning": "stored workstream JSON is canonical compact sorted UTF-8",
+      "found": true
+    },
+    {
+      "id": "m77.backend.workstream-parse-invalid-null",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/activity/workstream_codec.py",
+      "meaning": "invalid stored workstream payloads parse to None",
+      "found": true
+    },
+    {
+      "id": "m77.backend.workstream-projection-secret-seat-fallback",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/activity/workstream_projection.py",
+      "meaning": "secret-like seat names fall back to Assistant",
+      "found": true
+    },
+    {
+      "id": "m77.backend.workstream-blocker-only-blocked",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/activity/workstream.py",
+      "meaning": "blocker hints are valid only while blocked",
+      "found": true
+    },
+    {
+      "id": "m77.backend.http-exception-status-preserved-before-fallback",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "A2A REST HTTPException status payloads are preserved before fallback",
+      "found": true
+    },
+    {
+      "id": "m77.backend.send-write-postgres-serializes-room-permissions",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "PostgreSQL write sends serialize room and permission reads",
+      "found": true
+    },
+    {
+      "id": "m77.backend.idempotent-create-revalidates-write-access",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "idempotent creation revalidates write access immediately before create",
+      "found": true
+    },
+    {
+      "id": "m77.backend.rpc-json-depth-escape-before-parse",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "RPC JSON depth and escape gates run before parsing",
+      "found": true
+    },
+    {
+      "id": "m77.backend.agent-card-site-local-ipv6-rejected",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "agent card validation rejects site-local IPv6 before generic categories",
+      "found": true
+    },
+    {
+      "id": "m77.backend.agent-card-egress-identity-no-compression",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "pinned agent egress forces identity and rejects compressed responses",
+      "found": true
+    },
+    {
+      "id": "m77.backend.rate-limit-admission-result-closed",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/auth/rate_limit_fallback.py",
+      "meaning": "fallback rate-limit admission results are closed",
+      "found": true
+    },
+    {
+      "id": "m77.backend.delivery-requires-active-agent-and-owner",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "delivery validation requires active target agent and bound owner",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.revocation-gate-error-precedence",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpSend.ts",
+      "meaning": "revocation gate error state takes precedence",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.unclosed-revocation-exact-revoking",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpSend.ts",
+      "meaning": "only exact revoking rows block sends",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.assert-gate-fixed-message-recheck",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpSend.ts",
+      "meaning": "non-clear revocation gates throw fixed copy then recheck rows",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.deliver-gate-before-transport-send",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpSend.ts",
+      "meaning": "delivery evaluates revocation gate before transport or send",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.non-xmtp-no-send-false",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpSend.ts",
+      "meaning": "non-XMTP or incomplete delivery returns false without send",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.idempotency-deterministic-sha256-fallback",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpSend.ts",
+      "meaning": "default idempotency keys are deterministic digests with fallback",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.xmtp-text-codec-closed-utf8",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpSend.ts",
+      "meaning": "XMTP text codec shape is closed and UTF-8",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.reply-codec-or-fallback-quote-order",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpSend.ts",
+      "meaning": "reply codec or fallback quote order is exact",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.vault-password-min-before-storage",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "short vault passwords are rejected before key generation or storage",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.legacy-key-shape-before-migration",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "legacy identity shape is validated before migration",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.pbkdf2-sha256-aesgcm256-exact",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "vault derivation uses PBKDF2 SHA-256 and AES-GCM-256",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.vault-random-salt16-iv12-v1",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "vault encryption uses random salt iv and version one",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.store-verify-roundtrip-before-migration-finish",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "stored vault must roundtrip before migration finish",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.decrypt-wrong-password-fixed-error",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "vault decrypt failure collapses to incorrect-password",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.vault-load-shape-failclosed",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "vault loading is strict shape or null",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.cancel-terminates-workers-before-reject",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "client creation cancellation terminates workers before rejection",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.late-cancelled-client-closed-not-resolved",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "late cancelled clients are closed and not resolved",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.reset-removes-vault-legacy-lock",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "identity reset removes durable keys and locks memory",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.sign-requires-unlocked-key-local",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "signing requires unlocked in-memory key",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.plaintext-guard-room-id-only",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "backend/app/chat/plaintext_guard.py",
+      "meaning": "plaintext guard exception carries only room id",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -52336,6 +53092,978 @@
     {
       "model": "wave133a-xmtp-group-sync-revocation-boundary",
       "invariant": "group synchronization cleanup clears its interval and removes the visibility recovery listener",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary",
+      "invariant": "CLI positional arity is rejected before any command dispatch can start network or filesystem side effects",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary",
+      "invariant": "assistant discovery output is passed through the safe report sanitizer before JSON or human rendering",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary",
+      "invariant": "assistant discovery failure collapses to the closed discover_failed reason and fixed human copy",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary",
+      "invariant": "owner request fields are fully validated locally before the loopback owner API call",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary",
+      "invariant": "request purpose is capped at 280 visible characters and rejects control text",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary",
+      "invariant": "task acceptance criteria are capped at five nonempty control-free items of at most 200 characters",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary",
+      "invariant": "approve and deny require exactly one consent id before any owner API call",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary",
+      "invariant": "agent MCP actions are limited to status snippet install and remove",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary",
+      "invariant": "agent MCP install and remove require explicit seat selection and confirmed auto consent",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary",
+      "invariant": "MCP send approval validates seat id room and text before reading local approval state",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary",
+      "invariant": "MCP send approval failures collapse to the closed invalid_send_approval error",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary",
+      "invariant": "existing configuration files are opened read-only with O_NOFOLLOW before content is trusted",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary",
+      "invariant": "opened configuration files are fstat-revalidated as regular single-link files within the byte cap",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary",
+      "invariant": "safe configuration read errors keep their closed security reason instead of being mislabeled as UTF-8 failures",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary",
+      "invariant": "backup rotation rejects symlink non-regular hardlinked and oversized backup entries",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary",
+      "invariant": "the live configuration is copied into the newest backup rather than renamed away before replacement",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary",
+      "invariant": "backup permission repair reopens with O_NOFOLLOW and fstat-validates the inode before chmod",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary",
+      "invariant": "replacement configuration text is byte-capped before directory creation backup rotation or writing",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary",
+      "invariant": "MCP server names are derived only from shape-valid seat ids under the parlor prefix",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary",
+      "invariant": "JSON MCP entries preserve extra metadata but authoritative URL and authorization headers cannot be overridden",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "invariant": "assistant discovery drops empty duplicate and non-absolute search directories before probing",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "invariant": "Windows assistant search directory keys normalize separators case and trailing slashes",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "invariant": "expanded helper PATH construction accepts only absolute directories",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "invariant": "even caller-injected discovery search directories pass through the absolute-path dedupe boundary",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "invariant": "assistant version probes terminate the child process group with SIGTERM then bounded SIGKILL",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "invariant": "oversized assistant version output terminates the probe instead of growing memory without bound",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "invariant": "Claude Desktop detection uses its own binary and no Claude CLI credential marker",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "invariant": "Devin credential markers are split between POSIX data home and Windows roaming AppData",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "invariant": "home-relative probe paths are gated to the platform that can validly contain them",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "invariant": "CLI agent login markers must pass both explicit platform and home-path platform gates",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "invariant": "Codex readiness becomes unknown when its platform filesystem sandbox is unavailable",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "invariant": "Magpie-managed CLI agents are promoted without emitting duplicate gateway seats",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "invariant": "process-group liveness uses a positive child pid to probe the negative process-group id",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "invariant": "member tree termination signals the negative process group before falling back to the direct child",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "invariant": "discarded cancelled children receive SIGTERM bounded SIGKILL pipe destruction and exit cleanup",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "invariant": "member seats spawn with constructed environment seat cwd IPC pipes and a non-Windows detached process group",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "invariant": "the default seat crash restart delay doubles from two seconds and is capped at one minute before scheduling",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "invariant": "process liveness rejects nonpositive ids treats EPERM as alive and uses signal-zero probing",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "invariant": "seat stop uses group SIGTERM bounded SIGKILL escalation reaping and pipe destruction",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "invariant": "process-group reaping waits only until its deadline before final SIGKILL escalation",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "invariant": "room workstream queries use exact freshness polling garbage-collection and delayed-first-fetch budgets",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "invariant": "home summary cache data is used only after the rooms array and room_summaries object shape gate",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "invariant": "approval ownership filtering admits only rooms created by the current authenticated user",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "invariant": "the current room pending count replaces stale fetched counts without allowing a negative total",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "invariant": "batch approval optimistic cache removal is limited to requests whose individual decision calls succeeded",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "invariant": "home summary optimistic removal recomputes each room pending count from the exact remaining rows",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "invariant": "global approval optimistic removal recomputes count from the exact remaining rows",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "invariant": "successful batch decisions invalidate exact room redemption seat permission home and global approval queries",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "invariant": "real applicant identity substitution applies only to human requests with nonempty identity text",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "invariant": "home pending rows become attention requests only when pending and exactly human or agent kind",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "invariant": "approval attention selection excludes items already waiting or submitting in a decision batch",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "invariant": "expired triage undo entries are discarded before any cancel or restore action is attempted",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "invariant": "decision cancellation acts only on waiting batches and clears timers state ownership and undo affordances",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "invariant": "detaching the final waiting item clears the batch timer and removes batch and undo state",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "invariant": "decision submission requires a waiting batch before marking it submitting and starting network work",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "invariant": "home summary queries are cancelled before optimistic approval removal begins",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "invariant": "exact redemption snapshots are captured before optimistic removal so partial failure can restore them",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "invariant": "failed batch decisions restore only the exact prior redemption snapshots into the home summary",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "invariant": "room redemption seat and permission invalidations finish before the active home summary refetch",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "invariant": "scheduling a new decision skips submitting items and atomically detaches items already waiting in another batch",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "invariant": "workstream short text is normalized length-capped and rejected when it carries credential-shaped content",
+      "status": "proved",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "invariant": "workstream projection clamps heartbeat freshness forward to the latest room activity timestamp",
+      "status": "proved",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "invariant": "workstream heartbeat ordering values are exact positive integers bounded by the shared maximum",
+      "status": "proved",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "invariant": "missing malformed or non-PostgreSQL database URLs use the null wakeup subscription",
+      "status": "proved",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "invariant": "A2A wakeup buses are cached per running event loop in a weak-key map",
+      "status": "proved",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "invariant": "wakeup subscriptions unsubscribe through a bounded shielded finally path and log only a fixed failure message",
+      "status": "proved",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "invariant": "the SSE quota sweeper starts only one named asyncio task",
+      "status": "proved",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "invariant": "stopping the SSE quota sweeper clears its reference before cancellation-safe gather",
+      "status": "proved",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "invariant": "the SQL TaskStore folds SDK queued state into the closed submitted state",
+      "status": "proved",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "invariant": "new SDK tasks are created submitted then transitioned to the target state before one commit",
+      "status": "proved",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "invariant": "TaskStore delete is a committed cancellation transition rather than row erasure",
+      "status": "proved",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "invariant": "SQL artifacts exposed through the SDK receive stable task-id plus index identities",
+      "status": "proved",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "invariant": "the room executor derives the query only from text parts joined by newlines",
+      "status": "proved",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "invariant": "room task submission failure suppresses exception details and emits fixed failure text",
+      "status": "proved",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "invariant": "unknown room task states collapse to the closed submitted SDK state",
+      "status": "proved",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "invariant": "stored workstream wire records are version one strict records with paired ordering and exact SHA-256 fingerprints",
+      "status": "proved",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "invariant": "stored workstream metadata serializes as canonical sorted compact UTF-8 JSON without null fields",
+      "status": "proved",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "invariant": "malformed non-string non-object or schema-invalid stored workstream bytes parse to None",
+      "status": "proved",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "invariant": "secret-like or invisible seat names are replaced by the fixed Assistant label in workstream projection",
+      "status": "proved",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "invariant": "a workstream blocker hint is valid only while the heartbeat state is blocked",
+      "status": "proved",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "invariant": "A2A REST HTTPException payloads preserve the application status code status and message before upstream fallback",
+      "status": "proved",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "invariant": "PostgreSQL write sends row-lock the room and sender target and owner permission records before task creation",
+      "status": "proved",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "invariant": "idempotent task creation re-authenticates and reruns the write access check immediately before create_task",
+      "status": "proved",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "invariant": "RPC JSON depth and forbidden Unicode escape gates run before parsing and recursion failures use the closed parse error",
+      "status": "proved",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "invariant": "agent card validation rejects the deprecated site-local IPv6 network before generic network categories",
+      "status": "proved",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "invariant": "pinned agent egress strips caller host and encoding control forces identity and rejects compressed responses",
+      "status": "proved",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "invariant": "fallback rate-limit admission accepts only integer zero one or two and treats every other result as an error",
+      "status": "proved",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "invariant": "delivery validation requires an active target agent and an active bound owner in addition to permission shape",
+      "status": "proved",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "invariant": "revocation send-gate errors take precedence over loading and blocked states",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "invariant": "only rows still in the exact revoking state block encrypted sends",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "invariant": "non-clear revocation gates fail with fixed copy and then recheck revoking rows",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "invariant": "outgoing delivery evaluates the revocation gate before transport selection or XMTP sending",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "invariant": "non-XMTP or missing-group delivery returns undelivered without network work",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "invariant": "default XMTP idempotency keys are deterministic mapr-prefixed digests with deterministic fallback",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "invariant": "XMTP text uses the closed xmtp.org text content type empty parameters and UTF-8 bytes",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "invariant": "XMTP replies use the reply codec when available otherwise prepend exactly the fallback quote before content",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "invariant": "new XMTP identity vaults reject short passwords before key generation or storage",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "invariant": "legacy XMTP private keys must match the exact 32-byte hex shape before migration",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "invariant": "vault encryption derives PBKDF2 SHA-256 keys for AES-GCM-256 encrypt and decrypt use",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "invariant": "encrypted XMTP vaults use random sixteen-byte salts twelve-byte IVs and version one",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "invariant": "a newly stored XMTP vault must decrypt to the same key before legacy migration is finished",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "invariant": "vault AES-GCM failure collapses to the closed incorrect-password error",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "invariant": "local vault loading accepts only complete version-one vault objects and otherwise returns null",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "invariant": "cancelling XMTP client creation terminates captured workers before rejecting the task",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "invariant": "a client that arrives after cancellation or settlement is closed and never resolved",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "invariant": "local identity reset removes vault and legacy storage then clears the unlocked in-memory identity",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "invariant": "XMTP message signing requires an unlocked in-memory key and keeps the private key inside the module",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "invariant": "the backend plaintext-storage exception carries only the room id and no message content",
       "status": "proved",
       "states_explored": 40,
       "transitions_explored": 20,
