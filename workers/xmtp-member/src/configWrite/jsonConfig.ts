@@ -11,7 +11,7 @@ class Parser {
   fail(): never { throw new ConfigWriteError("invalid_json"); }
   skipWs(): void {
     for (;;) {
-      while (this.pos < this.text.length && /[\s]/.test(this.text[this.pos])) this.pos++;
+      while (this.pos < this.text.length && (this.text[this.pos] === " " || this.text[this.pos] === "\t" || this.text[this.pos] === "\n" || this.text[this.pos] === "\r")) this.pos++;
       if (this.text.startsWith("//", this.pos)) {
         const nl = this.text.indexOf("\n", this.pos + 2);
         if (nl < 0) { this.pos = this.text.length; continue; }

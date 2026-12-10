@@ -12,7 +12,7 @@ import type { DetectedAssistant, DetectedAssistantEngine } from "./types.ts";
  * 它刻意不同于 knownAgents.ts 的登录态/版本探测：这里只看可执行文件是否存在，
  * 不执行任何外部命令，不读取任何登录文件，也不把路径暴露给调用方。
  */
-export interface AssistantCatalogEntry {
+interface AssistantCatalogEntry {
   id: string;
   label: string;
   commandCandidates: readonly string[];
@@ -88,12 +88,14 @@ function normalizeDirKey(dir: string, platform: NodeJS.Platform): string {
   return dir.replace(/\/+$/g, "") || "/";
 }
 
-function dedupeSearchDirs(dirs: readonly string[], platform: NodeJS.Platform): string[] {
+export function dedupeSearchDirs(dirs: readonly string[], platform: NodeJS.Platform): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
   for (const raw of dirs) {
     const dir = String(raw ?? "").trim();
     if (!dir) continue;
+    const absolute = platform === "win32" ? path.win32.isAbsolute(dir) : path.posix.isAbsolute(dir);
+    if (!absolute) continue;
     const key = normalizeDirKey(dir, platform);
     if (seen.has(key)) continue;
     seen.add(key);

@@ -1,7 +1,7 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
-import { assistantSearchDirs, isExecutableFile } from "./detectedAssistants.ts";
+import { assistantSearchDirs, dedupeSearchDirs, isExecutableFile } from "./detectedAssistants.ts";
 import { probeChildEnv } from "./probeChildEnv.ts";
 
 export const DISCOVERY_PROBE_TIMEOUT_MS = 1500;
@@ -42,8 +42,8 @@ export const ASSISTANT_DISCOVERY_SPECS = [
   },
 ] as const;
 
-export type AssistantDiscoverySpec = (typeof ASSISTANT_DISCOVERY_SPECS)[number];
-export type AssistantDiscoveryId = AssistantDiscoverySpec["id"];
+type AssistantDiscoverySpec = (typeof ASSISTANT_DISCOVERY_SPECS)[number];
+type AssistantDiscoveryId = AssistantDiscoverySpec["id"];
 
 interface DiscoveredAssistantBase {
   id: AssistantDiscoveryId;
@@ -361,7 +361,7 @@ export async function discoverAssistants(deps: AssistantDiscoveryDeps = {}): Pro
   const platform = deps.platform ?? process.platform;
   const env = deps.env ?? process.env;
   const homeDir = deps.homeDir ?? os.homedir();
-  const searchDirs = deps.searchDirs ?? assistantSearchDirs(env, homeDir, platform);
+  const searchDirs = dedupeSearchDirs(deps.searchDirs ?? assistantSearchDirs(env, homeDir, platform), platform);
   const pathExts =
     deps.pathExts ??
     (platform === "win32" ? (env.PATHEXT ?? "").split(";").map((ext) => ext.trim()).filter(Boolean) : undefined);

@@ -48,7 +48,7 @@ export const PERSONAL_AGENT_SPECS: readonly PersonalAgentSpec[] = [
     configTargets: [], mcpClientMode: "unknown", trigger: { mode: "unsupported" }, registration: { mode: "copy-only" }, verificationProbe: versionProbe }),
   spec({ key: "pi", displayName: "Pi", family: "desktop-agent", binaries: ["pi"], loginMarkers: [dirMarker(".pi/agent")],
     configTargets: [], mcpClientMode: "unknown", trigger: { mode: "unsupported" }, registration: { mode: "copy-only" }, verificationProbe: versionProbe, requiresEvidenceMarker: true }),
-  spec({ key: "claude-desktop", displayName: "Claude Desktop", family: "desktop-agent", binaries: ["claude-desktop", "claude"], loginMarkers: [marker("Library/Application Support/Claude/claude_desktop_config.json", 2), marker(".config/Claude/claude_desktop_config.json", 2), marker("AppData/Roaming/Claude/claude_desktop_config.json", 2)],
+  spec({ key: "claude-desktop", displayName: "Claude Desktop", family: "desktop-agent", binaries: ["claude-desktop"], loginMarkers: [],
     configTargets: [jsonTarget("user", "Claude Desktop 配置", ".config/Claude/claude_desktop_config.json", ["mcpServers"], { urlField: "url", typeField: "type", typeValue: "http" }, { darwin: "Library/Application Support/Claude/claude_desktop_config.json", win32: "AppData/Roaming/Claude/claude_desktop_config.json" })],
     mcpClientMode: "streamable-http", trigger: { mode: "persistent-mcp-client" }, registration: { mode: "file-first" } }),
   spec({ key: "cursor", displayName: "Cursor", family: "ide-extension", binaries: ["cursor"], loginMarkers: [marker(".cursor/mcp.json", 2)],
