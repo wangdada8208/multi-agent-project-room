@@ -167,9 +167,10 @@ export function useAssistantActivityRows(rows: readonly AssistantStatusRow[]): {
   }, [rows, revision]);
 }
 
-export function AssistantStatusStrip({ rows, onSelect }: {
+export function AssistantStatusStrip({ rows, onSelect, onStalledAction }: {
   rows: readonly AssistantStatusRow[];
   onSelect: (row: AssistantStatusRow) => void;
+  onStalledAction?: (lane: WorkstreamLane, action: "continue" | "retry" | "switch" | "answer" | "later") => void;
 }) {
   const activity = useAssistantActivityRows(rows);
   const access = useWorkstreamAccess();
@@ -190,7 +191,7 @@ export function AssistantStatusStrip({ rows, onSelect }: {
     const askLane = (lane: WorkstreamLane) => {
       if (roomId) writeToRoomComposer(roomId, `@${lane.seatName} `);
     };
-    return <AssistantWorkstream lanes={lanes} onOpenLane={openLane} onAskLane={askLane} />;
+    return <AssistantWorkstream lanes={lanes} onOpenLane={openLane} onAskLane={askLane} onStalledAction={onStalledAction} />;
   }
   if (activity.rows.length === 0) return null;
   const visible = activity.rows.slice(0, 2);

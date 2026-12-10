@@ -1,0 +1,16 @@
+.wb-recovery-drill { display: grid; gap: 12px; padding: 16px; border-radius: var(--r-lg); background: var(--bg-surface); border: 1px solid var(--border-2); box-shadow: var(--sh-1); }
+.wb-recovery-drill__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.wb-recovery-drill__head h3 { margin: 0; font-size: var(--fs-lg); line-height: var(--lh-lg); color: var(--text-1); }
+.wb-recovery-drill__badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--r-full); border: 1px solid var(--warn-border); background: var(--warn-bg); color: var(--warn); font-size: var(--fs-sm); font-weight: var(--fw-medium); }
+.wb-recovery-drill__badge--passed { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok); }
+.wb-recovery-drill__steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.wb-recovery-drill__steps li { display: flex; gap: 12px; padding: 12px; border-radius: var(--r-md); border: 1px solid var(--border-1); background: var(--bg-subtle); }
+.wb-recovery-drill__steps li[data-state="locked"] { opacity: .65; }
+.wb-recovery-drill__steps li[data-state="current"] { border-color: var(--border-3); background: var(--bg-surface); }
+.wb-recovery-drill__mark { flex: none; width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--bg-muted); color: var(--text-2); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+.wb-recovery-drill__steps li[data-state="done"] .wb-recovery-drill__mark { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-border); }
+.wb-recovery-drill__steps strong { color: var(--text-1); }
+.wb-recovery-drill__steps p { margin: 4px 0 8px; font-size: var(--fs-sm); line-height: var(--lh-sm); color: var(--text-2); }
+.wb-recovery-drill__done-text { display: inline-flex; align-items: center; gap: 6px; color: var(--ok) !important; font-weight: var(--fw-medium); }
+.wb-recovery-drill__passed { margin: 0; display: flex; gap: 8px; align-items: flex-start; padding: 12px; border-radius: var(--r-md); background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--text-1); font-size: var(--fs-body); line-height: var(--lh-body); }
+.wb-recovery-drill__passed svg { flex: none; color: var(--ok); margin-top: 2px; }

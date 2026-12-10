@@ -19,6 +19,7 @@ import { Drawer } from "../ui/Drawer";
 import { IconButton } from "../ui/IconButton";
 import { Sheet } from "../ui/Sheet";
 import { useAssistantActivityRows } from "./AssistantStatusStrip";
+import { ReassuranceCard, type ReassuranceMember } from "./ReassuranceCard";
 import "./RoomInspector.css";
 
 const tabs = [
@@ -205,11 +206,12 @@ function InspectorEncryptionCard({ encryption, onUnlock, onShowDetails }: {
   </section>;
 }
 
-function PeekContent({ model, security, onTab, onChecklist }: {
+function PeekContent({ model, security, onTab, onChecklist, reassurance }: {
   model: InspectorPeekModel;
   security?: ReactNode;
   onTab: (tab: InspectorTab) => void;
   onChecklist?: () => void;
+  reassurance?: { ready: boolean; members: readonly ReassuranceMember[]; checkedAtLabel?: string | null } | null;
 }) {
   const activity = useAssistantActivityRows(model.assistantRows);
   const assistantRows = activity.rows.slice(0, 3);
@@ -219,6 +221,7 @@ function PeekContent({ model, security, onTab, onChecklist }: {
 
   return <div className="wb-inspector-peek">
     {security}
+    {reassurance ? <ReassuranceCard ready={reassurance.ready} members={reassurance.members} checkedAtLabel={reassurance.checkedAtLabel} /> : null}
     {empty && <section className="wb-peek-card wb-peek-card--empty">
       <h3>现在</h3>
       <p>现在没有要你马上处理的事。这里的空间和注意力都留给对话。</p>
@@ -266,7 +269,7 @@ function PeekContent({ model, security, onTab, onChecklist }: {
   </div>;
 }
 
-export function RoomInspector({ level, tab, pending, peek, encryption, children, onTab, onClose, onChecklist, onUnlock }: {
+export function RoomInspector({ level, tab, pending, peek, encryption, children, onTab, onClose, onChecklist, onUnlock, reassurance }: {
   level: InspectorLevel;
   tab: InspectorFocusTab;
   pending: number;
@@ -277,6 +280,7 @@ export function RoomInspector({ level, tab, pending, peek, encryption, children,
   onClose: () => void;
   onChecklist?: () => void;
   onUnlock?: () => void;
+  reassurance?: { ready: boolean; members: readonly ReassuranceMember[]; checkedAtLabel?: string | null } | null;
 }) {
   const width = useViewportWidth();
   const desktop = width >= 1024;
@@ -331,7 +335,7 @@ export function RoomInspector({ level, tab, pending, peek, encryption, children,
     </nav>
     <div className="wb-inspector__body" role="tabpanel" id="wb-inspector-panel" aria-labelledby={`wb-inspector-tab-${tab}`}>{children}</div>
   </>;
-  const content = level === "peek" ? <PeekContent model={peek} security={security} onTab={onTab} onChecklist={onChecklist} /> : focusContent;
+  const content = level === "peek" ? <PeekContent model={peek} security={security} onTab={onTab} onChecklist={onChecklist} reassurance={reassurance} /> : focusContent;
   const title = level === "peek" ? "现在" : "房间信息";
 
   if (desktop) {

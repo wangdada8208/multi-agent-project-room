@@ -12,6 +12,8 @@ import { fetchRooms } from "../lib/api";
 import { apiJson } from "../lib/apiError";
 import { listRoomSeats } from "../lib/localHelper";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
+import { lazy, Suspense } from "react";
+const PracticeRoom = lazy(() => import("../components/PracticeRoom").then((m) => ({ default: m.PracticeRoom })));
 import { useAuthStore } from "../stores/authStore";
 import "../components/rooms/Rooms.css";
 
@@ -313,6 +315,8 @@ export function OnboardingView({ embedded = false, onStartTemplate, onDismiss, p
         ))}
       </div>
       <p className="wb-onb-scenario-hint" aria-live="polite">{scenarioCopy[scenario].hint}</p>
+
+      <Suspense fallback={null}><PracticeRoom /></Suspense>
 
       <ProgressSteps steps={steps} />
 

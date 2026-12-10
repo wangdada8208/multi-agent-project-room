@@ -1,0 +1,5 @@
+.wb-pinned-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; margin: 0 12px 8px; border-radius: var(--r-md); background: var(--warn-bg); border: 1px solid var(--warn-border); }
+.wb-pinned-bar__jump { flex: 1; min-height: 44px; display: flex; align-items: center; gap: 8px; text-align: left; background: transparent; border: none; color: var(--text-1); font-size: var(--fs-sm); cursor: pointer; min-width: 0; }
+.wb-pinned-bar__jump:focus-visible, .wb-pinned-bar__unpin:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--r-sm); }
+.wb-pinned-bar__excerpt { color: var(--text-2); overflow-wrap: anywhere; }
+.wb-pinned-bar__unpin { flex: none; min-height: 44px; padding: 6px 10px; border-radius: var(--r-md); border: 1px solid var(--border-2); background: var(--bg-surface); color: var(--text-1); font-size: var(--fs-caption); cursor: pointer; }

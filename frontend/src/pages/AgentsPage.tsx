@@ -7,7 +7,8 @@ import { Avatar } from "../components/ui/Avatar";
 import { CloudAgentSection } from "../components/agents/CloudAgentSection";
 import { LocalAgentSectionView, PersonalAgentCatalogSection } from "../components/agents/LocalAgentSection";
 import { RemoteMcpSection } from "../components/agents/remote/RemoteMcpSection";
-import { PairedDevices } from "../components/agents/PairedDevices";
+import { lazy, Suspense } from "react";
+const PairedDevices = lazy(() => import("../components/agents/PairedDevices").then((m) => ({ default: m.PairedDevices })));
 import { CreateTargetRoom, TargetRoomPicker } from "../components/agents/TargetRoomPicker";
 import { Button } from "../components/ui/Button";
 import { Drawer } from "../components/ui/Drawer";
@@ -308,6 +309,7 @@ function AgentsPageContent() {
         <TargetRoomPicker target={target} />
       </header>
       <CreateTargetRoom target={target} />
+      <p className="wb-keyboard-hint" role="note">J/K 移动 · ⌘K 命令 · 按 ? 看快捷键</p>
       <AgentFleetOverview />
       <AgentPathGuide />
       <div className="wb-setup-paths">
@@ -322,7 +324,7 @@ function AgentsPageContent() {
         </details>
       </div>
       <Button variant="secondary" onClick={() => setManaging(true)}>管理已配对电脑</Button>
-      {managing && <Drawer open title="管理设备" onClose={() => setManaging(false)}><PairedDevices /></Drawer>}
+      {managing && <Drawer open title="管理设备" onClose={() => setManaging(false)}><Suspense fallback={null}><PairedDevices /></Suspense></Drawer>}
     </div>
   </AppShell>;
 }

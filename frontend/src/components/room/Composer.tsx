@@ -346,6 +346,7 @@ export function Composer({
   };
 
   const syncInputElement = (element: HTMLTextAreaElement) => {
+    window.dispatchEvent(new CustomEvent("parlor:composer-typing"));
     updateText(element.value, element.selectionStart ?? element.value.length);
   };
 

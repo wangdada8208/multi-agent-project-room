@@ -1,0 +1,4 @@
+.wb-followup { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.wb-followup__label { font-size: var(--fs-sm); color: var(--text-2); }
+.wb-followup__chip { min-height: 44px; }
+.wb-followup__dismiss { min-height: 44px; color: var(--text-3); }
