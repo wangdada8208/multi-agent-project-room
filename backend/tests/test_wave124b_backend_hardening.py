@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import gzip
 import json
 import socket
 import uuid
@@ -12,12 +13,14 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import anyio
+import httpx
 import pytest
 from fastapi import HTTPException
 from hypothesis import HealthCheck, assume, example, given, settings as hypothesis_settings, strategies as st
 from sqlalchemy import event, func, select, text
 from sqlalchemy.engine import Engine
 
+from app.a2a import url_policy
 from app.a2a.models import A2ATask
 from app.a2a.event_wakeup import _buses_for_current_loop, task_wakeup_subscription
 from app.a2a.url_policy import SSRFValidationError, validate_agent_card_url
@@ -424,6 +427,53 @@ def test_ssrf_policy_rejects_internal_names_with_dns_dot_equivalents_property(mo
     public = validate_agent_card_url("http://example.com./")
     assert public.original_host == "example.com."
     assert public.pinned_ip == "93.184.215.14"
+
+
+@pytest.mark.asyncio
+@example(payload_size=64)
+@given(payload_size=st.integers(min_value=32, max_value=256))
+@hypothesis_settings(
+    max_examples=2,
+    derandomize=True,
+    database=None,
+    deadline=None,
+    suppress_health_check=[HealthCheck.function_scoped_fixture],
+)
+async def test_agent_egress_rejects_compressed_response_before_decode_property(monkeypatch, payload_size):
+    captured = []
+
+    def compressed_agent(request):
+        captured.append(request.headers.get("accept-encoding"))
+        return httpx.Response(
+            200,
+            headers={"content-encoding": "gzip"},
+            content=gzip.compress(b"x" * payload_size),
+            request=request,
+        )
+
+    monkeypatch.setattr(
+        url_policy,
+        "create_pinned_transport",
+        lambda *args: httpx.MockTransport(compressed_agent),
+    )
+
+    caller_headers = {"Accept-Encoding": "gzip"}
+    with pytest.raises(SSRFValidationError, match="compression"):
+        await url_policy.safe_agent_http_request(
+            "http://93.184.215.14/",
+            method="POST",
+            json_body={"probe": "wave124"},
+            headers=caller_headers,
+        )
+    with pytest.raises(SSRFValidationError, match="compression"):
+        async with url_policy.safe_agent_http_stream(
+            "http://93.184.215.14/",
+            "/stream",
+            headers=caller_headers,
+        ):
+            pass
+
+    assert captured == ["identity", "identity"]
 
 
 @example(site_local_bits=0)

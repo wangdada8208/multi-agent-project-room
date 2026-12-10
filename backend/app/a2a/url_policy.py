@@ -385,6 +385,23 @@ def create_pinned_transport(
     return None
 
 
+def _egress_headers(headers: dict[str, str] | None) -> dict[str, str]:
+    """Caller headers with transport-controlled compression and Host stripped."""
+    return {
+        key: value
+        for key, value in (headers or {}).items()
+        if key.lower() not in {"host", "accept-encoding"}
+    }
+
+
+def _response_uses_compression(headers: httpx.Headers) -> bool:
+    """True when the peer ignored the identity-only egress contract."""
+    encodings: list[str] = []
+    for value in headers.get_list("content-encoding"):
+        encodings.extend(token.strip().lower() for token in value.split(","))
+    return any(token and token != "identity" for token in encodings)
+
+
 def build_pinned_request(
     target: ValidatedTarget,
     probe_path: str = "",
@@ -414,6 +431,7 @@ def build_pinned_request(
     host_header = host_for_header if is_default_port else f"{host_for_header}:{target.port}"
 
     headers = {"Host": host_header}
+    headers["Accept-Encoding"] = "identity"
     extensions: dict[str, str] = {}
     if target.scheme == "https":
         extensions["sni_hostname"] = target.original_host
@@ -471,6 +489,8 @@ async def _bounded_materialized_request(
             ) as response:
                 if 300 <= response.status_code < 400:
                     raise SSRFValidationError("Agent redirect responses are not trusted")
+                if _response_uses_compression(response.headers):
+                    raise SSRFValidationError("Agent response compression is not accepted")
                 return await _read_bounded_response(response)
     except TimeoutError:
         raise SSRFValidationError("Agent response exceeded total time budget") from None
@@ -559,8 +579,9 @@ async def safe_agent_http_request(
     pinned_url, pinned_headers, extensions = build_pinned_request(target, suffix)
 
     # Assemble headers: preserve caller headers while strictly enforcing pinned Host
-    req_headers: dict[str, str] = dict(headers) if headers else {}
+    req_headers = _egress_headers(headers)
     req_headers["Host"] = pinned_headers["Host"]
+    req_headers["Accept-Encoding"] = pinned_headers["Accept-Encoding"]
     if json_body is not None:
         has_content_type = any(k.lower() == "content-type" for k in req_headers)
         if not has_content_type:
@@ -624,7 +645,7 @@ async def safe_agent_http_stream(
     """
     target = validate_agent_card_url(base_url)
     pinned_url, pinned_headers, extensions = build_pinned_request(target, suffix)
-    request_headers = {k:v for k,v in (headers or {}).items() if k.lower() != 'host'}
+    request_headers = _egress_headers(headers)
     request_headers.update(pinned_headers)
     transport = create_pinned_transport(target.pinned_ip, target.port, target.original_host, target.scheme)
     async with httpx.AsyncClient(
@@ -635,6 +656,8 @@ async def safe_agent_http_stream(
                                  extensions=extensions, json=json_body) as response:
             if response.is_redirect:
                 raise SSRFValidationError('Agent redirects are forbidden')
+            if _response_uses_compression(response.headers):
+                raise SSRFValidationError('Agent response compression is not accepted')
             response.raise_for_status()
             if 'text/event-stream' not in response.headers.get('content-type', ''):
                 raise SSRFValidationError('Agent did not return an event stream')
