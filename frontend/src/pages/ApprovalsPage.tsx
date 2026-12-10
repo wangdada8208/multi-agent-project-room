@@ -6,6 +6,8 @@ import { Link } from "react-router-dom";
 import { AppShell } from "../components/layout/AppShell";
 import { formatRelativeTime } from "../components/rooms/templateMeta";
 import { Avatar } from "../components/ui/Avatar";
+import { AtmosphereWallpaper } from "../components/ui/AtmosphereWallpaper";
+import { StatusDot } from "../components/ui/StatusDot";
 import { PeekDrawer, isSpacePeekKey } from "../components/PeekDrawer";
 import { riskTierLabel, riskTierOf } from "../lib/domain/riskTier";
 import { Button } from "../components/ui/Button";
@@ -113,7 +115,7 @@ function LoadingSkeleton() {
 
 function EmptyState() {
   return (
-    <section className="approvals-empty" tabIndex={-1}>
+    <section className="approvals-empty pd-card" tabIndex={-1}>
       <span className="approvals-empty__icon" aria-hidden="true"><Hand size={22} strokeWidth={1.7} /></span>
       <h2>现在没有等你处理的事</h2>
       <p>你不需要做任何事。可以回首页继续看房间，也可以先接入一个助手；有新的申请时会出现在这里。</p>
@@ -234,7 +236,10 @@ function ApprovalRow({
           <span className="approval-item__box" aria-hidden="true"><Check size={12} strokeWidth={2.8} /></span>
         </label>
       )}
-      <Avatar actor={item.kind === "agent" ? "cloud" : "human"} name={item.displayName} size="sm" />
+      <span className="approval-item__identity">
+        <StatusDot kind="attention" />
+        <Avatar actor={item.kind === "agent" ? "cloud" : "human"} name={item.displayName} size="sm" />
+      </span>
       <div className="approval-item__copy">
         <div className="approval-item__titleline" data-triage-level="status">
           <strong id={`approval-${item.id}-name`}>{displayName}</strong>
@@ -643,6 +648,7 @@ function ApprovalsPageContent() {
   return (
     <AppShell>
       <div className="approvals-page">
+        <AtmosphereWallpaper mode="quiet" seed="approvals" />
         <header className="approvals-head">
           <div>
             <h1>待你拍板</h1>
@@ -677,7 +683,7 @@ function ApprovalsPageContent() {
         )}
 
         {trustReceipts.size > 0 && (
-          <section className="approvals-trust-panel" aria-label="同意后的进度">
+          <section className="approvals-trust-panel pd-card" aria-label="同意后的进度">
             <div className="approvals-trust-panel__copy">
               <strong>已同意，后半段正在自动接力</strong>
               <span>你已经完成拍板；这台已解锁设备会自动把对方加入加密群，对方确认入群后就能阅读允许查看的内容。</span>
@@ -696,7 +702,7 @@ function ApprovalsPageContent() {
         {notice && <p className="approvals-notice" role="status">{notice}</p>}
 
         {batchMode && (
-          <section className="approvals-batch" aria-label="批量处理">
+          <section className="approvals-batch pd-card" aria-label="批量处理">
             <div className="approvals-batch__copy">
               <strong>批量处理</strong>
               <span aria-live="polite" aria-atomic="true">已选 {selectedItems.length} 条，共 {selectableItems.length} 条可选择</span>
@@ -716,7 +722,7 @@ function ApprovalsPageContent() {
         )}
 
         {multiUndoBatches.map((batch) => (
-          <section className="approvals-undo-batch" key={batch.batchId} aria-label="批量处理撤销">
+          <section className="approvals-undo-batch pd-card" key={batch.batchId} aria-label="批量处理撤销">
             <div className="approvals-undo-batch__copy">
               <strong>即将{approvalDecisionActionLabel(batch.action)} {batch.items.length} 条申请</strong>
               <span>5 秒内可撤销；现在离开会立即提交。</span>
@@ -730,7 +736,7 @@ function ApprovalsPageContent() {
         ))}
 
         {center.isPending ? <LoadingSkeleton /> : center.isError ? (
-          <section className="approvals-error-state">
+          <section className="approvals-error-state pd-card">
             <h2>暂时没能读取审批列表</h2>
             <p>检查网络连接后再试。</p>
             <Button variant="secondary" onClick={() => void center.reload()}>重新加载</Button>
