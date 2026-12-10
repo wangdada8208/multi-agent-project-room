@@ -206,6 +206,11 @@ import model75_wave129d_pairing_rotation_shutdown_bounds as m75_2  # noqa: E402
 import model75_frontend_markdown_stream_attachment_parser_bounds as m75_3  # noqa: E402
 import model75_frontend_websocket_activity_reconciliation_bounds as m75_4  # noqa: E402
 import model75_ownerconsole_helper_secret_xss_bounds as m75_5  # noqa: E402
+import model76_wave124b_backend_invite_auth_race_bounds as m76_1  # noqa: E402
+import model76_wave130d_member_mcp_pairing_shutdown_bounds as m76_2  # noqa: E402
+import model76_wave128d_member_bridge_outbound_privacy_bounds as m76_3  # noqa: E402
+import model76_wave117c_frontend_approval_fleet_search_bounds as m76_4  # noqa: E402
+import model76_crossrepo_xmtp_group_sync_revocation_bounds as m76_5  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -417,6 +422,11 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m75_3.run_checks(mutate=mutate))
     checks.extend(m75_4.run_checks(mutate=mutate))
     checks.extend(m75_5.run_checks(mutate=mutate))
+    checks.extend(m76_1.run_checks(mutate=mutate))
+    checks.extend(m76_2.run_checks(mutate=mutate))
+    checks.extend(m76_3.run_checks(mutate=mutate))
+    checks.extend(m76_4.run_checks(mutate=mutate))
+    checks.extend(m76_5.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
