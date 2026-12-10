@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { URL as NodeURL } from "node:url";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
@@ -109,9 +111,22 @@ describe("LoginPage", () => {
       expect(intro!.textContent).toContain("房间内容只给成员看");
       expect(host.querySelectorAll("h1")).toHaveLength(1);
       expect(host.querySelector(".wb-auth-card h2")?.textContent).toContain("登录 Parlor");
+      const wallpaper = host.querySelector("main.wb-auth__center")?.firstElementChild;
+      expect(wallpaper?.matches('.pd-atmo[data-atmo-mode="auth"]')).toBe(true);
+      expect(wallpaper?.textContent).toBe("");
+      expect(host.querySelector(".wb-auth-card > .ui-card__glass .wb-auth-card__content")).not.toBeNull();
     } finally {
       unmount();
     }
+  });
+
+  it("uses the 400px glass layout without the previous backdrop geometry", () => {
+    const loginCss = readFileSync(new NodeURL("./LoginPage.css", import.meta.url), "utf8");
+    const loginSource = readFileSync(new NodeURL("./LoginPage.tsx", import.meta.url), "utf8");
+    expect(loginCss).toMatch(/\.wb-auth-card\s*\{[^}]*width:\s*min\(400px, 100%\)/u);
+    expect(loginCss).not.toContain("--gallery");
+    expect(loginCss).not.toContain("wb-auth__backdrop-geometry");
+    expect(loginSource).not.toContain("wb-auth__backdrop-geometry");
   });
 
   it("opens the register form directly at /register", async () => {

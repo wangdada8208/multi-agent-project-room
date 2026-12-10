@@ -13,6 +13,7 @@ import {
 } from "../lib/api";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import "../components/ui/glisseCompat";
+import { AtmosphereWallpaper } from "../components/ui/AtmosphereWallpaper";
 import { fieldErrorId, fieldErrorProps } from "../components/ui/formErrors";
 import { GlassCard } from "../components/ui/GlassCard";
 import { useAuthStore } from "../stores/authStore";
@@ -738,7 +739,7 @@ export function LoginPage() {
       </header>
 
       <main className="wb-auth__center" data-glisse-backdrop="">
-        <div className="wb-auth__backdrop-geometry" aria-hidden="true" />
+        <AtmosphereWallpaper mode="auth" seed="parlor-auth" />
         <div className="wb-auth__stage">
           <section className="wb-auth-intro" aria-labelledby="wb-auth-intro-title">
             <p className="wb-auth-intro__eyebrow">多助手房间</p>
