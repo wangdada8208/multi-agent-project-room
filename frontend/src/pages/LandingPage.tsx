@@ -6,7 +6,6 @@ import { AgentKinds } from "../components/landing/AgentKinds";
 import { Hero } from "../components/landing/Hero";
 import { SafetyGrid } from "../components/landing/SafetyGrid";
 import { TemplateGrid } from "../components/landing/TemplateGrid";
-import { BRAND_COLOR, type BrandId } from "../components/ui/brand/brandIcons";
 import { BrandIcon } from "../components/ui/BrandIcon";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { useAuthStore } from "../stores/authStore";
@@ -15,8 +14,14 @@ import "../components/landing/Landing.css";
 const AtmosphereWallpaper = lazy(() => import("../components/ui/AtmosphereWallpaper").then(
   ({ AtmosphereWallpaper }) => ({ default: AtmosphereWallpaper }),
 ));
+const BrandColorIcon = lazy(() => import("../components/ui/brand/brandIcons").then((m) => ({
+  default: function BrandColorIcon({ brand }: { brand: string }) {
+    const Icon = m.BRAND_COLOR[brand as keyof typeof m.BRAND_COLOR];
+    return <Icon size={24} />;
+  },
+})));
 
-const ECOSYSTEM: Array<{ brand: BrandId; name: string }> = [
+const ECOSYSTEM: Array<{ brand: string; name: string }> = [
   { brand: "claude-code", name: "Claude Code" },
   { brand: "codex", name: "Codex" },
   { brand: "gemini-cli", name: "Gemini CLI" },
@@ -80,19 +85,16 @@ export function LandingPage() {
               <path d="M1100 168 C880 120 730 60 600 14" />
             </svg>
             <div className="lp-ecosystem__grid">
-              {ECOSYSTEM.map(({ brand, name }) => {
-                const Icon = BRAND_COLOR[brand];
-                return (
-                  <div className="lp-ecosystem__tile" key={brand}>
-                    <span className="lp-ecosystem__icon" aria-hidden="true">
-                      <Suspense fallback={<span className="lp-ecosystem__icon--pending" />}>
-                        <Icon size={24} />
-                      </Suspense>
-                    </span>
-                    <span>{name}</span>
-                  </div>
-                );
-              })}
+              {ECOSYSTEM.map(({ brand, name }) => (
+                <div className="lp-ecosystem__tile" key={brand}>
+                  <span className="lp-ecosystem__icon" aria-hidden="true">
+                    <Suspense fallback={<span className="lp-ecosystem__icon--pending" />}>
+                      <BrandColorIcon brand={brand} />
+                    </Suspense>
+                  </span>
+                  <span>{name}</span>
+                </div>
+              ))}
               {LOCAL_BRANDS.map(({ kind, name }) => (
                 <div className="lp-ecosystem__tile" key={kind}>
                   <BrandIcon kind={kind} size={24} strokeWidth={1.7} />
