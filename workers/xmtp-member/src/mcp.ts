@@ -1,13 +1,14 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { link, lstat, opendir, unlink } from "node:fs/promises";
-import { createServer, type IncomingMessage } from "node:http";
+import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import net from "node:net";
 import path from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { z } from "zod";
 import type { MemberAccess } from "./capabilities.ts";
 import type { RoomInbox } from "./roomInbox.ts";
-import { readStateFileNoFollow, writeJsonSecure } from "./secureFile.ts";
+import { readStateFileNoFollow, writeJsonSecure, writeTextSecureExclusive } from "./secureFile.ts";
 import type { SeatWorkStateEmit } from "./workState.ts";
 
 export const MCP_CONNECTION_FILE = "mcp.json";
@@ -152,7 +153,22 @@ const inboxArgs = {
   ack: z.boolean().optional(),
   summary: z.boolean().optional(),
 };
-const toolCall = z.object({ method: z.literal("tools/call"), params: z.object({ name: z.string() }) });
+const inboxAckArgs = { ...roomArgs, cursor: z.number().int().nonnegative() };
+const waitArgs = { ...inboxArgs, timeoutMs: z.number().int().min(0).max(30_000).optional() };
+const toolCall = z.object({ method: z.literal("tools/call"), params: z.object({ name: z.string(), arguments: z.unknown().optional() }) });
+const emptyToolArgs = z.strictObject({}).optional();
+const inboxToolArgs = z.strictObject(inboxArgs).optional();
+const inboxAckToolArgs = z.strictObject(inboxAckArgs);
+const waitToolArgs = z.strictObject(waitArgs).optional();
+const replyToolArgs = z.strictObject({ ...sendArgs, approval: approvalId });
+const toolArgumentSchemas = new Map<string, z.ZodTypeAny>([
+  ["parlor_status", emptyToolArgs],
+  ["parlor_rooms", emptyToolArgs],
+  ["parlor_inbox", inboxToolArgs],
+  ["parlor_inbox_ack", inboxAckToolArgs],
+  ["parlor_wait", waitToolArgs],
+  ["parlor_reply", replyToolArgs],
+]);
 
 function result(value: unknown, isError = false) {
   return { isError, content: [{ type: "text" as const, text: JSON.stringify(value) }] };
@@ -170,12 +186,117 @@ async function parseBody(req: IncomingMessage): Promise<unknown> {
   return JSON.parse(Buffer.concat(chunks).toString("utf8"));
 }
 
+function preflightToolCall(message: unknown, canSend: boolean): string | null {
+  if (!message || typeof message !== "object" || Array.isArray(message) || Reflect.get(message, "method") !== "tools/call") return null;
+  const call = toolCall.safeParse(message);
+  if (!call.success) return "invalid_tool_arguments";
+  const toolName = call.data.params.name;
+  if (toolName === "parlor_reply" && !canSend) return "capability_denied:send";
+  const schema = toolArgumentSchemas.get(toolName);
+  if (!schema) return "unknown_tool";
+  return schema.safeParse(call.data.params.arguments).success ? null : "invalid_tool_arguments";
+}
+
+function preflightToolCallBatch(body: unknown, canSend: boolean): string | null {
+  const messages = Array.isArray(body) ? body : [body];
+  for (const message of messages) {
+    const reason = preflightToolCall(message, canSend);
+    if (reason) return reason;
+  }
+  return null;
+}
+
+function publicToolError(res: ServerResponse, body: unknown, reason: string): void {
+  const id = body && typeof body === "object" && !Array.isArray(body) && "id" in body ? Reflect.get(body, "id") : null;
+  const safeId = typeof id === "string" || (typeof id === "number" && Number.isInteger(id)) || id === null ? id : null;
+  const code = reason === "unknown_tool" ? -32601 : -32602;
+  res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({
+    jsonrpc: "2.0",
+    id: safeId,
+    error: { code, message: reason },
+  }));
+}
+
+type PublishedFileIdentity = { dev: number; ino: number };
+
+function samePublishedFile(left: PublishedFileIdentity, right: PublishedFileIdentity): boolean {
+  return left.dev === right.dev && left.ino === right.ino;
+}
+
+async function publishedFileIdentity(file: string): Promise<PublishedFileIdentity | null> {
+  try {
+    const info = await lstat(file);
+    return { dev: info.dev, ino: info.ino };
+  } catch {
+    return null;
+  }
+}
+
+function parseStoredMcpConnection(value: unknown): { url: string; token: string } | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const urlValue = Reflect.get(value, "url");
+  const tokenValue = Reflect.get(value, "token");
+  if (typeof urlValue !== "string" || typeof tokenValue !== "string" || !/^[a-f0-9]{64}$/.test(tokenValue)) return null;
+  try {
+    const url = new URL(urlValue);
+    if (url.protocol !== "http:" || url.hostname !== "127.0.0.1" || url.pathname !== "/mcp" ||
+        !url.port || url.username || url.password || url.search || url.hash) return null;
+    return { url: url.href, token: tokenValue };
+  } catch {
+    return null;
+  }
+}
+
+async function storedConnectionIsLive(connection: { url: string; token: string }): Promise<boolean> {
+  const port = Number(new URL(connection.url).port);
+  if (!Number.isInteger(port) || port < 1 || port > 65_535) return false;
+  return await new Promise<boolean>((resolve) => {
+    let settled = false;
+    const socket = net.connect({ host: "127.0.0.1", port });
+    const finish = (live: boolean) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      socket.destroy();
+      resolve(live);
+    };
+    const timer = setTimeout(() => finish(false), 250);
+    timer.unref();
+    socket.once("connect", () => finish(true));
+    socket.once("error", () => finish(false));
+  });
+}
+
+async function removeIfSamePublishedFile(file: string, expected: PublishedFileIdentity): Promise<void> {
+  const current = await publishedFileIdentity(file);
+  if (current && samePublishedFile(current, expected)) await unlink(file).catch(() => {});
+}
+
+async function retireStaleMcpConnection(file: string): Promise<void> {
+  const before = await publishedFileIdentity(file);
+  if (!before) return;
+  const info = await lstat(file).catch(() => null);
+  if (!info || (!info.isFile() && !info.isSymbolicLink())) return;
+  const text = await readStateFileNoFollow(file, "MCP connection", 4096, { requirePrivate: true }).catch(() => null);
+  let stored: unknown = null;
+  try {
+    stored = text === null ? null : JSON.parse(text);
+  } catch {
+    stored = null;
+  }
+  const connection = parseStoredMcpConnection(stored);
+  if (connection && await storedConnectionIsLive(connection)) throw new Error("mcp_instance_active");
+  await removeIfSamePublishedFile(file, before);
+}
+
 export async function startLocalMcp(options: McpOptions) {
   if (!options.caps.has("mcp")) {
     options.audit("capability_denied:mcp");
     throw new Error("capability_denied:mcp");
   }
 
+  const file = path.join(options.stateDir, MCP_CONNECTION_FILE);
+  await retireStaleMcpConnection(file);
   const token = randomBytes(32).toString("hex");
   const expected = Buffer.from(`Bearer ${token}`);
   const stopped = new AbortController();
@@ -225,10 +346,10 @@ export async function startLocalMcp(options: McpOptions) {
         return room.inbox.read(args);
       }));
     mcp.registerTool("parlor_inbox_ack", { description: "Acknowledge a delivered room cursor",
-      inputSchema: { ...roomArgs, cursor: z.number().int().nonnegative() } },
+      inputSchema: inboxAckArgs },
     (args) => withRoom(args.roomId, async (room) => ({ acknowledged: await room.inbox.ack(args.cursor) })));
     mcp.registerTool("parlor_wait", { description: "Wait for trust-framed room messages",
-      inputSchema: { ...inboxArgs, timeoutMs: z.number().int().min(0).max(30_000).optional() } },
+      inputSchema: waitArgs },
     (args, extra) => withRoom(args.roomId, async (room) => {
       if (args.summary && !options.caps.has("watch")) throw new Error("capability_denied:watch");
       if (args.summary && args.ack) throw new Error("peek_cannot_ack");
@@ -291,9 +412,11 @@ export async function startLocalMcp(options: McpOptions) {
     const transport = new StreamableHTTPServerTransport({ enableJsonResponse: true });
     try {
       const body = await parseBody(req);
-      const call = toolCall.safeParse(body);
-      if (call.success && call.data.params.name === "parlor_reply" && !options.caps.has("send")) {
-        options.audit("capability_denied:send");
+      const preflightReason = preflightToolCallBatch(body, options.caps.has("send"));
+      if (preflightReason) {
+        options.audit(preflightReason);
+        publicToolError(res, body, preflightReason);
+        return;
       }
       await mcp.connect(transport);
       await transport.handleRequest(req, res, body);
@@ -328,12 +451,16 @@ export async function startLocalMcp(options: McpOptions) {
   if (!addr || typeof addr === "string") throw new Error("mcp_bind_failed");
   host = `127.0.0.1:${addr.port}`;
   const connection = { url: `http://${host}/mcp`, token };
-  const file = path.join(options.stateDir, MCP_CONNECTION_FILE);
+  let published: PublishedFileIdentity;
   try {
-    await writeJsonSecure(file, connection);
-  } catch {
+    await writeTextSecureExclusive(file, `${JSON.stringify(connection, null, 2)}\n`);
+    const identity = await publishedFileIdentity(file);
+    if (!identity) throw new Error("mcp_write_connection_failed");
+    published = identity;
+  } catch (error) {
     server.close();
-    throw new Error("mcp_write_connection_failed");
+    const code = error && typeof error === "object" && "code" in error ? Reflect.get(error, "code") : undefined;
+    throw new Error(code === "EEXIST" ? "mcp_instance_active" : "mcp_write_connection_failed");
   }
 
   return {
@@ -344,7 +471,7 @@ export async function startLocalMcp(options: McpOptions) {
         server.close(() => resolve());
         server.closeAllConnections();
       });
-      await unlink(file).catch(() => {});
+      await removeIfSamePublishedFile(file, published);
     },
   };
 }
