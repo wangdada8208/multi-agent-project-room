@@ -424,6 +424,60 @@ function processAlive(pid: number): boolean {
   }
 }
 
+function processGroupAlive(pid: number): boolean {
+  if (process.platform === "win32" || !Number.isSafeInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(-pid, 0);
+    return true;
+  } catch (error) {
+    return Boolean(error && typeof error === "object" && "code" in error && error.code === "EPERM");
+  }
+}
+
+function terminateMemberProcessTree(child: ChildProcess, signal: NodeJS.Signals): void {
+  if (process.platform !== "win32" && typeof child.pid === "number") {
+    try {
+      process.kill(-child.pid, signal);
+    } catch {
+    }
+  }
+  try {
+    child.kill(signal);
+  } catch {
+  }
+}
+
+function destroyMemberPipeEnds(child: ChildProcess): void {
+  child.stdout?.destroy();
+  child.stderr?.destroy();
+  if (child.connected) {
+    try {
+      child.disconnect();
+    } catch {
+    }
+  }
+}
+
+function discardMemberProcessTree(child: ChildProcess): void {
+  terminateMemberProcessTree(child, "SIGTERM");
+  destroyMemberPipeEnds(child);
+  const hardKill = setTimeout(() => terminateMemberProcessTree(child, "SIGKILL"), SIGKILL_GRACE_MS);
+  const finish = () => {
+    clearTimeout(hardKill);
+    destroyMemberPipeEnds(child);
+  };
+  child.once("exit", finish);
+  child.once("error", finish);
+}
+
+async function reapMemberGroup(child: ChildProcess, deadline: number): Promise<void> {
+  if (process.platform === "win32" || typeof child.pid !== "number") return;
+  while (processGroupAlive(child.pid) && Date.now() < deadline) {
+    await new Promise<void>((resolve) => setTimeout(resolve, Math.min(20, deadline - Date.now())));
+  }
+  if (processGroupAlive(child.pid)) terminateMemberProcessTree(child, "SIGKILL");
+}
+
 async function cleanupLegacyCopyArtifacts(baseDir: string, now = Date.now()): Promise<void> {
   const entries = await readdir(baseDir, { withFileTypes: true }).catch(() => []);
   await Promise.all(entries.map(async (entry) => {
@@ -693,9 +747,11 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
       env,
       cwd: paths.seatDir,
       stdio: ["ignore", "pipe", "pipe", "ipc"],
+      detached: process.platform !== "win32",
     });
     if (state.generation !== generation || state.stopping) {
       child.kill("SIGTERM");
+      discardMemberProcessTree(child);
       return;
     }
     state.child = child;
@@ -739,10 +795,12 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
     const finish = (why: string) => {
       if (settled) return;
       settled = true;
+      if (!states.get(seatId)?.stopping) terminateMemberProcessTree(child, "SIGKILL");
+      destroyMemberPipeEnds(child);
       onExit(seat, child, why, errTail);
     };
     child.on("error", (err) => finish(`spawn error: ${messageOf(err)}`));
-    child.on("close", (code, signal) =>
+    child.on("exit", (code, signal) =>
       finish(code !== null ? `exit code ${code}` : `signal ${signal ?? "unknown"}`));
 
     state.upTimer = setTimeout(() => {
@@ -818,25 +876,26 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
       reportSeatIdWorkState(seatId, "idle");
       return;
     }
+    let exitedNow = child.exitCode !== null || child.signalCode !== null;
     const exited = new Promise<void>((resolve) => {
-      if (child.exitCode !== null || child.signalCode !== null) return resolve();
-      child.once("close", () => resolve());
+      if (exitedNow) return resolve();
+      child.once("exit", () => {
+        exitedNow = true;
+        resolve();
+      });
     });
-    try {
-      child.kill("SIGTERM");
-    } catch {
-      // 进程刚好退出：close 事件会收口。
-    }
+    const deadline = Date.now() + SIGKILL_GRACE_MS;
+    try { child.kill("SIGTERM"); } catch {}
+    terminateMemberProcessTree(child, "SIGTERM");
     const hardKill = setTimeout(() => {
-      try {
-        child.kill("SIGKILL");
-      } catch {
-        // 已经死了，无需处理。
-      }
+      try { child.kill("SIGKILL"); } catch {}
+      terminateMemberProcessTree(child, "SIGKILL");
     }, SIGKILL_GRACE_MS);
     hardKill.unref();
     await exited;
     clearTimeout(hardKill);
+    await reapMemberGroup(child, deadline);
+    destroyMemberPipeEnds(child);
     state.child = null;
     state.status = "stopped";
     state.stopping = false;

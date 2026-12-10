@@ -27,6 +27,16 @@ function keyOf(line: Line): string | null {
   return m ? m[1] : null;
 }
 
+function sequenceInfo(line: Line): { key: string | null; contentIndent: number } | null {
+  if (line.text[line.indent] !== "-") return null;
+  const afterDash = line.text.slice(line.indent + 1);
+  if (afterDash && !/^[ \t]/.test(afterDash)) return { key: null, contentIndent: line.indent + 2 };
+  const padding = /^[ \t]*/.exec(afterDash)?.[0].length ?? 0;
+  const content = afterDash.slice(padding);
+  const key = /^([A-Za-z0-9_-]+):(?:\s|$)/.exec(content)?.[1] ?? null;
+  return { key, contentIndent: line.indent + 1 + padding };
+}
+
 function markerOf(line: Line): Marker | "malformed" | null {
   const text = line.text.trim();
   if (!text.startsWith("# mapr-")) return null;
@@ -68,9 +78,16 @@ function validate(text: string): Line[] {
     if (!structural(line)) continue;
     if (line.text.startsWith("\t")) throw new ConfigWriteError("invalid_yaml");
     const key = keyOf(line);
-    if (!key && !line.text.trimStart().startsWith("-")) throw new ConfigWriteError("invalid_yaml");
+    const sequence = sequenceInfo(line);
+    if (!key && !sequence) throw new ConfigWriteError("invalid_yaml");
     if (/[|>][+-]?\s*(#.*)?$/.test(line.text) || /\s[!&*][A-Za-z0-9_-]+/.test(line.text)) throw new ConfigWriteError("ambiguous_yaml");
-    if (!key) continue;
+    if (!key) {
+      while (frames.length > 1 && frames[frames.length - 1].indent >= line.indent) frames.pop();
+      const frame = { indent: sequence?.contentIndent ?? line.indent + 2, keys: new Set<string>() };
+      if (sequence?.key) frame.keys.add(sequence.key);
+      frames.push(frame);
+      continue;
+    }
     while (frames.length > 1 && frames[frames.length - 1].indent > line.indent) frames.pop();
     let frame = frames[frames.length - 1];
     if (line.indent > frame.indent) { frame = { indent: line.indent, keys: new Set() }; frames.push(frame); }

@@ -51,9 +51,9 @@ def _validate_loaded_task(task, agent_id, agent, identities, sources, rooms, use
     binding_permission = permissions.get((task.room_id, bound_owner.id)) if task and bound_owner else None
     unambiguous = len(matches) == 1 and matches[0].id == agent_id
     valid_binding = not agent or not agent.owner_user_id or (bound_owner and bound_owner.user_type == "human"
-        and binding_permission and binding_permission.role in {"owner", "member"})
+        and bound_owner.is_active and binding_permission and binding_permission.role in {"owner", "member"})
     permission = permissions.get((task.room_id, source.sender_id)) if task and source else None
-    if not (agent and agent.user_type == "agent" and unambiguous and valid_binding and task and task.target_agent
+    if not (agent and agent.user_type == "agent" and agent.is_active and unambiguous and valid_binding and task and task.target_agent
             and slug(task.target_agent) == slug(agent.username)
             and source and source.room_id == task.room_id and source.sender_type == "human"
             and owner and owner.user_type == "human" and permission and permission.role in {"owner", "member"}

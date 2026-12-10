@@ -54,10 +54,15 @@ def _unique_member(now: float) -> str:
 
 
 def _raise_for_result(result: Any) -> None:
+    if type(result) is not int:
+        raise ValueError("Unexpected rate-limit admission result")
+    if result == 0:
+        return
     if result == 1:
         raise HTTPException(status_code=429, detail="尝试次数太多，请稍后再试。")
     if result == 2:
         raise HTTPException(status_code=429, detail="失败次数太多，已锁定 10 分钟。请稍后再试。")
+    raise ValueError("Unexpected rate-limit admission result")
 
 
 def _entry_timestamp(entry: object) -> float:

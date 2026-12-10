@@ -55,26 +55,65 @@ function headerOf(line: Line): { name: string; array: boolean } | null {
   return { name: m[2], array };
 }
 
+function validateValueShape(line: string): void {
+  const value = (/^[ \t]*[A-Za-z0-9_-]+\s*=\s*(.*)$/.exec(line)?.[1] ?? "").trim();
+  if (!value) throw new ConfigWriteError("invalid_toml");
+  if (!/^[0-9+\-[{"'tfni]/.test(value)) throw new ConfigWriteError("invalid_toml");
+  let quote: '"' | "'" | null = null;
+  let escaped = false;
+  let squareDepth = 0;
+  let curlyDepth = 0;
+  for (const ch of value) {
+    if (quote === '"') {
+      if (escaped) escaped = false;
+      else if (ch === "\\") escaped = true;
+      else if (ch === '"') quote = null;
+      continue;
+    }
+    if (quote === "'") {
+      if (ch === "'") quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") { quote = ch; continue; }
+    if (ch === "#") break;
+    if (ch === "[") squareDepth += 1;
+    else if (ch === "]") {
+      squareDepth -= 1;
+      if (squareDepth < 0) throw new ConfigWriteError("invalid_toml");
+    } else if (ch === "{") curlyDepth += 1;
+    else if (ch === "}") {
+      curlyDepth -= 1;
+      if (curlyDepth < 0) throw new ConfigWriteError("invalid_toml");
+    }
+  }
+  if (quote || escaped || squareDepth !== 0 || curlyDepth !== 0) throw new ConfigWriteError("invalid_toml");
+}
+
 function validate(text: string): Line[] {
   if (text.length > 0 && !text.endsWith("\n") && !text.endsWith("\r")) throw new ConfigWriteError("toml_missing_final_newline");
   const lines = linesOf(text);
   validateMarkers(lines);
-  const tables = new Set<string>();
+  const tables = new Map<string, "table" | "array">();
   let keys = new Set<string>();
   for (const line of lines) {
     if (/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(line.text)) throw new ConfigWriteError("invalid_toml_control");
     if (!structural(line)) continue;
     const header = headerOf(line);
     if (header) {
-      if (!header.array) {
-        if (tables.has(header.name)) throw new ConfigWriteError("duplicate_toml_table");
-        tables.add(header.name);
+      const prior = tables.get(header.name);
+      if (header.array) {
+        if (prior === "table") throw new ConfigWriteError("duplicate_toml_table");
+        tables.set(header.name, "array");
+      } else {
+        if (prior) throw new ConfigWriteError("duplicate_toml_table");
+        tables.set(header.name, "table");
       }
       keys = new Set();
       continue;
     }
     const key = /^[ \t]*([A-Za-z0-9_-]+)\s*=/.exec(line.text)?.[1];
     if (!key) throw new ConfigWriteError("invalid_toml");
+    validateValueShape(line.text);
     if (keys.has(key)) throw new ConfigWriteError("duplicate_toml_key");
     keys.add(key);
   }
@@ -100,7 +139,7 @@ function findTable(lines: Line[], name: string, arrayEntryName: string | null): 
       if (structural(lines[j]) && headerOf(lines[j])) { end = j; break; }
       body += lines[j].text + "\n";
     }
-    if (arrayEntryName !== null && !new RegExp(`^name\\s*=\\s*"${arrayEntryName}"\\s*(?:#.*)?$`, "m").test(body)) continue;
+    if (arrayEntryName !== null && !new RegExp(`^\\s*name\\s*=\\s*"${arrayEntryName}"\\s*(?:#.*)?$`, "m").test(body)) continue;
     while (end > i + 1 && !structural(lines[end - 1])) end -= 1;
     found.push({ start: i, end });
   }
@@ -173,6 +212,6 @@ export function tomlHasManagedServer(current: string | null, style: "codex-table
   if (!current) return false;
   try {
     validate(current);
-    return style === "codex-table" ? /^\[mcp_servers\.parlor-[A-Za-z0-9_-]+\]\s*(?:#.*)?$/m.test(current) : /^name\s*=\s*"parlor-[A-Za-z0-9_-]+"\s*(?:#.*)?$/m.test(current);
+    return style === "codex-table" ? /^\s*\[mcp_servers\.parlor-[A-Za-z0-9_-]+\]\s*(?:#.*)?$/m.test(current) : /^\s*name\s*=\s*"parlor-[A-Za-z0-9_-]+"\s*(?:#.*)?$/m.test(current);
   } catch { return false; }
 }
