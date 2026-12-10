@@ -191,7 +191,10 @@ describe("EncryptionDetails", () => {
     await act(async () => immediateLock(host).click());
 
     expect(onLock).toHaveBeenCalledTimes(1);
-    expect(host.textContent).toContain("已上锁，同一浏览器中的聊天内容已收起");
+    // Toast renders lazily through sonner (Wave 140A); await the loaded surface.
+    await vi.waitFor(() => {
+      expect(host.textContent).toContain("已上锁，同一浏览器中的聊天内容已收起");
+    });
     expect(host.textContent).toContain("草稿已安全保留");
     expect(host.textContent).not.toContain("0x34");
     unmount(root, host);

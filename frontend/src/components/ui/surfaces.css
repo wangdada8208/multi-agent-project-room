@@ -1,0 +1,70 @@
+/* Wave 140A surface recipes (blueprint §2.4). Loaded via glisseCompat; never entry. */
+.pd-hair { box-shadow: var(--ring-hair); }
+.pd-hair-strong { box-shadow: var(--ring-hair-strong); }
+.pd-hair-over { position: relative; }
+.pd-hair-over::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 0.5px var(--border-2); pointer-events: none; }
+
+.pd-row { position: relative; display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px;
+  border-radius: var(--r-md); color: var(--text-2); font-size: var(--fs-sm); background: transparent;
+  transition: background-color var(--dur-1) var(--ease-pop), color var(--dur-1) var(--ease-pop); }
+.pd-row:hover { background: var(--bg-hover); color: var(--text-1); }
+.pd-row[aria-current="page"], .pd-row[aria-selected="true"] { background: var(--bg-pressed); color: var(--text-1); font-weight: var(--fw-medium); }
+.pd-row__actions { position: absolute; inset-block: 0; inset-inline-end: 4px; display: flex; align-items: center; opacity: 0; pointer-events: none;
+  background: linear-gradient(to right, transparent, var(--pd-row-fill, var(--bg-window)) 16px); transition: opacity var(--dur-1) var(--ease-pop); }
+.pd-row:is(:hover, :focus-within) .pd-row__actions { opacity: 1; pointer-events: auto; }
+@media (hover: none) { .pd-row__actions { opacity: 1; pointer-events: auto; } }
+@media (max-width: 1023px) { .pd-row { min-height: 44px; } }
+
+.pd-card { background: var(--bg-surface); box-shadow: var(--elev-raised); border-radius: var(--r-lg); }
+
+.pd-fade-y {
+  --pd-fade-top: calc(var(--topbar-h) + 0px);
+  --pd-fade-bottom: var(--wb-composer-clearance, 0px);
+  mask-image: linear-gradient(to bottom,
+    transparent 0, transparent calc(var(--pd-fade-top) - var(--fade-edge)),
+    rgb(0 0 0 / 0.086) calc(var(--pd-fade-top) - var(--fade-edge) * 0.8),
+    rgb(0 0 0 / 0.334) calc(var(--pd-fade-top) - var(--fade-edge) * 0.6),
+    rgb(0 0 0 / 0.666) calc(var(--pd-fade-top) - var(--fade-edge) * 0.4),
+    rgb(0 0 0 / 0.914) calc(var(--pd-fade-top) - var(--fade-edge) * 0.2),
+    rgb(0 0 0) var(--pd-fade-top),
+    rgb(0 0 0) calc(100% - var(--pd-fade-bottom)),
+    rgb(0 0 0 / 0.914) calc(100% - var(--pd-fade-bottom) + var(--fade-edge) * 0.2),
+    rgb(0 0 0 / 0.666) calc(100% - var(--pd-fade-bottom) + var(--fade-edge) * 0.4),
+    rgb(0 0 0 / 0.334) calc(100% - var(--pd-fade-bottom) + var(--fade-edge) * 0.6),
+    rgb(0 0 0 / 0.086) calc(100% - var(--pd-fade-bottom) + var(--fade-edge) * 0.8),
+    transparent calc(100% - var(--pd-fade-bottom) + var(--fade-edge)));
+  -webkit-mask-image: linear-gradient(to bottom,
+    transparent 0, transparent calc(var(--pd-fade-top) - var(--fade-edge)),
+    rgb(0 0 0 / 0.086) calc(var(--pd-fade-top) - var(--fade-edge) * 0.8),
+    rgb(0 0 0 / 0.334) calc(var(--pd-fade-top) - var(--fade-edge) * 0.6),
+    rgb(0 0 0 / 0.666) calc(var(--pd-fade-top) - var(--fade-edge) * 0.4),
+    rgb(0 0 0 / 0.914) calc(var(--pd-fade-top) - var(--fade-edge) * 0.2),
+    rgb(0 0 0) var(--pd-fade-top),
+    rgb(0 0 0) calc(100% - var(--pd-fade-bottom)),
+    rgb(0 0 0 / 0.914) calc(100% - var(--pd-fade-bottom) + var(--fade-edge) * 0.2),
+    rgb(0 0 0 / 0.666) calc(100% - var(--pd-fade-bottom) + var(--fade-edge) * 0.4),
+    rgb(0 0 0 / 0.334) calc(100% - var(--pd-fade-bottom) + var(--fade-edge) * 0.6),
+    rgb(0 0 0 / 0.086) calc(100% - var(--pd-fade-bottom) + var(--fade-edge) * 0.8),
+    transparent calc(100% - var(--pd-fade-bottom) + var(--fade-edge)));
+}
+
+.pd-kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px;
+  border-radius: var(--r-xs); font: var(--fw-medium) var(--fs-micro)/20px var(--font-sans); color: var(--text-3);
+  background: var(--bg-hover); box-shadow: var(--ring-hair); text-align: center; }
+
+.pd-shimmer { position: relative; display: inline-block; color: var(--text-3); }
+.pd-shimmer__top { position: absolute; inset: 0; color: var(--text-1); overflow: hidden; white-space: nowrap; pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 40%, black 60%, transparent);
+  mask-image: linear-gradient(90deg, transparent, black 40%, black 60%, transparent);
+  mask-size: 5.2ch 100%; -webkit-mask-size: 5.2ch 100%; mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat;
+  animation: pd-shimmer-sweep 1200ms linear infinite; animation-delay: calc(var(--i, 0) * 45ms);
+  transition: opacity 220ms var(--ease-standard); }
+.pd-shimmer { transition: opacity 220ms var(--ease-standard); }
+@keyframes pd-shimmer-sweep { from { mask-position: 120% 0; -webkit-mask-position: 120% 0; } to { mask-position: -20% 0; -webkit-mask-position: -20% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .pd-shimmer__top { display: none; animation: none; }
+}
+
+.pd-grain { background-image: var(--grain-image); background-size: 256px; }
+.pd-section-label { font-size: var(--fs-micro); line-height: var(--lh-micro); font-weight: var(--fw-medium); letter-spacing: 0.04em; color: var(--text-3); }
+.pd-shimmer__char { position: relative; display: inline-block; }

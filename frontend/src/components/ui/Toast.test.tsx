@@ -30,27 +30,33 @@ describe("ToastContainer", () => {
     document.body.innerHTML = "";
   });
 
-  it("shows tone-specific live regions and dismisses a toast from its close button", () => {
+  it("shows tone-specific live regions and dismisses a toast from its close button", async () => {
     mount();
     act(() => {
       toast("已保存。", "ok");
       toast("没有保存成功。", "danger");
     });
 
-    expect(host?.querySelector('[role="status"]')?.textContent).toBe("已保存。");
-    expect(host?.querySelector('[role="alert"]')?.textContent).toBe("没有保存成功。");
+    await vi.waitFor(() => {
+      expect(host?.querySelector('[role="status"]')?.textContent).toBe("已保存。");
+      expect(host?.querySelector('[role="alert"]')?.textContent).toBe("没有保存成功。");
+    });
 
     const dangerToast = host?.querySelector(".ui-toast--danger");
     const close = dangerToast?.querySelector<HTMLButtonElement>('button[aria-label="关闭通知"]');
     expect(close).not.toBeNull();
-    act(() => close?.click());
+    await act(async () => close?.click());
 
-    expect(host?.querySelector(".ui-toast--danger")).toBeNull();
-    expect(host?.querySelector('[role="status"]')?.textContent).toBe("已保存。");
+    await vi.waitFor(() => {
+      expect(host?.querySelector(".ui-toast--danger")).toBeNull();
+      expect(host?.querySelector('[role="status"]')?.textContent).toBe("已保存。");
+    });
 
     const okClose = host?.querySelector<HTMLButtonElement>('.ui-toast--ok button[aria-label="关闭通知"]');
-    act(() => okClose?.click());
-    expect(host?.querySelector(".ui-toast")).toBeNull();
+    await act(async () => okClose?.click());
+    await vi.waitFor(() => {
+      expect(host?.querySelector(".ui-toast")).toBeNull();
+    });
   });
 
 
@@ -63,6 +69,8 @@ describe("ToastContainer", () => {
 
     expect(component).not.toMatch(/from\s+["']glisse["']/u);
     expect(component).not.toContain("./glisseCompat");
+    expect(component).not.toMatch(/from\s+["']sonner["']/u);
+    expect(component).toContain('import("./toast/SonnerToaster")');
     expect(styles).toContain("background: var(--lg-glass);");
     expect(styles).toContain("backdrop-filter: blur(var(--lg-blur)) saturate(1.5);");
     expect(styles).not.toMatch(/#[0-9a-f]{3,8}\b/iu);
@@ -70,19 +78,30 @@ describe("ToastContainer", () => {
     expect(styles).toContain("width: 44px;");
   });
 
-  it("keeps danger messages visible longer than success messages", () => {
+  it("keeps danger messages visible longer than success messages", async () => {
     vi.useFakeTimers();
     mount();
     act(() => {
       toast("已保存。", "ok");
       toast("没有保存成功。", "danger");
     });
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    await act(async () => { await Promise.resolve(); });
 
-    act(() => { vi.advanceTimersByTime(5100); });
-    expect(host?.querySelector(".ui-toast--ok")).toBeNull();
+    await vi.waitFor(() => {
+      expect(host?.querySelector(".ui-toast--ok")).not.toBeNull();
+      expect(host?.querySelector(".ui-toast--danger")).not.toBeNull();
+    }, { interval: 50, timeout: 2000 });
+
+    await act(async () => { await vi.advanceTimersByTimeAsync(5100); });
+    await vi.waitFor(() => {
+      expect(host?.querySelector(".ui-toast--ok")).toBeNull();
+    }, { interval: 50, timeout: 2000 });
     expect(host?.querySelector(".ui-toast--danger")).not.toBeNull();
 
-    act(() => { vi.advanceTimersByTime(3000); });
-    expect(host?.querySelector(".ui-toast--danger")).toBeNull();
+    await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
+    await vi.waitFor(() => {
+      expect(host?.querySelector(".ui-toast--danger")).toBeNull();
+    }, { interval: 50, timeout: 2000 });
   });
 });

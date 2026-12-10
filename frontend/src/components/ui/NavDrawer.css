@@ -1,0 +1,4 @@
+.pd-navdrawer__overlay { position: fixed; inset: 0; background: var(--bg-overlay); }
+.pd-navdrawer__content { position: fixed; inset-block: 0; inset-inline-start: 0; width: min(320px, 86vw); max-width: 86vw; }
+.pd-navdrawer__surface { display: block; height: 100dvh; padding-top: var(--safe-top); border-radius: 0 var(--r-xl) var(--r-xl) 0; overflow-y: auto; }
+.pd-navdrawer__title { margin: 0; padding: var(--s-4); font-size: var(--fs-lg); line-height: var(--lh-lg); font-weight: var(--fw-semibold); color: var(--text-1); }
