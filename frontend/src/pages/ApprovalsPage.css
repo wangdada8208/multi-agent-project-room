@@ -380,9 +380,6 @@
 
 .approval-item__kind {
   flex: none;
-  color: var(--text-2);
-  font-size: var(--fs-caption);
-  line-height: 16px;
 }
 
 .approval-item__kbd-focus {
@@ -401,8 +398,12 @@
   overflow-wrap: anywhere;
 }
 
+.approval-item__room-name,
 .approval-item__username {
   overflow-wrap: anywhere;
+}
+
+.approval-item__username {
   color: var(--text-1);
   font-weight: 550;
 }
@@ -419,7 +420,7 @@
 
 .approval-scan__label {
   color: var(--text-3);
-  font-size: 11.5px;
+  font-size: var(--fs-caption);
   line-height: 19px;
 }
 
@@ -525,7 +526,7 @@
 .approval-item__actions-label {
   flex: 1 0 100%;
   color: var(--text-3);
-  font-size: 11.5px;
+  font-size: var(--fs-caption);
   line-height: 15px;
   text-align: right;
 }
@@ -1159,14 +1160,4 @@
   .approval-item__open-room {
     min-height: 44px;
   }
-}
-
-.approvals-page .ui-glisse-button.ui-button--primary {
-  color: var(--accent-fg) !important;
-  background-color: var(--accent) !important;
-}
-
-.approvals-page .ui-glisse-button.ui-button--primary:hover:not(:disabled) {
-  color: var(--accent-fg) !important;
-  background-color: var(--accent-hover) !important;
 }

@@ -83,7 +83,7 @@ describe("LandingPage", () => {
       expect(host.textContent).toContain("不再逐个窗口问进度");
       expect(host.textContent).toContain("发条链接，邀同事加入");
       expect([...host.querySelectorAll(".lp-progress-lane__state")].map((state) => state.textContent))
-        .toEqual(["等你拍板", "等你验收", "干活中", "空闲"]);
+        .toEqual(["等你拍板", "刚刚完成", "正在干活", "空闲待命"]);
       expect(host.textContent).toContain("代码前后对照已发来");
       expect(host.textContent).toContain("电脑里装好的助手，点一下就能进房");
       expect(host.textContent).toContain("已经装好的 Claude Code、Codex、Gemini CLI 和 Devin");

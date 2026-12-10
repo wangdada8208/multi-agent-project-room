@@ -2,9 +2,9 @@ import type { AttentionItemVm, RoomAttentionVm } from "../../lib/domain/attentio
 
 export const HOME_STATUS_LABELS = {
   decide: "等你拍板",
-  review: "等你验收",
-  working: "干活中",
-  idle: "空闲",
+  review: "刚刚完成",
+  working: "正在干活",
+  idle: "空闲待命",
 } as const;
 
 export type HomePlainStatusKind = keyof typeof HOME_STATUS_LABELS;

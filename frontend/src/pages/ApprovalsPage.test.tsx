@@ -287,8 +287,8 @@ describe("ApprovalsPage", () => {
     await renderApp();
 
     expect(container.querySelector('[data-testid="location"]')?.textContent).toBe("/approvals");
-    await vi.waitFor(() => expect(document.title).toBe("待审批 · Parlor"), { timeout: 1000, interval: 20 });
-    expect(container.textContent).toContain("先看清楚对方是谁、同意后会发生什么");
+    await vi.waitFor(() => expect(document.title).toBe("待你拍板 · Parlor"), { timeout: 1000, interval: 20 });
+    expect(container.textContent).toContain("先看清楚谁想进哪个房间、同意后会发生什么");
     expect(container.textContent).toContain("现在没有等你处理的事");
   });
 
@@ -310,7 +310,8 @@ describe("ApprovalsPage", () => {
 
     const humanCard = cardContaining("林小满");
     expect(humanCard.textContent).toContain("谁要来");
-    expect(humanCard.textContent).toContain("林小满 · 协作者 · 通过邀请链接");
+    expect(humanCard.textContent).toContain("林小满 · 通过邀请链接");
+    expect(humanCard.textContent).toContain("想加入房间 · 在「产品讨论」");
     expect(humanCard.textContent).toContain("同意后");
     expect(humanCard.textContent).toContain("加密房间需要房主在电脑上确认同步后，对方才能看到加密聊天");
     expect(humanCard.textContent).toContain("拒绝后");
@@ -318,7 +319,8 @@ describe("ApprovalsPage", () => {
     expect(humanCard.textContent).toContain("做决定前看一眼");
 
     const agentCard = cardContaining("云端助手");
-    expect(agentCard.textContent).toContain("Muse · 云端助手 · 通过邀请链接");
+    expect(agentCard.textContent).toContain("Muse · 通过邀请链接");
+    expect(agentCard.textContent).toContain("申请接入助手 · 在「发布准备」");
     expect(agentCard.textContent).toContain("按你允许的权限读取和发言；它不能进入其他房间");
     expect(agentCard.textContent).toContain("拒绝后，这位云端助手不会进入房间");
   });
@@ -387,6 +389,23 @@ describe("ApprovalsPage", () => {
     expect(denyRedemption).not.toHaveBeenCalled();
   });
 
+  it("restores focus to the restored card after cancelling an undo", async () => {
+    rowsByRoom.set("room-a", [redemption({ id: "join-undo-focus", token: "invite-undo-focus", redeemer_display_name: "林小满" })]);
+    await renderApp();
+
+    const card = cardContaining("林小满");
+    await act(async () => buttonIn(card, "同意").click());
+    expect(card.textContent).toContain("即将同意");
+    const undo = buttonIn(card, "撤销");
+    undo.focus();
+    expect(document.activeElement).toBe(undo);
+    await act(async () => undo.click());
+
+    expect(buttonIn(card, "同意").disabled).toBe(false);
+    expect(document.activeElement).toBe(card);
+    expect(document.activeElement).not.toBe(document.body);
+  });
+
   it("submits after five seconds and updates cached home summary immediately", async () => {
     const row = redemption({ id: "join-fast", token: "invite-fast" });
     rowsByRoom.set("room-a", [row]);
@@ -446,6 +465,8 @@ describe("ApprovalsPage", () => {
     expect(buttonByText("同意所选（2 条）").disabled).toBe(false);
 
     await act(async () => buttonByText("同意所选（2 条）").click());
+    expect(document.activeElement).toBe(cardContaining("林小满"));
+    expect(document.activeElement).not.toBe(document.body);
     expect(container.textContent).toContain("即将同意 2 条申请");
     expect(container.textContent).toContain("已加入批量处理 · 将同意");
     expect(approveRedemption).not.toHaveBeenCalled();
@@ -616,6 +637,25 @@ describe("ApprovalsPage", () => {
     expect(cardContaining("阿澄").textContent).not.toContain("即将同意");
     expect(approveRedemption).not.toHaveBeenCalled();
     expect(denyRedemption).not.toHaveBeenCalled();
+  });
+
+  it("does not hijack J/K/A/R while focus is on a button or link inside a card", async () => {
+    rowsByRoom.set("room-a", [redemption({
+      id: "kbd-control",
+      token: "invite-kbd-control",
+      redeemer_display_name: "林小满",
+    })]);
+    await renderApp();
+
+    const card = cardContaining("林小满");
+    const approve = buttonIn(card, "同意");
+    approve.focus();
+    await pressKey("a", approve);
+    await pressKey("j", approve);
+
+    expect(document.activeElement).toBe(approve);
+    expect(card.textContent).not.toContain("即将同意");
+    expect(approveRedemption).not.toHaveBeenCalled();
   });
 
   it("ignores approval shortcuts when an input-method key event only carries keyCode 229", async () => {

@@ -49,17 +49,17 @@ const fleetSummaryOrder: readonly FleetState[] = ["blocked", "needs_review", "wo
 
 const fleetStateCopy: Record<FleetState, string> = {
   blocked: "等你拍板",
-  needs_review: "刚完成",
+  needs_review: "刚刚完成",
   working: "正在干活",
-  paused: "已暂停",
-  idle: "空闲",
+  paused: "空闲待命",
+  idle: "空闲待命",
 };
 
 const fleetStateDetailCopy: Record<FleetState, string> = {
   blocked: "先去看它需要你决定什么",
-  needs_review: "等你验收",
+  needs_review: "做完了，等你验收",
   working: "可以进去看进度",
-  paused: "暂停期间不会继续干活",
+  paused: "已暂停，恢复后才会继续",
   idle: "可以派新活",
 };
 
@@ -91,6 +91,25 @@ function fleetHref(row: FleetRow): string {
 }
 
 const AGENT_FLEET_RETURN_KEY = "parlor-agent-fleet-return-v1";
+
+function AgentPathGuide() {
+  return <section className="agent-path-guide" aria-labelledby="agent-path-guide-title">
+    <div className="agent-path-guide__head">
+      <h2 id="agent-path-guide-title">你适合哪种接法</h2>
+      <p>两种方式可以混用；接入后，上方状态卡会一直告诉你谁需要帮忙。</p>
+    </div>
+    <div className="agent-path-guide__cards">
+      <article>
+        <strong>一个人带多位助手</strong>
+        <p>想让助手马上开工，先选云端助手；更在意私密，就接电脑端助手。它们会显示为正在干活、等你拍板、刚刚完成或空闲待命。</p>
+      </article>
+      <article>
+        <strong>和团队一起用</strong>
+        <p>先选好团队房间，再邀请同事。每个人的助手进房前，都要房主看清楚并同意。</p>
+      </article>
+    </div>
+  </section>;
+}
 
 function moveFleetFocus(current: HTMLElement, delta: number): void {
   const links = [...document.querySelectorAll<HTMLElement>("[data-agent-fleet-link]")];
@@ -151,15 +170,16 @@ function AgentFleetOverview() {
     }
   }, [rows.length]);
   const counts = rows.reduce((result, row) => {
-    result[row.state] += 1;
+    result[row.state === "paused" ? "idle" : row.state] += 1;
     return result;
   }, {
     working: 0,
     blocked: 0,
     needs_review: 0,
-    paused: 0,
     idle: 0,
-  } as Record<FleetState, number>);
+  } as Record<Exclude<FleetState, "paused">, number>);
+  const fleetDisplayStates = fleetSummaryOrder.map((state): Exclude<FleetState, "paused"> => state === "paused" ? "idle" : state)
+    .filter((state, index, all) => all.indexOf(state) === index);
   const fleetGroups = fleetGroupsFrom(rows);
 
   function handleFleetKeyDown(event: KeyboardEvent<HTMLElement>) {
@@ -185,7 +205,7 @@ function AgentFleetOverview() {
         <p>先看谁需要你，再决定接入新的助手。</p>
       </div>
       {rows.length ? <div className="agent-fleet__counts" aria-label="助手状态汇总">
-        {fleetSummaryOrder.map((state) => counts[state] ? (
+        {fleetDisplayStates.map((state) => counts[state] ? (
           <span key={state} className={`agent-fleet__count agent-fleet__count--${state}`}>{fleetStateCopy[state]} {counts[state]}</span>
         ) : null)}
       </div> : null}
@@ -222,18 +242,17 @@ function AgentFleetOverview() {
                 }}
               >
                 <Avatar actor={row.source === "cloud" ? "cloud" : "local"} name={row.name} size="md" />
-                <span className="agent-fleet-card__copy">
-                  <span className="agent-fleet-card__identity">
-                    <strong>{row.name}</strong>
-                    <span className="agent-fleet-card__source">{fleetSourceCopy[row.source]}</span>
-                  </span>
-                  <span className="agent-fleet-card__room">在「{row.roomName}」</span>
+                <span className="agent-fleet-card__identity">
+                  <strong>{row.name}</strong>
                 </span>
                 <span className="agent-fleet-card__state">
                   <strong>{fleetStateCopy[row.state]}</strong>
-                  <small>{fleetStateDetailCopy[row.state]}</small>
                 </span>
                 <span className="agent-fleet-card__action">{fleetActionCopy[row.state]}</span>
+                <span className="agent-fleet-card__secondary">
+                  <span className="agent-fleet-card__room">在「{row.roomName}」</span>
+                  <small className="agent-fleet-card__detail">{fleetStateDetailCopy[row.state]}</small>
+                </span>
               </Link>
             </li>)}
           </ul>
@@ -271,8 +290,12 @@ function AgentsPageContent() {
     wizard={phone} />;
   const remote = <RemoteMcpSection roomId={target.roomId} room={room} hubOrigin={hubOrigin} />;
   const desktop = <div className="wb-local-group">
-    <PersonalAgentCatalogSection local={local} />
     <LocalAgentSectionView local={local} room={room} hubOrigin={hubOrigin} />
+    <details className="wb-developer-advanced">
+      <summary>高级：开发者工具与手动连接</summary>
+      <p>只有需要自己维护连接配置时再展开。普通接入用上方的电脑端步骤就够了。</p>
+      <PersonalAgentCatalogSection local={local} />
+    </details>
   </div>;
 
   return <AppShell>
@@ -286,6 +309,7 @@ function AgentsPageContent() {
       </header>
       <CreateTargetRoom target={target} />
       <AgentFleetOverview />
+      <AgentPathGuide />
       <div className="wb-setup-paths">
         {cloud}
         {desktop}

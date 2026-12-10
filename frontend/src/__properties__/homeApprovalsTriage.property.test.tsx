@@ -158,7 +158,7 @@ describe("home and approvals triage plain-language properties", () => {
           </MemoryRouter>,
         );
         const pill = host.querySelector(".wb-room-card__status");
-        expect(["等你拍板", "等你验收", "干活中", "空闲"]).toContain(pill?.textContent?.replace(/ \d+$/u, ""));
+        expect(["等你拍板", "刚刚完成", "正在干活", "空闲待命"]).toContain(pill?.textContent?.replace(/ \d+$/u, ""));
         const text = stripInputs(host.textContent ?? "", [roomName, actorName]);
         expect(text).not.toMatch(jargon);
       }),
