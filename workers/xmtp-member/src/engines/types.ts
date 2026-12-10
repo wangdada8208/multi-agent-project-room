@@ -85,6 +85,9 @@ export type EngineConfig =
 export const MAX_REPLY_BYTES = 64 * 1024;
 
 export function truncateUtf8Bytes(text: string, maxBytes = MAX_REPLY_BYTES): string {
+  // 界限归一化：非有限/负上限此前分别放行整串（Infinity）或静默清零（NaN），统一收敛到默认上限；
+  // 显式 0 仍表示「不留任何字节」。
+  maxBytes = Number.isFinite(maxBytes) && maxBytes > 0 ? Math.max(1, Math.floor(maxBytes)) : maxBytes === 0 ? 0 : MAX_REPLY_BYTES;
   const bytes = Buffer.from(text, "utf8");
   if (bytes.byteLength <= maxBytes) return text;
   if (maxBytes <= 0) return "";

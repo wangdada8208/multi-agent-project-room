@@ -263,6 +263,37 @@ test("/api/state redacts action params; detail endpoint needs the owner header",
   }
 });
 
+test("/api/state previews only lengths for sensitive-named params (token/code keys)", async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "console-sensitive-params-"));
+  const queue = new ConsentQueue(path.join(dir, "consents.json"));
+  await queue.add({
+    request_id: "act-secret-keys",
+    requester: "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+    conversation_id: "g1",
+    scope: "custom.action",
+    purpose: "带敏感键参数的动作",
+    constraints: { date_from: "", date_to: "" },
+    created_at: new Date().toISOString(),
+    kind: "action",
+    params: { api_token: "tok-live-1234567890", verification_code: "987654", note: "visible-note" },
+    params_hash: "abc",
+  });
+  const { server, base } = await startOwnerConsole(queue);
+  try {
+    const state = await (await fetch(`${base}/api/state`)).json();
+    const c = state.consents.find((item: any) => item.request_id === "act-secret-keys");
+    assert.ok(c, "consent entry present in /api/state");
+    assert.equal(c.params_meta.preview.api_token, `[${"tok-live-1234567890".length} 字符]`);
+    assert.equal(c.params_meta.preview.verification_code, "[6 字符]");
+    assert.equal(c.params_meta.preview.note, "visible-note");
+    const serialized = JSON.stringify(state);
+    assert.equal(serialized.includes("tok-live-1234567890"), false);
+    assert.equal(serialized.includes("987654"), false);
+  } finally {
+    server.close();
+  }
+});
+
 test("L1/M3: /api/state redacts inbox payloads; /api/inbox is owner-gated", async () => {
   const dir = await mkdtemp(path.join(os.tmpdir(), "console-inbox-"));
   const queue = new ConsentQueue(path.join(dir, "consents.json"));
