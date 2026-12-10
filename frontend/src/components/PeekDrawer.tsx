@@ -40,7 +40,7 @@ export function PeekDrawer({ open, item, onClose, onApprove, onReject, onLater }
 }) {
   if (!item) return null;
   return (
-    <Drawer open={open} onClose={onClose} title="速览">
+    <Drawer open={open} onClose={onClose} title="速览" className="wb-peek-drawer">
       <div className="wb-peek">
         {item.locked ? (
           <p className="wb-peek__locked" role="status">
