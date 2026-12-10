@@ -1,0 +1,156 @@
+import { Pin } from "lucide-react";
+import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { currentUnlockedXmtpIdentity, currentUnlockedXmtpKey, subscribeSessionInvalidation } from "../../lib/xmtpUnlockSession";
+import type { Room } from "../../types/chat";
+import type { HomePlainStatusKind } from "../home/plainStatus";
+import { EmptyState } from "../ui/EmptyState";
+import { PaperIcon } from "../ui/PaperIcon";
+import { StatusDot } from "../ui/StatusDot";
+import { railBadgeFor } from "./railBadges";
+import { railHue, railInitial } from "./railHue";
+
+export interface ShellRoom {
+  room: Room; status: HomePlainStatusKind; pinned: boolean; unread: number;
+}
+
+interface ShellSidebarProps {
+  rooms: ShellRoom[]; paletteOpen: boolean; usesCommandKey: boolean;
+  onOpenPalette: (button: HTMLButtonElement) => void; onNavigate?: () => void;
+  navigation: ReactNode; renderRoomLink: (room: Room, children: ReactNode) => ReactNode; account: ReactNode;
+}
+
+export function ShellSidebar({
+  rooms, paletteOpen, usesCommandKey, onOpenPalette, onNavigate, navigation, renderRoomLink, account,
+}: ShellSidebarProps) {
+  function closeOnLink(event: MouseEvent<HTMLElement>) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return;
+    if (event.target instanceof Element && event.target.closest("a[href]")) onNavigate?.();
+  }
+
+  return (
+    <aside className="app-rail" data-section="nav" onClickCapture={closeOnLink}>
+      <Link to="/home" className="app-rail__brand" title="Parlor 首页">
+        <PaperIcon name="mark" size={20} /><strong>Parlor</strong>
+      </Link>
+      <nav className="app-rail__nav" aria-label="主导航">
+        <button
+          type="button"
+          className="app-rail__quick-jump pd-row"
+          aria-haspopup="dialog"
+          aria-expanded={paletteOpen}
+          aria-keyshortcuts={usesCommandKey ? "Meta+K" : "Control+K"}
+          onClick={(event) => onOpenPalette(event.currentTarget)}
+        >
+          <PaperIcon name="search" size={15} />
+          <span>搜索</span>
+          <kbd className="pd-kbd" aria-hidden="true">{usesCommandKey ? "⌘K" : "Ctrl K"}</kbd>
+        </button>
+        {navigation}
+      </nav>
+      <nav className="app-rail__rooms" aria-label="房间">
+        <h2 className="pd-row pd-section-label">
+          <span>房间</span>
+          <span className="pd-row__actions">
+            <Link to="/setup" aria-label="新建房间" title="新建房间"><PaperIcon name="plus" size={14} /></Link>
+          </span>
+        </h2>
+        {rooms.length === 0 && <EmptyState scene="room" title="还没有房间" className="app-rail__empty" />}
+        {rooms.map(({ room, status, pinned, unread }) => {
+          const badge = railBadgeFor(status, pinned, unread);
+          return renderRoomLink(room, <>
+            <span className={`app-rail__avatar app-rail__avatar--h${railHue(room.id)}`} aria-hidden="true">
+              {railInitial(room.name)}
+              <StatusDot kind={badge.dotKind} className={`app-rail__dot app-rail__dot--${status}`} />
+            </span>
+            {pinned && <Pin size={12} aria-hidden="true" />}
+            <strong>{room.name}</strong>
+            <span className={`app-rail__status-pill app-rail__status-pill--${status}`} data-tone={badge.tone} title={pinned ? "已置顶" : undefined}>
+              <span>{badge.pillLabel}</span>
+              {unread > 0 && <span aria-label={`${unread} 条未读`}> {unread > 99 ? "99+" : unread}</span>}
+            </span>
+          </>);
+        })}
+      </nav>
+      <div className="app-rail__me">{account}</div>
+    </aside>
+  );
+}
+
+type RoomMarkers = ReadonlyMap<string, Pick<ShellRoom, "pinned" | "unread">>;
+const emptyMarkers: RoomMarkers = new Map();
+
+export function useRailRoomMarkers(rooms: readonly Room[], userId?: string): RoomMarkers {
+  const roomScopes = JSON.stringify(rooms.map(({ id, transport }) => [id, transport === "xmtp"]));
+  const xmtpIdentity = userId ? currentUnlockedXmtpIdentity() : null;
+  const [local, setLocal] = useState<{ userId: string; markers: RoomMarkers }>();
+  const [encrypted, setEncrypted] = useState<{ userId: string; identity: object; markers: RoomMarkers }>();
+
+  useEffect(() => {
+    if (!userId) return;
+    const identity = userId;
+    const scopes: [id: string, encrypted: boolean][] = JSON.parse(roomScopes);
+    if (!scopes.length) return;
+    let mounted = true;
+    let generation = 0;
+
+    async function refresh() {
+      const revision = ++generation;
+      const storedKeys = Object.keys(localStorage);
+      const storedRooms = scopes.filter(([roomId]) =>
+        storedKeys.some((key) => key.startsWith(`mapr-draft-v1:${roomId}-localprefs:`)));
+      if (!storedRooms.length) {
+        setLocal(undefined);
+        setEncrypted(undefined);
+        return;
+      }
+      const { getLocalPrefs } = await import("../../lib/localPrefs");
+      const plainScopes = storedRooms.filter(([, isEncrypted]) => !isEncrypted);
+      const encryptedScopes = storedRooms.filter(([, isEncrypted]) => isEncrypted);
+      const xmtpKey = xmtpIdentity === currentUnlockedXmtpIdentity() ? currentUnlockedXmtpKey() : null;
+      const plainKey = plainScopes.length
+        ? await import("../../lib/secureLocalText").then((module) => module.unencryptedMaterialForIdentity(identity))
+        : null;
+      const xmtpAddress = xmtpKey && encryptedScopes.length
+        ? await import("../../lib/xmtpLocalIdentity").then((module) => module.inboxAddress(xmtpKey))
+        : null;
+      if (!mounted || revision !== generation) return;
+      async function read(entries: typeof scopes, identityAddress: string, material: string) {
+        const markers = new Map<string, Pick<ShellRoom, "pinned" | "unread">>();
+        for (const [roomId] of entries) {
+          const records = await getLocalPrefs({ roomId, identityAddress }, material);
+          const pinned = records.some((record) => record.roomId === roomId && record.kind === "homePin");
+          const unread = records.filter((record) => record.roomId === roomId && record.kind === "unread" && record.messageId).length;
+          if (pinned || unread) markers.set(roomId, { pinned, unread });
+        }
+        return markers;
+      }
+      const [markers, xmtpMarkers] = await Promise.all([
+        plainKey ? read(plainScopes, identity, plainKey) : emptyMarkers,
+        xmtpKey && xmtpAddress && currentUnlockedXmtpIdentity() === xmtpIdentity
+          ? read(encryptedScopes, xmtpAddress, xmtpKey) : emptyMarkers,
+      ]);
+      if (!mounted || revision !== generation) return;
+      setLocal({ userId: identity, markers });
+      if (xmtpIdentity && currentUnlockedXmtpIdentity() === xmtpIdentity) {
+        setEncrypted({ userId: identity, identity: xmtpIdentity, markers: xmtpMarkers });
+      }
+    }
+
+    const reload = () => void refresh().catch(() => {});
+    reload();
+    window.addEventListener("parlor:local-prefs-changed", reload);
+    window.addEventListener("storage", reload);
+    const unsubscribe = subscribeSessionInvalidation(() => setEncrypted(undefined));
+    return () => {
+      mounted = false;
+      unsubscribe();
+      window.removeEventListener("parlor:local-prefs-changed", reload);
+      window.removeEventListener("storage", reload);
+    };
+  }, [userId, roomScopes, xmtpIdentity]);
+
+  const plainRooms = local && local.userId === userId ? local.markers : emptyMarkers;
+  return encrypted && encrypted.userId === userId && encrypted.identity === xmtpIdentity
+    ? new Map([...plainRooms, ...encrypted.markers]) : plainRooms;
+}
