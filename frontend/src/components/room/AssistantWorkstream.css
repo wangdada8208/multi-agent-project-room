@@ -1,7 +1,7 @@
 .wb-assistant-workstream {
   position: relative;
   isolation: isolate;
-  width: min(calc(100% - 32px), calc(var(--composer-max) + 48px));
+  width: min(calc(100% - 32px), var(--lane-w));
   margin: 0 auto 6px;
   overflow: hidden;
   border-radius: 18px;
@@ -11,14 +11,6 @@
 .wb-assistant-workstream,
 .wb-assistant-workstream * {
   box-sizing: border-box;
-}
-
-.wb-assistant-workstream__glass {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  border-radius: inherit;
-  pointer-events: none;
 }
 
 .wb-assistant-workstream__content {
@@ -61,7 +53,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   min-width: 0;
-  border-block-start: 1px solid var(--border-1);
+  box-shadow: inset 0 0.5px var(--border-1);
 }
 
 .wb-assistant-workstream__lane {
@@ -72,7 +64,7 @@
   min-height: 66px;
   padding: 7px 9px;
   border: 0;
-  border-inline-start: 1px solid var(--border-1);
+  box-shadow: inset 0.5px 0 var(--border-1);
   border-radius: 0;
   background: transparent;
   color: var(--text-1);
@@ -83,7 +75,7 @@
 }
 
 .wb-assistant-workstream__lane:first-child {
-  border-inline-start: 0;
+  box-shadow: none;
 }
 
 .wb-assistant-workstream__lane:hover {
@@ -213,7 +205,7 @@
   margin-top: 1px;
   padding: 4px 10px;
   border: 0;
-  border-block-start: 1px solid var(--border-1);
+  box-shadow: inset 0 0.5px var(--border-1);
   border-radius: 0;
   background: transparent;
   color: var(--text-1);
@@ -244,8 +236,8 @@
   .wb-assistant-workstream__lane {
     min-height: 68px;
     padding: 8px 9px;
-    border-inline-start: 0;
-    border-block-start: 1px solid var(--border-1);
+    box-shadow: none;
+    box-shadow: inset 0 0.5px var(--border-1);
   }
 
   .wb-assistant-workstream__lane:first-child {

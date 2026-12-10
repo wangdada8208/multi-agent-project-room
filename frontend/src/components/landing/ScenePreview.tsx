@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from "react";
+import { useState, type CSSProperties, type KeyboardEvent } from "react";
 import { Glass } from "glisse";
 import "../ui/glisseCompat";
 import { ArrowUp, AtSign, Check, Lock, ShieldCheck } from "lucide-react";
@@ -226,10 +226,14 @@ export function ScenePreview() {
         ))}
       </div>
 
-      <div className="lp-hero-stage" id="lp-scenario-panel" role="tabpanel" aria-labelledby={`lp-scenario-tab-${scenario}`}>
-        <Glass variant="regular" className="lp-stage-glass" aria-hidden="true" />
-        <div className="lp-stage-glow" aria-hidden="true" />
-
+      <Glass
+        variant="clear"
+        id="lp-scenario-panel"
+        role="tabpanel"
+        aria-labelledby={`lp-scenario-tab-${scenario}`}
+        className="lp-hero-stage lp-stage-glass"
+        style={{ "--lg-glass-dispersion": "0.5", "--lg-rim-shine": "0.45" } as CSSProperties}
+      >
         <div className="lp-desktop-window lp-product-window">
           <div className="lp-macbar">
             <TrafficLights />
@@ -345,7 +349,7 @@ export function ScenePreview() {
             </aside>
           </div>
         </div>
-      </div>
+      </Glass>
     </div>
   );
 }

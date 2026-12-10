@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { LoaderCircle } from "lucide-react";
-import { Glass } from "glisse";
+import { motion, useReducedMotion } from "motion/react";
+import "../ui/DockCard.css";
 import "../ui/glisseCompat";
 import type { PendingRequest } from "../../lib/domain/pendingRequests";
 import {
@@ -19,6 +20,7 @@ export interface InlineDecisionCardProps {
   busy: boolean;
   encrypted: boolean;
   syncingName?: string;
+  variant?: "timeline" | "dock";
   error?: string;
   onDecide: (request: PendingRequest, allow: boolean) => void;
 }
@@ -44,10 +46,12 @@ function detailFacts(request: PendingRequest, encrypted: boolean): Array<[string
   ];
 }
 
-export function InlineDecisionCard({ request, canDecide, busy, encrypted, syncingName, error = "", onDecide }: InlineDecisionCardProps) {
+export function InlineDecisionCard({ request, canDecide, busy, encrypted, syncingName, error = "", onDecide, variant = "timeline" }: InlineDecisionCardProps) {
   const syncing = decisionSyncingMatches(request, syncingName);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const detailsId = useId();
+  const reducedMotion = useReducedMotion();
+  const dock = variant === "dock";
 
   useEffect(() => {
     if (!syncing) clearApprovedDecisionKey(request);
@@ -61,9 +65,10 @@ export function InlineDecisionCard({ request, canDecide, busy, encrypted, syncin
   const applicantKind = request.kind === "agent" ? "云端助手" : "协作者";
   const title = request.kind === "agent" ? `${request.displayName} 想使用助手席位` : `${request.displayName} 想加入房间`;
 
-  return <section className={`wb-decision-card${syncing ? " wb-decision-card--syncing" : ""}`}
-    aria-label={`${request.displayName}的加入申请`} data-stream-kind="decision" data-redemption-key={redemptionRequestKey(request)}>
-    <Glass variant="regular" className="wb-decision-card__glass" aria-hidden />
+  return <section className={`wb-decision-card${syncing ? " wb-decision-card--syncing" : ""} ${dock ? "wb-decision-card--dock pd-dock pd-dock--attention" : "wb-decision-card--timeline"}`}
+    role={dock ? "region" : undefined} data-beam={dock && canDecide && !syncing}
+    data-glass-scope={dock ? "chrome" : undefined}
+    aria-label={dock ? "等你拍板" : `${request.displayName}的加入申请`} data-stream-kind="decision" data-redemption-key={redemptionRequestKey(request)}>
     <div className="wb-decision-card__main">
       <Avatar actor={request.kind === "agent" ? "cloud" : "human"} name={request.displayName} />
       <div className="wb-decision-card__copy">
@@ -81,23 +86,27 @@ export function InlineDecisionCard({ request, canDecide, busy, encrypted, syncin
             <strong>{title}</strong>
             <p>{glanceText(request, encrypted)}</p>
             <small>{applicantKind} · 通过邀请链接</small>
-            <button
-              type="button"
-              className="wb-decision-card__details-toggle"
-              aria-expanded={detailsOpen}
-              aria-controls={detailsId}
-              onClick={() => setDetailsOpen((open) => !open)}
-            >
-              {detailsOpen ? "收起详情" : "看详情"}
-            </button>
-            {detailsOpen ? <p className="wb-decision-card__details" id={detailsId}>
-              {detailFacts(request, encrypted).map(([term, description]) => (
-                <span className="wb-decision-card__fact" key={term}>
-                  <span className="wb-decision-card__fact-term">{term}</span>
-                  <span className="wb-decision-card__fact-copy">{description}</span>
-                </span>
-              ))}
-            </p> : null}
+            <motion.div layoutId={reducedMotion || !detailsOpen ? undefined : `wb-decision-detail-${redemptionRequestKey(request)}`}
+              layout={reducedMotion ? undefined : "size"}
+              transition={{ duration: reducedMotion ? 0 : 0.24, ease: [0.32, 0.72, 0, 1] }}>
+              <button
+                type="button"
+                className="wb-decision-card__details-toggle"
+                aria-expanded={detailsOpen}
+                aria-controls={detailsId}
+                onClick={() => setDetailsOpen((open) => !open)}
+              >
+                {detailsOpen ? "收起详情" : "看详情"}
+              </button>
+              {detailsOpen ? <p className="wb-decision-card__details" id={detailsId}>
+                  {detailFacts(request, encrypted).map(([term, description]) => (
+                    <span className="wb-decision-card__fact" key={term}>
+                      <span className="wb-decision-card__fact-term">{term}</span>
+                      <span className="wb-decision-card__fact-copy">{description}</span>
+                    </span>
+                  ))}
+                </p> : null}
+            </motion.div>
           </>
         )}
       </div>
@@ -105,7 +114,7 @@ export function InlineDecisionCard({ request, canDecide, busy, encrypted, syncin
 
     {!syncing && (canDecide ? (
       <div className="wb-decision-card__actions">
-        <Button variant="secondary" size="sm" disabled={busy} aria-label={`拒绝${request.displayName}加入`} onClick={() => decide(false)}>拒绝</Button>
+        <Button variant="ghost" size="sm" disabled={busy} aria-label={`拒绝${request.displayName}加入`} onClick={() => decide(false)}>拒绝</Button>
         <Button size="sm" disabled={busy} aria-label={`同意${request.displayName}加入`} onClick={() => decide(true)}>同意</Button>
       </div>
     ) : <p className="wb-decision-card__waiting" role="status">正在等房主处理</p>)}

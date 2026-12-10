@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useState } from "react";
-import { Glass } from "glisse";
+import { StatusDot } from "../ui/StatusDot";
+import { TextShimmer } from "../ui/TextShimmer";
 import "../ui/glisseCompat";
 import {
   assistantActivitySummaryText,
@@ -198,19 +199,23 @@ export function AssistantStatusStrip({ rows, onSelect, onStalledAction }: {
   const overflow = activity.rows.length - visible.length;
 
   return <div className="wb-assistant-strip" aria-label="助手状态">
-    <Glass variant="regular" className="wb-assistant-strip__glass" aria-hidden />
     {visible.map((row) => {
       const stateLabel = assistantWorkStateLabel[row.workState];
       const actionLabel = assistantWorkStateActionLabel[row.workState];
       const summary = assistantActivitySummaryText(row, activity.summariesLocked);
       return <button key={row.seatId} type="button"
-        className={`wb-assistant-strip__row wb-assistant-strip__row--${row.workState}`}
+        className={`pd-logrow wb-assistant-strip__row wb-assistant-strip__row--${row.workState}`}
         data-assistant-seat-id={row.seatId}
         aria-label={`${row.label} ${stateLabel}，${summary}，${actionLabel}`}
         onClick={() => onSelect(row)}>
-        <span className="wb-assistant-strip__mark" aria-hidden="true" />
+        <StatusDot kind={row.workState === "working" ? "working" : "attention"} />
         <span className="wb-assistant-strip__name">{row.label}</span>
-        <span className="wb-assistant-strip__state">{stateLabel}</span>
+        <span className="wb-assistant-strip__state">
+          {row.workState === "working" ? <>
+            <span className="sr-only">{stateLabel}</span>
+            <span aria-hidden="true"><TextShimmer text={stateLabel} active /></span>
+          </> : stateLabel}
+        </span>
         <span className="wb-assistant-strip__summary">{summary}</span>
       </button>;
     })}

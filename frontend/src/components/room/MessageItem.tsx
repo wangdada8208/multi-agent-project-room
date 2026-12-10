@@ -13,7 +13,7 @@ import { Tag } from "../ui/Tag";
 import { AssistantStatusStrip } from "./AssistantStatusStrip";
 import { ConclusionCard } from "./ConclusionCard";
 import { InlineDecisionCard } from "./InlineDecisionCard";
-import { MarkdownLite } from "./MarkdownLite";
+import { StreamMarkdown } from "./StreamMarkdown";
 import { EncryptedAttachmentMessage } from "./EncryptedAttachmentMessage";
 import "./MessageStream.css";
 
@@ -68,7 +68,7 @@ function readableMessageBody(content: string): { text: string; isAttachment: boo
   return { text: content, isAttachment: false };
 }
 
-export function MessageItem({ message, replyTo, owner, candidates, onReply, onPrefill, onAddToChecklist, onPin, onLater, pinned = false, continued = false }: {
+export function MessageItem({ message, replyTo, owner, candidates, onReply, onPrefill, onAddToChecklist, onPin, onLater, pinned = false, continued = false, nextContinued = false }: {
   message: DisplayMessage;
   replyTo?: DisplayMessage;
   owner?: boolean;
@@ -80,6 +80,7 @@ export function MessageItem({ message, replyTo, owner, candidates, onReply, onPr
   onLater?: (message: DisplayMessage, dueAt: number) => void;
   pinned?: boolean;
   continued?: boolean;
+  nextContinued?: boolean;
 }) {
   const [menu, setMenu] = useState(false);
   const [laterOpen, setLaterOpen] = useState(false);
@@ -110,7 +111,7 @@ export function MessageItem({ message, replyTo, owner, candidates, onReply, onPr
   const replyExcerpt = replyBody ? (replyBody.text.replace(/\s+/gu, " ").slice(0, 60) || "加密附件") : "";
 
   return (
-    <article className={`wb-message wb-message--${message.actor}${continued ? " wb-message--continued" : ""}${menu ? " wb-message--actions-open" : ""}`}
+    <article className={`wb-message wb-message--${message.actor}${continued ? " wb-message--continued" : ""}${nextContinued ? " wb-message--group-next" : ""}${menu ? " wb-message--actions-open" : ""}`}
       data-message-id={message.id}
       onContextMenu={(event) => { event.preventDefault(); setMenu(true); }}
       onPointerDown={(event) => {
@@ -127,7 +128,7 @@ export function MessageItem({ message, replyTo, owner, candidates, onReply, onPr
       onPointerLeave={() => { finishHold(); touchStart.current = null; }}>
       {continued
         ? <time className="wb-message__cont-time" dateTime={message.created_at} title={fullTime}>{time}</time>
-        : <Avatar actor={message.actor} name={name} />}
+        : <Avatar actor={message.actor} name={name} size="sm" />}
       <div className="wb-message__content">
         {continued ? <span className="sr-only">{name}</span> : (
           <header>
@@ -140,7 +141,7 @@ export function MessageItem({ message, replyTo, owner, candidates, onReply, onPr
         {message.replyToId && <div className="wb-quote">↩ 回复 {replyTo ? `${replyTo.sender_name || "一条消息"}：${replyExcerpt}` : "一条消息"}</div>}
         {conclusion
           ? <ConclusionCard content={body.text} author={name} candidates={candidates} onPrefill={onPrefill} />
-          : (!body.isAttachment || body.text.trim()) && <MarkdownLite text={body.text} candidates={candidates} />}
+          : (!body.isAttachment || body.text.trim()) && <StreamMarkdown text={body.text} candidates={candidates} />}
         <EncryptedAttachmentMessage message={message} senderLabel={name} />
         {conflicts.length > 0 && <Tag tone="warn">显式分歧标记</Tag>}
       </div>
@@ -179,17 +180,18 @@ export interface StreamItemDecisionActions {
   onDecide: (request: PendingRequest, allow: boolean) => void;
 }
 
-type MessageActionProps = Omit<ComponentProps<typeof MessageItem>, "message" | "replyTo" | "continued">;
+type MessageActionProps = Omit<ComponentProps<typeof MessageItem>, "message" | "replyTo" | "continued" | "nextContinued">;
 
-export function StreamItemView({ item, continued, replyTo, decisionActions, onAssistantStatusSelect, ...messageActions }: MessageActionProps & {
+export function StreamItemView({ item, continued, nextContinued, replyTo, decisionActions, onAssistantStatusSelect, ...messageActions }: MessageActionProps & {
   item: StreamItem;
   continued: boolean;
+  nextContinued?: boolean;
   replyTo?: DisplayMessage;
   decisionActions?: StreamItemDecisionActions;
   onAssistantStatusSelect?: (row: AssistantStatusRow) => void;
 }) {
   if (item.type === "message") {
-    return <MessageItem message={item.message} continued={continued} replyTo={replyTo} {...messageActions} />;
+    return <MessageItem message={item.message} continued={continued} nextContinued={nextContinued} replyTo={replyTo} {...messageActions} />;
   }
   if (item.type === "decision") {
     return <InlineDecisionCard request={item.request} canDecide={item.canDecide} syncingName={item.syncingName}

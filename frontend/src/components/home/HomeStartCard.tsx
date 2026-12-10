@@ -1,5 +1,4 @@
 import "../ui/glisseCompat";
-import { Glass } from "glisse";
 import { Bot, Check, Lock, Plus, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "../ui/Button";
@@ -19,8 +18,7 @@ export function HomeStartCard({
   eyebrow?: string;
 }) {
   return (
-    <section className={`wb-home-start${compact ? " wb-home-start--compact" : ""}`} aria-label="两步上手">
-      <Glass variant="regular" className="wb-glass-bg" aria-hidden="true" />
+    <section className={`wb-home-start pd-card${compact ? " wb-home-start--compact" : ""}`} aria-label="两步上手">
       <div className="wb-home-start__head">
         <div>
           <span className="wb-home-start__eyebrow">{eyebrow}</span>

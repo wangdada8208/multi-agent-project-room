@@ -253,10 +253,10 @@ describe("Wave 117C settings, helper, and login polish contracts", () => {
     expect(css).not.toMatch(/\.ui-card\s*\{[^}]*border:\s*1px/u);
   });
 
-  it("keeps login as a calm two-pane desktop composition that stacks and stays scrollable on small screens", async () => {
+  it("keeps the login card centered in one column and the page scrollable on small screens", async () => {
     const login = await cssSource("../pages/LoginPage.css");
     expect(login).toMatch(/\.wb-auth__center\s*\{[^}]*overflow:\s*auto/u);
-    expect(login).toMatch(/\.wb-auth__stage\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\) minmax\(360px, 424px\)/u);
+    expect(login).toMatch(/\.wb-auth__stage\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\);[^}]*justify-items:\s*center/u);
     expect(login).toContain("@media (max-width: 940px)");
     expect(login).toMatch(/\.wb-auth-intro__facts\s*\{[^}]*display:\s*none/u);
   });

@@ -1,4 +1,5 @@
-.wb-room.wb-paper-room { padding: 0; background: transparent; }
+.wb-room.wb-paper-room { position: relative; isolation: isolate; padding: 0; background: var(--bg-window); }
+.wb-paper-room .wb-room-body { position: relative; z-index: 1; }
 .wb-paper-room .wb-chat { flex: 1 1 0; min-height: 0; background: transparent; }
 .wb-paper-room .wb-room-head-wrap {
   position: relative;
@@ -9,9 +10,10 @@
 }
 .wb-paper-room .wb-room-head-wrap .wb-room-head {
   border: 0;
-  min-height: 56px;
+  min-height: var(--header-h);
   background: transparent;
   backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 .wb-paper-room .wb-room-head__content {
   width: 100%;
@@ -19,7 +21,10 @@
   padding: 0 12px 0 24px;
   gap: 5px;
 }
-.wb-paper-room .wb-room-head__title h1 { font-size: 14.5px; }
+.wb-paper-room .wb-room-head__glass { border-radius: 0; }
+.wb-paper-room .wb-room-head__title h1 { font-size: var(--fs-lg); font-weight: var(--fw-semibold); }
+.wb-paper-room .wb-checklist-toggle { background: transparent; box-shadow: none; }
+.wb-paper-room .wb-checklist-toggle:hover { background: var(--bg-hover); }
 .wb-paper-room .wb-encryption__badge { color: var(--text-3); padding-inline: 4px; }
 .wb-paper-room .wb-inspector-status-pill-wrap {
   position: relative;
@@ -95,12 +100,12 @@
   scroll-behavior: auto;
 }
 .wb-paper-room .wb-chat .wb-stream__inner {
-  width: min(660px, calc(100% - 34px));
-  padding: 16px 0;
-  gap: 0;
+  width: min(var(--lane-w), calc(100% - 48px));
+  padding: var(--fade-edge) 0;
+  gap: 2px;
 }
 .wb-paper-room .wb-stream__inner:not(.wb-stream__inner--virtual) { min-height: 100%; justify-content: flex-end; }
-.wb-paper-room .wb-chat .wb-stream__inner--virtual { padding: 6px 0; }
+.wb-paper-room .wb-chat .wb-stream__inner--virtual { padding-block: var(--fade-edge); }
 .wb-paper-room .wb-stream-jump { bottom: 12px; }
 .wb-stream-day { text-align: center; padding: 12px 0 8px; font-size: 12px; color: var(--text-3); }
 .wb-paper-room .wb-chat .wb-message {
@@ -110,22 +115,10 @@
   border: 0;
 }
 .wb-paper-room .wb-chat .wb-message--continued { padding-block: 0 4px; }
-.wb-paper-room .wb-message > .ui-avatar { --avatar-size: 28px; }
+.wb-paper-room .wb-message > .ui-avatar { --avatar-size: 24px; }
 .wb-paper-room .wb-message header .ui-tag { padding: 0; background: transparent; color: var(--text-3); font-size: 12px; }
 .wb-paper-room .wb-markdown { font-size: 14.5px; line-height: 1.7; }
 .wb-paper-room .wb-system { justify-content: flex-start; padding-inline-start: 42px; overflow-wrap: anywhere; }
-.wb-paper-room .wb-decision-card {
-  max-width: 540px;
-  margin: 11px 0 13px 42px;
-  width: calc(100% - 42px);
-  border: 0;
-  border-radius: 14px;
-  background: var(--paper-card);
-  box-shadow: var(--sh-lift);
-}
-.wb-paper-room .wb-decision-card__glass { display: none; }
-.wb-paper-room .wb-decision-card__eyebrow { color: var(--attn); }
-.wb-paper-room .wb-decision-card__copy > strong { font-size: 15.5px; }
 .wb-paper-room .encrypted-attachment-message { width: fit-content; max-width: min(100%, 320px); }
 .wb-paper-room .encrypted-attachment-message .encrypted-attachment-message__card {
   border: 0;
@@ -147,18 +140,10 @@
   justify-content: flex-start;
   overflow: visible;
 }
-.wb-paper-room .wb-room-dock::before {
-  content: "";
-  position: absolute;
-  inset: -14px 0 100%;
-  background: linear-gradient(to bottom, transparent, var(--bg-canvas));
-  opacity: .65;
-  pointer-events: none;
-}
 .wb-paper-room .wb-assistant-strip { max-width: 680px; padding-inline: 4px; border: 0; background: transparent; }
 .wb-paper-room .wb-assistant-strip__glass { display: none; }
 .wb-paper-room .wb-composer-wrap {
-  width: min(680px, calc(100% - 26px));
+  width: min(var(--lane-w), calc(100% - 48px));
   margin: 0 auto;
   padding: 3px 0 20px;
   border: 0;
@@ -167,12 +152,17 @@
 .wb-paper-room .wb-chat .wb-composer {
   display: block;
   border: 0;
-  border-radius: 14px;
-  background: transparent;
-  box-shadow: var(--sh-lift);
+  border-radius: var(--r-2xl);
+  overflow: visible;
+  box-shadow: var(--elev-raised);
+}
+.wb-paper-room .pd-composer::after {
+  background: none;
+  opacity: 1;
+  box-shadow: inset 0 0 0 0.5px var(--border-2);
 }
 .wb-paper-room .wb-composer .composer-attachment-dock__note { display: none; }
-.wb-paper-room .wb-composer .wb-composer__input { display: block; width: 100%; min-height: 41px; height: auto; padding: 12px 14px 0; line-height: 23px; }
+.wb-paper-room .wb-composer .wb-composer__input { display: block; width: 100%; min-height: calc(2lh + 8px); max-height: 13rem; height: auto; padding: 12px 14px 0; line-height: var(--lh-chat); }
 .wb-paper-room .wb-composer__bar { display: flex; flex-wrap: nowrap; min-width: 0; gap: 3px; padding: 5px 10px 8px; }
 .wb-paper-room .wb-composer__bar > .wb-mention-trigger { display: grid; }
 .wb-paper-room .composer-intent {
@@ -213,7 +203,7 @@
 .wb-paper-room .wb-composer-notice { margin: 0; }
 
 @media (max-width: 1023px) {
-  .wb-paper-room .wb-composer .wb-composer__input { min-height: 44px; }
+  .wb-paper-room .wb-composer .wb-composer__input { min-height: 44px; font-size: max(var(--fs-chat), 16px); }
 }
 
 @media (max-width: 1100px) {
@@ -235,11 +225,8 @@
   .wb-paper-room .wb-room-head .wb-encryption__badge { min-width: 44px; min-height: 44px; padding-inline: 4px; }
   .wb-paper-room .wb-encryption__label-short { display: inline; font-size: 11px; }
   .wb-paper-room .wb-encryption__label-full { display: none; }
-  .wb-paper-room .wb-chat .wb-stream__inner { width: calc(100% - 24px); padding: 8px 0 12px; }
+  .wb-paper-room .wb-chat .wb-stream__inner { width: calc(100% - 24px); }
   .wb-paper-room .wb-chat .wb-message { gap: 8px; }
-  .wb-paper-room .wb-decision-card { margin-inline-start: 0; width: 100%; }
-  .wb-paper-room .wb-room-dock { background: var(--bg-canvas); }
-  .wb-paper-room .wb-room-dock::before { content: none; }
   .wb-paper-room .wb-mobile-command-deck { position: relative; inset: auto; margin: 0 8px; }
   .wb-paper-room .wb-composer-wrap { width: calc(100% - 20px); padding-bottom: calc(8px + var(--safe-bottom)); }
   .wb-paper-room .wb-composer__hint { display: none; }

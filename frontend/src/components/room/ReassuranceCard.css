@@ -1,4 +1,4 @@
-.wb-reassurance { display: grid; gap: 12px; padding: 14px; border-radius: var(--r-lg); background: var(--ok-bg); border: 1px solid var(--ok-border); }
+.wb-reassurance { display: grid; gap: 12px; padding: 14px; border-radius: var(--r-lg); background: var(--ok-bg); box-shadow: var(--ring-hair); }
 .wb-reassurance__head { display: flex; gap: 10px; align-items: flex-start; }
 .wb-reassurance__mark { flex: none; color: var(--ok); display: inline-flex; margin-top: 2px; }
 .wb-reassurance__mark--pending { color: var(--text-3); }
@@ -6,7 +6,7 @@
 .wb-reassurance__head p { margin: 2px 0 0; font-size: var(--fs-sm); line-height: var(--lh-sm); color: var(--text-2); }
 .wb-reassurance__checked { color: var(--text-3) !important; font-size: var(--fs-caption) !important; }
 .wb-reassurance__members { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
-.wb-reassurance__members li { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: var(--r-full); background: var(--bg-surface); border: 1px solid var(--border-1); font-size: var(--fs-sm); color: var(--text-1); }
+.wb-reassurance__members li { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: var(--r-full); background: var(--bg-surface); box-shadow: var(--ring-hair); font-size: var(--fs-sm); color: var(--text-1); }
 .wb-reassurance__advanced summary { cursor: pointer; font-size: var(--fs-sm); color: var(--text-2); min-height: 44px; display: inline-flex; align-items: center; }
 .wb-reassurance__advanced summary:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--r-sm); }
 .wb-reassurance__advanced p { margin: 4px 0 0; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-3); font-family: var(--font-mono-compact); }

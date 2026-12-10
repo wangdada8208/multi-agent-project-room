@@ -1,6 +1,6 @@
 import { AppQueryProvider } from "../lib/appQueryClient";
 import "../components/ui/glisseCompat";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronDown } from "lucide-react";
@@ -12,6 +12,7 @@ import { HomeStartCard } from "../components/home/HomeStartCard";
 import { HomeSnoozeUndoBar, type HomeTriageSelectionState, type SnoozeUndoState } from "../components/home/HomeSnoozeUndoBar";
 import { roomMatchesSearch } from "../components/home/roomSearch";
 import { WorkspaceMotion } from "../components/motion";
+import { EmptyState } from "../components/ui/EmptyState";
 import { Button } from "../components/ui/Button";
 import { Segmented } from "../components/ui/Segmented";
 import { toast } from "../components/ui/Toast";
@@ -86,7 +87,8 @@ import {
 } from "./OnboardingPage";
 import "../components/rooms/Rooms.css";
 import "./HomePage.css";
-import "../styles-workspace.css";
+
+const AtmosphereWallpaper = lazy(() => import("../components/ui/AtmosphereWallpaper").then((m) => ({ default: m.AtmosphereWallpaper })));
 
 type RoomFilter = "all" | "mine" | "pending" | "new" | "mentions";
 
@@ -1091,6 +1093,7 @@ function HomePageContent() {
     <AppShell>
       <WorkspaceMotion>
       <div className="wb-rooms-page">
+        <Suspense fallback={null}><AtmosphereWallpaper mode="quiet" seed="home" /></Suspense>
         <header className="wb-rooms-head">
           <div className="wb-rooms-head__copy">
             <time className="wb-rooms-head__date">{new Intl.DateTimeFormat("zh-CN", {
@@ -1251,20 +1254,24 @@ function HomePageContent() {
               </section>
             )}
             {filteredRooms.length === 0 ? (
-              <div className="wb-rooms-state wb-rooms-state--empty">
-                <p>没有找到匹配的房间</p>
-                <span>换个关键词，或清空筛选查看全部房间。</span>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => {
-                    setSearch("");
-                    setFilter("all");
-                  }}
-                >
-                  清空筛选
-                </Button>
-              </div>
+              <EmptyState
+                className="wb-rooms-state wb-rooms-state--empty"
+                scene="search"
+                title="没有找到匹配的房间"
+                description="换个关键词，或清空筛选查看全部房间。"
+                action={(
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => {
+                      setSearch("");
+                      setFilter("all");
+                    }}
+                  >
+                    清空筛选
+                  </Button>
+                )}
+              />
             ) : (
               <div className="wb-rooms-grid">
                 {filteredRooms.map((room) => {

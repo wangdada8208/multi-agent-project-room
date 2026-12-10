@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { PairingGuide } from "../components/agents/PairingGuide";
@@ -10,7 +10,7 @@ import { HelperIntroDemo } from "../components/HelperIntroDemo";
 import { AppShell } from "../components/layout/AppShell";
 import { Button } from "../components/ui/Button";
 import { GlassCard } from "../components/ui/GlassCard";
-import { AtmosphereWallpaper } from "../components/ui/AtmosphereWallpaper";
+const AtmosphereWallpaper = lazy(() => import("../components/ui/AtmosphereWallpaper").then((m) => ({ default: m.AtmosphereWallpaper })));
 import { usePairingCode } from "../hooks/agents/useLocalAgents";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { useLocalHelper } from "../hooks/useLocalHelper";
@@ -39,7 +39,7 @@ function HelperPageContent() {
 
   return <AppShell>
     <div className="helper-page">
-      <AtmosphereWallpaper mode="quiet" seed="helper" />
+      <Suspense fallback={null}><AtmosphereWallpaper mode="quiet" seed="helper" /></Suspense>
       <div className="helper-page__content">
       <header className="helper-page__hero">
         <p className="helper-page__eyebrow">电脑端助手</p>
