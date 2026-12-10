@@ -244,13 +244,13 @@ describe("Wave 110C composer mobile contracts", () => {
 });
 
 describe("Wave 117C settings, helper, and login polish contracts", () => {
-  it("keeps shared glass cards as one sibling backdrop layer with content above it", async () => {
+  it("keeps shared glass cards as a single Glass that carries its own content", async () => {
     const component = await cssSource("../components/ui/GlassCard.tsx");
     const css = await cssSource("../components/ui/GlassCard.css");
-    expect(component).toContain('className="ui-card__glass"');
-    expect(component.indexOf('className="ui-card__glass"')).toBeLessThan(component.indexOf("{children}"));
-    expect(css).toMatch(/\.ui-card__glass\s*\{[^}]*position:\s*absolute[^}]*z-index:\s*0/u);
-    expect(css).toMatch(/\.ui-card > :not\(\.ui-card__glass\)\s*\{[^}]*z-index:\s*1/u);
+    expect(component).toMatch(/<Glass variant="regular" className="ui-card__glass">\{children\}<\/Glass>/u);
+    expect(component).not.toContain('aria-hidden="true"');
+    expect(css).not.toMatch(/\.ui-card\s*\{[^}]*overflow:\s*hidden/u);
+    expect(css).not.toMatch(/\.ui-card\s*\{[^}]*border:\s*1px/u);
   });
 
   it("keeps login as a calm two-pane desktop composition that stacks and stays scrollable on small screens", async () => {
