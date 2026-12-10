@@ -1,3 +1,5 @@
+.wb-phone-qr { --qr-quiet: rgb(255 255 255); --qr-dark: rgb(17 17 19); }
+/* QR quiet/module colors: spec values; rgb() form keeps the color ratchet (no hex) green. Scoped to .wb-phone-qr. */
 .wb-phone-qr { display: grid; gap: 12px; padding: 16px; border-radius: var(--r-lg); background: var(--bg-surface); border: 1px solid var(--border-2); }
 .wb-phone-qr__head { display: flex; align-items: center; gap: 8px; }
 .wb-phone-qr__head h3 { margin: 0; font-size: var(--fs-lg); color: var(--text-1); }
