@@ -418,6 +418,9 @@ it("puts plain-language fleet status before setup and hides advanced remote setu
   expect(names).toEqual(["Claude Code", "Codex", "Gemini", "Kimi", "Grok Bot"]);
   const cards = [...(fleet?.querySelectorAll<HTMLElement>("[data-agent-fleet-link]") ?? [])];
   expect(cards).toHaveLength(5);
+  expect(cards[0].querySelector(".agent-fleet-card__secondary .agent-fleet-card__room")?.textContent).toContain("目标房间");
+  expect(cards[0].querySelector(".agent-fleet-card__secondary .agent-fleet-card__detail")?.textContent).toBe("先去看它需要你决定什么");
+  expect(cards[0].querySelector(".agent-fleet-card__state small")).toBeNull();
   expect(cards[0].getAttribute("href")).toBe("/rooms/room-42?focus=assistant&seat=seat-blocked");
   expect(cards[1].getAttribute("href")).toBe("/rooms/room-42?focus=review");
   expect(cards[2].getAttribute("href")).toBe("/rooms/room-42?focus=assistant&seat=seat-working");
@@ -466,9 +469,12 @@ describe("Wave 29B agents touch-target contracts", () => {
     expect(helper).toContain(".helper-intro__step, .helper-intro__play { min-height: 44px; }");
 
     const pageCss = await wave29bCssSource("./AgentsPage.css");
-    expect(pageCss).not.toMatch(/\.agent-fleet-card\s*\{\s*grid-template-columns:\s*auto minmax\(0, 1fr\) auto/u);
-    expect(pageCss).toMatch(/\.agent-fleet-card\s*\{[^}]*"avatar copy"[^}]*"avatar state"[^}]*"action action"/u);
+    expect(pageCss).toContain('.wb-agents-page a[href]:not(.agent-fleet-card)');
+    expect(pageCss).toMatch(/\.agent-fleet-card\s*\{[^}]*grid-template-columns:\s*auto minmax\(0, 1fr\) auto auto/u);
+    expect(pageCss).toMatch(/\.agent-fleet-card\s*\{[^}]*"avatar identity state action"[^}]*"avatar secondary secondary secondary"/u);
+    expect(pageCss).not.toContain('"avatar copy"');
+    expect(pageCss).not.toContain('"action action"');
     expect(pageCss).toMatch(/\.agent-fleet-card__action\s*\{[^}]*white-space:\s*nowrap/u);
-    expect(pageCss).toMatch(/\.agent-fleet-card__room\s*\{[^}]*overflow-wrap:\s*anywhere/u);
+    expect(pageCss).toMatch(/\.agent-fleet-card__room,\s*\.agent-fleet-card__detail\s*\{[^}]*overflow-wrap:\s*anywhere/u);
   });
 });

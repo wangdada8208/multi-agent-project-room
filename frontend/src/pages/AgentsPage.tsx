@@ -242,17 +242,17 @@ function AgentFleetOverview() {
                 }}
               >
                 <Avatar actor={row.source === "cloud" ? "cloud" : "local"} name={row.name} size="md" />
-                <span className="agent-fleet-card__copy">
-                  <span className="agent-fleet-card__identity">
-                    <strong>{row.name}</strong>
-                  </span>
-                  <span className="agent-fleet-card__room">在「{row.roomName}」</span>
+                <span className="agent-fleet-card__identity">
+                  <strong>{row.name}</strong>
                 </span>
                 <span className="agent-fleet-card__state">
                   <strong>{fleetStateCopy[row.state]}</strong>
-                  <small>{fleetStateDetailCopy[row.state]}</small>
                 </span>
                 <span className="agent-fleet-card__action">{fleetActionCopy[row.state]}</span>
+                <span className="agent-fleet-card__secondary">
+                  <span className="agent-fleet-card__room">在「{row.roomName}」</span>
+                  <small className="agent-fleet-card__detail">{fleetStateDetailCopy[row.state]}</small>
+                </span>
               </Link>
             </li>)}
           </ul>

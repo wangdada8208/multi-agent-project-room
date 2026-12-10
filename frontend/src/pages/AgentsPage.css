@@ -7,9 +7,12 @@
 }
 
 .wb-agents-page a[href] {
+  min-height: 40px;
+}
+
+.wb-agents-page a[href]:not(.agent-fleet-card) {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
 }
 
 .wb-agents-page .agent-prompt-setup details > summary {
@@ -593,15 +596,15 @@
 
 .agent-fleet-card {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   grid-template-areas:
-    "avatar copy state"
-    "avatar action action";
-  align-items: start;
+    "avatar identity state action"
+    "avatar secondary secondary secondary";
+  align-items: center;
   gap: 7px 10px;
   min-width: 0;
   min-height: 40px;
-  padding: 10px 10px 0;
+  padding: 10px;
   overflow: hidden;
   border: 1px solid var(--border-1);
   border-radius: var(--r-md);
@@ -624,17 +627,12 @@
 
 .agent-fleet-card > .ui-avatar {
   grid-area: avatar;
-  margin-top: 2px;
-}
-
-.agent-fleet-card__copy {
-  grid-area: copy;
-  display: grid;
-  gap: 3px;
-  min-width: 0;
+  align-self: start;
+  margin-top: 1px;
 }
 
 .agent-fleet-card__identity {
+  grid-area: identity;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -649,21 +647,12 @@
   line-height: 20px;
 }
 
-.agent-fleet-card__room {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  color: var(--text-2);
-  font-size: 12px;
-  line-height: 17px;
-}
-
 .agent-fleet-card__state {
   grid-area: state;
-  display: grid;
-  justify-items: end;
-  gap: 1px;
-  min-width: 76px;
-  text-align: right;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
 }
 
 .agent-fleet-card__state strong {
@@ -682,14 +671,6 @@
   height: 6px;
   border-radius: var(--r-full);
   background: var(--text-3);
-}
-
-.agent-fleet-card__state small {
-  max-width: 132px;
-  overflow-wrap: anywhere;
-  color: var(--text-2);
-  font-size: 12px;
-  line-height: 17px;
 }
 
 .agent-fleet-card--blocked .agent-fleet-card__state strong {
@@ -725,13 +706,16 @@
 
 .agent-fleet-card__action {
   grid-area: action;
+  justify-self: end;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: center;
+  min-width: 56px;
   min-height: 40px;
-  margin: 2px -10px 0;
-  padding: 0 10px;
-  border-top: 1px solid var(--border-1);
+  padding: 0 11px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-sm);
+  box-sizing: border-box;
   color: var(--text-link);
   background: var(--bg-surface);
   font-size: 13px;
@@ -742,6 +726,22 @@
 .agent-fleet-card--blocked .agent-fleet-card__action,
 .agent-fleet-card--needs_review .agent-fleet-card__action {
   color: var(--text-1);
+}
+
+.agent-fleet-card__secondary {
+  grid-area: secondary;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.agent-fleet-card__room,
+.agent-fleet-card__detail {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 17px;
 }
 
 .agent-fleet__empty {
@@ -782,31 +782,13 @@
   }
 
   .agent-fleet-card {
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas:
-      "avatar copy"
-      "avatar state"
-      "action action";
     gap: 6px 9px;
     min-height: 44px;
-    padding: 10px 9px 0;
-  }
-
-  .agent-fleet-card__state {
-    justify-items: start;
-    min-width: 0;
-    text-align: left;
-  }
-
-  .agent-fleet-card__state small {
-    max-width: none;
+    padding: 10px 9px;
   }
 
   .agent-fleet-card__action {
-    justify-content: center;
     min-height: 44px;
-    margin-inline: -9px;
-    padding-inline: 9px;
   }
 
   .agent-path-guide__cards {
