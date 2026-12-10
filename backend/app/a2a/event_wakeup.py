@@ -4,6 +4,8 @@ from __future__ import annotations
 import asyncio
 import logging
 import weakref
+
+import anyio
 from contextlib import asynccontextmanager
 
 from sqlalchemy.engine import make_url
@@ -124,6 +126,7 @@ async def task_wakeup_subscription(database_url, room_id):
         yield subscription
     finally:
         try:
-            await bus.unsubscribe(room_id, subscription)
+            with anyio.move_on_after(2.0, shield=True):
+                await bus.unsubscribe(room_id, subscription)
         except Exception:
             logger.warning("A2A SSE wakeup unsubscribe failed")
