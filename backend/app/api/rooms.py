@@ -64,6 +64,7 @@ _SAFE_SETTINGS_KEYS = frozenset({
     "team_config_markdown",
     "default_max_rounds",
     "suggested_scopes",
+    "routines",
 })
 _FORBIDDEN_PLAINTEXT_KEY_NAMES = frozenset({
     "content",
@@ -165,7 +166,18 @@ def _walk_forbidden_settings_tokens(value, scope_is_forbidden, _depth: int = 0) 
 def _is_schema_settings_key(path: tuple[str, ...], key: str) -> bool:
     if not path:
         return key in _SAFE_SETTINGS_KEYS
-    return path == ("house_rules",) and key in {"scopes", "notes"}
+    if path == ("house_rules",):
+        return key in {"scopes", "notes", "corrections"}
+    if path == ("house_rules", "corrections"):
+        return key in {"title", "rule_text", "author_id", "source_approval_id", "doc_id", "created_at"}
+    if path == ("routines",):
+        return key in {
+            "id", "name", "seat_ref", "preset_id", "prompt_template",
+            "cadence", "mode", "enabled", "max_runs_per_day", "output_kind",
+        }
+    if path == ("routines", "cadence"):
+        return key in {"kind", "hour", "weekday", "interval_hours"}
+    return False
 
 
 def _reject_plaintext_carrier_keys(value, _path: tuple[str, ...] = (), _depth: int = 0) -> None:
@@ -235,6 +247,11 @@ def _validate_safe_settings_schema(settings: dict, validate_scope_list) -> None:
             raise HTTPException(status_code=422, detail="suggested_scopes must be a list")
         validate_scope_list(value, field="settings suggested_scopes")
 
+    if "routines" in settings:
+        from app.routines.schemas import validate_routines
+
+        validate_routines(settings["routines"])
+
 
 def validate_room_settings_payload(settings: dict) -> dict:
     """Validate safe metadata + hard-forbidden scope rules for settings_json."""
@@ -275,6 +292,7 @@ async def update_room_settings(
     """
     room, _permission = await _require_role_for_update(db, room_id, current_user, min_role="owner")
 
+    await _validate_routine_seats(db, room, payload.settings)
     validate_room_settings_payload(payload.settings)
     if room.settings_version >= 2**31 - 1:
         raise HTTPException(status_code=409, detail="房间设置版本已达上限，无法继续修改")
@@ -286,6 +304,28 @@ async def update_room_settings(
         "settings_version": room.settings_version,
         "settings_json": room.settings_json,
     }
+
+
+async def _validate_routine_seats(db: AsyncSession, room: Room, settings) -> None:
+    """Wave 128B: every routines[].seat_ref must resolve to a live seat of
+    this room (no silent downgrade). Bounded pre-check for well-formed
+    entries only — validate_room_settings_payload still rejects every
+    malformed shape before the write, and this runs before any assignment
+    so a rejection leaves settings_json/settings_version untouched.
+    """
+    routines = settings.get("routines") if isinstance(settings, dict) else None
+    if not isinstance(routines, list) or not 1 <= len(routines) <= 4:
+        return
+    from app.routines.engine import resolve_room_seat
+
+    for routine in routines:
+        ref = routine.get("seat_ref") if isinstance(routine, dict) else None
+        if isinstance(ref, str) and ref.strip():
+            if await resolve_room_seat(db, room.id, ref) is None:
+                raise HTTPException(
+                    status_code=422,
+                    detail="routines[].seat_ref does not resolve to a room seat",
+                )
 
 
 @router.get("")

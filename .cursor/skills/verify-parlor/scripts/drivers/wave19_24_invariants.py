@@ -415,7 +415,7 @@ for(const selector of ['.remote-mcp-agent-grid > .remote-mcp-agent-card','.wb-cl
  }
 }
 const text=root.textContent||'';
-const names=['云端个人代理','Instinct 专属接入','Poke','Manus','Lindy','Claude Web','本机个人代理与开发者工具','云端桥接助手','Grok Bot','Muse','加密房间私钥只留在你的电脑里','云端远程接入通道准备中'];
+const names=['云端个人代理','Instinct 专属接入','Poke','Manus','Lindy','Claude Web','本机个人代理与开发者工具','云端助手','Grok Bot','Muse','加密房间私钥只留在你的电脑里','云端远程接入通道准备中'];
 const missing=names.filter(name=>!text.includes(name));
 const catalogCount=root.querySelectorAll('.agent-catalog-entry').length;
 const steps=root.querySelectorAll('.remote-mcp-card--instinct .remote-mcp-checklist > li').length;

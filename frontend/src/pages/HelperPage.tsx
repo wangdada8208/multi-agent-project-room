@@ -2,6 +2,10 @@ import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { PairingGuide } from "../components/agents/PairingGuide";
+import { PermissionReceipt } from "../components/agents/PermissionReceipt";
+import { PairingPhone } from "../components/agents/PairingPhone";
+import { helperPackageUrl } from "../lib/localHelper";
+import { CopyButton } from "../components/CopyButton";
 import { HelperIntroDemo } from "../components/HelperIntroDemo";
 import { AppShell } from "../components/layout/AppShell";
 import { Button } from "../components/ui/Button";
@@ -62,21 +66,37 @@ function HelperPageContent() {
       <GlassCard className="helper-page__card" aria-labelledby="helper-pairing-title">
         <div className="helper-page__card-head">
           <div>
-            <h2 id="helper-pairing-title">第 1 步：复制安装指令</h2>
+            <h2 id="helper-pairing-title">第 1 步：下载并安装电脑助手</h2>
             <p>{mobile ? "手机和平板不能直接运行这段指令。请把它发到电脑。" : "指令只在这台电脑上运行一次。页面会自动检查进度。"}</p>
           </div>
           {paired ? <span className="helper-page__ready" role="status"><CheckCircle2 size={15} />已配对</span> : null}
         </div>
-        <PairingGuide
-          mobile={mobile}
-          running={running}
-          pairing={pairing}
-          error={pairingError}
-          hubOrigin={hubOrigin}
-          demoInDetails={false}
-          presentation="guided"
-          onGenerate={() => ensurePairing(true)}
-        />
+        {!mobile && (
+          <div className="helper-page__download-first">
+            <a className="ui-button ui-button--primary" href={helperPackageUrl(hubOrigin)} download>
+              下载电脑助手
+            </a>
+            <p>先把助手装到这台电脑上，再在浏览器里给它起个名字并批准。装好后页面会自动接上。</p>
+            <label className="helper-page__name-label" htmlFor="helper-device-name">把这台电脑命名为「」并接入</label>
+            <input id="helper-device-name" className="input" placeholder="比如：我的工作电脑" defaultValue="我的工作电脑" />
+            <CopyButton text={helperPackageUrl(hubOrigin)} label="复制下载地址" />
+          </div>
+        )}
+        <PermissionReceipt context="install" />
+        {mobile ? (
+          <PairingPhone url={`${hubOrigin}/helper`} />
+        ) : (
+          <PairingGuide
+            mobile={mobile}
+            running={running}
+            pairing={pairing}
+            error={pairingError}
+            hubOrigin={hubOrigin}
+            demoInDetails={false}
+            presentation="guided"
+            onGenerate={() => ensurePairing(true)}
+          />
+        )}
         {paired ? <div className="helper-page__next">
           <p><strong>第 3 步：</strong>这台电脑已经准备好。现在去选房间和助手。</p>
           <Link className="ui-button ui-button--primary" to="/agents">去选择房间<ArrowRight size={15} /></Link>

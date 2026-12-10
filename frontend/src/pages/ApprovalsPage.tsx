@@ -6,6 +6,8 @@ import { Link } from "react-router-dom";
 import { AppShell } from "../components/layout/AppShell";
 import { formatRelativeTime } from "../components/rooms/templateMeta";
 import { Avatar } from "../components/ui/Avatar";
+import { PeekDrawer, isSpacePeekKey } from "../components/PeekDrawer";
+import { riskTierLabel, riskTierOf } from "../lib/domain/riskTier";
 import { Button } from "../components/ui/Button";
 import { Tag } from "../components/ui/Tag";
 import "../components/ui/glisseCompat";
@@ -266,6 +268,7 @@ function ApprovalRow({
         </div>
         <div className="approval-item__context" data-triage-level="focus">
           <Link className="approval-item__room-link" to={roomPath}>进入房间查看</Link>
+          <span className="approval-item__peek-hint">速览（Space）</span>
           <details className="approval-item__details">
             <summary>做决定前看一眼</summary>
             <p>{answers.detail}</p>
@@ -344,6 +347,7 @@ function ApprovalsPageContent() {
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(() => new Set());
   const [filter, setFilter] = useState<ApprovalFilter>("all");
   const [triage, setTriage] = useState<ApprovalTriageState>({ mode: "browse", itemId: null });
+  const [peekItem, setPeekItem] = useState<ApprovalCenterItem | null>(null);
 
   useEffect(() => {
     if (!notice) return;
@@ -550,6 +554,14 @@ function ApprovalsPageContent() {
       if (triage.mode === "confirm-reject" && (key === "j" || key === "k" || key === "arrowdown" || key === "arrowup" || key === "a")) {
         swallow(event);
         return;
+      }
+      if (event.key === " " && isSpacePeekKey(event, event.target)) {
+        const current = itemById(triage.itemId);
+        if (current) {
+          swallow(event);
+          setPeekItem(current);
+          return;
+        }
       }
       if (key === "j" || key === "arrowdown") {
         swallow(event);
@@ -773,6 +785,25 @@ function ApprovalsPageContent() {
           </div>
         )}
       </div>
+      <PeekDrawer
+        open={Boolean(peekItem)}
+        item={peekItem ? {
+          id: peekItem.id,
+          who: peekItem.displayName === "智能助手" ? "云端助手" : peekItem.displayName,
+          what: peekItem.actionLabel,
+          when: formatRelativeTime(peekItem.createdAt) || "刚刚",
+          summary: approvalDecisionAnswers({ kind: peekItem.kind, displayName: peekItem.displayName, encrypted: true }).approve,
+          riskLabel: (() => {
+            const rawLevel = (peekItem.redemption as { risk_level?: unknown } | undefined)?.risk_level
+              ?? (peekItem as { riskLevel?: unknown }).riskLevel;
+            return rawLevel === undefined ? undefined : riskTierLabel(riskTierOf(rawLevel));
+          })(),
+        } : null}
+        onClose={() => setPeekItem(null)}
+        onApprove={(item) => { const found = filteredItems.find((i) => i.id === item.id); if (found) handleDecide(found, "approve"); setPeekItem(null); }}
+        onReject={(item) => { const found = filteredItems.find((i) => i.id === item.id); if (found) handleDecide(found, "reject"); setPeekItem(null); }}
+        onLater={() => setPeekItem(null)}
+      />
     </AppShell>
   );
 }

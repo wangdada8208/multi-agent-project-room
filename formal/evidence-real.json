@@ -27812,6 +27812,706 @@
       "path": "frontend/src/lib/localHelper.ts",
       "meaning": "listAgentIntegrations guards the discovery/join boundary (B234)",
       "found": true
+    },
+    {
+      "id": "m81.consentbeacon.normalize-risk",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/consentCardView.ts",
+      "meaning": "W133D consent boundary for normalizeRisk: only low/medium/high survive, else fallback (workers/xmtp-member/src/consentCardView.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.expiry-missing-once",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/consentCardView.ts",
+      "meaning": "W133D consent boundary for humanizeExpiry missing expiry (workers/xmtp-member/src/consentCardView.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.expiry-nonfinite-once",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/consentCardView.ts",
+      "meaning": "W133D consent boundary for humanizeExpiry nonfinite expiry (workers/xmtp-member/src/consentCardView.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.expiry-expired-honest",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/consentCardView.ts",
+      "meaning": "W133D consent boundary for humanizeExpiry expired label (workers/xmtp-member/src/consentCardView.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.expiry-sixty-once",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/consentCardView.ts",
+      "meaning": "W133D consent boundary for humanizeExpiry sixty-second once (workers/xmtp-member/src/consentCardView.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.unknown-scope-fallback",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/consentCardView.ts",
+      "meaning": "W133D consent boundary for consentCardView unknown scope fallback (workers/xmtp-member/src/consentCardView.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.can-revoke-approved-only",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/consentCardView.ts",
+      "meaning": "W133D consent boundary for consentCardView canRevoke approved only (workers/xmtp-member/src/consentCardView.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.allow-bulk-not-high",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/consentCardView.ts",
+      "meaning": "W133D consent boundary for consentCardView allowBulk high-risk ban (workers/xmtp-member/src/consentCardView.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.purpose-empty-fallback",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/consentCardView.ts",
+      "meaning": "W133D consent boundary for consentCardView empty purpose fallback (workers/xmtp-member/src/consentCardView.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.mask-secret-short",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/consentCardView.ts",
+      "meaning": "W133D consent boundary for maskSecretValue short secret mask (workers/xmtp-member/src/consentCardView.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.glyphs-closed-enum",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "W133D beacon boundary for POINTER_GLYPHS closed enum (workers/xmtp-member/src/pointerBeacon.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.build-bad-message-id",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "W133D beacon boundary for buildPointerBeacon bad message id (workers/xmtp-member/src/pointerBeacon.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.build-bad-conv-seq",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "W133D beacon boundary for buildPointerBeacon bad conv seq (workers/xmtp-member/src/pointerBeacon.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.build-bad-glyph",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "W133D beacon boundary for buildPointerBeacon bad glyph (workers/xmtp-member/src/pointerBeacon.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.build-glyph-only-reaction",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "W133D beacon boundary for buildPointerBeacon glyph only for reaction (workers/xmtp-member/src/pointerBeacon.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.build-bad-recipient",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "W133D beacon boundary for buildPointerBeacon bad recipient (workers/xmtp-member/src/pointerBeacon.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.build-bad-request-id",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "W133D beacon boundary for buildPointerBeacon bad request id (workers/xmtp-member/src/pointerBeacon.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.decode-nonstring-null",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "W133D beacon boundary for decodePointerBeacon nonstring null (workers/xmtp-member/src/pointerBeacon.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.decode-wrong-kind-null",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "W133D beacon boundary for decodePointerBeacon wrong kind null (workers/xmtp-member/src/pointerBeacon.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.reducer-not-member",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "W133D beacon boundary for PointerBeaconReducer not_member drop (workers/xmtp-member/src/pointerBeacon.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.device-label-nonstring",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/helper/pairingInstall.ts",
+      "meaning": "W133D pairing boundary for validateDeviceLabel nonstring (workers/xmtp-member/src/helper/pairingInstall.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.device-label-empty",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/helper/pairingInstall.ts",
+      "meaning": "W133D pairing boundary for validateDeviceLabel empty trimmed (workers/xmtp-member/src/helper/pairingInstall.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.device-label-codepoint-cap",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/helper/pairingInstall.ts",
+      "meaning": "W133D pairing boundary for validateDeviceLabel codepoint cap (workers/xmtp-member/src/helper/pairingInstall.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.device-label-control-chars",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/helper/pairingInstall.ts",
+      "meaning": "W133D pairing boundary for validateDeviceLabel control chars (workers/xmtp-member/src/helper/pairingInstall.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.device-label-max24",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/helper/pairingInstall.ts",
+      "meaning": "W133D pairing boundary for MAX_DEVICE_LABEL_CHARS 24 (workers/xmtp-member/src/helper/pairingInstall.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.install-empty-artifact-skip",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/helper/pairingInstall.ts",
+      "meaning": "W133D pairing boundary for resolveInstallArtifact empty artifact skip (workers/xmtp-member/src/helper/pairingInstall.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.heartbeat-interval-30",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/helper/trayState.ts",
+      "meaning": "W133D tray boundary for HEARTBEAT_INTERVAL_SECONDS 30 (workers/xmtp-member/src/helper/trayState.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.offline-threshold-triple",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/helper/trayState.ts",
+      "meaning": "W133D tray boundary for offline threshold triple heartbeat (workers/xmtp-member/src/helper/trayState.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.pending-clamped-floor",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/helper/trayState.ts",
+      "meaning": "W133D tray boundary for deriveTrayState pending clamped floor (workers/xmtp-member/src/helper/trayState.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.offline-nonfinite-or-stale",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/helper/trayState.ts",
+      "meaning": "W133D tray boundary for deriveTrayState offline nonfinite or stale (workers/xmtp-member/src/helper/trayState.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.needs-you-badges-pending",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/helper/trayState.ts",
+      "meaning": "W133D tray boundary for deriveTrayState needs_you badges pending (workers/xmtp-member/src/helper/trayState.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.paused-over-working",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/helper/trayState.ts",
+      "meaning": "W133D tray boundary for deriveTrayState paused over working (workers/xmtp-member/src/helper/trayState.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.beacon-broadcast-to-star",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W133D envelope boundary for pointer_beacon broadcast recipient (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.beacon-kind-closed",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W133D envelope boundary for pointer_beacon kind closed set (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.beacon-message-id-shape",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W133D envelope boundary for pointer_beacon message id shape (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.beacon-reaction-exact-keys",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W133D envelope boundary for pointer_beacon reaction exact keys no plaintext (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.beacon-branch",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "W133D handleEnvelope boundary for pointer_beacon branch (workers/xmtp-member/src/handleEnvelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.beacon-deps-missing-invalid",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "W133D handleEnvelope boundary for pointer_beacon missing reducer invalid (workers/xmtp-member/src/handleEnvelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.beacon-applied-ledger",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "W133D handleEnvelope boundary for pointer_beacon applied ledger (workers/xmtp-member/src/handleEnvelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.beacon-duplicate-shortcircuit",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "W133D handleEnvelope boundary for pointer_beacon duplicate shortcircuit (workers/xmtp-member/src/handleEnvelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.lock-rooms-sorted-deduped",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "W127B lockorder boundary for _lock_checkpoint_rooms sorted deduped rooms (backend/app/activity/service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.lock-rooms-sorted-delegate",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "W127B lockorder boundary for _lock_rooms_sorted canonical delegate (backend/app/activity/service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.batch-events-lock-order",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "W127B lockorder boundary for batch events room sorted lock (backend/app/activity/service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.batch-checkpoints-lock-order",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "W127B lockorder boundary for batch checkpoints room lock (backend/app/activity/service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.checkpoint-signer-unauthorized",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "W127B lockorder boundary for checkpoint signer unauthorized helper (backend/app/activity/service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.preload-keys-sorted",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "W127B lockorder boundary for _preload_checkpoint_states sorted keys (backend/app/activity/service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.preload-max-seq",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "W127B lockorder boundary for preload max_seq from by_seq (backend/app/activity/service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.ingest-state-max-update",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "W127B lockorder boundary for ingest state max_seq monotone update (backend/app/activity/service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.checkpoint-identical-duplicate",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "W127B lockorder boundary for identical checkpoint idempotent duplicate (backend/app/activity/service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.event-room-mismatch-403",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "W127B lockorder boundary for event room_id path mismatch 403 (backend/app/activity/service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.redis-connect-lock-singleflight",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "W127B security boundary for redis connect singleflight lock (backend/app/core/security.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.redis-generation-increment",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "W127B security boundary for redis generation invalidation increment (backend/app/core/security.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.agent-token-ttl-cap",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "W127B security boundary for agent token ttl capped by max (backend/app/core/security.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.missing-session-id",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "W127B security boundary for missing session id fail closed (backend/app/core/security.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.timings-copy-under-lock",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "W127B observability boundary for timings copy under lock (backend/app/core/observability.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.timings-sorted-samples",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "W127B observability boundary for timings sorted samples (backend/app/core/observability.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.timings-p95-bounded-index",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "W127B observability boundary for timings p95 bounded index (backend/app/core/observability.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.file-reconcile-sleep-floor",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "W127B main boundary for file reconcile sleep floor 60 (backend/app/main.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.file-reconcile-task-create",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "W127B main boundary for file reconcile task create (backend/app/main.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.file-reconcile-cancel-await",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "W127B main boundary for file reconcile cancel on shutdown (backend/app/main.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.token-default-page1",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W127B cursor boundary for list token default page one (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.token-decode-fail-reset",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W127B cursor boundary for list bad page token reset (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.list-limit-cap-1000",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W127B cursor boundary for list limit cap 1000 (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.token-status-fallback",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W127B cursor boundary for list token status fallback (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.token-context-fallback",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W127B cursor boundary for list token context fallback (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.has-more-probe-exact",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W127B cursor boundary for list has_more exact probe (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.next-page-token-b64",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W127B cursor boundary for list next page token opaque cursor (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.events-seq-limit-clamp",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W127B cursor boundary for task events seq order limit clamp (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.tasks-stable-order",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W127B cursor boundary for list_tasks stable created/id desc order (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.room-tasks-stable-order",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W127B cursor boundary for list_room_tasks stable order (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.expiry-batch-limit",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W127B cursor boundary for expire_stale_tasks batch limit (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.approval-status-validate",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W127B cursor boundary for invalid approval-linked task status (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.bootstrap-encrypted-transport",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "W127B bootstrap boundary for encrypted_transport xmtp detection (backend/app/api/room_bootstrap.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.bootstrap-task-query-literal-empty",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "W127B bootstrap redaction boundary for XMTP task query literal empty (backend/app/api/room_bootstrap.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.bootstrap-query-redacted-response",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "W127B bootstrap redaction boundary for XMTP query redacted in response (backend/app/api/room_bootstrap.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.bootstrap-result-redacted-response",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "W127B bootstrap redaction boundary for XMTP result redacted in response (backend/app/api/room_bootstrap.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.search-retention-single-capture",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "W127B search boundary for single retention cutoff capture (backend/app/api/search.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.search-filter-uses-cutoff",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "W127B search boundary for filter uses single cutoff (backend/app/api/search.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.search-xmtp-zero-body",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "W127B search boundary for XMTP room zero body results (backend/app/api/search.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.search-pattern-escaped",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "W127B search boundary for LIKE pattern from escaped query (backend/app/api/search.py)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.b210-username-final-verdict",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "backend/app/agent/service.py",
+      "meaning": "B210 remaining boundary for find_username_matches final Python verdict (backend/app/agent/service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.b211-agent-identity-conflict",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "backend/app/api/invites_identity.py",
+      "meaning": "B211 remaining boundary for _get_or_create_xmtp_agent identity conflict (backend/app/api/invites_identity.py)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.b214-storable-username-length",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "B214 remaining boundary for _validate_storable_username length gate (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.b216-register-rate-limit",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "B216 remaining boundary for register_with_email rate limit (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.b219-listener-idle-connection",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "backend/app/chat/pg_wakeup.py",
+      "meaning": "B219 remaining boundary for _listen_loop idle private connection (backend/app/chat/pg_wakeup.py)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.b223-series-key-sorted-cap",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "B223 remaining boundary for _series_key sorted label cap three (backend/app/core/observability.py)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.b226-helper-token-digest",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "backend/app/helper/service_common.py",
+      "meaning": "B226 remaining boundary for _find_helper_by_token digest compare (backend/app/helper/service_common.py)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.b227-room-access-none-none",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "B227 remaining boundary for get_room_access missing row none pair (backend/app/permissions/service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.b229-strict-hub-origin",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "B229 remaining boundary for strictHubOrigin invalid hub origin (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.b230-toml-server-name",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "workers/xmtp-member/src/configWrite/tomlConfig.ts",
+      "meaning": "B230 remaining boundary for upsertTomlServer server name shape (workers/xmtp-member/src/configWrite/tomlConfig.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.b231-match-outgoing-wrong-responder",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "B231 remaining boundary for matchOutgoing wrong responder (workers/xmtp-member/src/handleEnvelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.owner-receipt-revoke-label",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "W133D ownerConsole boundary for receiptLine revoke label honesty (workers/xmtp-member/src/ownerConsole.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.owner-consent-views-map",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "W133D ownerConsole boundary for consent_views map with receipt (workers/xmtp-member/src/ownerConsole.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.workstate-epoch-seq-paired",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "spillover boundary for work_state epoch seq paired supply (backend/app/helper/work_state.py)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.workstate-idle-no-updated-at",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "spillover boundary for work_state idle records no updated_at (backend/app/helper/work_state.py)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.workstate-invalid-state",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "spillover boundary for work_state invalid state reject (backend/app/helper/work_state.py)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.outbox-now-nonfinite-zero",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "workers/xmtp-member/src/outboxRetry.ts",
+      "meaning": "spillover boundary for outboxRetry monotonicNow nonfinite zero (workers/xmtp-member/src/outboxRetry.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.outbox-highwater-monotone",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "workers/xmtp-member/src/outboxRetry.ts",
+      "meaning": "spillover boundary for outboxRetry highwater monotone clock (workers/xmtp-member/src/outboxRetry.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.outbox-canrun-retry-gate",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "workers/xmtp-member/src/outboxRetry.ts",
+      "meaning": "spillover boundary for outboxRetry canRun retry gate (workers/xmtp-member/src/outboxRetry.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.outbox-success-resets-retry",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "workers/xmtp-member/src/outboxRetry.ts",
+      "meaning": "spillover boundary for outboxRetry success resets retryAt (workers/xmtp-member/src/outboxRetry.ts)",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -58896,6 +59596,906 @@
     {
       "model": "wave137a-crossrepo-a2a-config-boundary",
       "invariant": "B234 discovery/join boundary for listAgentIntegrations: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary",
+      "invariant": "W133D consent boundary for normalizeRisk: only low/medium/high survive, else fallback: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary",
+      "invariant": "W133D consent boundary for humanizeExpiry missing expiry: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary",
+      "invariant": "W133D consent boundary for humanizeExpiry nonfinite expiry: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary",
+      "invariant": "W133D consent boundary for humanizeExpiry expired label: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary",
+      "invariant": "W133D consent boundary for humanizeExpiry sixty-second once: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary",
+      "invariant": "W133D consent boundary for consentCardView unknown scope fallback: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary",
+      "invariant": "W133D consent boundary for consentCardView canRevoke approved only: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary",
+      "invariant": "W133D consent boundary for consentCardView allowBulk high-risk ban: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary",
+      "invariant": "W133D consent boundary for consentCardView empty purpose fallback: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary",
+      "invariant": "W133D consent boundary for maskSecretValue short secret mask: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary",
+      "invariant": "W133D beacon boundary for POINTER_GLYPHS closed enum: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary",
+      "invariant": "W133D beacon boundary for buildPointerBeacon bad message id: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary",
+      "invariant": "W133D beacon boundary for buildPointerBeacon bad conv seq: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary",
+      "invariant": "W133D beacon boundary for buildPointerBeacon bad glyph: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary",
+      "invariant": "W133D beacon boundary for buildPointerBeacon glyph only for reaction: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary",
+      "invariant": "W133D beacon boundary for buildPointerBeacon bad recipient: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary",
+      "invariant": "W133D beacon boundary for buildPointerBeacon bad request id: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary",
+      "invariant": "W133D beacon boundary for decodePointerBeacon nonstring null: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary",
+      "invariant": "W133D beacon boundary for decodePointerBeacon wrong kind null: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary",
+      "invariant": "W133D beacon boundary for PointerBeaconReducer not_member drop: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary",
+      "invariant": "W133D pairing boundary for validateDeviceLabel nonstring: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary",
+      "invariant": "W133D pairing boundary for validateDeviceLabel empty trimmed: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary",
+      "invariant": "W133D pairing boundary for validateDeviceLabel codepoint cap: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary",
+      "invariant": "W133D pairing boundary for validateDeviceLabel control chars: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary",
+      "invariant": "W133D pairing boundary for MAX_DEVICE_LABEL_CHARS 24: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary",
+      "invariant": "W133D pairing boundary for resolveInstallArtifact empty artifact skip: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary",
+      "invariant": "W133D tray boundary for HEARTBEAT_INTERVAL_SECONDS 30: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary",
+      "invariant": "W133D tray boundary for offline threshold triple heartbeat: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary",
+      "invariant": "W133D tray boundary for deriveTrayState pending clamped floor: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary",
+      "invariant": "W133D tray boundary for deriveTrayState offline nonfinite or stale: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary",
+      "invariant": "W133D tray boundary for deriveTrayState needs_you badges pending: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary",
+      "invariant": "W133D tray boundary for deriveTrayState paused over working: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary",
+      "invariant": "W133D envelope boundary for pointer_beacon broadcast recipient: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary",
+      "invariant": "W133D envelope boundary for pointer_beacon kind closed set: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary",
+      "invariant": "W133D envelope boundary for pointer_beacon message id shape: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary",
+      "invariant": "W133D envelope boundary for pointer_beacon reaction exact keys no plaintext: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary",
+      "invariant": "W133D handleEnvelope boundary for pointer_beacon branch: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary",
+      "invariant": "W133D handleEnvelope boundary for pointer_beacon missing reducer invalid: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary",
+      "invariant": "W133D handleEnvelope boundary for pointer_beacon applied ledger: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary",
+      "invariant": "W133D handleEnvelope boundary for pointer_beacon duplicate shortcircuit: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary",
+      "invariant": "W127B lockorder boundary for _lock_checkpoint_rooms sorted deduped rooms: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary",
+      "invariant": "W127B lockorder boundary for _lock_rooms_sorted canonical delegate: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary",
+      "invariant": "W127B lockorder boundary for batch events room sorted lock: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary",
+      "invariant": "W127B lockorder boundary for batch checkpoints room lock: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary",
+      "invariant": "W127B lockorder boundary for checkpoint signer unauthorized helper: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary",
+      "invariant": "W127B lockorder boundary for _preload_checkpoint_states sorted keys: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary",
+      "invariant": "W127B lockorder boundary for preload max_seq from by_seq: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary",
+      "invariant": "W127B lockorder boundary for ingest state max_seq monotone update: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary",
+      "invariant": "W127B lockorder boundary for identical checkpoint idempotent duplicate: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary",
+      "invariant": "W127B lockorder boundary for event room_id path mismatch 403: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary",
+      "invariant": "W127B security boundary for redis connect singleflight lock: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary",
+      "invariant": "W127B security boundary for redis generation invalidation increment: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary",
+      "invariant": "W127B security boundary for agent token ttl capped by max: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary",
+      "invariant": "W127B security boundary for missing session id fail closed: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary",
+      "invariant": "W127B observability boundary for timings copy under lock: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary",
+      "invariant": "W127B observability boundary for timings sorted samples: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary",
+      "invariant": "W127B observability boundary for timings p95 bounded index: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary",
+      "invariant": "W127B main boundary for file reconcile sleep floor 60: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary",
+      "invariant": "W127B main boundary for file reconcile task create: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary",
+      "invariant": "W127B main boundary for file reconcile cancel on shutdown: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "invariant": "W127B cursor boundary for list token default page one: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "invariant": "W127B cursor boundary for list bad page token reset: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "invariant": "W127B cursor boundary for list limit cap 1000: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "invariant": "W127B cursor boundary for list token status fallback: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "invariant": "W127B cursor boundary for list token context fallback: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "invariant": "W127B cursor boundary for list has_more exact probe: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "invariant": "W127B cursor boundary for list next page token opaque cursor: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "invariant": "W127B cursor boundary for task events seq order limit clamp: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "invariant": "W127B cursor boundary for list_tasks stable created/id desc order: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "invariant": "W127B cursor boundary for list_room_tasks stable order: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "invariant": "W127B cursor boundary for expire_stale_tasks batch limit: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "invariant": "W127B cursor boundary for invalid approval-linked task status: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "invariant": "W127B bootstrap boundary for encrypted_transport xmtp detection: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "invariant": "W127B bootstrap redaction boundary for XMTP task query literal empty: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "invariant": "W127B bootstrap redaction boundary for XMTP query redacted in response: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "invariant": "W127B bootstrap redaction boundary for XMTP result redacted in response: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "invariant": "W127B search boundary for single retention cutoff capture: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "invariant": "W127B search boundary for filter uses single cutoff: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "invariant": "W127B search boundary for XMTP room zero body results: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "invariant": "W127B search boundary for LIKE pattern from escaped query: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary",
+      "invariant": "B210 remaining boundary for find_username_matches final Python verdict: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary",
+      "invariant": "B211 remaining boundary for _get_or_create_xmtp_agent identity conflict: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary",
+      "invariant": "B214 remaining boundary for _validate_storable_username length gate: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary",
+      "invariant": "B216 remaining boundary for register_with_email rate limit: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary",
+      "invariant": "B219 remaining boundary for _listen_loop idle private connection: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary",
+      "invariant": "B223 remaining boundary for _series_key sorted label cap three: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary",
+      "invariant": "B226 remaining boundary for _find_helper_by_token digest compare: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary",
+      "invariant": "B227 remaining boundary for get_room_access missing row none pair: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary",
+      "invariant": "B229 remaining boundary for strictHubOrigin invalid hub origin: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary",
+      "invariant": "B230 remaining boundary for upsertTomlServer server name shape: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary",
+      "invariant": "B231 remaining boundary for matchOutgoing wrong responder: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary",
+      "invariant": "W133D ownerConsole boundary for receiptLine revoke label honesty: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary",
+      "invariant": "W133D ownerConsole boundary for consent_views map with receipt: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary",
+      "invariant": "spillover boundary for work_state epoch seq paired supply: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary",
+      "invariant": "spillover boundary for work_state idle records no updated_at: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary",
+      "invariant": "spillover boundary for work_state invalid state reject: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary",
+      "invariant": "spillover boundary for outboxRetry monotonicNow nonfinite zero: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary",
+      "invariant": "spillover boundary for outboxRetry highwater monotone clock: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary",
+      "invariant": "spillover boundary for outboxRetry canRun retry gate: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary",
+      "invariant": "spillover boundary for outboxRetry success resets retryAt: the anchored production guard fails closed so the modeled boundary stays closed",
       "status": "proved",
       "states_explored": 40,
       "transitions_explored": 20,

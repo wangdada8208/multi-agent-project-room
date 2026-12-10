@@ -2,6 +2,7 @@ import { ListChecks } from "lucide-react";
 import type { MentionCandidate } from "../../lib/domain/mentions";
 import { Button } from "../ui/Button";
 import { Tag } from "../ui/Tag";
+import { FollowUpBar } from "./FollowUpBar";
 import { MarkdownLite } from "./MarkdownLite";
 
 export function ConclusionCard({ content, author, candidates, onPrefill }: {
@@ -22,6 +23,7 @@ export function ConclusionCard({ content, author, candidates, onPrefill }: {
       <Tag tone="warn">待你确认</Tag>
     </header>
     <div className="wb-conclusion__body"><MarkdownLite text={body} candidates={candidates} checklist /></div>
+    {onPrefill && <FollowUpBar kind="consensus" author={author} onPrefill={onPrefill} />}
     <footer>
       <small>{author} 提出</small>
       {onPrefill && <>

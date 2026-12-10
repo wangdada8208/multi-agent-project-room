@@ -579,3 +579,7 @@
   right: 0;
   min-width: 0;
 }
+
+.wb-message-later { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 12px 12px; }
+.wb-message-later__btn { min-height: 44px; padding: 8px 14px; border-radius: var(--r-md); border: 1px solid var(--border-2); background: var(--bg-surface); color: var(--text-1); font-size: var(--fs-sm); cursor: pointer; }
+.wb-message-later__btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }

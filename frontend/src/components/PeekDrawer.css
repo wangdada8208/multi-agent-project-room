@@ -1,0 +1,10 @@
+.wb-peek { display: grid; gap: 14px; }
+.wb-peek__locked { margin: 0; display: flex; gap: 8px; align-items: center; padding: 14px; border-radius: var(--r-md); background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn); font-size: var(--fs-body); }
+.wb-peek__facts { margin: 0; display: grid; gap: 10px; }
+.wb-peek__facts div { display: grid; gap: 2px; }
+.wb-peek__facts dt { font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-medium); }
+.wb-peek__facts dd { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-1); overflow-wrap: anywhere; }
+.wb-peek__summary { margin: 0; padding: 12px; border-radius: var(--r-md); background: var(--bg-subtle); border: 1px solid var(--border-1); font-size: var(--fs-sm); line-height: var(--lh-sm); color: var(--text-2); }
+.wb-peek__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.wb-peek__actions .ui-button { min-height: 44px; }
+.wb-peek__hint { margin: 0; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-3); }

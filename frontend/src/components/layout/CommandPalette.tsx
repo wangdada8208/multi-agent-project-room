@@ -187,7 +187,7 @@ function globalCommandEntries({
       id: "agents",
       label: "去接入助手",
       hint: "打开助手接入页",
-      keywords: "助手 接入 agents qujieruzhushou qjrzs jieruzhushou jrzs",
+      keywords: "助手 接入 agents qujieruzhushou qjrzs jieruzhushou jrzs 钉住 dingzhi dz 稍后 shaohou sh",
       priority: 9,
     },
     {
@@ -210,6 +210,12 @@ function globalCommandEntries({
     },
   ];
 }
+
+const WAVE121C_ENTRIES: readonly Extract<PaletteEntry, { kind: "command" }>[] = [
+  { kind: "command", key: "cmd:pin", id: "needs-you", label: "钉住/置顶到首页", hint: "把房间钉在首页最上面（只对我）", keywords: "钉住 置顶 dingzhi dz 首页 zhiding zhuyeqian pin", priority: 1 },
+  { kind: "command", key: "cmd:later", id: "needs-you", label: "稍后清单", hint: "看稍后再看的那几条", keywords: "稍后 shaohou sh 稍后清单 later", priority: 1 },
+  { kind: "command", key: "cmd:mentions", id: "needs-you", label: "@我的消息", hint: "跳到第一条点名你的消息", keywords: "@我 提及 mention atwo", priority: 1 },
+];
 
 const THEME_ENTRIES: readonly Extract<PaletteEntry, { kind: "theme" }>[] = [
   { kind: "theme", key: "theme:light", theme: "light", label: "浅色模式", hint: "立即切换外观", keywords: "主题 外观 浅色 qiansemoshi qsms light theme" },
@@ -635,7 +641,7 @@ export function CommandPalette({
   const currentRoom = currentRoomId ? paletteRooms.find((room) => room.id === currentRoomId) ?? null : null;
 
   const allEntries = useMemo<PaletteEntry[]>(() => [
-      ...visibleAttentionItems.map(attentionEntry),
+      ...WAVE121C_ENTRIES, ...visibleAttentionItems.map(attentionEntry),
       ...(currentRoom ? roomActionEntries(currentRoom) : []),
       ...commandEntries,
       ...roomEntries(paletteRooms, workspaceAttention?.byRoomId),

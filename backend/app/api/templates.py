@@ -33,6 +33,12 @@ _NON_AUTHORITATIVE_NOTICE = (
 
 # Bounds: settings_json is metadata, never a place for document bodies.
 _MAX_TEAM_CONFIG_CHARS = 4096
+# Wave 128B correction->rule entries: user-confirmed short rules (<=500 chars),
+# stored only under house_rules.corrections so the 280-char notes bound stands.
+_MAX_CORRECTION_TITLE_CHARS = 120
+_MAX_CORRECTION_TEXT_CHARS = 500
+_MAX_CORRECTIONS = 32
+_CORRECTION_KEYS = {"title", "rule_text", "author_id", "source_approval_id", "doc_id", "created_at"}
 _MAX_HOUSE_RULE_NOTES = 32
 _MAX_HOUSE_RULE_NOTE_CHARS = 280
 _MAX_HOUSE_RULE_SCOPES = 64
@@ -182,7 +188,7 @@ def _validate_house_rules(value) -> dict:
     """
     if not isinstance(value, dict):
         raise HTTPException(status_code=422, detail="house_rules must be an object")
-    extra = set(value) - {"scopes", "notes"}
+    extra = set(value) - {"scopes", "notes"} - ({"corrections"} if "corrections" in value else set())
     if extra:
         raise HTTPException(status_code=422, detail="house_rules has unsupported keys")
     scopes = value.get("scopes") or {}
@@ -215,7 +221,36 @@ def _validate_house_rules(value) -> dict:
                 "template metadata can never auto-grant authority",
             )
         cleaned[s] = decision
-    return {"scopes": cleaned, "notes": [n for n in notes]}
+    result = {"scopes": cleaned, "notes": [n for n in notes]}
+    if "corrections" in value:
+        corrections = value.get("corrections") or []
+        if not isinstance(corrections, list) or len(corrections) > _MAX_CORRECTIONS:
+            raise HTTPException(status_code=422, detail="house_rules.corrections is too large")
+        cleaned_corrections = []
+        for entry in corrections:
+            if not isinstance(entry, dict) or set(entry) - _CORRECTION_KEYS:
+                raise HTTPException(status_code=422, detail="house_rules.corrections entry is invalid")
+            title = entry.get("title")
+            rule_text = entry.get("rule_text")
+            author_id = entry.get("author_id")
+            if not isinstance(title, str) or not title.strip() or len(title) > _MAX_CORRECTION_TITLE_CHARS:
+                raise HTTPException(status_code=422, detail="correction title is too long")
+            if not isinstance(rule_text, str) or not rule_text.strip() or len(rule_text) > _MAX_CORRECTION_TEXT_CHARS:
+                raise HTTPException(status_code=422, detail="correction rule_text is too long")
+            if not isinstance(author_id, str) or not author_id.strip() or len(author_id) > 36:
+                raise HTTPException(status_code=422, detail="correction author_id is invalid")
+            for optional in ("source_approval_id", "doc_id"):
+                opt = entry.get(optional)
+                if opt is not None and (not isinstance(opt, str) or len(opt) > 36):
+                    raise HTTPException(status_code=422, detail=f"correction {optional} is invalid")
+            created = entry.get("created_at")
+            if created is not None and (not isinstance(created, str) or len(created) > 40):
+                raise HTTPException(status_code=422, detail="correction created_at is invalid")
+            cleaned_corrections.append({k: entry[k] for k in entry if entry[k] is not None} | {
+                k: entry.get(k) for k in ("source_approval_id", "doc_id") if k in entry
+            })
+        result["corrections"] = cleaned_corrections
+    return result
 
 
 def _validate_settings_payload(settings: dict) -> dict:

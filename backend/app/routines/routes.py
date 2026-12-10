@@ -1,0 +1,227 @@
+"""Room Routines endpoints (Wave 128B): state derivation, manual test run,
+and the Devin-style correction -> house-rule channel.
+
+All state is derived from ``settings_json.routines`` definitions plus
+``activity_events`` routine_run rows — no new tables, no new columns.
+"""
+from __future__ import annotations
+
+import copy
+from datetime import datetime, timedelta, timezone
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.activity.models import ActivityEvent
+from app.api.invites_support import _require_role_for_update
+from app.api.rooms import validate_room_settings_payload
+from app.approval.models import Approval
+from app.core.database import get_db
+from app.core.security import get_current_user
+from app.core.timestamps import as_utc
+from app.knowledge import service as knowledge_service
+from app.models.room import Room
+from app.models.user import User
+from app.permissions.service import require_role
+from app.routines.engine import next_slot, parse_routines, process_routine
+from app.ws.connection_manager import connection_manager
+
+router = APIRouter(prefix="/api/v1/rooms/{room_id}", tags=["routines"])
+
+
+async def _lock_room(db: AsyncSession, room_id: str) -> Room | None:
+    if db.get_bind().dialect.name == "postgresql":
+        return (await db.execute(
+            select(Room).where(Room.id == room_id).with_for_update()
+        )).scalars().first()
+    return await db.get(Room, room_id, populate_existing=True)
+
+
+@router.get("/routines/state")
+async def routine_state(
+    room_id: str,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    """Definitions + derived last/next run and today's count (read-only)."""
+    await require_role(room_id, current_user, db, min_role="viewer")
+    room = await db.get(Room, room_id, populate_existing=True)
+    if room is None or not room.is_active:
+        raise HTTPException(status_code=404, detail="房间不存在或已关闭")
+    now = datetime.now(timezone.utc)
+    day_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    items = []
+    for routine in parse_routines(room):
+        latest = (await db.execute(
+            select(ActivityEvent)
+            .where(
+                ActivityEvent.room_id == room.id,
+                ActivityEvent.kind == "routine_run",
+                ActivityEvent.subject_id == routine["id"],
+            )
+            .order_by(ActivityEvent.created_at.desc(), ActivityEvent.id)
+            .limit(1)
+        )).scalars().first()
+        runs_today = int(await db.scalar(
+            select(func.count()).select_from(ActivityEvent).where(
+                ActivityEvent.room_id == room.id,
+                ActivityEvent.kind == "routine_run",
+                ActivityEvent.subject_id == routine["id"],
+                ActivityEvent.created_at >= day_start,
+                ActivityEvent.created_at < day_start + timedelta(days=1),
+            )
+        ) or 0)
+        items.append({
+            **routine,
+            "enabled": routine.get("enabled", True),
+            "max_runs_per_day": routine.get("max_runs_per_day", 3),
+            "output_kind": routine.get("output_kind", "conclusion"),
+            "last_run_at": as_utc(latest.created_at).isoformat() if latest else None,
+            "last_status": latest.status if latest else None,
+            "next_run_at": (
+                next_slot(routine["cadence"], now).isoformat()
+                if routine.get("enabled", True) else None
+            ),
+            "runs_today": runs_today,
+        })
+    return {"room_id": room.id, "routines": items}
+
+
+@router.post("/routines/{routine_id}/run-now")
+async def run_routine_now(
+    room_id: str,
+    routine_id: str,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    """Explicit test run (owner). Manual slot never pollutes scheduled ids."""
+    room, _perm = await _require_role_for_update(db, room_id, current_user, min_role="owner")
+    routine = next((r for r in parse_routines(room) if r["id"] == routine_id), None)
+    if routine is None:
+        raise HTTPException(status_code=404, detail="例行不存在")
+    now = datetime.now(timezone.utc)
+    locked = await _lock_room(db, room_id) or room
+    outcome = await process_routine(
+        db, locked, routine, now=now, slot=now, manual=True, actor_id=current_user.id,
+    )
+    await db.commit()
+    for channel, frame in outcome.frames:
+        try:
+            await connection_manager.broadcast(channel, frame)
+        except Exception:
+            pass
+    return {
+        "routine_id": routine_id,
+        "status": outcome.status,
+        "task_id": outcome.task_id,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Correction -> house rule (Devin loop)
+# ---------------------------------------------------------------------------
+
+class FromCorrectionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = Field(min_length=1, max_length=120)
+    rule_text: str = Field(min_length=1, max_length=500)
+    source_approval_id: str | None = Field(default=None, max_length=36)
+
+    @field_validator("title", "rule_text")
+    @classmethod
+    def _clean_short_text(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned or "\0" in cleaned:
+            raise ValueError("text must be non-empty")
+        return cleaned
+
+
+def _correctionsOf(settings: dict) -> list:
+    house = settings.get("house_rules") if isinstance(settings, dict) else None
+    if isinstance(house, dict) and isinstance(house.get("corrections"), list):
+        return house["corrections"]
+    return []
+
+
+@router.post("/rules/from-correction")
+async def rule_from_correction(
+    room_id: str,
+    payload: FromCorrectionRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    """Persist a user-confirmed correction as a room rule suggestion.
+
+    Non-XMTP rooms also get a knowledge doc (author = current user, never
+    impersonated). XMTP rooms only append the settings suggestion — the
+    rule text is a short confirmed rule travelling the settings channel,
+    and no knowledge row is created (body_not_on_hub guard untouched).
+    Idempotent on (room_id, source_approval_id) when an approval is given:
+    a retry returns the existing entry instead of duplicating it.
+    """
+    room, _perm = await _require_role_for_update(db, room_id, current_user, min_role="member")
+
+    if payload.source_approval_id is not None:
+        approval = await db.get(Approval, payload.source_approval_id, populate_existing=True)
+        if approval is None or approval.room_id != room_id:
+            raise HTTPException(status_code=422, detail="source_approval_id does not belong to this room")
+
+    settings = copy.deepcopy(room.settings_json or {})
+    existing = None
+    if payload.source_approval_id is not None:
+        for entry in _correctionsOf(settings):
+            if isinstance(entry, dict) and entry.get("source_approval_id") == payload.source_approval_id:
+                existing = entry
+                break
+    if existing is not None:
+        return {"entry": existing, "doc_id": existing.get("doc_id"), "reused": True}
+
+    if (room.settings_version or 0) >= 2**31 - 1:
+        raise HTTPException(status_code=409, detail="房间设置版本已达上限，无法继续修改")
+
+    doc_id = None
+    if room.transport != "xmtp":
+        doc = await knowledge_service.create_doc(
+            db=db, room_id=room_id, title=payload.title,
+            content=payload.rule_text, author_id=current_user.id,
+        )
+        doc_id = doc.id
+        # create_doc commits; re-lock and re-read the authoritative settings.
+        room, _perm = await _require_role_for_update(db, room_id, current_user, min_role="member")
+        settings = copy.deepcopy(room.settings_json or {})
+        if payload.source_approval_id is not None:
+            for entry in _correctionsOf(settings):
+                if isinstance(entry, dict) and entry.get("source_approval_id") == payload.source_approval_id:
+                    return {"entry": entry, "doc_id": entry.get("doc_id"), "reused": True}
+        if (room.settings_version or 0) >= 2**31 - 1:
+            raise HTTPException(status_code=409, detail="房间设置版本已达上限，无法继续修改")
+
+    house = settings.get("house_rules")
+    if isinstance(house, dict):
+        new_house = {
+            "scopes": dict(house.get("scopes") or {}),
+            "notes": list(house.get("notes") or []),
+            "corrections": list(house.get("corrections") or []),
+        }
+    elif isinstance(house, list):
+        new_house = {"scopes": {}, "notes": list(house), "corrections": []}
+    else:
+        new_house = {"scopes": {}, "notes": [], "corrections": []}
+    entry = {
+        "title": payload.title,
+        "rule_text": payload.rule_text,
+        "author_id": current_user.id,
+        "source_approval_id": payload.source_approval_id,
+        "doc_id": doc_id,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    new_house["corrections"].append(entry)
+    settings["house_rules"] = new_house
+    validate_room_settings_payload(settings)
+    room.settings_json = settings
+    room.settings_version = (room.settings_version or 0) + 1
+    await db.commit()
+    return {"entry": entry, "doc_id": doc_id, "reused": False}

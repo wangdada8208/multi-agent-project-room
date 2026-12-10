@@ -15,7 +15,7 @@ from app.core.database import get_db
 from app.core.pagination import MAX_PAGE_AT_LIMIT_200
 from app.core.security import get_current_user
 from app.approval import service as approval_service
-from app.approval.service import ApprovalDecisionConflict, ApprovalPermissionDenied, ApprovalTransportConflict
+from app.approval.service import ApprovalDecisionConflict, ApprovalNotFound, ApprovalPermissionDenied, ApprovalTransportConflict, HighRiskBatchForbidden
 from app.models.room import Room
 from app.models.user import User
 
@@ -50,6 +50,19 @@ class CreateApprovalRequest(BaseModel):
 
 class DecideRequest(BaseModel):
     decision: str = Field(pattern="^(approved|rejected)$")
+
+
+class BatchDecideRequest(BaseModel):
+    approval_ids: list[str] = Field(min_length=1, max_length=100)
+    decision: str = Field(pattern="^(approved|rejected)$")
+
+    @field_validator("approval_ids")
+    @classmethod
+    def _ids_bounded(cls, value: list[str]) -> list[str]:
+        for item in value:
+            if not isinstance(item, str) or not item.strip() or len(item) > 36:
+                raise ValueError("approval_ids entries must be bounded strings")
+        return value
 
 
 # ── Routes ────────────────────────────────────────────
@@ -132,6 +145,40 @@ async def list_approvals(
         db=db, room_id=room_id, status=status, page=page, limit=limit
     )
     return {"approvals": [_approval_response_dict(a, room) for a in approvals]}
+
+
+@router.post("/approvals/batch-decide")
+async def batch_decide_approvals(
+    payload: BatchDecideRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    """Batch decide with the high-risk guard: any high item rejects all (422)."""
+    try:
+        results = await approval_service.decide_batch(
+            db=db,
+            approval_ids=payload.approval_ids,
+            decider_id=current_user.id,
+            decision=payload.decision,
+            decider_permission=None,
+            enforce_hub_transport=True,
+        )
+    except HighRiskBatchForbidden as exc:
+        raise HTTPException(status_code=422, detail={
+            "code": "high_risk_needs_individual_confirm",
+            "high_risk_ids": exc.high_risk_ids,
+        }) from exc
+    except ApprovalNotFound as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ApprovalPermissionDenied as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except ApprovalTransportConflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except ApprovalDecisionConflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {"approvals": [a.to_dict() for a in results]}
 
 
 @router.post("/approvals/{approval_id}/approve")

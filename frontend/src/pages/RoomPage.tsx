@@ -10,6 +10,9 @@ import { toast } from "../components/ui/Toast";
 import { IconButton } from "../components/ui/IconButton";
 import { Composer } from "../components/room/Composer";
 import { MessageList, MESSAGE_LIST_SCROLL_TO_EVENT } from "../components/room/MessageList";
+import { useRoomPrefs } from "../hooks/useRoomPrefs";
+import { PinnedBar } from "../components/room/PinnedBar";
+import "../components/room/PinnedBar.css";
 import { completeMobileCommandDeckAction, MobileCommandDeck, type MobileCommandDeckAction } from "../components/room/MobileCommandDeck";
 import { RoomHeader } from "../components/room/RoomHeader";
 import { inspectorTab, InspectorStatusPill, RoomInspector, type InspectorTab } from "../components/room/RoomInspector";
@@ -230,6 +233,11 @@ function RoomPageContent() {
   const navigate = useNavigate();
   const client = useQueryClient();
   const workspace = useRoomWorkspace(roomId);
+  const roomPrefsIdentity = workspace.isEncrypted
+    ? (workspace.myXmtpAddress || workspace.permissionsQuery?.data?.members?.find((m) => m.user_id === workspace.user?.id)?.xmtp_address || null)
+    : (workspace.user?.id ?? null);
+  const roomPrefsMaterial = workspace.isEncrypted ? workspace.draftKeyMaterial : workspace.unencryptedDraftKeyMaterial;
+  const roomPrefs = useRoomPrefs({ roomId, identityAddress: roomPrefsIdentity ?? "", material: roomPrefsIdentity ? roomPrefsMaterial : null });
   const unlockedChecklistIdentity = workspace.isEncrypted
     ? workspace.myXmtpAddress
       || workspace.permissionsQuery.data?.members?.find((member) => member.user_id === workspace.user?.id)?.xmtp_address
@@ -503,6 +511,14 @@ function RoomPageContent() {
     checklist: checklistSummary,
     onlineMembers,
   };
+  const reassuranceMembers: { id: string; name: string; kind: "human" | "agent" }[] = (workspace.permissionsQuery?.data?.members ?? []).map((member) => ({
+    id: member.user_id,
+    name: member.display_name?.trim() || member.username?.trim() || member.user_id.slice(0, 8),
+    kind: member.user_type === "agent" ? "agent" : "human",
+  }));
+  const reassurance = reassuranceMembers.length > 0
+    ? { ready: !workspace.isEncrypted || workspace.session.kind === "ready", members: reassuranceMembers }
+    : null;
 
   function handleAssistantStatusSelect(row: (typeof assistantRows)[number]) {
     if (row.workState === "needs_review") focusChecklist();
@@ -643,7 +659,14 @@ function RoomPageContent() {
       messages={<MessageList roomId={roomId} messages={renderedMessages} items={streamItems} byId={workspace.displayMessageById} owner={isOwner} candidates={workspace.candidates}
         decisionActions={{ busy: requestActions.busy, encrypted: isEncrypted, error: requestActions.error, onDecide: requestActions.onDecide }}
         onAssistantStatusSelect={handleAssistantStatusSelect}
-        onPrefill={onPrefill} onAddToChecklist={onAddToChecklist} onReply={isEncrypted && !workspace.isObserver ? (message) => {
+        onPrefill={onPrefill} onAddToChecklist={onAddToChecklist} onPin={(message) => {
+          if (roomPrefs.pin && roomPrefs.pin.messageId !== message.id) {
+            const oldMsg = workspace.displayMessageById.get(roomPrefs.pin.messageId ?? "");
+            const oldLine = oldMsg ? `${oldMsg.sender_name || "一位成员"}：${(oldMsg.content ?? "").replace(/\s+/gu, " ").slice(0, 40)}` : "之前钉住的那条";
+            toast(`已换成这条。之前钉住的是「${oldLine}」，已取消钉住。`, "ok");
+          }
+          void roomPrefs.setPin(message.id);
+        }} onLater={(message, dueAt) => { void roomPrefs.addLater(message.id, dueAt); toast("已记到稍后清单，到时间会浮出来。", "ok"); }} onReply={isEncrypted && !workspace.isObserver ? (message) => {
           focusComposer();
           workspace.setReplyTarget({
             id: message.id, senderInboxId: message.xmtpSenderInboxId,
@@ -652,6 +675,22 @@ function RoomPageContent() {
           });
         } : undefined}
         notice={<>
+          {roomPrefs.pin && workspace.displayMessageById.get(roomPrefs.pin.messageId ?? "") && (
+            <PinnedBar
+              sender={workspace.displayMessageById.get(roomPrefs.pin.messageId ?? "")?.sender_name || "一位成员"}
+              excerpt={(workspace.displayMessageById.get(roomPrefs.pin.messageId ?? "")?.content ?? "").replace(/\s+/gu, " ").slice(0, 60)}
+              onJump={() => { const id = roomPrefs.pin?.messageId; if (id) jumpToMessage(id); }}
+              onUnpin={() => void roomPrefs.setPin(null)}
+            />
+          )}
+          {roomPrefs.later.filter((r) => (r.dueAt ?? 0) <= Date.now()).slice(0, 3).map((r) => (
+            <div key={`${r.roomId}:${r.messageId}`} className="wb-room-later-due" role="status">
+              <span>到时间再看这条了</span>
+              <button type="button" className="ui-button ui-button--secondary ui-button--sm" onClick={() => { if (r.messageId) jumpToMessage(r.messageId); }}>去看</button>
+              <button type="button" className="ui-button ui-button--ghost ui-button--sm" onClick={() => { if (r.messageId) void roomPrefs.addLater(r.messageId, Date.now() + 30 * 60 * 1000); }}>再稍后 30 分钟</button>
+              <button type="button" className="ui-button ui-button--ghost ui-button--sm" onClick={() => { if (r.messageId) void roomPrefs.clearLater(r.messageId); }}>完成</button>
+            </div>
+          ))}
           {workspace.guardedLocalSeats.length > 0 && <SeatGuardNotice seats={workspace.guardedLocalSeats}
             onWriteMessage={workspace.canSendNow ? focusComposer : undefined} />}
           {workspace.showCrashBanner && <div className="wb-notice">
@@ -659,7 +698,7 @@ function RoomPageContent() {
             <HelperLink className="ui-button ui-button--secondary ui-button--sm" action="console">打开本机助手查看</HelperLink>
             <IconButton label="关闭提示" size="sm" onClick={workspace.dismissCrash}><X size={14} /></IconButton>
           </div>}
-          {statusView && <RoomStatusCard view={statusView} roomId={roomId} address={myXmtpAddress} isOwner={isOwner} hasOtherMembers={hasOtherMembers}
+                    {statusView && <RoomStatusCard view={statusView} roomId={roomId} address={myXmtpAddress} isOwner={isOwner} hasOtherMembers={hasOtherMembers}
             accepted={workspace.invite.kind === "accepted"} binding={workspace.bindingGroup} canBind={Boolean(workspace.xmtpClient)}
             onUnlock={workspace.setUnlockedKey} onBind={() => void workspace.handleQuickBindGroup()} onReconnect={workspace.reconnect}
             onRetryInvite={workspace.invite.kind === "redeemFailed" && workspace.invite.retryable ? workspace.retryInvite : undefined}
@@ -681,7 +720,7 @@ function RoomPageContent() {
           </div>}
           {!isEncrypted && workspace.messagesQuery.isSuccess && !workspace.displayMessages.length && <p className="wb-status">对话已就绪</p>}
         </>} />}
-      status={<AssistantStatusStrip rows={assistantRows} onSelect={handleAssistantStatusSelect} />}
+      status={<AssistantStatusStrip rows={assistantRows} onSelect={handleAssistantStatusSelect} onStalledAction={(lane, action) => { if (action === "later") toast("先放一放，30 分钟后我再提醒你。", "ok"); else if (action === "continue") onPrefill?.(`@${lane.seatName} 继续刚才那一步。`); else if (action === "retry") onPrefill?.(`@${lane.seatName} 重试这一步，刚才停在哪就从哪继续。`); else if (action === "answer") onPrefill?.(`@${lane.seatName} `); }} />}
       composer={workspace.isObserver ? <div className="wb-composer-notice">当前为只读观察者模式，仅可旁听工作过程。</div>
         : <div className="wb-composer-slot">
           {!workspace.canSendNow && <div className="wb-composer-notice">
@@ -701,7 +740,7 @@ function RoomPageContent() {
               replyTarget={workspace.replyTarget} onCancelReply={() => workspace.setReplyTarget(null)} />
           </div>}
         </div>}
-      inspector={<RoomInspector level={inspectorLevel} tab={tab} pending={pending.length} peek={peekModel} encryption={encryption}
+      inspector={<RoomInspector level={inspectorLevel} tab={tab} pending={pending.length} peek={peekModel} encryption={encryption} reassurance={reassurance}
         onTab={openFocus} onClose={closeInspector} onChecklist={focusChecklist} onUnlock={focusUnlock}>
         {tab === "members" && <MembersTab requests={isOwner ? pending : []} requestActions={requestActions}
           seats={seats} localSeats={workspace.localSeats} seatActions={workspace.seatActions} permissions={permissions} currentUserId={user?.id}

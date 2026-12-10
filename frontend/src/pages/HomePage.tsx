@@ -88,7 +88,7 @@ import "../components/rooms/Rooms.css";
 import "./HomePage.css";
 import "../styles-workspace.css";
 
-type RoomFilter = "all" | "mine" | "pending";
+type RoomFilter = "all" | "mine" | "pending" | "new" | "mentions";
 
 type RoomPermissionsResponse = {
   members?: Array<Pick<RoomPermissionMember, "user_id" | "user_type">>;
@@ -216,6 +216,8 @@ function RoomsLoadingSkeleton() {
   );
 }
 
+const UNREAD_LOCAL_RULE = "标为未读只影响这台设备";
+
 function HomePageContent() {
   useDocumentTitle("房间 · Parlor");
   const navigate = useNavigate();
@@ -238,6 +240,10 @@ function HomePageContent() {
   const [triageUndo, setTriageUndo] = useState<SnoozeUndoState | null>(null);
   const [attentionSelectionMode, setAttentionSelectionMode] = useState(false);
   const [selectedAttentionIds, setSelectedAttentionIds] = useState<readonly string[]>([]);
+  const [unreadRoomIds, setUnreadRoomIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [mentionRoomIds, setMentionRoomIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [doneRoomIds, setDoneRoomIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [laterEntries, setLaterEntries] = useState<readonly { roomId: string; roomName: string; messageId: string }[]>([]);
   const attentionDecisionBatchesRef = useRef(new Map<string, AttentionDecisionBatch>());
   const decisionBatchIdByItemRef = useRef(new Map<string, string>());
   const triageBatchCounterRef = useRef(0);
@@ -876,6 +882,9 @@ function HomePageContent() {
       .filter((room) => {
         if (filter === "mine" && room.created_by !== user?.id) return false;
         if (filter === "pending" && !activeAttentionItems.some((item) => item.roomId === room.id)) return false;
+        if (filter === "new" && !unreadRoomIds.has(room.id) && !activeAttentionItems.some((item) => item.roomId === room.id)) return false;
+        if (filter === "mentions" && !mentionRoomIds.has(room.id)) return false;
+        if (doneRoomIds.has(room.id) && filter !== "all") return false;
         if (!q) return true;
         return roomMatchesSearch({
           room,
@@ -956,6 +965,11 @@ function HomePageContent() {
         return;
       }
       if (key === "u") {
+        if (mentionRoomIds.size > 0) {
+          markHandled(event);
+          setFilter((current) => (current === "mentions" ? "all" : "mentions"));
+          return;
+        }
         if (undoLatestTriageAction()) markHandled(event);
         return;
       }
@@ -1215,10 +1229,27 @@ function HomePageContent() {
                   { value: "all", label: "最近" },
                   { value: "mine", label: "我创建的" },
                   { value: "pending", label: "等你处理" },
+                  { value: "new", label: "有新消息" },
+                  ...(mentionRoomIds.size > 0 ? [{ value: "mentions" as RoomFilter, label: "只看@我的" }] : []),
                 ]}
               />
             </div>
 
+            <p className="wb-home-local-rule">{UNREAD_LOCAL_RULE}，刷新或换设备都不会跟着走。</p>
+            {laterEntries.length > 0 && (
+              <section className="wb-home-later" aria-label="稍后清单">
+                <h3>稍后清单</h3>
+                <ul>
+                  {laterEntries.map((entry) => (
+                    <li key={`${entry.roomId}:${entry.messageId}`}>
+                      <button type="button" onClick={() => navigate(`/rooms/${encodeURIComponent(entry.roomId)}?message=${encodeURIComponent(entry.messageId)}`)}>
+                        「{entry.roomName}」里稍后再看的那条
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
             {filteredRooms.length === 0 ? (
               <div className="wb-rooms-state wb-rooms-state--empty">
                 <p>没有找到匹配的房间</p>

@@ -3,6 +3,8 @@ import { PermissionsPanel, type PermissionsPanelProps } from "../../panels/Permi
 import { Button } from "../../ui/Button";
 import { ConfirmInline } from "../../ui/ConfirmInline";
 import { EncryptionDetails, type EncryptionDetailsProps } from "../E2eeBadge";
+import { RoutinesPanel } from "../../panels/RoutinesPanel";
+const ROUTINES_ENABLED = false;
 
 export function RulesTab({ permissions, encryption, onDelete, onLeave, deleting, error }: {
   permissions: PermissionsPanelProps;
@@ -21,6 +23,7 @@ export function RulesTab({ permissions, encryption, onDelete, onLeave, deleting,
       {permissions.isOwner && <PermissionsPanel {...permissions} section="rules" />}
       {!permissions.isOwner && permissions.room?.settings_json == null && <p className="wb-muted">服务器暂未提供此房间的规则详情。</p>}
     </section>
+    {ROUTINES_ENABLED && <section className="wb-panel-card"><RoutinesPanel enabled={ROUTINES_ENABLED} /></section>}
     <section className="wb-panel-card">
       <h3>房间操作</h3>
       {error && <p className="wb-error" role="alert">{error}</p>}
