@@ -7,14 +7,16 @@ import {
   type AssistantWorkstream as AssistantWorkstreamRow,
 } from "../../lib/domain/assistantWorkstream";
 import "./AssistantWorkstream.css";
+import { StalledRecoveryCard } from "./StalledRecoveryCard";
 
 const MAX_VISIBLE_LANES = 3;
 
-export function AssistantWorkstream({ lanes, onOpenLane, onAskLane, nowMs }: {
+export function AssistantWorkstream({ lanes, onOpenLane, onAskLane, nowMs, onStalledAction }: {
   lanes: readonly AssistantWorkstreamRow[];
   onOpenLane: (lane: AssistantWorkstreamRow) => void;
   onAskLane?: (lane: AssistantWorkstreamRow) => void;
   nowMs?: number;
+  onStalledAction?: (lane: AssistantWorkstreamRow, action: "continue" | "retry" | "switch" | "answer" | "later") => void;
 }) {
   const activeLanes = rhythmStripLanes(lanes);
   if (activeLanes.length === 0) return null;
@@ -63,6 +65,14 @@ export function AssistantWorkstream({ lanes, onOpenLane, onAskLane, nowMs }: {
           </button>;
         })}
       </div>
+      {onStalledAction && visible.filter((l) => l.workState === "blocked").map((lane) => (
+        <StalledRecoveryCard key={`stalled-${lane.seatId}`} lane={lane}
+          onContinue={() => onStalledAction(lane, "continue")}
+          onRetry={() => onStalledAction(lane, "retry")}
+          onSwitch={() => onStalledAction(lane, "switch")}
+          onAnswer={() => onStalledAction(lane, "answer")}
+          onLater={() => onStalledAction(lane, "later")} />
+      ))}
       {hidden.length > 0 && <button type="button" className="wb-assistant-workstream__more"
         aria-label={`还有 ${hidden.length} 位助手，打开现在概览`}
         onClick={() => onOpenLane(hidden[0] ?? activeLanes[0])}>

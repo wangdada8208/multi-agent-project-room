@@ -1,0 +1,25 @@
+.wb-practice { display: grid; gap: 12px; padding: 16px; border-radius: var(--r-lg); background: var(--bg-surface); border: 1px solid var(--border-2); box-shadow: var(--sh-1); }
+.wb-practice__head h2 { margin: 0; font-size: var(--fs-h3); line-height: var(--lh-h3); color: var(--text-1); }
+.wb-practice__disclaimer { margin: 4px 0 0; font-size: var(--fs-sm); line-height: var(--lh-sm); color: var(--text-2); }
+.wb-practice__room { display: grid; gap: 8px; padding: 12px; border-radius: var(--r-md); background: var(--bg-subtle); border: 1px solid var(--border-1); max-height: 260px; overflow-y: auto; }
+.wb-practice__turn { display: grid; gap: 2px; margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-1); }
+.wb-practice__turn--user { justify-items: end; text-align: right; }
+.wb-practice__turn strong { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-2); font-weight: var(--fw-medium); }
+.wb-practice__turn span { overflow-wrap: anywhere; }
+.wb-practice__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.wb-practice__chip { min-height: 44px; padding: 8px 14px; border-radius: var(--r-full); border: 1px solid var(--border-2); background: var(--bg-surface); color: var(--text-1); font-size: var(--fs-sm); cursor: pointer; }
+.wb-practice__chip:hover { background: var(--bg-hover); }
+.wb-practice__chip:focus-visible, .wb-practice__send:focus-visible, .wb-practice__answer:focus-visible, .wb-practice__input:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.wb-practice__input-row { display: flex; gap: 8px; align-items: center; }
+.wb-practice__input { flex: 1; min-height: 44px; padding: 8px 12px; border-radius: var(--r-md); border: 1px solid var(--border-2); background: var(--bg-surface); color: var(--text-1); font-size: var(--fs-body); }
+.wb-practice__send { min-height: 44px; min-width: 44px; padding: 8px 14px; border-radius: var(--r-md); border: 1px solid var(--border-3); background: var(--bg-inverse); color: var(--text-inverse); font-size: var(--fs-sm); font-weight: var(--fw-medium); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.wb-practice__send:disabled { opacity: .5; cursor: not-allowed; }
+.wb-practice__note { margin: 0; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-3); }
+.wb-practice__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.wb-practice__question { display: grid; gap: 8px; padding: 12px; border-radius: var(--r-md); background: var(--ok-bg); border: 1px solid var(--ok-border); }
+.wb-practice__question p { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-1); }
+.wb-practice__answer { min-height: 44px; justify-self: start; padding: 8px 16px; border-radius: var(--r-md); border: 1px solid var(--ok-border); background: var(--bg-surface); color: var(--text-1); font-size: var(--fs-body); font-weight: var(--fw-medium); cursor: pointer; }
+.wb-practice__done { display: grid; gap: 10px; padding: 12px; border-radius: var(--r-md); background: var(--ok-bg); border: 1px solid var(--ok-border); }
+.wb-practice__done p { margin: 0; display: flex; gap: 8px; align-items: flex-start; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-1); }
+.wb-practice__done svg { flex: none; color: var(--jade); margin-top: 2px; }
+@media (prefers-reduced-motion: reduce) { .wb-practice * { transition: none !important; animation: none !important; } }

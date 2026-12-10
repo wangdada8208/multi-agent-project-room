@@ -1,4 +1,4 @@
-import { Check, CheckCircle2, ClipboardCheck, ClipboardPlus, Copy, Info, MoreHorizontal, Reply, UserMinus, UserPlus, WifiOff, XCircle } from "lucide-react";
+import { Bookmark, Check, CheckCircle2, ClipboardCheck, ClipboardPlus, Copy, Info, MoreHorizontal, Pin, Reply, UserMinus, UserPlus, WifiOff, XCircle } from "lucide-react";
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import type { MentionCandidate } from "../../lib/domain/mentions";
 import type { DisplayMessage } from "../../lib/domain/displayMessages";
@@ -68,7 +68,7 @@ function readableMessageBody(content: string): { text: string; isAttachment: boo
   return { text: content, isAttachment: false };
 }
 
-export function MessageItem({ message, replyTo, owner, candidates, onReply, onPrefill, onAddToChecklist, continued = false }: {
+export function MessageItem({ message, replyTo, owner, candidates, onReply, onPrefill, onAddToChecklist, onPin, onLater, pinned = false, continued = false }: {
   message: DisplayMessage;
   replyTo?: DisplayMessage;
   owner?: boolean;
@@ -76,9 +76,13 @@ export function MessageItem({ message, replyTo, owner, candidates, onReply, onPr
   onReply?: (message: DisplayMessage) => void;
   onPrefill?: (text: string) => void;
   onAddToChecklist?: (message: DisplayMessage) => void;
+  onPin?: (message: DisplayMessage) => void;
+  onLater?: (message: DisplayMessage, dueAt: number) => void;
+  pinned?: boolean;
   continued?: boolean;
 }) {
   const [menu, setMenu] = useState(false);
+  const [laterOpen, setLaterOpen] = useState(false);
   const hold = useRef<number | undefined>(undefined);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const finishHold = () => window.clearTimeout(hold.current);
@@ -142,10 +146,28 @@ export function MessageItem({ message, replyTo, owner, candidates, onReply, onPr
       </div>
       <div className={`wb-message__actions${menu ? " wb-message__actions--open" : ""}`}>
         {onAddToChecklist && <IconButton label="记为待办" size="sm" onClick={() => { onAddToChecklist(message); setMenu(false); }}><ClipboardPlus size={14} /></IconButton>}
+        {onPin && <IconButton label={pinned ? "已钉在房顶（只对我）" : "钉到房顶（只对我）"} size="sm" pressed={pinned} onClick={() => { onPin(message); setMenu(false); }}><Pin size={14} /></IconButton>}
+        {onLater && <IconButton label="稍后再看" size="sm" onClick={() => setLaterOpen((open) => !open)}><Bookmark size={14} /></IconButton>}
         {onReply && <IconButton label="回复此消息" size="sm" onClick={() => { onReply(message); setMenu(false); }}><Reply size={14} /></IconButton>}
         <MessageCopyButton text={body.text || (body.isAttachment ? "加密附件" : message.content)} />
         <IconButton label={menu ? "关闭消息操作" : "保持消息操作打开"} pressed={menu} size="sm" onClick={() => setMenu(!menu)}><MoreHorizontal size={15} /></IconButton>
       </div>
+      {laterOpen && onLater && (
+        <div className="wb-message-later" role="group" aria-label="稍后再看时间">
+          {[
+            { label: "30 分钟后", due: () => Date.now() + 30 * 60 * 1000 },
+            { label: "今晚", due: () => { const d = new Date(); d.setHours(21, 0, 0, 0); if (d.getTime() <= Date.now()) d.setDate(d.getDate() + 1); return d.getTime(); } },
+            { label: "明天早上", due: () => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0); return d.getTime(); } },
+          ].map((option) => (
+            <button key={option.label} type="button" className="wb-message-later__btn" onClick={() => { onLater(message, option.due()); setLaterOpen(false); setMenu(false); }}>
+              {option.label}
+            </button>
+          ))}
+          <button type="button" className="wb-message-later__btn" onClick={() => { onLater(message, Date.now() + 24 * 60 * 60 * 1000); setLaterOpen(false); setMenu(false); }}>
+            收藏给我自己
+          </button>
+        </div>
+      )}
     </article>
   );
 }

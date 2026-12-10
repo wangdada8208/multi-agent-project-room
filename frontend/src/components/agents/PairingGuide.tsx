@@ -16,6 +16,7 @@ import { HelperLink } from "../HelperLink";
 import { Button } from "../ui/Button";
 
 export const PAIRING_TROUBLESHOOT_AFTER_SECONDS = 75;
+export const PAIRING_STAGE_HINT_SECONDS = [10, 30] as const;
 
 function probeStatusLabel(probe: HelperProbe | null, guided: boolean): string {
   if (!probe) return "正在第一次检查";
@@ -84,6 +85,11 @@ export function PairingGuide({ mobile, running, secondary, pairing, error, hubOr
   const showTroubleshooting = Boolean(
     pairing && !mobile && !helperRunning && helper.waitingSeconds >= PAIRING_TROUBLESHOOT_AFTER_SECONDS,
   );
+  const stageHint = !helperRunning && pairing && helper.waitingSeconds >= PAIRING_STAGE_HINT_SECONDS[1]
+    ? "在终端输入 node --version 看到了吗？看到版本号就说明运行环境没问题，回来点「立即重新检查」。 "
+    : !helperRunning && pairing && helper.waitingSeconds >= PAIRING_STAGE_HINT_SECONDS[0]
+      ? "还粘贴回车了吗？整行命令粘贴到电脑「终端」并按回车，页面会自动更新。 "
+      : "";
   const guided = presentation === "guided";
   const copyLabel = guided ? "复制安装指令" : "一键复制终端配对命令";
   const commandBlock = command ? <div className="wb-command wb-pairing__command"><pre><code>{command}</code></pre></div> : null;
@@ -125,7 +131,7 @@ export function PairingGuide({ mobile, running, secondary, pairing, error, hubOr
       {expired ? <p className="wb-muted" role="status">{guided ? "当前安装指令已过期，请重新生成" : PAIRING_EXPIRED}</p> : <>
         <p className="wb-muted" role="timer">{pairingCountdown(pairing.remainingSeconds)}</p>
         {!showTroubleshooting && (
-          <p className="wb-muted">{mobile ? "请把安装指令发到电脑，在电脑的「终端」（输入命令的地方）粘贴后按回车。" : guided ? "电脑助手连接后，这个页面会自动更新。" : "正在等待电脑助手连接… 终端命令运行成功后，这个页面会自动更新。"}</p>
+          <p className="wb-muted">{stageHint}{mobile ? "请把安装指令发到电脑，在电脑的「终端」（输入命令的地方）粘贴后按回车。" : guided ? "电脑助手连接后，这个页面会自动更新。" : "正在等待电脑助手连接… 终端命令运行成功后，这个页面会自动更新。"}</p>
         )}
       </>}
       {!mobile && (

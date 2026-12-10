@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { PaperIcon } from "../ui/PaperIcon";
 import type { HubActivityFeed } from "../../lib/activityApi";
 import type { HubSeatView } from "../../lib/localHelper";
-import { trustTierOf } from "../../lib/localHelper";
+import { trustTierOf } from "../../lib/seatIdentity";
 import type { Room } from "../../types/chat";
 import { AvatarStack } from "../ui/AvatarStack";
 import type { AvatarProps } from "../ui/Avatar";

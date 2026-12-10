@@ -4,6 +4,9 @@ import { AppShell } from "../components/layout/AppShell";
 import { GlassCard } from "../components/ui/GlassCard";
 import { AppQueryProvider } from "../lib/appQueryClient";
 import { SignOutOtherBrowsersDialog } from "../components/layout/SignOutOtherBrowsersDialog";
+import { lazy, Suspense } from "react";
+const RecoveryDrill = lazy(() => import("../components/RecoveryDrill").then((m) => ({ default: m.RecoveryDrill })));
+const PairedDevices = lazy(() => import("../components/agents/PairedDevices").then((m) => ({ default: m.PairedDevices })));
 import { Avatar } from "../components/ui/Avatar";
 import { Button } from "../components/ui/Button";
 import { FormFieldError, fieldErrorProps } from "../components/ui/formErrors";
@@ -94,6 +97,7 @@ function SettingsPageContent() {
   const [resetConfirmation, setResetConfirmation] = useState("");
   const [resetConfirmationError, setResetConfirmationError] = useState("");
   const [vaultExists, setVaultExists] = useState(() => hasEncryptedVault());
+  const [recoveryPassedAt, setRecoveryPassedAt] = useState<number | null>(null);
   const [unlocked, setUnlocked] = useState(() => hasUnlockedXmtpKey());
 
   useEffect(() => {
@@ -287,7 +291,15 @@ function SettingsPageContent() {
                 </div>
                 <div className="settings-fact-list">
                   <div><span>这台设备的房间锁</span><strong>{vaultExists ? "已设置" : "还没有设置"}</strong></div>
-                  <div><span>当前状态</span><strong>{unlocked ? "本页已解开" : "还没解开"}</strong></div>
+                  <div><span>当前状态</span><strong>{unlocked ? "本页已打开" : "还没打开"}</strong></div>
+                </div>
+                <Suspense fallback={null}><RecoveryDrill identityAddress={user?.id ?? null} passedAtMs={recoveryPassedAt} onPassedAtChange={setRecoveryPassedAt} onSaved={() => undefined} onTryPassed={() => undefined} onFamilyConfirmed={() => undefined} /></Suspense>
+                <div className="settings-reset-preview" aria-label="重设前先看清楚">
+                  <h3>重设前先看清楚</h3>
+                  <dl>
+                    <div><dt>会失去</dt><dd>这台设备上没有另行备份的旧聊天，逐台设备列明后只影响这一台。</dd></div>
+                    <div><dt>不会影响</dt><dd>其他设备和之后的新消息不受影响，照常能用。</dd></div>
+                  </dl>
                 </div>
                 {!confirmingReset ? (
                   <div className="settings-actions">
@@ -328,7 +340,8 @@ function SettingsPageContent() {
               <GlassCard className="settings-card" aria-labelledby="settings-sessions-title">
                 <div className="settings-card__head">
                   <div>
-                    <h2 id="settings-sessions-title"><MonitorSmartphone size={17} aria-hidden="true" />登录设备</h2>
+                    <h2 id="settings-sessions-title"><MonitorSmartphone size={17} aria-hidden="true" />登录设备（我的设备）</h2>
+                    <Suspense fallback={null}><PairedDevices /></Suspense>
                     <p>看不到设备清单时，也可以先让其他浏览器失效。</p>
                   </div>
                 </div>
