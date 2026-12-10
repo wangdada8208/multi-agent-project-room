@@ -151,6 +151,11 @@ async def test_workstream_write_does_not_oracle_seat_existence_before_permission
 async def test_revoked_agent_membership_cannot_write_workstream_state(client, db):
     owner = await _user(db, "w106-agent-owner")
     agent = await _user(db, "w106-agent-writer", user_type="agent")
+    # Wave 125B: cloud-agent writes also require a live human sponsor; the
+    # room owner sponsors this seat so the membership-revocation probe below
+    # stays the only reason the second heartbeat is refused.
+    agent.owner_user_id = owner.id
+    await db.flush()
     room = await _room(db, owner)
     seat = AgentSeat(
         id=str(uuid.uuid4()),
