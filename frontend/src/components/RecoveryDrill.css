@@ -75,6 +75,7 @@
 }
 
 .wb-recovery-drill__mark {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -85,20 +86,38 @@
   background: var(--bg-surface);
   box-shadow: var(--ring-hair-strong);
   color: var(--text-2);
-  font-size: var(--fs-caption);
+  font-size: 0;
   font-weight: var(--fw-semibold);
 }
 
+.wb-recovery-drill__mark::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: var(--r-full);
+  background: var(--text-3);
+}
+
 .wb-recovery-drill__steps li[data-state="current"] .wb-recovery-drill__mark {
-  background: var(--key-bg);
-  box-shadow: var(--key-shadow);
-  color: var(--accent-fg);
+  background: var(--attn-bg);
+  box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--attn) 58%, transparent);
+  color: var(--attn);
+}
+
+.wb-recovery-drill__steps li[data-state="current"] .wb-recovery-drill__mark::before {
+  width: 7px;
+  height: 7px;
+  background: var(--attn-dot);
 }
 
 .wb-recovery-drill__steps li[data-state="done"] .wb-recovery-drill__mark {
   background: var(--ok-bg);
   box-shadow: 0 0 0 0.5px var(--ok-border);
   color: var(--ok);
+}
+
+.wb-recovery-drill__steps li[data-state="done"] .wb-recovery-drill__mark::before {
+  display: none;
 }
 
 .wb-recovery-drill__steps li > div {
