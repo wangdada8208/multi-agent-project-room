@@ -33,10 +33,12 @@ from app.helper.service_common import (
     _find_code,
     _find_helper_by_token,
     _limit_attempt,
+    _lock_helper_for_seat_lifecycle,
     _mint,
     _now,
     _reject_helper,
     _reject_pair,
+    _require_owner_member_role_locked,
 )
 from app.models.room import Room
 from app.models.room_permission import RoomPermission
@@ -93,7 +95,7 @@ async def list_helpers(db: AsyncSession, owner: User) -> list[HelperDeviceView]:
 async def issue_local_helper_session(
     db: AsyncSession, owner: User, helper_id: str, req: LocalHelperSessionRequest
 ) -> str:
-    device = await db.get(HelperDevice, helper_id)
+    device = await _lock_helper_for_seat_lifecycle(db, helper_id)
     if device is None or device.owner_user_id != owner.id or device.revoked_at is not None:
         raise HTTPException(404, "Helper not found")
     seat = await db.get(AgentSeat, req.seat_id)
@@ -104,6 +106,12 @@ async def issue_local_helper_session(
     await require_role(seat.room_id, owner, db, min_role="member")
     if seat.paused_at is not None:
         raise HTTPException(409, "Seat paused")
+    await _require_owner_member_role_locked(db, seat.room_id, owner.id)
+    seat = await db.get(AgentSeat, req.seat_id, populate_existing=True)
+    if seat is None or seat.helper_id != device.id or seat.removed_at is not None:
+        raise HTTPException(404, "Seat not found")
+    if seat.paused_at is not None:
+        raise HTTPException(409, "Seat paused")
     expires_at = int(time.time()) + 30
     message = f"mapr-helper-mode-v1:{device.id}:{req.instance}:{req.seat_id}:{expires_at}"
     signature = hmac.new(bytes.fromhex(device.token_hash), message.encode(), hashlib.sha256).hexdigest()
@@ -112,13 +120,13 @@ async def issue_local_helper_session(
 
 async def issue_join_ticket(db: AsyncSession, owner: User, helper_id: str, req: JoinTicketRequest) -> JoinTicketResponse:
     """Human only; helper must belong to owner and not be revoked; owner must be owner/member of the room."""
-    helper = await db.get(HelperDevice, helper_id)
+    helper = await _lock_helper_for_seat_lifecycle(db, helper_id)
     if helper is None or helper.owner_user_id != owner.id:
         raise HTTPException(404, "Helper not found")
     if helper.revoked_at is not None:
         raise HTTPException(409, "Helper revoked")
     # Viewers cannot bring agents into a room (decision D4).
-    await require_role(req.room_id, owner, db, min_role="member")
+    await _require_owner_member_role_locked(db, req.room_id, owner.id)
     now = _now()
     expires = now + timedelta(seconds=JOIN_TICKET_TTL_SECONDS)
     row_id = str(uuid.uuid4())

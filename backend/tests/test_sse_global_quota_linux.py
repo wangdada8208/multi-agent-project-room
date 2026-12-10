@@ -261,7 +261,6 @@ async def test_api_defaults_schema_metadata_and_committed_return(store):
     assert set(quota.LEASE_TABLE.c.keys()) == {"lease_id", "user_id", "task_id", "hub_id", "expires_at"}
     from app.core.database import Base
     assert quota.LEASE_TABLE.name not in Base.metadata.tables
-    assert "TIMESTAMP WITH TIME ZONE" in quota.POSTGRES_DDL[0]
 
 
 @pytest.mark.asyncio

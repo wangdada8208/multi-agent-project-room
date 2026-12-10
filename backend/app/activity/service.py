@@ -47,6 +47,11 @@ from app.core.eip191 import normalize_address, recover_signer
 from app.core.tagged_union import tagged_select, union_column_types
 from app.core.timestamps import as_utc
 from app.helper.models import AgentSeat, HelperDevice
+from app.helper.service_common import (
+    _check_owner_member_role_under_room_lock,
+    _lock_helper_for_seat_lifecycle,
+    _reject_helper,
+)
 from app.models.room import Room
 from app.models.room_permission import RoomPermission
 from app.models.user import User
@@ -56,6 +61,13 @@ CHECKPOINT_PREFIX = "MAPR1-LEDGER-CHECKPOINT "
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
+
+
+async def _lock_helper_or_reject(db: AsyncSession, helper: HelperDevice) -> HelperDevice:
+    locked_helper = await _lock_helper_for_seat_lifecycle(db, helper.id)
+    if locked_helper is None or locked_helper.revoked_at is not None:
+        _reject_helper()
+    return locked_helper
 
 
 def _iso(dt: Optional[datetime]) -> Optional[str]:
@@ -142,6 +154,17 @@ def _pg_row_lock(db: AsyncSession, statement):
     return statement
 
 
+async def _require_agent_owner_available(db: AsyncSession, agent: User, room_id: str) -> None:
+    """Agent writes need a live human sponsor who is still owner/member."""
+    owner_user_id = agent.owner_user_id
+    if owner_user_id is None:
+        raise HTTPException(403, "Agent owner unavailable")
+    owner = await db.get(User, owner_user_id, populate_existing=True)
+    if owner is None or owner.user_type != "human" or not owner.is_active:
+        raise HTTPException(403, "Agent owner unavailable")
+    await _check_owner_member_role_under_room_lock(db, room_id, owner_user_id)
+
+
 async def _agent_room_access(
     db: AsyncSession, agent: User, room_id: str
 ) -> list[AgentSeat]:
@@ -161,6 +184,7 @@ async def _agent_room_access(
     await _active_room(db, room_id)
     if seats and all(s.paused_at is not None for s in seats):
         raise HTTPException(403, "Agent seat is paused")
+    await _require_agent_owner_available(db, agent, room_id)
     return seats
 
 
@@ -300,6 +324,7 @@ async def ingest_events_for_helper(
     db: AsyncSession, helper: HelperDevice, events: list[SafeActivityEventIn]
 ) -> tuple[int, int]:
     """Batch-ingest helper-reported events; whole batch fails on first 4xx."""
+    helper = await _lock_helper_or_reject(db, helper)
     # Preload actor-id allowlists per referenced room (bounded by MAX_BATCH).
     allowlists: dict[str, set[str]] = {}
     for ev in events:
@@ -449,6 +474,7 @@ async def _lock_checkpoint_rooms(db: AsyncSession, room_ids: Iterable[str]) -> N
 async def ingest_checkpoints_for_helper(
     db: AsyncSession, helper: HelperDevice, checkpoints: list[SignedCheckpointIn]
 ) -> tuple[int, int]:
+    helper = await _lock_helper_or_reject(db, helper)
     await _lock_checkpoint_rooms(db, (cp.room_id for cp in checkpoints))
     signers_by_room: dict[str, set[str]] = {}
     verified: list[tuple[SignedCheckpointIn, str]] = []

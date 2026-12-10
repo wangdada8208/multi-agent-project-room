@@ -97,6 +97,16 @@ async def _set_agent_seat_work_state(
         raise HTTPException(409, "Seat removed")
     if seat.paused_at is not None:
         raise HTTPException(409, "Seat paused")
+    await service._lock_room_for_seat_lifecycle(db, room_id)
+    seat = await service._fresh_seat_under_room_lock(db, seat_id)
+    if seat.room_id != room_id or seat.agent_user_id != agent.id:
+        raise HTTPException(404, "Seat not found")
+    if seat.removed_at is not None:
+        raise HTTPException(409, "Seat removed")
+    if seat.paused_at is not None:
+        raise HTTPException(409, "Seat paused")
+    await service._require_seat_agent_membership(db, seat)
+    await service._require_seat_sponsor_authority_under_room_lock(db, seat)
     await work_state_store.set_seat_work_state(room_id, seat_id, state)
 
 
