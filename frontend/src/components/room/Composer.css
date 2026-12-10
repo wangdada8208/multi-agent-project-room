@@ -357,7 +357,7 @@
   }
 }
 
-.wb-composer--handoff .wb-send--ready{box-shadow:var(--key-shadow,var(--ws-shadow-sm))}
+
 
 .composer-intent button[aria-checked="true"] {
   background: var(--ws-surface);

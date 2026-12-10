@@ -550,7 +550,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
 
   function handleReset() {
     if (resetConfirmation.trim() !== RESET_CONFIRMATION_WORD) {
-      setResetError(`请先输入「${RESET_CONFIRMATION_WORD}」再确认。`);
+      setResetError(`先输入「${RESET_CONFIRMATION_WORD}」确认。`);
       focusInput(resetInputRef.current);
       return;
     }

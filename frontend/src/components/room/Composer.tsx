@@ -839,8 +839,8 @@ export function Composer({
               setIntent(next);
               event.currentTarget.querySelector<HTMLButtonElement>(`[data-intent="${next}"]`)?.focus();
             }}>
-            <button type="button" role="radio" data-intent="chat" aria-checked={intent === "chat"} onClick={() => setIntent("chat")} disabled={disabled}>聊天</button>
-            <button type="button" role="radio" data-intent="handoff" aria-checked={intent === "handoff"} onClick={() => setIntent("handoff")} disabled={disabled}>交办</button>
+            <button type="button" role="radio" data-intent="chat" aria-checked={intent === "chat"} aria-pressed={intent === "chat"} onClick={() => setIntent("chat")} disabled={disabled}>聊天</button>
+            <button type="button" role="radio" data-intent="handoff" aria-checked={intent === "handoff"} aria-pressed={intent === "handoff"} onClick={() => setIntent("handoff")} disabled={disabled}>交办</button>
           </div>
           <span className="composer-sr-only" role="status" aria-live="polite">当前是{intent === "chat" ? "聊天" : "交办"}方式</span>
           <span className="composer-mode-note">{intent === "handoff" ? "交给助手做" : "只聊天"}</span>

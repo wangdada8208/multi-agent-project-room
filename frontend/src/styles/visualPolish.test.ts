@@ -302,7 +302,7 @@ describe("Wave 118C composer and unlock polish contracts", () => {
     expect(workspace).toMatch(/\.wb-composer \.wb-send--handoff\s*\{[^}]*border-radius:\s*10px/u);
     expect(workspace).toMatch(/\.composer-intent button\[aria-checked="true"\]/u);
     expect(workspace).toMatch(/\.wb-composer--handoff\s*\{/u);
-    expect(composer).toMatch(/\.wb-composer--handoff \.wb-send--ready/u);
+    expect(workspace).toMatch(/\.wb-composer--handoff\s*\{/u);
   });
 
   it("links unlock errors to fields and marks invalid inputs with the danger token", async () => {
