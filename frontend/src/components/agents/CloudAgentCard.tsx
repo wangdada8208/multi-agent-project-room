@@ -10,7 +10,7 @@ export function CloudAgentCard({ preset, expanded, controls, onToggle }: {
 }) {
   return <button
     type="button"
-    className="wb-cloud-card agents-preset-card"
+    className="wb-cloud-card agents-preset-card pd-row"
     aria-expanded={expanded}
     aria-controls={controls}
     onClick={onToggle}

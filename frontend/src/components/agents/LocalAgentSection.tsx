@@ -221,7 +221,7 @@ export function LocalAgentSectionView({ room, hubOrigin, local }: {
   const step3Done = joined;
   const currentStep = !step1Done ? 1 : !canJoin && !step2Done ? 2 : !step3Done ? 3 : 4;
 
-  return <section className="wb-setup-local" aria-labelledby="wb-setup-computer">
+  return <section className="wb-setup-local pd-card" aria-labelledby="wb-setup-computer">
     <div className="wb-setup-heading"><h2 id="wb-setup-computer">在电脑上接入</h2></div>
     <ol className="wb-setup-steps" aria-label="核验电脑助手接入">
       <SetupStep number={1} title="电脑在线" done={step1Done} current={currentStep === 1}

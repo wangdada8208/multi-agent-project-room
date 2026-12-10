@@ -20,7 +20,7 @@
   padding-block: 9px;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .wb-agents-page button,
   .wb-agents-page summary,
   .wb-agents-page select,
@@ -40,10 +40,13 @@
 }
 
 .wb-agents-page {
+  position: relative;
   display: grid;
   gap: var(--s-6);
   color: var(--text-1);
 }
+
+.wb-agents-page > :not(.pd-atmo) { position: relative; }
 
 .wb-agents-page .wb-agents-head {
   margin: 0;
@@ -58,6 +61,7 @@
 .wb-setup-local,
 .wb-setup-paths > .wb-cloud {
   min-width: 0;
+  padding: var(--s-4);
 }
 
 .wb-setup-heading {
@@ -72,10 +76,7 @@
 .wb-setup-steps {
   list-style: none;
   margin: 0;
-  padding: 0;
-  border-radius: var(--r-xl);
-  background: var(--bg-surface);
-  box-shadow: var(--sh-card);
+  padding-block: 0;
 }
 
 .wb-setup-step {
@@ -83,17 +84,17 @@
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
   gap: var(--s-3);
-  padding: 16px 20px;
-}
-
-.wb-setup-step[data-step-state="current"] {
-  border-radius: var(--r-xl);
-  background: var(--bg-subtle);
+  padding-block: var(--s-3);
 }
 
 .wb-setup-step[data-step-state="current"] .wb-setup-step__number {
-  background: var(--key-bg);
-  color: var(--accent-fg);
+  background: var(--attn-bg);
+  color: var(--attn);
+}
+
+.wb-setup-step[data-step-state="done"] .wb-setup-step__number {
+  background: var(--jade);
+  color: var(--bg-surface);
 }
 
 .wb-setup-step[data-step-state="upcoming"] h3 {
@@ -103,10 +104,12 @@
 .wb-setup-step__number {
   display: grid;
   place-items: center;
-  width: var(--s-8);
-  height: var(--s-8);
+  position: relative;
+  width: 24px;
+  height: 24px;
   border-radius: var(--r-full);
-  background: var(--bg-muted);
+  background: var(--bg-surface);
+  box-shadow: var(--ring-hair);
   color: var(--text-1);
   font-size: var(--fs-caption);
   font-weight: var(--fw-semibold);
@@ -162,10 +165,6 @@
 }
 
 @media (max-width: 767px) {
-  .wb-setup-step {
-    padding: var(--s-3);
-  }
-
   .wb-setup-paths .wb-cloud-connect--compact .wb-connect-step {
     padding: var(--s-3) var(--s-4);
   }
@@ -470,10 +469,6 @@
   gap: 15px;
   min-width: 0;
   padding: 17px;
-  border: 1px solid var(--border-1);
-  border-radius: var(--r-xl);
-  background: var(--bg-surface);
-  box-shadow: var(--sh-card);
 }
 
 .agent-fleet__head {
@@ -509,29 +504,23 @@
   align-items: center;
   min-height: 26px;
   padding: 3px 8px;
-  border: 1px solid var(--border-1);
   border-radius: var(--r-full);
   color: var(--text-2);
-  background: var(--bg-subtle);
+  background: var(--bg-muted);
   font-size: 12px;
   line-height: 17px;
   white-space: nowrap;
 }
 
-.agent-fleet__count--blocked {
-  border-color: var(--warn-border);
+.agent-fleet__count--blocked,
+.agent-fleet__count--needs_review {
   color: var(--attn);
   background: var(--attn-bg);
 }
 
-.agent-fleet__count--needs_review {
-  border-color: var(--warn-border);
-  color: var(--warn);
-  background: var(--warn-bg);
-}
-
 .agent-fleet__count--working {
-  color: var(--text-1);
+  color: var(--jade);
+  background: color-mix(in srgb, var(--jade) 12%, transparent);
 }
 
 .agent-fleet__groups {
@@ -603,21 +592,16 @@
   align-items: center;
   gap: 7px 10px;
   min-width: 0;
-  min-height: 40px;
+  min-height: 44px;
   padding: 10px;
-  overflow: hidden;
-  border: 1px solid var(--border-1);
-  border-radius: var(--r-md);
   color: var(--text-1);
-  background: var(--bg-subtle);
   text-decoration: none;
-  transition: border-color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard);
 }
 
 .agent-fleet-card:hover,
 .agent-fleet-card:focus-visible {
-  border-color: var(--border-2);
   background: var(--bg-hover);
+  color: var(--text-1);
 }
 
 .agent-fleet-card:focus-visible {
@@ -746,9 +730,12 @@
 
 .agent-fleet__empty {
   padding: 13px;
-  border: 1px dashed var(--border-2);
   border-radius: var(--r-md);
+}
+
+.agent-fleet__empty[role] {
   background: var(--bg-subtle);
+  box-shadow: var(--ring-hair);
 }
 
 .agent-fleet__empty strong {

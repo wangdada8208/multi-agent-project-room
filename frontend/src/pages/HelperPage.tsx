@@ -10,6 +10,7 @@ import { HelperIntroDemo } from "../components/HelperIntroDemo";
 import { AppShell } from "../components/layout/AppShell";
 import { Button } from "../components/ui/Button";
 import { GlassCard } from "../components/ui/GlassCard";
+import { AtmosphereWallpaper } from "../components/ui/AtmosphereWallpaper";
 import { usePairingCode } from "../hooks/agents/useLocalAgents";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { useLocalHelper } from "../hooks/useLocalHelper";
@@ -38,6 +39,7 @@ function HelperPageContent() {
 
   return <AppShell>
     <div className="helper-page">
+      <AtmosphereWallpaper mode="quiet" seed="helper" />
       <header className="helper-page__hero">
         <p className="helper-page__eyebrow">电脑端助手</p>
         <h1>三步，把这台电脑接进来</h1>
@@ -102,7 +104,7 @@ function HelperPageContent() {
         </div> : null}
       </GlassCard>
 
-      <GlassCard className="helper-page__card helper-page__demo" aria-labelledby="helper-demo-title">
+      <section className="helper-page__card helper-page__demo" aria-labelledby="helper-demo-title">
         <div className="helper-page__card-head">
           <div>
             <h2 id="helper-demo-title">先看一遍会发生什么</h2>
@@ -110,7 +112,7 @@ function HelperPageContent() {
           </div>
         </div>
         <HelperIntroDemo />
-      </GlassCard>
+      </section>
 
       <footer className="helper-page__footer">
         <p>配对完成后，你可以在「接入助手」里选择要帮忙的房间。</p>

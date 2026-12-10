@@ -1,10 +1,13 @@
 .helper-page {
+  position: relative;
   width: min(960px, 100%);
   margin: 0 auto;
   padding: 26px 24px 56px;
   display: grid;
   gap: 18px;
 }
+
+.helper-page > :not(.pd-atmo) { position: relative; }
 
 .helper-page__hero {
   display: grid;
@@ -47,45 +50,56 @@
   min-width: 0;
   min-height: 66px;
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
+  position: relative;
+  grid-template-columns: 24px minmax(0, 1fr);
   column-gap: 9px;
   align-items: center;
   padding: 10px 12px;
-  border: 1px solid var(--border-1);
-  border-radius: var(--r-lg);
-  background: var(--bg-surface);
-  box-shadow: var(--sh-1);
+}
+
+.helper-page__steps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: -10px;
+  inset-block-start: 50%;
+  width: 16px;
+  box-shadow: inset 0 -0.5px 0 var(--border-2);
+  height: 1px;
 }
 
 .helper-page__steps li > span {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: var(--r-full);
-  border: 1px solid var(--border-2);
+  box-shadow: var(--ring-hair);
+  background: var(--bg-surface);
   color: var(--text-2);
   font-size: var(--fs-caption);
   font-weight: var(--fw-semibold);
   grid-row: 1 / span 2;
 }
 
-.helper-page__steps li.is-current {
-  border-color: var(--jade-border);
-  box-shadow: 0 0 0 1px var(--jade-border), var(--sh-1);
+.helper-page__steps li.is-current > span {
+  position: relative;
+  background: var(--attn-bg);
+  color: var(--attn);
 }
 
-.helper-page__steps li.is-current > span {
-  border-color: var(--jade);
-  background: var(--jade);
-  color: var(--accent-fg);
+.helper-page__steps li.is-current > span::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 1px var(--attn-dot);
+  animation: pd-status-breath 2.2s ease-in-out infinite;
 }
 
 .helper-page__steps li.is-done > span {
-  border-color: var(--ok-border);
-  background: var(--ok-bg);
-  color: var(--ok);
+  background: var(--jade);
+  color: var(--bg-surface);
 }
 
 .helper-page__steps strong,
@@ -354,6 +368,10 @@
     text-align: center;
   }
 
+  .helper-page__steps li:not(:last-child)::after {
+    inset-block-start: 21px;
+  }
+
   .helper-page__steps li > span,
   .helper-page__steps strong,
   .helper-page__steps small {
@@ -415,6 +433,10 @@
 @media (prefers-reduced-motion: reduce) {
   .helper-page__card .wb-pairing__actions > .copy-btn {
     transition: none;
+  }
+
+  .helper-page__steps li.is-current > span::after {
+    animation: none;
   }
 }
 

@@ -2,6 +2,7 @@
   display: grid;
   gap: var(--s-4);
   min-width: 0;
+  padding: var(--s-4);
 }
 
 .remote-mcp__head,

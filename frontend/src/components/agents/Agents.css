@@ -25,23 +25,19 @@
   width: 100%;
   min-width: 0;
   min-height: 64px;
-  padding: 16px 18px;
+  padding: 12px;
   border: 0;
-  border-radius: var(--r-xl);
-  background: var(--bg-surface);
-  box-shadow: var(--sh-card);
   color: var(--text-1);
   text-align: left;
   cursor: pointer;
 }
 
 .wb-cloud-card.agents-preset-card:hover {
-  background: var(--bg-subtle);
-  box-shadow: var(--sh-lift);
+  background: var(--bg-hover);
 }
 
 .wb-cloud-card.agents-preset-card[aria-expanded="true"] {
-  box-shadow: inset 0 0 0 1px var(--border-3), var(--sh-card);
+  background: var(--bg-pressed);
 }
 
 .wb-cloud-card.agents-preset-card:focus-visible {
@@ -238,4 +234,22 @@
   .wb-agents-page .wb-cloud-card.agents-preset-card {
     transition: none;
   }
+}
+
+.wb-agents-page .wb-setup-steps {
+  position: relative;
+  padding-inline-start: 0;
+}
+
+.wb-agents-page .wb-setup-steps::before {
+  content: "";
+  position: absolute;
+  inset-block: 24px;
+  inset-inline-start: 12px;
+  width: 1px;
+  box-shadow: inset 0.5px 0 0 var(--border-2);
+}
+
+.wb-agents-page .wb-setup-step__content {
+  position: relative;
 }

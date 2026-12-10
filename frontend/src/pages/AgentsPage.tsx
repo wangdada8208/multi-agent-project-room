@@ -11,6 +11,8 @@ import { lazy, Suspense } from "react";
 const PairedDevices = lazy(() => import("../components/agents/PairedDevices").then((m) => ({ default: m.PairedDevices })));
 import { CreateTargetRoom, TargetRoomPicker } from "../components/agents/TargetRoomPicker";
 import { Button } from "../components/ui/Button";
+import { AtmosphereWallpaper } from "../components/ui/AtmosphereWallpaper";
+import { EmptyState } from "../components/ui/EmptyState";
 import { Drawer } from "../components/ui/Drawer";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { useViewportWidth } from "../hooks/useViewportWidth";
@@ -198,7 +200,7 @@ function AgentFleetOverview() {
     }
   }
 
-  return <section className="agent-fleet" aria-labelledby="agent-fleet-title">
+  return <section className="agent-fleet pd-card" aria-labelledby="agent-fleet-title">
     <div className="agent-fleet__head">
       <div>
         <h2 id="agent-fleet-title">助手现在怎么样</h2>
@@ -217,8 +219,8 @@ function AgentFleetOverview() {
     </div> : summaryQuery.isPending && rows.length === 0 ? <div className="agent-fleet__empty" role="status">
       <strong>正在读取助手状态…</strong>
     </div> : rows.length === 0 ? <div className="agent-fleet__empty">
-      <strong>还没有接入助手。</strong>
-      <p>从下面选择电脑端或云端助手，接入后会在这里看到进度。</p>
+      <EmptyState scene="assistants" title="还没有接入助手。"
+        description="从下面选择电脑端或云端助手，接入后会在这里看到进度。" />
     </div> : <div className="agent-fleet__groups" onKeyDown={handleFleetKeyDown}>
       {fleetGroups.map((group) => group.rows.length > 0 && (
         <section className="agent-fleet-group" key={group.source} aria-labelledby={`agent-fleet-group-${group.source}`}>
@@ -233,7 +235,7 @@ function AgentFleetOverview() {
             {group.rows.map((row) => <li key={row.key} className="agent-fleet-card-shell">
               <Link
                 to={fleetHref(row)}
-                className={`agent-fleet-card agent-fleet-card--${row.state}`}
+                className={`agent-fleet-card agent-fleet-card--${row.state} pd-row`}
                 data-agent-fleet-link=""
                 data-agent-fleet-key={row.key}
                 aria-label={`${row.name}，${fleetStateCopy[row.state]}，在「${row.roomName}」，${fleetActionCopy[row.state]}`}
@@ -300,6 +302,7 @@ function AgentsPageContent() {
 
   return <AppShell>
     <div className="wb-agents-page">
+      <AtmosphereWallpaper mode="quiet" seed="agents" />
       <header className="wb-agents-head">
         <div>
           <h1>接入助手</h1>
