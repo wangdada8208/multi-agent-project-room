@@ -22,7 +22,6 @@ import { HOME_SUMMARY_QUERY_KEY } from "../hooks/useWorkspaceAttention";
 import { isMobileBrowser } from "../lib/localHelper";
 import "../components/agents/Agents.css";
 import "./AgentsPage.css";
-import "../styles-workspace.css";
 
 
 type FleetState = "working" | "blocked" | "needs_review" | "paused" | "idle";

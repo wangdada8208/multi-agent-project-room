@@ -203,3 +203,39 @@
     min-height: 44px;
   }
 }
+
+.wb-agents-page .input {
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--bg-surface);
+  box-shadow: var(--ring-hair-strong);
+  color: var(--text-1);
+  font-size: var(--fs-body);
+  line-height: 1.4;
+}
+
+.wb-agents-page .input:focus {
+  outline: none;
+  box-shadow: var(--focus-field);
+}
+
+.wb-agents-page .input::placeholder { color: var(--text-3); }
+.wb-agents-page .input:disabled {
+  background: var(--bg-subtle);
+  color: var(--text-3);
+  cursor: not-allowed;
+}
+
+@media (max-width: 1023px) {
+  .wb-agents-page .input { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wb-agents-page .wb-setup-step,
+  .wb-agents-page .wb-cloud-card.agents-preset-card {
+    transition: none;
+  }
+}

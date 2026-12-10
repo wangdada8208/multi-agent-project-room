@@ -18,7 +18,6 @@ import { apiUrl } from "../lib/api";
 import { isMobileBrowser } from "../lib/localHelper";
 import { AppQueryProvider } from "../lib/appQueryClient";
 import "../components/agents/Agents.css";
-import "../styles-workspace.css";
 import "./HelperPage.css";
 
 function HelperPageContent() {
