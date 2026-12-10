@@ -98,6 +98,22 @@ describe("LoginPage", () => {
     }
   });
 
+  it("frames the form with one concise product introduction and a single page heading", async () => {
+    mockProviders(fetcher);
+    const { host, unmount } = mountLogin("/login");
+    try {
+      await flush();
+      const intro = host.querySelector(".wb-auth-intro");
+      expect(intro).toBeTruthy();
+      expect(intro!.textContent).toContain("把人和电脑助手接回同一个房间");
+      expect(intro!.textContent).toContain("房间内容只给成员看");
+      expect(host.querySelectorAll("h1")).toHaveLength(1);
+      expect(host.querySelector(".wb-auth-card h2")?.textContent).toContain("登录 Parlor");
+    } finally {
+      unmount();
+    }
+  });
+
   it("opens the register form directly at /register", async () => {
     mockProviders(fetcher);
     const { host, unmount } = mountLogin("/register");

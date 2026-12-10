@@ -55,6 +55,7 @@ export default defineConfig(({ command }) => ({
         manualChunks(id) {
           const has = (sub: string) => id.indexOf(sub) !== -1;
           if (has("\u0000vite/preload-helper.js")) return "vite-runtime";
+          if (has("/components/ui/GlassCard.tsx")) return "glisseCompat";
           if (has("@xmtp/")) return undefined;
           if (!has("node_modules")) return undefined;
           if (
