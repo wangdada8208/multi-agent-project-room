@@ -28,12 +28,12 @@
 }
 
 [data-theme="dark"] .wb-peek-drawer .lg-dialog-scrim {
-  background: color-mix(in srgb, var(--gallery-canvas) 16%, transparent);
+  background: color-mix(in srgb, var(--bg-window) 16%, transparent);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) .wb-peek-drawer .lg-dialog-scrim {
-    background: color-mix(in srgb, var(--gallery-canvas) 16%, transparent);
+    background: color-mix(in srgb, var(--bg-window) 16%, transparent);
   }
 }
 
