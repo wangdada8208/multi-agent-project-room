@@ -63,7 +63,7 @@
 .permissions-members .ui-confirm {
   margin: 2px 0 8px 36px;
   padding: 10px;
-  border: 1px solid var(--warn-border);
+  box-shadow: var(--ring-hair);
   border-radius: 10px;
   background: var(--warn-bg);
   font-size: var(--fs-caption);
@@ -155,7 +155,7 @@
   padding: 10px 12px;
   border-radius: 10px;
   background: var(--bg-raised);
-  border: 1px solid var(--border-1);
+  box-shadow: var(--ring-hair);
   display: flex;
   flex-direction: column;
   gap: 8px;

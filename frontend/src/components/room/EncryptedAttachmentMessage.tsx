@@ -17,7 +17,6 @@ import { focusRoomChecklistItem } from "./roomChecklistFocus";
 import { writeToRoomComposer } from "./roomComposerWrite";
 import { ROOM_ATTACHMENT_FOCUS_EVENT } from "./roomAttachmentFocus";
 import "./EncryptedAttachmentMessage.css";
-import "../../styles-workspace.css";
 
 function attachmentTypeLabel(attachment: XmtpAttachmentTransfer): string {
   const fileName = attachment.fileName.toLowerCase();

@@ -107,7 +107,7 @@ export function FilesPanel({ roomId }: { roomId: string }) {
         <p className="panel-empty">暂无文件</p>
       ) : (
         files.map((f) => (
-          <button key={f.id} type="button" className="file-row" onClick={() => handleDownload(f)}>
+          <button key={f.id} type="button" className="file-row pd-row" onClick={() => handleDownload(f)}>
             <FileText size={16} strokeWidth={1.8} style={{ color: "var(--text-2)", flexShrink: 0 }} />
             <div className="file-row__info">
               <span className="file-row__name">{f.filename}</span>

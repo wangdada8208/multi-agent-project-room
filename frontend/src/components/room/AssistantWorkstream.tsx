@@ -1,5 +1,5 @@
-import { Glass } from "glisse";
-import "../ui/glisseCompat";
+import { StatusDot, type StatusKind } from "../ui/StatusDot";
+import { TextShimmer } from "../ui/TextShimmer";
 import {
   assistantWorkstreamLaneView,
   rhythmStripLanes,
@@ -8,6 +8,13 @@ import {
 } from "../../lib/domain/assistantWorkstream";
 import "./AssistantWorkstream.css";
 import { StalledRecoveryCard } from "./StalledRecoveryCard";
+
+const workstreamStatus = {
+  blocked: "attention",
+  review: "attention",
+  working: "working",
+  idle: "idle",
+} satisfies Record<AssistantWorkstreamRow["workState"], StatusKind>;
 
 const MAX_VISIBLE_LANES = 3;
 
@@ -24,7 +31,6 @@ export function AssistantWorkstream({ lanes, onOpenLane, onAskLane, nowMs, onSta
   const hidden = activeLanes.slice(MAX_VISIBLE_LANES);
 
   return <section className="wb-assistant-workstream" aria-label="助手进度">
-    <Glass variant="regular" className="wb-assistant-workstream__glass" aria-hidden="true" />
     <div className="wb-assistant-workstream__content">
       <header className="wb-assistant-workstream__head">
         <span className="wb-assistant-workstream__eyebrow">助手进度</span>
@@ -45,14 +51,14 @@ export function AssistantWorkstream({ lanes, onOpenLane, onAskLane, nowMs, onSta
             ctaLabel,
           ].filter(Boolean).join("，");
           return <button key={lane.seatId} type="button"
-            className={`wb-assistant-workstream__lane wb-assistant-workstream__lane--${lane.workState}`}
+            className={`pd-logrow wb-assistant-workstream__lane wb-assistant-workstream__lane--${lane.workState}`}
             data-state={lane.workState} data-importance={view.importance} data-assistant-seat-id={lane.seatId}
             aria-label={ariaLabel}
             onClick={() => canAsk && onAskLane ? onAskLane(lane) : onOpenLane(lane)}>
             <span className="wb-assistant-workstream__topline">
-              <span className="wb-assistant-workstream__mark" aria-hidden="true" />
+              <StatusDot kind={workstreamStatus[lane.workState]} />
               <strong className="wb-assistant-workstream__name">{view.seatName}</strong>
-              <span className="wb-assistant-workstream__state">{view.stateLabel}</span>
+              <span className="wb-assistant-workstream__state"><TextShimmer text={view.stateLabel} active={lane.workState === "working"} /></span>
               {view.phaseLabel !== view.stateLabel && <span className="wb-assistant-workstream__phase">{view.phaseLabel}</span>}
               <span className="wb-assistant-workstream__time">{view.relativeUpdatedAt}</span>
             </span>

@@ -3,7 +3,7 @@ import { AppShell } from "../layout/AppShell";
 import "./RoomShell.css";
 import "./RoomPaper.css";
 
-export function RoomShell({ roomId, pendingCount, header, checklist, search, messages, status, composer, inspector, mobileDeck, searchOpen }: {
+export function RoomShell({ roomId, pendingCount, header, checklist, search, messages, status, composer, decisionDock, inspector, mobileDeck, searchOpen, atmosphere }: {
   roomId: string;
   pendingCount: number;
   header: ReactNode;
@@ -12,9 +12,11 @@ export function RoomShell({ roomId, pendingCount, header, checklist, search, mes
   messages: ReactNode;
   status?: ReactNode;
   composer?: ReactNode;
+  decisionDock?: ReactNode;
   inspector?: ReactNode;
   mobileDeck?: ReactNode;
   searchOpen?: boolean;
+  atmosphere?: ReactNode;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const chatRef = useRef<HTMLElement>(null);
@@ -57,7 +59,8 @@ export function RoomShell({ roomId, pendingCount, header, checklist, search, mes
   }, [drawerOpen]);
 
   return <AppShell roomId={roomId} pending={pendingCount}>
-    <div className="wb-room wb-paper-room">
+    <div className="wb-room wb-paper-room" data-glisse-backdrop="">
+      {atmosphere}
       <div className="wb-room-body">
         <section ref={chatRef} className={`wb-chat${searchOpen ? " wb-chat--searching" : ""}`} aria-label="对话">
           {header}
@@ -66,6 +69,7 @@ export function RoomShell({ roomId, pendingCount, header, checklist, search, mes
           <div ref={dockRef} className="wb-room-dock">
             {status}
             {mobileDeck}
+            {decisionDock}
             {composer}
           </div>
         </section>

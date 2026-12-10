@@ -30,7 +30,6 @@ import { serializeEncryptedAttachmentMessage, XmtpAttachmentMessageError } from 
 import { ROOM_COMPOSER_WRITE_EVENT } from "./roomComposerWrite";
 import { focusRoomChecklistItem, openRoomChecklist } from "./roomChecklistFocus";
 import "./Composer.css";
-import "../../styles-workspace.css";
 
 export interface ReplyTargetInfo {
   id: string;
@@ -725,8 +724,7 @@ export function Composer({
         </div>
       )}
 
-      <div className={`wb-composer${intent === "handoff" ? " wb-composer--handoff" : ""}`}>
-        <Glass variant="regular" className="wb-composer__glass" aria-hidden />
+      <Glass variant="regular" data-glass-scope="chrome" className={`pd-composer wb-composer${intent === "handoff" ? " wb-composer--handoff" : ""}`}>
         {hasCommandMenu && (
           <ComposerCommandMenu id={commandMenuId} items={commandMatches} activeId={activeCommand?.id} onChoose={chooseCommand} />
         )}
@@ -845,7 +843,7 @@ export function Composer({
           </div>
           <span className="composer-sr-only" role="status" aria-live="polite">当前是{intent === "chat" ? "聊天" : "交办"}方式</span>
           <span className="composer-mode-note">{intent === "handoff" ? "交给助手做" : "只聊天"}</span>
-          <span className="wb-composer__hint" title="Shift + Enter 换行"><kbd>Enter</kbd> 发送</span>
+          <span className="wb-composer__hint" title="Shift + Enter 换行"><kbd className="pd-kbd">Enter</kbd> 发送</span>
           <button
             type="button"
             className={`wb-send wb-send--${sendState}${intent === "handoff" ? " wb-send--handoff" : ""}`}
@@ -862,7 +860,7 @@ export function Composer({
                 : <><PaperIcon name="up" size={14} /><span className="wb-send__label">发送</span></>}
           </button>
         </div>
-      </div>
+      </Glass>
       {draftSaveFailed && <p className="composer-draft-status" role="status">草稿未能保存，离开房间前请保留这段文字。</p>}
       {draftConflict && <p className="composer-draft-status" role="status">已恢复多个标签页中的草稿，请检查后再发送。</p>}
       {pendingAttachment && (
