@@ -166,6 +166,18 @@ export async function appendStateFileNoFollow(file: string, text: string): Promi
   }
 }
 
+/** 循环填满缓冲直至 EOF，单次 read 的短读不算截断；返回实际读到的字节数。 */
+async function readHandleFully(handle: Awaited<ReturnType<typeof open>>, bytes: Buffer): Promise<number> {
+  let total = 0;
+  while (total < bytes.length) {
+    const { bytesRead } = await handle.read(bytes, total, bytes.length - total, total);
+    if (bytesRead === 0) break;
+    if (!Number.isInteger(bytesRead) || bytesRead < 0) throw new Error("invalid_read_result");
+    total += bytesRead;
+  }
+  return total;
+}
+
 /**
  * Read a local state file without trusting path-level symlinks.
  * The file type is checked with fstat after opening, so a replaced directory entry
@@ -195,8 +207,14 @@ export async function readStateFileNoFollow(
     if (st.size > maxBytes) throw new Error(`${label} is too large; refusing to load`);
     if (options.requirePrivate && (st.mode & 0o077)) throw new Error(`${label} permissions are too open; refusing to load`);
     const bytes = Buffer.alloc(Math.min(st.size + 1, maxBytes + 1));
-    const { bytesRead } = await handle.read(bytes, 0, bytes.length, 0);
-    if (bytesRead > maxBytes || bytesRead > st.size) throw new Error(`${label} is too large; refusing to load`);
+    const bytesRead = await readHandleFully(handle, bytes);
+    if (bytesRead > maxBytes || bytesRead > st.size) {
+      const grown = Buffer.alloc(maxBytes + 1);
+      const grownTotal = await readHandleFully(handle, grown);
+      if (grownTotal > maxBytes || (st.size > 0 && grownTotal > st.size) || grownTotal < st.size) throw new Error(`${label} is too large; refusing to load`);
+      return grown.toString("utf8", 0, grownTotal);
+    }
+    if (bytesRead < st.size) throw new Error(`${label} is too large; refusing to load`);
     return bytes.toString("utf8", 0, bytesRead);
   } finally {
     await handle.close();

@@ -64,16 +64,27 @@ export function createStreamRestartSupervisor(deps: StreamRestartSupervisorDeps)
     let stopFailed = false;
     await deps.stop().catch(() => {
       stopFailed = true;
-      deps.onStopFailure?.();
+      try {
+        deps.onStopFailure?.();
+      } catch {
+        // 观测回调不得中断重启状态机；重复停止路径复用 notifyStopFailure。
+      }
     });
     const delay = streamRestartDelayMs(failures, random, deps);
     if (deps.sleep) {
-      await Promise.race([
-        deps.sleep(delay, stopController.signal),
-        new Promise<void>((resolve) => {
-          cancelSleep = resolve;
-        }),
-      ]);
+      try {
+        await Promise.race([
+          deps.sleep(delay, stopController.signal),
+          new Promise<void>((resolve) => {
+            cancelSleep = resolve;
+          }),
+        ]);
+      } catch {
+        // 可注入 sleep 拒绝（如被中止）不得逃逸为未捕获拒绝；随后按 stopped 检查收口。
+        if (stopped || deps.isStopped()) return;
+        // 未被中止的 sleep 故障同样只观察不逃逸，但仍执行既定退避时长后继续重启。
+        await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      }
       cancelSleep = undefined;
     } else {
       await new Promise<void>((resolve) => {
@@ -110,7 +121,11 @@ export function createStreamRestartSupervisor(deps: StreamRestartSupervisorDeps)
       });
       return;
     }
-    deps.onStarted?.();
+    try {
+      deps.onStarted?.();
+    } catch {
+      // 已启动钩子异常不得把成功重启变成未捕获拒绝。
+    }
     armStableReset();
   };
 
