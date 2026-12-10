@@ -12,6 +12,8 @@ import { HomeStartCard } from "../components/home/HomeStartCard";
 import { HomeSnoozeUndoBar, type HomeTriageSelectionState, type SnoozeUndoState } from "../components/home/HomeSnoozeUndoBar";
 import { roomMatchesSearch } from "../components/home/roomSearch";
 import { WorkspaceMotion } from "../components/motion";
+import { AtmosphereWallpaper } from "../components/ui/AtmosphereWallpaper";
+import { EmptyState } from "../components/ui/EmptyState";
 import { Button } from "../components/ui/Button";
 import { Segmented } from "../components/ui/Segmented";
 import { toast } from "../components/ui/Toast";
@@ -1090,6 +1092,7 @@ function HomePageContent() {
     <AppShell>
       <WorkspaceMotion>
       <div className="wb-rooms-page">
+        <AtmosphereWallpaper mode="quiet" seed="home" />
         <header className="wb-rooms-head">
           <div className="wb-rooms-head__copy">
             <time className="wb-rooms-head__date">{new Intl.DateTimeFormat("zh-CN", {
@@ -1250,20 +1253,24 @@ function HomePageContent() {
               </section>
             )}
             {filteredRooms.length === 0 ? (
-              <div className="wb-rooms-state wb-rooms-state--empty">
-                <p>没有找到匹配的房间</p>
-                <span>换个关键词，或清空筛选查看全部房间。</span>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => {
-                    setSearch("");
-                    setFilter("all");
-                  }}
-                >
-                  清空筛选
-                </Button>
-              </div>
+              <EmptyState
+                className="wb-rooms-state wb-rooms-state--empty"
+                scene="search"
+                title="没有找到匹配的房间"
+                description="换个关键词，或清空筛选查看全部房间。"
+                action={(
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => {
+                      setSearch("");
+                      setFilter("all");
+                    }}
+                  >
+                    清空筛选
+                  </Button>
+                )}
+              />
             ) : (
               <div className="wb-rooms-grid">
                 {filteredRooms.map((room) => {

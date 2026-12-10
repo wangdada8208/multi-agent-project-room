@@ -1,12 +1,12 @@
 import { AppQueryProvider } from "../lib/appQueryClient";
 import "../components/ui/glisseCompat";
 import { useQueries, useQuery } from "@tanstack/react-query";
-import { Glass } from "glisse";
 import { useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Check, LayoutGrid, Link2 } from "lucide-react";
 import { ParlorMark } from "../components/BrandMark";
 import { Button } from "../components/ui/Button";
+import { AtmosphereWallpaper } from "../components/ui/AtmosphereWallpaper";
 import type { RoomPermissionMember } from "../hubContracts.generated";
 import { fetchRooms } from "../lib/api";
 import { apiJson } from "../lib/apiError";
@@ -240,8 +240,7 @@ export function OnboardingView({ embedded = false, onStartTemplate, onDismiss, p
 
   if (progress.allComplete) {
     return (
-      <section className="wb-onb-next wb-onb-next--done" aria-label="新手进度">
-        <Glass variant="regular" className="wb-glass-bg" aria-hidden="true" />
+      <section className="wb-onb-next wb-onb-next--done pd-card" aria-label="新手进度">
         <div className="wb-onb-next__copy">
           <h2>新手设置已完成</h2>
           <p>房间、助手和同事都已经准备好了。</p>
@@ -263,8 +262,7 @@ export function OnboardingView({ embedded = false, onStartTemplate, onDismiss, p
         : "/home";
     const nextLabel = nextStep?.key === "agent" ? "去接入助手" : nextStep?.key === "invite" ? "去邀请一位同事" : "查看房间";
     return (
-      <section className="wb-onb-next" aria-label="新手进度">
-        <Glass variant="regular" className="wb-glass-bg" aria-hidden="true" />
+      <section className="wb-onb-next pd-card" aria-label="新手进度">
         <div className="wb-onb-next__copy">
           <h2>继续完成新手设置</h2>
           <p>完成后，你就能和助手、同事在同一个房间里协作。</p>
@@ -284,8 +282,7 @@ export function OnboardingView({ embedded = false, onStartTemplate, onDismiss, p
   const HeadingTag = embedded ? "h2" : "h1";
 
   return (
-    <div className={embedded ? "wb-onb wb-onb--embedded" : "wb-onb"}>
-      <Glass variant="regular" className="wb-glass-bg" aria-hidden="true" />
+    <div className={embedded ? "wb-onb wb-onb--embedded pd-card" : "wb-onb pd-card"}>
       <div className="wb-onb__title-row">
         <div>
           <HeadingTag>欢迎，{userName}。{scenarioCopy[scenario].heading}</HeadingTag>
@@ -361,6 +358,7 @@ function OnboardingPageContent() {
   const progress = useOnboardingProgress();
   return (
     <div className="wb-onb-shell" data-glisse-backdrop="">
+      <AtmosphereWallpaper mode="quiet" seed="onboarding" />
       <header className="wb-onb-shell__top">
         <Link to="/home" className="wb-onb-shell__brand">
           <span className="wb-onb-shell__mark" aria-hidden="true">
