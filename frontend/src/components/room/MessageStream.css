@@ -636,6 +636,7 @@
   grid-column: 1;
   grid-row: 1;
   justify-self: end;
+  min-width: fit-content;
   max-width: min(100%, 64ch);
   padding: 8px 14px;
   border-radius: 15px;
