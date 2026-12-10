@@ -63,10 +63,82 @@
   position: relative;
   isolation: isolate;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  padding: 20px 20px calc(52px + var(--safe-bottom));
-  overflow: hidden;
+  padding: 20px 24px calc(52px + var(--safe-bottom));
+  overflow: auto;
+}
+
+.wb-auth__stage {
+  position: relative;
+  margin-block: auto;
+  z-index: 1;
+  width: min(1080px, 100%);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 424px);
+  align-items: center;
+  gap: clamp(36px, 7vw, 96px);
+}
+
+.wb-auth-intro {
+  max-width: 560px;
+  min-width: 0;
+}
+
+.wb-auth-intro__eyebrow {
+  margin: 0 0 13px;
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.04em;
+}
+
+.wb-auth-intro h1 {
+  margin: 0;
+  max-width: 540px;
+  color: var(--text-1);
+  font-family: var(--font-display);
+  font-size: clamp(34px, 4.6vw, 54px);
+  line-height: 1.08;
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-display);
+}
+
+.wb-auth-intro__lead {
+  margin: 17px 0 0;
+  max-width: 470px;
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 25px;
+}
+
+.wb-auth-intro__facts {
+  display: grid;
+  gap: 0;
+  margin: 30px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--border-1);
+  list-style: none;
+}
+
+.wb-auth-intro__facts li {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-1);
+}
+
+.wb-auth-intro__facts strong {
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.wb-auth-intro__facts span {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
 }
 
 .wb-auth__backdrop-geometry {
@@ -88,10 +160,11 @@
 .wb-auth-card {
   position: relative;
   width: min(424px, 100%);
-  border-radius: var(--r-xl);
+  justify-self: end;
+  border-radius: var(--r-2xl);
   background: transparent;
   box-shadow: var(--sh-lift);
-  padding: 34px 32px 28px;
+  padding: 32px 32px 28px;
 }
 
 .wb-auth-card__content {
@@ -99,7 +172,7 @@
   flex-direction: column;
 }
 
-.wb-auth-card h1 {
+.wb-auth-card h2 {
   font-family: var(--font-display);
   font-size: 28px;
   line-height: 36px;
@@ -288,10 +361,10 @@
 }
 
 .wb-auth-input {
-  height: 42px;
+  height: 44px;
   width: 100%;
   padding: 0 13px;
-  border-radius: 10px;
+  border-radius: 11px;
   border: 1px solid var(--border-2);
   background: var(--bg-subtle);
   font-size: var(--fs-body);
@@ -324,10 +397,10 @@
 }
 
 .wb-otp-cell {
-  height: 48px;
+  height: 50px;
   width: 100%;
   text-align: center;
-  border-radius: 10px;
+  border-radius: 11px;
   border: 1px solid var(--border-2);
   background: var(--bg-surface);
   color: var(--text-1);
@@ -397,8 +470,8 @@
 .wb-auth-submit {
   width: 100%;
   margin-top: 4px;
-  min-height: 42px;
-  border-radius: 10px;
+  min-height: 46px;
+  border-radius: 11px;
   font-size: var(--fs-body);
   font-weight: var(--fw-medium);
 }
@@ -493,6 +566,49 @@
   }
 }
 
+@media (max-width: 940px) {
+  .wb-auth__stage {
+    width: min(560px, 100%);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .wb-auth-intro {
+    max-width: none;
+    text-align: center;
+  }
+
+  .wb-auth-intro h1,
+  .wb-auth-intro__lead {
+    margin-inline: auto;
+  }
+
+  .wb-auth-intro h1 {
+    font-size: clamp(28px, 5vw, 38px);
+  }
+
+  .wb-auth-intro__facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    border-top: 0;
+  }
+
+  .wb-auth-intro__facts li {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4px;
+    padding: 10px 11px;
+    border: 1px solid var(--border-1);
+    border-radius: var(--r-md);
+    background: var(--bg-subtle);
+    text-align: left;
+  }
+
+  .wb-auth-card {
+    justify-self: center;
+  }
+}
+
 @media (max-width: 640px) {
   .wb-auth__top {
     padding: calc(14px + var(--safe-top)) 16px 8px;
@@ -500,11 +616,42 @@
 
   .wb-auth__center {
     align-items: flex-start;
-    padding: 16px 16px calc(36px + var(--safe-bottom));
+    padding: 10px 16px calc(36px + var(--safe-bottom));
+  }
+
+  .wb-auth__stage {
+    gap: 14px;
+  }
+
+  .wb-auth-intro {
+    text-align: left;
+  }
+
+  .wb-auth-intro__eyebrow {
+    display: none;
+  }
+
+  .wb-auth-intro h1 {
+    max-width: 330px;
+    margin: 0;
+    font-size: 22px;
+    line-height: 29px;
+  }
+
+  .wb-auth-intro__lead {
+    max-width: 330px;
+    margin: 5px 0 0;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
+  }
+
+  .wb-auth-intro__facts {
+    display: none;
   }
 
   .wb-auth-card {
-    padding: 26px 20px 22px;
+    padding: 24px 18px 20px;
+    border-radius: var(--r-xl);
   }
 
   .wb-auth-input {
@@ -519,6 +666,11 @@
 
   .wb-auth-card {
     padding-inline: 14px;
+  }
+
+  .wb-auth-intro h1,
+  .wb-auth-intro__lead {
+    max-width: 300px;
   }
 
   .wb-otp-grid {
