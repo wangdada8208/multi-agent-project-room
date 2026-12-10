@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
-import { chmod, lstat, mkdir, readdir, rm } from "node:fs/promises";
+import { chmod, lstat, mkdir, readdir, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import { readStateFileNoFollow, writeJsonSecure, writeTextSecureExclusive as writeTextSecure } from "./secureFile.ts";
 import { boundedUtf8, trustFrame, type MessageSource } from "./trustFrame.ts";
@@ -45,6 +45,12 @@ export type RoomInboxStorageOptions = {
   compactionSegments?: number;
   /** 测试注入的毫秒时钟；生产缺省 Date.now。 */
   now?: () => number;
+  /**
+   * 运维显式密钥轮换：仅当键文件缺失但 v3 密文（快照/段）存在时，
+   * 把旧密文归档到同目录 `.pre-rotation-*` 后以新键建空库。
+   * 缺省 false = 拒绝静默建新键，抛 inbox_key_missing_with_data。
+   */
+  rotateKeyWithData?: boolean;
 };
 
 const DEFAULT_RETENTION_MESSAGES = 2000;
@@ -220,6 +226,100 @@ function asEncryptedPayload(value: unknown): EncryptedPayload {
   return { alg, iv: value.iv, tag: value.tag, data: value.data };
 }
 
+function payloadShapeValid(raw: unknown): boolean {
+  try {
+    asEncryptedPayload(raw);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * 是否存在依赖既有密钥的 v3 密文。明文 v2/旧版不算（可新建密钥迁移）；
+ * 形状无法证明为明文的工件按密文处理（fail-closed）。仅键缺失时调用。
+ */
+async function encryptedInboxDataPresent(file: string): Promise<boolean> {
+  const plaintextSnapshot = (raw: unknown): boolean =>
+    isRecord(raw) && (raw.version === 2 || Array.isArray(raw.entries));
+  try {
+    const st = await lstat(file);
+    if (!st.isSymbolicLink() && st.isFile()) {
+      const text = await readStateFileNoFollow(file, "inbox", MAX_SNAPSHOT_BYTES, { requirePrivate: true });
+      if (text !== null) {
+        let raw: unknown;
+        try {
+          raw = JSON.parse(text) as unknown;
+        } catch {
+          return true;
+        }
+        if (!plaintextSnapshot(raw)) return true;
+      }
+    } else {
+      return true;
+    }
+  } catch (error) {
+    if (!isEnoent(error)) return true;
+  }
+  const segmentDir = `${file}.segments`;
+  let entries;
+  try {
+    entries = await readdir(segmentDir, { withFileTypes: true });
+  } catch {
+    return false;
+  }
+  for (const entry of entries) {
+    if (!entry.isFile() || !SEGMENT_RE.test(entry.name)) continue;
+    const text = await readStateFileNoFollow(path.join(segmentDir, entry.name), "inbox segment", MAX_SEGMENT_BYTES, { requirePrivate: true }).catch(() => null);
+    if (text === null) return true;
+    let raw: unknown;
+    try {
+      raw = JSON.parse(text) as unknown;
+    } catch {
+      return true;
+    }
+    if (!(isRecord(raw) && raw.version === 2)) return true;
+  }
+  return false;
+}
+
+async function renameAside(source: string, stamp: string): Promise<void> {
+  for (let attempt = 0; attempt < 100; attempt += 1) {
+    const target = attempt === 0 ? `${source}.pre-rotation-${stamp}` : `${source}.pre-rotation-${stamp}-${attempt + 1}`;
+    try {
+      await rename(source, target);
+      return;
+    } catch (error) {
+      if (isEnoent(error)) return;
+      const code = error && typeof error === "object" && "code" in error ? String(error.code) : "";
+      if (code !== "EEXIST" && code !== "ENOTEMPTY") throw error;
+    }
+  }
+  throw new Error("inbox_key_rotation_archive_failed");
+}
+
+/** 显式轮换时归档旧密文工件（保留字节供取证），不删除。 */
+async function archiveEncryptedInbox(file: string, now: () => number): Promise<void> {
+  const stamp = String(Math.max(0, Math.floor(now())));
+  await renameAside(file, stamp);
+  await renameAside(`${file}.segments`, stamp);
+}
+
+/**
+ * 开库密钥三态（wave132d P0-1）：键存在用既有键；键缺失且无 v3 密文新建；
+ * 键缺失但有 v3 密文拒绝静默建新键，显式 rotateKeyWithData 才归档并建空库。
+ */
+async function loadKeyForOpen(file: string, options: RoomInboxStorageOptions): Promise<{ key: Buffer; rotated: boolean }> {
+  const existing = await readInboxKey(`${file}.key`);
+  if (existing) return { key: existing, rotated: false };
+  if (!(await encryptedInboxDataPresent(file))) {
+    return { key: await loadOrCreateInboxKey(file), rotated: false };
+  }
+  if (!options.rotateKeyWithData) throw new Error("inbox_key_missing_with_data");
+  await archiveEncryptedInbox(file, options.now ?? Date.now);
+  return { key: await loadOrCreateInboxKey(file), rotated: true };
+}
+
 function encryptJson(key: Buffer, aad: string, value: unknown): EncryptedPayload {
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", key, iv);
@@ -270,21 +370,15 @@ async function readInboxKey(keyFile: string): Promise<Buffer | null> {
     }
     if (key.length !== 32) throw new Error("corrupt_room_inbox_key");
     return key;
-  } catch (error) {
-    if (isEnoent(error)) return null;
-    throw error;
-  }
+  } catch (e) { if (isEnoent(e)) return null; throw e; }
 }
 
 async function loadOrCreateInboxKey(file: string): Promise<Buffer> {
   const keyFile = `${file}.key`;
-  const existing = await readInboxKey(keyFile);
-  if (existing) return existing;
+  const ex = await readInboxKey(keyFile);
+  if (ex) return ex;
   const key = randomBytes(32);
-  try {
-    await writeTextSecure(keyFile, `${key.toString("base64")}\n`);
-    return key;
-  } catch (error) {
+  try { await writeTextSecure(keyFile, `${key.toString("base64")}\n`); return key; } catch (error) {
     if (!(error instanceof Error && "code" in error && error.code === "EEXIST")) throw error;
     const winner = await readInboxKey(keyFile);
     if (winner) return winner;
@@ -330,7 +424,7 @@ export class RoomInbox {
   }
 
   static async open(file: string, options: RoomInboxStorageOptions = {}): Promise<RoomInbox> {
-    const key = await loadOrCreateInboxKey(file);
+    const { key, rotated } = await loadKeyForOpen(file, options);
     const inbox = new RoomInbox(file, options, key);
     let plaintextMigration = false;
     let snapshotPresent = false;
@@ -341,7 +435,8 @@ export class RoomInbox {
       const raw = JSON.parse((await readStateFileNoFollow(file, "inbox", MAX_SNAPSHOT_BYTES, { requirePrivate: true }))!) as unknown;
       snapshotPresent = true;
       if (isRecord(raw) && raw.version === 3 && raw.kind === "room-inbox-snapshot") {
-        const payload = decryptJson(key, SNAPSHOT_AAD, raw.payload, "corrupt_room_inbox");
+        let payload: unknown;
+        try { payload = decryptJson(key, SNAPSHOT_AAD, raw.payload, "corrupt_room_inbox"); } catch { throw new Error(payloadShapeValid(raw.payload) ? "inbox_key_mismatch" : "corrupt_room_inbox"); }
         inbox.loadSnapshotData(payload);
       } else if (isRecord(raw) && raw.version === 2) {
         plaintextMigration = true;
@@ -355,6 +450,7 @@ export class RoomInbox {
     } catch (error) {
       if (!isEnoent(error)) throw error;
     }
+    if (rotated) inbox.keyRotations = 1;
 
     await mkdir(inbox.segmentDir, { recursive: true, mode: 0o700 });
     const segmentDirStat = await lstat(inbox.segmentDir);
@@ -580,6 +676,13 @@ export class RoomInbox {
     return this.lastSync ? { ...this.lastSync } : null;
   }
 
+  private keyRotations = 0;
+
+  /** 本实例开库时是否经运维显式轮换归档旧密文并以新键建库（审计计数，不含正文/密钥材料）。 */
+  get keyRotationRecoveries(): number {
+    return this.keyRotations;
+  }
+
   // Claim in the same durable segment as appending the live message, before any automatic reply.
   // 语义与旧版一致：claim 成功后崩溃不重放自动动作，避免不可撤销动作执行两次。
   claim(id: string, message?: RoomMessage): Promise<boolean> {
@@ -616,8 +719,25 @@ export class RoomInbox {
 
   read(options: InboxOptions = {}) {
     return this.serial(async () => {
-      const start = options.cursor ?? this.acknowledged;
+      const requested = options.cursor ?? this.acknowledged;
+      const start = requested;
       const maxCursor = options.peek ? this.nextCursor : this.delivered;
+      // wave132d P1-3：已 ack 段被保留裁剪淘汰后（cursor < baseCursor 且不越上界），
+      // 迟到 read 返回空页 + cursor=acknowledged 的幂等成功，不再抛 invalid_cursor；
+      // cursor < acknowledged 在此一并归一到 acknowledged。窗内（>= baseCursor）
+      // 的重读游标语义不变；上界闸门不放宽。limit/peek 校验在幂等返回前先行。
+      const staleAckSegment = Number.isSafeInteger(start) && start < this.baseCursor && start <= maxCursor;
+      if (staleAckSegment) {
+        const staleLimit = options.limit ?? 20;
+        if (!Number.isSafeInteger(staleLimit) || staleLimit < 1 || staleLimit > 100) throw new Error("invalid_limit");
+        if (options.peek && options.ack) throw new Error("peek_cannot_ack");
+        return {
+          cursor: this.acknowledged,
+          acknowledged: this.acknowledged,
+          messages: [],
+          hasMore: this.messages.some((item) => item.seq >= this.acknowledged),
+        };
+      }
       if (!Number.isSafeInteger(start) || start < this.baseCursor || start > maxCursor) throw new Error("invalid_cursor");
       const limit = options.limit ?? 20;
       if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) throw new Error("invalid_limit");

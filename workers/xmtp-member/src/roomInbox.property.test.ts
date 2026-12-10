@@ -313,7 +313,9 @@ test("property: one-byte ciphertext, IV, tag, AAD, or cross-room tampering fails
             }
           }
 
-          const expectedError = inSnapshot ? "corrupt_room_inbox" : "corrupt_room_inbox_segment";
+          // wave132d P0-1：带既有密钥的快照 GCM 认证失败统一归为 inbox_key_mismatch
+          // （覆盖篡改与换键两种情形，仍 fail-closed 且不泄露正文）；段失败保持 corrupt 段码。
+          const expectedError = inSnapshot ? "inbox_key_mismatch" : "corrupt_room_inbox_segment";
           await assert.rejects(RoomInbox.open(victimFile, options), (error) => {
             assert.ok(error instanceof Error);
             assert.equal(error.message, expectedError);

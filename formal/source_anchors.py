@@ -313,7 +313,7 @@ ANCHORS = [
       r"looksSecretLike\(cleaned\)[\s\S]{0,1800}?if \(value\.title !== null\) invalid\(\);",
       "the frontend parser rejects secret-shaped text and non-null task titles"),
     A("m8.frontend.display-cap", "workstream-rhythm-display-bound", "frontend/src/components/room/AssistantWorkstream.tsx",
-      r"const MAX_VISIBLE_LANES = 3;[\s\S]{0,500}?activeLanes\.slice\(0, MAX_VISIBLE_LANES\)[\s\S]{0,120}?activeLanes\.slice\(MAX_VISIBLE_LANES\)",
+      r"const MAX_VISIBLE_LANES = 3;[\s\S]{0,750}?activeLanes\.slice\(0, MAX_VISIBLE_LANES\)[\s\S]{0,120}?activeLanes\.slice\(MAX_VISIBLE_LANES\)",
       "the rhythm strip renders at most three active lanes and preserves the hidden remainder"),
     A("m9.aad.position-binding", "encrypted-attachment-aad-integrity", "frontend/src/lib/xmtpAttachments.ts",
       r"function chunkAdditionalData[\s\S]{0,220}?view\.setUint32\(4, bucket\);[\s\S]{0,80}?view\.setUint32\(8, chunkIndex\);[\s\S]{0,80}?view\.setUint32\(12, chunkCount\);",

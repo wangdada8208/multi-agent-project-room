@@ -55,6 +55,56 @@ async function ensurePeersInGroup(agent: Agent, groupId: string, peers: string[]
   console.log(`[member] added ${missing.length} peer(s) to group`);
 }
 
+export interface SeatPeerRoster {
+  addresses: Set<string>;
+  namesByAddress: Map<string, string>;
+  displayNames: string[];
+}
+
+/**
+ * 先把整份席位名单校验并建成新集合（wave132d P0-3）：任一条目形状损坏
+ * （含运行期带毒对象/Proxy 在访问时抛错）都在此处抛出，此时调用方尚未
+ * 动过旧名单，旧份完好。地址与显示名必须为字符串，否则整轮刷新放弃。
+ */
+export function buildSeatPeerRoster(
+  peers: readonly { xmtp_address: unknown; agent_display_name: unknown }[],
+  selfAddress: string,
+): SeatPeerRoster {
+  const addresses = new Set<string>();
+  const namesByAddress = new Map<string, string>();
+  const displayNames: string[] = [];
+  for (const peer of peers) {
+    const rawAddress = peer.xmtp_address;
+    const rawName = peer.agent_display_name;
+    if (typeof rawAddress !== "string" || typeof rawName !== "string") {
+      throw new Error("invalid_seat_peer_entry");
+    }
+    const address = rawAddress.toLowerCase();
+    if (address !== selfAddress) addresses.add(address);
+    namesByAddress.set(address, rawName);
+    const trimmed = rawName.trim();
+    if (trimmed) displayNames.push(trimmed);
+  }
+  return { addresses, namesByAddress, displayNames };
+}
+
+/**
+ * 同步整体替换既有 Set/Map 内容（引用不变，外部持有者无需重绑）。
+ * 本函数不含 await：JS 单线程下 clear→回填的同步块不可被事件处理插入，
+ * 并发观察者只会看到全量旧份或全量新份；回填的都是已校验的纯字符串键，
+ * 同步块内不会抛错。
+ */
+export function replaceSeatPeerRoster(
+  targetAddresses: Set<string>,
+  targetNames: Map<string, string>,
+  roster: SeatPeerRoster,
+): void {
+  targetAddresses.clear();
+  for (const address of roster.addresses) targetAddresses.add(address);
+  targetNames.clear();
+  for (const [address, name] of roster.namesByAddress) targetNames.set(address, name);
+}
+
 /** Hub 群绑定、席位名单刷新、加密房收件箱恢复、MCP 入口与历史同步计时器。 */
 export async function connectRoomRuntime(deps: RoomConnectionDeps) {
   const { agent, config, access, captureRoom } = deps;
@@ -77,14 +127,11 @@ export async function connectRoomRuntime(deps: RoomConnectionDeps) {
           hubToken: deps.currentHubToken(),
         });
         if (peers === null) return; // 旧版 Hub 没有此接口或暂时失败，保留上一份名单
-        deps.seatPeerAddresses.clear();
-        deps.seatNamesByAddress.clear();
-        for (const p of peers) {
-          const addr = p.xmtp_address.toLowerCase();
-          if (addr !== deps.selfAddress) deps.seatPeerAddresses.add(addr);
-          deps.seatNamesByAddress.set(addr, p.agent_display_name);
-        }
-        deps.setSeatPeerNames(peers.map((p) => p.agent_display_name.trim()).filter(Boolean));
+        // wave132d P0-3：先完整构建+校验新名单（含 setSeatPeerNames 入参），
+        // 全部成功后才同步整体替换；中途抛错时旧名单一字不动。
+        const roster = buildSeatPeerRoster(peers, deps.selfAddress);
+        deps.setSeatPeerNames(roster.displayNames);
+        replaceSeatPeerRoster(deps.seatPeerAddresses, deps.seatNamesByAddress, roster);
       } catch {
         // 网络抖动不致命，下一轮再试。
       }
@@ -161,7 +208,7 @@ export async function connectRoomRuntime(deps: RoomConnectionDeps) {
         return;
       }
       if (captureRoom && !deps.seatUnavailable()) {
-        await syncRoomHistory({
+        const historyResult = await syncRoomHistory({
           conversation: room.conversation as unknown as HistoryConversationLike,
           selfInboxId: agent.client.inboxId,
           inbox: roomInbox,
@@ -174,6 +221,9 @@ export async function connectRoomRuntime(deps: RoomConnectionDeps) {
           }),
           signal: syncSignal,
         });
+        if (historyResult.skippedMalformed > 0) {
+          console.warn(`[member] history sync skipped ${historyResult.skippedMalformed} malformed-timestamp message(s)`);
+        }
       }
     } catch {
       if (!syncSignal.aborted) console.error("[member] encrypted room history sync failed; retrying");
