@@ -394,17 +394,22 @@ it("puts plain-language fleet status before setup and hides advanced remote setu
       { seatId: "seat-review", workState: "needs_review", updatedAt: null },
       { seatId: "seat-blocked", workState: "blocked", updatedAt: null },
       { seatId: "seat-working", workState: "working", updatedAt: null },
+      { seatId: "seat-paused", workState: "working", updatedAt: null },
     ];
   });
   await advanceTime(10);
   const fleet = container.querySelector(".agent-fleet");
   expect(fleet?.textContent).toContain("助手现在怎么样");
+  expect(container.textContent).toContain("一个人带多位助手");
+  expect(container.textContent).toContain("和团队一起用");
   expect(fleet?.textContent).toContain("等你拍板");
-  expect(fleet?.textContent).toContain("刚完成");
+  expect(fleet?.textContent).toContain("刚刚完成");
   expect(fleet?.textContent).toContain("正在干活");
-  expect(fleet?.textContent).toContain("已暂停");
-  expect(fleet?.textContent).toContain("空闲");
-  expect(fleet?.textContent).toContain("等你验收");
+  expect(fleet?.textContent).toContain("空闲待命");
+  expect(fleet?.textContent).toContain("做完了，等你验收");
+  expect(fleet?.textContent).toContain("已暂停，恢复后才会继续");
+  expect([...(fleet?.querySelectorAll(".agent-fleet__count") ?? [])].map((el) => el.textContent))
+    .toEqual(["等你拍板 1", "刚刚完成 1", "正在干活 1", "空闲待命 2"]);
   expect(fleet?.textContent).toContain("在你自己的电脑上运行");
   expect(fleet?.textContent).toContain("由云端服务接入房间");
   const groupNames = [...(fleet?.querySelectorAll(".agent-fleet-group__head h3") ?? [])].map((el) => el.textContent);
@@ -430,6 +435,10 @@ it("puts plain-language fleet status before setup and hides advanced remote setu
   expect(advanced).toBeTruthy();
   expect((advanced as HTMLDetailsElement).open).toBe(false);
   expect(advanced?.querySelector(".remote-mcp")).toBeTruthy();
+  const developer = container.querySelector("details.wb-developer-advanced");
+  expect(developer).toBeTruthy();
+  expect((developer as HTMLDetailsElement).open).toBe(false);
+  expect(developer?.querySelector(".agent-catalog")).toBeTruthy();
 });
 
 it("keeps browser title and sharing metadata free of the multi-Agent jargon", () => {
@@ -455,5 +464,11 @@ describe("Wave 29B agents touch-target contracts", () => {
     expect(agents).toContain("min-height: 44px;");
     expect(helper).toContain("min-height: 40px");
     expect(helper).toContain(".helper-intro__step, .helper-intro__play { min-height: 44px; }");
+
+    const pageCss = await wave29bCssSource("./AgentsPage.css");
+    expect(pageCss).not.toMatch(/\.agent-fleet-card\s*\{\s*grid-template-columns:\s*auto minmax\(0, 1fr\) auto/u);
+    expect(pageCss).toMatch(/\.agent-fleet-card\s*\{[^}]*"avatar copy"[^}]*"avatar state"[^}]*"action action"/u);
+    expect(pageCss).toMatch(/\.agent-fleet-card__action\s*\{[^}]*white-space:\s*nowrap/u);
+    expect(pageCss).toMatch(/\.agent-fleet-card__room\s*\{[^}]*overflow-wrap:\s*anywhere/u);
   });
 });

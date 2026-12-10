@@ -27,11 +27,11 @@ function attentionStatusPhrases(kind: HomeRoomStatusVm["kind"]): string[] {
     case "decide":
       return ["等你拍板", "拍板", "待审批", "审批", "待处理", "卡住", "decide", "approval", "blocked"];
     case "review":
-      return ["等你验收", "验收", "待处理", "review", "needs review"];
+      return ["刚刚完成", "等你验收", "验收", "待处理", "review", "needs review"];
     case "working":
-      return ["干活中", "干活", "working"];
+      return ["正在干活", "干活中", "干活", "working"];
     case "idle":
-      return ["空闲", "idle"];
+      return ["空闲待命", "空闲", "idle"];
   }
 }
 
@@ -40,11 +40,11 @@ function workStatePhrases(workState: HomeSeatWorkStateView["workState"]): string
     case "blocked":
       return ["等你拍板", "拍板", "卡住", "待处理", "blocked"];
     case "needs_review":
-      return ["等你验收", "验收", "待处理", "review", "needs review"];
+      return ["刚刚完成", "等你验收", "验收", "待处理", "review", "needs review"];
     case "working":
-      return ["干活中", "干活", "working"];
+      return ["正在干活", "干活中", "干活", "working"];
     case "idle":
-      return ["空闲", "idle"];
+      return ["空闲待命", "空闲", "idle"];
   }
 }
 

@@ -16,7 +16,7 @@ export function CloudAgentSection({ selected, onSelect, roomId, roomName, roomsL
   const id = useId();
   const presets = AGENT_PRESETS.filter((item) => item.mode === "cloud-agent");
   return <section className="wb-cloud">
-    <div className="wb-agents-section-head"><Cloud size={18} aria-hidden="true" /><h2>云端桥接助手</h2></div>
+    <div className="wb-agents-section-head"><Cloud size={18} aria-hidden="true" /><h2>云端助手</h2></div>
     {wizard ? <label className="wb-setup-field">云端助手
       <select className="input" value={selected?.id ?? ""} onChange={(event) => onSelect(presets.find((item) => item.id === event.target.value))}>
         <option value="">选择助手</option>

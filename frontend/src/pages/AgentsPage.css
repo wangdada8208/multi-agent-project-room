@@ -415,6 +415,53 @@
   white-space: pre-line;
 }
 
+.agent-path-guide {
+  display: grid;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+.agent-path-guide__head h2 {
+  margin: 0;
+  font: var(--fw-semibold) var(--fs-h2)/var(--lh-h2) var(--font-sans);
+}
+
+.agent-path-guide__head p {
+  margin: var(--s-1) 0 0;
+  color: var(--text-2);
+  font: var(--fw-regular) var(--fs-sm)/var(--lh-sm) var(--font-sans);
+}
+
+.agent-path-guide__cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+.agent-path-guide__cards article {
+  display: grid;
+  gap: var(--s-2);
+  min-width: 0;
+  padding: var(--s-4);
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--sh-card);
+}
+
+.agent-path-guide__cards strong {
+  font: var(--fw-semibold) var(--fs-body)/var(--lh-body) var(--font-sans);
+}
+
+.agent-path-guide__cards p {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--text-2);
+  font: var(--fw-regular) var(--fs-sm)/var(--lh-sm) var(--font-sans);
+}
+
 .agent-fleet {
   display: grid;
   gap: 15px;
@@ -602,17 +649,6 @@
   line-height: 20px;
 }
 
-.agent-fleet-card__source {
-  flex: none;
-  padding: 1px 5px;
-  border: 1px solid var(--border-1);
-  border-radius: var(--r-full);
-  color: var(--text-2);
-  background: var(--bg-surface);
-  font-size: 11px;
-  line-height: 15px;
-}
-
 .agent-fleet-card__room {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -652,8 +688,8 @@
   max-width: 132px;
   overflow-wrap: anywhere;
   color: var(--text-2);
-  font-size: 11.5px;
-  line-height: 16px;
+  font-size: 12px;
+  line-height: 17px;
 }
 
 .agent-fleet-card--blocked .agent-fleet-card__state strong {
@@ -700,6 +736,7 @@
   background: var(--bg-surface);
   font-size: 13px;
   font-weight: 650;
+  white-space: nowrap;
 }
 
 .agent-fleet-card--blocked .agent-fleet-card__action,
@@ -749,7 +786,7 @@
     grid-template-areas:
       "avatar copy"
       "avatar state"
-      "avatar action";
+      "action action";
     gap: 6px 9px;
     min-height: 44px;
     padding: 10px 9px 0;
@@ -766,13 +803,19 @@
   }
 
   .agent-fleet-card__action {
+    justify-content: center;
     min-height: 44px;
     margin-inline: -9px;
     padding-inline: 9px;
   }
+
+  .agent-path-guide__cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
-.wb-remote-advanced {
+.wb-remote-advanced,
+.wb-developer-advanced {
   grid-column: 1 / -1;
   border: 1px solid var(--border-1);
   border-radius: var(--r-lg);
@@ -780,7 +823,8 @@
   box-shadow: var(--sh-card);
 }
 
-.wb-remote-advanced > summary {
+.wb-remote-advanced > summary,
+.wb-developer-advanced > summary {
   min-height: 44px;
   padding: 0 16px;
   display: flex;
@@ -790,7 +834,8 @@
   cursor: pointer;
 }
 
-.wb-remote-advanced > p {
+.wb-remote-advanced > p,
+.wb-developer-advanced > p {
   margin: 0;
   padding: 0 16px 13px;
   color: var(--text-2);
@@ -798,34 +843,11 @@
   line-height: 1.5;
 }
 
-
-@media (max-width: 767px) {
-  .agent-fleet__head {
-    display: grid;
-  }
-
-  .agent-fleet__counts {
-    justify-content: flex-start;
-  }
-
-  .agent-fleet-card {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-  }
-
-  .agent-fleet-card__action {
-    grid-column: 1 / -1;
-    justify-content: center;
-    min-height: 44px;
-    border-top: 1px solid var(--border-1);
-  }
-}
-
-.wb-agents-page .ui-glisse-button.ui-button--primary {
-  color: var(--accent-fg) !important;
-  background-color: var(--accent) !important;
-}
-
-.wb-agents-page .ui-glisse-button.ui-button--primary:hover:not(:disabled) {
-  color: var(--accent-fg) !important;
-  background-color: var(--accent-hover) !important;
+.wb-developer-advanced .agent-catalog {
+  margin: 0 16px 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
