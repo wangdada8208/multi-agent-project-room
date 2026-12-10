@@ -17,6 +17,7 @@ import {
 import { hashPayload } from "../grant.ts";
 import { invalidateGroupMembershipCacheUpdate, isSelfRemovalUpdate } from "../groupUpdates.ts";
 import type { HandleEnvelopeDeps } from "../handleEnvelope.ts";
+import { PointerBeaconReducer } from "../pointerBeacon.ts";
 import { appendInboxOnce, readInbox } from "../inbox.ts";
 import { appendLedger, buildLedgerEntry, readLedger, type LedgerEntry } from "../ledger.ts";
 import {
@@ -354,6 +355,15 @@ export async function startMember(): Promise<void> {
         grant_id: env.grant.grant_id,
         payload: { kind: "action_result", status: env.status, receipt: env.receipt, summary: env.summary },
       }),
+    // Wave 133D P0-3：指针信标归约。发送者已在 roomEvents 入口按 senderPolicy
+    // （allowedSenders + 群成员缓存）裁决放行；归约器再以同步成员集合复核——
+    // 集合来源与入口裁决同源（seatPeerAddresses），异房指针在此丢弃。
+    onPointerBeacon: (() => {
+      const reducer = new PointerBeaconReducer(selfAddress, {
+        isMember: (sender) => seatPeerAddresses.has(sender) || sender === selfAddress,
+      });
+      return ({ sender, beacon }) => reducer.apply({ sender, beacon });
+    })(),
     canExecuteAction: (action) =>
       connectors.some((c) => c.scopes.includes(action) && typeof c.execute === "function"),
     autoApprove: (id) => approveWithWorkState(id),

@@ -39,6 +39,40 @@ export const HELPER_PAGE_BODY = `<body>
     <a id="handoff-link" class="btn btn-primary" href="#">返回线上房间继续协作</a>
   </div>
 
+  <section id="permission-receipt-section" class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">权限收据：装好之后它会做什么</h2>
+        <p class="card-sub">白话三栏，只写代码能验证的事；与控制台同意卡同一份文案来源。</p>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px">
+      <div>
+        <h3 style="margin:0 0 6px;font-size:14px">会做什么</h3>
+        <ul style="margin:0;padding-left:18px;line-height:1.7;font-size:13px">
+          <li>只在你这台电脑上运行，不把你的内容发到别处中转</li>
+          <li>只连接你批准过的房间</li>
+          <li>每次对外动手前都会先问你一句</li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="margin:0 0 6px;font-size:14px">永远不会做</h3>
+        <ul style="margin:0;padding-left:18px;line-height:1.7;font-size:13px">
+          <li>永远不会把消息正文交出去——加密在本机完成，服务器收不到正文</li>
+          <li>永不收集你的账号密码之外的东西；需要凭据时只存在你这台电脑上</li>
+          <li>不会在你没点头时自己发邮件或办事</li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="margin:0 0 6px;font-size:14px">随时停</h3>
+        <ul style="margin:0;padding-left:18px;line-height:1.7;font-size:13px">
+          <li>随时收回已批准、还没执行的事</li>
+          <li>一键暂停全部助手，暂停期间一个都不跑</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
   <section id="pair-section" class="card" style="display:none">
     <div class="card-head">
       <div>
@@ -48,6 +82,7 @@ export const HELPER_PAGE_BODY = `<body>
     </div>
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
       <input id="pair-code" size="38" placeholder="粘贴配对码（如 mpc_…）">
+      <input id="pair-device-label" size="20" maxlength="24" placeholder="给这台电脑起个名字（可选，如：我的工作电脑）">
       <button id="pair-btn" class="btn btn-primary" type="button">完成配对</button>
       <span id="pair-msg" class="inline-msg"></span>
     </div>

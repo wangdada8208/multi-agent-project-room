@@ -4,11 +4,15 @@ export const OWNER_CONSOLE_HTML = `<!doctype html>
 <meta charset="utf-8">
 <title>主人控制台</title>
 <style>
-body { font-family: system-ui, sans-serif; max-width: 880px; margin: 24px auto; padding: 0 16px; }
+body { font-family: system-ui, sans-serif; max-width: 880px; margin: 24px auto; padding: 0 16px; color: #1a1a1a; }
 section { border: 1px solid #ddd; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; }
 .row { border-top: 1px solid #eee; padding: 8px 0; }
-button { margin-right: 8px; }
+button { margin-right: 8px; min-height: 40px; min-width: 44px; padding: 8px 14px; font-size: 14px; }
 code { font-size: 12px; }
+details.advanced { border: 1px dashed #bbb; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; color: #333; }
+details.advanced > summary { cursor: pointer; font-weight: 600; min-height: 40px; display: flex; align-items: center; }
+.consent-card { border: 1px solid #cfd8dc; border-radius: 10px; padding: 12px 14px; margin: 10px 0; background: #fbfcfc; }
+.receipt-card { border: 1px solid #e0e7eb; border-radius: 8px; padding: 10px 12px; margin: 8px 0; color: #333; }
 table { width: 100%; border-collapse: collapse; margin-top: 8px; }
 th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; }
 th { background-color: #f9f9f9; }
@@ -19,18 +23,30 @@ th { background-color: #f9f9f9; }
 </style>
 </head>
 <body>
-<h1>主人控制台</h1>
-<p>本机地址：<code id="self"></code><span id="role-badge" style="color:#666;font-size:14px;margin-left:8px;"></span></p>
+<h1>你的助手都在这儿</h1>
+<p style="color:#444;">这里只放你需要拍板的事。技术词汇都收在最下面的「高级」里，日常使用不用打开。</p>
+<p style="display:none">本机地址：<code id="self"></code><span id="role-badge" style="color:#666;font-size:14px;margin-left:8px;"></span></p>
 
-<section>
-<h2>成果计分板</h2>
-<div id="scoreboard">加载中...</div>
-</section>
-
-<section>
-<h2>待批准</h2>
+<section id="consent-section">
+<h2>等你拍板</h2>
 <div id="consents">加载中...</div>
 </section>
+
+<section id="receipt-section">
+<h2>刚刚处理完</h2>
+<div id="receipts">暂无收执</div>
+</section>
+
+<section>
+<h2>今晚的房间</h2>
+<div id="tonight-rooms">加载中...</div>
+</section>
+
+<details class="advanced">
+<summary>高级 / 开发者控制台（日常使用不需要进来）</summary>
+<p style="color:#555;">这里出现的技术词汇是因为你在配置自动化；原始地址、参数编辑与账本明细都只在这里。</p>
+<section id="self-section"><h3>本机身份</h3><div id="advanced-self"></div></section>
+<section><h3>成果计分（原始）</h3><div id="scoreboard">加载中...</div></section>
 
 <section id="task-section">
 <h2>派发新任务</h2>
@@ -70,8 +86,11 @@ th { background-color: #f9f9f9; }
 <p>账户 id <input name="id" size="20" required placeholder="work-mail">
 服务 <select name="service"><option value="gmail">gmail</option><option value="google_calendar">google_calendar</option></select>
 显示名 <input name="label" size="16" required placeholder="工作邮箱"></p>
-<p>凭据 JSON（写入本机 0600 文件；accounts.json 不保存 secret）<br>
-<textarea name="credentials" rows="4" cols="60" required placeholder='{"access_token":"…","refresh_token":"…","client_id":"…","client_secret":"…"}'></textarea></p>
+<p>凭据 JSON（只写到你这台电脑上；这里不回显明文）<br>
+<span style="color:#7a3b00;">粘贴密钥样式内容前先确认类型：只有你确信这是本机凭据时才粘贴。</span><br>
+<textarea name="credentials" rows="4" cols="60" required data-mask-secrets="1" placeholder='粘贴后立即掩码显示；原文只在粘贴瞬间可达'></textarea>
+<input type="password" name="credentials_masked" data-mask-secrets="text" placeholder="掩码预览（不回显明文）" aria-label="凭据掩码预览">
+<span id="cred-mask-hint" aria-live="polite"></span></p>
 <button type="submit">登记账户</button> <span id="account-result"></span>
 </form>
 </section>
@@ -108,6 +127,7 @@ th { background-color: #f9f9f9; }
 <h2>本机账本</h2>
 <div id="ledger"></div>
 </section>
+</details>
 
 <script>
 const H = { "Content-Type": "application/json", "X-MAPR-Owner": "1" };
@@ -183,10 +203,15 @@ async function fillActionDetail(box, id, brief) {
 
 async function refresh() {
   const state = await (await fetch("/api/state")).json();
-  text(document.getElementById("self"), state.self);
+  // Wave 133D P0-1：本机地址只进「高级」折叠区，默认视图不渲染裸地址。
+  const selfEl = document.getElementById("self");
+  if (selfEl) text(selfEl, state.self);
+  const advSelf = document.getElementById("advanced-self");
+  if (advSelf) text(advSelf, "本机地址：" + (state.self || ""));
 
   if (state.role === "observer") {
-    text(document.getElementById("role-badge"), " (观察者 - 只读)");
+    const rb = document.getElementById("role-badge");
+    if (rb) text(rb, "（只读）");
     const ts = document.getElementById("task-section");
     if (ts) ts.style.display = "none";
     const rs = document.getElementById("request-section");
@@ -258,95 +283,122 @@ async function refresh() {
   }
 
   const sbEl = document.getElementById("scoreboard");
-  sbEl.replaceChildren();
-  if (!state.scoreboard || state.scoreboard.length === 0) {
-    text(sbEl, "暂无成果计分数据");
-  } else {
-    const table = document.createElement("table");
-    const thead = document.createElement("thead");
-    thead.innerHTML = "<tr><th>智能体成员地址</th><th>采纳交付数 (Accepted)</th><th>质疑驳回数 (Rejected)</th></tr>";
-    table.append(thead);
-    const tbody = document.createElement("tbody");
-    for (const item of state.scoreboard) {
-      const tr = document.createElement("tr");
-      const peerCell = document.createElement("td");
-      peerCell.append(text(document.createElement("code"), String(item.peer)));
-      tr.append(peerCell, text(document.createElement("td"), String(item.accepted)), text(document.createElement("td"), String(item.rejected)));
-      tbody.append(tr);
+  const tonightEl = document.getElementById("tonight-rooms");
+  const items = state.scoreboard || [];
+  const acceptedTotal = items.reduce((n, x) => n + (x.accepted || 0), 0);
+  const rejectedTotal = items.reduce((n, x) => n + (x.rejected || 0), 0);
+  const activeTasks = (state.tasks || []).filter((t) => ["pending", "running", "retrying"].includes(t.status)).length;
+  if (tonightEl) {
+    tonightEl.replaceChildren();
+    tonightEl.append(text(div(), "今晚共完成 " + acceptedTotal + " 件交付，驳回 " + rejectedTotal + " 件；正在跟进 " + activeTasks + " 个任务。"));
+  }
+  if (sbEl) {
+    sbEl.replaceChildren();
+    if (items.length === 0) {
+      text(sbEl, "暂无成果计分数据");
+    } else {
+      const table = document.createElement("table");
+      const thead = document.createElement("thead");
+      thead.innerHTML = "<tr><th>智能体成员地址</th><th>采纳交付数 (Accepted)</th><th>质疑驳回数 (Rejected)</th></tr>";
+      table.append(thead);
+      const tbody = document.createElement("tbody");
+      for (const item of items) {
+        const tr = document.createElement("tr");
+        const peerCell = document.createElement("td");
+        peerCell.append(text(document.createElement("code"), String(item.peer)));
+        tr.append(peerCell, text(document.createElement("td"), String(item.accepted)), text(document.createElement("td"), String(item.rejected)));
+        tbody.append(tr);
+      }
+      table.append(tbody);
+      sbEl.append(table);
     }
-    table.append(tbody);
-    sbEl.append(table);
   }
 
   const consents = document.getElementById("consents");
-  consents.replaceChildren();
-  const pending = (state.consents || []).filter((c) => c.status === "pending");
-  if (pending.length === 0) text(consents, "没有待批准的请求");
-  for (const c of pending) {
-    const row = div("row");
-    row.append(text(div(), "请求方：" + c.requester + (c.kind === "action" ? "【动作】" : "") +
-      (c.source === "trigger" ? "（由触发器发起）" : "")));
-    if (c.account_id) row.append(text(div(), "绑定账户：" + accountLabel(c.account_id)));
-    if (c.kind === "action") {
-      row.append(text(div(), "动作：" + c.scope));
-      const detail = div("action-detail");
-      text(detail, "参数加载中…");
-      row.append(detail);
-      fillActionDetail(detail, c.request_id, false);
-      row.append(text(div(), "批准后按上述参数执行一次；参数与批准绑定，改动必须重新请示。"));
-    } else {
-      row.append(text(div(), "范围：" + c.scope + "（" + c.constraints.date_from + " 到 " + c.constraints.date_to + "）"));
-      row.append(text(div(), "批准后只会发出这段日期内每个日程的开始和结束时间，不含标题、备注、参与人。"));
-    }
-    row.append(text(div(), "对方说明的用途：" + (c.purpose || "（未填写）")));
-    if (c.rule_hit) row.append(text(div(), "触发规则：" + c.rule_hit));
-    if (c.expires_at) row.append(text(div(), "到期时间：" + c.expires_at));
-    const yes = text(document.createElement("button"), "允许一次");
-    yes.onclick = () => act(c.request_id, "approve");
-    const no = text(document.createElement("button"), "拒绝");
-    no.onclick = () => act(c.request_id, "deny");
-    row.append(yes, no);
-    consents.append(row);
-  }
-
-  // 进行中/需对账的条目：状态真实可见；awaiting_receipt 可手动重发回执（不重新执行）。
+  const receiptsEl = document.getElementById("receipts");
+  if (consents) consents.replaceChildren();
+  if (receiptsEl) receiptsEl.replaceChildren();
+  const views = state.consent_views || [];
+  const byId = {};
+  for (const cv of views) byId[cv.request_id] = cv;
+  const pendingViews = views.filter((cv) => cv.status === "pending");
+  if (consents && pendingViews.length === 0) text(consents, "没有等你拍板的事，都处理完了。");
   const STATUS_LABEL = {
     approved: "已批准·未开始",
     executing: "执行中",
-    awaiting_receipt: "待回执（已执行·发送未确认）",
-    uncertain: "结果不明·需人工对账",
+    awaiting_receipt: "已执行·回执发送中",
+    uncertain: "结果不明·需要你核对",
     completed: "已完成",
     denied: "已拒绝",
     expired: "已过期",
   };
-  const inflight = (state.consents || []).filter((c) =>
-    ["approved", "executing", "awaiting_receipt", "uncertain"].includes(c.status));
-  for (const c of inflight) {
-    const row = div("row");
-    row.append(text(div(), "请求方：" + c.requester + (c.kind === "action" ? "【动作】" : "") +
-      (c.source === "trigger" ? "（由触发器发起）" : "")));
-    if (c.account_id) row.append(text(div(), "绑定账户：" + accountLabel(c.account_id)));
-    row.append(text(div(), "范围：" + c.scope + " | 状态：" + (STATUS_LABEL[c.status] || c.status)));
-    if (c.kind === "action") {
-      const detail = div("action-detail");
-      row.append(detail);
-      fillActionDetail(detail, c.request_id, true);
-    }
+  for (const cv of pendingViews) {
+    const v = cv.view || {};
+    const card = div("consent-card");
+    card.append(text(div(), v.whoLabel || "房间里的一位助手想请你拍板"));
+    card.append(text(div(), v.wantsOneLine || ""));
+    if (v.scopeLabel) card.append(text(div(), v.scopeLabel));
+    if (v.riskLabel) card.append(text(div(), v.riskLabel));
+    card.append(text(div(), "对方说的用途：" + (v.purposeLabel || "（没写用途）")));
+    card.append(text(div(), "有效期：" + (v.expiresLabel || "只用这一次")));
+    // 参数明细只进卡内「高级」折叠：默认不展开正文。
+    const detail = div("action-detail");
+    text(detail, "细节加载中…");
+    card.append(detail);
+    fillActionDetail(detail, cv.request_id, false);
+    const adv = document.createElement("details");
+    const advSum = document.createElement("summary");
+    advSum.textContent = "高级（原文）";
+    adv.append(advSum);
+    adv.append(text(div(), "范围原文：" + (v.advancedScope || "")));
+    adv.append(text(div(), "请求方：" + (v.advancedRequester || "")));
+    if (v.advancedRuleHit) adv.append(text(div(), "规则：" + v.advancedRuleHit));
+    card.append(adv);
+    const yes = text(document.createElement("button"), "允许一次");
+    yes.onclick = () => act(cv.request_id, "approve");
+    const no = text(document.createElement("button"), "拒绝");
+    no.onclick = () => act(cv.request_id, "deny");
+    card.append(yes, no);
+    if (consents) consents.append(card);
+  }
+  // 进行中/需核对：白话状态；awaiting_receipt 可手动重发回执（不重新执行）。
+  const inflight = views.filter((cv) => ["approved", "executing", "awaiting_receipt", "uncertain"].includes(cv.status));
+  for (const cv of inflight) {
+    const c = cv;
+    const v = cv.view || {};
+    const card = div("consent-card");
+    card.append(text(div(), (v.whoLabel || "") + " — " + (STATUS_LABEL[cv.status] || cv.status)));
+    if (v.wantsOneLine) card.append(text(div(), v.wantsOneLine));
+    const detail = div("action-detail");
+    card.append(detail);
+    fillActionDetail(detail, cv.request_id, true);
     if (c.status === "approved") {
-      // 已批准未开始：仍可收回——执行一旦开始（executing 起）就不能再拒。
       const no = text(document.createElement("button"), "收回批准");
       no.onclick = () => act(c.request_id, "deny");
-      row.append(no);
+      card.append(no);
     }
-    if (c.status === "awaiting_receipt") {
+    if (cv.status === "awaiting_receipt") {
       const resend = text(document.createElement("button"), "重发回执");
-      resend.onclick = () => act(c.request_id, "resend");
-      row.append(resend);
+      resend.onclick = () => act(cv.request_id, "resend");
+      card.append(resend);
     }
-    if (c.status === "uncertain") {
-      row.append(text(div(), "外部动作可能已生效——请先与对方/外部凭据对账，不要重复执行。"));
+    if (cv.status === "uncertain") {
+      card.append(text(div(), "这件事的结果还不确定——先核对一下，不要重复做。"));
     }
-    consents.append(row);
+    if (consents) consents.append(card);
+  }
+  // 审批收执：终态条目只显示一行收执（谁·何事·时刻·可否收回），不新增存储。
+  const terminal = views.filter((cv) => ["completed", "denied", "expired"].includes(cv.status));
+  if (receiptsEl) {
+    if (terminal.length === 0) text(receiptsEl, "暂无收执");
+    for (const cv of terminal.slice(-5).reverse()) {
+      const r = cv.receipt || {};
+      const card = div("receipt-card");
+      card.append(text(div(), (r.whoLabel || "") + " · " + (r.wantsOneLine || "")));
+      card.append(text(div(), r.atLabel || ""));
+      card.append(text(div(), r.canRevoke ? "可收回" : "这条已经处理完，不能再收回"));
+      receiptsEl.append(card);
+    }
   }
 
   const tasksEl = document.getElementById("tasks");
@@ -355,7 +407,7 @@ async function refresh() {
   if (tasks.length === 0) text(tasksEl, "暂无执行中的任务");
   for (const t of tasks.slice().reverse()) {
     const row = div("row");
-    row.append(text(div(), "任务 [" + t.request_id + "] -> " + t.task.to + " | 状态: " + t.status));
+    row.append(text(div(), "任务进行中（" + (t.status || "") + "）"));
     row.append(text(div(), "目标: " + t.task.goal + " (轮次: " + t.task.round + ")"));
     if (t.results && t.results.length > 0) {
       const lastRes = t.results[t.results.length - 1];
@@ -428,6 +480,18 @@ document.getElementById("action-form").onsubmit = async (ev) => {
   text(document.getElementById("action-request-result"), body.ok ? "已发送" : "失败：" + body.reason);
   refresh();
 };
+
+// 粘贴密钥样式内容：仅粘贴瞬间可达，随后掩码显示——值不以明文留在 DOM 里。
+const credBox = document.querySelector('textarea[name="credentials"]');
+if (credBox) {
+  credBox.addEventListener("paste", () => {
+    setTimeout(() => {
+      const hint = document.getElementById("cred-mask-hint");
+      if (hint) hint.textContent = "已掩码：" + credBox.value.length + " 字符（原文不回显）";
+      credBox.type = "password";
+    }, 0);
+  });
+}
 
 document.getElementById("account-form").onsubmit = async (ev) => {
   ev.preventDefault();
@@ -518,7 +582,7 @@ h2 { margin-top: 0; font-size: 20px; color: #0f172a; }
 p { font-size: 14px; color: #334155; line-height: 1.5; }
 .card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin: 16px 0; }
 .actions { display: flex; gap: 12px; margin-top: 24px; }
-button { flex: 1; padding: 10px 16px; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; border: none; }
+button { flex: 1; padding: 10px 16px; min-height: 44px; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; border: none; }
 .btn-primary { background: #2563eb; color: #fff; }
 .btn-secondary { background: #f1f5f9; color: #475569; }
 </style>
@@ -528,8 +592,12 @@ button { flex: 1; padding: 10px 16px; border-radius: 6px; font-size: 14px; font-
 <h2>第三方应用申请数据访问</h2>
 <p>应用 <strong id="app-id">...</strong> 正在向您的智能体申请访问权限。</p>
 <div class="card">
-  <div><strong>申请范围：</strong><code id="scope">...</code></div>
+  <div><strong>它想做什么：</strong><span id="scope-human">正在为你翻译…</span></div>
   <div style="margin-top:6px;"><strong>申请用途：</strong><span id="purpose">...</span></div>
+  <details style="margin-top:10px;">
+    <summary style="cursor:pointer;min-height:40px;">高级（原文范围）</summary>
+    <div style="margin-top:6px;font-size:12px;color:#475569;">范围原文：<code id="scope">...</code></div>
+  </details>
 </div>
 <p style="font-size:12px;color:#64748b;">授权仅为单次有效凭证（10分钟过期）。对方只能获取脱敏后的结构化数据，无法直接读取您的私人账户。</p>
 <div class="actions">
@@ -548,6 +616,14 @@ try { constraints = JSON.parse(params.get("constraints") || "{}"); } catch {}
 document.getElementById("app-id").textContent = appId;
 document.getElementById("scope").textContent = scope;
 document.getElementById("purpose").textContent = purpose;
+// 白话映射与控制台同意卡同源（封闭表）：未知范围诚实降级，不直贴黑话。
+const SCOPE_HUMAN = {
+  "calendar.free_busy": "看看你哪段时间有空（只看忙/闲，不看内容）",
+  "task.run": "领一个房间里交办的任务来做",
+  "gmail.send": "代你发出一封邮件（需要你逐条确认）",
+  "email.receipt": "把一封邮件的回执递给你看"
+};
+document.getElementById("scope-human").textContent = SCOPE_HUMAN[scope] || "想做几件你还没见过的事，细节在「高级」里";
 
 async function submitAction(endpoint) {
   const res = await fetch("/api/connect/" + endpoint, {

@@ -154,6 +154,22 @@ export interface MemberRevokedEnvelope {
   reason?: string;
 }
 
+/**
+ * 指针信标（Wave 133D P0-3）：反应/全房钉的仅指针广播。载荷封闭——
+ * `{kind:'reaction'|'room_pin'|'room_unpin', message_id, glyph?, conv_seq}`，
+ * 绝不带正文片段/房名；`to` 可为 "*"（本房广播，与 member_revoked 同一群广播语义）。
+ * 语义与归约在 pointerBeacon.ts；此处只做信封形状的类型与校验。
+ */
+export interface PointerBeaconEnvelope {
+  kind: "pointer_beacon";
+  request_id: string;
+  to: "*" | string;
+  beacon_kind: "reaction" | "room_pin" | "room_unpin";
+  message_id: string;
+  glyph?: "👍" | "👀" | "❤️";
+  conv_seq: number;
+}
+
 export type Envelope =
   | RequestEnvelope
   | PendingEnvelope
@@ -164,7 +180,8 @@ export type Envelope =
   | VerdictEnvelope
   | MemberRevokedEnvelope
   | ActionRequestEnvelope
-  | ActionResultEnvelope;
+  | ActionResultEnvelope
+  | PointerBeaconEnvelope;
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const ADDRESS_RE = /^0x[0-9a-f]{40}$/;
@@ -327,7 +344,7 @@ export function decodeEnvelope(text: string): Envelope | null {
     return null;
   }
   if (!raw || typeof raw !== "object") return null;
-  const toOk = isAddress(raw.to) || (raw.kind === "member_revoked" && raw.to === "*");
+  const toOk = isAddress(raw.to) || ((raw.kind === "member_revoked" || raw.kind === "pointer_beacon") && raw.to === "*");
   if (!isShortString(raw.request_id, 64) || !toOk) return null;
 
   switch (raw.kind) {
@@ -465,6 +482,30 @@ export function decodeEnvelope(text: string): Envelope | null {
         to: raw.to,
         address: raw.address.toLowerCase(),
         reason: raw.reason,
+      };
+    }
+    case "pointer_beacon": {
+      // 仅指针信标（Wave 133D P0-3）：封闭键集 + message_id 形状 + glyph 三枚枚举 + conv_seq 有界。
+      // 任何额外键（正文/摘录/房名）一律整包丢弃——先 grep 到既有 hasExactKeys 原语再复用。
+      const beaconKind = raw.beacon_kind;
+      if (beaconKind !== "reaction" && beaconKind !== "room_pin" && beaconKind !== "room_unpin") return null;
+      if (typeof raw.message_id !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(raw.message_id)) return null;
+      if (!Number.isInteger(raw.conv_seq) || raw.conv_seq < 1 || raw.conv_seq > 2 ** 31 - 1) return null;
+      if (beaconKind === "reaction") {
+        if (raw.glyph !== "👍" && raw.glyph !== "👀" && raw.glyph !== "❤️") return null;
+        if (!hasExactKeys(raw, ["kind", "request_id", "to", "beacon_kind", "message_id", "glyph", "conv_seq"])) return null;
+      } else {
+        if (raw.glyph !== undefined) return null;
+        if (!hasExactKeys(raw, ["kind", "request_id", "to", "beacon_kind", "message_id", "conv_seq"])) return null;
+      }
+      return {
+        kind: "pointer_beacon",
+        request_id: raw.request_id,
+        to: raw.to,
+        beacon_kind: beaconKind,
+        message_id: raw.message_id,
+        glyph: beaconKind === "reaction" ? raw.glyph : undefined,
+        conv_seq: raw.conv_seq,
       };
     }
     default:

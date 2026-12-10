@@ -1,4 +1,5 @@
 import { consentTtl, type ConsentQueue } from "./consentQueue.ts";
+import { beaconFromEnvelope, type PointerApplyOutcome, type PointerBeacon } from "./pointerBeacon.ts";
 import { validateActionParams } from "./connectors/actionSchemas.ts";
 import type { MessageSource } from "./trustFrame.ts";
 import { buildVerdictPrompt, nextStep, parseVerdict } from "./coordinator.ts";
@@ -39,6 +40,15 @@ export interface HandleEnvelopeDeps {
     sender: string,
     requestId: string
   ) => Promise<MemberRevokedOutcome>;
+  /**
+   * 指针信标归约缝（Wave 133D P0-3）：已通过 senderPolicy 的发送者在群内广播的
+   * reaction/room_pin 信标由此归约。未注入时信标只记账本「noted」，不建立任何指针状态。
+   */
+  onPointerBeacon?: (input: {
+    sender: string;
+    conversationId: string;
+    beacon: PointerBeacon;
+  }) => PointerApplyOutcome;
   /** 该 action 是否有连接器可执行——没有就直接拒（服务不了不是审批问题）。 */
   canExecuteAction?: (action: string) => boolean;
   /** 规则判 allow 时走与人工批准完全相同的执行路径；缺省则留在 pending 等人工。 */
@@ -64,6 +74,7 @@ export type HandleOutcome =
   | "rejected"
   | "noted"
   | "task_executed"
+  | "beacon_applied"
   | "verdict_processed";
 
 /** 出站登记匹配失败的原因，写账本便于审计伪造尝试。 */
@@ -561,6 +572,36 @@ export async function handleEnvelope(
 
   if (env.kind === "verdict") {
     return "noted";
+  }
+
+  if (env.kind === "pointer_beacon") {
+    // Wave 133D P0-3：仅指针信标。发送者已在入口按 senderPolicy 校验（roomEvents 分发前）；
+    // 归约器再以成员缝复核。信标不进 consent 队列、不触发任何执行——只归约指针并记账本。
+    const beacon = beaconFromEnvelope(env);
+    const outcome = deps.onPointerBeacon?.({ sender, conversationId: input.conversationId, beacon }) ?? "invalid";
+    if (outcome === "applied") {
+      await deps.appendLedger(
+        buildLedgerEntry({
+          now,
+          kind: "pointer_beacon_applied",
+          requestId: env.request_id,
+          peer: sender,
+          reason: `${beacon.kind}:${beacon.message_id}:${beacon.conv_seq}`,
+        })
+      );
+      return "beacon_applied";
+    }
+    if (outcome === "duplicate") return "duplicate";
+    await deps.appendLedger(
+      buildLedgerEntry({
+        now,
+        kind: "pointer_beacon_rejected",
+        requestId: env.request_id,
+        peer: sender,
+        reason: outcome,
+      })
+    );
+    return "rejected";
   }
 
   if (env.kind === "member_revoked") {
