@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { URL as NodeURL } from "node:url";
 import fc from "fast-check";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -823,13 +825,43 @@ describe("XmtpUnlock", { timeout: 20_000 }, () => {
     window.history.pushState({}, "", "/");
   });
 
+  it("reveals the atmosphere as soon as the local lock starts opening", async () => {
+    const unlock = vi.fn(() => new Promise<string>(() => {}));
+    act(() => {
+      root.render(<XmtpUnlock onUnlock={onUnlock} unlock={unlock} />);
+    });
+
+    const wrap = host.querySelector(".unlock-wrap");
+    expect(wrap?.getAttribute("data-unlock-revealed")).toBe("false");
+    expect(wrap?.querySelectorAll(".pd-atmo ellipse")).toHaveLength(0);
+
+    await act(async () => {
+      setNativeValue(inputByLabel(host, "设置口令"), goodPassword);
+      setNativeValue(inputByLabel(host, "确认口令"), goodPassword);
+    });
+    await act(async () => buttonByText(host, "保存并进入").click());
+
+    expect(wrap?.getAttribute("data-unlock-revealed")).toBe("true");
+    expect(wrap?.querySelectorAll(".pd-atmo ellipse")).toHaveLength(4);
+    expect(host.querySelector('[role="progressbar"]')?.getAttribute("aria-valuenow")).toBe("1");
+    expect(onUnlock).not.toHaveBeenCalled();
+  });
+
+  it("styles the four unlock stages with compact bars and a jade completion state", () => {
+    const unlockCss = readFileSync(new NodeURL("./XmtpUnlock.css", import.meta.url), "utf8");
+    expect(unlockCss).toMatch(/\.unlock-progress li::before\s*\{[^}]*width:\s*14px;[^}]*height:\s*2px;/u);
+    expect(unlockCss).toMatch(/\.unlock-progress__done::before\s*\{[^}]*background:\s*var\(--jade\)/u);
+  });
+
   it("gives the passphrase fields, reveal control, and submit button 44px targets", () => {
-    expect(getComputedStyle(inputByLabel(host, "设置口令")).minHeight).toBe("44px");
-    expect(getComputedStyle(inputByLabel(host, "确认口令")).minHeight).toBe("44px");
-    const eye = getComputedStyle(buttonByLabel(host, "显示口令"));
-    expect(eye.width).toBe("44px");
-    expect(eye.height).toBe("44px");
-    expect(getComputedStyle(buttonByText(host, "保存并进入")).minHeight).toBe("44px");
+    const unlockCss = readFileSync(new NodeURL("./XmtpUnlock.css", import.meta.url), "utf8");
+    const fieldSelector = ".unlock-card .unlock-field .input";
+    expect(inputByLabel(host, "设置口令").matches(fieldSelector)).toBe(true);
+    expect(inputByLabel(host, "确认口令").matches(fieldSelector)).toBe(true);
+    expect(buttonByLabel(host, "显示口令").matches(".unlock-card .unlock-eye")).toBe(true);
+    expect(buttonByText(host, "保存并进入").matches(".unlock-card .unlock-submit")).toBe(true);
+    expect(unlockCss).toMatch(/\.unlock-card \.unlock-field \.input,\s*\.unlock-card \.unlock-submit\s*\{[^}]*min-height:\s*44px;/u);
+    expect(unlockCss).toMatch(/\.unlock-card \.unlock-eye\s*\{[^}]*width:\s*44px;[^}]*height:\s*44px;/u);
   });
 
   it("cancels an active handoff when the component unmounts", async () => {
