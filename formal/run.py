@@ -196,6 +196,11 @@ import model73_backend_auth_revocation_session_race_bounds as m73_backend_auth  
 import model73_wave128d_member_lease_consent_cancellation_bounds as m73_member128d  # noqa: E402
 import model73_frontend_e2ee_session_search_focus_zero_plaintext_bounds as m73_frontend_e2ee  # noqa: E402
 import model73_attachment_crypto_transport_cancel_bounds as m73_attachments  # noqa: E402
+import model74_wave123b_invite_nonce_removal_race_bounds as m74_1  # noqa: E402
+import model74_backend_activity_upload_zero_plaintext_concurrency_bounds as m74_2  # noqa: E402
+import model74_wave127d_member_attachment_group_jsonl_bounds as m74_3  # noqa: E402
+import model74_frontend_workstream_approval_zero_plaintext_bounds as m74_4  # noqa: E402
+import model74_crossrepo_zeroleak_attachment_cancel_bounds as m74_5  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -397,6 +402,11 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m73_member128d.run_checks(mutate=mutate))
     checks.extend(m73_frontend_e2ee.run_checks(mutate=mutate))
     checks.extend(m73_attachments.run_checks(mutate=mutate))
+    checks.extend(m74_1.run_checks(mutate=mutate))
+    checks.extend(m74_2.run_checks(mutate=mutate))
+    checks.extend(m74_3.run_checks(mutate=mutate))
+    checks.extend(m74_4.run_checks(mutate=mutate))
+    checks.extend(m74_5.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
