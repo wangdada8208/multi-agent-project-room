@@ -1,5 +1,12 @@
 .helper-page {
   position: relative;
+  width: 100%;
+  max-width: none;
+  min-height: 100%;
+}
+
+.helper-page__content {
+  position: relative;
   width: min(960px, 100%);
   margin: 0 auto;
   padding: 26px 24px 56px;
@@ -352,7 +359,7 @@
 }
 
 @media (max-width: 700px) {
-  .helper-page {
+  .helper-page__content {
     padding: 18px 12px 42px;
     gap: 14px;
   }

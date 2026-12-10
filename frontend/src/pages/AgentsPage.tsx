@@ -309,6 +309,7 @@ function AgentsPageContent() {
   return <AppShell>
     <div className="wb-agents-page">
       <AtmosphereWallpaper mode="quiet" seed="agents" />
+      <div className="wb-agents-page__content">
       <header className="wb-agents-head">
         <div>
           <h1>接入助手</h1>
@@ -333,6 +334,7 @@ function AgentsPageContent() {
       </div>
       <Button variant="secondary" onClick={() => setManaging(true)}>管理已配对电脑</Button>
       {managing && <Drawer open title="管理设备" onClose={() => setManaging(false)}><Suspense fallback={null}><PairedDevices /></Suspense></Drawer>}
+      </div>
     </div>
   </AppShell>;
 }

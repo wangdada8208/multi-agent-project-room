@@ -41,9 +41,16 @@
 
 .wb-agents-page {
   position: relative;
+  width: 100%;
+  max-width: none;
+  min-height: 100%;
+  color: var(--text-1);
+}
+
+.wb-agents-page__content {
+  position: relative;
   display: grid;
   gap: var(--s-6);
-  color: var(--text-1);
 }
 
 .wb-agents-page > :not(.pd-atmo) { position: relative; }

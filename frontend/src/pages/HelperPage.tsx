@@ -40,6 +40,7 @@ function HelperPageContent() {
   return <AppShell>
     <div className="helper-page">
       <AtmosphereWallpaper mode="quiet" seed="helper" />
+      <div className="helper-page__content">
       <header className="helper-page__hero">
         <p className="helper-page__eyebrow">电脑端助手</p>
         <h1>三步，把这台电脑接进来</h1>
@@ -118,6 +119,7 @@ function HelperPageContent() {
         <p>配对完成后，你可以在「接入助手」里选择要帮忙的房间。</p>
         <Button variant="secondary" onClick={() => { window.location.href = "/agents"; }}>打开接入助手</Button>
       </footer>
+      </div>
     </div>
   </AppShell>;
 }
