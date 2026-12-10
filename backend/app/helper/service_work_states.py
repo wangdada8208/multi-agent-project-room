@@ -10,7 +10,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.helper import work_state as work_state_store
 from app.helper.models import AgentSeat, HelperDevice
-from app.helper.service_common import _room_permission
+from app.helper.service_common import (
+    _lock_helper_for_seat_lifecycle,
+    _lock_room_for_seat_lifecycle,
+    _reject_helper,
+    _room_permission,
+)
 from app.helper.service_seats import _can_manage_seat
 from app.models.room import Room
 from app.models.room_permission import RoomPermission
@@ -42,12 +47,26 @@ async def set_seat_work_state_by_user(db: AsyncSession, user: User, room_id: str
 async def set_seat_work_state_by_helper(db: AsyncSession, helper: HelperDevice, room_id: str, seat_id: str,
                                         state: work_state_store.WorkState) -> None:
     """Only the helper row bound to this seat may report through a helper token."""
-    owner = await db.get(User, helper.owner_user_id, populate_existing=True)
+    locked_helper = await _lock_helper_for_seat_lifecycle(db, helper.id)
+    if locked_helper is None or locked_helper.revoked_at is not None:
+        _reject_helper()
+    owner = await db.get(User, locked_helper.owner_user_id, populate_existing=True)
     if owner is None or not owner.is_active:
         raise HTTPException(403, "Seat owner unavailable")
     await require_role(room_id, owner, db, min_role="member")
     seat = await _seat_in_room(db, room_id, seat_id)
     if seat.helper_id != helper.id:
+        raise HTTPException(404, "Seat not found")
+    if seat.removed_at is not None:
+        raise HTTPException(409, "Seat removed")
+    if seat.paused_at is not None:
+        raise HTTPException(409, "Seat paused")
+    await _lock_room_for_seat_lifecycle(db, room_id)
+    room = await db.get(Room, room_id, populate_existing=True)
+    if room is None or not room.is_active:
+        raise HTTPException(403, "Requires owner or member role")
+    seat = await db.get(AgentSeat, seat_id, populate_existing=True)
+    if seat is None or seat.room_id != room_id or seat.helper_id != locked_helper.id:
         raise HTTPException(404, "Seat not found")
     if seat.removed_at is not None:
         raise HTTPException(409, "Seat removed")

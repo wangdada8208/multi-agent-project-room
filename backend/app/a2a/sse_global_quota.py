@@ -2,7 +2,7 @@
 
 Approved design / f60 handoff (2026-10-11):
 * LEASE_METADATA is independent of Base; f60 is the explicit PG migration.
-  Only local SQLite init_db creates it for development. POSTGRES_DDL defines
+  Only local SQLite init_db creates it for development. The migration defines
   the exact table/index specification; this module never auto-migrates PG.
 * One fixed transaction advisory lock serializes all quota mutations across
   Hubs on the SAME PostgreSQL DB. READ COMMITTED and real transactions are
@@ -50,10 +50,8 @@ from collections.abc import Callable
 
 from sqlalchemy import (Column, DateTime, Index, MetaData, String, Table,
                         case, delete, func, insert, select, text, update)
-from sqlalchemy.dialects import postgresql
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.schema import CreateIndex, CreateTable
 
 from app.core.observability import metrics
 
@@ -75,11 +73,6 @@ LEASE_TABLE = Table(
 )
 Index("ix_sse_stream_leases_expires_at", LEASE_TABLE.c.expires_at)
 Index("ix_sse_stream_leases_user_expiry", LEASE_TABLE.c.user_id, LEASE_TABLE.c.expires_at)
-POSTGRES_DDL = (
-    str(CreateTable(LEASE_TABLE).compile(dialect=postgresql.dialect())),
-    *(str(CreateIndex(index).compile(dialect=postgresql.dialect()))
-      for index in sorted(LEASE_TABLE.indexes, key=lambda index: index.name)),
-)
 _ID = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.:-]{0,127}\Z", re.ASCII)
 
 
