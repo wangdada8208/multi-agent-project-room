@@ -35,7 +35,7 @@ export function RemoteMcpSection({ roomId, room, hubOrigin }: {
   const secret = remote.issuedToken?.token ?? null;
   const tokens = activeTokens(remote.tokens);
 
-  return <section className="remote-mcp" aria-labelledby="remote-mcp-title">
+  return <section className="remote-mcp pd-card" aria-labelledby="remote-mcp-title">
     <div className="remote-mcp__head">
       <Cloud size={19} aria-hidden="true" />
       <div>
