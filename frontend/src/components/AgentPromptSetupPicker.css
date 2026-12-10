@@ -178,14 +178,6 @@
   color: var(--text-1);
 }
 
-.agent-prompt-setup .copy-btn:focus-visible,
-.agent-prompt-setup__client:focus-visible,
-.agent-prompt-setup details > summary:focus-visible,
-.agent-prompt-setup__doclinks a:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
 .agent-prompt-setup .copy-btn.copied {
   background: var(--ok-bg);
   box-shadow: 0 0 0 0.5px var(--ok-border);
@@ -309,6 +301,14 @@
 
 .agent-prompt-setup__fallback button {
   margin-top: var(--s-2);
+}
+
+.agent-prompt-setup .copy-btn:focus-visible,
+.agent-prompt-setup__client:focus-visible,
+.agent-prompt-setup details > summary:focus-visible,
+.agent-prompt-setup__doclinks a:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 @media (max-width: 980px) {

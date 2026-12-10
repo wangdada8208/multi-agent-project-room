@@ -97,7 +97,7 @@ export function RecoveryDrill({ identityAddress, passedAtMs, onPassedAtChange, o
   }
 
   return (
-    <section className="wb-recovery-drill" aria-labelledby="recovery-drill-title">
+    <section className="wb-recovery-drill pd-card" aria-labelledby="recovery-drill-title">
       <div className="wb-recovery-drill__head">
         <h3 id="recovery-drill-title">恢复演练清单</h3>
         <span className={`wb-recovery-drill__badge${step === "passed" ? " wb-recovery-drill__badge--passed" : ""}`} role="status">
