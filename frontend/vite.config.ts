@@ -24,6 +24,27 @@ const externalGlisseStyles: Plugin = {
   },
 };
 
+// sonner / vaul inject a <style> tag at runtime; production CSP (style-src 'self') blocks it and logs console errors.
+// Their CSS ships as static files instead (sonner/dist/styles.css, components/ui/vaul-structure.css).
+const INJECTED_STYLE_LIBRARIES = [
+  { name: "sonner", file: /\/node_modules\/sonner\/dist\/index\.mjs$/ },
+  { name: "vaul", file: /\/node_modules\/vaul\/dist\/index\.mjs$/ },
+];
+const INJECTED_STYLE_CALL = /^__insertCSS\("(?:[^"\\]|\\.)*"\);?$/m;
+
+const externalInjectedStyles: Plugin = {
+  name: "external-injected-styles",
+  apply: "build",
+  transform(source, id) {
+    const library = INJECTED_STYLE_LIBRARIES.filter((entry) => entry.file.test(id))[0];
+    if (!library) return;
+    if (!INJECTED_STYLE_CALL.test(source)) {
+      this.error(`${library.name} changed its stylesheet injector. Check it against the production CSP.`);
+    }
+    return source.replace(INJECTED_STYLE_CALL, "");
+  },
+};
+
 function serveDownloadsAsFiles(middlewares: ViteDevServer["middlewares"]) {
   middlewares.use("/downloads", (request, response, next) => {
     // Vite's static handlers can still serve the file. Its HTML fallback skips binary requests.
@@ -45,11 +66,13 @@ export default defineConfig(({ command }) => ({
       { find: "react-router", replacement: reactRouterProduction("index.mjs") },
     ],
   } : {},
-  plugins: [downloadsWithoutSpaFallback, externalGlisseStyles, react(), tailwindcss()],
+  plugins: [downloadsWithoutSpaFallback, externalGlisseStyles, externalInjectedStyles, react(), tailwindcss()],
   optimizeDeps: {
     exclude: ["@xmtp/wasm-bindings", "@xmtp/browser-sdk"],
   },
   build: {
+    // font-src 'self' rejects data: fonts; never inline font files.
+    assetsInlineLimit: (filePath: string) => (/\.(woff2?|ttf|otf)$/.test(filePath) ? false : undefined),
     rollupOptions: {
       output: {
         manualChunks(id) {
