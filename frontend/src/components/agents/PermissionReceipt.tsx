@@ -17,7 +17,7 @@ import "./PermissionReceipt.css";
 export function PermissionReceipt({ context = "install" }: { context?: "install" | "room" }) {
   const heading = context === "install" ? "先看清楚，这台电脑会做什么" : "先看清楚，助手在房间里会做什么";
   return (
-    <section className="wb-permission-receipt" aria-labelledby="permission-receipt-title">
+    <section className="wb-permission-receipt pd-card" aria-labelledby="permission-receipt-title">
       <header className="wb-permission-receipt__head">
         <ShieldCheck size={18} aria-hidden="true" />
         <h3 id="permission-receipt-title">{heading}</h3>

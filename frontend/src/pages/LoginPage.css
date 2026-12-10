@@ -59,7 +59,7 @@
 
 .wb-auth__center {
   flex: 1;
-  background: var(--bg-sheet-glow), var(--bg-canvas);
+  background: var(--bg-canvas);
   position: relative;
   isolation: isolate;
   display: flex;
@@ -73,16 +73,18 @@
   position: relative;
   margin-block: auto;
   z-index: 1;
-  width: min(1080px, 100%);
+  width: min(560px, 100%);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(360px, 424px);
-  align-items: center;
-  gap: clamp(36px, 7vw, 96px);
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 28px;
 }
 
 .wb-auth-intro {
   max-width: 560px;
   min-width: 0;
+  margin-inline: auto;
+  text-align: center;
 }
 
 .wb-auth-intro__eyebrow {
@@ -94,7 +96,7 @@
 }
 
 .wb-auth-intro h1 {
-  margin: 0;
+  margin: 0 auto;
   max-width: 540px;
   color: var(--text-1);
   font-family: var(--font-display);
@@ -105,7 +107,7 @@
 }
 
 .wb-auth-intro__lead {
-  margin: 17px 0 0;
+  margin: 17px auto 0;
   max-width: 470px;
   color: var(--text-2);
   font-size: 15px;
@@ -114,19 +116,22 @@
 
 .wb-auth-intro__facts {
   display: grid;
-  gap: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
   margin: 30px 0 0;
   padding: 0;
-  border-top: 1px solid var(--border-1);
   list-style: none;
 }
 
 .wb-auth-intro__facts li {
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr);
-  gap: 14px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--border-1);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding: 10px 11px;
+  border-radius: var(--r-md);
+  background: var(--bg-surface);
+  box-shadow: var(--ring-hair);
+  text-align: left;
 }
 
 .wb-auth-intro__facts strong {
@@ -141,35 +146,21 @@
   line-height: var(--lh-sm);
 }
 
-.wb-auth__backdrop-geometry {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(90deg, transparent calc(25% - 1px), var(--border-1) 25%, transparent calc(25% + 1px)),
-    linear-gradient(90deg, transparent calc(50% - 1px), var(--border-1) 50%, transparent calc(50% + 1px)),
-    linear-gradient(90deg, transparent calc(75% - 1px), var(--border-1) 75%, transparent calc(75% + 1px)),
-    linear-gradient(0deg, transparent calc(33.333% - 1px), var(--border-1) 33.333%, transparent calc(33.333% + 1px)),
-    linear-gradient(0deg, transparent calc(66.666% - 1px), var(--border-1) 66.666%, transparent calc(66.666% + 1px)),
-    radial-gradient(720px 420px at 18% 12%, var(--gallery-aura-warm), transparent 64%),
-    radial-gradient(680px 420px at 84% 78%, var(--gallery-aura-cool), transparent 62%);
-  opacity: 0.9;
-}
-
 .wb-auth-card {
   position: relative;
-  width: min(424px, 100%);
-  justify-self: end;
+  width: min(400px, 100%);
   border-radius: var(--r-2xl);
   background: transparent;
-  box-shadow: var(--sh-lift);
-  padding: 32px 32px 28px;
+}
+
+.wb-auth-card > .ui-card__glass {
+  padding: 0;
 }
 
 .wb-auth-card__content {
   display: flex;
   flex-direction: column;
+  padding: 32px 32px 28px;
 }
 
 .wb-auth-card h2 {
@@ -499,6 +490,8 @@
 
 .wb-auth-link-btn:hover:not(:disabled) {
   color: var(--text-1);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .wb-auth-link-btn:disabled {
@@ -567,45 +560,8 @@
 }
 
 @media (max-width: 940px) {
-  .wb-auth__stage {
-    width: min(560px, 100%);
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-  }
-
-  .wb-auth-intro {
-    max-width: none;
-    text-align: center;
-  }
-
-  .wb-auth-intro h1,
-  .wb-auth-intro__lead {
-    margin-inline: auto;
-  }
-
   .wb-auth-intro h1 {
     font-size: clamp(28px, 5vw, 38px);
-  }
-
-  .wb-auth-intro__facts {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-    border-top: 0;
-  }
-
-  .wb-auth-intro__facts li {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 4px;
-    padding: 10px 11px;
-    border: 1px solid var(--border-1);
-    border-radius: var(--r-md);
-    background: var(--bg-subtle);
-    text-align: left;
-  }
-
-  .wb-auth-card {
-    justify-self: center;
   }
 }
 
@@ -650,8 +606,11 @@
   }
 
   .wb-auth-card {
-    padding: 24px 18px 20px;
     border-radius: var(--r-xl);
+  }
+
+  .wb-auth-card__content {
+    padding: 24px 18px 20px;
   }
 
   .wb-auth-input {
@@ -664,7 +623,7 @@
     padding-inline: 10px;
   }
 
-  .wb-auth-card {
+  .wb-auth-card__content {
     padding-inline: 14px;
   }
 
