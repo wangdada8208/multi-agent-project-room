@@ -216,6 +216,11 @@ import model77_wave129d_assistant_discovery_supervisor_bounds as m77_2  # noqa: 
 import model77_frontend_approval_triage_workstream_bounds as m77_3  # noqa: E402
 import model77_backend_a2a_workstream_wakeup_bounds as m77_4  # noqa: E402
 import model77_crossrepo_xmtp_vault_revocation_bounds as m77_5  # noqa: E402
+import model78_member_cli_sandbox_path_bounds as m78_1  # noqa: E402
+import model78_member_pairing_rotation_lock_bounds as m78_2  # noqa: E402
+import model78_member_consent_trigger_heartbeat_bounds as m78_3  # noqa: E402
+import model78_backend_a2a_sse_egress_bounds as m78_4  # noqa: E402
+import model78_frontend_theme_navigation_lock_bounds as m78_5  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -437,6 +442,11 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m77_3.run_checks(mutate=mutate))
     checks.extend(m77_4.run_checks(mutate=mutate))
     checks.extend(m77_5.run_checks(mutate=mutate))
+    checks.extend(m78_1.run_checks(mutate=mutate))
+    checks.extend(m78_2.run_checks(mutate=mutate))
+    checks.extend(m78_3.run_checks(mutate=mutate))
+    checks.extend(m78_4.run_checks(mutate=mutate))
+    checks.extend(m78_5.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
