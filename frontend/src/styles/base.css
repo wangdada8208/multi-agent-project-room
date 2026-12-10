@@ -8,11 +8,15 @@
 }
 
 html, body {
-  background: var(--bg-canvas);
+  background: var(--bg-window);
   color: var(--text-1);
   font-synthesis-weight: none;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
+
+body { font-weight: var(--fw-regular); }
+
+svg.lucide { stroke-width: 1.75; }
 
 ::selection {
   background: var(--selection);
@@ -23,7 +27,7 @@ input, textarea, [contenteditable] {
   caret-color: var(--jade);
 }
 
-time, kbd {
+time, kbd, .num, [data-num] {
   font-variant-numeric: tabular-nums;
 }
 
@@ -59,6 +63,7 @@ p {
   border-radius: var(--r-full);
   background: var(--scroll-thumb);
   background-clip: padding-box;
+  min-block-size: 32px;
 }
 
 ::-webkit-scrollbar-thumb:hover {

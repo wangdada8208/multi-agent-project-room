@@ -1,9 +1,4 @@
-/* =====================================================================
-   Parlor — Shared Base & Utility Styles
-   Retains only rules used by SharedRoomPage, ConnectDemoPage, XmtpUnlock,
-   RoomSearch, CopyButton, ConnectButton, and existing inspector panels.
-   All colors derive from Quiet Workbench semantic tokens in tokens.css.
-   ===================================================================== */
+/* Parlor — 全局基础：body、spinner、loading、sr-only。颜色全部来自 tokens.css。 */
 
 html,
 body,
@@ -13,11 +8,7 @@ body,
 
 body {
   font-family: var(--font-sans);
-  background:
-    radial-gradient(1100px 680px at 12% -10%, var(--gallery-aura-warm), transparent 62%),
-    radial-gradient(980px 720px at 96% 8%, var(--gallery-aura-cool), transparent 58%),
-    radial-gradient(820px 620px at 52% 108%, var(--gallery-aura-ink), transparent 64%),
-    var(--gallery-canvas);
+  background: var(--bg-window);
   color: var(--text-1);
   font-size: var(--fs-body);
   line-height: var(--lh-body);
