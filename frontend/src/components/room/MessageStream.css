@@ -648,6 +648,7 @@
 /* 含表格的气泡占满列宽，表格按内容自然宽在 wrapper 内横滚：
    fit-content 下单元格 max-width 与 anywhere 断词会把整表压进容器 */
 .wb-message--me:has(.wb-table-scroll) > .wb-message__content { justify-self: stretch; margin-inline-start: auto; }
+.wb-message--me:has(.wb-table-scroll) .wb-table-scroll { max-width: 100%; min-width: 0; }
 .wb-message--me:has(.wb-table-scroll) .wb-table-scroll th,
 .wb-message--me:has(.wb-table-scroll) .wb-table-scroll td { max-width: none; overflow-wrap: normal; }
 .wb-message__content > header strong { font-weight: var(--fw-medium); }
