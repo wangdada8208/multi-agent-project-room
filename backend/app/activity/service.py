@@ -21,6 +21,7 @@ duplicate (200).
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import uuid
 from datetime import datetime, timezone
@@ -61,6 +62,49 @@ CHECKPOINT_PREFIX = "MAPR1-LEDGER-CHECKPOINT "
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
+
+
+# SQLite has no row locks, so first-stream ownership claims need an in-process
+# critical section keyed by (room_id, stream_id).  Entries are refcounted and
+# dropped when the last holder releases, keeping the registry bounded by the
+# number of streams actually being claimed.
+_first_stream_locks: dict[tuple[str, str], asyncio.Lock] = {}
+_first_stream_refs: dict[tuple[str, str], int] = {}
+_first_stream_guard = asyncio.Lock()
+
+
+async def _claim_first_stream_locks(
+    db: AsyncSession, keys: Iterable[tuple[str, str]]
+) -> list[tuple[tuple[str, str], asyncio.Lock]]:
+    """Acquire per-stream locks on SQLite only; PG room locks already serialize."""
+    if db.get_bind().dialect.name == "postgresql":
+        return []
+    acquired: list[tuple[tuple[str, str], asyncio.Lock]] = []
+    for key in sorted(dict.fromkeys(keys)):
+        async with _first_stream_guard:
+            lock = _first_stream_locks.get(key)
+            if lock is None:
+                lock = asyncio.Lock()
+                _first_stream_locks[key] = lock
+            _first_stream_refs[key] = _first_stream_refs.get(key, 0) + 1
+        await lock.acquire()
+        acquired.append((key, lock))
+    return acquired
+
+
+async def _release_first_stream_locks(
+    acquired: list[tuple[tuple[str, str], asyncio.Lock]],
+) -> None:
+    for key, lock in reversed(acquired):
+        lock.release()
+        async with _first_stream_guard:
+            remaining = _first_stream_refs.get(key, 1) - 1
+            if remaining <= 0:
+                _first_stream_refs.pop(key, None)
+                if _first_stream_locks.get(key) is lock:
+                    _first_stream_locks.pop(key, None)
+            else:
+                _first_stream_refs[key] = remaining
 
 
 async def _lock_helper_or_reject(db: AsyncSession, helper: HelperDevice) -> HelperDevice:
@@ -293,18 +337,28 @@ def _event_from_wire(ev: SafeActivityEventIn, reported_by: str | None) -> Activi
 
 
 async def _ingest_one_event(
-    db: AsyncSession, ev: SafeActivityEventIn, reported_by: str
+    db: AsyncSession, ev: SafeActivityEventIn, reported_by: str, known: dict[str, ActivityEvent] | None = None
 ) -> bool:
     """Insert one event; returns False when it was an identical duplicate.
 
     The ``id`` column is the uploader-generated idempotency key: a repeat of
     the same row is a no-op, the same id with different content is a 409.
+    Batch callers preload existing rows into ``known`` so this stays a dict
+    lookup plus one flush; the direct ``db.get`` path remains for standalone
+    callers without a preload.
     """
-    existing = await db.get(ActivityEvent, ev.id)
+    candidate = _event_from_wire(ev, None)
+    if known is not None and ev.id in known:
+        if not known[ev.id].same_payload(_event_from_wire(ev, None)):
+            raise HTTPException(409, "Event id already used with different content")
+        return False
+    existing = await db.get(ActivityEvent, ev.id) if known is None else None
     if existing is not None:
         if not existing.same_payload(_event_from_wire(ev, None)):
             raise HTTPException(409, "Event id already used with different content")
         return False
+    if known is not None:
+        known[ev.id] = candidate
     db.add(_event_from_wire(ev, reported_by))
     try:
         # Flush now so a duplicate id inside the same batch — or one another
@@ -320,11 +374,24 @@ async def _ingest_one_event(
     return True
 
 
+async def _preload_events(db: AsyncSession, events: list[SafeActivityEventIn]) -> dict[str, ActivityEvent]:
+    """One IN query for existing rows (batch duplicate detection)."""
+    if not events:
+        return {}
+    return {
+        row.id: row
+        for row in (await db.execute(
+            select(ActivityEvent).where(ActivityEvent.id.in_([ev.id for ev in events]))
+        )).scalars().all()
+    }
+
+
 async def ingest_events_for_helper(
     db: AsyncSession, helper: HelperDevice, events: list[SafeActivityEventIn]
 ) -> tuple[int, int]:
     """Batch-ingest helper-reported events; whole batch fails on first 4xx."""
     helper = await _lock_helper_or_reject(db, helper)
+    await _lock_rooms_sorted(db, (ev.room_id for ev in events))
     # Preload actor-id allowlists per referenced room (bounded by MAX_BATCH).
     allowlists: dict[str, set[str]] = {}
     for ev in events:
@@ -333,11 +400,12 @@ async def ingest_events_for_helper(
             allowlists[ev.room_id] = await _helper_actor_ids(
                 db, helper, ev.room_id, permission.xmtp_address
             )
+    known = await _preload_events(db, events)
     accepted = duplicates = 0
     for ev in events:
         if not _actor_allowed(ev.actor_kind, ev.actor_id, allowlists[ev.room_id]):
             raise HTTPException(403, "actor_id does not belong to this helper")
-        if await _ingest_one_event(db, ev, reported_by=helper.id):
+        if await _ingest_one_event(db, ev, reported_by=helper.id, known=known):
             accepted += 1
         else:
             duplicates += 1
@@ -361,13 +429,14 @@ async def ingest_events_for_agent(
         )
     ).scalar_one_or_none()
     allowed = _agent_actor_ids(agent, perm, seats)
+    known = await _preload_events(db, events)
     accepted = duplicates = 0
     for ev in events:
         if ev.room_id != room_id:
             raise HTTPException(403, "Event room_id does not match the request path")
         if not _actor_allowed(ev.actor_kind, ev.actor_id, allowed):
             raise HTTPException(403, "actor_id does not belong to this agent")
-        if await _ingest_one_event(db, ev, reported_by=agent.id):
+        if await _ingest_one_event(db, ev, reported_by=agent.id, known=known):
             accepted += 1
         else:
             duplicates += 1
@@ -393,41 +462,52 @@ async def _ingest_one_checkpoint(
     *,
     signer_address: str,
     reported_by: str,
+    state: dict | None = None,
 ) -> bool:
-    """Insert one verified checkpoint honoring stream ownership & monotonicity."""
-    existing_signer = await db.scalar(
-        select(ActivityCheckpoint.signer_address)
-        .where(
-            ActivityCheckpoint.room_id == cp.room_id,
-            ActivityCheckpoint.stream_id == cp.stream_id,
+    """Insert one verified checkpoint honoring stream ownership & monotonicity.
+
+    Batch callers pass a preloaded ``state`` (one query per referenced
+    ``(room, stream)``) so ownership/max/same-seq checks are dict lookups;
+    standalone callers keep the original three reads.
+    """
+    if state is not None:
+        existing_signer = state["signer"]
+        latest_seq = state["max_seq"]
+        same_seq = state["by_seq"].get(cp.head_seq)
+    else:
+        existing_signer = await db.scalar(
+            select(ActivityCheckpoint.signer_address)
+            .where(
+                ActivityCheckpoint.room_id == cp.room_id,
+                ActivityCheckpoint.stream_id == cp.stream_id,
+            )
+            .limit(1)
         )
-        .limit(1)
-    )
+        latest_seq = await db.scalar(
+            select(func.max(ActivityCheckpoint.head_seq)).where(
+                ActivityCheckpoint.room_id == cp.room_id,
+                ActivityCheckpoint.stream_id == cp.stream_id,
+            )
+        )
+        same_seq = (
+            await db.execute(
+                select(ActivityCheckpoint).where(
+                    ActivityCheckpoint.room_id == cp.room_id,
+                    ActivityCheckpoint.stream_id == cp.stream_id,
+                    ActivityCheckpoint.head_seq == cp.head_seq,
+                )
+            )
+        ).scalar_one_or_none()
     if existing_signer is not None and existing_signer.lower() != signer_address.lower():
         raise HTTPException(
             403,
             "Checkpoint stream is owned by a different signer",
         )
-    latest_seq = await db.scalar(
-        select(func.max(ActivityCheckpoint.head_seq)).where(
-            ActivityCheckpoint.room_id == cp.room_id,
-            ActivityCheckpoint.stream_id == cp.stream_id,
-        )
-    )
     if latest_seq is not None and cp.head_seq < latest_seq:
         raise HTTPException(
             409,
             "Checkpoint head_seq regresses the anchored ledger head",
         )
-    same_seq = (
-        await db.execute(
-            select(ActivityCheckpoint).where(
-                ActivityCheckpoint.room_id == cp.room_id,
-                ActivityCheckpoint.stream_id == cp.stream_id,
-                ActivityCheckpoint.head_seq == cp.head_seq,
-            )
-        )
-    ).scalar_one_or_none()
     if same_seq is not None:
         if same_seq.head_hash == cp.head_hash:
             _require_same_head_metadata(same_seq, cp)
@@ -435,21 +515,29 @@ async def _ingest_one_checkpoint(
         raise HTTPException(
             409, "Conflicting head_hash for the same stream sequence"
         )
-    db.add(
-        ActivityCheckpoint(
-            id=str(uuid.uuid4()),
-            room_id=cp.room_id,
-            stream_id=cp.stream_id,
-            signer_address=signer_address,
-            head_seq=cp.head_seq,
-            head_hash=cp.head_hash,
-            entry_count=cp.entry_count,
-            signature=cp.signature,
-            reported_by=reported_by,
-            checkpoint_at=cp.checkpoint_at(),
-            created_at=_now(),
-        )
-    )
+    db.add(ActivityCheckpoint(
+        id=str(uuid.uuid4()),
+        room_id=cp.room_id,
+        stream_id=cp.stream_id,
+        signer_address=signer_address,
+        head_seq=cp.head_seq,
+        head_hash=cp.head_hash,
+        entry_count=cp.entry_count,
+        signature=cp.signature,
+        reported_by=reported_by,
+        checkpoint_at=cp.checkpoint_at(),
+        created_at=_now(),
+    ))
+    if state is not None:
+        if state["signer"] is None:
+            state["signer"] = signer_address
+        state["max_seq"] = cp.head_seq if state["max_seq"] is None else max(state["max_seq"], cp.head_seq)
+        # The just-added row is the last pending object; recover it without
+        # SQL so later same-seq checks in this batch see it.
+        for _obj in db.new:
+            if isinstance(_obj, ActivityCheckpoint) and _obj.head_seq == cp.head_seq:
+                state["by_seq"][cp.head_seq] = _obj
+                break
     try:
         await db.flush()
     except IntegrityError:
@@ -464,11 +552,39 @@ async def _ingest_one_checkpoint(
 
 
 async def _lock_checkpoint_rooms(db: AsyncSession, room_ids: Iterable[str]) -> None:
-    """Serialize first-stream ownership claims per room on PostgreSQL."""
+    """Room rows (sorted, deduped) before RoomPermission — canonical order."""
     if db.get_bind().dialect.name != "postgresql":
         return
     for room_id in sorted(dict.fromkeys(room_ids)):
         await db.execute(select(Room.id).where(Room.id == room_id).with_for_update())
+
+
+async def _lock_rooms_sorted(db: AsyncSession, room_ids: Iterable[str]) -> None:
+    await _lock_checkpoint_rooms(db, room_ids)
+
+
+async def _preload_checkpoint_states(
+    db: AsyncSession, checkpoints: list[SignedCheckpointIn]
+) -> dict[tuple[str, str], dict]:
+    """One query per referenced (room, stream) for ownership/max/same-seq state."""
+    states: dict[tuple[str, str], dict] = {}
+    keys = sorted({(cp.room_id, cp.stream_id) for cp in checkpoints})
+    for room_id, stream_id in keys:
+        rows = (
+            await db.execute(
+                select(ActivityCheckpoint).where(
+                    ActivityCheckpoint.room_id == room_id,
+                    ActivityCheckpoint.stream_id == stream_id,
+                )
+            )
+        ).scalars().all()
+        by_seq = {row.head_seq: row for row in rows}
+        states[(room_id, stream_id)] = {
+            "signer": rows[0].signer_address if rows else None,
+            "max_seq": max(by_seq) if by_seq else None,
+            "by_seq": by_seq,
+        }
+    return states
 
 
 async def ingest_checkpoints_for_helper(
@@ -476,28 +592,36 @@ async def ingest_checkpoints_for_helper(
 ) -> tuple[int, int]:
     helper = await _lock_helper_or_reject(db, helper)
     await _lock_checkpoint_rooms(db, (cp.room_id for cp in checkpoints))
-    signers_by_room: dict[str, set[str]] = {}
-    verified: list[tuple[SignedCheckpointIn, str]] = []
-    for cp in checkpoints:
-        if cp.room_id not in signers_by_room:
-            permission = await _helper_room_access(db, helper, cp.room_id)
-            signers_by_room[cp.room_id] = await _helper_checkpoint_signers(
-                db, helper, cp.room_id, permission.xmtp_address
-            )
-        signer = verify_checkpoint_signature(cp)
-        if signer not in signers_by_room[cp.room_id]:
-            raise HTTPException(403, "Checkpoint signer is not authorized for this helper")
-        verified.append((cp, signer))
-    accepted = duplicates = 0
-    for cp, signer in verified:
-        if await _ingest_one_checkpoint(
-            db, cp, signer_address=signer, reported_by=helper.id
-        ):
-            accepted += 1
-        else:
-            duplicates += 1
-    await db.commit()
-    return accepted, duplicates
+    acquired = await _claim_first_stream_locks(
+        db, {(cp.room_id, cp.stream_id) for cp in checkpoints}
+    )
+    try:
+        signers_by_room: dict[str, set[str]] = {}
+        verified: list[tuple[SignedCheckpointIn, str]] = []
+        for cp in checkpoints:
+            if cp.room_id not in signers_by_room:
+                permission = await _helper_room_access(db, helper, cp.room_id)
+                signers_by_room[cp.room_id] = await _helper_checkpoint_signers(
+                    db, helper, cp.room_id, permission.xmtp_address
+                )
+            signer = verify_checkpoint_signature(cp)
+            if signer not in signers_by_room[cp.room_id]:
+                raise HTTPException(403, "Checkpoint signer is not authorized for this helper")
+            verified.append((cp, signer))
+        states = await _preload_checkpoint_states(db, checkpoints)
+        accepted = duplicates = 0
+        for cp, signer in verified:
+            if await _ingest_one_checkpoint(
+                db, cp, signer_address=signer, reported_by=helper.id,
+                state=states[(cp.room_id, cp.stream_id)],
+            ):
+                accepted += 1
+            else:
+                duplicates += 1
+        await db.commit()
+        return accepted, duplicates
+    finally:
+        await _release_first_stream_locks(acquired)
 
 
 async def ingest_checkpoints_for_agent(
@@ -507,26 +631,34 @@ async def ingest_checkpoints_for_agent(
     checkpoints: list[SignedCheckpointIn],
 ) -> tuple[int, int]:
     await _lock_checkpoint_rooms(db, (room_id,))
-    seats = await _agent_room_access(db, agent, room_id)
-    allowed_signers = await _agent_checkpoint_signers(db, agent, room_id, seats)
-    verified: list[tuple[SignedCheckpointIn, str]] = []
-    for cp in checkpoints:
-        if cp.room_id != room_id:
-            raise HTTPException(403, "Checkpoint room_id does not match the request path")
-        signer = verify_checkpoint_signature(cp)
-        if signer not in allowed_signers:
-            raise HTTPException(403, "Checkpoint signer is not authorized for this agent")
-        verified.append((cp, signer))
-    accepted = duplicates = 0
-    for cp, signer in verified:
-        if await _ingest_one_checkpoint(
-            db, cp, signer_address=signer, reported_by=agent.id
-        ):
-            accepted += 1
-        else:
-            duplicates += 1
-    await db.commit()
-    return accepted, duplicates
+    acquired = await _claim_first_stream_locks(
+        db, {(cp.room_id, cp.stream_id) for cp in checkpoints}
+    )
+    try:
+        seats = await _agent_room_access(db, agent, room_id)
+        allowed_signers = await _agent_checkpoint_signers(db, agent, room_id, seats)
+        verified: list[tuple[SignedCheckpointIn, str]] = []
+        for cp in checkpoints:
+            if cp.room_id != room_id:
+                raise HTTPException(403, "Checkpoint room_id does not match the request path")
+            signer = verify_checkpoint_signature(cp)
+            if signer not in allowed_signers:
+                raise HTTPException(403, "Checkpoint signer is not authorized for this agent")
+            verified.append((cp, signer))
+        states = await _preload_checkpoint_states(db, checkpoints)
+        accepted = duplicates = 0
+        for cp, signer in verified:
+            if await _ingest_one_checkpoint(
+                db, cp, signer_address=signer, reported_by=agent.id,
+                state=states[(cp.room_id, cp.stream_id)],
+            ):
+                accepted += 1
+            else:
+                duplicates += 1
+        await db.commit()
+        return accepted, duplicates
+    finally:
+        await _release_first_stream_locks(acquired)
 
 
 # ── merged read ─────────────────────────────────────────────────────────

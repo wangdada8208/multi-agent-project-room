@@ -72,10 +72,31 @@ def sanitize_payload(payload: Any) -> Any:
     return str(payload)
 
 
-async def notify_task(session, task_id):
-    """Signal the task's authorized room through the ONE shared PG wakeup bus."""
+def _peek_room_id(session, task_id: str) -> str | None:
+    """Room id of an already-loaded task row, without emitting SQL.
+
+    Reads the identity map's instance dicts directly so expired rows never
+    trigger a lazy refresh; a miss simply falls back to the SELECT path.
+    """
+    for obj in list(getattr(session, "identity_map", {}).values()):
+        data = getattr(obj, "__dict__", {})
+        if isinstance(obj, A2ATask) and data.get("id") == task_id:
+            return data.get("room_id")
+    return None
+
+
+async def notify_task(session, task_id, room_id: str | None = None):
+    """Signal the task's authorized room through the ONE shared PG wakeup bus.
+
+    Callers that already resolved the room in this transaction may pass it
+    (or stash it in ``session.info``) to skip the extra SELECT; standalone
+    callers keep the lookup.
+    """
     from app.chat.pg_wakeup import signal_in_transaction
-    room_id = (await session.execute(select(A2ATask.room_id).where(A2ATask.id == task_id))).scalar_one_or_none()
+    if room_id is None:
+        room_id = session.info.get(f"mapr_room:{task_id}") or _peek_room_id(session, task_id)
+    if room_id is None:
+        room_id = (await session.execute(select(A2ATask.room_id).where(A2ATask.id == task_id))).scalar_one_or_none()
     if room_id:
         await signal_in_transaction(session, "room", room_id)
 
@@ -92,6 +113,12 @@ async def _append_event(
     Uses atomic increment on parent task row (event_seq = event_seq + 1 RETURNING event_seq)
     to serialize concurrent transactions and prevent sequence collisions.
     """
+    # The task row is usually already loaded by the caller (identity-map
+    # peek, no SQL); stash its immutable room_id so the wakeup below needs
+    # no second SELECT. A peek miss keeps the original lookup.
+    peeked_room = _peek_room_id(session, task_id)
+    if peeked_room:
+        session.info[f"mapr_room:{task_id}"] = peeked_room
     if explicit_seq is not None and (
         type(explicit_seq) is not int or not 1 <= explicit_seq <= MAX_TASK_EVENT_SEQ
     ):
@@ -477,11 +504,14 @@ class TaskService:
         page: int = 1,
         limit: int = 50,
         status: Optional[str] = None,
+        context_id: Optional[str] = None,
     ) -> list[A2ATask]:
-        """List tasks with optional status filter."""
-        stmt = select(A2ATask).order_by(A2ATask.created_at.desc())
+        """List tasks with optional status/context filters (stable ordering)."""
+        stmt = select(A2ATask).order_by(A2ATask.created_at.desc(), A2ATask.id.desc())
         if status:
             stmt = stmt.where(A2ATask.status == status)
+        if context_id:
+            stmt = stmt.where(A2ATask.context_id == context_id)
         stmt = stmt.offset((page - 1) * limit).limit(limit)
         res = await session.execute(stmt)
         return list(res.scalars().all())

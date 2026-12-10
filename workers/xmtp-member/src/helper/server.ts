@@ -7,6 +7,7 @@ import { HelperHttpError } from "./helperHttpError.ts";
 import { HubError } from "./hubError.ts";
 import type { HubClient } from "./hubClient.ts";
 import type { AgentIntegrationService } from "./agentIntegrations.ts";
+import { validateDeviceLabel } from "./pairingInstall.ts";
 import type { SeatStore, SeatSupervisor } from "./seats.ts";
 import type {
   DetectedAssistant,
@@ -157,8 +158,21 @@ export interface AgentTestResult {
 export interface HelperServerDeps {
   version: string;
   config: () => HelperConfig | null;
+  /**
+   * 配对兑换（Wave 133D P0-4）：第二参数为可选设备白话名（≤24 字，
+   * 已在路由层校验）。实现方应把它落入既有设备记录（helper.json deviceName），无新表。
+   */
   pair: (code: string) => Promise<HelperConfig>;
+  /** Wave 133D P0-4②：配对请求携带的已校验 device_label 槽位（路由在调用 pair 前写入，
+   * doPair 实现读取后落 deviceName）。保持 pair 单参签名不变（formal 锚点锁定调用形状）。 */
+  pendingDeviceLabel?: { value?: string };
   unpair?: () => Promise<void>;
+  /**
+   * 安装产物元数据（Wave 133D P0-4①）：`GET /api/helper/install` 的数据源。
+   * 缺省/返回 null → 404 结构化错误（install_artifact_unavailable），禁伪造链接；
+   * 下载不计配对状态。由 up.ts 注入解析既有打包产物目录的实现。
+   */
+  installArtifact?: () => Promise<import("./pairingInstall.ts").InstallArtifactMeta | null>;
   hub: () => HubClient | null;
   agents: () => Promise<LocalAgent[]>;
   rescan: () => Promise<LocalAgent[]>;
@@ -266,7 +280,7 @@ function decodeSegment(raw: string): string {
 /** 路由 → 请求类别；"seat-write" 要看过 body.via 才能定 ticket-write 还是 owner-write。 */
 function classify(method: string, pathname: string): RequestClass | "seat-write" | null {
   if (method === "GET" && pathname === "/") return "page";
-  if (method === "GET" && ["/api/hello", "/api/health"].includes(pathname)) return "public-read";
+  if (method === "GET" && ["/api/hello", "/api/health", "/api/helper/install"].includes(pathname)) return "public-read";
   if (
     method === "GET" &&
     (pathname === "/api/agents" || pathname === "/api/detected-assistants" || pathname === "/api/discover" || pathname === "/api/rooms" || pathname === "/api/agent-integrations" || /^\/api\/agent-integrations\/[^/]+\/snippet$/.test(pathname) || pathname === "/api/seats")
@@ -313,6 +327,7 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
   const modeKey = randomBytes(32);
   let localSession: { helperToken: string; capability: string } | undefined;
   let pairing = false;
+  const pendingDeviceLabelSlot = { value: undefined as string | undefined };
   const createLocalSession = (helperToken: string) => {
     localSession = { helperToken, capability: randomCapability() };
     return localSession.capability;
@@ -623,18 +638,48 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
         send(200, await deps.supervisor.views());
         return;
       }
+      if (method === "GET" && url.pathname === "/api/helper/install") {
+        // Wave 133D P0-4①：既有打包产物元数据。缺产物 → 404 结构化错误供前端回退命令路径，
+        // 禁伪造链接；此端点不读配对状态（下载不计配对）。
+        const meta = deps.installArtifact ? await deps.installArtifact() : null;
+        if (!meta) throw new HelperHttpError(404, "install_artifact_unavailable");
+        send(200, {
+          ok: true,
+          version: meta.version,
+          sha256: meta.sha256,
+          size: meta.size,
+          platformHint: meta.platformHint,
+        });
+        return;
+      }
       if (method === "POST" && url.pathname === "/api/pair") {
         const b = (await readBody(req)) as Record<string, unknown>;
         const code = typeof b?.code === "string" ? b.code.trim() : "";
         if (!code) throw new HelperHttpError(400, "code_required");
+        // Wave 133D P0-4②：可选 device_label（≤24 字白话名）；传了但不合法 → 400，
+        // 不静默截断。未传则沿用既有 hostname 命名。
+        const hasLabel = b?.device_label !== undefined;
+        const deviceLabel = hasLabel ? validateDeviceLabel(b.device_label) : undefined;
+        if (hasLabel && deviceLabel === undefined) throw new HelperHttpError(400, "device_label_invalid");
         if (pairing) throw new HelperHttpError(409, "pairing_in_progress");
         if (deps.config()?.helperToken) requireLocalSession();
+        if (deps.pendingDeviceLabel) deps.pendingDeviceLabel.value = deviceLabel;
         pairing = true;
         try {
           const paired = await deps.pair(code);
           localBootstrap = undefined;
           privateResponse();
+          // detected_assistants 摘要：沿既有探测派生，仅名称列表，无路径正文上行；
+          // 该摘要只回本机浏览器，不经 Hub。探测失败不拖垮配对本身。
+          let detectedAssistants: { id: string; label: string; detected: boolean }[] = [];
+          try {
+            const detected = await deps.detectedAssistants();
+            detectedAssistants = detected.map((d) => ({ id: d.id, label: d.label, detected: d.detected }));
+          } catch {
+            detectedAssistants = [];
+          }
           send(200, { ok: true, owner_display_name: paired.ownerDisplayName, hub_origin: paired.hubOrigin,
+            detected_assistants: detectedAssistants,
             capability: createLocalSession(paired.helperToken) });
         } finally {
           pairing = false;
