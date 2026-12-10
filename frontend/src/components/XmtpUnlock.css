@@ -157,3 +157,9 @@ body.parlor-room-locking .wb-assistant-strip {
     transition: none;
   }
 }
+
+.unlock-card .input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.unlock-card .input:focus-visible{outline:none;box-shadow:var(--focus-field)}
