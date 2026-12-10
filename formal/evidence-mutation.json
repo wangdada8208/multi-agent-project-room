@@ -23542,6 +23542,706 @@
       "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
       "meaning": "attachment cleanup aborts controllers before clearing state",
       "found": true
+    },
+    {
+      "id": "m75.body-cap-before-json-parse",
+      "model": "wave129d-mcp-tool-connection-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "the 32 KiB MCP request-body cap runs before JSON parsing",
+      "found": true
+    },
+    {
+      "id": "m75.tool-schema-map-exact-six-names",
+      "model": "wave129d-mcp-tool-connection-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "the MCP preflight map is closed over the six public tool names",
+      "found": true
+    },
+    {
+      "id": "m75.reply-approval-uuid-strict-body",
+      "model": "wave129d-mcp-tool-connection-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "parlor_reply arguments are strict and require a UUID approval",
+      "found": true
+    },
+    {
+      "id": "m75.ack-cursor-required-nonnegative",
+      "model": "wave129d-mcp-tool-connection-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "inbox acknowledgement arguments are strict and cursor-required",
+      "found": true
+    },
+    {
+      "id": "m75.wait-timeout-bounded-thirty-seconds",
+      "model": "wave129d-mcp-tool-connection-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "MCP wait timeout is optional but strictly bounded at 30 seconds",
+      "found": true
+    },
+    {
+      "id": "m75.reply-preflight-denied-without-send-capability",
+      "model": "wave129d-mcp-tool-connection-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "a reply call without send capability fails before tool dispatch",
+      "found": true
+    },
+    {
+      "id": "m75.unknown-tool-closed-before-schema",
+      "model": "wave129d-mcp-tool-connection-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "unknown MCP tools are rejected before argument dispatch",
+      "found": true
+    },
+    {
+      "id": "m75.arguments-validated-before-transport",
+      "model": "wave129d-mcp-tool-connection-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "every advertised MCP tool argument payload is schema-validated in preflight",
+      "found": true
+    },
+    {
+      "id": "m75.batch-scans-every-message-first-error",
+      "model": "wave129d-mcp-tool-connection-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "batched MCP calls are preflighted as a whole before any dispatch",
+      "found": true
+    },
+    {
+      "id": "m75.public-error-id-shape-limited",
+      "model": "wave129d-mcp-tool-connection-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "public MCP errors never echo object or floating request ids",
+      "found": true
+    },
+    {
+      "id": "m75.public-error-codes-closed",
+      "model": "wave129d-mcp-tool-connection-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "public MCP error codes are limited to -32601 and -32602",
+      "found": true
+    },
+    {
+      "id": "m75.preflight-audit-response-before-connect",
+      "model": "wave129d-mcp-tool-connection-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "tool preflight completes before MCP transport connection",
+      "found": true
+    },
+    {
+      "id": "m75.connection-token-shape-64-hex",
+      "model": "wave129d-mcp-tool-connection-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "stored MCP connection tokens have a fixed lowercase hex shape",
+      "found": true
+    },
+    {
+      "id": "m75.connection-url-loopback-mcp-no-extras",
+      "model": "wave129d-mcp-tool-connection-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "stored MCP connection URLs are constrained to loopback /mcp without extra authority state",
+      "found": true
+    },
+    {
+      "id": "m75.live-probe-loopback-port-safe-timeout",
+      "model": "wave129d-mcp-tool-connection-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "MCP ownership probes connect only to loopback with a bounded timeout",
+      "found": true
+    },
+    {
+      "id": "m75.published-file-removal-same-dev-ino",
+      "model": "wave129d-mcp-tool-connection-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "published MCP files are removed only when device and inode still match",
+      "found": true
+    },
+    {
+      "id": "m75.live-connection-blocks-stale-retirement",
+      "model": "wave129d-mcp-tool-connection-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "a live loopback MCP connection is never treated as stale",
+      "found": true
+    },
+    {
+      "id": "m75.startup-retires-before-token-generation",
+      "model": "wave129d-mcp-tool-connection-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "connection-file ownership is resolved before token creation",
+      "found": true
+    },
+    {
+      "id": "m75.exclusive-publish-then-identity-required",
+      "model": "wave129d-mcp-tool-connection-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "the MCP connection file is exclusively written then re-identified",
+      "found": true
+    },
+    {
+      "id": "m75.stop-close-connections-before-owned-unlink",
+      "model": "wave129d-mcp-tool-connection-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "MCP shutdown closes sockets before owned-file cleanup",
+      "found": true
+    },
+    {
+      "id": "m75.lock-stale-and-wait-deadlines-exact",
+      "model": "wave129d-pairing-rotation-shutdown-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "pairing lock deadlines are fixed finite bounds",
+      "found": true
+    },
+    {
+      "id": "m75.lock-create-exclusive-owner-only",
+      "model": "wave129d-pairing-rotation-shutdown-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "the pairing rotation lock is created with wx and mode 0600",
+      "found": true
+    },
+    {
+      "id": "m75.lock-nonexistent-error-only-retried",
+      "model": "wave129d-pairing-rotation-shutdown-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "only lock-file existence is retried; other filesystem errors propagate",
+      "found": true
+    },
+    {
+      "id": "m75.stale-lock-delete-rechecks-same-inode-mtime",
+      "model": "wave129d-pairing-rotation-shutdown-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "a stale lock is deleted only if it is still the same observed file",
+      "found": true
+    },
+    {
+      "id": "m75.lock-wait-deadline-fails-closed",
+      "model": "wave129d-pairing-rotation-shutdown-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "pairing lock waiting cannot continue forever",
+      "found": true
+    },
+    {
+      "id": "m75.lock-close-failure-removes-and-fails",
+      "model": "wave129d-pairing-rotation-shutdown-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "a lock that cannot be closed is removed and acquisition fails",
+      "found": true
+    },
+    {
+      "id": "m75.acquired-lock-identity-required",
+      "model": "wave129d-pairing-rotation-shutdown-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "the pairing lock release token is a concrete file identity",
+      "found": true
+    },
+    {
+      "id": "m75.release-removes-only-same-lock-identity",
+      "model": "wave129d-pairing-rotation-shutdown-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "pairing lock cleanup cannot remove a replacement lock",
+      "found": true
+    },
+    {
+      "id": "m75.invalid-next-token-rejected-before-lock",
+      "model": "wave129d-pairing-rotation-shutdown-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "invalid rotation input is rejected before filesystem locking",
+      "found": true
+    },
+    {
+      "id": "m75.lock-acquire-enoent-not-applicable",
+      "model": "wave129d-pairing-rotation-shutdown-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "missing pairing state is not a rotation error",
+      "found": true
+    },
+    {
+      "id": "m75.rotation-releases-lock-in-finally",
+      "model": "wave129d-pairing-rotation-shutdown-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "pairing rotation cannot leak its file lock",
+      "found": true
+    },
+    {
+      "id": "m75.revocation-cleanup-also-locked-and-released",
+      "model": "wave129d-pairing-rotation-shutdown-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "revoked pairing cleanup serializes with rotation and always releases",
+      "found": true
+    },
+    {
+      "id": "m75.member-shutdown-timeout-fallback-positive",
+      "model": "wave129d-pairing-rotation-shutdown-boundary",
+      "path": "workers/xmtp-member/src/runtime/process.ts",
+      "meaning": "member shutdown timeout selection is positive finite and bounded by a default",
+      "found": true
+    },
+    {
+      "id": "m75.bounded-cleanup-races-unrefed-timeout",
+      "model": "wave129d-pairing-rotation-shutdown-boundary",
+      "path": "workers/xmtp-member/src/runtime/process.ts",
+      "meaning": "member cleanup cannot hang shutdown forever",
+      "found": true
+    },
+    {
+      "id": "m75.stopping-mark-before-shutdown-effects",
+      "model": "wave129d-pairing-rotation-shutdown-boundary",
+      "path": "workers/xmtp-member/src/runtime/process.ts",
+      "meaning": "the member shutdown critical section is single-entry",
+      "found": true
+    },
+    {
+      "id": "m75.producers-quiesced-before-cleanup",
+      "model": "wave129d-pairing-rotation-shutdown-boundary",
+      "path": "workers/xmtp-member/src/runtime/process.ts",
+      "meaning": "new member work is quiesced before shutdown cleanup",
+      "found": true
+    },
+    {
+      "id": "m75.allsettled-agent-mcp-approvals-inbound",
+      "model": "wave129d-pairing-rotation-shutdown-boundary",
+      "path": "workers/xmtp-member/src/runtime/process.ts",
+      "meaning": "member shutdown does not fail-fast past independent cleanup branches",
+      "found": true
+    },
+    {
+      "id": "m75.bridge-stop-timeout-positive-validation",
+      "model": "wave129d-pairing-rotation-shutdown-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "bridge agent stopping has a validated finite timeout",
+      "found": true
+    },
+    {
+      "id": "m75.bridge-agent-stop-race-clears-timer",
+      "model": "wave129d-pairing-rotation-shutdown-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "bridge XMTP shutdown is bounded without keeping the process alive",
+      "found": true
+    },
+    {
+      "id": "m75.bridge-finally-stream-stop-before-agent-stop",
+      "model": "wave129d-pairing-rotation-shutdown-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "bridge stream restart machinery stops before the XMTP agent",
+      "found": true
+    },
+    {
+      "id": "m75.safelink-rejects-space-control-backslash",
+      "model": "frontend-markdown-stream-attachment-parser-boundary",
+      "path": "frontend/src/components/room/MarkdownLite.tsx",
+      "meaning": "unsafe markdown href text is rejected before URL parsing",
+      "found": true
+    },
+    {
+      "id": "m75.external-links-http-host-required",
+      "model": "frontend-markdown-stream-attachment-parser-boundary",
+      "path": "frontend/src/components/room/MarkdownLite.tsx",
+      "meaning": "external markdown links are limited to valid HTTP(S) hosts",
+      "found": true
+    },
+    {
+      "id": "m75.other-schemes-protocol-relative-rejected",
+      "model": "frontend-markdown-stream-attachment-parser-boundary",
+      "path": "frontend/src/components/room/MarkdownLite.tsx",
+      "meaning": "javascript data file and protocol-relative markdown links are not rendered as links",
+      "found": true
+    },
+    {
+      "id": "m75.nested-link-label-depth-degrades-text",
+      "model": "frontend-markdown-stream-attachment-parser-boundary",
+      "path": "frontend/src/components/room/MarkdownLite.tsx",
+      "meaning": "markdown link label recursion is depth-bounded",
+      "found": true
+    },
+    {
+      "id": "m75.external-render-noopener-noreferrer",
+      "model": "frontend-markdown-stream-attachment-parser-boundary",
+      "path": "frontend/src/components/room/MarkdownLite.tsx",
+      "meaning": "external markdown links cannot retain window opener access",
+      "found": true
+    },
+    {
+      "id": "m75.code-renderer-text-node-not-html",
+      "model": "frontend-markdown-stream-attachment-parser-boundary",
+      "path": "frontend/src/components/room/MarkdownLite.tsx",
+      "meaning": "code content is inserted as escaped React text",
+      "found": true
+    },
+    {
+      "id": "m75.locked-activity-summary-fixed-placeholder",
+      "model": "frontend-markdown-stream-attachment-parser-boundary",
+      "path": "frontend/src/lib/domain/streamItems.ts",
+      "meaning": "locked rooms never expose assistant activity summaries",
+      "found": true
+    },
+    {
+      "id": "m75.active-assistant-idle-excluded",
+      "model": "frontend-markdown-stream-attachment-parser-boundary",
+      "path": "frontend/src/lib/domain/streamItems.ts",
+      "meaning": "idle assistant seats cannot appear as active work",
+      "found": true
+    },
+    {
+      "id": "m75.removed-assistant-seat-excluded",
+      "model": "frontend-markdown-stream-attachment-parser-boundary",
+      "path": "frontend/src/lib/domain/streamItems.ts",
+      "meaning": "removed assistant seats cannot continue surfacing activity",
+      "found": true
+    },
+    {
+      "id": "m75.activity-only-agent-cloud-local-nonsystem",
+      "model": "frontend-markdown-stream-attachment-parser-boundary",
+      "path": "frontend/src/lib/domain/streamItems.ts",
+      "meaning": "system and non-agent messages cannot become assistant result summaries",
+      "found": true
+    },
+    {
+      "id": "m75.activity-label-fallback-only-unique",
+      "model": "frontend-markdown-stream-attachment-parser-boundary",
+      "path": "frontend/src/lib/domain/streamItems.ts",
+      "meaning": "ambiguous assistant labels cannot be used to attribute activity",
+      "found": true
+    },
+    {
+      "id": "m75.patch-parser-resource-ceilings-fixed",
+      "model": "frontend-markdown-stream-attachment-parser-boundary",
+      "path": "frontend/src/lib/domain/attachmentReview.ts",
+      "meaning": "patch parsing is bounded in input size output size files and hunks",
+      "found": true
+    },
+    {
+      "id": "m75.preview-escapes-html-metacharacters",
+      "model": "frontend-markdown-stream-attachment-parser-boundary",
+      "path": "frontend/src/lib/domain/attachmentReview.ts",
+      "meaning": "preview text cannot become markup when embedded",
+      "found": true
+    },
+    {
+      "id": "m75.preview-control-bidi-replaced",
+      "model": "frontend-markdown-stream-attachment-parser-boundary",
+      "path": "frontend/src/lib/domain/attachmentReview.ts",
+      "meaning": "control and bidirectional override characters are neutralized",
+      "found": true
+    },
+    {
+      "id": "m75.preview-truncation-codepoint-safe",
+      "model": "frontend-markdown-stream-attachment-parser-boundary",
+      "path": "frontend/src/lib/domain/attachmentReview.ts",
+      "meaning": "preview truncation cannot split a Unicode code point at the boundary",
+      "found": true
+    },
+    {
+      "id": "m75.patch-path-normalized-capped",
+      "model": "frontend-markdown-stream-attachment-parser-boundary",
+      "path": "frontend/src/lib/domain/attachmentReview.ts",
+      "meaning": "displayed patch paths are normalized and bounded",
+      "found": true
+    },
+    {
+      "id": "m75.hunk-header-digits-and-section-capped",
+      "model": "frontend-markdown-stream-attachment-parser-boundary",
+      "path": "frontend/src/lib/domain/attachmentReview.ts",
+      "meaning": "patch hunk numbers and section labels are bounded",
+      "found": true
+    },
+    {
+      "id": "m75.patch-input-truncation-explicit",
+      "model": "frontend-markdown-stream-attachment-parser-boundary",
+      "path": "frontend/src/lib/domain/attachmentReview.ts",
+      "meaning": "oversized patch input is marked truncated rather than silently complete",
+      "found": true
+    },
+    {
+      "id": "m75.malformed-hunk-marks-truncated",
+      "model": "frontend-markdown-stream-attachment-parser-boundary",
+      "path": "frontend/src/lib/domain/attachmentReview.ts",
+      "meaning": "malformed patches cannot be presented as complete",
+      "found": true
+    },
+    {
+      "id": "m75.preview-status-priority-ready-only",
+      "model": "frontend-markdown-stream-attachment-parser-boundary",
+      "path": "frontend/src/lib/domain/attachmentReview.ts",
+      "meaning": "attachment previews fail closed unless classification is ready",
+      "found": true
+    },
+    {
+      "id": "m75.ws-ticket-post-before-connect",
+      "model": "frontend-websocket-activity-reconciliation-boundary",
+      "path": "frontend/src/hooks/useWebSocket.ts",
+      "meaning": "room sockets are ticketed rather than bearer-token URLs",
+      "found": true
+    },
+    {
+      "id": "m75.ws-ticket-percent-encoded",
+      "model": "frontend-websocket-activity-reconciliation-boundary",
+      "path": "frontend/src/hooks/useWebSocket.ts",
+      "meaning": "ticket characters cannot alter websocket URL structure",
+      "found": true
+    },
+    {
+      "id": "m75.reconnect-backoff-capped-ten-seconds",
+      "model": "frontend-websocket-activity-reconciliation-boundary",
+      "path": "frontend/src/hooks/useWebSocket.ts",
+      "meaning": "websocket reconnection cannot back off without bound",
+      "found": true
+    },
+    {
+      "id": "m75.catchup-skipped-for-xmtp",
+      "model": "frontend-websocket-activity-reconciliation-boundary",
+      "path": "frontend/src/hooks/useWebSocket.ts",
+      "meaning": "encrypted rooms do not backfill plaintext through the Hub catch-up path",
+      "found": true
+    },
+    {
+      "id": "m75.catchup-starts-zero-page-capped",
+      "model": "frontend-websocket-activity-reconciliation-boundary",
+      "path": "frontend/src/hooks/useWebSocket.ts",
+      "meaning": "missed-message replay is complete but bounded",
+      "found": true
+    },
+    {
+      "id": "m75.catchup-room-filter-and-id-dedup",
+      "model": "frontend-websocket-activity-reconciliation-boundary",
+      "path": "frontend/src/hooks/useWebSocket.ts",
+      "meaning": "catch-up cannot import cross-room or duplicate plaintext rows",
+      "found": true
+    },
+    {
+      "id": "m75.catchup-no-progress-stop-safe-cursor",
+      "model": "frontend-websocket-activity-reconciliation-boundary",
+      "path": "frontend/src/hooks/useWebSocket.ts",
+      "meaning": "catch-up pagination is monotonic and cannot loop forever",
+      "found": true
+    },
+    {
+      "id": "m75.connect-generation-stale-gate",
+      "model": "frontend-websocket-activity-reconciliation-boundary",
+      "path": "frontend/src/hooks/useWebSocket.ts",
+      "meaning": "stale websocket generations cannot install handlers",
+      "found": true
+    },
+    {
+      "id": "m75.auth-close-4001-no-reconnect-loop",
+      "model": "frontend-websocket-activity-reconciliation-boundary",
+      "path": "frontend/src/hooks/useWebSocket.ts",
+      "meaning": "authentication failure does not hammer the server with reconnects",
+      "found": true
+    },
+    {
+      "id": "m75.socket-payload-object-shape-required",
+      "model": "frontend-websocket-activity-reconciliation-boundary",
+      "path": "frontend/src/hooks/useWebSocket.ts",
+      "meaning": "malformed websocket payloads are ignored before handlers",
+      "found": true
+    },
+    {
+      "id": "m75.hub-message-added-only-nonxmtp-same-room",
+      "model": "frontend-websocket-activity-reconciliation-boundary",
+      "path": "frontend/src/hooks/useWebSocket.ts",
+      "meaning": "encrypted rooms never merge Hub plaintext websocket messages",
+      "found": true
+    },
+    {
+      "id": "m75.hydrated-task-id-room-exact-before-upsert",
+      "model": "frontend-websocket-activity-reconciliation-boundary",
+      "path": "frontend/src/hooks/useWebSocket.ts",
+      "meaning": "task hydration cannot overwrite another room task",
+      "found": true
+    },
+    {
+      "id": "m75.task-progress-schema-and-room-gate",
+      "model": "frontend-websocket-activity-reconciliation-boundary",
+      "path": "frontend/src/hooks/useWebSocket.ts",
+      "meaning": "malformed or cross-room task progress is rejected",
+      "found": true
+    },
+    {
+      "id": "m75.cleanup-disposes-timer-and-socket",
+      "model": "frontend-websocket-activity-reconciliation-boundary",
+      "path": "frontend/src/hooks/useWebSocket.ts",
+      "meaning": "room socket teardown cannot leave reconnect or socket state behind",
+      "found": true
+    },
+    {
+      "id": "m75.activity-query-drops-blank-and-encodes",
+      "model": "frontend-websocket-activity-reconciliation-boundary",
+      "path": "frontend/src/lib/activityApi.ts",
+      "meaning": "activity query construction cannot smuggle raw separators",
+      "found": true
+    },
+    {
+      "id": "m75.hub-activity-roomid-encoded",
+      "model": "frontend-websocket-activity-reconciliation-boundary",
+      "path": "frontend/src/lib/activityApi.ts",
+      "meaning": "room ids cannot alter the Hub activity path",
+      "found": true
+    },
+    {
+      "id": "m75.local-activity-owner-header-nostore-timeout",
+      "model": "frontend-websocket-activity-reconciliation-boundary",
+      "path": "frontend/src/lib/activityApi.ts",
+      "meaning": "local activity reads are owner-only fresh and time bounded",
+      "found": true
+    },
+    {
+      "id": "m75.local-activity-error-unavailable-not-throw",
+      "model": "frontend-websocket-activity-reconciliation-boundary",
+      "path": "frontend/src/lib/activityApi.ts",
+      "meaning": "local console failure is explicit unavailable state",
+      "found": true
+    },
+    {
+      "id": "m75.local-entries-app-filter-before-merge",
+      "model": "frontend-websocket-activity-reconciliation-boundary",
+      "path": "frontend/src/lib/activityApi.ts",
+      "meaning": "merged activity cannot leak entries outside the selected app filter",
+      "found": true
+    },
+    {
+      "id": "m75.any-local-integrity-failure-red",
+      "model": "frontend-websocket-activity-reconciliation-boundary",
+      "path": "frontend/src/lib/activityApi.ts",
+      "meaning": "one corrupted member ledger marks the merged activity integrity bad",
+      "found": true
+    },
+    {
+      "id": "m75.owner-header-exact-local-console",
+      "model": "ownerconsole-helper-secret-xss-boundary",
+      "path": "workers/xmtp-member/src/ownerConsoleHtml.ts",
+      "meaning": "privileged owner console calls share the exact local owner header",
+      "found": true
+    },
+    {
+      "id": "m75.text-helper-writes-textcontent",
+      "model": "ownerconsole-helper-secret-xss-boundary",
+      "path": "workers/xmtp-member/src/ownerConsoleHtml.ts",
+      "meaning": "owner console dynamic text is inserted as text not markup",
+      "found": true
+    },
+    {
+      "id": "m75.consent-action-id-encoded",
+      "model": "ownerconsole-helper-secret-xss-boundary",
+      "path": "workers/xmtp-member/src/ownerConsoleHtml.ts",
+      "meaning": "consent ids cannot alter owner API paths",
+      "found": true
+    },
+    {
+      "id": "m75.action-detail-id-encoded-owner-header",
+      "model": "ownerconsole-helper-secret-xss-boundary",
+      "path": "workers/xmtp-member/src/ownerConsoleHtml.ts",
+      "meaning": "full action parameters are fetched only through the owner-header endpoint",
+      "found": true
+    },
+    {
+      "id": "m75.action-body-preview-text-node",
+      "model": "ownerconsole-helper-secret-xss-boundary",
+      "path": "workers/xmtp-member/src/ownerConsoleHtml.ts",
+      "meaning": "approval free text cannot inject markup into the owner console",
+      "found": true
+    },
+    {
+      "id": "m75.unknown-action-params-json-text-node",
+      "model": "ownerconsole-helper-secret-xss-boundary",
+      "path": "workers/xmtp-member/src/ownerConsoleHtml.ts",
+      "meaning": "unknown approval fields cannot become markup",
+      "found": true
+    },
+    {
+      "id": "m75.observer-hides-mutation-sections",
+      "model": "ownerconsole-helper-secret-xss-boundary",
+      "path": "workers/xmtp-member/src/ownerConsoleHtml.ts",
+      "meaning": "observer rendering removes local mutation controls",
+      "found": true
+    },
+    {
+      "id": "m75.accounts-fetch-owner-header",
+      "model": "ownerconsole-helper-secret-xss-boundary",
+      "path": "workers/xmtp-member/src/ownerConsoleHtml.ts",
+      "meaning": "account metadata reads are owner-only",
+      "found": true
+    },
+    {
+      "id": "m75.triggers-fetch-owner-header",
+      "model": "ownerconsole-helper-secret-xss-boundary",
+      "path": "workers/xmtp-member/src/ownerConsoleHtml.ts",
+      "meaning": "trigger metadata reads are owner-only",
+      "found": true
+    },
+    {
+      "id": "m75.scoreboard-peer-rendered-as-text",
+      "model": "ownerconsole-helper-secret-xss-boundary",
+      "path": "workers/xmtp-member/src/ownerConsoleHtml.ts",
+      "meaning": "scoreboard peer data cannot inject markup",
+      "found": true
+    },
+    {
+      "id": "m75.approved-consent-revocable-before-execution",
+      "model": "ownerconsole-helper-secret-xss-boundary",
+      "path": "workers/xmtp-member/src/ownerConsoleHtml.ts",
+      "meaning": "approved but not started consents can be revoked before execution",
+      "found": true
+    },
+    {
+      "id": "m75.inbox-fetch-owner-header",
+      "model": "ownerconsole-helper-secret-xss-boundary",
+      "path": "workers/xmtp-member/src/ownerConsoleHtml.ts",
+      "meaning": "full inbox reads are owner-only",
+      "found": true
+    },
+    {
+      "id": "m75.inbox-rows-rendered-as-text",
+      "model": "ownerconsole-helper-secret-xss-boundary",
+      "path": "workers/xmtp-member/src/ownerConsoleHtml.ts",
+      "meaning": "inbox payload content cannot inject markup",
+      "found": true
+    },
+    {
+      "id": "m75.ledger-render-bounded-last-thirty",
+      "model": "ownerconsole-helper-secret-xss-boundary",
+      "path": "workers/xmtp-member/src/ownerConsoleHtml.ts",
+      "meaning": "local ledger rendering has a fixed small display bound",
+      "found": true
+    },
+    {
+      "id": "m75.connect-fields-textcontent",
+      "model": "ownerconsole-helper-secret-xss-boundary",
+      "path": "workers/xmtp-member/src/ownerConsoleHtml.ts",
+      "meaning": "third-party authorization text cannot inject markup",
+      "found": true
+    },
+    {
+      "id": "m75.connect-postmessage-target-exact-origin",
+      "model": "ownerconsole-helper-secret-xss-boundary",
+      "path": "workers/xmtp-member/src/ownerConsoleHtml.ts",
+      "meaning": "authorization responses are not broadcast to wildcard origins",
+      "found": true
+    },
+    {
+      "id": "m75.helper-hash-scrubbed-before-use",
+      "model": "ownerconsole-helper-secret-xss-boundary",
+      "path": "workers/xmtp-member/src/helper/page/scriptActions.ts",
+      "meaning": "pairing tickets and bootstrap secrets do not remain in the visible hash",
+      "found": true
+    },
+    {
+      "id": "m75.helper-secrets-cleared-after-save",
+      "model": "ownerconsole-helper-secret-xss-boundary",
+      "path": "workers/xmtp-member/src/helper/page/scriptActions.ts",
+      "meaning": "helper secret input fields do not retain submitted secret material",
+      "found": true
+    },
+    {
+      "id": "m75.helper-install-remove-require-confirm-true",
+      "model": "ownerconsole-helper-secret-xss-boundary",
+      "path": "workers/xmtp-member/src/helper/page/scriptRendering.ts",
+      "meaning": "local MCP configuration mutations are explicit confirmed operations",
+      "found": true
+    },
+    {
+      "id": "m75.helper-room-link-noopener-encoded-room",
+      "model": "ownerconsole-helper-secret-xss-boundary",
+      "path": "workers/xmtp-member/src/helper/page/scriptRendering.ts",
+      "meaning": "helper navigation cannot keep opener access or alter the room path",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -83721,6 +84421,1306 @@
       "shortest_counterexample": "1. commit the modeled Wave 131A zero-leak and attachment cancellation boundary  →  model74[clear-state-aborts-controllers-before-clear, facts=('guard-broken:clear-state-aborts-controllers-before-clear', 'risk:clear-state-aborts-controllers-before-clear-boundary-broken'), outcome=mutation]\nviolation-state: model74[clear-state-aborts-controllers-before-clear, facts=('guard-broken:clear-state-aborts-controllers-before-clear', 'risk:clear-state-aborts-controllers-before-clear-boundary-broken'), outcome=mutation]",
       "counterexample_actions": [
         "commit the modeled Wave 131A zero-leak and attachment cancellation boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-mcp-tool-connection-boundary/body-cap-before-json-parse-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: MCP JSON bodies are byte-capped before concatenation and JSON parsing",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A MCP preflight and connection boundary  →  model75[body-cap-before-json-parse, facts=('guard-broken:body-cap-before-json-parse', 'risk:body-cap-before-json-parse-boundary-broken'), outcome=mutation]\nviolation-state: model75[body-cap-before-json-parse, facts=('guard-broken:body-cap-before-json-parse', 'risk:body-cap-before-json-parse-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A MCP preflight and connection boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-mcp-tool-connection-boundary/tool-schema-map-exact-six-names-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: MCP tool preflight is a closed six-tool argument schema map",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A MCP preflight and connection boundary  →  model75[tool-schema-map-exact-six-names, facts=('guard-broken:tool-schema-map-exact-six-names', 'risk:tool-schema-map-exact-six-names-boundary-broken'), outcome=mutation]\nviolation-state: model75[tool-schema-map-exact-six-names, facts=('guard-broken:tool-schema-map-exact-six-names', 'risk:tool-schema-map-exact-six-names-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A MCP preflight and connection boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-mcp-tool-connection-boundary/reply-approval-uuid-strict-body-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: MCP reply preflight requires a UUID approval inside a strict send body",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A MCP preflight and connection boundary  →  model75[reply-approval-uuid-strict-body, facts=('guard-broken:reply-approval-uuid-strict-body', 'risk:reply-approval-uuid-strict-body-boundary-broken'), outcome=mutation]\nviolation-state: model75[reply-approval-uuid-strict-body, facts=('guard-broken:reply-approval-uuid-strict-body', 'risk:reply-approval-uuid-strict-body-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A MCP preflight and connection boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-mcp-tool-connection-boundary/ack-cursor-required-nonnegative-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: MCP inbox acknowledgement requires a nonnegative integer cursor",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A MCP preflight and connection boundary  →  model75[ack-cursor-required-nonnegative, facts=('guard-broken:ack-cursor-required-nonnegative', 'risk:ack-cursor-required-nonnegative-boundary-broken'), outcome=mutation]\nviolation-state: model75[ack-cursor-required-nonnegative, facts=('guard-broken:ack-cursor-required-nonnegative', 'risk:ack-cursor-required-nonnegative-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A MCP preflight and connection boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-mcp-tool-connection-boundary/wait-timeout-bounded-thirty-seconds-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: MCP wait arguments bound caller-controlled waiting to thirty seconds",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A MCP preflight and connection boundary  →  model75[wait-timeout-bounded-thirty-seconds, facts=('guard-broken:wait-timeout-bounded-thirty-seconds', 'risk:wait-timeout-bounded-thirty-seconds-boundary-broken'), outcome=mutation]\nviolation-state: model75[wait-timeout-bounded-thirty-seconds, facts=('guard-broken:wait-timeout-bounded-thirty-seconds', 'risk:wait-timeout-bounded-thirty-seconds-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A MCP preflight and connection boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-mcp-tool-connection-boundary/reply-preflight-denied-without-send-capability-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: MCP reply calls are denied during preflight when the send capability is absent",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A MCP preflight and connection boundary  →  model75[reply-preflight-denied-without-send-capability, facts=('guard-broken:reply-preflight-denied-without-send-capability', 'risk:reply-preflight-denied-without-send-capability-boundary-broken'), outcome=mutation]\nviolation-state: model75[reply-preflight-denied-without-send-capability, facts=('guard-broken:reply-preflight-denied-without-send-capability', 'risk:reply-preflight-denied-without-send-capability-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A MCP preflight and connection boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-mcp-tool-connection-boundary/unknown-tool-closed-before-schema-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: MCP preflight rejects tool names outside the closed schema map",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A MCP preflight and connection boundary  →  model75[unknown-tool-closed-before-schema, facts=('guard-broken:unknown-tool-closed-before-schema', 'risk:unknown-tool-closed-before-schema-boundary-broken'), outcome=mutation]\nviolation-state: model75[unknown-tool-closed-before-schema, facts=('guard-broken:unknown-tool-closed-before-schema', 'risk:unknown-tool-closed-before-schema-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A MCP preflight and connection boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-mcp-tool-connection-boundary/arguments-validated-before-transport-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: MCP tool arguments must parse their exact schema before transport dispatch",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A MCP preflight and connection boundary  →  model75[arguments-validated-before-transport, facts=('guard-broken:arguments-validated-before-transport', 'risk:arguments-validated-before-transport-boundary-broken'), outcome=mutation]\nviolation-state: model75[arguments-validated-before-transport, facts=('guard-broken:arguments-validated-before-transport', 'risk:arguments-validated-before-transport-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A MCP preflight and connection boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-mcp-tool-connection-boundary/batch-scans-every-message-first-error-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: MCP batch preflight normalizes singleton input and scans every message before dispatch",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A MCP preflight and connection boundary  →  model75[batch-scans-every-message-first-error, facts=('guard-broken:batch-scans-every-message-first-error', 'risk:batch-scans-every-message-first-error-boundary-broken'), outcome=mutation]\nviolation-state: model75[batch-scans-every-message-first-error, facts=('guard-broken:batch-scans-every-message-first-error', 'risk:batch-scans-every-message-first-error-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A MCP preflight and connection boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-mcp-tool-connection-boundary/public-error-id-shape-limited-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: MCP public errors echo only string integer or null JSON-RPC ids",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A MCP preflight and connection boundary  →  model75[public-error-id-shape-limited, facts=('guard-broken:public-error-id-shape-limited', 'risk:public-error-id-shape-limited-boundary-broken'), outcome=mutation]\nviolation-state: model75[public-error-id-shape-limited, facts=('guard-broken:public-error-id-shape-limited', 'risk:public-error-id-shape-limited-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A MCP preflight and connection boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-mcp-tool-connection-boundary/public-error-codes-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: MCP public preflight errors use only the closed JSON-RPC method and parameter codes",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A MCP preflight and connection boundary  →  model75[public-error-codes-closed, facts=('guard-broken:public-error-codes-closed', 'risk:public-error-codes-closed-boundary-broken'), outcome=mutation]\nviolation-state: model75[public-error-codes-closed, facts=('guard-broken:public-error-codes-closed', 'risk:public-error-codes-closed-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A MCP preflight and connection boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-mcp-tool-connection-boundary/preflight-audit-response-before-connect-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: MCP preflight failure is audited and returned before the transport connects",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A MCP preflight and connection boundary  →  model75[preflight-audit-response-before-connect, facts=('guard-broken:preflight-audit-response-before-connect', 'risk:preflight-audit-response-before-connect-boundary-broken'), outcome=mutation]\nviolation-state: model75[preflight-audit-response-before-connect, facts=('guard-broken:preflight-audit-response-before-connect', 'risk:preflight-audit-response-before-connect-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A MCP preflight and connection boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-mcp-tool-connection-boundary/connection-token-shape-64-hex-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: stored MCP connection tokens must be exactly sixty-four lowercase hex characters",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A MCP preflight and connection boundary  →  model75[connection-token-shape-64-hex, facts=('guard-broken:connection-token-shape-64-hex', 'risk:connection-token-shape-64-hex-boundary-broken'), outcome=mutation]\nviolation-state: model75[connection-token-shape-64-hex, facts=('guard-broken:connection-token-shape-64-hex', 'risk:connection-token-shape-64-hex-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A MCP preflight and connection boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-mcp-tool-connection-boundary/connection-url-loopback-mcp-no-extras-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: stored MCP connection URLs are exact loopback HTTP MCP URLs without credentials query or fragment",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A MCP preflight and connection boundary  →  model75[connection-url-loopback-mcp-no-extras, facts=('guard-broken:connection-url-loopback-mcp-no-extras', 'risk:connection-url-loopback-mcp-no-extras-boundary-broken'), outcome=mutation]\nviolation-state: model75[connection-url-loopback-mcp-no-extras, facts=('guard-broken:connection-url-loopback-mcp-no-extras', 'risk:connection-url-loopback-mcp-no-extras-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A MCP preflight and connection boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-mcp-tool-connection-boundary/live-probe-loopback-port-safe-timeout-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: MCP liveness probes use a safe loopback port and a bounded 250ms connect timeout",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A MCP preflight and connection boundary  →  model75[live-probe-loopback-port-safe-timeout, facts=('guard-broken:live-probe-loopback-port-safe-timeout', 'risk:live-probe-loopback-port-safe-timeout-boundary-broken'), outcome=mutation]\nviolation-state: model75[live-probe-loopback-port-safe-timeout, facts=('guard-broken:live-probe-loopback-port-safe-timeout', 'risk:live-probe-loopback-port-safe-timeout-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A MCP preflight and connection boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-mcp-tool-connection-boundary/published-file-removal-same-dev-ino-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: MCP connection-file cleanup removes only the same device and inode that was published",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A MCP preflight and connection boundary  →  model75[published-file-removal-same-dev-ino, facts=('guard-broken:published-file-removal-same-dev-ino', 'risk:published-file-removal-same-dev-ino-boundary-broken'), outcome=mutation]\nviolation-state: model75[published-file-removal-same-dev-ino, facts=('guard-broken:published-file-removal-same-dev-ino', 'risk:published-file-removal-same-dev-ino-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A MCP preflight and connection boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-mcp-tool-connection-boundary/live-connection-blocks-stale-retirement-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a live stored MCP connection blocks retirement as another active instance",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A MCP preflight and connection boundary  →  model75[live-connection-blocks-stale-retirement, facts=('guard-broken:live-connection-blocks-stale-retirement', 'risk:live-connection-blocks-stale-retirement-boundary-broken'), outcome=mutation]\nviolation-state: model75[live-connection-blocks-stale-retirement, facts=('guard-broken:live-connection-blocks-stale-retirement', 'risk:live-connection-blocks-stale-retirement-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A MCP preflight and connection boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-mcp-tool-connection-boundary/startup-retires-before-token-generation-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: MCP startup retires or preserves the prior connection file before minting a new bearer token",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A MCP preflight and connection boundary  →  model75[startup-retires-before-token-generation, facts=('guard-broken:startup-retires-before-token-generation', 'risk:startup-retires-before-token-generation-boundary-broken'), outcome=mutation]\nviolation-state: model75[startup-retires-before-token-generation, facts=('guard-broken:startup-retires-before-token-generation', 'risk:startup-retires-before-token-generation-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A MCP preflight and connection boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-mcp-tool-connection-boundary/exclusive-publish-then-identity-required-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: MCP connection publication is exclusive and must be re-identified before use",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A MCP preflight and connection boundary  →  model75[exclusive-publish-then-identity-required, facts=('guard-broken:exclusive-publish-then-identity-required', 'risk:exclusive-publish-then-identity-required-boundary-broken'), outcome=mutation]\nviolation-state: model75[exclusive-publish-then-identity-required, facts=('guard-broken:exclusive-publish-then-identity-required', 'risk:exclusive-publish-then-identity-required-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A MCP preflight and connection boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-mcp-tool-connection-boundary/stop-close-connections-before-owned-unlink-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: MCP shutdown closes all connections before removing only the originally published file identity",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A MCP preflight and connection boundary  →  model75[stop-close-connections-before-owned-unlink, facts=('guard-broken:stop-close-connections-before-owned-unlink', 'risk:stop-close-connections-before-owned-unlink-boundary-broken'), outcome=mutation]\nviolation-state: model75[stop-close-connections-before-owned-unlink, facts=('guard-broken:stop-close-connections-before-owned-unlink', 'risk:stop-close-connections-before-owned-unlink-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A MCP preflight and connection boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-pairing-rotation-shutdown-boundary/lock-stale-and-wait-deadlines-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: pairing rotation locks use exact thirty-second stale and five-second wait deadlines",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A pairing and shutdown boundary  →  model75[lock-stale-and-wait-deadlines-exact, facts=('guard-broken:lock-stale-and-wait-deadlines-exact', 'risk:lock-stale-and-wait-deadlines-exact-boundary-broken'), outcome=mutation]\nviolation-state: model75[lock-stale-and-wait-deadlines-exact, facts=('guard-broken:lock-stale-and-wait-deadlines-exact', 'risk:lock-stale-and-wait-deadlines-exact-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A pairing and shutdown boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-pairing-rotation-shutdown-boundary/lock-create-exclusive-owner-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: pairing rotation lock creation is exclusive and owner-only",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A pairing and shutdown boundary  →  model75[lock-create-exclusive-owner-only, facts=('guard-broken:lock-create-exclusive-owner-only', 'risk:lock-create-exclusive-owner-only-boundary-broken'), outcome=mutation]\nviolation-state: model75[lock-create-exclusive-owner-only, facts=('guard-broken:lock-create-exclusive-owner-only', 'risk:lock-create-exclusive-owner-only-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A pairing and shutdown boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-pairing-rotation-shutdown-boundary/lock-nonexistent-error-only-retried-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: pairing lock acquisition propagates non-EEXIST creation errors",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A pairing and shutdown boundary  →  model75[lock-nonexistent-error-only-retried, facts=('guard-broken:lock-nonexistent-error-only-retried', 'risk:lock-nonexistent-error-only-retried-boundary-broken'), outcome=mutation]\nviolation-state: model75[lock-nonexistent-error-only-retried, facts=('guard-broken:lock-nonexistent-error-only-retried', 'risk:lock-nonexistent-error-only-retried-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A pairing and shutdown boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-pairing-rotation-shutdown-boundary/stale-lock-delete-rechecks-same-inode-mtime-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: stale pairing lock deletion rechecks device inode and mtime before unlinking",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A pairing and shutdown boundary  →  model75[stale-lock-delete-rechecks-same-inode-mtime, facts=('guard-broken:stale-lock-delete-rechecks-same-inode-mtime', 'risk:stale-lock-delete-rechecks-same-inode-mtime-boundary-broken'), outcome=mutation]\nviolation-state: model75[stale-lock-delete-rechecks-same-inode-mtime, facts=('guard-broken:stale-lock-delete-rechecks-same-inode-mtime', 'risk:stale-lock-delete-rechecks-same-inode-mtime-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A pairing and shutdown boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-pairing-rotation-shutdown-boundary/lock-wait-deadline-fails-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: pairing rotation fails closed after the bounded lock wait",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A pairing and shutdown boundary  →  model75[lock-wait-deadline-fails-closed, facts=('guard-broken:lock-wait-deadline-fails-closed', 'risk:lock-wait-deadline-fails-closed-boundary-broken'), outcome=mutation]\nviolation-state: model75[lock-wait-deadline-fails-closed, facts=('guard-broken:lock-wait-deadline-fails-closed', 'risk:lock-wait-deadline-fails-closed-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A pairing and shutdown boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-pairing-rotation-shutdown-boundary/lock-close-failure-removes-and-fails-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: pairing lock close failure removes the unusable lock and fails acquisition",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A pairing and shutdown boundary  →  model75[lock-close-failure-removes-and-fails, facts=('guard-broken:lock-close-failure-removes-and-fails', 'risk:lock-close-failure-removes-and-fails-boundary-broken'), outcome=mutation]\nviolation-state: model75[lock-close-failure-removes-and-fails, facts=('guard-broken:lock-close-failure-removes-and-fails', 'risk:lock-close-failure-removes-and-fails-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A pairing and shutdown boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-pairing-rotation-shutdown-boundary/acquired-lock-identity-required-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: pairing lock acquisition requires a post-close device and inode identity",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A pairing and shutdown boundary  →  model75[acquired-lock-identity-required, facts=('guard-broken:acquired-lock-identity-required', 'risk:acquired-lock-identity-required-boundary-broken'), outcome=mutation]\nviolation-state: model75[acquired-lock-identity-required, facts=('guard-broken:acquired-lock-identity-required', 'risk:acquired-lock-identity-required-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A pairing and shutdown boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-pairing-rotation-shutdown-boundary/release-removes-only-same-lock-identity-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: pairing lock release unlinks only the originally acquired device and inode",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A pairing and shutdown boundary  →  model75[release-removes-only-same-lock-identity, facts=('guard-broken:release-removes-only-same-lock-identity', 'risk:release-removes-only-same-lock-identity-boundary-broken'), outcome=mutation]\nviolation-state: model75[release-removes-only-same-lock-identity, facts=('guard-broken:release-removes-only-same-lock-identity', 'risk:release-removes-only-same-lock-identity-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A pairing and shutdown boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-pairing-rotation-shutdown-boundary/invalid-next-token-rejected-before-lock-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: pairing token shape validation runs before lock acquisition",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A pairing and shutdown boundary  →  model75[invalid-next-token-rejected-before-lock, facts=('guard-broken:invalid-next-token-rejected-before-lock', 'risk:invalid-next-token-rejected-before-lock-boundary-broken'), outcome=mutation]\nviolation-state: model75[invalid-next-token-rejected-before-lock, facts=('guard-broken:invalid-next-token-rejected-before-lock', 'risk:invalid-next-token-rejected-before-lock-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A pairing and shutdown boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-pairing-rotation-shutdown-boundary/lock-acquire-enoent-not-applicable-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a missing pairing env parent during lock acquisition is reported as not applicable",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A pairing and shutdown boundary  →  model75[lock-acquire-enoent-not-applicable, facts=('guard-broken:lock-acquire-enoent-not-applicable', 'risk:lock-acquire-enoent-not-applicable-boundary-broken'), outcome=mutation]\nviolation-state: model75[lock-acquire-enoent-not-applicable, facts=('guard-broken:lock-acquire-enoent-not-applicable', 'risk:lock-acquire-enoent-not-applicable-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A pairing and shutdown boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-pairing-rotation-shutdown-boundary/rotation-releases-lock-in-finally-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: pairing rotation always releases its file lock in a finally path",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A pairing and shutdown boundary  →  model75[rotation-releases-lock-in-finally, facts=('guard-broken:rotation-releases-lock-in-finally', 'risk:rotation-releases-lock-in-finally-boundary-broken'), outcome=mutation]\nviolation-state: model75[rotation-releases-lock-in-finally, facts=('guard-broken:rotation-releases-lock-in-finally', 'risk:rotation-releases-lock-in-finally-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A pairing and shutdown boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-pairing-rotation-shutdown-boundary/revocation-cleanup-also-locked-and-released-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: revoked pairing cleanup uses the same lock and releases it in finally",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A pairing and shutdown boundary  →  model75[revocation-cleanup-also-locked-and-released, facts=('guard-broken:revocation-cleanup-also-locked-and-released', 'risk:revocation-cleanup-also-locked-and-released-boundary-broken'), outcome=mutation]\nviolation-state: model75[revocation-cleanup-also-locked-and-released, facts=('guard-broken:revocation-cleanup-also-locked-and-released', 'risk:revocation-cleanup-also-locked-and-released-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A pairing and shutdown boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-pairing-rotation-shutdown-boundary/member-shutdown-timeout-fallback-positive-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: member shutdown accepts only positive finite custom cleanup timeouts and otherwise uses five seconds",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A pairing and shutdown boundary  →  model75[member-shutdown-timeout-fallback-positive, facts=('guard-broken:member-shutdown-timeout-fallback-positive', 'risk:member-shutdown-timeout-fallback-positive-boundary-broken'), outcome=mutation]\nviolation-state: model75[member-shutdown-timeout-fallback-positive, facts=('guard-broken:member-shutdown-timeout-fallback-positive', 'risk:member-shutdown-timeout-fallback-positive-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A pairing and shutdown boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-pairing-rotation-shutdown-boundary/bounded-cleanup-races-unrefed-timeout-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: member cleanup is bounded by an unrefed timeout race that is cleared after settlement",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A pairing and shutdown boundary  →  model75[bounded-cleanup-races-unrefed-timeout, facts=('guard-broken:bounded-cleanup-races-unrefed-timeout', 'risk:bounded-cleanup-races-unrefed-timeout-boundary-broken'), outcome=mutation]\nviolation-state: model75[bounded-cleanup-races-unrefed-timeout, facts=('guard-broken:bounded-cleanup-races-unrefed-timeout', 'risk:bounded-cleanup-races-unrefed-timeout-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A pairing and shutdown boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-pairing-rotation-shutdown-boundary/stopping-mark-before-shutdown-effects-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: member shutdown marks the lease stopping before emitting or stopping any subsystem",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A pairing and shutdown boundary  →  model75[stopping-mark-before-shutdown-effects, facts=('guard-broken:stopping-mark-before-shutdown-effects', 'risk:stopping-mark-before-shutdown-effects-boundary-broken'), outcome=mutation]\nviolation-state: model75[stopping-mark-before-shutdown-effects, facts=('guard-broken:stopping-mark-before-shutdown-effects', 'risk:stopping-mark-before-shutdown-effects-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A pairing and shutdown boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-pairing-rotation-shutdown-boundary/producers-quiesced-before-cleanup-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: member shutdown stops streams triggers polling and the console before waiting for cleanup",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A pairing and shutdown boundary  →  model75[producers-quiesced-before-cleanup, facts=('guard-broken:producers-quiesced-before-cleanup', 'risk:producers-quiesced-before-cleanup-boundary-broken'), outcome=mutation]\nviolation-state: model75[producers-quiesced-before-cleanup, facts=('guard-broken:producers-quiesced-before-cleanup', 'risk:producers-quiesced-before-cleanup-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A pairing and shutdown boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-pairing-rotation-shutdown-boundary/allsettled-agent-mcp-approvals-inbound-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: member shutdown waits all-settled across agent MCP approvals and inbound cleanup",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A pairing and shutdown boundary  →  model75[allsettled-agent-mcp-approvals-inbound, facts=('guard-broken:allsettled-agent-mcp-approvals-inbound', 'risk:allsettled-agent-mcp-approvals-inbound-boundary-broken'), outcome=mutation]\nviolation-state: model75[allsettled-agent-mcp-approvals-inbound, facts=('guard-broken:allsettled-agent-mcp-approvals-inbound', 'risk:allsettled-agent-mcp-approvals-inbound-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A pairing and shutdown boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-pairing-rotation-shutdown-boundary/bridge-stop-timeout-positive-validation-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: bot bridge validates that XMTP stop timeout configuration is positive and finite",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A pairing and shutdown boundary  →  model75[bridge-stop-timeout-positive-validation, facts=('guard-broken:bridge-stop-timeout-positive-validation', 'risk:bridge-stop-timeout-positive-validation-boundary-broken'), outcome=mutation]\nviolation-state: model75[bridge-stop-timeout-positive-validation, facts=('guard-broken:bridge-stop-timeout-positive-validation', 'risk:bridge-stop-timeout-positive-validation-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A pairing and shutdown boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-pairing-rotation-shutdown-boundary/bridge-agent-stop-race-clears-timer-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: bot bridge stopping races agent shutdown with an unrefed timeout and clears that timer",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A pairing and shutdown boundary  →  model75[bridge-agent-stop-race-clears-timer, facts=('guard-broken:bridge-agent-stop-race-clears-timer', 'risk:bridge-agent-stop-race-clears-timer-boundary-broken'), outcome=mutation]\nviolation-state: model75[bridge-agent-stop-race-clears-timer, facts=('guard-broken:bridge-agent-stop-race-clears-timer', 'risk:bridge-agent-stop-race-clears-timer-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A pairing and shutdown boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave129d-pairing-rotation-shutdown-boundary/bridge-finally-stream-stop-before-agent-stop-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: bot bridge final cleanup stops stream restarts before bounded agent shutdown",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A pairing and shutdown boundary  →  model75[bridge-finally-stream-stop-before-agent-stop, facts=('guard-broken:bridge-finally-stream-stop-before-agent-stop', 'risk:bridge-finally-stream-stop-before-agent-stop-boundary-broken'), outcome=mutation]\nviolation-state: model75[bridge-finally-stream-stop-before-agent-stop, facts=('guard-broken:bridge-finally-stream-stop-before-agent-stop', 'risk:bridge-finally-stream-stop-before-agent-stop-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A pairing and shutdown boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-markdown-stream-attachment-parser-boundary/safelink-rejects-space-control-backslash-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: markdown links reject empty whitespace control-character and backslash-bearing hrefs",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A frontend parser privacy boundary  →  model75[safelink-rejects-space-control-backslash, facts=('guard-broken:safelink-rejects-space-control-backslash', 'risk:safelink-rejects-space-control-backslash-boundary-broken'), outcome=mutation]\nviolation-state: model75[safelink-rejects-space-control-backslash, facts=('guard-broken:safelink-rejects-space-control-backslash', 'risk:safelink-rejects-space-control-backslash-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A frontend parser privacy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-markdown-stream-attachment-parser-boundary/external-links-http-host-required-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: external markdown links must parse as HTTP or HTTPS with a hostname",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A frontend parser privacy boundary  →  model75[external-links-http-host-required, facts=('guard-broken:external-links-http-host-required', 'risk:external-links-http-host-required-boundary-broken'), outcome=mutation]\nviolation-state: model75[external-links-http-host-required, facts=('guard-broken:external-links-http-host-required', 'risk:external-links-http-host-required-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A frontend parser privacy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-markdown-stream-attachment-parser-boundary/other-schemes-protocol-relative-rejected-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: markdown rejects non-HTTP schemes and protocol-relative URLs",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A frontend parser privacy boundary  →  model75[other-schemes-protocol-relative-rejected, facts=('guard-broken:other-schemes-protocol-relative-rejected', 'risk:other-schemes-protocol-relative-rejected-boundary-broken'), outcome=mutation]\nviolation-state: model75[other-schemes-protocol-relative-rejected, facts=('guard-broken:other-schemes-protocol-relative-rejected', 'risk:other-schemes-protocol-relative-rejected-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A frontend parser privacy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-markdown-stream-attachment-parser-boundary/nested-link-label-depth-degrades-text-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: markdown nested link labels degrade to plain text at the inline recursion boundary",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A frontend parser privacy boundary  →  model75[nested-link-label-depth-degrades-text, facts=('guard-broken:nested-link-label-depth-degrades-text', 'risk:nested-link-label-depth-degrades-text-boundary-broken'), outcome=mutation]\nviolation-state: model75[nested-link-label-depth-degrades-text, facts=('guard-broken:nested-link-label-depth-degrades-text', 'risk:nested-link-label-depth-degrades-text-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A frontend parser privacy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-markdown-stream-attachment-parser-boundary/external-render-noopener-noreferrer-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: rendered external markdown links use blank-target isolation with noopener and noreferrer",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A frontend parser privacy boundary  →  model75[external-render-noopener-noreferrer, facts=('guard-broken:external-render-noopener-noreferrer', 'risk:external-render-noopener-noreferrer-boundary-broken'), outcome=mutation]\nviolation-state: model75[external-render-noopener-noreferrer, facts=('guard-broken:external-render-noopener-noreferrer', 'risk:external-render-noopener-noreferrer-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A frontend parser privacy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-markdown-stream-attachment-parser-boundary/code-renderer-text-node-not-html-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: markdown code blocks render through React text children rather than HTML injection",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A frontend parser privacy boundary  →  model75[code-renderer-text-node-not-html, facts=('guard-broken:code-renderer-text-node-not-html', 'risk:code-renderer-text-node-not-html-boundary-broken'), outcome=mutation]\nviolation-state: model75[code-renderer-text-node-not-html, facts=('guard-broken:code-renderer-text-node-not-html', 'risk:code-renderer-text-node-not-html-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A frontend parser privacy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-markdown-stream-attachment-parser-boundary/locked-activity-summary-fixed-placeholder-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: locked assistant activity exposes only the fixed unlock placeholder",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A frontend parser privacy boundary  →  model75[locked-activity-summary-fixed-placeholder, facts=('guard-broken:locked-activity-summary-fixed-placeholder', 'risk:locked-activity-summary-fixed-placeholder-boundary-broken'), outcome=mutation]\nviolation-state: model75[locked-activity-summary-fixed-placeholder, facts=('guard-broken:locked-activity-summary-fixed-placeholder', 'risk:locked-activity-summary-fixed-placeholder-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A frontend parser privacy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-markdown-stream-attachment-parser-boundary/active-assistant-idle-excluded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: assistant status rows exclude idle seats before display or counting",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A frontend parser privacy boundary  →  model75[active-assistant-idle-excluded, facts=('guard-broken:active-assistant-idle-excluded', 'risk:active-assistant-idle-excluded-boundary-broken'), outcome=mutation]\nviolation-state: model75[active-assistant-idle-excluded, facts=('guard-broken:active-assistant-idle-excluded', 'risk:active-assistant-idle-excluded-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A frontend parser privacy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-markdown-stream-attachment-parser-boundary/removed-assistant-seat-excluded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: assistant status rows exclude seats whose group status is removed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A frontend parser privacy boundary  →  model75[removed-assistant-seat-excluded, facts=('guard-broken:removed-assistant-seat-excluded', 'risk:removed-assistant-seat-excluded-boundary-broken'), outcome=mutation]\nviolation-state: model75[removed-assistant-seat-excluded, facts=('guard-broken:removed-assistant-seat-excluded', 'risk:removed-assistant-seat-excluded-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A frontend parser privacy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-markdown-stream-attachment-parser-boundary/activity-only-agent-cloud-local-nonsystem-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: assistant activity summaries accept only non-system cloud or local agent messages",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A frontend parser privacy boundary  →  model75[activity-only-agent-cloud-local-nonsystem, facts=('guard-broken:activity-only-agent-cloud-local-nonsystem', 'risk:activity-only-agent-cloud-local-nonsystem-boundary-broken'), outcome=mutation]\nviolation-state: model75[activity-only-agent-cloud-local-nonsystem, facts=('guard-broken:activity-only-agent-cloud-local-nonsystem', 'risk:activity-only-agent-cloud-local-nonsystem-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A frontend parser privacy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-markdown-stream-attachment-parser-boundary/activity-label-fallback-only-unique-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: assistant activity falls back to display-name matching only when that label is unique",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A frontend parser privacy boundary  →  model75[activity-label-fallback-only-unique, facts=('guard-broken:activity-label-fallback-only-unique', 'risk:activity-label-fallback-only-unique-boundary-broken'), outcome=mutation]\nviolation-state: model75[activity-label-fallback-only-unique, facts=('guard-broken:activity-label-fallback-only-unique', 'risk:activity-label-fallback-only-unique-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A frontend parser privacy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-markdown-stream-attachment-parser-boundary/patch-parser-resource-ceilings-fixed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: attachment patch parsing has fixed character line preview file and hunk ceilings",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A frontend parser privacy boundary  →  model75[patch-parser-resource-ceilings-fixed, facts=('guard-broken:patch-parser-resource-ceilings-fixed', 'risk:patch-parser-resource-ceilings-fixed-boundary-broken'), outcome=mutation]\nviolation-state: model75[patch-parser-resource-ceilings-fixed, facts=('guard-broken:patch-parser-resource-ceilings-fixed', 'risk:patch-parser-resource-ceilings-fixed-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A frontend parser privacy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-markdown-stream-attachment-parser-boundary/preview-escapes-html-metacharacters-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: attachment preview text escapes all HTML metacharacters before display",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A frontend parser privacy boundary  →  model75[preview-escapes-html-metacharacters, facts=('guard-broken:preview-escapes-html-metacharacters', 'risk:preview-escapes-html-metacharacters-boundary-broken'), outcome=mutation]\nviolation-state: model75[preview-escapes-html-metacharacters, facts=('guard-broken:preview-escapes-html-metacharacters', 'risk:preview-escapes-html-metacharacters-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A frontend parser privacy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-markdown-stream-attachment-parser-boundary/preview-control-bidi-replaced-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: attachment preview text replaces control and bidi-control code points",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A frontend parser privacy boundary  →  model75[preview-control-bidi-replaced, facts=('guard-broken:preview-control-bidi-replaced', 'risk:preview-control-bidi-replaced-boundary-broken'), outcome=mutation]\nviolation-state: model75[preview-control-bidi-replaced, facts=('guard-broken:preview-control-bidi-replaced', 'risk:preview-control-bidi-replaced-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A frontend parser privacy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-markdown-stream-attachment-parser-boundary/preview-truncation-codepoint-safe-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: attachment preview truncation is bounded after escaping and backs off by whole code points",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A frontend parser privacy boundary  →  model75[preview-truncation-codepoint-safe, facts=('guard-broken:preview-truncation-codepoint-safe', 'risk:preview-truncation-codepoint-safe-boundary-broken'), outcome=mutation]\nviolation-state: model75[preview-truncation-codepoint-safe, facts=('guard-broken:preview-truncation-codepoint-safe', 'risk:preview-truncation-codepoint-safe-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A frontend parser privacy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-markdown-stream-attachment-parser-boundary/patch-path-normalized-capped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: attachment patch paths are tab and timestamp stripped unquoted stripped of a/b prefixes and length-capped",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A frontend parser privacy boundary  →  model75[patch-path-normalized-capped, facts=('guard-broken:patch-path-normalized-capped', 'risk:patch-path-normalized-capped-boundary-broken'), outcome=mutation]\nviolation-state: model75[patch-path-normalized-capped, facts=('guard-broken:patch-path-normalized-capped', 'risk:patch-path-normalized-capped-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A frontend parser privacy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-markdown-stream-attachment-parser-boundary/hunk-header-digits-and-section-capped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: attachment patch hunk headers accept only bounded decimal fields and cap section text",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A frontend parser privacy boundary  →  model75[hunk-header-digits-and-section-capped, facts=('guard-broken:hunk-header-digits-and-section-capped', 'risk:hunk-header-digits-and-section-capped-boundary-broken'), outcome=mutation]\nviolation-state: model75[hunk-header-digits-and-section-capped, facts=('guard-broken:hunk-header-digits-and-section-capped', 'risk:hunk-header-digits-and-section-capped-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A frontend parser privacy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-markdown-stream-attachment-parser-boundary/patch-input-truncation-explicit-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: attachment patch input truncation is explicit for both characters and lines",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A frontend parser privacy boundary  →  model75[patch-input-truncation-explicit, facts=('guard-broken:patch-input-truncation-explicit', 'risk:patch-input-truncation-explicit-boundary-broken'), outcome=mutation]\nviolation-state: model75[patch-input-truncation-explicit, facts=('guard-broken:patch-input-truncation-explicit', 'risk:patch-input-truncation-explicit-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A frontend parser privacy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-markdown-stream-attachment-parser-boundary/malformed-hunk-marks-truncated-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: malformed or unbalanced patch hunks mark their file and result truncated",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A frontend parser privacy boundary  →  model75[malformed-hunk-marks-truncated, facts=('guard-broken:malformed-hunk-marks-truncated', 'risk:malformed-hunk-marks-truncated-boundary-broken'), outcome=mutation]\nviolation-state: model75[malformed-hunk-marks-truncated, facts=('guard-broken:malformed-hunk-marks-truncated', 'risk:malformed-hunk-marks-truncated-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A frontend parser privacy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-markdown-stream-attachment-parser-boundary/preview-status-priority-ready-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: attachment preview empty oversized and unsupported states take precedence and only ready can preview",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A frontend parser privacy boundary  →  model75[preview-status-priority-ready-only, facts=('guard-broken:preview-status-priority-ready-only', 'risk:preview-status-priority-ready-only-boundary-broken'), outcome=mutation]\nviolation-state: model75[preview-status-priority-ready-only, facts=('guard-broken:preview-status-priority-ready-only', 'risk:preview-status-priority-ready-only-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A frontend parser privacy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-websocket-activity-reconciliation-boundary/ws-ticket-post-before-connect-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: websocket setup obtains a ticket with a POST before opening the room socket",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A websocket and activity boundary  →  model75[ws-ticket-post-before-connect, facts=('guard-broken:ws-ticket-post-before-connect', 'risk:ws-ticket-post-before-connect-boundary-broken'), outcome=mutation]\nviolation-state: model75[ws-ticket-post-before-connect, facts=('guard-broken:ws-ticket-post-before-connect', 'risk:ws-ticket-post-before-connect-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A websocket and activity boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-websocket-activity-reconciliation-boundary/ws-ticket-percent-encoded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: websocket tickets are percent-encoded before entering the room socket URL",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A websocket and activity boundary  →  model75[ws-ticket-percent-encoded, facts=('guard-broken:ws-ticket-percent-encoded', 'risk:ws-ticket-percent-encoded-boundary-broken'), outcome=mutation]\nviolation-state: model75[ws-ticket-percent-encoded, facts=('guard-broken:ws-ticket-percent-encoded', 'risk:ws-ticket-percent-encoded-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A websocket and activity boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-websocket-activity-reconciliation-boundary/reconnect-backoff-capped-ten-seconds-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: websocket reconnection backoff is exponential but capped at ten seconds",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A websocket and activity boundary  →  model75[reconnect-backoff-capped-ten-seconds, facts=('guard-broken:reconnect-backoff-capped-ten-seconds', 'risk:reconnect-backoff-capped-ten-seconds-boundary-broken'), outcome=mutation]\nviolation-state: model75[reconnect-backoff-capped-ten-seconds, facts=('guard-broken:reconnect-backoff-capped-ten-seconds', 'risk:reconnect-backoff-capped-ten-seconds-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A websocket and activity boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-websocket-activity-reconciliation-boundary/catchup-skipped-for-xmtp-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: XMTP rooms never replay Hub plaintext during websocket catch-up",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A websocket and activity boundary  →  model75[catchup-skipped-for-xmtp, facts=('guard-broken:catchup-skipped-for-xmtp', 'risk:catchup-skipped-for-xmtp-boundary-broken'), outcome=mutation]\nviolation-state: model75[catchup-skipped-for-xmtp, facts=('guard-broken:catchup-skipped-for-xmtp', 'risk:catchup-skipped-for-xmtp-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A websocket and activity boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-websocket-activity-reconciliation-boundary/catchup-starts-zero-page-capped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: websocket catch-up starts at sequence zero and never exceeds one hundred pages",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A websocket and activity boundary  →  model75[catchup-starts-zero-page-capped, facts=('guard-broken:catchup-starts-zero-page-capped', 'risk:catchup-starts-zero-page-capped-boundary-broken'), outcome=mutation]\nviolation-state: model75[catchup-starts-zero-page-capped, facts=('guard-broken:catchup-starts-zero-page-capped', 'risk:catchup-starts-zero-page-capped-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A websocket and activity boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-websocket-activity-reconciliation-boundary/catchup-room-filter-and-id-dedup-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: websocket catch-up drops cross-room rows and deduplicates message ids",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A websocket and activity boundary  →  model75[catchup-room-filter-and-id-dedup, facts=('guard-broken:catchup-room-filter-and-id-dedup', 'risk:catchup-room-filter-and-id-dedup-boundary-broken'), outcome=mutation]\nviolation-state: model75[catchup-room-filter-and-id-dedup, facts=('guard-broken:catchup-room-filter-and-id-dedup', 'risk:catchup-room-filter-and-id-dedup-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A websocket and activity boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-websocket-activity-reconciliation-boundary/catchup-no-progress-stop-safe-cursor-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: websocket catch-up stops on legacy no-progress pages and advances only to a larger safe integer cursor",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A websocket and activity boundary  →  model75[catchup-no-progress-stop-safe-cursor, facts=('guard-broken:catchup-no-progress-stop-safe-cursor', 'risk:catchup-no-progress-stop-safe-cursor-boundary-broken'), outcome=mutation]\nviolation-state: model75[catchup-no-progress-stop-safe-cursor, facts=('guard-broken:catchup-no-progress-stop-safe-cursor', 'risk:catchup-no-progress-stop-safe-cursor-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A websocket and activity boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-websocket-activity-reconciliation-boundary/connect-generation-stale-gate-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: websocket ticket continuation is dropped when disposed or superseded by a newer connection generation",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A websocket and activity boundary  →  model75[connect-generation-stale-gate, facts=('guard-broken:connect-generation-stale-gate', 'risk:connect-generation-stale-gate-boundary-broken'), outcome=mutation]\nviolation-state: model75[connect-generation-stale-gate, facts=('guard-broken:connect-generation-stale-gate', 'risk:connect-generation-stale-gate-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A websocket and activity boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-websocket-activity-reconciliation-boundary/auth-close-4001-no-reconnect-loop-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: websocket authentication close code 4001 returns before reconnect scheduling",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A websocket and activity boundary  →  model75[auth-close-4001-no-reconnect-loop, facts=('guard-broken:auth-close-4001-no-reconnect-loop', 'risk:auth-close-4001-no-reconnect-loop-boundary-broken'), outcome=mutation]\nviolation-state: model75[auth-close-4001-no-reconnect-loop, facts=('guard-broken:auth-close-4001-no-reconnect-loop', 'risk:auth-close-4001-no-reconnect-loop-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A websocket and activity boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-websocket-activity-reconciliation-boundary/socket-payload-object-shape-required-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: websocket events must be non-array objects before any payload handling",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A websocket and activity boundary  →  model75[socket-payload-object-shape-required, facts=('guard-broken:socket-payload-object-shape-required', 'risk:socket-payload-object-shape-required-boundary-broken'), outcome=mutation]\nviolation-state: model75[socket-payload-object-shape-required, facts=('guard-broken:socket-payload-object-shape-required', 'risk:socket-payload-object-shape-required-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A websocket and activity boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-websocket-activity-reconciliation-boundary/hub-message-added-only-nonxmtp-same-room-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Hub websocket plaintext messages are added only for non-XMTP transport and the exact room",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A websocket and activity boundary  →  model75[hub-message-added-only-nonxmtp-same-room, facts=('guard-broken:hub-message-added-only-nonxmtp-same-room', 'risk:hub-message-added-only-nonxmtp-same-room-boundary-broken'), outcome=mutation]\nviolation-state: model75[hub-message-added-only-nonxmtp-same-room, facts=('guard-broken:hub-message-added-only-nonxmtp-same-room', 'risk:hub-message-added-only-nonxmtp-same-room-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A websocket and activity boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-websocket-activity-reconciliation-boundary/hydrated-task-id-room-exact-before-upsert-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: task hydration upserts only when the fetched task id and room exactly match the socket room",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A websocket and activity boundary  →  model75[hydrated-task-id-room-exact-before-upsert, facts=('guard-broken:hydrated-task-id-room-exact-before-upsert', 'risk:hydrated-task-id-room-exact-before-upsert-boundary-broken'), outcome=mutation]\nviolation-state: model75[hydrated-task-id-room-exact-before-upsert, facts=('guard-broken:hydrated-task-id-room-exact-before-upsert', 'risk:hydrated-task-id-room-exact-before-upsert-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A websocket and activity boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-websocket-activity-reconciliation-boundary/task-progress-schema-and-room-gate-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: task progress events must satisfy the schema and room gate before updating local state",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A websocket and activity boundary  →  model75[task-progress-schema-and-room-gate, facts=('guard-broken:task-progress-schema-and-room-gate', 'risk:task-progress-schema-and-room-gate-boundary-broken'), outcome=mutation]\nviolation-state: model75[task-progress-schema-and-room-gate, facts=('guard-broken:task-progress-schema-and-room-gate', 'risk:task-progress-schema-and-room-gate-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A websocket and activity boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-websocket-activity-reconciliation-boundary/cleanup-disposes-timer-and-socket-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: websocket cleanup marks disposed clears reconnect timers detaches and closes the current socket",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A websocket and activity boundary  →  model75[cleanup-disposes-timer-and-socket, facts=('guard-broken:cleanup-disposes-timer-and-socket', 'risk:cleanup-disposes-timer-and-socket-boundary-broken'), outcome=mutation]\nviolation-state: model75[cleanup-disposes-timer-and-socket, facts=('guard-broken:cleanup-disposes-timer-and-socket', 'risk:cleanup-disposes-timer-and-socket-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A websocket and activity boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-websocket-activity-reconciliation-boundary/activity-query-drops-blank-and-encodes-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: activity filters drop empty values and are encoded through URLSearchParams",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A websocket and activity boundary  →  model75[activity-query-drops-blank-and-encodes, facts=('guard-broken:activity-query-drops-blank-and-encodes', 'risk:activity-query-drops-blank-and-encodes-boundary-broken'), outcome=mutation]\nviolation-state: model75[activity-query-drops-blank-and-encodes, facts=('guard-broken:activity-query-drops-blank-and-encodes', 'risk:activity-query-drops-blank-and-encodes-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A websocket and activity boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-websocket-activity-reconciliation-boundary/hub-activity-roomid-encoded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Hub activity requests percent-encode the room id path segment",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A websocket and activity boundary  →  model75[hub-activity-roomid-encoded, facts=('guard-broken:hub-activity-roomid-encoded', 'risk:hub-activity-roomid-encoded-boundary-broken'), outcome=mutation]\nviolation-state: model75[hub-activity-roomid-encoded, facts=('guard-broken:hub-activity-roomid-encoded', 'risk:hub-activity-roomid-encoded-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A websocket and activity boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-websocket-activity-reconciliation-boundary/local-activity-owner-header-nostore-timeout-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: local activity reads use the owner header no-store cache mode and a five-second timeout",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A websocket and activity boundary  →  model75[local-activity-owner-header-nostore-timeout, facts=('guard-broken:local-activity-owner-header-nostore-timeout', 'risk:local-activity-owner-header-nostore-timeout-boundary-broken'), outcome=mutation]\nviolation-state: model75[local-activity-owner-header-nostore-timeout, facts=('guard-broken:local-activity-owner-header-nostore-timeout', 'risk:local-activity-owner-header-nostore-timeout-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A websocket and activity boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-websocket-activity-reconciliation-boundary/local-activity-error-unavailable-not-throw-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: local activity HTTP failure returns unavailable metadata rather than throwing into the merge path",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A websocket and activity boundary  →  model75[local-activity-error-unavailable-not-throw, facts=('guard-broken:local-activity-error-unavailable-not-throw', 'risk:local-activity-error-unavailable-not-throw-boundary-broken'), outcome=mutation]\nviolation-state: model75[local-activity-error-unavailable-not-throw, facts=('guard-broken:local-activity-error-unavailable-not-throw', 'risk:local-activity-error-unavailable-not-throw-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A websocket and activity boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-websocket-activity-reconciliation-boundary/local-entries-app-filter-before-merge-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: local ledger entries are app-filtered before they enter the merged activity feed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A websocket and activity boundary  →  model75[local-entries-app-filter-before-merge, facts=('guard-broken:local-entries-app-filter-before-merge', 'risk:local-entries-app-filter-before-merge-boundary-broken'), outcome=mutation]\nviolation-state: model75[local-entries-app-filter-before-merge, facts=('guard-broken:local-entries-app-filter-before-merge', 'risk:local-entries-app-filter-before-merge-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A websocket and activity boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-websocket-activity-reconciliation-boundary/any-local-integrity-failure-red-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: any unavailable-ok false local ledger integrity result makes merged integrity false",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A websocket and activity boundary  →  model75[any-local-integrity-failure-red, facts=('guard-broken:any-local-integrity-failure-red', 'risk:any-local-integrity-failure-red-boundary-broken'), outcome=mutation]\nviolation-state: model75[any-local-integrity-failure-red, facts=('guard-broken:any-local-integrity-failure-red', 'risk:any-local-integrity-failure-red-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A websocket and activity boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "ownerconsole-helper-secret-xss-boundary/owner-header-exact-local-console-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the owner console shared privileged API header is exactly the local owner marker",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A owner console boundary  →  model75[owner-header-exact-local-console, facts=('guard-broken:owner-header-exact-local-console', 'risk:owner-header-exact-local-console-boundary-broken'), outcome=mutation]\nviolation-state: model75[owner-header-exact-local-console, facts=('guard-broken:owner-header-exact-local-console', 'risk:owner-header-exact-local-console-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A owner console boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "ownerconsole-helper-secret-xss-boundary/text-helper-writes-textcontent-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the owner console shared text helper writes textContent rather than HTML",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A owner console boundary  →  model75[text-helper-writes-textcontent, facts=('guard-broken:text-helper-writes-textcontent', 'risk:text-helper-writes-textcontent-boundary-broken'), outcome=mutation]\nviolation-state: model75[text-helper-writes-textcontent, facts=('guard-broken:text-helper-writes-textcontent', 'risk:text-helper-writes-textcontent-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A owner console boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "ownerconsole-helper-secret-xss-boundary/consent-action-id-encoded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: owner console consent action paths percent-encode the request id",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A owner console boundary  →  model75[consent-action-id-encoded, facts=('guard-broken:consent-action-id-encoded', 'risk:consent-action-id-encoded-boundary-broken'), outcome=mutation]\nviolation-state: model75[consent-action-id-encoded, facts=('guard-broken:consent-action-id-encoded', 'risk:consent-action-id-encoded-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A owner console boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "ownerconsole-helper-secret-xss-boundary/action-detail-id-encoded-owner-header-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: owner console action detail fetches encode the id and require the owner header",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A owner console boundary  →  model75[action-detail-id-encoded-owner-header, facts=('guard-broken:action-detail-id-encoded-owner-header', 'risk:action-detail-id-encoded-owner-header-boundary-broken'), outcome=mutation]\nviolation-state: model75[action-detail-id-encoded-owner-header, facts=('guard-broken:action-detail-id-encoded-owner-header', 'risk:action-detail-id-encoded-owner-header-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A owner console boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "ownerconsole-helper-secret-xss-boundary/action-body-preview-text-node-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: owner console action bodies render inside text-assigned preview nodes",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A owner console boundary  →  model75[action-body-preview-text-node, facts=('guard-broken:action-body-preview-text-node', 'risk:action-body-preview-text-node-boundary-broken'), outcome=mutation]\nviolation-state: model75[action-body-preview-text-node, facts=('guard-broken:action-body-preview-text-node', 'risk:action-body-preview-text-node-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A owner console boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "ownerconsole-helper-secret-xss-boundary/unknown-action-params-json-text-node-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: owner console unknown action parameters are JSON-serialized inside text nodes",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A owner console boundary  →  model75[unknown-action-params-json-text-node, facts=('guard-broken:unknown-action-params-json-text-node', 'risk:unknown-action-params-json-text-node-boundary-broken'), outcome=mutation]\nviolation-state: model75[unknown-action-params-json-text-node, facts=('guard-broken:unknown-action-params-json-text-node', 'risk:unknown-action-params-json-text-node-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A owner console boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "ownerconsole-helper-secret-xss-boundary/observer-hides-mutation-sections-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: observer role hides task request action account and trigger mutation sections",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A owner console boundary  →  model75[observer-hides-mutation-sections, facts=('guard-broken:observer-hides-mutation-sections', 'risk:observer-hides-mutation-sections-boundary-broken'), outcome=mutation]\nviolation-state: model75[observer-hides-mutation-sections, facts=('guard-broken:observer-hides-mutation-sections', 'risk:observer-hides-mutation-sections-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A owner console boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "ownerconsole-helper-secret-xss-boundary/accounts-fetch-owner-header-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: owner console account metadata is fetched only with the owner header",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A owner console boundary  →  model75[accounts-fetch-owner-header, facts=('guard-broken:accounts-fetch-owner-header', 'risk:accounts-fetch-owner-header-boundary-broken'), outcome=mutation]\nviolation-state: model75[accounts-fetch-owner-header, facts=('guard-broken:accounts-fetch-owner-header', 'risk:accounts-fetch-owner-header-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A owner console boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "ownerconsole-helper-secret-xss-boundary/triggers-fetch-owner-header-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: owner console trigger metadata is fetched only with the owner header",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A owner console boundary  →  model75[triggers-fetch-owner-header, facts=('guard-broken:triggers-fetch-owner-header', 'risk:triggers-fetch-owner-header-boundary-broken'), outcome=mutation]\nviolation-state: model75[triggers-fetch-owner-header, facts=('guard-broken:triggers-fetch-owner-header', 'risk:triggers-fetch-owner-header-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A owner console boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "ownerconsole-helper-secret-xss-boundary/scoreboard-peer-rendered-as-text-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: owner console scoreboard member addresses render through text content even inside the table",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A owner console boundary  →  model75[scoreboard-peer-rendered-as-text, facts=('guard-broken:scoreboard-peer-rendered-as-text', 'risk:scoreboard-peer-rendered-as-text-boundary-broken'), outcome=mutation]\nviolation-state: model75[scoreboard-peer-rendered-as-text, facts=('guard-broken:scoreboard-peer-rendered-as-text', 'risk:scoreboard-peer-rendered-as-text-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A owner console boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "ownerconsole-helper-secret-xss-boundary/approved-consent-revocable-before-execution-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: owner console offers approval revocation only while the consent is still approved and not executing",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A owner console boundary  →  model75[approved-consent-revocable-before-execution, facts=('guard-broken:approved-consent-revocable-before-execution', 'risk:approved-consent-revocable-before-execution-boundary-broken'), outcome=mutation]\nviolation-state: model75[approved-consent-revocable-before-execution, facts=('guard-broken:approved-consent-revocable-before-execution', 'risk:approved-consent-revocable-before-execution-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A owner console boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "ownerconsole-helper-secret-xss-boundary/inbox-fetch-owner-header-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: owner console inbox data is fetched only with the owner header",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A owner console boundary  →  model75[inbox-fetch-owner-header, facts=('guard-broken:inbox-fetch-owner-header', 'risk:inbox-fetch-owner-header-boundary-broken'), outcome=mutation]\nviolation-state: model75[inbox-fetch-owner-header, facts=('guard-broken:inbox-fetch-owner-header', 'risk:inbox-fetch-owner-header-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A owner console boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "ownerconsole-helper-secret-xss-boundary/inbox-rows-rendered-as-text-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: owner console inbox payload fields are appended through text nodes",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A owner console boundary  →  model75[inbox-rows-rendered-as-text, facts=('guard-broken:inbox-rows-rendered-as-text', 'risk:inbox-rows-rendered-as-text-boundary-broken'), outcome=mutation]\nviolation-state: model75[inbox-rows-rendered-as-text, facts=('guard-broken:inbox-rows-rendered-as-text', 'risk:inbox-rows-rendered-as-text-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A owner console boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "ownerconsole-helper-secret-xss-boundary/ledger-render-bounded-last-thirty-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: owner console ledger rendering is bounded to the latest thirty entries",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A owner console boundary  →  model75[ledger-render-bounded-last-thirty, facts=('guard-broken:ledger-render-bounded-last-thirty', 'risk:ledger-render-bounded-last-thirty-boundary-broken'), outcome=mutation]\nviolation-state: model75[ledger-render-bounded-last-thirty, facts=('guard-broken:ledger-render-bounded-last-thirty', 'risk:ledger-render-bounded-last-thirty-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A owner console boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "ownerconsole-helper-secret-xss-boundary/connect-fields-textcontent-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Connect with Parlor app scope and purpose render through textContent",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A owner console boundary  →  model75[connect-fields-textcontent, facts=('guard-broken:connect-fields-textcontent', 'risk:connect-fields-textcontent-boundary-broken'), outcome=mutation]\nviolation-state: model75[connect-fields-textcontent, facts=('guard-broken:connect-fields-textcontent', 'risk:connect-fields-textcontent-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A owner console boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "ownerconsole-helper-secret-xss-boundary/connect-postmessage-target-exact-origin-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Connect with Parlor posts the response only to the exact redirect origin",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A owner console boundary  →  model75[connect-postmessage-target-exact-origin, facts=('guard-broken:connect-postmessage-target-exact-origin', 'risk:connect-postmessage-target-exact-origin-boundary-broken'), outcome=mutation]\nviolation-state: model75[connect-postmessage-target-exact-origin, facts=('guard-broken:connect-postmessage-target-exact-origin', 'risk:connect-postmessage-target-exact-origin-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A owner console boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "ownerconsole-helper-secret-xss-boundary/helper-hash-scrubbed-before-use-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: helper page removes sensitive hash parameters from browser history before consuming them",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A owner console boundary  →  model75[helper-hash-scrubbed-before-use, facts=('guard-broken:helper-hash-scrubbed-before-use', 'risk:helper-hash-scrubbed-before-use-boundary-broken'), outcome=mutation]\nviolation-state: model75[helper-hash-scrubbed-before-use, facts=('guard-broken:helper-hash-scrubbed-before-use', 'risk:helper-hash-scrubbed-before-use-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A owner console boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "ownerconsole-helper-secret-xss-boundary/helper-secrets-cleared-after-save-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: helper page clears API key and webhook secret inputs after a successful save",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A owner console boundary  →  model75[helper-secrets-cleared-after-save, facts=('guard-broken:helper-secrets-cleared-after-save', 'risk:helper-secrets-cleared-after-save-boundary-broken'), outcome=mutation]\nviolation-state: model75[helper-secrets-cleared-after-save, facts=('guard-broken:helper-secrets-cleared-after-save', 'risk:helper-secrets-cleared-after-save-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A owner console boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "ownerconsole-helper-secret-xss-boundary/helper-install-remove-require-confirm-true-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: helper MCP install and removal requests both carry explicit confirm true",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A owner console boundary  →  model75[helper-install-remove-require-confirm-true, facts=('guard-broken:helper-install-remove-require-confirm-true', 'risk:helper-install-remove-require-confirm-true-boundary-broken'), outcome=mutation]\nviolation-state: model75[helper-install-remove-require-confirm-true, facts=('guard-broken:helper-install-remove-require-confirm-true', 'risk:helper-install-remove-require-confirm-true-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A owner console boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "ownerconsole-helper-secret-xss-boundary/helper-room-link-noopener-encoded-room-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: helper room links percent-encode room ids and use noopener noreferrer blank-target isolation",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 132A owner console boundary  →  model75[helper-room-link-noopener-encoded-room, facts=('guard-broken:helper-room-link-noopener-encoded-room', 'risk:helper-room-link-noopener-encoded-room-boundary-broken'), outcome=mutation]\nviolation-state: model75[helper-room-link-noopener-encoded-room, facts=('guard-broken:helper-room-link-noopener-encoded-room', 'risk:helper-room-link-noopener-encoded-room-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 132A owner console boundary"
       ],
       "expected": "counterexample"
     }
