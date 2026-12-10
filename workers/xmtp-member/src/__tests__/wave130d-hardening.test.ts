@@ -32,7 +32,7 @@ function mountPairs(argv: readonly string[], flag: string): [string, string][] {
   return pairs;
 }
 
-async function makeToolchain(dir: string): Promise<{ binary: string; toolRoot: string; vendor: string }> {
+async function makeToolchain(dir: string): Promise<{ binary: string; vendor: string }> {
   const toolRoot = path.join(dir, "toolpkg");
   const binDir = path.join(toolRoot, "bin");
   const vendor = path.join(toolRoot, "vendor");
@@ -41,7 +41,7 @@ async function makeToolchain(dir: string): Promise<{ binary: string; toolRoot: s
   const binary = path.join(binDir, "codex");
   await writeFile(binary, "#!/bin/sh\n", { mode: 0o700 });
   await writeFile(path.join(vendor, "apply_patch"), "helper\n", { mode: 0o700 });
-  return { binary, toolRoot, vendor };
+  return { binary, vendor };
 }
 
 test("固定种子属性：CLI 子进程 PATH 白名单在 POSIX 与 Windows 形状下都不接受相对目录", async () => {
@@ -49,22 +49,24 @@ test("固定种子属性：CLI 子进程 PATH 白名单在 POSIX 与 Windows 形
     fc.asyncProperty(hexText(8), async (suffix) => {
       const posixEnv = minimalEnv(
         { PATH: `relative-${suffix}:/safe-${suffix}`, HOME: "" },
-        `/opt/fixed-${suffix}/codex`,
+        `relative-tools-${suffix}/codex`,
         "linux"
       );
       const posixParts = (posixEnv.PATH ?? "").split(":").filter(Boolean);
       assert.equal(posixParts.every((part) => path.posix.isAbsolute(part)), true);
       assert.equal(posixParts.some((part) => part.startsWith(`relative-${suffix}`)), false);
+      assert.equal(posixParts.some((part) => part.startsWith(`relative-tools-${suffix}`)), false);
 
       const windowsEnv = minimalEnv(
         { PATH: `relative\\bin-${suffix};C:\\safe-${suffix}\\bin` },
-        "C:\\Tools\\codex.cmd",
+        `relative-tools-${suffix}\\codex.cmd`,
         "win32"
       );
       const windowsParts = (windowsEnv.PATH ?? "").split(";").filter(Boolean);
       assert.ok(windowsParts.length > 0);
       assert.equal(windowsParts.every((part) => path.win32.isAbsolute(part)), true);
       assert.equal(windowsParts.some((part) => part.startsWith("relative\\")), false);
+      assert.equal(windowsParts.some((part) => part.startsWith(`relative-tools-${suffix}`)), false);
     }),
     { seed: propertySeed(WAVE130D_SEED), numRuns: 8 }
   );
@@ -133,7 +135,6 @@ test("固定种子属性：bwrap 同时遮住家目录软链路径与真实目�
     { seed: propertySeed(WAVE130D_SEED + 2), numRuns: 4 }
   );
 });
-
 
 test("固定种子属性：Linux codex 在 HOME 缺失时仍遮住系统真实家目录", async () => {
   await fc.assert(
@@ -290,7 +291,7 @@ test("固定种子属性：审批过期清理不被单条账本失败卡住，�
 });
 
 test("固定种子属性：裸 256 位十六进制密钥材料不能借 artifact id 进入工作流心跳", async () => {
-  const lowercaseHex64 = fc.array(fc.constantFrom(..."abcdef"), { minLength: 64, maxLength: 64 }).map((chars) => chars.join(""));
+  const lowercaseHex64 = fc.array(fc.constantFrom(..."abcdef0123456789"), { minLength: 64, maxLength: 64 }).map((chars) => chars.join(""));
   await fc.assert(
     fc.asyncProperty(lowercaseHex64, (keyMaterial) => {
       assert.equal(containsHeartbeatSecretLikeText(keyMaterial), true, "裸 secp256k1/哈希长度密钥材料必须按秘密处理");
