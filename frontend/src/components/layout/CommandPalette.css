@@ -18,11 +18,16 @@
   padding: 96px var(--s-5) var(--s-5);
   scroll-padding-top: 96px;
 }
+.command-palette.lg-dialog {
+  padding-top: max(4vh, min(25vh, calc(90vh - 26.25rem)));
+  align-content: start;
+}
 .command-palette.lg-dialog > .lg-dialog-card.lg-glass {
   --lg-surface: color-mix(in srgb, var(--bg-surface) 95%, transparent);
   --lg-modal-width: 560px;
   --lg-modal-radius: var(--r-2xl);
-  max-height: calc(100dvh - 32px);
+  max-width: 36rem;
+  max-height: min(420px, calc(100dvh - 36px));
 }
 .command-palette.lg-dialog .command-palette__body {
   display: flex;
@@ -81,6 +86,11 @@
   background: var(--lg-hover);
   color: var(--text-1);
 }
+.pd-cmdk {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
 .command-palette__list {
   min-height: 0;
   max-height: 528px;
@@ -89,11 +99,8 @@
   scrollbar-gutter: stable;
   padding: var(--s-2);
 }
-.command-palette__group {
-  display: grid;
-  gap: 2px;
-  padding-bottom: var(--s-2);
-}
+.command-palette__group { padding-bottom: var(--s-2); }
+.command-palette__group > [cmdk-group-items] { display: grid; gap: 2px; }
 .command-palette__group:last-child {
   padding-bottom: 0;
 }
@@ -108,23 +115,15 @@
   line-height: var(--lh-caption);
   font-weight: var(--fw-medium);
 }
-.command-palette__group-heading kbd {
-  padding: 1px 5px;
-  border: 1px solid var(--border-1);
-  border-radius: var(--r-sm);
-  background: var(--bg-subtle);
-  color: var(--text-2);
-  font: var(--fs-caption)/var(--lh-caption) var(--font-mono);
-}
 .command-palette__item {
   display: flex;
   align-items: center;
   gap: var(--s-3);
   width: 100%;
-  min-height: 48px;
-  padding: var(--s-2) var(--s-3);
+  min-height: 40px;
+  padding: 6px 10px;
   border: 0;
-  border-radius: var(--r-lg);
+  border-radius: var(--r-md);
   background: transparent;
   color: var(--text-1);
   text-align: left;
@@ -133,8 +132,7 @@
 }
 .command-palette__item:hover { background: var(--lg-hover); }
 .command-palette__item:active { transform: scale(0.995); }
-.command-palette__item--active,
-.command-palette__item--active:hover { background: var(--bg-subtle); box-shadow: inset 0 0 0 1px var(--border-2); }
+.command-palette__item[data-selected="true"] { background: color-mix(in srgb, var(--text-1) 9%, transparent); }
 .command-palette__item--attention .command-palette__icon { border-color: var(--warn-border); background: var(--warn-bg); color: var(--warn); }
 .command-palette__item--blocked .command-palette__icon { border-color: var(--danger-border); background: var(--danger-bg); color: var(--danger); }
 .command-palette__item--needsReview .command-palette__icon { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok); }
@@ -251,7 +249,8 @@
   gap: var(--s-1);
   min-height: 40px;
   padding: var(--s-2) var(--s-4);
-  border-top: 1px solid var(--lg-separator);
+  box-shadow: inset 0 0.5px 0 var(--border-2);
+  background: color-mix(in srgb, var(--text-1) 2.5%, transparent);
   color: var(--text-3);
   font-size: var(--fs-caption);
   line-height: var(--lh-caption);
@@ -269,16 +268,6 @@
   gap: var(--s-1);
   white-space: nowrap;
 }
-.command-palette__hint kbd {
-  min-width: var(--s-4);
-  padding: 2px var(--s-1);
-  border: 1px solid var(--border-2);
-  border-radius: var(--r-sm);
-  background: var(--bg-subtle);
-  color: var(--text-2);
-  font: var(--fs-caption)/var(--lh-caption) var(--font-mono);
-  text-align: center;
-}
 .command-palette__consequence {
   margin: 0;
   color: var(--text-3);
@@ -295,12 +284,13 @@
 .command-palette button:focus-visible, .shortcut-help button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 @media (max-width: 1023px) {
   .command-palette__search > button, .shortcut-help__header > button { width: 44px; height: 44px; }
+  .command-palette__item { min-height: 44px; }
 }
 @media (max-width: 640px) {
   .command-palette.lg-dialog { padding-bottom: var(--kb, 0px); }
   .command-palette.lg-dialog > .lg-dialog-card.lg-glass {
     width: calc(100% - 24px);
-    max-height: calc(100dvh - 32px - var(--kb, 0px));
+    max-height: min(420px, calc(100dvh - 48px - var(--kb, 0px)));
   }
   .command-palette__list { max-height: 660px; }
   .command-palette__item { min-height: 52px; gap: var(--s-2); padding-inline: var(--s-2); }
