@@ -201,6 +201,11 @@ import model74_backend_activity_upload_zero_plaintext_concurrency_bounds as m74_
 import model74_wave127d_member_attachment_group_jsonl_bounds as m74_3  # noqa: E402
 import model74_frontend_workstream_approval_zero_plaintext_bounds as m74_4  # noqa: E402
 import model74_crossrepo_zeroleak_attachment_cancel_bounds as m74_5  # noqa: E402
+import model75_wave129d_mcp_tool_connection_bounds as m75_1  # noqa: E402
+import model75_wave129d_pairing_rotation_shutdown_bounds as m75_2  # noqa: E402
+import model75_frontend_markdown_stream_attachment_parser_bounds as m75_3  # noqa: E402
+import model75_frontend_websocket_activity_reconciliation_bounds as m75_4  # noqa: E402
+import model75_ownerconsole_helper_secret_xss_bounds as m75_5  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -407,6 +412,11 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m74_3.run_checks(mutate=mutate))
     checks.extend(m74_4.run_checks(mutate=mutate))
     checks.extend(m74_5.run_checks(mutate=mutate))
+    checks.extend(m75_1.run_checks(mutate=mutate))
+    checks.extend(m75_2.run_checks(mutate=mutate))
+    checks.extend(m75_3.run_checks(mutate=mutate))
+    checks.extend(m75_4.run_checks(mutate=mutate))
+    checks.extend(m75_5.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
