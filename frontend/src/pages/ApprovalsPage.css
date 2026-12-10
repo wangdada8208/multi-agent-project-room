@@ -874,6 +874,8 @@
     animation: none;
   }
 
+  .approval-item__details summary,
+  .approval-item__room-link,
   .approval-item {
     transition: none;
   }
