@@ -1,6 +1,8 @@
 import { Check, Lock, Pause, Play, SquareTerminal } from "lucide-react";
 import { useEffect, useState } from "react";
-import { AgentGlassBackdrop } from "./agents/GlassBackdrop";
+import { Glass } from "glisse";
+import { AssistantBrand } from "./agents/CloudAgentCard";
+import "./ui/glisseCompat";
 import "./HelperIntroDemo.css";
 
 type DemoStepId = "discover" | "pair" | "collaborate";
@@ -87,7 +89,7 @@ function DevicePane({ step }: { step: DemoStep }) {
       <div className="helper-intro__assistant-list">
         {ASSISTANTS.map((assistant) => (
           <div className="helper-intro__assistant-row" key={assistant}>
-            <span className="helper-intro__assistant-icon"><SquareTerminal size={15} strokeWidth={1.8} /></span>
+            <span className="helper-intro__assistant-icon"><AssistantBrand name={assistant} size={24} fallback={SquareTerminal} /></span>
             <span className="helper-intro__assistant-copy">
               <strong>{assistant}</strong>
               <small>在这台电脑上</small>
@@ -180,7 +182,6 @@ export function HelperIntroDemo() {
   return (
     <div className="helper-intro">
       <div className="helper-intro__card">
-        <AgentGlassBackdrop />
         <div className="helper-intro__copy" aria-live="polite">
           <div className="helper-intro__copy-text" key={activeStep.id}>
             <h4>{activeStep.title}</h4>
@@ -188,13 +189,13 @@ export function HelperIntroDemo() {
           </div>
         </div>
 
-        <div className="helper-intro__scene" data-step={activeStep.id} aria-hidden="true">
+        <Glass variant="clear" className="helper-intro__scene" data-step={activeStep.id} aria-hidden="true">
           <DevicePane step={activeStep} />
           <div className="helper-intro__connector">
             <span className="helper-intro__connector-dot" />
           </div>
           <RoomPane step={activeStep} />
-        </div>
+        </Glass>
 
         <div className="helper-intro__controls">
           <div className="helper-intro__steps" role="group" aria-label="选择演示步骤">

@@ -1,3 +1,4 @@
+import { AssistantBrand } from "../CloudAgentCard";
 import { RemoteMcpConfigCopy, type RemoteMcpCopyMode } from "./RemoteMcpConfigCopy";
 
 export interface RemoteMcpAgentTemplate {
@@ -62,6 +63,7 @@ export function RemoteMcpAgentCard({ template, mcpUrl, secret, disabled }: {
 }) {
   return <article className="remote-mcp-agent-card">
     <header>
+      <AssistantBrand name={template.title} />
       <div><h3>{template.title}</h3><p>{template.subtitle}</p></div>
       <a href={`/prompts/${template.promptFile}`} target="_blank" rel="noreferrer">查看接入说明</a>
     </header>
