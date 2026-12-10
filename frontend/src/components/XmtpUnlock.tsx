@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Eye, EyeOff, KeyRound, Lock, ShieldCheck } from "lucide-react";
 import { Glass } from "glisse";
 import "./ui/glisseCompat";
@@ -43,6 +43,10 @@ import {
 import { openEncryptedDraft } from "../lib/encryptedDrafts";
 import { FirstUnlockProgress } from "./room/FirstUnlockProgress";
 import { Button } from "./ui/Button";
+
+const AtmosphereWallpaper = lazy(() => import("./ui/AtmosphereWallpaper").then(
+  ({ AtmosphereWallpaper }) => ({ default: AtmosphereWallpaper }),
+));
 
 type UnlockFailureStage = "opening" | XmtpUnlockHandoffStage;
 type UnlockFailureReason = "failure" | "timeout";
@@ -113,46 +117,6 @@ const STAGE_RECOVERY: Record<UnlockFailureStage, Record<UnlockFailureReason, { m
     },
   },
 };
-const UNLOCK_TOUCH_CSS = `
-.unlock-card.unlock-card--glass {
-  box-sizing: border-box;
-  width: min(100%, 440px);
-  padding: clamp(16px, 5vw, 24px);
-  border-radius: var(--r-xl);
-}
-.unlock-card .unlock-field {
-  min-width: 0;
-  grid-template-columns: minmax(0, 1fr);
-}
-.unlock-card .unlock-field .input,
-.unlock-card .unlock-submit {
-  min-height: 44px;
-  min-width: 0;
-}
-.unlock-card .unlock-field .input {
-  background: var(--bg-surface);
-  color: var(--text-1);
-}
-.unlock-card .unlock-field .input::placeholder {
-  color: var(--text-2);
-  opacity: 1;
-}
-.unlock-card .unlock-password-row .input { padding-right: 52px; }
-.unlock-card .unlock-eye { width: 44px; height: 44px; }
-.unlock-card .unlock-submit {
-  background: var(--accent);
-  color: var(--accent-fg);
-}
-.unlock-card .unlock-submit:hover:not(:disabled) { background: var(--accent-hover); }
-.unlock-card .unlock-reset-link {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  padding-inline: 4px;
-}
-.unlock-card .unlock-keep { min-height: 44px; align-items: center; }
-.unlock-card .unlock-help { color: var(--text-2); }
-`;
 
 class LocalUnlockTimeoutError extends Error {
   constructor() {
@@ -582,182 +546,186 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
       : null;
 
   return (
-    <Glass variant="regular" className="unlock-card unlock-card--glass">
-      <style>{UNLOCK_TOUCH_CSS}</style>
-      <h3>
-        {creating ? (
-          <KeyRound size={18} strokeWidth={1.9} />
-        ) : (
-          <Lock size={18} strokeWidth={1.9} />
-        )}
-        <span>{creating ? "给你的私密房间上把锁" : "输入口令，打开房间锁"}</span>
-      </h3>
-      {!pending && (
-        <div id="unlock-passphrase-help" className="unlock-desc">
-          <p>聊天只在成员设备上解开，平台看不到内容。</p>
-          <p>口令不会发给服务器，只在这台设备使用。忘记口令无法找回，请记在安全的地方。</p>
-          {migrating && <p>请先保存口令，再刷新或退出，以保留原来的房间身份。</p>}
-        </div>
-      )}
-      {!creating && draftPreserved && <p className="unlock-draft-cue">草稿已安全保留</p>}
-      <form onSubmit={(event) => void handleSubmit(event)}>
-        <div className="unlock-field">
-          <label htmlFor="xmtp-unlock-password">{creating ? "设置口令" : "加密口令"}</label>
-          <div className="unlock-password-row">
-            <input
-              id="xmtp-unlock-password"
-              ref={passwordInputRef}
-              className="input"
-              type={passwordType}
-              value={password}
-              onChange={(e) => {
-                if (e.target.value) startPrewarm("type");
-                setPassword(e.target.value);
-              }}
-              placeholder={creating ? "至少 10 个字符" : "输入加密口令"}
-              aria-label={creating ? "设置口令" : "加密口令"}
-              aria-describedby={[pending ? null : "unlock-passphrase-help", passwordError ? "xmtp-unlock-password-error" : null].filter(Boolean).join(" ") || undefined}
-              aria-invalid={passwordError ? true : undefined}
-              autoComplete={creating ? "new-password" : "current-password"}
-              minLength={creating ? 10 : undefined}
-              required
-              disabled={pending}
-              onFocus={() => startPrewarm("focus")}
-            />
-            <button
-              type="button"
-              className="unlock-eye"
-              aria-label={showPassword ? "隐藏口令" : "显示口令"}
-              aria-pressed={showPassword}
-              onClick={() => setShowPassword((value) => !value)}
-            >
-              {showPassword ? <EyeOff size={16} strokeWidth={1.9} /> : <Eye size={16} strokeWidth={1.9} />}
-            </button>
+    <div className="unlock-wrap" data-unlock-revealed={pending ? "true" : "false"}>
+      <Suspense fallback={null}>
+        <AtmosphereWallpaper mode="auth" seed={roomIdFromLocation() ?? "parlor-lock"} dormant={!pending} />
+      </Suspense>
+      <Glass variant="regular" className="unlock-card unlock-card--glass">
+        <h3>
+          {creating ? (
+            <KeyRound size={18} strokeWidth={1.9} />
+          ) : (
+            <Lock size={18} strokeWidth={1.9} />
+          )}
+          <span>{creating ? "给你的私密房间上把锁" : "输入口令，打开房间锁"}</span>
+        </h3>
+        {!pending && (
+          <div id="unlock-passphrase-help" className="unlock-desc">
+            <p>聊天只在成员设备上解开，平台看不到内容。</p>
+            <p>口令不会发给服务器，只在这台设备使用。忘记口令无法找回，请记在安全的地方。</p>
+            {migrating && <p>请先保存口令，再刷新或退出，以保留原来的房间身份。</p>}
           </div>
-          {passwordError && <p className="error-text" id="xmtp-unlock-password-error" role="alert">{passwordError}</p>}
-          {!creating && <p className="unlock-local-mark"><ShieldCheck size={13} strokeWidth={2} aria-hidden="true" />只在这台设备解开</p>}
-        </div>
-
-        {creating && (
+        )}
+        {!creating && draftPreserved && <p className="unlock-draft-cue">草稿已安全保留</p>}
+        <form onSubmit={(event) => void handleSubmit(event)}>
           <div className="unlock-field">
-            <label htmlFor="xmtp-unlock-confirm">确认口令</label>
-            <input
-              id="xmtp-unlock-confirm"
-              ref={confirmationInputRef}
-              className="input"
-              type={passwordType}
-              value={confirmation}
-              onChange={(e) => setConfirmation(e.target.value)}
-              placeholder="再输入一次"
-              aria-label="确认口令"
-              aria-describedby={confirmationError ? "xmtp-unlock-confirm-error" : undefined}
-              aria-invalid={confirmationError ? true : undefined}
-              autoComplete="new-password"
-              minLength={10}
-              required
-              disabled={pending}
-            />
-            {confirmationError && <p className="error-text" id="xmtp-unlock-confirm-error" role="alert">{confirmationError}</p>}
-          </div>
-        )}
-
-        {!pending && <p className="unlock-help">刷新页面后需要重新输入口令。</p>}
-
-        {workState.kind === "working" && activeStage && (
-          <FirstUnlockProgress stage={activeStage} slow={workState.offerRecovery} />
-        )}
-
-        {showFirstDraft && (
-          <div className="unlock-field unlock-first-draft">
-            <label htmlFor="xmtp-first-draft">等待时先写第一句话</label>
-            <textarea
-              id="xmtp-first-draft"
-              className="input"
-              rows={2}
-              value={waitingDraft}
-              onChange={(event) => updateWaitingDraft(event.target.value)}
-              placeholder="房间准备好后会自动放进输入框"
-              aria-label="等待时先写第一句话"
-            />
-            <p className="unlock-help">只保存在这台设备，不会发给平台。</p>
-          </div>
-        )}
-
-        {visibleError && (
-          <p className="error-text" id="xmtp-unlock-general-error" role="alert">
-            {visibleError}
-          </p>
-        )}
-        {notice && !visibleError && (
-          <p className="unlock-desc" role="status">
-            {notice}
-          </p>
-        )}
-        {showRecoveryActions && (
-          <div className="unlock-recovery">
-            <div className="ui-confirm__actions">
-              <Button variant="secondary" size="sm" onClick={retryUnlock}>{recoveryCopy?.retryLabel ?? "重新尝试"}</Button>
-              <Button variant="ghost" size="sm" onClick={cancelUnlock}>取消并返回锁屏</Button>
-              <Button variant="ghost" size="sm" onClick={() => void copyDiagnostics()}>复制脱敏诊断信息</Button>
+            <label htmlFor="xmtp-unlock-password">{creating ? "设置口令" : "加密口令"}</label>
+            <div className="unlock-password-row">
+              <input
+                id="xmtp-unlock-password"
+                ref={passwordInputRef}
+                className="input"
+                type={passwordType}
+                value={password}
+                onChange={(e) => {
+                  if (e.target.value) startPrewarm("type");
+                  setPassword(e.target.value);
+                }}
+                placeholder={creating ? "至少 10 个字符" : "输入加密口令"}
+                aria-label={creating ? "设置口令" : "加密口令"}
+                aria-describedby={[pending ? null : "unlock-passphrase-help", passwordError ? "xmtp-unlock-password-error" : null].filter(Boolean).join(" ") || undefined}
+                aria-invalid={passwordError ? true : undefined}
+                autoComplete={creating ? "new-password" : "current-password"}
+                minLength={creating ? 10 : undefined}
+                required
+                disabled={pending}
+                onFocus={() => startPrewarm("focus")}
+              />
+              <button
+                type="button"
+                className="unlock-eye"
+                aria-label={showPassword ? "隐藏口令" : "显示口令"}
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword((value) => !value)}
+              >
+                {showPassword ? <EyeOff size={16} strokeWidth={1.9} /> : <Eye size={16} strokeWidth={1.9} />}
+              </button>
             </div>
-            {copyStatus === "copied" && (
-              <p className="unlock-copy-status" role="status">已复制。只含阶段、时长和粗略网络状态。</p>
-            )}
-            {copyStatus === "failed" && (
-              <p className="unlock-copy-status" role="status">浏览器暂时不允许复制；摘要没有离开这台设备。</p>
-            )}
+            {passwordError && <p className="error-text" id="xmtp-unlock-password-error" role="alert">{passwordError}</p>}
+            {!creating && <p className="unlock-local-mark"><ShieldCheck size={13} strokeWidth={2} aria-hidden="true" />只在这台设备解开</p>}
           </div>
-        )}
 
-        {canReset && !confirmingReset && (
-          <button type="button" ref={resetLinkRef} className="unlock-reset-link" onClick={() => setConfirmingReset(true)}>
-            {interruptedMigration ? "无法恢复旧身份？重设这把房间锁" : "忘记口令？重设这把房间锁"}
-          </button>
-        )}
-        {canReset && confirmingReset && (
-          <div className="unlock-reset-panel">
-            <div className="ui-confirm">
-              <div>
-                <strong>高危操作：重设这把房间锁？</strong>
-                <p>重设后，这台设备上旧的加密聊天记录无法找回。</p>
-                <p>如果你是房间里唯一成员且没有其他已登录设备，重设后将无法重新进入原有加密对话，需要新建一个房间继续。</p>
-                <label htmlFor="xmtp-reset-confirmation">输入「重设」确认你已明白</label>
-                <input
-                  id="xmtp-reset-confirmation"
-                  ref={resetInputRef}
-                  className="input"
-                  type="text"
-                  value={resetConfirmation}
-                  onChange={(event) => {
-                    setResetConfirmation(event.target.value);
-                    if (event.target.value.trim() === RESET_CONFIRMATION_WORD) setResetError("");
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key !== "Enter" || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
-                    event.preventDefault();
-                    handleReset();
-                  }}
-                  placeholder="重设"
-                  aria-describedby={resetError ? "xmtp-reset-confirm-error" : undefined}
-                  aria-invalid={resetError ? true : undefined}
-                  aria-label="输入重设确认"
-                  autoComplete="off"
-                  disabled={pending}
-                />
-                {resetError && <p className="error-text" id="xmtp-reset-confirm-error" role="alert">{resetError}</p>}
-              </div>
+          {creating && (
+            <div className="unlock-field">
+              <label htmlFor="xmtp-unlock-confirm">确认口令</label>
+              <input
+                id="xmtp-unlock-confirm"
+                ref={confirmationInputRef}
+                className="input"
+                type={passwordType}
+                value={confirmation}
+                onChange={(e) => setConfirmation(e.target.value)}
+                placeholder="再输入一次"
+                aria-label="确认口令"
+                aria-describedby={confirmationError ? "xmtp-unlock-confirm-error" : undefined}
+                aria-invalid={confirmationError ? true : undefined}
+                autoComplete="new-password"
+                minLength={10}
+                required
+                disabled={pending}
+              />
+              {confirmationError && <p className="error-text" id="xmtp-unlock-confirm-error" role="alert">{confirmationError}</p>}
+            </div>
+          )}
+
+          {!pending && <p className="unlock-help">刷新页面后需要重新输入口令。</p>}
+
+          {workState.kind === "working" && activeStage && (
+            <FirstUnlockProgress stage={activeStage} slow={workState.offerRecovery} />
+          )}
+
+          {showFirstDraft && (
+            <div className="unlock-field unlock-first-draft">
+              <label htmlFor="xmtp-first-draft">等待时先写第一句话</label>
+              <textarea
+                id="xmtp-first-draft"
+                className="input"
+                rows={2}
+                value={waitingDraft}
+                onChange={(event) => updateWaitingDraft(event.target.value)}
+                placeholder="房间准备好后会自动放进输入框"
+                aria-label="等待时先写第一句话"
+              />
+              <p className="unlock-help">只保存在这台设备，不会发给平台。</p>
+            </div>
+          )}
+
+          {visibleError && (
+            <p className="error-text" id="xmtp-unlock-general-error" role="alert">
+              {visibleError}
+            </p>
+          )}
+          {notice && !visibleError && (
+            <p className="unlock-desc" role="status">
+              {notice}
+            </p>
+          )}
+          {showRecoveryActions && (
+            <div className="unlock-recovery">
               <div className="ui-confirm__actions">
-                <Button variant="secondary" size="sm" onClick={cancelReset}>取消</Button>
-                <Button variant="danger" size="sm" onClick={handleReset} disabled={resetConfirmation.trim() !== RESET_CONFIRMATION_WORD}>确认重设</Button>
+                <Button variant="secondary" size="sm" onClick={retryUnlock}>{recoveryCopy?.retryLabel ?? "重新尝试"}</Button>
+                <Button variant="ghost" size="sm" onClick={cancelUnlock}>取消并返回锁屏</Button>
+                <Button variant="ghost" size="sm" onClick={() => void copyDiagnostics()}>复制脱敏诊断信息</Button>
+              </div>
+              {copyStatus === "copied" && (
+                <p className="unlock-copy-status" role="status">已复制。只含阶段、时长和粗略网络状态。</p>
+              )}
+              {copyStatus === "failed" && (
+                <p className="unlock-copy-status" role="status">浏览器暂时不允许复制；摘要没有离开这台设备。</p>
+              )}
+            </div>
+          )}
+
+          {canReset && !confirmingReset && (
+            <button type="button" ref={resetLinkRef} className="unlock-reset-link" onClick={() => setConfirmingReset(true)}>
+              {interruptedMigration ? "无法恢复旧身份？重设这把房间锁" : "忘记口令？重设这把房间锁"}
+            </button>
+          )}
+          {canReset && confirmingReset && (
+            <div className="unlock-reset-panel">
+              <div className="ui-confirm">
+                <div>
+                  <strong>高危操作：重设这把房间锁？</strong>
+                  <p>重设后，这台设备上旧的加密聊天记录无法找回。</p>
+                  <p>如果你是房间里唯一成员且没有其他已登录设备，重设后将无法重新进入原有加密对话，需要新建一个房间继续。</p>
+                  <label htmlFor="xmtp-reset-confirmation">输入「重设」确认你已明白</label>
+                  <input
+                    id="xmtp-reset-confirmation"
+                    ref={resetInputRef}
+                    className="input"
+                    type="text"
+                    value={resetConfirmation}
+                    onChange={(event) => {
+                      setResetConfirmation(event.target.value);
+                      if (event.target.value.trim() === RESET_CONFIRMATION_WORD) setResetError("");
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key !== "Enter" || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+                      event.preventDefault();
+                      handleReset();
+                    }}
+                    placeholder="重设"
+                    aria-describedby={resetError ? "xmtp-reset-confirm-error" : undefined}
+                    aria-invalid={resetError ? true : undefined}
+                    aria-label="输入重设确认"
+                    autoComplete="off"
+                    disabled={pending}
+                  />
+                  {resetError && <p className="error-text" id="xmtp-reset-confirm-error" role="alert">{resetError}</p>}
+                </div>
+                <div className="ui-confirm__actions">
+                  <Button variant="secondary" size="sm" onClick={cancelReset}>取消</Button>
+                  <Button variant="danger" size="sm" onClick={handleReset} disabled={resetConfirmation.trim() !== RESET_CONFIRMATION_WORD}>确认重设</Button>
+                </div>
               </div>
             </div>
-          </div>
-        )}
+          )}
 
-        <button type="submit" className="btn btn-primary unlock-submit" disabled={pending}>
-          {pending ? "正在进入…" : creating ? "保存并进入" : "解锁"}
-        </button>
-      </form>
-    </Glass>
+          <button type="submit" className="btn btn-primary unlock-submit" disabled={pending}>
+            {pending ? "正在进入…" : creating ? "保存并进入" : "解锁"}
+          </button>
+        </form>
+      </Glass>
+    </div>
   );
 }
