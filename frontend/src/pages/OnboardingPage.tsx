@@ -1,21 +1,21 @@
 import { AppQueryProvider } from "../lib/appQueryClient";
 import "../components/ui/glisseCompat";
 import { useQueries, useQuery } from "@tanstack/react-query";
-import { useRef, useState, type FormEvent } from "react";
+import { lazy, Suspense, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Check, LayoutGrid, Link2 } from "lucide-react";
 import { ParlorMark } from "../components/BrandMark";
 import { Button } from "../components/ui/Button";
-import { AtmosphereWallpaper } from "../components/ui/AtmosphereWallpaper";
 import type { RoomPermissionMember } from "../hubContracts.generated";
 import { fetchRooms } from "../lib/api";
 import { apiJson } from "../lib/apiError";
 import { listRoomSeats } from "../lib/localHelper";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
-import { lazy, Suspense } from "react";
-const PracticeRoom = lazy(() => import("../components/PracticeRoom").then((m) => ({ default: m.PracticeRoom })));
 import { useAuthStore } from "../stores/authStore";
 import "../components/rooms/Rooms.css";
+
+const AtmosphereWallpaper = lazy(() => import("../components/ui/AtmosphereWallpaper").then((m) => ({ default: m.AtmosphereWallpaper })));
+const PracticeRoom = lazy(() => import("../components/PracticeRoom").then((m) => ({ default: m.PracticeRoom })));
 
 /** 解析用户粘贴的邀请链接（支持完整 URL 或 /rooms/:id?invite=... 路径），仅放行安全的站内房间路径。 */
 export function parseInviteLinkTarget(raw: string): string | null {
@@ -358,7 +358,7 @@ function OnboardingPageContent() {
   const progress = useOnboardingProgress();
   return (
     <div className="wb-onb-shell" data-glisse-backdrop="">
-      <AtmosphereWallpaper mode="quiet" seed="onboarding" />
+      <Suspense fallback={null}><AtmosphereWallpaper mode="quiet" seed="onboarding" /></Suspense>
       <header className="wb-onb-shell__top">
         <Link to="/home" className="wb-onb-shell__brand">
           <span className="wb-onb-shell__mark" aria-hidden="true">
