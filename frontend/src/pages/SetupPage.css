@@ -1,11 +1,30 @@
+.app-shell__main > .wb-setup-page {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  min-height: 100%;
+  margin-inline: 0;
+  padding: 36px max(24px, calc((100% - 640px) / 2)) 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.wb-setup-page > :not(.pd-atmo) {
+  position: relative;
+  z-index: 1;
+}
+
 .wb-setup-page .wb-setup-form input,
 .wb-setup-page .ui-button,
 .wb-setup-page a[href] {
-  min-height: 44px;
+  min-height: 40px;
 }
 
 .wb-setup-page .ui-glisse-button {
-  --lg-control-size: 44px;
+  --lg-control-size: 40px;
 }
 
 .wb-setup-page a[href] {
@@ -13,56 +32,223 @@
   align-items: center;
 }
 
-.wb-setup-card {
+.wb-setup-page .wb-setup-card {
   position: relative;
   isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   min-width: 0;
-  gap: 12px;
   padding: clamp(18px, 5vw, 32px);
-  border-radius: var(--r-xl);
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--ring-hair-strong);
 }
 
-.wb-setup-card > .agent-glass-backdrop {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
+.wb-setup-page .wb-setup-card h1 {
+  margin: 0;
+  color: var(--text-1);
 }
 
-.wb-setup-card > :not(.agent-glass-backdrop) {
-  position: relative;
-  z-index: 1;
+.wb-setup-page .wb-setup-card p {
+  margin: 0;
 }
 
-.wb-setup-card .wb-setup-room-name {
+.wb-setup-page .wb-setup-card .wb-setup-room-name {
   overflow-wrap: anywhere;
+  color: var(--text-1);
   font-weight: var(--fw-medium);
 }
 
-.wb-setup-form {
+.wb-setup-page .wb-setup-explainer {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--bg-subtle);
+  box-shadow: var(--ring-hair);
+}
+
+.wb-setup-page .wb-setup-form {
   display: grid;
   gap: 20px;
 }
 
-.wb-setup-form .wb-create-drawer__input {
-  width: 100%;
-  min-width: 0;
-  background: var(--bg-surface);
-  color: var(--text-1);
+.wb-setup-page .wb-create-drawer__field {
+  display: grid;
+  gap: 8px;
 }
 
-.wb-setup-form .wb-create-drawer__input::placeholder {
+.wb-setup-page .wb-create-drawer__label {
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+}
+
+.wb-setup-page .wb-setup-form .wb-create-drawer__input {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--bg-surface);
+  box-shadow: var(--ring-hair-strong);
+  color: var(--text-1);
+  transition: box-shadow var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
+}
+
+.wb-setup-page .wb-setup-form .wb-create-drawer__input:hover:not(:disabled):not(:focus) {
+  background: var(--bg-raised);
+}
+
+.wb-setup-page .wb-setup-form .wb-create-drawer__input::placeholder {
   color: var(--text-2);
   opacity: 1;
 }
 
-.wb-setup-form .ui-button--primary {
-  background: var(--accent);
+.wb-setup-page .wb-setup-form .wb-create-drawer__input:focus {
+  outline: none;
+  background: var(--bg-surface);
+  box-shadow: var(--focus-field);
+}
+
+.wb-setup-page .wb-setup-steps {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 2px 0;
+}
+
+.wb-setup-page .wb-setup-steps::before {
+  content: "";
+  position: absolute;
+  inset-block: 20px;
+  inset-inline-start: 15px;
+  width: 1px;
+  box-shadow: inset 0.5px 0 0 var(--border-2);
+}
+
+.wb-setup-page .wb-setup-step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 10px 8px 32px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.wb-setup-page .wb-setup-step::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 12px);
+  inset-inline-start: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--r-full);
+  background: var(--bg-surface);
+  box-shadow: var(--ring-hair);
+}
+
+.wb-setup-page .wb-setup-step svg,
+.wb-setup-page .wb-setup-step .ui-spinner {
+  position: absolute;
+  top: calc(50% - 8px);
+  inset-inline-start: 7px;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.wb-setup-page .wb-setup-step--done {
+  border: 0;
+  background: transparent;
+  color: var(--jade);
+}
+
+.wb-setup-page .wb-setup-step--failed {
+  border: 0;
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.wb-setup-page .wb-create-drawer__error {
+  margin: 0;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--danger-bg);
+  box-shadow: 0 0 0 0.5px var(--danger-border);
+  color: var(--danger);
+  font-size: var(--fs-sm);
+}
+
+.wb-setup-page .wb-setup-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.wb-setup-page .wb-setup-form .ui-button--primary {
+  background: var(--key-bg);
+  box-shadow: var(--key-shadow);
   color: var(--accent-fg);
 }
 
-.wb-setup-form .ui-button--primary:disabled {
-  background: var(--bg-surface);
+.wb-setup-page .wb-setup-form .ui-button--primary:hover:not(:disabled) {
+  background: var(--key-bg-hover);
+  color: var(--accent-fg);
+}
+
+.wb-setup-page .wb-setup-form .ui-button--primary:disabled {
+  background: var(--bg-subtle);
+  box-shadow: var(--ring-hair);
   color: var(--text-2);
   opacity: 1;
+}
+
+@media (max-width: 1023px) {
+  .wb-setup-page .wb-setup-form input,
+  .wb-setup-page .ui-button,
+  .wb-setup-page a[href],
+  .wb-setup-page .wb-setup-step {
+    min-height: 44px;
+  }
+
+  .wb-setup-page .ui-glisse-button {
+    --lg-control-size: 44px;
+  }
+}
+
+@media (max-width: 767px) {
+  .app-shell__main > .wb-setup-page {
+    padding: 20px 12px 44px;
+  }
+
+  .wb-setup-page .wb-setup-card {
+    padding: 18px;
+  }
+
+  .wb-setup-page .wb-setup-actions,
+  .wb-setup-page .wb-setup-actions .ui-button,
+  .wb-setup-page .wb-setup-actions a[href] {
+    width: 100%;
+  }
+
+  .wb-setup-page .wb-setup-actions .ui-button,
+  .wb-setup-page .wb-setup-actions a[href] {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wb-setup-page .wb-setup-form .wb-create-drawer__input {
+    transition: none;
+  }
 }

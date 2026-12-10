@@ -1,10 +1,10 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Check, KeyRound, Lock, MonitorSmartphone, ShieldCheck } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
-import { GlassCard } from "../components/ui/GlassCard";
 import { AppQueryProvider } from "../lib/appQueryClient";
 import { SignOutOtherBrowsersDialog } from "../components/layout/SignOutOtherBrowsersDialog";
 import { lazy, Suspense } from "react";
+const AtmosphereWallpaper = lazy(() => import("../components/ui/AtmosphereWallpaper").then((m) => ({ default: m.AtmosphereWallpaper })));
 const RecoveryDrill = lazy(() => import("../components/RecoveryDrill").then((m) => ({ default: m.RecoveryDrill })));
 const PairedDevices = lazy(() => import("../components/agents/PairedDevices").then((m) => ({ default: m.PairedDevices })));
 import { Avatar } from "../components/ui/Avatar";
@@ -19,7 +19,6 @@ import {
   resetLocalXmtpIdentity,
 } from "../lib/xmtpLocalIdentity";
 import { useAuthStore } from "../stores/authStore";
-import "../styles-workspace.css";
 import "./SettingsPage.css";
 
 const RESET_WORD = "重设";
@@ -187,6 +186,7 @@ function SettingsPageContent() {
   return (
     <AppShell>
       <div className="settings-page">
+        <Suspense fallback={null}><AtmosphereWallpaper mode="quiet" seed="settings" /></Suspense>
         <header className="settings-page__head">
           <div>
             <h1>设置</h1>
@@ -196,16 +196,16 @@ function SettingsPageContent() {
 
         <div className="settings-layout">
           <div className="settings-layout__identity">
-            <GlassCard className="settings-card settings-profile" aria-labelledby="settings-profile-title">
+            <section className="settings-card settings-profile pd-card" aria-labelledby="settings-profile-title">
               <Avatar actor="me" name={name} size="lg" />
               <div className="settings-profile__copy">
                 <h2 id="settings-profile-title">{name}</h2>
                 <p>账号名：{user?.username || "未知"}</p>
                 {user?.email ? <p>邮箱：{user.email}</p> : <p>未绑定邮箱</p>}
               </div>
-            </GlassCard>
+            </section>
 
-            <GlassCard className="settings-card" aria-labelledby="settings-theme-title">
+            <section className="settings-card pd-card" aria-labelledby="settings-theme-title">
               <div className="settings-card__head">
                 <div>
                   <h2 id="settings-theme-title">外观</h2>
@@ -230,11 +230,11 @@ function SettingsPageContent() {
                   </label>
                 ))}
               </div>
-            </GlassCard>
+            </section>
           </div>
 
           <div className="settings-layout__security">
-            <GlassCard className="settings-card settings-password-card" aria-labelledby="settings-password-title">
+            <section className="settings-card settings-password-card pd-card" aria-labelledby="settings-password-title">
               <div className="settings-card__head">
                 <div>
                   <h2 id="settings-password-title"><Lock size={17} aria-hidden="true" />登录密码</h2>
@@ -279,10 +279,10 @@ function SettingsPageContent() {
                   <Button type="submit" loading={passwordBusy}>保存新密码</Button>
                 </div>
               </form>
-            </GlassCard>
+            </section>
 
             <div className="settings-security-stack">
-              <GlassCard className="settings-card" aria-labelledby="settings-encryption-title">
+              <section className="settings-card pd-card" aria-labelledby="settings-encryption-title">
                 <div className="settings-card__head">
                   <div>
                     <h2 id="settings-encryption-title"><KeyRound size={17} aria-hidden="true" />加密恢复</h2>
@@ -335,9 +335,9 @@ function SettingsPageContent() {
                     </div>
                   </div>
                 )}
-              </GlassCard>
+              </section>
 
-              <GlassCard className="settings-card" aria-labelledby="settings-sessions-title">
+              <section className="settings-card pd-card" aria-labelledby="settings-sessions-title">
                 <div className="settings-card__head">
                   <div>
                     <h2 id="settings-sessions-title"><MonitorSmartphone size={17} aria-hidden="true" />登录设备（我的设备）</h2>
@@ -357,7 +357,7 @@ function SettingsPageContent() {
                     </span>
                   )}
                 </div>
-              </GlassCard>
+              </section>
             </div>
           </div>
         </div>
