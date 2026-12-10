@@ -27812,6 +27812,706 @@
       "path": "frontend/src/lib/localHelper.ts",
       "meaning": "listAgentIntegrations guards the discovery/join boundary (B234)",
       "found": true
+    },
+    {
+      "id": "m81.consentbeacon.normalize-risk",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/consentCardView.ts",
+      "meaning": "W133D consent boundary for normalizeRisk: only low/medium/high survive, else fallback (workers/xmtp-member/src/consentCardView.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.expiry-missing-once",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/consentCardView.ts",
+      "meaning": "W133D consent boundary for humanizeExpiry missing expiry (workers/xmtp-member/src/consentCardView.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.expiry-nonfinite-once",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/consentCardView.ts",
+      "meaning": "W133D consent boundary for humanizeExpiry nonfinite expiry (workers/xmtp-member/src/consentCardView.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.expiry-expired-honest",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/consentCardView.ts",
+      "meaning": "W133D consent boundary for humanizeExpiry expired label (workers/xmtp-member/src/consentCardView.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.expiry-sixty-once",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/consentCardView.ts",
+      "meaning": "W133D consent boundary for humanizeExpiry sixty-second once (workers/xmtp-member/src/consentCardView.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.unknown-scope-fallback",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/consentCardView.ts",
+      "meaning": "W133D consent boundary for consentCardView unknown scope fallback (workers/xmtp-member/src/consentCardView.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.can-revoke-approved-only",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/consentCardView.ts",
+      "meaning": "W133D consent boundary for consentCardView canRevoke approved only (workers/xmtp-member/src/consentCardView.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.allow-bulk-not-high",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/consentCardView.ts",
+      "meaning": "W133D consent boundary for consentCardView allowBulk high-risk ban (workers/xmtp-member/src/consentCardView.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.purpose-empty-fallback",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/consentCardView.ts",
+      "meaning": "W133D consent boundary for consentCardView empty purpose fallback (workers/xmtp-member/src/consentCardView.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.mask-secret-short",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/consentCardView.ts",
+      "meaning": "W133D consent boundary for maskSecretValue short secret mask (workers/xmtp-member/src/consentCardView.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.glyphs-closed-enum",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "W133D beacon boundary for POINTER_GLYPHS closed enum (workers/xmtp-member/src/pointerBeacon.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.build-bad-message-id",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "W133D beacon boundary for buildPointerBeacon bad message id (workers/xmtp-member/src/pointerBeacon.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.build-bad-conv-seq",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "W133D beacon boundary for buildPointerBeacon bad conv seq (workers/xmtp-member/src/pointerBeacon.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.build-bad-glyph",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "W133D beacon boundary for buildPointerBeacon bad glyph (workers/xmtp-member/src/pointerBeacon.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.build-glyph-only-reaction",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "W133D beacon boundary for buildPointerBeacon glyph only for reaction (workers/xmtp-member/src/pointerBeacon.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.build-bad-recipient",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "W133D beacon boundary for buildPointerBeacon bad recipient (workers/xmtp-member/src/pointerBeacon.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.build-bad-request-id",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "W133D beacon boundary for buildPointerBeacon bad request id (workers/xmtp-member/src/pointerBeacon.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.decode-nonstring-null",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "W133D beacon boundary for decodePointerBeacon nonstring null (workers/xmtp-member/src/pointerBeacon.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.decode-wrong-kind-null",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "W133D beacon boundary for decodePointerBeacon wrong kind null (workers/xmtp-member/src/pointerBeacon.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.consentbeacon.reducer-not-member",
+      "model": "wave138a-consent-beacon-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "W133D beacon boundary for PointerBeaconReducer not_member drop (workers/xmtp-member/src/pointerBeacon.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.device-label-nonstring",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/helper/pairingInstall.ts",
+      "meaning": "W133D pairing boundary for validateDeviceLabel nonstring (workers/xmtp-member/src/helper/pairingInstall.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.device-label-empty",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/helper/pairingInstall.ts",
+      "meaning": "W133D pairing boundary for validateDeviceLabel empty trimmed (workers/xmtp-member/src/helper/pairingInstall.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.device-label-codepoint-cap",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/helper/pairingInstall.ts",
+      "meaning": "W133D pairing boundary for validateDeviceLabel codepoint cap (workers/xmtp-member/src/helper/pairingInstall.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.device-label-control-chars",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/helper/pairingInstall.ts",
+      "meaning": "W133D pairing boundary for validateDeviceLabel control chars (workers/xmtp-member/src/helper/pairingInstall.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.device-label-max24",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/helper/pairingInstall.ts",
+      "meaning": "W133D pairing boundary for MAX_DEVICE_LABEL_CHARS 24 (workers/xmtp-member/src/helper/pairingInstall.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.install-empty-artifact-skip",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/helper/pairingInstall.ts",
+      "meaning": "W133D pairing boundary for resolveInstallArtifact empty artifact skip (workers/xmtp-member/src/helper/pairingInstall.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.heartbeat-interval-30",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/helper/trayState.ts",
+      "meaning": "W133D tray boundary for HEARTBEAT_INTERVAL_SECONDS 30 (workers/xmtp-member/src/helper/trayState.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.offline-threshold-triple",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/helper/trayState.ts",
+      "meaning": "W133D tray boundary for offline threshold triple heartbeat (workers/xmtp-member/src/helper/trayState.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.pending-clamped-floor",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/helper/trayState.ts",
+      "meaning": "W133D tray boundary for deriveTrayState pending clamped floor (workers/xmtp-member/src/helper/trayState.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.offline-nonfinite-or-stale",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/helper/trayState.ts",
+      "meaning": "W133D tray boundary for deriveTrayState offline nonfinite or stale (workers/xmtp-member/src/helper/trayState.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.needs-you-badges-pending",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/helper/trayState.ts",
+      "meaning": "W133D tray boundary for deriveTrayState needs_you badges pending (workers/xmtp-member/src/helper/trayState.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.paused-over-working",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/helper/trayState.ts",
+      "meaning": "W133D tray boundary for deriveTrayState paused over working (workers/xmtp-member/src/helper/trayState.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.beacon-broadcast-to-star",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W133D envelope boundary for pointer_beacon broadcast recipient (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.beacon-kind-closed",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W133D envelope boundary for pointer_beacon kind closed set (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.beacon-message-id-shape",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W133D envelope boundary for pointer_beacon message id shape (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.beacon-reaction-exact-keys",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W133D envelope boundary for pointer_beacon reaction exact keys no plaintext (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.beacon-branch",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "W133D handleEnvelope boundary for pointer_beacon branch (workers/xmtp-member/src/handleEnvelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.beacon-deps-missing-invalid",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "W133D handleEnvelope boundary for pointer_beacon missing reducer invalid (workers/xmtp-member/src/handleEnvelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.beacon-applied-ledger",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "W133D handleEnvelope boundary for pointer_beacon applied ledger (workers/xmtp-member/src/handleEnvelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.pairingtray.beacon-duplicate-shortcircuit",
+      "model": "wave138a-pairing-tray-boundary",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "W133D handleEnvelope boundary for pointer_beacon duplicate shortcircuit (workers/xmtp-member/src/handleEnvelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.lock-rooms-sorted-deduped",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "W127B lockorder boundary for _lock_checkpoint_rooms sorted deduped rooms (backend/app/activity/service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.lock-rooms-sorted-delegate",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "W127B lockorder boundary for _lock_rooms_sorted canonical delegate (backend/app/activity/service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.batch-events-lock-order",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "W127B lockorder boundary for batch events room sorted lock (backend/app/activity/service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.batch-checkpoints-lock-order",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "W127B lockorder boundary for batch checkpoints room lock (backend/app/activity/service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.checkpoint-signer-unauthorized",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "W127B lockorder boundary for checkpoint signer unauthorized helper (backend/app/activity/service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.preload-keys-sorted",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "W127B lockorder boundary for _preload_checkpoint_states sorted keys (backend/app/activity/service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.preload-max-seq",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "W127B lockorder boundary for preload max_seq from by_seq (backend/app/activity/service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.ingest-state-max-update",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "W127B lockorder boundary for ingest state max_seq monotone update (backend/app/activity/service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.checkpoint-identical-duplicate",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "W127B lockorder boundary for identical checkpoint idempotent duplicate (backend/app/activity/service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.event-room-mismatch-403",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "W127B lockorder boundary for event room_id path mismatch 403 (backend/app/activity/service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.redis-connect-lock-singleflight",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "W127B security boundary for redis connect singleflight lock (backend/app/core/security.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.redis-generation-increment",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "W127B security boundary for redis generation invalidation increment (backend/app/core/security.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.agent-token-ttl-cap",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "W127B security boundary for agent token ttl capped by max (backend/app/core/security.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.missing-session-id",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "W127B security boundary for missing session id fail closed (backend/app/core/security.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.timings-copy-under-lock",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "W127B observability boundary for timings copy under lock (backend/app/core/observability.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.timings-sorted-samples",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "W127B observability boundary for timings sorted samples (backend/app/core/observability.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.timings-p95-bounded-index",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "W127B observability boundary for timings p95 bounded index (backend/app/core/observability.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.file-reconcile-sleep-floor",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "W127B main boundary for file reconcile sleep floor 60 (backend/app/main.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.file-reconcile-task-create",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "W127B main boundary for file reconcile task create (backend/app/main.py)",
+      "found": true
+    },
+    {
+      "id": "m81.lockorder.file-reconcile-cancel-await",
+      "model": "wave138a-lockorder-redaction-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "W127B main boundary for file reconcile cancel on shutdown (backend/app/main.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.token-default-page1",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W127B cursor boundary for list token default page one (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.token-decode-fail-reset",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W127B cursor boundary for list bad page token reset (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.list-limit-cap-1000",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W127B cursor boundary for list limit cap 1000 (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.token-status-fallback",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W127B cursor boundary for list token status fallback (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.token-context-fallback",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W127B cursor boundary for list token context fallback (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.has-more-probe-exact",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W127B cursor boundary for list has_more exact probe (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.next-page-token-b64",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W127B cursor boundary for list next page token opaque cursor (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.events-seq-limit-clamp",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W127B cursor boundary for task events seq order limit clamp (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.tasks-stable-order",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W127B cursor boundary for list_tasks stable created/id desc order (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.room-tasks-stable-order",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W127B cursor boundary for list_room_tasks stable order (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.expiry-batch-limit",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W127B cursor boundary for expire_stale_tasks batch limit (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.approval-status-validate",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W127B cursor boundary for invalid approval-linked task status (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.bootstrap-encrypted-transport",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "W127B bootstrap boundary for encrypted_transport xmtp detection (backend/app/api/room_bootstrap.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.bootstrap-task-query-literal-empty",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "W127B bootstrap redaction boundary for XMTP task query literal empty (backend/app/api/room_bootstrap.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.bootstrap-query-redacted-response",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "W127B bootstrap redaction boundary for XMTP query redacted in response (backend/app/api/room_bootstrap.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.bootstrap-result-redacted-response",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "W127B bootstrap redaction boundary for XMTP result redacted in response (backend/app/api/room_bootstrap.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.search-retention-single-capture",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "W127B search boundary for single retention cutoff capture (backend/app/api/search.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.search-filter-uses-cutoff",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "W127B search boundary for filter uses single cutoff (backend/app/api/search.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.search-xmtp-zero-body",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "W127B search boundary for XMTP room zero body results (backend/app/api/search.py)",
+      "found": true
+    },
+    {
+      "id": "m81.cursorboot.search-pattern-escaped",
+      "model": "wave138a-cursor-bootstrap-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "W127B search boundary for LIKE pattern from escaped query (backend/app/api/search.py)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.b210-username-final-verdict",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "backend/app/agent/service.py",
+      "meaning": "B210 remaining boundary for find_username_matches final Python verdict (backend/app/agent/service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.b211-agent-identity-conflict",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "backend/app/api/invites_identity.py",
+      "meaning": "B211 remaining boundary for _get_or_create_xmtp_agent identity conflict (backend/app/api/invites_identity.py)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.b214-storable-username-length",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "B214 remaining boundary for _validate_storable_username length gate (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.b216-register-rate-limit",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "B216 remaining boundary for register_with_email rate limit (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.b219-listener-idle-connection",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "backend/app/chat/pg_wakeup.py",
+      "meaning": "B219 remaining boundary for _listen_loop idle private connection (backend/app/chat/pg_wakeup.py)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.b223-series-key-sorted-cap",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "B223 remaining boundary for _series_key sorted label cap three (backend/app/core/observability.py)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.b226-helper-token-digest",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "backend/app/helper/service_common.py",
+      "meaning": "B226 remaining boundary for _find_helper_by_token digest compare (backend/app/helper/service_common.py)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.b227-room-access-none-none",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "B227 remaining boundary for get_room_access missing row none pair (backend/app/permissions/service.py)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.b229-strict-hub-origin",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "B229 remaining boundary for strictHubOrigin invalid hub origin (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.b230-toml-server-name",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "workers/xmtp-member/src/configWrite/tomlConfig.ts",
+      "meaning": "B230 remaining boundary for upsertTomlServer server name shape (workers/xmtp-member/src/configWrite/tomlConfig.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.b231-match-outgoing-wrong-responder",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "B231 remaining boundary for matchOutgoing wrong responder (workers/xmtp-member/src/handleEnvelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.owner-receipt-revoke-label",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "W133D ownerConsole boundary for receiptLine revoke label honesty (workers/xmtp-member/src/ownerConsole.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.owner-consent-views-map",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "W133D ownerConsole boundary for consent_views map with receipt (workers/xmtp-member/src/ownerConsole.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.workstate-epoch-seq-paired",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "spillover boundary for work_state epoch seq paired supply (backend/app/helper/work_state.py)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.workstate-idle-no-updated-at",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "spillover boundary for work_state idle records no updated_at (backend/app/helper/work_state.py)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.workstate-invalid-state",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "spillover boundary for work_state invalid state reject (backend/app/helper/work_state.py)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.outbox-now-nonfinite-zero",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "workers/xmtp-member/src/outboxRetry.ts",
+      "meaning": "spillover boundary for outboxRetry monotonicNow nonfinite zero (workers/xmtp-member/src/outboxRetry.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.outbox-highwater-monotone",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "workers/xmtp-member/src/outboxRetry.ts",
+      "meaning": "spillover boundary for outboxRetry highwater monotone clock (workers/xmtp-member/src/outboxRetry.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.outbox-canrun-retry-gate",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "workers/xmtp-member/src/outboxRetry.ts",
+      "meaning": "spillover boundary for outboxRetry canRun retry gate (workers/xmtp-member/src/outboxRetry.ts)",
+      "found": true
+    },
+    {
+      "id": "m81.backlog.outbox-success-resets-retry",
+      "model": "wave138a-backlog-remaining-boundary",
+      "path": "workers/xmtp-member/src/outboxRetry.ts",
+      "meaning": "spillover boundary for outboxRetry success resets retryAt (workers/xmtp-member/src/outboxRetry.ts)",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -95921,6 +96621,1306 @@
       "shortest_counterexample": "1. commit the modeled Wave 137A crossrepo-a2a-config boundary  →  model80[crossrepo-a2a-config-b234-listagentintegrations, facts=('guard-broken:crossrepo-a2a-config-b234-listagentintegrations', 'risk:listagentintegrations-boundary-broken'), outcome=mutation]\nviolation-state: model80[crossrepo-a2a-config-b234-listagentintegrations, facts=('guard-broken:crossrepo-a2a-config-b234-listagentintegrations', 'risk:listagentintegrations-boundary-broken'), outcome=mutation]",
       "counterexample_actions": [
         "commit the modeled Wave 137A crossrepo-a2a-config boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary/consent-beacon-normalize-risk-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D consent boundary for normalizeRisk: only low/medium/high survive, else fallback: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A consent-beacon boundary  →  model81[consent-beacon-normalize-risk, facts=('guard-broken:consent-beacon-normalize-risk', 'risk:consent-beacon-boundary-broken'), outcome=mutation]\nviolation-state: model81[consent-beacon-normalize-risk, facts=('guard-broken:consent-beacon-normalize-risk', 'risk:consent-beacon-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A consent-beacon boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary/consent-beacon-expiry-missing-once-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D consent boundary for humanizeExpiry missing expiry: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A consent-beacon boundary  →  model81[consent-beacon-expiry-missing-once, facts=('guard-broken:consent-beacon-expiry-missing-once', 'risk:consent-beacon-boundary-broken'), outcome=mutation]\nviolation-state: model81[consent-beacon-expiry-missing-once, facts=('guard-broken:consent-beacon-expiry-missing-once', 'risk:consent-beacon-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A consent-beacon boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary/consent-beacon-expiry-nonfinite-once-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D consent boundary for humanizeExpiry nonfinite expiry: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A consent-beacon boundary  →  model81[consent-beacon-expiry-nonfinite-once, facts=('guard-broken:consent-beacon-expiry-nonfinite-once', 'risk:consent-beacon-boundary-broken'), outcome=mutation]\nviolation-state: model81[consent-beacon-expiry-nonfinite-once, facts=('guard-broken:consent-beacon-expiry-nonfinite-once', 'risk:consent-beacon-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A consent-beacon boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary/consent-beacon-expiry-expired-honest-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D consent boundary for humanizeExpiry expired label: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A consent-beacon boundary  →  model81[consent-beacon-expiry-expired-honest, facts=('guard-broken:consent-beacon-expiry-expired-honest', 'risk:consent-beacon-boundary-broken'), outcome=mutation]\nviolation-state: model81[consent-beacon-expiry-expired-honest, facts=('guard-broken:consent-beacon-expiry-expired-honest', 'risk:consent-beacon-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A consent-beacon boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary/consent-beacon-expiry-sixty-once-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D consent boundary for humanizeExpiry sixty-second once: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A consent-beacon boundary  →  model81[consent-beacon-expiry-sixty-once, facts=('guard-broken:consent-beacon-expiry-sixty-once', 'risk:consent-beacon-boundary-broken'), outcome=mutation]\nviolation-state: model81[consent-beacon-expiry-sixty-once, facts=('guard-broken:consent-beacon-expiry-sixty-once', 'risk:consent-beacon-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A consent-beacon boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary/consent-beacon-unknown-scope-fallback-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D consent boundary for consentCardView unknown scope fallback: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A consent-beacon boundary  →  model81[consent-beacon-unknown-scope-fallback, facts=('guard-broken:consent-beacon-unknown-scope-fallback', 'risk:consent-beacon-boundary-broken'), outcome=mutation]\nviolation-state: model81[consent-beacon-unknown-scope-fallback, facts=('guard-broken:consent-beacon-unknown-scope-fallback', 'risk:consent-beacon-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A consent-beacon boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary/consent-beacon-can-revoke-approved-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D consent boundary for consentCardView canRevoke approved only: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A consent-beacon boundary  →  model81[consent-beacon-can-revoke-approved-only, facts=('guard-broken:consent-beacon-can-revoke-approved-only', 'risk:consent-beacon-boundary-broken'), outcome=mutation]\nviolation-state: model81[consent-beacon-can-revoke-approved-only, facts=('guard-broken:consent-beacon-can-revoke-approved-only', 'risk:consent-beacon-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A consent-beacon boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary/consent-beacon-allow-bulk-not-high-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D consent boundary for consentCardView allowBulk high-risk ban: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A consent-beacon boundary  →  model81[consent-beacon-allow-bulk-not-high, facts=('guard-broken:consent-beacon-allow-bulk-not-high', 'risk:consent-beacon-boundary-broken'), outcome=mutation]\nviolation-state: model81[consent-beacon-allow-bulk-not-high, facts=('guard-broken:consent-beacon-allow-bulk-not-high', 'risk:consent-beacon-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A consent-beacon boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary/consent-beacon-purpose-empty-fallback-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D consent boundary for consentCardView empty purpose fallback: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A consent-beacon boundary  →  model81[consent-beacon-purpose-empty-fallback, facts=('guard-broken:consent-beacon-purpose-empty-fallback', 'risk:consent-beacon-boundary-broken'), outcome=mutation]\nviolation-state: model81[consent-beacon-purpose-empty-fallback, facts=('guard-broken:consent-beacon-purpose-empty-fallback', 'risk:consent-beacon-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A consent-beacon boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary/consent-beacon-mask-secret-short-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D consent boundary for maskSecretValue short secret mask: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A consent-beacon boundary  →  model81[consent-beacon-mask-secret-short, facts=('guard-broken:consent-beacon-mask-secret-short', 'risk:consent-beacon-boundary-broken'), outcome=mutation]\nviolation-state: model81[consent-beacon-mask-secret-short, facts=('guard-broken:consent-beacon-mask-secret-short', 'risk:consent-beacon-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A consent-beacon boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary/consent-beacon-glyphs-closed-enum-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D beacon boundary for POINTER_GLYPHS closed enum: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A consent-beacon boundary  →  model81[consent-beacon-glyphs-closed-enum, facts=('guard-broken:consent-beacon-glyphs-closed-enum', 'risk:consent-beacon-boundary-broken'), outcome=mutation]\nviolation-state: model81[consent-beacon-glyphs-closed-enum, facts=('guard-broken:consent-beacon-glyphs-closed-enum', 'risk:consent-beacon-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A consent-beacon boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary/consent-beacon-build-bad-message-id-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D beacon boundary for buildPointerBeacon bad message id: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A consent-beacon boundary  →  model81[consent-beacon-build-bad-message-id, facts=('guard-broken:consent-beacon-build-bad-message-id', 'risk:consent-beacon-boundary-broken'), outcome=mutation]\nviolation-state: model81[consent-beacon-build-bad-message-id, facts=('guard-broken:consent-beacon-build-bad-message-id', 'risk:consent-beacon-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A consent-beacon boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary/consent-beacon-build-bad-conv-seq-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D beacon boundary for buildPointerBeacon bad conv seq: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A consent-beacon boundary  →  model81[consent-beacon-build-bad-conv-seq, facts=('guard-broken:consent-beacon-build-bad-conv-seq', 'risk:consent-beacon-boundary-broken'), outcome=mutation]\nviolation-state: model81[consent-beacon-build-bad-conv-seq, facts=('guard-broken:consent-beacon-build-bad-conv-seq', 'risk:consent-beacon-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A consent-beacon boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary/consent-beacon-build-bad-glyph-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D beacon boundary for buildPointerBeacon bad glyph: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A consent-beacon boundary  →  model81[consent-beacon-build-bad-glyph, facts=('guard-broken:consent-beacon-build-bad-glyph', 'risk:consent-beacon-boundary-broken'), outcome=mutation]\nviolation-state: model81[consent-beacon-build-bad-glyph, facts=('guard-broken:consent-beacon-build-bad-glyph', 'risk:consent-beacon-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A consent-beacon boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary/consent-beacon-build-glyph-only-reaction-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D beacon boundary for buildPointerBeacon glyph only for reaction: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A consent-beacon boundary  →  model81[consent-beacon-build-glyph-only-reaction, facts=('guard-broken:consent-beacon-build-glyph-only-reaction', 'risk:consent-beacon-boundary-broken'), outcome=mutation]\nviolation-state: model81[consent-beacon-build-glyph-only-reaction, facts=('guard-broken:consent-beacon-build-glyph-only-reaction', 'risk:consent-beacon-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A consent-beacon boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary/consent-beacon-build-bad-recipient-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D beacon boundary for buildPointerBeacon bad recipient: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A consent-beacon boundary  →  model81[consent-beacon-build-bad-recipient, facts=('guard-broken:consent-beacon-build-bad-recipient', 'risk:consent-beacon-boundary-broken'), outcome=mutation]\nviolation-state: model81[consent-beacon-build-bad-recipient, facts=('guard-broken:consent-beacon-build-bad-recipient', 'risk:consent-beacon-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A consent-beacon boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary/consent-beacon-build-bad-request-id-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D beacon boundary for buildPointerBeacon bad request id: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A consent-beacon boundary  →  model81[consent-beacon-build-bad-request-id, facts=('guard-broken:consent-beacon-build-bad-request-id', 'risk:consent-beacon-boundary-broken'), outcome=mutation]\nviolation-state: model81[consent-beacon-build-bad-request-id, facts=('guard-broken:consent-beacon-build-bad-request-id', 'risk:consent-beacon-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A consent-beacon boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary/consent-beacon-decode-nonstring-null-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D beacon boundary for decodePointerBeacon nonstring null: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A consent-beacon boundary  →  model81[consent-beacon-decode-nonstring-null, facts=('guard-broken:consent-beacon-decode-nonstring-null', 'risk:consent-beacon-boundary-broken'), outcome=mutation]\nviolation-state: model81[consent-beacon-decode-nonstring-null, facts=('guard-broken:consent-beacon-decode-nonstring-null', 'risk:consent-beacon-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A consent-beacon boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary/consent-beacon-decode-wrong-kind-null-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D beacon boundary for decodePointerBeacon wrong kind null: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A consent-beacon boundary  →  model81[consent-beacon-decode-wrong-kind-null, facts=('guard-broken:consent-beacon-decode-wrong-kind-null', 'risk:consent-beacon-boundary-broken'), outcome=mutation]\nviolation-state: model81[consent-beacon-decode-wrong-kind-null, facts=('guard-broken:consent-beacon-decode-wrong-kind-null', 'risk:consent-beacon-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A consent-beacon boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-consent-beacon-boundary/consent-beacon-reducer-not-member-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D beacon boundary for PointerBeaconReducer not_member drop: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A consent-beacon boundary  →  model81[consent-beacon-reducer-not-member, facts=('guard-broken:consent-beacon-reducer-not-member', 'risk:consent-beacon-boundary-broken'), outcome=mutation]\nviolation-state: model81[consent-beacon-reducer-not-member, facts=('guard-broken:consent-beacon-reducer-not-member', 'risk:consent-beacon-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A consent-beacon boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary/pairing-tray-device-label-nonstring-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D pairing boundary for validateDeviceLabel nonstring: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A pairing-tray boundary  →  model81[pairing-tray-device-label-nonstring, facts=('guard-broken:pairing-tray-device-label-nonstring', 'risk:pairing-tray-boundary-broken'), outcome=mutation]\nviolation-state: model81[pairing-tray-device-label-nonstring, facts=('guard-broken:pairing-tray-device-label-nonstring', 'risk:pairing-tray-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A pairing-tray boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary/pairing-tray-device-label-empty-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D pairing boundary for validateDeviceLabel empty trimmed: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A pairing-tray boundary  →  model81[pairing-tray-device-label-empty, facts=('guard-broken:pairing-tray-device-label-empty', 'risk:pairing-tray-boundary-broken'), outcome=mutation]\nviolation-state: model81[pairing-tray-device-label-empty, facts=('guard-broken:pairing-tray-device-label-empty', 'risk:pairing-tray-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A pairing-tray boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary/pairing-tray-device-label-codepoint-cap-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D pairing boundary for validateDeviceLabel codepoint cap: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A pairing-tray boundary  →  model81[pairing-tray-device-label-codepoint-cap, facts=('guard-broken:pairing-tray-device-label-codepoint-cap', 'risk:pairing-tray-boundary-broken'), outcome=mutation]\nviolation-state: model81[pairing-tray-device-label-codepoint-cap, facts=('guard-broken:pairing-tray-device-label-codepoint-cap', 'risk:pairing-tray-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A pairing-tray boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary/pairing-tray-device-label-control-chars-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D pairing boundary for validateDeviceLabel control chars: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A pairing-tray boundary  →  model81[pairing-tray-device-label-control-chars, facts=('guard-broken:pairing-tray-device-label-control-chars', 'risk:pairing-tray-boundary-broken'), outcome=mutation]\nviolation-state: model81[pairing-tray-device-label-control-chars, facts=('guard-broken:pairing-tray-device-label-control-chars', 'risk:pairing-tray-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A pairing-tray boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary/pairing-tray-device-label-max24-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D pairing boundary for MAX_DEVICE_LABEL_CHARS 24: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A pairing-tray boundary  →  model81[pairing-tray-device-label-max24, facts=('guard-broken:pairing-tray-device-label-max24', 'risk:pairing-tray-boundary-broken'), outcome=mutation]\nviolation-state: model81[pairing-tray-device-label-max24, facts=('guard-broken:pairing-tray-device-label-max24', 'risk:pairing-tray-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A pairing-tray boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary/pairing-tray-install-empty-artifact-skip-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D pairing boundary for resolveInstallArtifact empty artifact skip: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A pairing-tray boundary  →  model81[pairing-tray-install-empty-artifact-skip, facts=('guard-broken:pairing-tray-install-empty-artifact-skip', 'risk:pairing-tray-boundary-broken'), outcome=mutation]\nviolation-state: model81[pairing-tray-install-empty-artifact-skip, facts=('guard-broken:pairing-tray-install-empty-artifact-skip', 'risk:pairing-tray-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A pairing-tray boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary/pairing-tray-heartbeat-interval-30-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D tray boundary for HEARTBEAT_INTERVAL_SECONDS 30: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A pairing-tray boundary  →  model81[pairing-tray-heartbeat-interval-30, facts=('guard-broken:pairing-tray-heartbeat-interval-30', 'risk:pairing-tray-boundary-broken'), outcome=mutation]\nviolation-state: model81[pairing-tray-heartbeat-interval-30, facts=('guard-broken:pairing-tray-heartbeat-interval-30', 'risk:pairing-tray-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A pairing-tray boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary/pairing-tray-offline-threshold-triple-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D tray boundary for offline threshold triple heartbeat: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A pairing-tray boundary  →  model81[pairing-tray-offline-threshold-triple, facts=('guard-broken:pairing-tray-offline-threshold-triple', 'risk:pairing-tray-boundary-broken'), outcome=mutation]\nviolation-state: model81[pairing-tray-offline-threshold-triple, facts=('guard-broken:pairing-tray-offline-threshold-triple', 'risk:pairing-tray-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A pairing-tray boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary/pairing-tray-pending-clamped-floor-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D tray boundary for deriveTrayState pending clamped floor: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A pairing-tray boundary  →  model81[pairing-tray-pending-clamped-floor, facts=('guard-broken:pairing-tray-pending-clamped-floor', 'risk:pairing-tray-boundary-broken'), outcome=mutation]\nviolation-state: model81[pairing-tray-pending-clamped-floor, facts=('guard-broken:pairing-tray-pending-clamped-floor', 'risk:pairing-tray-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A pairing-tray boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary/pairing-tray-offline-nonfinite-or-stale-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D tray boundary for deriveTrayState offline nonfinite or stale: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A pairing-tray boundary  →  model81[pairing-tray-offline-nonfinite-or-stale, facts=('guard-broken:pairing-tray-offline-nonfinite-or-stale', 'risk:pairing-tray-boundary-broken'), outcome=mutation]\nviolation-state: model81[pairing-tray-offline-nonfinite-or-stale, facts=('guard-broken:pairing-tray-offline-nonfinite-or-stale', 'risk:pairing-tray-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A pairing-tray boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary/pairing-tray-needs-you-badges-pending-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D tray boundary for deriveTrayState needs_you badges pending: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A pairing-tray boundary  →  model81[pairing-tray-needs-you-badges-pending, facts=('guard-broken:pairing-tray-needs-you-badges-pending', 'risk:pairing-tray-boundary-broken'), outcome=mutation]\nviolation-state: model81[pairing-tray-needs-you-badges-pending, facts=('guard-broken:pairing-tray-needs-you-badges-pending', 'risk:pairing-tray-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A pairing-tray boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary/pairing-tray-paused-over-working-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D tray boundary for deriveTrayState paused over working: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A pairing-tray boundary  →  model81[pairing-tray-paused-over-working, facts=('guard-broken:pairing-tray-paused-over-working', 'risk:pairing-tray-boundary-broken'), outcome=mutation]\nviolation-state: model81[pairing-tray-paused-over-working, facts=('guard-broken:pairing-tray-paused-over-working', 'risk:pairing-tray-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A pairing-tray boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary/pairing-tray-beacon-broadcast-to-star-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D envelope boundary for pointer_beacon broadcast recipient: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A pairing-tray boundary  →  model81[pairing-tray-beacon-broadcast-to-star, facts=('guard-broken:pairing-tray-beacon-broadcast-to-star', 'risk:pairing-tray-boundary-broken'), outcome=mutation]\nviolation-state: model81[pairing-tray-beacon-broadcast-to-star, facts=('guard-broken:pairing-tray-beacon-broadcast-to-star', 'risk:pairing-tray-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A pairing-tray boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary/pairing-tray-beacon-kind-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D envelope boundary for pointer_beacon kind closed set: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A pairing-tray boundary  →  model81[pairing-tray-beacon-kind-closed, facts=('guard-broken:pairing-tray-beacon-kind-closed', 'risk:pairing-tray-boundary-broken'), outcome=mutation]\nviolation-state: model81[pairing-tray-beacon-kind-closed, facts=('guard-broken:pairing-tray-beacon-kind-closed', 'risk:pairing-tray-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A pairing-tray boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary/pairing-tray-beacon-message-id-shape-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D envelope boundary for pointer_beacon message id shape: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A pairing-tray boundary  →  model81[pairing-tray-beacon-message-id-shape, facts=('guard-broken:pairing-tray-beacon-message-id-shape', 'risk:pairing-tray-boundary-broken'), outcome=mutation]\nviolation-state: model81[pairing-tray-beacon-message-id-shape, facts=('guard-broken:pairing-tray-beacon-message-id-shape', 'risk:pairing-tray-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A pairing-tray boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary/pairing-tray-beacon-reaction-exact-keys-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D envelope boundary for pointer_beacon reaction exact keys no plaintext: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A pairing-tray boundary  →  model81[pairing-tray-beacon-reaction-exact-keys, facts=('guard-broken:pairing-tray-beacon-reaction-exact-keys', 'risk:pairing-tray-boundary-broken'), outcome=mutation]\nviolation-state: model81[pairing-tray-beacon-reaction-exact-keys, facts=('guard-broken:pairing-tray-beacon-reaction-exact-keys', 'risk:pairing-tray-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A pairing-tray boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary/pairing-tray-beacon-branch-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D handleEnvelope boundary for pointer_beacon branch: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A pairing-tray boundary  →  model81[pairing-tray-beacon-branch, facts=('guard-broken:pairing-tray-beacon-branch', 'risk:pairing-tray-boundary-broken'), outcome=mutation]\nviolation-state: model81[pairing-tray-beacon-branch, facts=('guard-broken:pairing-tray-beacon-branch', 'risk:pairing-tray-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A pairing-tray boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary/pairing-tray-beacon-deps-missing-invalid-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D handleEnvelope boundary for pointer_beacon missing reducer invalid: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A pairing-tray boundary  →  model81[pairing-tray-beacon-deps-missing-invalid, facts=('guard-broken:pairing-tray-beacon-deps-missing-invalid', 'risk:pairing-tray-boundary-broken'), outcome=mutation]\nviolation-state: model81[pairing-tray-beacon-deps-missing-invalid, facts=('guard-broken:pairing-tray-beacon-deps-missing-invalid', 'risk:pairing-tray-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A pairing-tray boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary/pairing-tray-beacon-applied-ledger-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D handleEnvelope boundary for pointer_beacon applied ledger: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A pairing-tray boundary  →  model81[pairing-tray-beacon-applied-ledger, facts=('guard-broken:pairing-tray-beacon-applied-ledger', 'risk:pairing-tray-boundary-broken'), outcome=mutation]\nviolation-state: model81[pairing-tray-beacon-applied-ledger, facts=('guard-broken:pairing-tray-beacon-applied-ledger', 'risk:pairing-tray-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A pairing-tray boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-pairing-tray-boundary/pairing-tray-beacon-duplicate-shortcircuit-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D handleEnvelope boundary for pointer_beacon duplicate shortcircuit: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A pairing-tray boundary  →  model81[pairing-tray-beacon-duplicate-shortcircuit, facts=('guard-broken:pairing-tray-beacon-duplicate-shortcircuit', 'risk:pairing-tray-boundary-broken'), outcome=mutation]\nviolation-state: model81[pairing-tray-beacon-duplicate-shortcircuit, facts=('guard-broken:pairing-tray-beacon-duplicate-shortcircuit', 'risk:pairing-tray-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A pairing-tray boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary/lockorder-redaction-lock-rooms-sorted-deduped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B lockorder boundary for _lock_checkpoint_rooms sorted deduped rooms: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A lockorder-redaction boundary  →  model81[lockorder-redaction-lock-rooms-sorted-deduped, facts=('guard-broken:lockorder-redaction-lock-rooms-sorted-deduped', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]\nviolation-state: model81[lockorder-redaction-lock-rooms-sorted-deduped, facts=('guard-broken:lockorder-redaction-lock-rooms-sorted-deduped', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A lockorder-redaction boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary/lockorder-redaction-lock-rooms-sorted-delegate-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B lockorder boundary for _lock_rooms_sorted canonical delegate: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A lockorder-redaction boundary  →  model81[lockorder-redaction-lock-rooms-sorted-delegate, facts=('guard-broken:lockorder-redaction-lock-rooms-sorted-delegate', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]\nviolation-state: model81[lockorder-redaction-lock-rooms-sorted-delegate, facts=('guard-broken:lockorder-redaction-lock-rooms-sorted-delegate', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A lockorder-redaction boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary/lockorder-redaction-batch-events-lock-order-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B lockorder boundary for batch events room sorted lock: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A lockorder-redaction boundary  →  model81[lockorder-redaction-batch-events-lock-order, facts=('guard-broken:lockorder-redaction-batch-events-lock-order', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]\nviolation-state: model81[lockorder-redaction-batch-events-lock-order, facts=('guard-broken:lockorder-redaction-batch-events-lock-order', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A lockorder-redaction boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary/lockorder-redaction-batch-checkpoints-lock-order-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B lockorder boundary for batch checkpoints room lock: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A lockorder-redaction boundary  →  model81[lockorder-redaction-batch-checkpoints-lock-order, facts=('guard-broken:lockorder-redaction-batch-checkpoints-lock-order', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]\nviolation-state: model81[lockorder-redaction-batch-checkpoints-lock-order, facts=('guard-broken:lockorder-redaction-batch-checkpoints-lock-order', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A lockorder-redaction boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary/lockorder-redaction-checkpoint-signer-unauthorized-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B lockorder boundary for checkpoint signer unauthorized helper: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A lockorder-redaction boundary  →  model81[lockorder-redaction-checkpoint-signer-unauthorized, facts=('guard-broken:lockorder-redaction-checkpoint-signer-unauthorized', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]\nviolation-state: model81[lockorder-redaction-checkpoint-signer-unauthorized, facts=('guard-broken:lockorder-redaction-checkpoint-signer-unauthorized', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A lockorder-redaction boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary/lockorder-redaction-preload-keys-sorted-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B lockorder boundary for _preload_checkpoint_states sorted keys: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A lockorder-redaction boundary  →  model81[lockorder-redaction-preload-keys-sorted, facts=('guard-broken:lockorder-redaction-preload-keys-sorted', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]\nviolation-state: model81[lockorder-redaction-preload-keys-sorted, facts=('guard-broken:lockorder-redaction-preload-keys-sorted', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A lockorder-redaction boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary/lockorder-redaction-preload-max-seq-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B lockorder boundary for preload max_seq from by_seq: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A lockorder-redaction boundary  →  model81[lockorder-redaction-preload-max-seq, facts=('guard-broken:lockorder-redaction-preload-max-seq', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]\nviolation-state: model81[lockorder-redaction-preload-max-seq, facts=('guard-broken:lockorder-redaction-preload-max-seq', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A lockorder-redaction boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary/lockorder-redaction-ingest-state-max-update-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B lockorder boundary for ingest state max_seq monotone update: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A lockorder-redaction boundary  →  model81[lockorder-redaction-ingest-state-max-update, facts=('guard-broken:lockorder-redaction-ingest-state-max-update', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]\nviolation-state: model81[lockorder-redaction-ingest-state-max-update, facts=('guard-broken:lockorder-redaction-ingest-state-max-update', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A lockorder-redaction boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary/lockorder-redaction-checkpoint-identical-duplicate-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B lockorder boundary for identical checkpoint idempotent duplicate: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A lockorder-redaction boundary  →  model81[lockorder-redaction-checkpoint-identical-duplicate, facts=('guard-broken:lockorder-redaction-checkpoint-identical-duplicate', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]\nviolation-state: model81[lockorder-redaction-checkpoint-identical-duplicate, facts=('guard-broken:lockorder-redaction-checkpoint-identical-duplicate', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A lockorder-redaction boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary/lockorder-redaction-event-room-mismatch-403-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B lockorder boundary for event room_id path mismatch 403: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A lockorder-redaction boundary  →  model81[lockorder-redaction-event-room-mismatch-403, facts=('guard-broken:lockorder-redaction-event-room-mismatch-403', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]\nviolation-state: model81[lockorder-redaction-event-room-mismatch-403, facts=('guard-broken:lockorder-redaction-event-room-mismatch-403', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A lockorder-redaction boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary/lockorder-redaction-redis-connect-lock-singleflight-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B security boundary for redis connect singleflight lock: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A lockorder-redaction boundary  →  model81[lockorder-redaction-redis-connect-lock-singleflight, facts=('guard-broken:lockorder-redaction-redis-connect-lock-singleflight', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]\nviolation-state: model81[lockorder-redaction-redis-connect-lock-singleflight, facts=('guard-broken:lockorder-redaction-redis-connect-lock-singleflight', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A lockorder-redaction boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary/lockorder-redaction-redis-generation-increment-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B security boundary for redis generation invalidation increment: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A lockorder-redaction boundary  →  model81[lockorder-redaction-redis-generation-increment, facts=('guard-broken:lockorder-redaction-redis-generation-increment', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]\nviolation-state: model81[lockorder-redaction-redis-generation-increment, facts=('guard-broken:lockorder-redaction-redis-generation-increment', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A lockorder-redaction boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary/lockorder-redaction-agent-token-ttl-cap-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B security boundary for agent token ttl capped by max: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A lockorder-redaction boundary  →  model81[lockorder-redaction-agent-token-ttl-cap, facts=('guard-broken:lockorder-redaction-agent-token-ttl-cap', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]\nviolation-state: model81[lockorder-redaction-agent-token-ttl-cap, facts=('guard-broken:lockorder-redaction-agent-token-ttl-cap', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A lockorder-redaction boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary/lockorder-redaction-missing-session-id-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B security boundary for missing session id fail closed: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A lockorder-redaction boundary  →  model81[lockorder-redaction-missing-session-id, facts=('guard-broken:lockorder-redaction-missing-session-id', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]\nviolation-state: model81[lockorder-redaction-missing-session-id, facts=('guard-broken:lockorder-redaction-missing-session-id', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A lockorder-redaction boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary/lockorder-redaction-timings-copy-under-lock-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B observability boundary for timings copy under lock: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A lockorder-redaction boundary  →  model81[lockorder-redaction-timings-copy-under-lock, facts=('guard-broken:lockorder-redaction-timings-copy-under-lock', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]\nviolation-state: model81[lockorder-redaction-timings-copy-under-lock, facts=('guard-broken:lockorder-redaction-timings-copy-under-lock', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A lockorder-redaction boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary/lockorder-redaction-timings-sorted-samples-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B observability boundary for timings sorted samples: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A lockorder-redaction boundary  →  model81[lockorder-redaction-timings-sorted-samples, facts=('guard-broken:lockorder-redaction-timings-sorted-samples', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]\nviolation-state: model81[lockorder-redaction-timings-sorted-samples, facts=('guard-broken:lockorder-redaction-timings-sorted-samples', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A lockorder-redaction boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary/lockorder-redaction-timings-p95-bounded-index-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B observability boundary for timings p95 bounded index: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A lockorder-redaction boundary  →  model81[lockorder-redaction-timings-p95-bounded-index, facts=('guard-broken:lockorder-redaction-timings-p95-bounded-index', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]\nviolation-state: model81[lockorder-redaction-timings-p95-bounded-index, facts=('guard-broken:lockorder-redaction-timings-p95-bounded-index', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A lockorder-redaction boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary/lockorder-redaction-file-reconcile-sleep-floor-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B main boundary for file reconcile sleep floor 60: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A lockorder-redaction boundary  →  model81[lockorder-redaction-file-reconcile-sleep-floor, facts=('guard-broken:lockorder-redaction-file-reconcile-sleep-floor', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]\nviolation-state: model81[lockorder-redaction-file-reconcile-sleep-floor, facts=('guard-broken:lockorder-redaction-file-reconcile-sleep-floor', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A lockorder-redaction boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary/lockorder-redaction-file-reconcile-task-create-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B main boundary for file reconcile task create: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A lockorder-redaction boundary  →  model81[lockorder-redaction-file-reconcile-task-create, facts=('guard-broken:lockorder-redaction-file-reconcile-task-create', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]\nviolation-state: model81[lockorder-redaction-file-reconcile-task-create, facts=('guard-broken:lockorder-redaction-file-reconcile-task-create', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A lockorder-redaction boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-lockorder-redaction-boundary/lockorder-redaction-file-reconcile-cancel-await-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B main boundary for file reconcile cancel on shutdown: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A lockorder-redaction boundary  →  model81[lockorder-redaction-file-reconcile-cancel-await, facts=('guard-broken:lockorder-redaction-file-reconcile-cancel-await', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]\nviolation-state: model81[lockorder-redaction-file-reconcile-cancel-await, facts=('guard-broken:lockorder-redaction-file-reconcile-cancel-await', 'risk:lockorder-redaction-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A lockorder-redaction boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary/cursor-bootstrap-token-default-page1-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B cursor boundary for list token default page one: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A cursor-bootstrap boundary  →  model81[cursor-bootstrap-token-default-page1, facts=('guard-broken:cursor-bootstrap-token-default-page1', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]\nviolation-state: model81[cursor-bootstrap-token-default-page1, facts=('guard-broken:cursor-bootstrap-token-default-page1', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A cursor-bootstrap boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary/cursor-bootstrap-token-decode-fail-reset-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B cursor boundary for list bad page token reset: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A cursor-bootstrap boundary  →  model81[cursor-bootstrap-token-decode-fail-reset, facts=('guard-broken:cursor-bootstrap-token-decode-fail-reset', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]\nviolation-state: model81[cursor-bootstrap-token-decode-fail-reset, facts=('guard-broken:cursor-bootstrap-token-decode-fail-reset', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A cursor-bootstrap boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary/cursor-bootstrap-list-limit-cap-1000-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B cursor boundary for list limit cap 1000: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A cursor-bootstrap boundary  →  model81[cursor-bootstrap-list-limit-cap-1000, facts=('guard-broken:cursor-bootstrap-list-limit-cap-1000', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]\nviolation-state: model81[cursor-bootstrap-list-limit-cap-1000, facts=('guard-broken:cursor-bootstrap-list-limit-cap-1000', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A cursor-bootstrap boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary/cursor-bootstrap-token-status-fallback-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B cursor boundary for list token status fallback: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A cursor-bootstrap boundary  →  model81[cursor-bootstrap-token-status-fallback, facts=('guard-broken:cursor-bootstrap-token-status-fallback', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]\nviolation-state: model81[cursor-bootstrap-token-status-fallback, facts=('guard-broken:cursor-bootstrap-token-status-fallback', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A cursor-bootstrap boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary/cursor-bootstrap-token-context-fallback-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B cursor boundary for list token context fallback: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A cursor-bootstrap boundary  →  model81[cursor-bootstrap-token-context-fallback, facts=('guard-broken:cursor-bootstrap-token-context-fallback', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]\nviolation-state: model81[cursor-bootstrap-token-context-fallback, facts=('guard-broken:cursor-bootstrap-token-context-fallback', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A cursor-bootstrap boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary/cursor-bootstrap-has-more-probe-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B cursor boundary for list has_more exact probe: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A cursor-bootstrap boundary  →  model81[cursor-bootstrap-has-more-probe-exact, facts=('guard-broken:cursor-bootstrap-has-more-probe-exact', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]\nviolation-state: model81[cursor-bootstrap-has-more-probe-exact, facts=('guard-broken:cursor-bootstrap-has-more-probe-exact', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A cursor-bootstrap boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary/cursor-bootstrap-next-page-token-b64-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B cursor boundary for list next page token opaque cursor: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A cursor-bootstrap boundary  →  model81[cursor-bootstrap-next-page-token-b64, facts=('guard-broken:cursor-bootstrap-next-page-token-b64', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]\nviolation-state: model81[cursor-bootstrap-next-page-token-b64, facts=('guard-broken:cursor-bootstrap-next-page-token-b64', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A cursor-bootstrap boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary/cursor-bootstrap-events-seq-limit-clamp-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B cursor boundary for task events seq order limit clamp: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A cursor-bootstrap boundary  →  model81[cursor-bootstrap-events-seq-limit-clamp, facts=('guard-broken:cursor-bootstrap-events-seq-limit-clamp', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]\nviolation-state: model81[cursor-bootstrap-events-seq-limit-clamp, facts=('guard-broken:cursor-bootstrap-events-seq-limit-clamp', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A cursor-bootstrap boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary/cursor-bootstrap-tasks-stable-order-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B cursor boundary for list_tasks stable created/id desc order: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A cursor-bootstrap boundary  →  model81[cursor-bootstrap-tasks-stable-order, facts=('guard-broken:cursor-bootstrap-tasks-stable-order', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]\nviolation-state: model81[cursor-bootstrap-tasks-stable-order, facts=('guard-broken:cursor-bootstrap-tasks-stable-order', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A cursor-bootstrap boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary/cursor-bootstrap-room-tasks-stable-order-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B cursor boundary for list_room_tasks stable order: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A cursor-bootstrap boundary  →  model81[cursor-bootstrap-room-tasks-stable-order, facts=('guard-broken:cursor-bootstrap-room-tasks-stable-order', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]\nviolation-state: model81[cursor-bootstrap-room-tasks-stable-order, facts=('guard-broken:cursor-bootstrap-room-tasks-stable-order', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A cursor-bootstrap boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary/cursor-bootstrap-expiry-batch-limit-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B cursor boundary for expire_stale_tasks batch limit: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A cursor-bootstrap boundary  →  model81[cursor-bootstrap-expiry-batch-limit, facts=('guard-broken:cursor-bootstrap-expiry-batch-limit', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]\nviolation-state: model81[cursor-bootstrap-expiry-batch-limit, facts=('guard-broken:cursor-bootstrap-expiry-batch-limit', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A cursor-bootstrap boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary/cursor-bootstrap-approval-status-validate-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B cursor boundary for invalid approval-linked task status: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A cursor-bootstrap boundary  →  model81[cursor-bootstrap-approval-status-validate, facts=('guard-broken:cursor-bootstrap-approval-status-validate', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]\nviolation-state: model81[cursor-bootstrap-approval-status-validate, facts=('guard-broken:cursor-bootstrap-approval-status-validate', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A cursor-bootstrap boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary/cursor-bootstrap-bootstrap-encrypted-transport-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B bootstrap boundary for encrypted_transport xmtp detection: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A cursor-bootstrap boundary  →  model81[cursor-bootstrap-bootstrap-encrypted-transport, facts=('guard-broken:cursor-bootstrap-bootstrap-encrypted-transport', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]\nviolation-state: model81[cursor-bootstrap-bootstrap-encrypted-transport, facts=('guard-broken:cursor-bootstrap-bootstrap-encrypted-transport', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A cursor-bootstrap boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary/cursor-bootstrap-bootstrap-task-query-literal-empty-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B bootstrap redaction boundary for XMTP task query literal empty: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A cursor-bootstrap boundary  →  model81[cursor-bootstrap-bootstrap-task-query-literal-empty, facts=('guard-broken:cursor-bootstrap-bootstrap-task-query-literal-empty', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]\nviolation-state: model81[cursor-bootstrap-bootstrap-task-query-literal-empty, facts=('guard-broken:cursor-bootstrap-bootstrap-task-query-literal-empty', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A cursor-bootstrap boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary/cursor-bootstrap-bootstrap-query-redacted-response-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B bootstrap redaction boundary for XMTP query redacted in response: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A cursor-bootstrap boundary  →  model81[cursor-bootstrap-bootstrap-query-redacted-response, facts=('guard-broken:cursor-bootstrap-bootstrap-query-redacted-response', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]\nviolation-state: model81[cursor-bootstrap-bootstrap-query-redacted-response, facts=('guard-broken:cursor-bootstrap-bootstrap-query-redacted-response', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A cursor-bootstrap boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary/cursor-bootstrap-bootstrap-result-redacted-response-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B bootstrap redaction boundary for XMTP result redacted in response: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A cursor-bootstrap boundary  →  model81[cursor-bootstrap-bootstrap-result-redacted-response, facts=('guard-broken:cursor-bootstrap-bootstrap-result-redacted-response', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]\nviolation-state: model81[cursor-bootstrap-bootstrap-result-redacted-response, facts=('guard-broken:cursor-bootstrap-bootstrap-result-redacted-response', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A cursor-bootstrap boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary/cursor-bootstrap-search-retention-single-capture-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B search boundary for single retention cutoff capture: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A cursor-bootstrap boundary  →  model81[cursor-bootstrap-search-retention-single-capture, facts=('guard-broken:cursor-bootstrap-search-retention-single-capture', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]\nviolation-state: model81[cursor-bootstrap-search-retention-single-capture, facts=('guard-broken:cursor-bootstrap-search-retention-single-capture', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A cursor-bootstrap boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary/cursor-bootstrap-search-filter-uses-cutoff-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B search boundary for filter uses single cutoff: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A cursor-bootstrap boundary  →  model81[cursor-bootstrap-search-filter-uses-cutoff, facts=('guard-broken:cursor-bootstrap-search-filter-uses-cutoff', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]\nviolation-state: model81[cursor-bootstrap-search-filter-uses-cutoff, facts=('guard-broken:cursor-bootstrap-search-filter-uses-cutoff', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A cursor-bootstrap boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary/cursor-bootstrap-search-xmtp-zero-body-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B search boundary for XMTP room zero body results: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A cursor-bootstrap boundary  →  model81[cursor-bootstrap-search-xmtp-zero-body, facts=('guard-broken:cursor-bootstrap-search-xmtp-zero-body', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]\nviolation-state: model81[cursor-bootstrap-search-xmtp-zero-body, facts=('guard-broken:cursor-bootstrap-search-xmtp-zero-body', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A cursor-bootstrap boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-cursor-bootstrap-boundary/cursor-bootstrap-search-pattern-escaped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W127B search boundary for LIKE pattern from escaped query: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A cursor-bootstrap boundary  →  model81[cursor-bootstrap-search-pattern-escaped, facts=('guard-broken:cursor-bootstrap-search-pattern-escaped', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]\nviolation-state: model81[cursor-bootstrap-search-pattern-escaped, facts=('guard-broken:cursor-bootstrap-search-pattern-escaped', 'risk:cursor-bootstrap-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A cursor-bootstrap boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary/backlog-remaining-b210-username-final-verdict-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B210 remaining boundary for find_username_matches final Python verdict: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A backlog-remaining boundary  →  model81[backlog-remaining-b210-username-final-verdict, facts=('guard-broken:backlog-remaining-b210-username-final-verdict', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]\nviolation-state: model81[backlog-remaining-b210-username-final-verdict, facts=('guard-broken:backlog-remaining-b210-username-final-verdict', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A backlog-remaining boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary/backlog-remaining-b211-agent-identity-conflict-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B211 remaining boundary for _get_or_create_xmtp_agent identity conflict: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A backlog-remaining boundary  →  model81[backlog-remaining-b211-agent-identity-conflict, facts=('guard-broken:backlog-remaining-b211-agent-identity-conflict', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]\nviolation-state: model81[backlog-remaining-b211-agent-identity-conflict, facts=('guard-broken:backlog-remaining-b211-agent-identity-conflict', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A backlog-remaining boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary/backlog-remaining-b214-storable-username-length-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B214 remaining boundary for _validate_storable_username length gate: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A backlog-remaining boundary  →  model81[backlog-remaining-b214-storable-username-length, facts=('guard-broken:backlog-remaining-b214-storable-username-length', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]\nviolation-state: model81[backlog-remaining-b214-storable-username-length, facts=('guard-broken:backlog-remaining-b214-storable-username-length', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A backlog-remaining boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary/backlog-remaining-b216-register-rate-limit-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B216 remaining boundary for register_with_email rate limit: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A backlog-remaining boundary  →  model81[backlog-remaining-b216-register-rate-limit, facts=('guard-broken:backlog-remaining-b216-register-rate-limit', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]\nviolation-state: model81[backlog-remaining-b216-register-rate-limit, facts=('guard-broken:backlog-remaining-b216-register-rate-limit', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A backlog-remaining boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary/backlog-remaining-b219-listener-idle-connection-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B219 remaining boundary for _listen_loop idle private connection: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A backlog-remaining boundary  →  model81[backlog-remaining-b219-listener-idle-connection, facts=('guard-broken:backlog-remaining-b219-listener-idle-connection', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]\nviolation-state: model81[backlog-remaining-b219-listener-idle-connection, facts=('guard-broken:backlog-remaining-b219-listener-idle-connection', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A backlog-remaining boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary/backlog-remaining-b223-series-key-sorted-cap-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B223 remaining boundary for _series_key sorted label cap three: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A backlog-remaining boundary  →  model81[backlog-remaining-b223-series-key-sorted-cap, facts=('guard-broken:backlog-remaining-b223-series-key-sorted-cap', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]\nviolation-state: model81[backlog-remaining-b223-series-key-sorted-cap, facts=('guard-broken:backlog-remaining-b223-series-key-sorted-cap', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A backlog-remaining boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary/backlog-remaining-b226-helper-token-digest-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B226 remaining boundary for _find_helper_by_token digest compare: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A backlog-remaining boundary  →  model81[backlog-remaining-b226-helper-token-digest, facts=('guard-broken:backlog-remaining-b226-helper-token-digest', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]\nviolation-state: model81[backlog-remaining-b226-helper-token-digest, facts=('guard-broken:backlog-remaining-b226-helper-token-digest', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A backlog-remaining boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary/backlog-remaining-b227-room-access-none-none-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B227 remaining boundary for get_room_access missing row none pair: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A backlog-remaining boundary  →  model81[backlog-remaining-b227-room-access-none-none, facts=('guard-broken:backlog-remaining-b227-room-access-none-none', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]\nviolation-state: model81[backlog-remaining-b227-room-access-none-none, facts=('guard-broken:backlog-remaining-b227-room-access-none-none', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A backlog-remaining boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary/backlog-remaining-b229-strict-hub-origin-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B229 remaining boundary for strictHubOrigin invalid hub origin: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A backlog-remaining boundary  →  model81[backlog-remaining-b229-strict-hub-origin, facts=('guard-broken:backlog-remaining-b229-strict-hub-origin', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]\nviolation-state: model81[backlog-remaining-b229-strict-hub-origin, facts=('guard-broken:backlog-remaining-b229-strict-hub-origin', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A backlog-remaining boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary/backlog-remaining-b230-toml-server-name-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B230 remaining boundary for upsertTomlServer server name shape: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A backlog-remaining boundary  →  model81[backlog-remaining-b230-toml-server-name, facts=('guard-broken:backlog-remaining-b230-toml-server-name', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]\nviolation-state: model81[backlog-remaining-b230-toml-server-name, facts=('guard-broken:backlog-remaining-b230-toml-server-name', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A backlog-remaining boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary/backlog-remaining-b231-match-outgoing-wrong-responder-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B231 remaining boundary for matchOutgoing wrong responder: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A backlog-remaining boundary  →  model81[backlog-remaining-b231-match-outgoing-wrong-responder, facts=('guard-broken:backlog-remaining-b231-match-outgoing-wrong-responder', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]\nviolation-state: model81[backlog-remaining-b231-match-outgoing-wrong-responder, facts=('guard-broken:backlog-remaining-b231-match-outgoing-wrong-responder', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A backlog-remaining boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary/backlog-remaining-owner-receipt-revoke-label-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D ownerConsole boundary for receiptLine revoke label honesty: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A backlog-remaining boundary  →  model81[backlog-remaining-owner-receipt-revoke-label, facts=('guard-broken:backlog-remaining-owner-receipt-revoke-label', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]\nviolation-state: model81[backlog-remaining-owner-receipt-revoke-label, facts=('guard-broken:backlog-remaining-owner-receipt-revoke-label', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A backlog-remaining boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary/backlog-remaining-owner-consent-views-map-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W133D ownerConsole boundary for consent_views map with receipt: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A backlog-remaining boundary  →  model81[backlog-remaining-owner-consent-views-map, facts=('guard-broken:backlog-remaining-owner-consent-views-map', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]\nviolation-state: model81[backlog-remaining-owner-consent-views-map, facts=('guard-broken:backlog-remaining-owner-consent-views-map', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A backlog-remaining boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary/backlog-remaining-workstate-epoch-seq-paired-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: spillover boundary for work_state epoch seq paired supply: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A backlog-remaining boundary  →  model81[backlog-remaining-workstate-epoch-seq-paired, facts=('guard-broken:backlog-remaining-workstate-epoch-seq-paired', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]\nviolation-state: model81[backlog-remaining-workstate-epoch-seq-paired, facts=('guard-broken:backlog-remaining-workstate-epoch-seq-paired', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A backlog-remaining boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary/backlog-remaining-workstate-idle-no-updated-at-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: spillover boundary for work_state idle records no updated_at: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A backlog-remaining boundary  →  model81[backlog-remaining-workstate-idle-no-updated-at, facts=('guard-broken:backlog-remaining-workstate-idle-no-updated-at', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]\nviolation-state: model81[backlog-remaining-workstate-idle-no-updated-at, facts=('guard-broken:backlog-remaining-workstate-idle-no-updated-at', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A backlog-remaining boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary/backlog-remaining-workstate-invalid-state-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: spillover boundary for work_state invalid state reject: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A backlog-remaining boundary  →  model81[backlog-remaining-workstate-invalid-state, facts=('guard-broken:backlog-remaining-workstate-invalid-state', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]\nviolation-state: model81[backlog-remaining-workstate-invalid-state, facts=('guard-broken:backlog-remaining-workstate-invalid-state', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A backlog-remaining boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary/backlog-remaining-outbox-now-nonfinite-zero-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: spillover boundary for outboxRetry monotonicNow nonfinite zero: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A backlog-remaining boundary  →  model81[backlog-remaining-outbox-now-nonfinite-zero, facts=('guard-broken:backlog-remaining-outbox-now-nonfinite-zero', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]\nviolation-state: model81[backlog-remaining-outbox-now-nonfinite-zero, facts=('guard-broken:backlog-remaining-outbox-now-nonfinite-zero', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A backlog-remaining boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary/backlog-remaining-outbox-highwater-monotone-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: spillover boundary for outboxRetry highwater monotone clock: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A backlog-remaining boundary  →  model81[backlog-remaining-outbox-highwater-monotone, facts=('guard-broken:backlog-remaining-outbox-highwater-monotone', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]\nviolation-state: model81[backlog-remaining-outbox-highwater-monotone, facts=('guard-broken:backlog-remaining-outbox-highwater-monotone', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A backlog-remaining boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary/backlog-remaining-outbox-canrun-retry-gate-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: spillover boundary for outboxRetry canRun retry gate: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A backlog-remaining boundary  →  model81[backlog-remaining-outbox-canrun-retry-gate, facts=('guard-broken:backlog-remaining-outbox-canrun-retry-gate', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]\nviolation-state: model81[backlog-remaining-outbox-canrun-retry-gate, facts=('guard-broken:backlog-remaining-outbox-canrun-retry-gate', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A backlog-remaining boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave138a-backlog-remaining-boundary/backlog-remaining-outbox-success-resets-retry-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: spillover boundary for outboxRetry success resets retryAt: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 138A backlog-remaining boundary  →  model81[backlog-remaining-outbox-success-resets-retry, facts=('guard-broken:backlog-remaining-outbox-success-resets-retry', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]\nviolation-state: model81[backlog-remaining-outbox-success-resets-retry, facts=('guard-broken:backlog-remaining-outbox-success-resets-retry', 'risk:backlog-remaining-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 138A backlog-remaining boundary"
       ],
       "expected": "counterexample"
     }
