@@ -52,6 +52,8 @@ FORBIDDEN_HOST_SUFFIXES = (
     ".arpa",
 )
 
+SITE_LOCAL_IPV6_NETWORK = ipaddress.IPv6Network("fec0::/10")
+
 
 class SSRFValidationError(ValueError):
     """Raised when a URL violates the SSRF safety policy."""
@@ -76,6 +78,9 @@ def is_disallowed_ip(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> tuple
         disallowed, reason = is_disallowed_ip(ip.ipv4_mapped)
         if disallowed:
             return True, f"ipv4_mapped: {reason}"
+
+    if isinstance(ip, ipaddress.IPv6Address) and ip in SITE_LOCAL_IPV6_NETWORK:
+        return True, "site-local IPv6 network"
 
     if ip.is_loopback:
         return True, "loopback address"
@@ -190,6 +195,14 @@ def _parse_obfuscated_ipv4(host: str) -> ipaddress.IPv4Address | None:
     return None
 
 
+def _hostname_policy_form(host: str) -> str:
+    """Return the ASCII DNS policy form without altering the caller-visible host."""
+    try:
+        return host.encode("idna").decode("ascii").lower().rstrip(".")
+    except UnicodeError:
+        raise SSRFValidationError("Invalid host in card URL") from None
+
+
 def validate_agent_card_url(card_url: str) -> ValidatedTarget:
     """Validate an Agent Card URL against the SSRF safety policy.
 
@@ -243,8 +256,12 @@ def validate_agent_card_url(card_url: str) -> ValidatedTarget:
     if parsed.query:
         base_path = f"{base_path}?{parsed.query}"
 
+    policy_host = _hostname_policy_form(host)
+    if not policy_host:
+        raise SSRFValidationError("Invalid host in card URL")
+
     # Check for direct cloud metadata hostnames
-    if host.lower() in CLOUD_METADATA_HOSTNAMES:
+    if policy_host in CLOUD_METADATA_HOSTNAMES:
         raise SSRFValidationError("Access to cloud metadata hostnames is forbidden")
 
     # Check if host is an IP literal or obfuscated IP
@@ -286,7 +303,7 @@ def validate_agent_card_url(card_url: str) -> ValidatedTarget:
 
     # Host is a hostname (domain name)
     # Check for localhost / loopback domains
-    if host.lower() in ("localhost", "localhost.localdomain") or host.lower().endswith(".localhost"):
+    if policy_host in ("localhost", "localhost.localdomain") or policy_host.endswith(".localhost"):
         if check_local_allowlist(scheme, host, port):
             return ValidatedTarget(
                 scheme=scheme,
@@ -299,7 +316,7 @@ def validate_agent_card_url(card_url: str) -> ValidatedTarget:
         raise SSRFValidationError(f"Access to local host {host} is forbidden")
 
     # Check forbidden internal suffixes
-    if any(host.lower().endswith(suffix) for suffix in FORBIDDEN_HOST_SUFFIXES):
+    if any(policy_host.endswith(suffix) for suffix in FORBIDDEN_HOST_SUFFIXES):
         raise SSRFValidationError(f"Access to internal domain suffix is forbidden: {host}")
 
     # DNS Resolution — validate all resolved IP addresses fail-closed

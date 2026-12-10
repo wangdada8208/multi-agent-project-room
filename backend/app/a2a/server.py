@@ -39,7 +39,7 @@ from app.a2a.task_store import _STATUS_TO_TASK_STATE, _TASK_STATE_TO_STATUS, Tas
 from app.config import get_settings
 from app.chat import service as chat_service
 from app.core.database import async_session
-from app.core.json_boundary import json_depth_exceeded
+from app.core.json_boundary import json_depth_exceeded, json_text_has_forbidden_escape
 from app.core.security import get_current_user
 from app.models.user import User
 from app.ws.connection_manager import connection_manager
@@ -67,6 +67,8 @@ async def handle_dialogue_jsonrpc(raw_request: Request, current_user: User = Dep
             raise HTTPException(status_code=413, detail="Request too large")
     if json_depth_exceeded(bytes(chunks), DIALOGUE_RPC_MAX_JSON_DEPTH):
         raise HTTPException(status_code=400, detail="Invalid JSON body")
+    if json_text_has_forbidden_escape(bytes(chunks)):
+        raise HTTPException(status_code=422, detail="JSON body contains invalid Unicode")
     try:
         payload = json.loads(bytes(chunks)) if chunks else {}
     except (ValueError, UnicodeDecodeError, RecursionError):
