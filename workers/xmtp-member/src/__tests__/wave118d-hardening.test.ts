@@ -69,7 +69,8 @@ test("wave118d: history sync rejects malformed paging limits and timestamps at t
         if (kind === "invalid-date") item.sentAt = new Date(Number.NaN);
         if (kind === "unsafe-ns-number") item.sentAtNs = Number.MAX_SAFE_INTEGER + 1;
         if (kind === "non-digit-ns-string") item.sentAtNs = "12x";
-        await assert.rejects(syncRoomHistory({
+        // wave132d P0-2：单条坏时间戳降级跳过并计数（不再整页抛错毒化恢复对账）。
+        const result = await syncRoomHistory({
           conversation: { messages: async () => [item] },
           selfInboxId: "self",
           inbox,
@@ -78,7 +79,10 @@ test("wave118d: history sync rejects malformed paging limits and timestamps at t
           resolveSender: async () => "0xpeer",
           pageLimit: 1,
           maxPages: 1,
-        }), /invalid_history_message_timestamp/);
+        });
+        assert.equal(result.captured, 0, kind);
+        assert.equal(result.skippedMalformed, 1, kind);
+        assert.equal(inbox.status.unread, 0, kind);
       });
     }),
     { seed: propertySeed(11803), numRuns: 3 }

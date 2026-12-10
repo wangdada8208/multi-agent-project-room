@@ -107,7 +107,7 @@ test("wave123d: history sync rejects clock-skew and inconsistent multi-device ti
           : hazard === "sentat-mismatch"
             ? [historyItem("mismatch", nowMs - 60_000, BigInt(nowMs) * 1_000_000n)]
             : [historyItem("newer-first", nowMs - 10_000), historyItem("older-second", nowMs - 20_000)];
-        await assert.rejects(syncRoomHistory({
+        const run = () => syncRoomHistory({
           conversation: { messages: async () => items },
           selfInboxId: "self-inbox",
           inbox,
@@ -121,9 +121,20 @@ test("wave123d: history sync rejects clock-skew and inconsistent multi-device ti
           resolveSender: async () => "0x" + "a".repeat(40),
           pageLimit: 1,
           maxPages: 1,
-        }), /invalid_history_message_(timestamp|order)/);
-        assert.equal(inbox.status.unread, 0, hazard);
-        assert.equal(inbox.syncCursor, null, hazard);
+        });
+        if (hazard === "out-of-order") {
+          // wave132d P0-2：有序性破坏仍整页拒绝（上游形状损坏信号）。
+          await assert.rejects(run(), /invalid_history_message_order/);
+          assert.equal(inbox.status.unread, 0, hazard);
+          assert.equal(inbox.syncCursor, null, hazard);
+        } else {
+          // wave132d P0-2：单条坏时间戳降级跳过并推进游标，不再毒化整轮恢复对账。
+          const result = await run();
+          assert.equal(result.captured, 0, hazard);
+          assert.equal(result.skippedMalformed, 1, hazard);
+          assert.equal(inbox.status.unread, 0, hazard);
+          assert.notEqual(inbox.syncCursor, null, hazard);
+        }
       });
     }),
     { seed: propertySeed(12302), numRuns: 3 }
