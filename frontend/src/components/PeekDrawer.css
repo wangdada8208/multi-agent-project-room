@@ -231,7 +231,7 @@
   background: var(--bg-hover);
 }
 
-.wb-peek .ui-glisse-button.ui-button:focus-visible {
+.wb-peek .ui-button:focus-visible {
   box-shadow: var(--focus-ring);
 }
 

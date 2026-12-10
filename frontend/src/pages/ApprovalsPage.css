@@ -780,7 +780,7 @@
   color: var(--text-1);
 }
 
-.approvals-page .ui-glisse-button.ui-button:focus-visible {
+.approvals-page .ui-button:focus-visible {
   box-shadow: var(--focus-ring);
 }
 
