@@ -1,10 +1,10 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Check, KeyRound, Lock, MonitorSmartphone, ShieldCheck } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
-import { AtmosphereWallpaper } from "../components/ui/AtmosphereWallpaper";
 import { AppQueryProvider } from "../lib/appQueryClient";
 import { SignOutOtherBrowsersDialog } from "../components/layout/SignOutOtherBrowsersDialog";
 import { lazy, Suspense } from "react";
+const AtmosphereWallpaper = lazy(() => import("../components/ui/AtmosphereWallpaper").then((m) => ({ default: m.AtmosphereWallpaper })));
 const RecoveryDrill = lazy(() => import("../components/RecoveryDrill").then((m) => ({ default: m.RecoveryDrill })));
 const PairedDevices = lazy(() => import("../components/agents/PairedDevices").then((m) => ({ default: m.PairedDevices })));
 import { Avatar } from "../components/ui/Avatar";
@@ -186,7 +186,7 @@ function SettingsPageContent() {
   return (
     <AppShell>
       <div className="settings-page">
-        <AtmosphereWallpaper mode="quiet" seed="settings" />
+        <Suspense fallback={null}><AtmosphereWallpaper mode="quiet" seed="settings" /></Suspense>
         <header className="settings-page__head">
           <div>
             <h1>设置</h1>

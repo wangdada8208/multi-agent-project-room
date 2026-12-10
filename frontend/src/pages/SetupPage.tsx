@@ -1,11 +1,11 @@
 import { AppQueryProvider } from "../lib/appQueryClient";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
+const AtmosphereWallpaper = lazy(() => import("../components/ui/AtmosphereWallpaper").then((m) => ({ default: m.AtmosphereWallpaper })));
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import type { Client } from "@xmtp/browser-sdk";
 import { ArrowLeft, ArrowRight, CheckCircle2, Lock, XCircle } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
-import { AtmosphereWallpaper } from "../components/ui/AtmosphereWallpaper";
 import { Button } from "../components/ui/Button";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { apiFetch, bindXmtpGroup } from "../lib/api";
@@ -97,7 +97,7 @@ function SetupPageContent() {
   return (
     <AppShell>
       <div className="wb-setup-page" data-glisse-backdrop="">
-        <AtmosphereWallpaper mode="quiet" seed="setup" />
+        <Suspense fallback={null}><AtmosphereWallpaper mode="quiet" seed="setup" /></Suspense>
         <div>
           <Link to="/home" className="ui-button ui-button--ghost ui-button--sm">
             <ArrowLeft size={14} strokeWidth={1.9} />
