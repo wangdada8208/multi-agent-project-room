@@ -164,6 +164,7 @@
   .wb-rooms-page .wb-room-card__delete { opacity: 1; background: transparent; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .wb-rooms-page .wb-room-card,
   .wb-room-card__row { transition: none; }
 }
 
