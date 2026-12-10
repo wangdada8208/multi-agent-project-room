@@ -1,4 +1,4 @@
-import "../styles-legacy.css";
+import "./SharedRoomPage.css";
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { Bot, Eye, Infinity as InfinityIcon, User } from "lucide-react";

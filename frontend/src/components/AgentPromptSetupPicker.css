@@ -4,11 +4,10 @@
   gap: var(--s-4);
   margin: var(--s-5) 0 var(--s-6);
   padding: var(--s-5);
-  border: 1px solid var(--border-1);
   border-radius: var(--r-2xl);
   background: var(--bg-surface);
   color: var(--text-1);
-  box-shadow: var(--sh-1);
+  box-shadow: var(--elev-raised);
 }
 
 .agent-prompt-setup--compact {
@@ -34,7 +33,11 @@
 .agent-prompt-setup__clients {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--s-2);
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--r-lg);
+  background: var(--bg-subtle);
+  box-shadow: var(--ring-hair);
 }
 
 .agent-prompt-setup__client {
@@ -45,25 +48,23 @@
   min-width: 0;
   min-height: 76px;
   padding: var(--s-3);
-  border: 1.5px solid var(--border-1);
-  border-radius: var(--r-lg);
-  background: var(--bg-subtle);
+  border: 0;
+  border-radius: calc(var(--r-lg) - 2px);
+  background: transparent;
   color: var(--text-1);
   text-align: left;
   cursor: pointer;
-  transition: background var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-standard);
+  transition: background var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-standard);
 }
 
 .agent-prompt-setup__client:hover {
-  border-color: var(--border-2);
-  background: var(--bg-surface);
+  background: var(--bg-hover);
   transform: translateY(-1px);
 }
 
 .agent-prompt-setup__client--active {
-  border-color: var(--text-1);
   background: var(--bg-surface);
-  box-shadow: var(--sh-card);
+  box-shadow: var(--elev-raised);
 }
 
 .agent-prompt-setup__check {
@@ -102,9 +103,9 @@
 .agent-prompt-setup__detail {
   min-width: 0;
   padding: var(--s-4);
-  border: 1px solid var(--border-1);
   border-radius: var(--r-xl);
   background: var(--bg-subtle);
+  box-shadow: var(--ring-hair);
 }
 
 .agent-prompt-setup__detail-head {
@@ -153,25 +154,90 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
+
+.agent-prompt-setup .copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--bg-surface);
+  box-shadow: var(--ring-hair-strong);
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard);
+}
+
+.agent-prompt-setup .copy-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.agent-prompt-setup .copy-btn:focus-visible,
+.agent-prompt-setup__client:focus-visible,
+.agent-prompt-setup details > summary:focus-visible,
+.agent-prompt-setup__doclinks a:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.agent-prompt-setup .copy-btn.copied {
+  background: var(--ok-bg);
+  box-shadow: 0 0 0 0.5px var(--ok-border);
+  color: var(--ok);
+}
+
 .agent-prompt-setup__detail-head .copy-btn {
   flex: none;
   min-height: 40px;
   padding-inline: var(--s-3);
   color: var(--accent-fg);
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--key-bg);
+  box-shadow: var(--key-shadow);
 }
 
 .agent-prompt-setup__detail-head .copy-btn:hover {
   color: var(--accent-fg);
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
+  background: var(--key-bg-hover);
+  box-shadow: var(--key-shadow);
 }
 
 .agent-prompt-setup__detail-head .copy-btn.copied {
   color: var(--accent-fg);
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--key-bg);
+  box-shadow: var(--key-shadow);
+}
+
+
+.agent-prompt-setup__prompt-details,
+.agent-prompt-setup__fallback {
+  border-radius: var(--r-md);
+}
+
+.agent-prompt-setup__prompt-details > summary,
+.agent-prompt-setup__fallback > summary {
+  min-height: 40px;
+  padding: 9px 10px;
+  border-radius: var(--r-md);
+  cursor: pointer;
+  color: var(--text-1);
+  font-weight: var(--fw-medium);
+  transition: background-color var(--dur-1) var(--ease-standard);
+}
+
+.agent-prompt-setup__prompt-details > summary:hover,
+.agent-prompt-setup__fallback > summary:hover {
+  background: var(--bg-hover);
+}
+
+.agent-prompt-setup__prompt-details[open] > summary,
+.agent-prompt-setup__fallback[open] > summary {
+  box-shadow: inset 0 -0.5px 0 var(--border-1);
 }
 
 .agent-prompt-setup__prompt,
@@ -179,9 +245,9 @@
   overflow: auto;
   margin: 0;
   padding: var(--s-3);
-  border: 1px solid var(--border-1);
   border-radius: var(--r-lg);
-  background: var(--bg-surface);
+  background: var(--code-bg);
+  box-shadow: 0 0 0 0.5px var(--code-border);
   color: var(--text-1);
   font-family: var(--font-mono);
   font-size: var(--fs-caption);

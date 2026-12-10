@@ -19,7 +19,6 @@ import {
   resetLocalXmtpIdentity,
 } from "../lib/xmtpLocalIdentity";
 import { useAuthStore } from "../stores/authStore";
-import "../styles-workspace.css";
 import "./SettingsPage.css";
 
 const RESET_WORD = "重设";

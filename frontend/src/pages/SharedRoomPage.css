@@ -1,0 +1,223 @@
+.shared-page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  background: var(--bg-canvas);
+  color: var(--text-1);
+}
+
+.shared-page > :not(.pd-atmo) {
+  position: relative;
+  z-index: 1;
+}
+
+.shared-page .topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--header-h);
+  padding: 0 22px;
+  background: color-mix(in srgb, var(--bg-surface) 88%, transparent);
+  backdrop-filter: saturate(1.4) blur(14px);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  box-shadow: inset 0 -0.5px 0 var(--border-1);
+}
+
+.shared-page .topbar__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  color: var(--text-1);
+  font-size: 15px;
+  font-weight: var(--fw-bold);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.shared-page .topbar__brand:hover {
+  text-decoration: none;
+  opacity: 0.85;
+}
+
+.shared-page .topbar__spacer {
+  flex: 1;
+}
+
+.shared-page__body {
+  width: min(100%, var(--lane-w));
+  margin: 0 auto;
+  padding: 28px 20px 64px;
+}
+
+.shared-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin-bottom: 18px;
+  padding: 10px 14px;
+  border-radius: var(--r-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--elev-raised);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.shared-banner svg {
+  flex: none;
+  color: var(--text-3);
+}
+
+.shared-page__list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 4px 0;
+  border-radius: var(--r-xl);
+  background: var(--bg-surface);
+  box-shadow: var(--elev-raised);
+}
+
+.shared-page__empty {
+  min-width: 0;
+  color: var(--text-3);
+}
+
+.shared-page__empty .pd-empty {
+  padding: 42px 20px;
+}
+
+.shared-msg {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px 16px;
+  background: transparent;
+}
+
+.shared-msg:not(:last-child) {
+  box-shadow: inset 0 -0.5px 0 var(--border-1);
+}
+
+.shared-msg__avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-full);
+  background: var(--actor-human-bg);
+  box-shadow: var(--ring-hair);
+  color: var(--actor-human-fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: var(--fw-semibold);
+  flex: none;
+}
+
+.shared-msg__avatar--agent {
+  border-radius: var(--r-md);
+  background: var(--actor-local-bg);
+  color: var(--actor-local);
+}
+
+.shared-msg__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.shared-msg__meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.shared-msg__name {
+  color: var(--text-1);
+  font-size: 13.5px;
+  font-weight: var(--fw-semibold);
+}
+
+.shared-msg__time {
+  color: var(--text-3);
+  font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.shared-msg__content {
+  margin: 0;
+  color: var(--text-1);
+  font-size: var(--fs-chat);
+  line-height: var(--lh-chat);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.shared-page .loading-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 160px;
+  padding: 42px 0;
+  color: var(--text-3);
+  font-size: var(--fs-body);
+}
+
+.shared-page .page-error {
+  max-width: 420px;
+  margin: 48px auto;
+  padding: 28px;
+  border-radius: var(--r-xl);
+  background: var(--bg-surface);
+  box-shadow: var(--elev-raised);
+  color: var(--text-2);
+  text-align: center;
+}
+
+.shared-page .page-error p {
+  margin: 0;
+}
+
+.shared-page .page-error .btn {
+  min-height: 40px;
+}
+
+@media (max-width: 1023px) {
+  .shared-page .topbar {
+    gap: 8px;
+    padding-inline: 14px;
+  }
+
+  .shared-page .topbar__brand,
+  .shared-page .topbar a[href],
+  .shared-page .page-error .btn {
+    min-height: 44px;
+  }
+
+  .shared-page__body {
+    padding: 20px 12px 44px;
+  }
+}
+
+@media (max-width: 480px) {
+  .shared-banner {
+    align-items: flex-start;
+  }
+
+  .shared-msg {
+    gap: 10px;
+    padding-inline: 12px;
+  }
+
+  .shared-msg__meta {
+    flex-wrap: wrap;
+    gap: 2px 8px;
+  }
+}
