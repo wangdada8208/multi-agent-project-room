@@ -10,6 +10,21 @@ const downloadsWithoutSpaFallback: Plugin = {
   configurePreviewServer: ({ middlewares }) => serveDownloadsAsFiles(middlewares),
 };
 
+
+const reactNamespaceInterop: Plugin = {
+  name: "react-namespace-interop",
+  apply: "build",
+  transform(source, id) {
+    if (!/\/node_modules\/(?:cmdk|vaul|@radix-ui)\//.test(id)) return;
+    let count = 0;
+    const transformed = source.replace(/import\s*\*\s*as\s*([A-Za-z_$][\w$]*)\s*from\s*["']react["']\s*;?/g, (_match, namespace: string) => {
+      const local = `__reactNamespace${count++}`;
+      return `import ${local} from "react";const ${namespace}=${local};`;
+    });
+    return transformed === source ? undefined : transformed;
+  },
+};
+
 const externalGlisseStyles: Plugin = {
   name: "external-glisse-styles",
   apply: "build",
@@ -66,7 +81,7 @@ export default defineConfig(({ command }) => ({
       { find: "react-router", replacement: reactRouterProduction("index.mjs") },
     ],
   } : {},
-  plugins: [downloadsWithoutSpaFallback, externalGlisseStyles, externalInjectedStyles, react(), tailwindcss()],
+  plugins: [downloadsWithoutSpaFallback, reactNamespaceInterop, externalGlisseStyles, externalInjectedStyles, react(), tailwindcss()],
   optimizeDeps: {
     exclude: ["@xmtp/wasm-bindings", "@xmtp/browser-sdk"],
   },

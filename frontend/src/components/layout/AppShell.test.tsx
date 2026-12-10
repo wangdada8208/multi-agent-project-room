@@ -143,6 +143,8 @@ describe("AppShell approvals navigation", () => {
 
   beforeEach(() => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+    HTMLElement.prototype.scrollIntoView ??= vi.fn();
     localStorage.clear();
     undoSession = useAuthStore.getState();
     useAuthStore.setState({
@@ -215,6 +217,69 @@ describe("AppShell approvals navigation", () => {
     return button;
   }
 
+  it("opens the shared navigation drawer and closes it when choosing a room", async () => {
+    vi.stubGlobal("matchMedia", vi.fn((media: string) => ({
+      media, matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn(),
+    })));
+    await renderShell();
+    const trigger = host.querySelector<HTMLButtonElement>('button[aria-label="打开导航"]')!;
+    await act(async () => trigger.click());
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    await vi.waitFor(() => {
+      expect(document.querySelector(".pd-shell-drawer")?.querySelector('nav[aria-label="主导航"] a[aria-current="page"]')?.textContent).toBe("首页");
+    });
+    const drawer = document.querySelector(".pd-shell-drawer");
+    expect(drawer?.querySelector(".app-rail__rooms > a")?.textContent).toContain(room.name);
+    const roomLink = drawer?.querySelector<HTMLAnchorElement>(".app-rail__rooms > a");
+    await act(async () => roomLink?.click());
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(locationText()).toBe(`/rooms/${room.id}`);
+  });
+
+  it("adjusts desktop rail width in keyboard steps and resets saved preferences", async () => {
+    localStorage.setItem("parlor-rail-w", "bad width");
+    await renderShell();
+    const handle = host.querySelector<HTMLElement>('[role="separator"]')!;
+    expect(handle.getAttribute("aria-valuenow")).toBe("256");
+    press("ArrowRight", {}, handle);
+    expect(localStorage.getItem("parlor-rail-w")).toBe("264");
+    press("ArrowLeft", { altKey: true }, handle);
+    expect(handle.getAttribute("aria-valuenow")).toBe("263");
+    for (let i = 0; i < 20; i += 1) press("ArrowRight", {}, handle);
+    expect(handle.getAttribute("aria-valuenow")).toBe("360");
+    press("Home", {}, handle);
+    expect(handle.getAttribute("aria-valuenow")).toBe("256");
+    expect(localStorage.getItem("parlor-rail-w")).toBeNull();
+  });
+
+  it("drags rail width live, saves only on release, and restores after cancellation", async () => {
+    await renderShell();
+    const handle = host.querySelector<HTMLElement>('[role="separator"]')!;
+    const shell = host.querySelector<HTMLElement>(".app-shell")!;
+    handle.setPointerCapture = vi.fn();
+    const pointer = (type: string, clientX: number) => {
+      const event = new MouseEvent(type, { bubbles: true, cancelable: true, clientX, button: type === "pointerdown" ? 0 : -1 });
+      Object.defineProperty(event, "pointerId", { value: 7 });
+      act(() => handle.dispatchEvent(event));
+    };
+
+    pointer("pointerdown", 100);
+    expect(shell.hasAttribute("data-rail-dragging")).toBe(true);
+    pointer("pointermove", 132);
+    expect(shell.style.getPropertyValue("--pd-rail-w")).toBe("288px");
+    expect(localStorage.getItem("parlor-rail-w")).toBeNull();
+    pointer("pointerup", 132);
+    expect(shell.hasAttribute("data-rail-dragging")).toBe(false);
+    expect(localStorage.getItem("parlor-rail-w")).toBe("288");
+
+    pointer("pointerdown", 132);
+    pointer("pointermove", 92);
+    expect(shell.style.getPropertyValue("--pd-rail-w")).toBe("248px");
+    pointer("pointercancel", 92);
+    expect(shell.style.getPropertyValue("--pd-rail-w")).toBe("288px");
+    expect(localStorage.getItem("parlor-rail-w")).toBe("288");
+  });
+
   it.each([
     ["MacIntel", "⌘K", "Meta+K"],
     ["Win32", "Ctrl K", "Control+K"],
@@ -268,6 +333,9 @@ describe("AppShell approvals navigation", () => {
   it("keeps rail and command palette room labels in the same four-state vocabulary", async () => {
     await renderShell();
     press("k", { ctrlKey: true });
+    await vi.waitFor(() => {
+      expect(document.querySelector(".command-palette [role=option]")).not.toBeNull();
+    });
     const labels = ["等你拍板", "刚刚完成", "正在干活", "空闲待命"];
 
     await fc.assert(fc.asyncProperty(
@@ -705,6 +773,7 @@ describe("visual accessibility CSS guards", () => {
   it("keeps semantic color tokens in the dark-mode critical surfaces", async () => {
     const criticalFiles = [
       "./AppShell.css",
+      "./CommandPalette.css",
       "../room/RoomShell.css",
       "../room/MessageStream.css",
       "../rooms/Rooms.css",
@@ -751,8 +820,10 @@ describe("visual accessibility CSS guards", () => {
     const roomShell = await cssSource("../room/RoomShell.css");
     expect(appShell).toContain("@media (min-width: 768px) and (max-width: 1023px)");
     expect(appShell).toContain("width: 184px");
+    expect(appShell).toContain("width: var(--pd-rail-w, 256px)");
     expect(appShell).toContain("min-height: 44px");
     expect(appShell).toContain('.app-rail__nav > a[aria-current="page"]:not(:focus-visible)');
+    expect(appShell).toMatch(/\.app-rail__nav > a\[aria-current="page"\]:not\(:focus-visible\)[^{]*\{[^}]*background: var\(--bg-pressed\)/);
     expect(roomShell).toContain("@media (min-width: 768px) and (max-width: 1023px)");
     expect(roomShell).toContain(".wb-room-head__actions .ui-icon-button { width: 44px; min-height: 44px; }");
   });
