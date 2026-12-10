@@ -1,12 +1,16 @@
 """SQL TaskStore adapter for the official A2A SDK."""
 from __future__ import annotations
 
+import base64
+import binascii
+import json
 from typing import Optional
 
 from a2a.server.context import ServerCallContext
 from a2a.server.tasks.task_store import TaskStore
 from a2a.types import Task, TaskState
 from a2a.types.a2a_pb2 import ListTasksRequest, ListTasksResponse
+from sqlalchemy.exc import IntegrityError
 
 from app.a2a.dialogue_common import _server_module, _session
 from app.a2a.models import A2ATask
@@ -78,43 +82,103 @@ class TaskServiceTaskStore(TaskStore):
             elif target_status == "canceled":
                 await _server_module().TaskService.cancel_task(session, task.id)
 
+        def query_from_history() -> str:
+            query = ""
+            if task.history:
+                for msg in task.history:
+                    for part in msg.parts:
+                        if part.HasField("text") or part.text:
+                            query = part.text
+                            break
+                    if query:
+                        break
+            return query or f"Task {task.id}"
+
         async with _session() as session:
             db_task = await _server_module().TaskService.get_task(session, task.id)
             if not db_task:
-                query = ""
-                if task.history:
-                    for msg in task.history:
-                        for part in msg.parts:
-                            if part.HasField("text") or part.text:
-                                query = part.text
-                                break
-                        if query:
-                            break
-                if not query:
-                    query = f"Task {task.id}"
-
                 await _server_module().TaskService.create_task(
                     session,
                     task_id=task.id,
-                    query=query,
+                    query=query_from_history(),
                     context_id=task.context_id or None,
                     initial_status="submitted",
                 )
                 await apply_target_status(session)
             else:
                 await apply_target_status(session)
-            await session.commit()
+            try:
+                await session.commit()
+            except IntegrityError:
+                # Concurrent save created the same id first: roll back and
+                # converge onto the winner row (its task_created event is
+                # already durable; apply only the target transition).
+                await session.rollback()
+                winner = await _server_module().TaskService.get_task(session, task.id)
+                if winner is None:
+                    raise
+                await apply_target_status(session)
+                await session.commit()
 
     async def list(
         self,
         params: ListTasksRequest,
         context: Optional[ServerCallContext] = None,
     ) -> ListTasksResponse:
+        # Real pagination: honor page_size / page_token / status / context_id
+        # instead of a fixed first-100 window that silently dropped tasks.
+        # page_token is an opaque base64 cursor over (page, context_id, status).
+        page, token_context, token_status = 1, None, None
+        raw_token = (params.page_token or "").strip()
+        if raw_token:
+            try:
+                decoded = json.loads(
+                    base64.urlsafe_b64decode(raw_token.encode()).decode()
+                )
+                page = int(decoded["page"])
+                token_context = decoded.get("context_id")
+                token_status = decoded.get("status")
+                if page < 1:
+                    raise ValueError
+            except (ValueError, KeyError, TypeError, binascii.Error, UnicodeDecodeError):
+                page, token_context, token_status = 1, None, None
+        limit = params.page_size or 100
+        if limit < 1:
+            limit = 100
+        limit = min(limit, 1000)
+        status_filter = None
+        if params.status:
+            status_filter = _TASK_STATE_TO_STATUS.get(params.status)
+        if status_filter is None and token_status:
+            status_filter = token_status
+        context_filter = params.context_id or token_context or None
         async with _session() as session:
-            db_tasks = await _server_module().TaskService.list_tasks(session, page=1, limit=100)
-            sdk_tasks = [self._to_sdk_task(t) for t in db_tasks]
+            # Page at the requested limit; probe one extra row via a raw
+            # offset read so has_more is exact without shifting offsets.
+            db_tasks = await _server_module().TaskService.list_tasks(
+                session, page=page, limit=limit,
+                status=status_filter, context_id=context_filter,
+            )
+            has_more = False
+            if len(db_tasks) == limit:
+                nxt = await _server_module().TaskService.list_tasks(
+                    session, page=page + 1, limit=1,
+                    status=status_filter, context_id=context_filter,
+                )
+                has_more = len(nxt) > 0
+            page_tasks = db_tasks
+            sdk_tasks = [self._to_sdk_task(t) for t in page_tasks]
             resp = ListTasksResponse()
             resp.tasks.extend(sdk_tasks)
+            if has_more:
+                payload = json.dumps({
+                    "page": page + 1,
+                    "context_id": context_filter,
+                    "status": status_filter,
+                }, separators=(",", ":"))
+                resp.next_page_token = base64.urlsafe_b64encode(
+                    payload.encode()
+                ).decode()
             return resp
 
     async def delete(

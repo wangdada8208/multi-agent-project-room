@@ -8,7 +8,7 @@ from typing import Any, Literal, NoReturn, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import Integer, and_, case, func, or_, select, union_all
+from sqlalchemy import Integer, and_, case, func, literal, or_, select, union_all
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.a2a.models import A2ATask
@@ -312,14 +312,25 @@ async def room_bootstrap(
             for seat in seat_objects
         ]
 
+    encrypted_transport = room.transport == "xmtp"
+    # SQL-layer redaction: for XMTP rooms never select task query/result
+    # columns at all, so plaintext bodies cannot cross into application
+    # objects (and from there into dumps/logs) on this read path. The
+    # Python recheck below stays as the second gate.
+    if encrypted_transport:
+        task_query_expr = literal("")
+        task_result_expr = literal(None, type_=A2ATask.result.type)
+    else:
+        task_query_expr = A2ATask.query
+        task_result_expr = A2ATask.result
     ranked_tasks = select(
         A2ATask.id.label("task_id"),
         A2ATask.context_id.label("task_context_id"),
         A2ATask.source_agent.label("task_source_agent"),
         A2ATask.target_agent.label("task_target_agent"),
-        A2ATask.query.label("task_query"),
+        task_query_expr.label("task_query"),
         A2ATask.status.label("task_status"),
-        A2ATask.result.label("task_result"),
+        task_result_expr.label("task_result"),
         A2ATask.source_message_id.label("task_source_message_id"),
         A2ATask.approval_id.label("task_approval_id"),
         A2ATask.event_seq.label("task_event_seq"),
@@ -426,7 +437,6 @@ async def room_bootstrap(
         (row for row in tail_rows if row["section"] == "task"),
         key=lambda row: row["sort_order"],
     )
-    encrypted_transport = room.transport == "xmtp"
     tasks = [
         BootstrapTask.model_validate({
             "id": row["task_id"],
