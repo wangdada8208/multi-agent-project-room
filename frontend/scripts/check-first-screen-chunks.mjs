@@ -6,6 +6,11 @@ import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 
 const ENTRY_GZIP_BUDGET_BYTES = 6_000;
 const FIRST_SCREEN_GZIP_BUDGET_BYTES = 100_000;
+const FIRST_SCREEN_GZIP_RATCHET_BYTES = 97_363;
+
+if (FIRST_SCREEN_GZIP_RATCHET_BYTES > FIRST_SCREEN_GZIP_BUDGET_BYTES) {
+  throw new Error("the Wave 116C first-screen ratchet must stay stricter than the legacy hard cap");
+}
 const LANDING_ENTRY_MARKERS = ["5 个窗口来回切", "lp-template-row", "lp-scenario-preview"];
 
 function toPosix(filePath) {
@@ -93,9 +98,11 @@ function main() {
 
   const firstScreenGzipBytes = rows.reduce((total, row) => total + row.gzipBytes, 0);
   const firstScreenBrotliBytes = rows.reduce((total, row) => total + row.brotliBytes, 0);
-  if (firstScreenGzipBytes > FIRST_SCREEN_GZIP_BUDGET_BYTES) {
+  const exceedsLegacyFirstScreenHardCap = firstScreenGzipBytes > FIRST_SCREEN_GZIP_BUDGET_BYTES;
+  if (firstScreenGzipBytes > FIRST_SCREEN_GZIP_RATCHET_BYTES) {
     failures.push(
-      `non-WASM first-screen gzip is ${firstScreenGzipBytes} bytes, above the ${FIRST_SCREEN_GZIP_BUDGET_BYTES} byte budget`,
+      `non-WASM first-screen gzip is ${firstScreenGzipBytes} bytes, above the ${FIRST_SCREEN_GZIP_RATCHET_BYTES} byte budget` +
+      (exceedsLegacyFirstScreenHardCap ? ` and the legacy ${FIRST_SCREEN_GZIP_BUDGET_BYTES} byte hard cap` : ""),
     );
   }
 
@@ -114,7 +121,7 @@ function main() {
 
   console.log(
     `OK: entry gzip ${entryRow.gzipBytes} <= ${ENTRY_GZIP_BUDGET_BYTES}; ` +
-    `non-WASM first-screen gzip ${firstScreenGzipBytes} <= ${FIRST_SCREEN_GZIP_BUDGET_BYTES}; ` +
+    `non-WASM first-screen gzip ${firstScreenGzipBytes} <= ${FIRST_SCREEN_GZIP_RATCHET_BYTES}; ` +
     "LandingPage is a separate lazy chunk.",
   );
 }

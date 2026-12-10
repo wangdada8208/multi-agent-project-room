@@ -268,7 +268,7 @@ describe("AppShell approvals navigation", () => {
   it("keeps rail and command palette room labels in the same four-state vocabulary", async () => {
     await renderShell();
     press("k", { ctrlKey: true });
-    const labels = ["等你拍板", "等你验收", "干活中", "空闲"];
+    const labels = ["等你拍板", "刚刚完成", "正在干活", "空闲待命"];
 
     await fc.assert(fc.asyncProperty(
       fc.integer({ min: 1, max: 3 }),
@@ -586,13 +586,13 @@ describe("AppShell approvals navigation", () => {
     expect(tab?.querySelector(".app-nav-badge")?.closest('[aria-hidden="true"]')).not.toBeNull();
   });
 
-  it("labels idle rail rows 空闲", async () => {
+  it("labels idle rail rows 空闲待命", async () => {
     vi.mocked(getHomeSummary).mockResolvedValue(homeSummaryPayload(0, [
       { seatId: "seat-1", workState: "idle", updatedAt: null },
     ]));
     await renderShell();
 
-    expect(host.querySelector(".app-rail__status-pill")?.textContent).toBe("空闲");
+    expect(host.querySelector(".app-rail__status-pill")?.textContent).toBe("空闲待命");
     expect(host.querySelector(".app-rail__pending-dot")).toBeNull();
   });
 
@@ -628,7 +628,7 @@ describe("AppShell approvals navigation", () => {
     const railRoomLinks = [...host.querySelectorAll(".app-rail__rooms > a")];
     expect(railRoomLinks[0]?.textContent).toContain("产品讨论");
     expect(railRoomLinks[1]?.textContent).toContain("安静房间");
-    expect(railRoomLinks[1]?.querySelector(".app-rail__status-pill")?.textContent).toBe("空闲");
+    expect(railRoomLinks[1]?.querySelector(".app-rail__status-pill")?.textContent).toBe("空闲待命");
   });
 
   it.each(["/agents", "/rooms/room-1"])("uses home-summary metadata outside the approvals queue: %s", async (path) => {

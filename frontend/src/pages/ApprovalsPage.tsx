@@ -7,6 +7,7 @@ import { AppShell } from "../components/layout/AppShell";
 import { formatRelativeTime } from "../components/rooms/templateMeta";
 import { Avatar } from "../components/ui/Avatar";
 import { Button } from "../components/ui/Button";
+import { Tag } from "../components/ui/Tag";
 import "../components/ui/glisseCompat";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { isEditableShortcutTarget } from "../hooks/useGlobalShortcuts";
@@ -65,6 +66,15 @@ function focusRejectConfirmation(itemId: string): void {
 
 function hasOpenModalLayer(): boolean {
   return Boolean(document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]'));
+}
+
+function isInteractiveApprovalTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return Boolean(target.closest('button, a, input, select, textarea, summary, [role="button"], [role="radio"], [role="tab"], [role="menuitem"]'));
+}
+
+function approvalBatchItemIds(entries: Record<string, ApprovalDecisionEntry>, batchId: string): string[] {
+  return Object.values(entries).filter((entry) => entry.batchId === batchId).map((entry) => entry.item.id);
 }
 
 function ApprovalTrustSteps({ compact = false }: { compact?: boolean }) {
@@ -152,6 +162,7 @@ function UndoControls({ action, batchId, compact = false, onUndo, onFlush }: {
 
 function ApprovalRow({
   item,
+  roomName,
   encrypted,
   entry,
   error,
@@ -168,6 +179,7 @@ function ApprovalRow({
   onFlush,
 }: {
   item: ApprovalCenterItem;
+  roomName: string;
   encrypted: boolean;
   entry: ApprovalDecisionEntry | undefined;
   error: string | undefined;
@@ -226,11 +238,12 @@ function ApprovalRow({
         <div className="approval-item__titleline" data-triage-level="status">
           <strong id={`approval-${item.id}-name`}>{displayName}</strong>
           <span className="approval-item__state">等你拍板</span>
-          <span className="approval-item__kind">{item.kind === "agent" ? "云端助手" : "协作者"}</span>
+          <Tag tone={item.kind === "agent" ? "cloud" : "neutral"} className="approval-item__kind">{item.kind === "agent" ? "云端助手" : "协作者"}</Tag>
           {keyboardActive && <span className="approval-item__kbd-focus">键盘选中</span>}
         </div>
         <small>
           {item.actionLabel}
+          {' '}· 在<span className="approval-item__room-name">「{roomName}」</span>
           {item.username ? <> · <span className="approval-item__username">@{item.username}</span></> : null}
           {when ? ` · ${when}` : ""}
         </small>
@@ -324,7 +337,7 @@ function ApprovalRow({
 }
 
 function ApprovalsPageContent() {
-  useDocumentTitle("待审批 · Parlor");
+  useDocumentTitle("待你拍板 · Parlor");
   const center = useApprovalCenter({ metadataOnly: false });
   const decisionQueue = useApprovalDecisionQueue();
   const [notice, setNotice] = useState<string | null>(null);
@@ -532,6 +545,7 @@ function ApprovalsPageContent() {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.isComposing || event.keyCode === 229 || isEditableShortcutTarget(event.target) || hasOpenModalLayer()) return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (isInteractiveApprovalTarget(event.target)) return;
       const key = event.key.toLowerCase();
       if (triage.mode === "confirm-reject" && (key === "j" || key === "k" || key === "arrowdown" || key === "arrowup" || key === "a")) {
         swallow(event);
@@ -559,15 +573,32 @@ function ApprovalsPageContent() {
     return () => window.removeEventListener("keydown", handleKeyDown, true);
   });
 
+  function focusRestoredApproval(ids: readonly string[]) {
+    const focusId = ids.find((id) => filteredItems.some((item) => item.id === id));
+    if (focusId) {
+      setTriage({ mode: "browse", itemId: focusId });
+      focusApprovalCard(focusId);
+    }
+  }
+
   function handleUndo(batchId: string, count: number) {
+    const ids = approvalBatchItemIds(decisionQueue.entries, batchId);
     decisionQueue.undo(batchId);
     setNotice(count === 1 ? "已撤销，未处理这条申请" : `已撤销，未处理这 ${count} 条申请`);
+    focusRestoredApproval(ids);
   }
 
   function handleBatchDecision(action: ApprovalDecisionAction) {
     if (selectedItems.length === 0) return;
+    const processedIds = new Set(selectedItems.map((item) => item.id));
+    const nextFocusItem = filteredItems.find((item) => !processedIds.has(item.id) && !decisionQueue.entries[item.id])
+      ?? selectedItems[0];
     const batchId = decisionQueue.scheduleMany(selectedItems, action);
     if (batchId) setSelectedIds(new Set());
+    if (batchId && nextFocusItem) {
+      setTriage({ mode: "browse", itemId: nextFocusItem.id });
+      focusApprovalCard(nextFocusItem.id);
+    }
   }
 
   function toggleSelect(item: ApprovalCenterItem) {
@@ -603,8 +634,8 @@ function ApprovalsPageContent() {
       <div className="approvals-page">
         <header className="approvals-head">
           <div>
-            <h1>待审批</h1>
-            <p>先看清楚对方是谁、同意后会发生什么，再做决定。短时间内可以撤销误点。</p>
+            <h1>待你拍板</h1>
+            <p>先看清楚谁想进哪个房间、同意后会发生什么，再做决定。短时间内可以撤销误点。</p>
           </div>
           {!center.isPending && !center.isError && center.totalCount > 0 && (
             <span className="approvals-head__count">{center.totalCount} 条待处理</span>
@@ -718,6 +749,7 @@ function ApprovalsPageContent() {
                       <ApprovalRow
                         key={item.id}
                         item={item}
+                        roomName={group.room.name}
                         encrypted={encrypted}
                         entry={entry}
                         error={decisionQueue.errors[item.id]}
