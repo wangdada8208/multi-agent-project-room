@@ -211,6 +211,11 @@ import model76_member_activity_configwrite_zeroleak_bounds as m76_2  # noqa: E40
 import model76_wave128d_member_bridge_outbound_privacy_bounds as m76_3  # noqa: E402
 import model76_wave117c_frontend_approval_fleet_search_bounds as m76_4  # noqa: E402
 import model76_crossrepo_xmtp_group_sync_revocation_bounds as m76_5  # noqa: E402
+import model77_wave129d_cli_config_atomic_bounds as m77_1  # noqa: E402
+import model77_wave129d_assistant_discovery_supervisor_bounds as m77_2  # noqa: E402
+import model77_frontend_approval_triage_workstream_bounds as m77_3  # noqa: E402
+import model77_backend_a2a_workstream_wakeup_bounds as m77_4  # noqa: E402
+import model77_crossrepo_xmtp_vault_revocation_bounds as m77_5  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -427,6 +432,11 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m76_3.run_checks(mutate=mutate))
     checks.extend(m76_4.run_checks(mutate=mutate))
     checks.extend(m76_5.run_checks(mutate=mutate))
+    checks.extend(m77_1.run_checks(mutate=mutate))
+    checks.extend(m77_2.run_checks(mutate=mutate))
+    checks.extend(m77_3.run_checks(mutate=mutate))
+    checks.extend(m77_4.run_checks(mutate=mutate))
+    checks.extend(m77_5.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:

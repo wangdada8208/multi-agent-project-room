@@ -24942,6 +24942,762 @@
       "path": "frontend/src/hooks/room/useGroupSync.ts",
       "meaning": "group sync cleanup clears timer and visibility listener",
       "found": true
+    },
+    {
+      "id": "m77.cli.positional-before-side-effects",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/cli.ts",
+      "meaning": "CLI positional arity is rejected before command dispatch",
+      "found": true
+    },
+    {
+      "id": "m77.cli.discover-sanitized-before-output",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "discovery output is sanitized before rendering",
+      "found": true
+    },
+    {
+      "id": "m77.cli.discover-failure-fixed-closed",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "discovery failure uses fixed closed output",
+      "found": true
+    },
+    {
+      "id": "m77.cli.request-local-validation-before-network",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "request validation runs before owner API network work",
+      "found": true
+    },
+    {
+      "id": "m77.cli.request-purpose-controlfree-280",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "request purpose is length and control bounded",
+      "found": true
+    },
+    {
+      "id": "m77.cli.task-acceptance-count-item-bounds",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "task acceptance count and item shapes are bounded",
+      "found": true
+    },
+    {
+      "id": "m77.cli.consent-id-required-before-network",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "consent id is required before approve or deny network calls",
+      "found": true
+    },
+    {
+      "id": "m77.cli.agent-action-closed",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "agent MCP action vocabulary is closed",
+      "found": true
+    },
+    {
+      "id": "m77.cli.agent-install-remove-explicit-confirm",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "agent MCP mutation requires explicit confirmed seat body",
+      "found": true
+    },
+    {
+      "id": "m77.cli.mcp-approval-input-order",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "MCP approval inputs are validated before local approval lookup",
+      "found": true
+    },
+    {
+      "id": "m77.cli.mcp-approval-error-collapsed",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "MCP approval failure uses the closed error",
+      "found": true
+    },
+    {
+      "id": "m77.cli.atomic-read-nofollow-open",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "configuration reads open with O_NOFOLLOW",
+      "found": true
+    },
+    {
+      "id": "m77.cli.atomic-postopen-fstat-shape",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "opened config inode shape is fstat revalidated",
+      "found": true
+    },
+    {
+      "id": "m77.cli.atomic-config-error-preserved",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "closed config security errors are preserved",
+      "found": true
+    },
+    {
+      "id": "m77.cli.atomic-backup-entry-failclosed",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "backup entries with unsafe filesystem shape fail closed",
+      "found": true
+    },
+    {
+      "id": "m77.cli.atomic-backup-copy-not-live-rename",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "live config content is copied into backup one",
+      "found": true
+    },
+    {
+      "id": "m77.cli.atomic-chmod-nofollow-fstat",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "backup chmod validates the no-follow opened inode",
+      "found": true
+    },
+    {
+      "id": "m77.cli.atomic-output-byte-cap-before-write",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "replacement config text is capped before write",
+      "found": true
+    },
+    {
+      "id": "m77.cli.mcptarget-seat-server-name-exact",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/configWrite/mcpTargets.ts",
+      "meaning": "MCP server names derive from validated seat ids",
+      "found": true
+    },
+    {
+      "id": "m77.cli.json-target-authoritative-url-auth-headers",
+      "model": "wave134a-cli-config-atomic-boundary",
+      "path": "workers/xmtp-member/src/configWrite/mcpTargets.ts",
+      "meaning": "JSON MCP extra fields cannot override authoritative URL or auth",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.search-dirs-require-absolute",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/detectedAssistants.ts",
+      "meaning": "assistant search dirs must be absolute",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.windows-dir-key-normalized",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/detectedAssistants.ts",
+      "meaning": "Windows search-dir keys are normalized case-insensitively",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.expanded-path-relative-filtered",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "expanded PATH entries must be absolute unique directories",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.discovery-injected-dirs-deduped",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/discoverAssistants.ts",
+      "meaning": "injected discovery search dirs pass through the same dedupe gate",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.discovery-probe-process-group-kill",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/discoverAssistants.ts",
+      "meaning": "discovery probe timeout escalates SIGTERM then bounded SIGKILL",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.discovery-version-output-cap-kills",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/discoverAssistants.ts",
+      "meaning": "oversized version output terminates the probe",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.claude-desktop-cli-binary-separated",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/personalAgents/specs.ts",
+      "meaning": "Claude Desktop uses its own binary and no CLI credential marker",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.devin-login-markers-platform-split",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/engines/cliAgentSpecs.ts",
+      "meaning": "Devin login markers are platform split",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.home-path-platform-gate",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "Library and AppData home paths are platform gated",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.login-marker-platform-and-path-gate",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "login markers must pass explicit and path platform gates",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.codex-sandbox-missing-unknown",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "missing Codex sandbox marks readiness unknown",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.magpie-managed-cli-promoted-no-duplicate",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "Magpie-managed CLI agents are promoted without duplicate seats",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.process-group-alive-negative-pid",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "process-group liveness probes the negative pid",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.terminate-tree-group-before-child",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "member termination signals the process group then child",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.discard-cancelled-child-bounded-cleanup",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "cancelled child discard uses bounded cleanup",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.spawn-detached-ipc-private-env",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "seat spawn uses private env cwd IPC and process group",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.seat-restart-backoff-exponential-capped",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "seat restart backoff doubles and caps before scheduling",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.process-alive-eperm-treated-alive",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "process liveness signal-zero probing treats EPERM as alive",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.stop-process-group-term-kill-reap",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "seat stop escalates reaps and destroys pipes",
+      "found": true
+    },
+    {
+      "id": "m77.supervisor.reap-group-waits-then-kills",
+      "model": "wave134a-assistant-discovery-supervisor-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "process-group reap deadline ends in SIGKILL",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.workstream-timing-budgets-exact",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/hooks/room/useRoomWorkstreams.ts",
+      "meaning": "workstream timing budgets are exact",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.home-summary-shape-gated",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "home summary shape is gated before use",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.owned-rooms-created-by-current-user",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "owned rooms require exact current-user creation",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.current-room-count-live-replacement-clamped",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "current room live count replacement is clamped",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.decide-many-only-succeeded-cache-remove",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "only successful decisions are optimistically removed",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.home-summary-decision-count-recomputed",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "home summary pending count is recomputed",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.global-approval-decision-count-recomputed",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "global approval count is recomputed",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.decide-many-room-global-invalidations",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "successful decisions invalidate exact room and global queries",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.home-real-applicant-human-only",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "real applicant names apply only to human requests",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.home-pending-rows-closed-kind",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "home attention rows are pending closed-kind and carry applicant metadata",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.attention-selectable-excludes-active-decisions",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "active decision items are not selectable",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.undo-expiry-before-action",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "expired undo entries are discarded before action",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.cancel-decision-waiting-only-cleanup",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "decision cancellation is waiting-only and cleans state",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.empty-detached-batch-timer-undo-cleanup",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "empty detached batches clear timer and undo state",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.submit-requires-waiting-before-submitting",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "decision submission requires waiting state before network work",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.summary-cancel-before-optimistic-removal",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "home summary query is cancelled before optimistic removal",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.snapshots-before-optimistic-removal",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "redemption snapshots are captured before optimistic removal",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.failures-restore-exact-snapshots",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "failed decisions restore exact snapshots",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.room-invalidations-before-active-summary-refetch",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "room invalidations finish before active home refetch",
+      "found": true
+    },
+    {
+      "id": "m77.frontend.schedule-detaches-waiting-skips-submitting",
+      "model": "wave134a-frontend-approval-triage-workstream-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "new scheduling skips submitting items and detaches waiting items",
+      "found": true
+    },
+    {
+      "id": "m77.backend.workstream-short-text-secret-credential-rejected",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/activity/workstream_models.py",
+      "meaning": "workstream short text rejects credential-shaped content",
+      "found": true
+    },
+    {
+      "id": "m77.backend.workstream-projection-updated-clamps-activity",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/activity/workstream_projection.py",
+      "meaning": "workstream projection freshness clamps forward to latest activity",
+      "found": true
+    },
+    {
+      "id": "m77.backend.workstream-heartbeat-ordering-positive-bound",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/activity/workstream.py",
+      "meaning": "workstream heartbeat ordering integers are positive and bounded",
+      "found": true
+    },
+    {
+      "id": "m77.backend.wakeup-non-postgres-null",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/event_wakeup.py",
+      "meaning": "non-PostgreSQL wakeup uses null subscription",
+      "found": true
+    },
+    {
+      "id": "m77.backend.wakeup-loop-local-bus-cache",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/event_wakeup.py",
+      "meaning": "wakeup buses are loop-local weakly held caches",
+      "found": true
+    },
+    {
+      "id": "m77.backend.wakeup-unsubscribe-bounded-shielded",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/event_wakeup.py",
+      "meaning": "wakeup unsubscribe is bounded shielded finally-path and fixed-log",
+      "found": true
+    },
+    {
+      "id": "m77.backend.sweeper-start-single-named-task",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/sse_sweeper.py",
+      "meaning": "SSE sweeper starts one named task",
+      "found": true
+    },
+    {
+      "id": "m77.backend.sweeper-stop-clear-cancel-gather",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/sse_sweeper.py",
+      "meaning": "SSE sweeper stop clears then cancellation-safe gathers",
+      "found": true
+    },
+    {
+      "id": "m77.backend.taskstore-queued-folds-submitted",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "SDK queued state folds into submitted",
+      "found": true
+    },
+    {
+      "id": "m77.backend.taskstore-create-initial-target-one-commit",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "new SDK tasks reach target state before one commit",
+      "found": true
+    },
+    {
+      "id": "m77.backend.taskstore-delete-cancels-not-erases",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "TaskStore delete commits cancellation rather than erasure",
+      "found": true
+    },
+    {
+      "id": "m77.backend.taskstore-sdk-artifact-ids-stable",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "SDK artifact ids are stable task-index identities",
+      "found": true
+    },
+    {
+      "id": "m77.backend.room-executor-text-parts-only-newline",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/room_executor.py",
+      "meaning": "room executor uses only newline-joined text parts",
+      "found": true
+    },
+    {
+      "id": "m77.backend.room-executor-failure-details-suppressed",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/room_executor.py",
+      "meaning": "room executor suppresses submission failure details",
+      "found": true
+    },
+    {
+      "id": "m77.backend.room-executor-unknown-state-submitted-closed",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/room_executor.py",
+      "meaning": "unknown room task state falls back to submitted",
+      "found": true
+    },
+    {
+      "id": "m77.backend.workstream-wire-v1-ordering-pair-fingerprint",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/activity/workstream_codec.py",
+      "meaning": "stored workstream wire shape is strict versioned and ordered",
+      "found": true
+    },
+    {
+      "id": "m77.backend.workstream-wire-canonical-json",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/activity/workstream_codec.py",
+      "meaning": "stored workstream JSON is canonical compact sorted UTF-8",
+      "found": true
+    },
+    {
+      "id": "m77.backend.workstream-parse-invalid-null",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/activity/workstream_codec.py",
+      "meaning": "invalid stored workstream payloads parse to None",
+      "found": true
+    },
+    {
+      "id": "m77.backend.workstream-projection-secret-seat-fallback",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/activity/workstream_projection.py",
+      "meaning": "secret-like seat names fall back to Assistant",
+      "found": true
+    },
+    {
+      "id": "m77.backend.workstream-blocker-only-blocked",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/activity/workstream.py",
+      "meaning": "blocker hints are valid only while blocked",
+      "found": true
+    },
+    {
+      "id": "m77.backend.http-exception-status-preserved-before-fallback",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "A2A REST HTTPException status payloads are preserved before fallback",
+      "found": true
+    },
+    {
+      "id": "m77.backend.send-write-postgres-serializes-room-permissions",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "PostgreSQL write sends serialize room and permission reads",
+      "found": true
+    },
+    {
+      "id": "m77.backend.idempotent-create-revalidates-write-access",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "idempotent creation revalidates write access immediately before create",
+      "found": true
+    },
+    {
+      "id": "m77.backend.rpc-json-depth-escape-before-parse",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "RPC JSON depth and escape gates run before parsing",
+      "found": true
+    },
+    {
+      "id": "m77.backend.agent-card-site-local-ipv6-rejected",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "agent card validation rejects site-local IPv6 before generic categories",
+      "found": true
+    },
+    {
+      "id": "m77.backend.agent-card-egress-identity-no-compression",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "pinned agent egress forces identity and rejects compressed responses",
+      "found": true
+    },
+    {
+      "id": "m77.backend.rate-limit-admission-result-closed",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/auth/rate_limit_fallback.py",
+      "meaning": "fallback rate-limit admission results are closed",
+      "found": true
+    },
+    {
+      "id": "m77.backend.delivery-requires-active-agent-and-owner",
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "delivery validation requires active target agent and bound owner",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.revocation-gate-error-precedence",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpSend.ts",
+      "meaning": "revocation gate error state takes precedence",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.unclosed-revocation-exact-revoking",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpSend.ts",
+      "meaning": "only exact revoking rows block sends",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.assert-gate-fixed-message-recheck",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpSend.ts",
+      "meaning": "non-clear revocation gates throw fixed copy then recheck rows",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.deliver-gate-before-transport-send",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpSend.ts",
+      "meaning": "delivery evaluates revocation gate before transport or send",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.non-xmtp-no-send-false",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpSend.ts",
+      "meaning": "non-XMTP or incomplete delivery returns false without send",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.idempotency-deterministic-sha256-fallback",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpSend.ts",
+      "meaning": "default idempotency keys are deterministic digests with fallback",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.xmtp-text-codec-closed-utf8",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpSend.ts",
+      "meaning": "XMTP text codec shape is closed and UTF-8",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.reply-codec-or-fallback-quote-order",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpSend.ts",
+      "meaning": "reply codec or fallback quote order is exact",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.vault-password-min-before-storage",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "short vault passwords are rejected before key generation or storage",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.legacy-key-shape-before-migration",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "legacy identity shape is validated before migration",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.pbkdf2-sha256-aesgcm256-exact",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "vault derivation uses PBKDF2 SHA-256 and AES-GCM-256",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.vault-random-salt16-iv12-v1",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "vault encryption uses random salt iv and version one",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.store-verify-roundtrip-before-migration-finish",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "stored vault must roundtrip before migration finish",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.decrypt-wrong-password-fixed-error",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "vault decrypt failure collapses to incorrect-password",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.vault-load-shape-failclosed",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "vault loading is strict shape or null",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.cancel-terminates-workers-before-reject",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "client creation cancellation terminates workers before rejection",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.late-cancelled-client-closed-not-resolved",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "late cancelled clients are closed and not resolved",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.reset-removes-vault-legacy-lock",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "identity reset removes durable keys and locks memory",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.sign-requires-unlocked-key-local",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "signing requires unlocked in-memory key",
+      "found": true
+    },
+    {
+      "id": "m77.crossrepo.plaintext-guard-room-id-only",
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary",
+      "path": "backend/app/chat/plaintext_guard.py",
+      "meaning": "plaintext guard exception carries only room id",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -87721,6 +88477,1410 @@
       "shortest_counterexample": "1. commit the modeled Wave 133A XMTP group synchronization and revocation boundary  →  model76[cleanup-clears-interval-and-visibility-listener, facts=('guard-broken:cleanup-clears-interval-and-visibility-listener', 'risk:cleanup-clears-interval-and-visibility-listener-boundary-broken'), outcome=mutation]\nviolation-state: model76[cleanup-clears-interval-and-visibility-listener, facts=('guard-broken:cleanup-clears-interval-and-visibility-listener', 'risk:cleanup-clears-interval-and-visibility-listener-boundary-broken'), outcome=mutation]",
       "counterexample_actions": [
         "commit the modeled Wave 133A XMTP group synchronization and revocation boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary/positional-before-side-effects-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: CLI positional arity is rejected before any command dispatch can start network or filesystem side effects",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A CLI and atomic configuration-write boundary  →  model77[positional-before-side-effects, facts=('guard-broken:positional-before-side-effects', 'risk:positional-before-side-effects-boundary-broken'), outcome=mutation]\nviolation-state: model77[positional-before-side-effects, facts=('guard-broken:positional-before-side-effects', 'risk:positional-before-side-effects-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A CLI and atomic configuration-write boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary/discover-sanitized-before-output-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: assistant discovery output is passed through the safe report sanitizer before JSON or human rendering",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A CLI and atomic configuration-write boundary  →  model77[discover-sanitized-before-output, facts=('guard-broken:discover-sanitized-before-output', 'risk:discover-sanitized-before-output-boundary-broken'), outcome=mutation]\nviolation-state: model77[discover-sanitized-before-output, facts=('guard-broken:discover-sanitized-before-output', 'risk:discover-sanitized-before-output-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A CLI and atomic configuration-write boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary/discover-failure-fixed-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: assistant discovery failure collapses to the closed discover_failed reason and fixed human copy",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A CLI and atomic configuration-write boundary  →  model77[discover-failure-fixed-closed, facts=('guard-broken:discover-failure-fixed-closed', 'risk:discover-failure-fixed-closed-boundary-broken'), outcome=mutation]\nviolation-state: model77[discover-failure-fixed-closed, facts=('guard-broken:discover-failure-fixed-closed', 'risk:discover-failure-fixed-closed-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A CLI and atomic configuration-write boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary/request-local-validation-before-network-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: owner request fields are fully validated locally before the loopback owner API call",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A CLI and atomic configuration-write boundary  →  model77[request-local-validation-before-network, facts=('guard-broken:request-local-validation-before-network', 'risk:request-local-validation-before-network-boundary-broken'), outcome=mutation]\nviolation-state: model77[request-local-validation-before-network, facts=('guard-broken:request-local-validation-before-network', 'risk:request-local-validation-before-network-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A CLI and atomic configuration-write boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary/request-purpose-controlfree-280-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: request purpose is capped at 280 visible characters and rejects control text",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A CLI and atomic configuration-write boundary  →  model77[request-purpose-controlfree-280, facts=('guard-broken:request-purpose-controlfree-280', 'risk:request-purpose-controlfree-280-boundary-broken'), outcome=mutation]\nviolation-state: model77[request-purpose-controlfree-280, facts=('guard-broken:request-purpose-controlfree-280', 'risk:request-purpose-controlfree-280-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A CLI and atomic configuration-write boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary/task-acceptance-count-item-bounds-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: task acceptance criteria are capped at five nonempty control-free items of at most 200 characters",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A CLI and atomic configuration-write boundary  →  model77[task-acceptance-count-item-bounds, facts=('guard-broken:task-acceptance-count-item-bounds', 'risk:task-acceptance-count-item-bounds-boundary-broken'), outcome=mutation]\nviolation-state: model77[task-acceptance-count-item-bounds, facts=('guard-broken:task-acceptance-count-item-bounds', 'risk:task-acceptance-count-item-bounds-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A CLI and atomic configuration-write boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary/consent-id-required-before-network-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: approve and deny require exactly one consent id before any owner API call",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A CLI and atomic configuration-write boundary  →  model77[consent-id-required-before-network, facts=('guard-broken:consent-id-required-before-network', 'risk:consent-id-required-before-network-boundary-broken'), outcome=mutation]\nviolation-state: model77[consent-id-required-before-network, facts=('guard-broken:consent-id-required-before-network', 'risk:consent-id-required-before-network-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A CLI and atomic configuration-write boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary/agent-action-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: agent MCP actions are limited to status snippet install and remove",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A CLI and atomic configuration-write boundary  →  model77[agent-action-closed, facts=('guard-broken:agent-action-closed', 'risk:agent-action-closed-boundary-broken'), outcome=mutation]\nviolation-state: model77[agent-action-closed, facts=('guard-broken:agent-action-closed', 'risk:agent-action-closed-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A CLI and atomic configuration-write boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary/agent-install-remove-explicit-confirm-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: agent MCP install and remove require explicit seat selection and confirmed auto consent",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A CLI and atomic configuration-write boundary  →  model77[agent-install-remove-explicit-confirm, facts=('guard-broken:agent-install-remove-explicit-confirm', 'risk:agent-install-remove-explicit-confirm-boundary-broken'), outcome=mutation]\nviolation-state: model77[agent-install-remove-explicit-confirm, facts=('guard-broken:agent-install-remove-explicit-confirm', 'risk:agent-install-remove-explicit-confirm-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A CLI and atomic configuration-write boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary/mcp-approval-input-order-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: MCP send approval validates seat id room and text before reading local approval state",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A CLI and atomic configuration-write boundary  →  model77[mcp-approval-input-order, facts=('guard-broken:mcp-approval-input-order', 'risk:mcp-approval-input-order-boundary-broken'), outcome=mutation]\nviolation-state: model77[mcp-approval-input-order, facts=('guard-broken:mcp-approval-input-order', 'risk:mcp-approval-input-order-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A CLI and atomic configuration-write boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary/mcp-approval-error-collapsed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: MCP send approval failures collapse to the closed invalid_send_approval error",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A CLI and atomic configuration-write boundary  →  model77[mcp-approval-error-collapsed, facts=('guard-broken:mcp-approval-error-collapsed', 'risk:mcp-approval-error-collapsed-boundary-broken'), outcome=mutation]\nviolation-state: model77[mcp-approval-error-collapsed, facts=('guard-broken:mcp-approval-error-collapsed', 'risk:mcp-approval-error-collapsed-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A CLI and atomic configuration-write boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary/atomic-read-nofollow-open-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: existing configuration files are opened read-only with O_NOFOLLOW before content is trusted",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A CLI and atomic configuration-write boundary  →  model77[atomic-read-nofollow-open, facts=('guard-broken:atomic-read-nofollow-open', 'risk:atomic-read-nofollow-open-boundary-broken'), outcome=mutation]\nviolation-state: model77[atomic-read-nofollow-open, facts=('guard-broken:atomic-read-nofollow-open', 'risk:atomic-read-nofollow-open-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A CLI and atomic configuration-write boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary/atomic-postopen-fstat-shape-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: opened configuration files are fstat-revalidated as regular single-link files within the byte cap",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A CLI and atomic configuration-write boundary  →  model77[atomic-postopen-fstat-shape, facts=('guard-broken:atomic-postopen-fstat-shape', 'risk:atomic-postopen-fstat-shape-boundary-broken'), outcome=mutation]\nviolation-state: model77[atomic-postopen-fstat-shape, facts=('guard-broken:atomic-postopen-fstat-shape', 'risk:atomic-postopen-fstat-shape-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A CLI and atomic configuration-write boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary/atomic-config-error-preserved-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: safe configuration read errors keep their closed security reason instead of being mislabeled as UTF-8 failures",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A CLI and atomic configuration-write boundary  →  model77[atomic-config-error-preserved, facts=('guard-broken:atomic-config-error-preserved', 'risk:atomic-config-error-preserved-boundary-broken'), outcome=mutation]\nviolation-state: model77[atomic-config-error-preserved, facts=('guard-broken:atomic-config-error-preserved', 'risk:atomic-config-error-preserved-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A CLI and atomic configuration-write boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary/atomic-backup-entry-failclosed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: backup rotation rejects symlink non-regular hardlinked and oversized backup entries",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A CLI and atomic configuration-write boundary  →  model77[atomic-backup-entry-failclosed, facts=('guard-broken:atomic-backup-entry-failclosed', 'risk:atomic-backup-entry-failclosed-boundary-broken'), outcome=mutation]\nviolation-state: model77[atomic-backup-entry-failclosed, facts=('guard-broken:atomic-backup-entry-failclosed', 'risk:atomic-backup-entry-failclosed-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A CLI and atomic configuration-write boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary/atomic-backup-copy-not-live-rename-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the live configuration is copied into the newest backup rather than renamed away before replacement",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A CLI and atomic configuration-write boundary  →  model77[atomic-backup-copy-not-live-rename, facts=('guard-broken:atomic-backup-copy-not-live-rename', 'risk:atomic-backup-copy-not-live-rename-boundary-broken'), outcome=mutation]\nviolation-state: model77[atomic-backup-copy-not-live-rename, facts=('guard-broken:atomic-backup-copy-not-live-rename', 'risk:atomic-backup-copy-not-live-rename-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A CLI and atomic configuration-write boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary/atomic-chmod-nofollow-fstat-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: backup permission repair reopens with O_NOFOLLOW and fstat-validates the inode before chmod",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A CLI and atomic configuration-write boundary  →  model77[atomic-chmod-nofollow-fstat, facts=('guard-broken:atomic-chmod-nofollow-fstat', 'risk:atomic-chmod-nofollow-fstat-boundary-broken'), outcome=mutation]\nviolation-state: model77[atomic-chmod-nofollow-fstat, facts=('guard-broken:atomic-chmod-nofollow-fstat', 'risk:atomic-chmod-nofollow-fstat-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A CLI and atomic configuration-write boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary/atomic-output-byte-cap-before-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: replacement configuration text is byte-capped before directory creation backup rotation or writing",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A CLI and atomic configuration-write boundary  →  model77[atomic-output-byte-cap-before-write, facts=('guard-broken:atomic-output-byte-cap-before-write', 'risk:atomic-output-byte-cap-before-write-boundary-broken'), outcome=mutation]\nviolation-state: model77[atomic-output-byte-cap-before-write, facts=('guard-broken:atomic-output-byte-cap-before-write', 'risk:atomic-output-byte-cap-before-write-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A CLI and atomic configuration-write boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary/mcptarget-seat-server-name-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: MCP server names are derived only from shape-valid seat ids under the parlor prefix",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A CLI and atomic configuration-write boundary  →  model77[mcptarget-seat-server-name-exact, facts=('guard-broken:mcptarget-seat-server-name-exact', 'risk:mcptarget-seat-server-name-exact-boundary-broken'), outcome=mutation]\nviolation-state: model77[mcptarget-seat-server-name-exact, facts=('guard-broken:mcptarget-seat-server-name-exact', 'risk:mcptarget-seat-server-name-exact-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A CLI and atomic configuration-write boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-cli-config-atomic-boundary/json-target-authoritative-url-auth-headers-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: JSON MCP entries preserve extra metadata but authoritative URL and authorization headers cannot be overridden",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A CLI and atomic configuration-write boundary  →  model77[json-target-authoritative-url-auth-headers, facts=('guard-broken:json-target-authoritative-url-auth-headers', 'risk:json-target-authoritative-url-auth-headers-boundary-broken'), outcome=mutation]\nviolation-state: model77[json-target-authoritative-url-auth-headers, facts=('guard-broken:json-target-authoritative-url-auth-headers', 'risk:json-target-authoritative-url-auth-headers-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A CLI and atomic configuration-write boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary/search-dirs-require-absolute-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: assistant discovery drops empty duplicate and non-absolute search directories before probing",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A assistant discovery and seat-supervisor boundary  →  model77[search-dirs-require-absolute, facts=('guard-broken:search-dirs-require-absolute', 'risk:search-dirs-require-absolute-boundary-broken'), outcome=mutation]\nviolation-state: model77[search-dirs-require-absolute, facts=('guard-broken:search-dirs-require-absolute', 'risk:search-dirs-require-absolute-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A assistant discovery and seat-supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary/windows-dir-key-normalized-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Windows assistant search directory keys normalize separators case and trailing slashes",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A assistant discovery and seat-supervisor boundary  →  model77[windows-dir-key-normalized, facts=('guard-broken:windows-dir-key-normalized', 'risk:windows-dir-key-normalized-boundary-broken'), outcome=mutation]\nviolation-state: model77[windows-dir-key-normalized, facts=('guard-broken:windows-dir-key-normalized', 'risk:windows-dir-key-normalized-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A assistant discovery and seat-supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary/expanded-path-relative-filtered-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: expanded helper PATH construction accepts only absolute directories",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A assistant discovery and seat-supervisor boundary  →  model77[expanded-path-relative-filtered, facts=('guard-broken:expanded-path-relative-filtered', 'risk:expanded-path-relative-filtered-boundary-broken'), outcome=mutation]\nviolation-state: model77[expanded-path-relative-filtered, facts=('guard-broken:expanded-path-relative-filtered', 'risk:expanded-path-relative-filtered-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A assistant discovery and seat-supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary/discovery-injected-dirs-deduped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: even caller-injected discovery search directories pass through the absolute-path dedupe boundary",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A assistant discovery and seat-supervisor boundary  →  model77[discovery-injected-dirs-deduped, facts=('guard-broken:discovery-injected-dirs-deduped', 'risk:discovery-injected-dirs-deduped-boundary-broken'), outcome=mutation]\nviolation-state: model77[discovery-injected-dirs-deduped, facts=('guard-broken:discovery-injected-dirs-deduped', 'risk:discovery-injected-dirs-deduped-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A assistant discovery and seat-supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary/discovery-probe-process-group-kill-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: assistant version probes terminate the child process group with SIGTERM then bounded SIGKILL",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A assistant discovery and seat-supervisor boundary  →  model77[discovery-probe-process-group-kill, facts=('guard-broken:discovery-probe-process-group-kill', 'risk:discovery-probe-process-group-kill-boundary-broken'), outcome=mutation]\nviolation-state: model77[discovery-probe-process-group-kill, facts=('guard-broken:discovery-probe-process-group-kill', 'risk:discovery-probe-process-group-kill-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A assistant discovery and seat-supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary/discovery-version-output-cap-kills-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: oversized assistant version output terminates the probe instead of growing memory without bound",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A assistant discovery and seat-supervisor boundary  →  model77[discovery-version-output-cap-kills, facts=('guard-broken:discovery-version-output-cap-kills', 'risk:discovery-version-output-cap-kills-boundary-broken'), outcome=mutation]\nviolation-state: model77[discovery-version-output-cap-kills, facts=('guard-broken:discovery-version-output-cap-kills', 'risk:discovery-version-output-cap-kills-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A assistant discovery and seat-supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary/claude-desktop-cli-binary-separated-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Claude Desktop detection uses its own binary and no Claude CLI credential marker",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A assistant discovery and seat-supervisor boundary  →  model77[claude-desktop-cli-binary-separated, facts=('guard-broken:claude-desktop-cli-binary-separated', 'risk:claude-desktop-cli-binary-separated-boundary-broken'), outcome=mutation]\nviolation-state: model77[claude-desktop-cli-binary-separated, facts=('guard-broken:claude-desktop-cli-binary-separated', 'risk:claude-desktop-cli-binary-separated-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A assistant discovery and seat-supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary/devin-login-markers-platform-split-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Devin credential markers are split between POSIX data home and Windows roaming AppData",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A assistant discovery and seat-supervisor boundary  →  model77[devin-login-markers-platform-split, facts=('guard-broken:devin-login-markers-platform-split', 'risk:devin-login-markers-platform-split-boundary-broken'), outcome=mutation]\nviolation-state: model77[devin-login-markers-platform-split, facts=('guard-broken:devin-login-markers-platform-split', 'risk:devin-login-markers-platform-split-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A assistant discovery and seat-supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary/home-path-platform-gate-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: home-relative probe paths are gated to the platform that can validly contain them",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A assistant discovery and seat-supervisor boundary  →  model77[home-path-platform-gate, facts=('guard-broken:home-path-platform-gate', 'risk:home-path-platform-gate-boundary-broken'), outcome=mutation]\nviolation-state: model77[home-path-platform-gate, facts=('guard-broken:home-path-platform-gate', 'risk:home-path-platform-gate-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A assistant discovery and seat-supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary/login-marker-platform-and-path-gate-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: CLI agent login markers must pass both explicit platform and home-path platform gates",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A assistant discovery and seat-supervisor boundary  →  model77[login-marker-platform-and-path-gate, facts=('guard-broken:login-marker-platform-and-path-gate', 'risk:login-marker-platform-and-path-gate-boundary-broken'), outcome=mutation]\nviolation-state: model77[login-marker-platform-and-path-gate, facts=('guard-broken:login-marker-platform-and-path-gate', 'risk:login-marker-platform-and-path-gate-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A assistant discovery and seat-supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary/codex-sandbox-missing-unknown-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Codex readiness becomes unknown when its platform filesystem sandbox is unavailable",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A assistant discovery and seat-supervisor boundary  →  model77[codex-sandbox-missing-unknown, facts=('guard-broken:codex-sandbox-missing-unknown', 'risk:codex-sandbox-missing-unknown-boundary-broken'), outcome=mutation]\nviolation-state: model77[codex-sandbox-missing-unknown, facts=('guard-broken:codex-sandbox-missing-unknown', 'risk:codex-sandbox-missing-unknown-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A assistant discovery and seat-supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary/magpie-managed-cli-promoted-no-duplicate-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Magpie-managed CLI agents are promoted without emitting duplicate gateway seats",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A assistant discovery and seat-supervisor boundary  →  model77[magpie-managed-cli-promoted-no-duplicate, facts=('guard-broken:magpie-managed-cli-promoted-no-duplicate', 'risk:magpie-managed-cli-promoted-no-duplicate-boundary-broken'), outcome=mutation]\nviolation-state: model77[magpie-managed-cli-promoted-no-duplicate, facts=('guard-broken:magpie-managed-cli-promoted-no-duplicate', 'risk:magpie-managed-cli-promoted-no-duplicate-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A assistant discovery and seat-supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary/process-group-alive-negative-pid-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: process-group liveness uses a positive child pid to probe the negative process-group id",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A assistant discovery and seat-supervisor boundary  →  model77[process-group-alive-negative-pid, facts=('guard-broken:process-group-alive-negative-pid', 'risk:process-group-alive-negative-pid-boundary-broken'), outcome=mutation]\nviolation-state: model77[process-group-alive-negative-pid, facts=('guard-broken:process-group-alive-negative-pid', 'risk:process-group-alive-negative-pid-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A assistant discovery and seat-supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary/terminate-tree-group-before-child-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: member tree termination signals the negative process group before falling back to the direct child",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A assistant discovery and seat-supervisor boundary  →  model77[terminate-tree-group-before-child, facts=('guard-broken:terminate-tree-group-before-child', 'risk:terminate-tree-group-before-child-boundary-broken'), outcome=mutation]\nviolation-state: model77[terminate-tree-group-before-child, facts=('guard-broken:terminate-tree-group-before-child', 'risk:terminate-tree-group-before-child-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A assistant discovery and seat-supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary/discard-cancelled-child-bounded-cleanup-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: discarded cancelled children receive SIGTERM bounded SIGKILL pipe destruction and exit cleanup",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A assistant discovery and seat-supervisor boundary  →  model77[discard-cancelled-child-bounded-cleanup, facts=('guard-broken:discard-cancelled-child-bounded-cleanup', 'risk:discard-cancelled-child-bounded-cleanup-boundary-broken'), outcome=mutation]\nviolation-state: model77[discard-cancelled-child-bounded-cleanup, facts=('guard-broken:discard-cancelled-child-bounded-cleanup', 'risk:discard-cancelled-child-bounded-cleanup-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A assistant discovery and seat-supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary/spawn-detached-ipc-private-env-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: member seats spawn with constructed environment seat cwd IPC pipes and a non-Windows detached process group",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A assistant discovery and seat-supervisor boundary  →  model77[spawn-detached-ipc-private-env, facts=('guard-broken:spawn-detached-ipc-private-env', 'risk:spawn-detached-ipc-private-env-boundary-broken'), outcome=mutation]\nviolation-state: model77[spawn-detached-ipc-private-env, facts=('guard-broken:spawn-detached-ipc-private-env', 'risk:spawn-detached-ipc-private-env-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A assistant discovery and seat-supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary/seat-restart-backoff-exponential-capped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the default seat crash restart delay doubles from two seconds and is capped at one minute before scheduling",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A assistant discovery and seat-supervisor boundary  →  model77[seat-restart-backoff-exponential-capped, facts=('guard-broken:seat-restart-backoff-exponential-capped', 'risk:seat-restart-backoff-exponential-capped-boundary-broken'), outcome=mutation]\nviolation-state: model77[seat-restart-backoff-exponential-capped, facts=('guard-broken:seat-restart-backoff-exponential-capped', 'risk:seat-restart-backoff-exponential-capped-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A assistant discovery and seat-supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary/process-alive-eperm-treated-alive-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: process liveness rejects nonpositive ids treats EPERM as alive and uses signal-zero probing",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A assistant discovery and seat-supervisor boundary  →  model77[process-alive-eperm-treated-alive, facts=('guard-broken:process-alive-eperm-treated-alive', 'risk:process-alive-eperm-treated-alive-boundary-broken'), outcome=mutation]\nviolation-state: model77[process-alive-eperm-treated-alive, facts=('guard-broken:process-alive-eperm-treated-alive', 'risk:process-alive-eperm-treated-alive-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A assistant discovery and seat-supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary/stop-process-group-term-kill-reap-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: seat stop uses group SIGTERM bounded SIGKILL escalation reaping and pipe destruction",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A assistant discovery and seat-supervisor boundary  →  model77[stop-process-group-term-kill-reap, facts=('guard-broken:stop-process-group-term-kill-reap', 'risk:stop-process-group-term-kill-reap-boundary-broken'), outcome=mutation]\nviolation-state: model77[stop-process-group-term-kill-reap, facts=('guard-broken:stop-process-group-term-kill-reap', 'risk:stop-process-group-term-kill-reap-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A assistant discovery and seat-supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-assistant-discovery-supervisor-boundary/reap-group-waits-then-kills-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: process-group reaping waits only until its deadline before final SIGKILL escalation",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A assistant discovery and seat-supervisor boundary  →  model77[reap-group-waits-then-kills, facts=('guard-broken:reap-group-waits-then-kills', 'risk:reap-group-waits-then-kills-boundary-broken'), outcome=mutation]\nviolation-state: model77[reap-group-waits-then-kills, facts=('guard-broken:reap-group-waits-then-kills', 'risk:reap-group-waits-then-kills-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A assistant discovery and seat-supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary/workstream-timing-budgets-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: room workstream queries use exact freshness polling garbage-collection and delayed-first-fetch budgets",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A frontend approval triage and workstream boundary  →  model77[workstream-timing-budgets-exact, facts=('guard-broken:workstream-timing-budgets-exact', 'risk:workstream-timing-budgets-exact-boundary-broken'), outcome=mutation]\nviolation-state: model77[workstream-timing-budgets-exact, facts=('guard-broken:workstream-timing-budgets-exact', 'risk:workstream-timing-budgets-exact-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A frontend approval triage and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary/home-summary-shape-gated-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: home summary cache data is used only after the rooms array and room_summaries object shape gate",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A frontend approval triage and workstream boundary  →  model77[home-summary-shape-gated, facts=('guard-broken:home-summary-shape-gated', 'risk:home-summary-shape-gated-boundary-broken'), outcome=mutation]\nviolation-state: model77[home-summary-shape-gated, facts=('guard-broken:home-summary-shape-gated', 'risk:home-summary-shape-gated-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A frontend approval triage and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary/owned-rooms-created-by-current-user-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: approval ownership filtering admits only rooms created by the current authenticated user",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A frontend approval triage and workstream boundary  →  model77[owned-rooms-created-by-current-user, facts=('guard-broken:owned-rooms-created-by-current-user', 'risk:owned-rooms-created-by-current-user-boundary-broken'), outcome=mutation]\nviolation-state: model77[owned-rooms-created-by-current-user, facts=('guard-broken:owned-rooms-created-by-current-user', 'risk:owned-rooms-created-by-current-user-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A frontend approval triage and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary/current-room-count-live-replacement-clamped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the current room pending count replaces stale fetched counts without allowing a negative total",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A frontend approval triage and workstream boundary  →  model77[current-room-count-live-replacement-clamped, facts=('guard-broken:current-room-count-live-replacement-clamped', 'risk:current-room-count-live-replacement-clamped-boundary-broken'), outcome=mutation]\nviolation-state: model77[current-room-count-live-replacement-clamped, facts=('guard-broken:current-room-count-live-replacement-clamped', 'risk:current-room-count-live-replacement-clamped-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A frontend approval triage and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary/decide-many-only-succeeded-cache-remove-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: batch approval optimistic cache removal is limited to requests whose individual decision calls succeeded",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A frontend approval triage and workstream boundary  →  model77[decide-many-only-succeeded-cache-remove, facts=('guard-broken:decide-many-only-succeeded-cache-remove', 'risk:decide-many-only-succeeded-cache-remove-boundary-broken'), outcome=mutation]\nviolation-state: model77[decide-many-only-succeeded-cache-remove, facts=('guard-broken:decide-many-only-succeeded-cache-remove', 'risk:decide-many-only-succeeded-cache-remove-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A frontend approval triage and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary/home-summary-decision-count-recomputed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: home summary optimistic removal recomputes each room pending count from the exact remaining rows",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A frontend approval triage and workstream boundary  →  model77[home-summary-decision-count-recomputed, facts=('guard-broken:home-summary-decision-count-recomputed', 'risk:home-summary-decision-count-recomputed-boundary-broken'), outcome=mutation]\nviolation-state: model77[home-summary-decision-count-recomputed, facts=('guard-broken:home-summary-decision-count-recomputed', 'risk:home-summary-decision-count-recomputed-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A frontend approval triage and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary/global-approval-decision-count-recomputed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: global approval optimistic removal recomputes count from the exact remaining rows",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A frontend approval triage and workstream boundary  →  model77[global-approval-decision-count-recomputed, facts=('guard-broken:global-approval-decision-count-recomputed', 'risk:global-approval-decision-count-recomputed-boundary-broken'), outcome=mutation]\nviolation-state: model77[global-approval-decision-count-recomputed, facts=('guard-broken:global-approval-decision-count-recomputed', 'risk:global-approval-decision-count-recomputed-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A frontend approval triage and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary/decide-many-room-global-invalidations-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: successful batch decisions invalidate exact room redemption seat permission home and global approval queries",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A frontend approval triage and workstream boundary  →  model77[decide-many-room-global-invalidations, facts=('guard-broken:decide-many-room-global-invalidations', 'risk:decide-many-room-global-invalidations-boundary-broken'), outcome=mutation]\nviolation-state: model77[decide-many-room-global-invalidations, facts=('guard-broken:decide-many-room-global-invalidations', 'risk:decide-many-room-global-invalidations-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A frontend approval triage and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary/home-real-applicant-human-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: real applicant identity substitution applies only to human requests with nonempty identity text",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A frontend approval triage and workstream boundary  →  model77[home-real-applicant-human-only, facts=('guard-broken:home-real-applicant-human-only', 'risk:home-real-applicant-human-only-boundary-broken'), outcome=mutation]\nviolation-state: model77[home-real-applicant-human-only, facts=('guard-broken:home-real-applicant-human-only', 'risk:home-real-applicant-human-only-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A frontend approval triage and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary/home-pending-rows-closed-kind-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: home pending rows become attention requests only when pending and exactly human or agent kind",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A frontend approval triage and workstream boundary  →  model77[home-pending-rows-closed-kind, facts=('guard-broken:home-pending-rows-closed-kind', 'risk:home-pending-rows-closed-kind-boundary-broken'), outcome=mutation]\nviolation-state: model77[home-pending-rows-closed-kind, facts=('guard-broken:home-pending-rows-closed-kind', 'risk:home-pending-rows-closed-kind-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A frontend approval triage and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary/attention-selectable-excludes-active-decisions-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: approval attention selection excludes items already waiting or submitting in a decision batch",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A frontend approval triage and workstream boundary  →  model77[attention-selectable-excludes-active-decisions, facts=('guard-broken:attention-selectable-excludes-active-decisions', 'risk:attention-selectable-excludes-active-decisions-boundary-broken'), outcome=mutation]\nviolation-state: model77[attention-selectable-excludes-active-decisions, facts=('guard-broken:attention-selectable-excludes-active-decisions', 'risk:attention-selectable-excludes-active-decisions-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A frontend approval triage and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary/undo-expiry-before-action-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: expired triage undo entries are discarded before any cancel or restore action is attempted",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A frontend approval triage and workstream boundary  →  model77[undo-expiry-before-action, facts=('guard-broken:undo-expiry-before-action', 'risk:undo-expiry-before-action-boundary-broken'), outcome=mutation]\nviolation-state: model77[undo-expiry-before-action, facts=('guard-broken:undo-expiry-before-action', 'risk:undo-expiry-before-action-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A frontend approval triage and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary/cancel-decision-waiting-only-cleanup-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: decision cancellation acts only on waiting batches and clears timers state ownership and undo affordances",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A frontend approval triage and workstream boundary  →  model77[cancel-decision-waiting-only-cleanup, facts=('guard-broken:cancel-decision-waiting-only-cleanup', 'risk:cancel-decision-waiting-only-cleanup-boundary-broken'), outcome=mutation]\nviolation-state: model77[cancel-decision-waiting-only-cleanup, facts=('guard-broken:cancel-decision-waiting-only-cleanup', 'risk:cancel-decision-waiting-only-cleanup-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A frontend approval triage and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary/empty-detached-batch-timer-undo-cleanup-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: detaching the final waiting item clears the batch timer and removes batch and undo state",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A frontend approval triage and workstream boundary  →  model77[empty-detached-batch-timer-undo-cleanup, facts=('guard-broken:empty-detached-batch-timer-undo-cleanup', 'risk:empty-detached-batch-timer-undo-cleanup-boundary-broken'), outcome=mutation]\nviolation-state: model77[empty-detached-batch-timer-undo-cleanup, facts=('guard-broken:empty-detached-batch-timer-undo-cleanup', 'risk:empty-detached-batch-timer-undo-cleanup-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A frontend approval triage and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary/submit-requires-waiting-before-submitting-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: decision submission requires a waiting batch before marking it submitting and starting network work",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A frontend approval triage and workstream boundary  →  model77[submit-requires-waiting-before-submitting, facts=('guard-broken:submit-requires-waiting-before-submitting', 'risk:submit-requires-waiting-before-submitting-boundary-broken'), outcome=mutation]\nviolation-state: model77[submit-requires-waiting-before-submitting, facts=('guard-broken:submit-requires-waiting-before-submitting', 'risk:submit-requires-waiting-before-submitting-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A frontend approval triage and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary/summary-cancel-before-optimistic-removal-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: home summary queries are cancelled before optimistic approval removal begins",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A frontend approval triage and workstream boundary  →  model77[summary-cancel-before-optimistic-removal, facts=('guard-broken:summary-cancel-before-optimistic-removal', 'risk:summary-cancel-before-optimistic-removal-boundary-broken'), outcome=mutation]\nviolation-state: model77[summary-cancel-before-optimistic-removal, facts=('guard-broken:summary-cancel-before-optimistic-removal', 'risk:summary-cancel-before-optimistic-removal-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A frontend approval triage and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary/snapshots-before-optimistic-removal-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: exact redemption snapshots are captured before optimistic removal so partial failure can restore them",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A frontend approval triage and workstream boundary  →  model77[snapshots-before-optimistic-removal, facts=('guard-broken:snapshots-before-optimistic-removal', 'risk:snapshots-before-optimistic-removal-boundary-broken'), outcome=mutation]\nviolation-state: model77[snapshots-before-optimistic-removal, facts=('guard-broken:snapshots-before-optimistic-removal', 'risk:snapshots-before-optimistic-removal-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A frontend approval triage and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary/failures-restore-exact-snapshots-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: failed batch decisions restore only the exact prior redemption snapshots into the home summary",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A frontend approval triage and workstream boundary  →  model77[failures-restore-exact-snapshots, facts=('guard-broken:failures-restore-exact-snapshots', 'risk:failures-restore-exact-snapshots-boundary-broken'), outcome=mutation]\nviolation-state: model77[failures-restore-exact-snapshots, facts=('guard-broken:failures-restore-exact-snapshots', 'risk:failures-restore-exact-snapshots-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A frontend approval triage and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary/room-invalidations-before-active-summary-refetch-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: room redemption seat and permission invalidations finish before the active home summary refetch",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A frontend approval triage and workstream boundary  →  model77[room-invalidations-before-active-summary-refetch, facts=('guard-broken:room-invalidations-before-active-summary-refetch', 'risk:room-invalidations-before-active-summary-refetch-boundary-broken'), outcome=mutation]\nviolation-state: model77[room-invalidations-before-active-summary-refetch, facts=('guard-broken:room-invalidations-before-active-summary-refetch', 'risk:room-invalidations-before-active-summary-refetch-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A frontend approval triage and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-frontend-approval-triage-workstream-boundary/schedule-detaches-waiting-skips-submitting-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: scheduling a new decision skips submitting items and atomically detaches items already waiting in another batch",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A frontend approval triage and workstream boundary  →  model77[schedule-detaches-waiting-skips-submitting, facts=('guard-broken:schedule-detaches-waiting-skips-submitting', 'risk:schedule-detaches-waiting-skips-submitting-boundary-broken'), outcome=mutation]\nviolation-state: model77[schedule-detaches-waiting-skips-submitting, facts=('guard-broken:schedule-detaches-waiting-skips-submitting', 'risk:schedule-detaches-waiting-skips-submitting-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A frontend approval triage and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary/workstream-short-text-secret-credential-rejected-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: workstream short text is normalized length-capped and rejected when it carries credential-shaped content",
+      "status": "counterexample",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary  →  model77[workstream-short-text-secret-credential-rejected, facts=('guard-broken:workstream-short-text-secret-credential-rejected', 'risk:workstream-short-text-secret-credential-rejected-boundary-broken'), outcome=mutation]\nviolation-state: model77[workstream-short-text-secret-credential-rejected, facts=('guard-broken:workstream-short-text-secret-credential-rejected', 'risk:workstream-short-text-secret-credential-rejected-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary/workstream-projection-updated-clamps-activity-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: workstream projection clamps heartbeat freshness forward to the latest room activity timestamp",
+      "status": "counterexample",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary  →  model77[workstream-projection-updated-clamps-activity, facts=('guard-broken:workstream-projection-updated-clamps-activity', 'risk:workstream-projection-updated-clamps-activity-boundary-broken'), outcome=mutation]\nviolation-state: model77[workstream-projection-updated-clamps-activity, facts=('guard-broken:workstream-projection-updated-clamps-activity', 'risk:workstream-projection-updated-clamps-activity-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary/workstream-heartbeat-ordering-positive-bound-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: workstream heartbeat ordering values are exact positive integers bounded by the shared maximum",
+      "status": "counterexample",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary  →  model77[workstream-heartbeat-ordering-positive-bound, facts=('guard-broken:workstream-heartbeat-ordering-positive-bound', 'risk:workstream-heartbeat-ordering-positive-bound-boundary-broken'), outcome=mutation]\nviolation-state: model77[workstream-heartbeat-ordering-positive-bound, facts=('guard-broken:workstream-heartbeat-ordering-positive-bound', 'risk:workstream-heartbeat-ordering-positive-bound-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary/wakeup-non-postgres-null-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: missing malformed or non-PostgreSQL database URLs use the null wakeup subscription",
+      "status": "counterexample",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary  →  model77[wakeup-non-postgres-null, facts=('guard-broken:wakeup-non-postgres-null', 'risk:wakeup-non-postgres-null-boundary-broken'), outcome=mutation]\nviolation-state: model77[wakeup-non-postgres-null, facts=('guard-broken:wakeup-non-postgres-null', 'risk:wakeup-non-postgres-null-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary/wakeup-loop-local-bus-cache-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A2A wakeup buses are cached per running event loop in a weak-key map",
+      "status": "counterexample",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary  →  model77[wakeup-loop-local-bus-cache, facts=('guard-broken:wakeup-loop-local-bus-cache', 'risk:wakeup-loop-local-bus-cache-boundary-broken'), outcome=mutation]\nviolation-state: model77[wakeup-loop-local-bus-cache, facts=('guard-broken:wakeup-loop-local-bus-cache', 'risk:wakeup-loop-local-bus-cache-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary/wakeup-unsubscribe-bounded-shielded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: wakeup subscriptions unsubscribe through a bounded shielded finally path and log only a fixed failure message",
+      "status": "counterexample",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary  →  model77[wakeup-unsubscribe-bounded-shielded, facts=('guard-broken:wakeup-unsubscribe-bounded-shielded', 'risk:wakeup-unsubscribe-bounded-shielded-boundary-broken'), outcome=mutation]\nviolation-state: model77[wakeup-unsubscribe-bounded-shielded, facts=('guard-broken:wakeup-unsubscribe-bounded-shielded', 'risk:wakeup-unsubscribe-bounded-shielded-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary/sweeper-start-single-named-task-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the SSE quota sweeper starts only one named asyncio task",
+      "status": "counterexample",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary  →  model77[sweeper-start-single-named-task, facts=('guard-broken:sweeper-start-single-named-task', 'risk:sweeper-start-single-named-task-boundary-broken'), outcome=mutation]\nviolation-state: model77[sweeper-start-single-named-task, facts=('guard-broken:sweeper-start-single-named-task', 'risk:sweeper-start-single-named-task-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary/sweeper-stop-clear-cancel-gather-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: stopping the SSE quota sweeper clears its reference before cancellation-safe gather",
+      "status": "counterexample",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary  →  model77[sweeper-stop-clear-cancel-gather, facts=('guard-broken:sweeper-stop-clear-cancel-gather', 'risk:sweeper-stop-clear-cancel-gather-boundary-broken'), outcome=mutation]\nviolation-state: model77[sweeper-stop-clear-cancel-gather, facts=('guard-broken:sweeper-stop-clear-cancel-gather', 'risk:sweeper-stop-clear-cancel-gather-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary/taskstore-queued-folds-submitted-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the SQL TaskStore folds SDK queued state into the closed submitted state",
+      "status": "counterexample",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary  →  model77[taskstore-queued-folds-submitted, facts=('guard-broken:taskstore-queued-folds-submitted', 'risk:taskstore-queued-folds-submitted-boundary-broken'), outcome=mutation]\nviolation-state: model77[taskstore-queued-folds-submitted, facts=('guard-broken:taskstore-queued-folds-submitted', 'risk:taskstore-queued-folds-submitted-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary/taskstore-create-initial-target-one-commit-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: new SDK tasks are created submitted then transitioned to the target state before one commit",
+      "status": "counterexample",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary  →  model77[taskstore-create-initial-target-one-commit, facts=('guard-broken:taskstore-create-initial-target-one-commit', 'risk:taskstore-create-initial-target-one-commit-boundary-broken'), outcome=mutation]\nviolation-state: model77[taskstore-create-initial-target-one-commit, facts=('guard-broken:taskstore-create-initial-target-one-commit', 'risk:taskstore-create-initial-target-one-commit-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary/taskstore-delete-cancels-not-erases-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: TaskStore delete is a committed cancellation transition rather than row erasure",
+      "status": "counterexample",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary  →  model77[taskstore-delete-cancels-not-erases, facts=('guard-broken:taskstore-delete-cancels-not-erases', 'risk:taskstore-delete-cancels-not-erases-boundary-broken'), outcome=mutation]\nviolation-state: model77[taskstore-delete-cancels-not-erases, facts=('guard-broken:taskstore-delete-cancels-not-erases', 'risk:taskstore-delete-cancels-not-erases-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary/taskstore-sdk-artifact-ids-stable-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: SQL artifacts exposed through the SDK receive stable task-id plus index identities",
+      "status": "counterexample",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary  →  model77[taskstore-sdk-artifact-ids-stable, facts=('guard-broken:taskstore-sdk-artifact-ids-stable', 'risk:taskstore-sdk-artifact-ids-stable-boundary-broken'), outcome=mutation]\nviolation-state: model77[taskstore-sdk-artifact-ids-stable, facts=('guard-broken:taskstore-sdk-artifact-ids-stable', 'risk:taskstore-sdk-artifact-ids-stable-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary/room-executor-text-parts-only-newline-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the room executor derives the query only from text parts joined by newlines",
+      "status": "counterexample",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary  →  model77[room-executor-text-parts-only-newline, facts=('guard-broken:room-executor-text-parts-only-newline', 'risk:room-executor-text-parts-only-newline-boundary-broken'), outcome=mutation]\nviolation-state: model77[room-executor-text-parts-only-newline, facts=('guard-broken:room-executor-text-parts-only-newline', 'risk:room-executor-text-parts-only-newline-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary/room-executor-failure-details-suppressed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: room task submission failure suppresses exception details and emits fixed failure text",
+      "status": "counterexample",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary  →  model77[room-executor-failure-details-suppressed, facts=('guard-broken:room-executor-failure-details-suppressed', 'risk:room-executor-failure-details-suppressed-boundary-broken'), outcome=mutation]\nviolation-state: model77[room-executor-failure-details-suppressed, facts=('guard-broken:room-executor-failure-details-suppressed', 'risk:room-executor-failure-details-suppressed-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary/room-executor-unknown-state-submitted-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: unknown room task states collapse to the closed submitted SDK state",
+      "status": "counterexample",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary  →  model77[room-executor-unknown-state-submitted-closed, facts=('guard-broken:room-executor-unknown-state-submitted-closed', 'risk:room-executor-unknown-state-submitted-closed-boundary-broken'), outcome=mutation]\nviolation-state: model77[room-executor-unknown-state-submitted-closed, facts=('guard-broken:room-executor-unknown-state-submitted-closed', 'risk:room-executor-unknown-state-submitted-closed-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary/workstream-wire-v1-ordering-pair-fingerprint-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: stored workstream wire records are version one strict records with paired ordering and exact SHA-256 fingerprints",
+      "status": "counterexample",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary  →  model77[workstream-wire-v1-ordering-pair-fingerprint, facts=('guard-broken:workstream-wire-v1-ordering-pair-fingerprint', 'risk:workstream-wire-v1-ordering-pair-fingerprint-boundary-broken'), outcome=mutation]\nviolation-state: model77[workstream-wire-v1-ordering-pair-fingerprint, facts=('guard-broken:workstream-wire-v1-ordering-pair-fingerprint', 'risk:workstream-wire-v1-ordering-pair-fingerprint-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary/workstream-wire-canonical-json-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: stored workstream metadata serializes as canonical sorted compact UTF-8 JSON without null fields",
+      "status": "counterexample",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary  →  model77[workstream-wire-canonical-json, facts=('guard-broken:workstream-wire-canonical-json', 'risk:workstream-wire-canonical-json-boundary-broken'), outcome=mutation]\nviolation-state: model77[workstream-wire-canonical-json, facts=('guard-broken:workstream-wire-canonical-json', 'risk:workstream-wire-canonical-json-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary/workstream-parse-invalid-null-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: malformed non-string non-object or schema-invalid stored workstream bytes parse to None",
+      "status": "counterexample",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary  →  model77[workstream-parse-invalid-null, facts=('guard-broken:workstream-parse-invalid-null', 'risk:workstream-parse-invalid-null-boundary-broken'), outcome=mutation]\nviolation-state: model77[workstream-parse-invalid-null, facts=('guard-broken:workstream-parse-invalid-null', 'risk:workstream-parse-invalid-null-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary/workstream-projection-secret-seat-fallback-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: secret-like or invisible seat names are replaced by the fixed Assistant label in workstream projection",
+      "status": "counterexample",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary  →  model77[workstream-projection-secret-seat-fallback, facts=('guard-broken:workstream-projection-secret-seat-fallback', 'risk:workstream-projection-secret-seat-fallback-boundary-broken'), outcome=mutation]\nviolation-state: model77[workstream-projection-secret-seat-fallback, facts=('guard-broken:workstream-projection-secret-seat-fallback', 'risk:workstream-projection-secret-seat-fallback-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary/workstream-blocker-only-blocked-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a workstream blocker hint is valid only while the heartbeat state is blocked",
+      "status": "counterexample",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary  →  model77[workstream-blocker-only-blocked, facts=('guard-broken:workstream-blocker-only-blocked', 'risk:workstream-blocker-only-blocked-boundary-broken'), outcome=mutation]\nviolation-state: model77[workstream-blocker-only-blocked, facts=('guard-broken:workstream-blocker-only-blocked', 'risk:workstream-blocker-only-blocked-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary/http-exception-status-preserved-before-fallback-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A2A REST HTTPException payloads preserve the application status code status and message before upstream fallback",
+      "status": "counterexample",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary  →  model77[http-exception-status-preserved-before-fallback, facts=('guard-broken:http-exception-status-preserved-before-fallback', 'risk:http-exception-status-preserved-before-fallback-boundary-broken'), outcome=mutation]\nviolation-state: model77[http-exception-status-preserved-before-fallback, facts=('guard-broken:http-exception-status-preserved-before-fallback', 'risk:http-exception-status-preserved-before-fallback-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary/send-write-postgres-serializes-room-permissions-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: PostgreSQL write sends row-lock the room and sender target and owner permission records before task creation",
+      "status": "counterexample",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary  →  model77[send-write-postgres-serializes-room-permissions, facts=('guard-broken:send-write-postgres-serializes-room-permissions', 'risk:send-write-postgres-serializes-room-permissions-boundary-broken'), outcome=mutation]\nviolation-state: model77[send-write-postgres-serializes-room-permissions, facts=('guard-broken:send-write-postgres-serializes-room-permissions', 'risk:send-write-postgres-serializes-room-permissions-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary/idempotent-create-revalidates-write-access-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: idempotent task creation re-authenticates and reruns the write access check immediately before create_task",
+      "status": "counterexample",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary  →  model77[idempotent-create-revalidates-write-access, facts=('guard-broken:idempotent-create-revalidates-write-access', 'risk:idempotent-create-revalidates-write-access-boundary-broken'), outcome=mutation]\nviolation-state: model77[idempotent-create-revalidates-write-access, facts=('guard-broken:idempotent-create-revalidates-write-access', 'risk:idempotent-create-revalidates-write-access-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary/rpc-json-depth-escape-before-parse-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: RPC JSON depth and forbidden Unicode escape gates run before parsing and recursion failures use the closed parse error",
+      "status": "counterexample",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary  →  model77[rpc-json-depth-escape-before-parse, facts=('guard-broken:rpc-json-depth-escape-before-parse', 'risk:rpc-json-depth-escape-before-parse-boundary-broken'), outcome=mutation]\nviolation-state: model77[rpc-json-depth-escape-before-parse, facts=('guard-broken:rpc-json-depth-escape-before-parse', 'risk:rpc-json-depth-escape-before-parse-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary/agent-card-site-local-ipv6-rejected-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: agent card validation rejects the deprecated site-local IPv6 network before generic network categories",
+      "status": "counterexample",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary  →  model77[agent-card-site-local-ipv6-rejected, facts=('guard-broken:agent-card-site-local-ipv6-rejected', 'risk:agent-card-site-local-ipv6-rejected-boundary-broken'), outcome=mutation]\nviolation-state: model77[agent-card-site-local-ipv6-rejected, facts=('guard-broken:agent-card-site-local-ipv6-rejected', 'risk:agent-card-site-local-ipv6-rejected-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary/agent-card-egress-identity-no-compression-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: pinned agent egress strips caller host and encoding control forces identity and rejects compressed responses",
+      "status": "counterexample",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary  →  model77[agent-card-egress-identity-no-compression, facts=('guard-broken:agent-card-egress-identity-no-compression', 'risk:agent-card-egress-identity-no-compression-boundary-broken'), outcome=mutation]\nviolation-state: model77[agent-card-egress-identity-no-compression, facts=('guard-broken:agent-card-egress-identity-no-compression', 'risk:agent-card-egress-identity-no-compression-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary/rate-limit-admission-result-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: fallback rate-limit admission accepts only integer zero one or two and treats every other result as an error",
+      "status": "counterexample",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary  →  model77[rate-limit-admission-result-closed, facts=('guard-broken:rate-limit-admission-result-closed', 'risk:rate-limit-admission-result-closed-boundary-broken'), outcome=mutation]\nviolation-state: model77[rate-limit-admission-result-closed, facts=('guard-broken:rate-limit-admission-result-closed', 'risk:rate-limit-admission-result-closed-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-backend-a2a-workstream-wakeup-boundary/delivery-requires-active-agent-and-owner-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: delivery validation requires an active target agent and an active bound owner in addition to permission shape",
+      "status": "counterexample",
+      "states_explored": 56,
+      "transitions_explored": 28,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary  →  model77[delivery-requires-active-agent-and-owner, facts=('guard-broken:delivery-requires-active-agent-and-owner', 'risk:delivery-requires-active-agent-and-owner-boundary-broken'), outcome=mutation]\nviolation-state: model77[delivery-requires-active-agent-and-owner, facts=('guard-broken:delivery-requires-active-agent-and-owner', 'risk:delivery-requires-active-agent-and-owner-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A backend A2A wakeup egress and workstream boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary/revocation-gate-error-precedence-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: revocation send-gate errors take precedence over loading and blocked states",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary  →  model77[revocation-gate-error-precedence, facts=('guard-broken:revocation-gate-error-precedence', 'risk:revocation-gate-error-precedence-boundary-broken'), outcome=mutation]\nviolation-state: model77[revocation-gate-error-precedence, facts=('guard-broken:revocation-gate-error-precedence', 'risk:revocation-gate-error-precedence-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary/unclosed-revocation-exact-revoking-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: only rows still in the exact revoking state block encrypted sends",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary  →  model77[unclosed-revocation-exact-revoking, facts=('guard-broken:unclosed-revocation-exact-revoking', 'risk:unclosed-revocation-exact-revoking-boundary-broken'), outcome=mutation]\nviolation-state: model77[unclosed-revocation-exact-revoking, facts=('guard-broken:unclosed-revocation-exact-revoking', 'risk:unclosed-revocation-exact-revoking-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary/assert-gate-fixed-message-recheck-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: non-clear revocation gates fail with fixed copy and then recheck revoking rows",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary  →  model77[assert-gate-fixed-message-recheck, facts=('guard-broken:assert-gate-fixed-message-recheck', 'risk:assert-gate-fixed-message-recheck-boundary-broken'), outcome=mutation]\nviolation-state: model77[assert-gate-fixed-message-recheck, facts=('guard-broken:assert-gate-fixed-message-recheck', 'risk:assert-gate-fixed-message-recheck-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary/deliver-gate-before-transport-send-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: outgoing delivery evaluates the revocation gate before transport selection or XMTP sending",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary  →  model77[deliver-gate-before-transport-send, facts=('guard-broken:deliver-gate-before-transport-send', 'risk:deliver-gate-before-transport-send-boundary-broken'), outcome=mutation]\nviolation-state: model77[deliver-gate-before-transport-send, facts=('guard-broken:deliver-gate-before-transport-send', 'risk:deliver-gate-before-transport-send-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary/non-xmtp-no-send-false-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: non-XMTP or missing-group delivery returns undelivered without network work",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary  →  model77[non-xmtp-no-send-false, facts=('guard-broken:non-xmtp-no-send-false', 'risk:non-xmtp-no-send-false-boundary-broken'), outcome=mutation]\nviolation-state: model77[non-xmtp-no-send-false, facts=('guard-broken:non-xmtp-no-send-false', 'risk:non-xmtp-no-send-false-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary/idempotency-deterministic-sha256-fallback-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: default XMTP idempotency keys are deterministic mapr-prefixed digests with deterministic fallback",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary  →  model77[idempotency-deterministic-sha256-fallback, facts=('guard-broken:idempotency-deterministic-sha256-fallback', 'risk:idempotency-deterministic-sha256-fallback-boundary-broken'), outcome=mutation]\nviolation-state: model77[idempotency-deterministic-sha256-fallback, facts=('guard-broken:idempotency-deterministic-sha256-fallback', 'risk:idempotency-deterministic-sha256-fallback-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary/xmtp-text-codec-closed-utf8-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: XMTP text uses the closed xmtp.org text content type empty parameters and UTF-8 bytes",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary  →  model77[xmtp-text-codec-closed-utf8, facts=('guard-broken:xmtp-text-codec-closed-utf8', 'risk:xmtp-text-codec-closed-utf8-boundary-broken'), outcome=mutation]\nviolation-state: model77[xmtp-text-codec-closed-utf8, facts=('guard-broken:xmtp-text-codec-closed-utf8', 'risk:xmtp-text-codec-closed-utf8-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary/reply-codec-or-fallback-quote-order-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: XMTP replies use the reply codec when available otherwise prepend exactly the fallback quote before content",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary  →  model77[reply-codec-or-fallback-quote-order, facts=('guard-broken:reply-codec-or-fallback-quote-order', 'risk:reply-codec-or-fallback-quote-order-boundary-broken'), outcome=mutation]\nviolation-state: model77[reply-codec-or-fallback-quote-order, facts=('guard-broken:reply-codec-or-fallback-quote-order', 'risk:reply-codec-or-fallback-quote-order-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary/vault-password-min-before-storage-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: new XMTP identity vaults reject short passwords before key generation or storage",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary  →  model77[vault-password-min-before-storage, facts=('guard-broken:vault-password-min-before-storage', 'risk:vault-password-min-before-storage-boundary-broken'), outcome=mutation]\nviolation-state: model77[vault-password-min-before-storage, facts=('guard-broken:vault-password-min-before-storage', 'risk:vault-password-min-before-storage-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary/legacy-key-shape-before-migration-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: legacy XMTP private keys must match the exact 32-byte hex shape before migration",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary  →  model77[legacy-key-shape-before-migration, facts=('guard-broken:legacy-key-shape-before-migration', 'risk:legacy-key-shape-before-migration-boundary-broken'), outcome=mutation]\nviolation-state: model77[legacy-key-shape-before-migration, facts=('guard-broken:legacy-key-shape-before-migration', 'risk:legacy-key-shape-before-migration-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary/pbkdf2-sha256-aesgcm256-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: vault encryption derives PBKDF2 SHA-256 keys for AES-GCM-256 encrypt and decrypt use",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary  →  model77[pbkdf2-sha256-aesgcm256-exact, facts=('guard-broken:pbkdf2-sha256-aesgcm256-exact', 'risk:pbkdf2-sha256-aesgcm256-exact-boundary-broken'), outcome=mutation]\nviolation-state: model77[pbkdf2-sha256-aesgcm256-exact, facts=('guard-broken:pbkdf2-sha256-aesgcm256-exact', 'risk:pbkdf2-sha256-aesgcm256-exact-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary/vault-random-salt16-iv12-v1-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: encrypted XMTP vaults use random sixteen-byte salts twelve-byte IVs and version one",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary  →  model77[vault-random-salt16-iv12-v1, facts=('guard-broken:vault-random-salt16-iv12-v1', 'risk:vault-random-salt16-iv12-v1-boundary-broken'), outcome=mutation]\nviolation-state: model77[vault-random-salt16-iv12-v1, facts=('guard-broken:vault-random-salt16-iv12-v1', 'risk:vault-random-salt16-iv12-v1-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary/store-verify-roundtrip-before-migration-finish-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a newly stored XMTP vault must decrypt to the same key before legacy migration is finished",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary  →  model77[store-verify-roundtrip-before-migration-finish, facts=('guard-broken:store-verify-roundtrip-before-migration-finish', 'risk:store-verify-roundtrip-before-migration-finish-boundary-broken'), outcome=mutation]\nviolation-state: model77[store-verify-roundtrip-before-migration-finish, facts=('guard-broken:store-verify-roundtrip-before-migration-finish', 'risk:store-verify-roundtrip-before-migration-finish-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary/decrypt-wrong-password-fixed-error-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: vault AES-GCM failure collapses to the closed incorrect-password error",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary  →  model77[decrypt-wrong-password-fixed-error, facts=('guard-broken:decrypt-wrong-password-fixed-error', 'risk:decrypt-wrong-password-fixed-error-boundary-broken'), outcome=mutation]\nviolation-state: model77[decrypt-wrong-password-fixed-error, facts=('guard-broken:decrypt-wrong-password-fixed-error', 'risk:decrypt-wrong-password-fixed-error-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary/vault-load-shape-failclosed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: local vault loading accepts only complete version-one vault objects and otherwise returns null",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary  →  model77[vault-load-shape-failclosed, facts=('guard-broken:vault-load-shape-failclosed', 'risk:vault-load-shape-failclosed-boundary-broken'), outcome=mutation]\nviolation-state: model77[vault-load-shape-failclosed, facts=('guard-broken:vault-load-shape-failclosed', 'risk:vault-load-shape-failclosed-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary/cancel-terminates-workers-before-reject-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: cancelling XMTP client creation terminates captured workers before rejecting the task",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary  →  model77[cancel-terminates-workers-before-reject, facts=('guard-broken:cancel-terminates-workers-before-reject', 'risk:cancel-terminates-workers-before-reject-boundary-broken'), outcome=mutation]\nviolation-state: model77[cancel-terminates-workers-before-reject, facts=('guard-broken:cancel-terminates-workers-before-reject', 'risk:cancel-terminates-workers-before-reject-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary/late-cancelled-client-closed-not-resolved-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a client that arrives after cancellation or settlement is closed and never resolved",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary  →  model77[late-cancelled-client-closed-not-resolved, facts=('guard-broken:late-cancelled-client-closed-not-resolved', 'risk:late-cancelled-client-closed-not-resolved-boundary-broken'), outcome=mutation]\nviolation-state: model77[late-cancelled-client-closed-not-resolved, facts=('guard-broken:late-cancelled-client-closed-not-resolved', 'risk:late-cancelled-client-closed-not-resolved-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary/reset-removes-vault-legacy-lock-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: local identity reset removes vault and legacy storage then clears the unlocked in-memory identity",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary  →  model77[reset-removes-vault-legacy-lock, facts=('guard-broken:reset-removes-vault-legacy-lock', 'risk:reset-removes-vault-legacy-lock-boundary-broken'), outcome=mutation]\nviolation-state: model77[reset-removes-vault-legacy-lock, facts=('guard-broken:reset-removes-vault-legacy-lock', 'risk:reset-removes-vault-legacy-lock-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary/sign-requires-unlocked-key-local-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: XMTP message signing requires an unlocked in-memory key and keeps the private key inside the module",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary  →  model77[sign-requires-unlocked-key-local, facts=('guard-broken:sign-requires-unlocked-key-local', 'risk:sign-requires-unlocked-key-local-boundary-broken'), outcome=mutation]\nviolation-state: model77[sign-requires-unlocked-key-local, facts=('guard-broken:sign-requires-unlocked-key-local', 'risk:sign-requires-unlocked-key-local-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave134a-crossrepo-xmtp-vault-revocation-boundary/plaintext-guard-room-id-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the backend plaintext-storage exception carries only the room id and no message content",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary  →  model77[plaintext-guard-room-id-only, facts=('guard-broken:plaintext-guard-room-id-only', 'risk:plaintext-guard-room-id-only-boundary-broken'), outcome=mutation]\nviolation-state: model77[plaintext-guard-room-id-only, facts=('guard-broken:plaintext-guard-room-id-only', 'risk:plaintext-guard-room-id-only-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 134A cross-repo XMTP vault revocation and zero-plaintext boundary"
       ],
       "expected": "counterexample"
     }
