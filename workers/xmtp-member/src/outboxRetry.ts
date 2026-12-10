@@ -5,6 +5,11 @@ export interface OutboxRetryPolicyDeps extends StreamRestartOptions {
   random?: () => number;
 }
 
+function monotonicNow(raw: () => number): number {
+  const value = raw();
+  return Number.isFinite(value) ? value : 0;
+}
+
 /** 发件箱重试闸门：成功清零，失败按同一套有界指数退避延迟下一次网络尝试。 */
 export class OutboxRetryPolicy {
   private failures = 0;
@@ -14,7 +19,13 @@ export class OutboxRetryPolicy {
   private readonly options: StreamRestartOptions;
 
   constructor(deps: OutboxRetryPolicyDeps = {}) {
-    this.now = deps.now ?? Date.now;
+    const rawNow = deps.now ?? Date.now;
+    let highWater = 0;
+    this.now = () => {
+      const current = monotonicNow(rawNow);
+      if (current > highWater) highWater = current;
+      return highWater;
+    };
     this.random = deps.random ?? Math.random;
     this.options = { baseDelayMs: deps.baseDelayMs, capDelayMs: deps.capDelayMs };
   }

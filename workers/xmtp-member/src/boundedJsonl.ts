@@ -42,10 +42,6 @@ function rememberFileState(key: string, state: RollingJsonlState): void {
   }
 }
 
-export function boundedJsonlCacheStats(): { trackedFiles: number; maxTrackedFiles: number } {
-  return { trackedFiles: fileStates.size, maxTrackedFiles: MAX_BOUNDED_JSONL_TRACKED_FILES };
-}
-
 function positiveInt(value: number, name: string): void {
   if (!Number.isInteger(value) || value <= 0) throw new Error(`invalid_bounded_jsonl_${name}`);
 }
