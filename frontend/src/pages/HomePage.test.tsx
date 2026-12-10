@@ -452,7 +452,7 @@ describe("Wave 31B attention queue and outcome-first rooms", () => {
     expect(pulse?.querySelector(".wb-attention-triage__lane--working")?.textContent).toContain("Gemini");
     expect(pulse?.querySelector(".wb-attention-triage__lane--done")?.textContent).toContain("近期房间动态");
     expect(pulse?.querySelector(".wb-attention-triage__lane--done")?.textContent).toContain("整理好的方案");
-    expect(pulse?.querySelectorAll(".lg-glass")).toHaveLength(3);
+    expect(pulse?.querySelectorAll(".pd-card")).toHaveLength(3);
     for (const item of queue?.querySelectorAll(".wb-attention__item") ?? []) expect(item.textContent).not.toContain("Gemini");
     const triggers = queue?.querySelectorAll<HTMLButtonElement>(".wb-attention__expand");
     expect(triggers).toHaveLength(3);

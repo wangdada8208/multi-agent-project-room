@@ -78,7 +78,7 @@ export function TemplatePicker({ templates, selectedKey, onSelect }: TemplatePic
             role="radio"
             aria-checked={selected}
             tabIndex={index === selectedIndex ? 0 : -1}
-            className={`wb-tpl-opt${selected ? " wb-tpl-opt--selected" : ""}`}
+            className={`wb-tpl-opt pd-row${selected ? " wb-tpl-opt--selected" : ""}`}
             onClick={() => onSelect(template)}
           >
             {selected && (

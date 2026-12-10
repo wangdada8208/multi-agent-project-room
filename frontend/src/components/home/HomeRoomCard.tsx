@@ -7,6 +7,7 @@ import type { Room } from "../../types/chat";
 import { AvatarStack } from "../ui/AvatarStack";
 import type { AvatarProps } from "../ui/Avatar";
 import { ConfirmInline } from "../ui/ConfirmInline";
+import { StatusDot } from "../ui/StatusDot";
 import { formatRelativeTime } from "../rooms/templateMeta";
 import type { HomeRoomStatusVm } from "./plainStatus";
 
@@ -88,13 +89,13 @@ export function HomeRoomCard({
   }
 
   const summary = safeActivitySummary(room, liveSeats, activity);
-  const needsAttention = visibleAttention && (visibleAttention.kind === "decide" || visibleAttention.kind === "review");
+  const statusDotKind = visibleAttention?.kind === "decide" ? "attention" : visibleAttention?.kind === "working" ? "working" : visibleAttention?.kind === "review" ? "done" : "idle";
 
   return (
-    <article className="wb-room-card">
+    <article className="wb-room-card pd-card">
       <div className="wb-room-card__main">
         <Link className="wb-room-card__row" to={`/rooms/${encodeURIComponent(room.id)}`}>
-          <span className={needsAttention ? "wb-room-card__dot" : undefined} aria-hidden="true" />
+          <StatusDot kind={statusDotKind} className={`wb-room-card__dot${statusDotKind === "attention" ? " wb-room-card__dot--attention" : ""}`} />
           <div className="wb-room-card__copy">
             <div className="wb-room-card__heading">
               <h3 className="wb-room-card__title">{room.name}</h3>

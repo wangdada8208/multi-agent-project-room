@@ -3,6 +3,14 @@
    Pure Design Token CSS (Quiet Workbench, light & dark, desktop & mobile)
    ===================================================================== */
 
+/* glisse's filled button hard-codes a white label at specificity (0,2,0); the
+   140A key button is a light keycap in dark theme, so --accent-fg must win. */
+.wb-rooms-page .ui-button--primary[data-variant="filled"],
+.wb-onb .ui-button--primary[data-variant="filled"],
+.wb-create-drawer .ui-button--primary[data-variant="filled"] {
+  color: var(--accent-fg);
+}
+
 /* ---- Loading skeleton ---- */
 .wb-rooms-skeleton {
   display: flex;
@@ -48,8 +56,8 @@
   min-height: 176px;
   padding: 18px;
   border-radius: var(--r-xl);
-  border: 1px solid var(--border-1);
   background: var(--bg-surface);
+  box-shadow: var(--elev-raised);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -106,7 +114,7 @@
   padding: 40px 24px;
   border-radius: var(--r-xl);
   background: var(--bg-surface);
-  border: 1px solid var(--border-1);
+  box-shadow: var(--elev-raised);
   text-align: center;
   display: grid;
   justify-items: center;
@@ -127,6 +135,7 @@
 
 .wb-rooms-state--empty {
   padding: 34px 24px;
+  background: transparent;
   box-shadow: none;
 }
 
@@ -135,7 +144,7 @@
   padding: 10px 14px;
   border-radius: var(--r-lg);
   background: var(--danger-bg);
-  border: 1px solid var(--danger-border);
+  box-shadow: inset 0 0 0 0.5px var(--danger-border);
   color: var(--danger);
   font-size: var(--fs-sm);
 }
@@ -170,7 +179,7 @@
   height: 60px;
   padding: 0 16px 0 24px;
   margin: 0;
-  border-bottom: 1px solid var(--border-1);
+  box-shadow: inset 0 -0.5px 0 var(--border-1);
   flex: none;
 }
 
@@ -202,9 +211,9 @@
   align-items: flex-start;
   gap: 9px;
   padding: 10px 11px;
-  border: 1px solid var(--jade-border);
   border-radius: 10px;
   background: var(--jade-bg);
+  box-shadow: inset 0 0 0 0.5px var(--jade-border);
   color: var(--text-2);
   font-size: var(--fs-caption);
   line-height: var(--lh-caption);
@@ -249,12 +258,13 @@
 .wb-create-drawer__textarea,
 .wb-create-drawer__select {
   width: 100%;
+  border: 0;
   border-radius: var(--r-md);
-  border: 1px solid var(--border-2);
   background: var(--bg-surface);
+  box-shadow: var(--ring-hair-strong);
   color: var(--text-1);
   font-size: var(--fs-body);
-  transition: border-color var(--dur-1), box-shadow var(--dur-1);
+  transition: box-shadow var(--dur-1) var(--ease-pop), background-color var(--dur-1) var(--ease-pop);
 }
 
 .wb-create-drawer__input {
@@ -281,8 +291,7 @@
 .wb-create-drawer__textarea:focus,
 .wb-create-drawer__select:focus {
   outline: none;
-  border-color: var(--text-link);
-  box-shadow: 0 0 0 3px var(--info-bg);
+  box-shadow: var(--focus-field);
 }
 
 .wb-create-drawer__foot {
@@ -294,8 +303,8 @@
   align-items: center;
   gap: 10px;
   padding: 14px 24px calc(14px + var(--safe-bottom));
-  border-top: 1px solid var(--border-1);
   background: var(--bg-surface);
+  box-shadow: inset 0 0.5px 0 var(--border-1);
 }
 
 .wb-create-drawer__note {
@@ -317,7 +326,7 @@
   font-size: var(--fs-sm);
   color: var(--danger);
   background: var(--danger-bg);
-  border: 1px solid var(--danger-border);
+  box-shadow: inset 0 0 0 0.5px var(--danger-border);
   border-radius: var(--r-md);
   padding: 8px 12px;
 }
@@ -335,46 +344,44 @@
   align-items: flex-start;
   gap: 10px;
   padding: 12px;
+  border: 0;
   border-radius: var(--r-lg);
-  border: 1.5px solid var(--border-1);
-  background: var(--bg-surface);
+  background: transparent;
   text-align: left;
   cursor: pointer;
-  transition: border-color var(--dur-1), background var(--dur-1), box-shadow var(--dur-1);
+  transition: background-color var(--dur-1) var(--ease-pop), box-shadow var(--dur-1) var(--ease-pop);
   min-width: 0;
   color: var(--text-1);
 }
 
 .wb-tpl-opt:hover {
-  border-color: var(--border-3);
+  background: var(--bg-hover);
 }
 
 .wb-tpl-opt:focus-visible {
   outline: none;
-  border-color: var(--text-1);
   box-shadow: var(--focus-ring);
 }
 
 .wb-tpl-opt[aria-checked="true"],
 .wb-tpl-opt--selected {
-  border-color: var(--text-1);
-  box-shadow: var(--sh-card);
+  background: var(--bg-pressed);
+  box-shadow: var(--ring-hair-strong);
 }
 
 .wb-tpl-opt__check {
   position: absolute;
-  top: -6px;
-  right: -6px;
+  top: -5px;
+  inset-inline-start: -5px;
   width: 20px;
   height: 20px;
   border-radius: var(--r-full);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--text-1);
+  background: var(--jade);
   color: var(--bg-surface);
-  border: 2px solid var(--bg-surface);
-  box-shadow: var(--sh-1);
+  box-shadow: 0 0 0 2px var(--bg-surface);
 }
 
 .wb-tpl-opt__icon {
@@ -382,7 +389,7 @@
   height: 30px;
   border-radius: var(--r-md);
   background: var(--bg-subtle);
-  border: 1px solid var(--border-1);
+  box-shadow: var(--ring-hair);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -422,8 +429,8 @@
   display: block;
   height: 70px;
   border-radius: var(--r-lg);
-  border: 1px solid var(--border-1);
   background: var(--bg-subtle);
+  box-shadow: var(--ring-hair);
 }
 
 .wb-tpl-skeleton__card::after {
@@ -443,9 +450,7 @@
 
 /* ---- Template Rules Preview ---- */
 .wb-preview-box {
-  border: 1px solid var(--border-1);
-  border-radius: 14px;
-  background: var(--bg-canvas);
+  border-radius: var(--r-xl);
   overflow: hidden;
 }
 
@@ -454,7 +459,7 @@
   align-items: center;
   gap: 8px;
   padding: 12px 14px;
-  border-bottom: 1px solid var(--border-1);
+  box-shadow: inset 0 -0.5px 0 var(--border-1);
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
   background: var(--bg-surface);
@@ -473,7 +478,7 @@
 }
 
 .wb-preview-box__section + .wb-preview-box__section {
-  border-top: 1px solid var(--border-1);
+  box-shadow: inset 0 0.5px 0 var(--border-1);
 }
 
 .wb-preview-box__section h5 {
@@ -513,11 +518,10 @@
 }
 
 .wb-preview-rule {
-  display: flex;
-  align-items: center;
   gap: 10px;
+  min-height: 36px;
+  padding-inline: 8px;
   font-size: var(--fs-sm);
-  min-height: 30px;
 }
 
 .wb-preview-rule__scope {
@@ -598,9 +602,10 @@
   min-width: 0;
   height: 40px;
   padding: 0 10px;
+  border: 0;
   border-radius: var(--r-md);
-  border: 1px solid var(--border-2);
   background: var(--bg-surface);
+  box-shadow: var(--ring-hair-strong);
   color: var(--text-1);
   font-family: var(--font-mono);
   font-size: 12px;
@@ -618,9 +623,10 @@
   width: 76px;
   height: 40px;
   padding: 0 10px;
+  border: 0;
   border-radius: var(--r-md);
-  border: 1px solid var(--border-2);
   background: var(--bg-surface);
+  box-shadow: var(--ring-hair-strong);
   color: var(--text-1);
   font-size: var(--fs-sm);
 }
@@ -633,11 +639,18 @@
 
 /* ---- Onboarding View (standalone /setup & embedded first-time /home) ---- */
 .wb-onb-shell {
+  position: relative;
+  isolation: isolate;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: var(--bg-canvas);
+  background: var(--bg-window);
   color: var(--text-1);
+}
+
+.wb-onb-shell > :not(.pd-atmo) {
+  position: relative;
+  z-index: 1;
 }
 
 .wb-onb-shell__top {
@@ -680,11 +693,15 @@
 .wb-onb {
   width: 760px;
   max-width: 100%;
+  padding: 28px;
+  border-radius: var(--r-2xl);
 }
 
 .wb-onb--embedded {
   width: 100%;
   margin-top: 8px;
+  padding: 18px;
+  border-radius: var(--r-xl);
 }
 
 .wb-onb h1,
@@ -731,18 +748,17 @@
   min-width: 0;
   min-height: 40px;
   padding: 8px 10px;
-  border: 1px solid var(--border-1);
+  border: 0;
   border-radius: var(--r-lg);
-  background: var(--bg-button-secondary);
+  background: transparent;
   cursor: pointer;
-  transition: border-color var(--dur-1) var(--ease-standard), background var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard);
+  transition: background-color var(--dur-1) var(--ease-pop), box-shadow var(--dur-1) var(--ease-pop);
 }
 
 .wb-onb-scenario:hover { background: var(--bg-hover); }
 .wb-onb-scenario--on {
-  border-color: var(--border-3);
-  background: var(--bg-surface);
-  box-shadow: var(--sh-1);
+  background: var(--bg-pressed);
+  box-shadow: var(--ring-hair-strong);
 }
 .wb-onb-scenario:focus-within { box-shadow: var(--focus-field); }
 .wb-onb-scenario input {
@@ -792,36 +808,54 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 28px;
-  padding: 0 10px 0 6px;
+  height: 32px;
+  padding: 0 10px 0 4px;
   border-radius: var(--r-full);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-1);
+  background: transparent;
+  box-shadow: var(--ring-hair);
   font-size: 12.5px;
   color: var(--text-2);
   white-space: nowrap;
 }
 
 .wb-onb-progress__index {
-  width: 18px;
-  height: 18px;
+  position: relative;
+  width: 24px;
+  height: 24px;
   border-radius: var(--r-full);
-  background: var(--bg-muted);
+  background: var(--bg-surface);
+  box-shadow: var(--ring-hair);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 11px;
   font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
 }
 
 .wb-onb-progress__step--active {
   color: var(--text-1);
-  border-color: var(--border-3);
+  box-shadow: inset 0 0 0 0.5px var(--attn-dot);
 }
 
 .wb-onb-progress__step--active .wb-onb-progress__index {
-  background: var(--accent);
-  color: var(--accent-fg);
+  color: transparent;
+  background: var(--attn-bg);
+  box-shadow: inset 0 0 0 0.5px var(--attn-dot);
+}
+
+.wb-onb-progress__step--active .wb-onb-progress__index::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: var(--r-full);
+  background: var(--attn-dot);
+  animation: wb-onb-current-breath 2.2s ease-in-out infinite;
+}
+
+@keyframes wb-onb-current-breath {
+  0%, 100% { opacity: 0.45; transform: scale(0.82); }
+  50% { opacity: 1; transform: scale(1); }
 }
 
 .wb-onb-progress__step--done {
@@ -829,8 +863,9 @@
 }
 
 .wb-onb-progress__step--done .wb-onb-progress__index {
-  background: var(--bg-inverse);
-  color: var(--text-inverse);
+  background: var(--jade-bg);
+  color: var(--jade);
+  box-shadow: inset 0 0 0 0.5px var(--jade-border);
 }
 
 .wb-onb-primary-action {
@@ -846,8 +881,6 @@
   margin: 0 0 18px;
   padding: 14px 16px;
   border-radius: var(--r-xl);
-  border: 1px solid var(--border-1);
-  background: var(--bg-surface);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -888,9 +921,9 @@
 
 .wb-onb-collapsible {
   margin: 8px 0 16px;
-  border: 1px solid var(--border-1);
   border-radius: var(--r-lg);
   background: var(--bg-surface);
+  box-shadow: var(--ring-hair);
   color: var(--text-1);
   overflow: hidden;
 }
@@ -934,11 +967,32 @@
 }
 
 .wb-onb-collapsible[open] summary {
-  border-bottom: 1px solid var(--border-1);
+  box-shadow: inset 0 -0.5px 0 var(--border-1);
 }
 
 .wb-onb-collapsible[open] summary > svg {
   transform: rotate(180deg);
+}
+
+.wb-rooms-page .wb-onb-collapsible {
+  margin-bottom: 16px;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: inset 0 -0.5px 0 var(--border-1);
+}
+
+.wb-rooms-page .wb-onb-collapsible summary {
+  min-height: 44px;
+  padding: 6px 4px;
+  border-radius: var(--r-md);
+  color: var(--text-2);
+}
+
+.wb-rooms-page .wb-onb-collapsible summary:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
 }
 
 .wb-onb-collapsible .wb-onb-next {
@@ -955,8 +1009,8 @@
   gap: 10px;
   padding: 14px 16px;
   border-radius: 14px;
-  border: 1px dashed var(--border-2);
   background: var(--bg-surface);
+  box-shadow: var(--ring-hair);
   font-size: 13.5px;
   color: var(--text-2);
 }
@@ -970,17 +1024,17 @@
   min-width: 0;
   height: 40px;
   padding: 0 12px;
+  border: 0;
   border-radius: var(--r-md);
-  border: 1px solid var(--border-2);
-  background: var(--bg-canvas);
+  background: var(--bg-surface);
+  box-shadow: var(--ring-hair-strong);
   color: var(--text-1);
   font-size: var(--fs-body);
 }
 
 .wb-onb-invite__input:focus {
   outline: none;
-  border-color: var(--text-link);
-  box-shadow: 0 0 0 3px var(--info-bg);
+  box-shadow: var(--focus-field);
 }
 
 .wb-onb-invite__error {
@@ -1003,8 +1057,7 @@
   padding: 24px;
   border-radius: var(--r-xl);
   background: var(--bg-surface);
-  border: 1px solid var(--border-1);
-  box-shadow: var(--sh-1);
+  box-shadow: var(--elev-raised);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -1038,21 +1091,21 @@
   padding: 10px 12px;
   border-radius: var(--r-lg);
   background: var(--bg-canvas);
-  border: 1px solid var(--border-1);
+  box-shadow: var(--ring-hair);
   font-size: var(--fs-sm);
   color: var(--text-2);
 }
 
 .wb-setup-step--done {
   color: var(--ok);
-  border-color: var(--ok-border);
   background: var(--ok-bg);
+  box-shadow: inset 0 0 0 0.5px var(--ok-border);
 }
 
 .wb-setup-step--failed {
   color: var(--danger);
-  border-color: var(--danger-border);
   background: var(--danger-bg);
+  box-shadow: inset 0 0 0 0.5px var(--danger-border);
 }
 
 .wb-setup-actions {
@@ -1254,6 +1307,12 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .wb-onb-progress__step--active .wb-onb-progress__index::after {
+    animation: none;
+  }
+}
+
 
 @media (max-width: 1023px) {
   .wb-onb-shell__brand {
@@ -1267,30 +1326,6 @@
   --lg-button-fill: var(--lg-fill);
 }
 
-.wb-glass-bg {
-  position: absolute !important;
-  inset: 0;
-  z-index: 0;
-  border-radius: inherit;
-  pointer-events: none;
-}
-
-.wb-preview-box,
-.wb-onb,
-.wb-onb-next {
-  position: relative;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.wb-preview-box > :not(.wb-glass-bg),
-.wb-onb > :not(.wb-glass-bg),
-.wb-onb-next > :not(.wb-glass-bg) {
-  position: relative;
-  z-index: 1;
-}
-
 .wb-onb-invite__input,
 .wb-create-drawer__input,
 .wb-create-drawer__select,
@@ -1299,14 +1334,6 @@
   min-height: 40px;
 }
 
-.wb-preview-box {
-  overflow: visible;
-  border-radius: 14px;
-}
-
-.wb-preview-box__head {
-  border-radius: 14px 14px 0 0;
-}
 
 .wb-create-drawer .ui-drawer__body,
 .wb-create-drawer__foot {
