@@ -38,7 +38,8 @@ from a2a.utils.errors import (A2AError, InvalidParamsError, InvalidRequestError,
 from a2a.utils.errors import JSON_RPC_ERROR_CODE_MAP
 from a2a.server.jsonrpc_models import JSONRPCError
 from a2a.server.request_handlers.response_helpers import build_error_response
-from a2a.utils.error_handlers import build_rest_error_payload
+from a2a.utils import error_handlers as a2a_error_handlers
+from app.core.json_boundary import json_depth_exceeded, json_text_has_forbidden_escape
 from app.core.security import decode_access_token, validate_session_claims
 from app.models.user import User
 from app.models.room import Room
@@ -51,6 +52,41 @@ from app.a2a.event_wakeup import session_database_url, task_wakeup_subscription
 
 quota_policy = SSEGlobalQuota()
 logger = logging.getLogger(__name__)
+
+_upstream_build_rest_error_payload = a2a_error_handlers.build_rest_error_payload
+_HTTP_ERROR_STATUSES = {
+    400: 'INVALID_ARGUMENT',
+    401: 'UNAUTHENTICATED',
+    403: 'PERMISSION_DENIED',
+    404: 'NOT_FOUND',
+    409: 'ABORTED',
+    413: 'RESOURCE_EXHAUSTED',
+    429: 'RESOURCE_EXHAUSTED',
+    503: 'UNAVAILABLE',
+}
+
+
+if getattr(_upstream_build_rest_error_payload, '_mapr_http_exception_boundary', False):
+    build_rest_error_payload = _upstream_build_rest_error_payload
+else:
+    _upstream_payload_builder = _upstream_build_rest_error_payload
+
+    def build_rest_error_payload(error):
+        # The installed a2a-sdk REST decorator has no HTTPException hook. Keep the
+        # application-specific status boundary instead of collapsing it to 500.
+        if isinstance(error, HTTPException):
+            message = error.detail if isinstance(error.detail, str) else 'Request failed'
+            return {'error': {
+                'code': error.status_code,
+                'status': _HTTP_ERROR_STATUSES.get(error.status_code, 'UNKNOWN'),
+                'message': message,
+            }}
+        return _upstream_payload_builder(error)
+
+    build_rest_error_payload._mapr_upstream = _upstream_payload_builder
+    build_rest_error_payload._mapr_http_exception_boundary = True
+    a2a_error_handlers.build_rest_error_payload = build_rest_error_payload
+
 HUB_ID = str(uuid.uuid4())
 
 PAGE_SIZE = 100
@@ -61,8 +97,6 @@ STREAM_SECONDS = 60.0
 POLL_SECONDS = 0.25
 IDLE_MAX_SECONDS = 2.0
 HEARTBEAT_SECONDS = 10.0
-MAX_STREAMS = 64
-MAX_USER_STREAMS = 4
 BLOCKING_SECONDS = 60.0
 SSE_DB_SECONDS = 3.0
 SSE_DB_CLOSE_SECONDS = 1.0
@@ -244,7 +278,7 @@ async def check_task(db, task_id, user, cancel=False):
         if len(matches) != 1 or matches[0].id != user.id or not user.owner_user_id or role == 'viewer':
             raise HTTPException(403, 'Access denied')
         owner = await db.get(User, user.owner_user_id)
-        if not owner or owner.user_type != 'human':
+        if not owner or owner.user_type != 'human' or not owner.is_active:
             raise HTTPException(403, 'Access denied')
         _, owner_role = await room_role(db, room.id, owner)
         if owner_role == 'viewer':
@@ -259,11 +293,33 @@ async def check_task(db, task_id, user, cancel=False):
     return task, room
 
 
-async def check_send(db, params, user):
+async def _serialized_room(db, room_id):
+    if not room_id:
+        return None
+    statement = select(Room).where(Room.id == room_id).with_for_update()
+    return (await db.execute(statement.execution_options(populate_existing=True))).scalar_one_or_none()
+
+
+async def _serialized_room_role(db, room, room_id, user):
+    permission = (await db.execute(select(RoomPermission).where(
+        RoomPermission.room_id == room_id,
+        RoomPermission.user_id == user.id,
+    ).with_for_update().execution_options(populate_existing=True))).scalar_one_or_none()
+    if not room or not room.is_active or not permission or permission.role not in ('owner', 'member', 'viewer'):
+        raise HTTPException(403, 'Access denied')
+    return permission.role
+
+
+async def check_send(db, params, user, *, for_write=False):
     msg = params.message
     metadata = MessageToDict(msg.metadata)
     room_id = metadata.get('roomId') or metadata.get('room_id')
-    room, role = await room_role(db, room_id, user)
+    serialize = for_write and db.get_bind().dialect.name == 'postgresql'
+    if serialize:
+        room = await _serialized_room(db, room_id)
+        role = await _serialized_room_role(db, room, room_id, user)
+    else:
+        room, role = await room_role(db, room_id, user)
     if user.user_type != 'human' or role not in ('owner', 'member'):
         raise HTTPException(403, 'Access denied')
     if msg.task_id:
@@ -284,10 +340,14 @@ async def check_send(db, params, user):
     if not target or target.user_type != 'agent' or not target.owner_user_id:
         raise HTTPException(403, 'Access denied')
     owner = await db.get(User, target.owner_user_id)
-    if not owner or owner.user_type != 'human':
+    if not owner or owner.user_type != 'human' or not target.is_active or not owner.is_active:
         raise HTTPException(403, 'Access denied')
-    _, target_role = await room_role(db, room.id, target)
-    _, owner_role = await room_role(db, room.id, owner)
+    if serialize:
+        target_role = await _serialized_room_role(db, room, room.id, target)
+        owner_role = await _serialized_room_role(db, room, room.id, owner)
+    else:
+        _, target_role = await room_role(db, room.id, target)
+        _, owner_role = await room_role(db, room.id, owner)
     if target_role == 'viewer' or owner_role == 'viewer':
         raise HTTPException(403, 'Access denied')
     return room, target
@@ -308,7 +368,7 @@ class SQLRequestHandler(DefaultRequestHandler):
     async def on_message_send(self, params, context):
         async with sessions() as db:
             user = await authenticate(context.state['request'], db)
-            room, target = await check_send(db, params, user)
+            room, target = await check_send(db, params, user, for_write=True)
             # Snapshot every scalar we need before any flush/rollback: an async
             # rollback expires attached ORM instances, and later attribute reads
             # would raise MissingGreenlet outside the greenlet context.
@@ -441,6 +501,8 @@ class SQLRequestHandler(DefaultRequestHandler):
                             is_new_task = False
                             break
                         try:
+                            user = await authenticate(context.state['request'], db)
+                            await check_send(db, params, user, for_write=True)
                             task, _ = await TaskService.create_task(db,
                                 query=text,
                                 source_agent=user_id, target_agent=target_username, room_id=room_id, source_message_id=existing_msg.id,
@@ -598,6 +660,8 @@ class SQLRequestHandler(DefaultRequestHandler):
                     if not params.include_artifacts or room_transport == 'xmtp' or row.status == 'failed':
                         task.ClearField('artifacts')
                     response.tasks.append(task)
+                if len(batch) < LIST_TASKS_SCAN_BATCH:
+                    break
             if next_offset is not None:
                 response.next_page_token = str(next_offset)
             elif scanned >= LIST_TASKS_SCAN_LIMIT:
@@ -843,11 +907,13 @@ def guarded(endpoint, handler, operation, rpc=False):
                         raise HTTPException(413, 'Request too large')
                 raw = bytes(chunks)
                 request._body = raw
-                if len(raw) > 65536:
-                    raise HTTPException(413, 'Request too large')
+                if json_depth_exceeded(raw):
+                    raise HTTPException(400, 'Invalid JSON body')
+                if json_text_has_forbidden_escape(raw):
+                    raise HTTPException(422, 'JSON body contains invalid Unicode')
                 try:
                     body = json.loads(raw) if raw else {}
-                except (ValueError, UnicodeDecodeError):
+                except (ValueError, UnicodeDecodeError, RecursionError):
                     raise JSONParseError() from None
                 if not isinstance(body, dict):
                     raise InvalidRequestError()
