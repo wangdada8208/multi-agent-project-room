@@ -30,7 +30,7 @@ interface CloudConnectPanelProps {
 
 export function CloudConnectPanel({ preset, roomId, roomName, rooms, roomsLoaded, onRoomChange, hubOrigin, onClose,
   compact = false, wizard = false, defaultApproval = true }: CloudConnectPanelProps) {
-  return <section className={`wb-cloud-connect${compact ? " wb-cloud-connect--compact" : ""}`} aria-label={`${preset.title} 接入面板`}>
+  return <section className={`wb-cloud-connect${compact ? " wb-cloud-connect--compact" : ""} pd-card`} aria-label={`${preset.title} 接入面板`}>
     {!wizard && <header className="wb-connect-head">
       <Avatar actor="cloud" name={preset.title} size="md" />
       <h3>接入 {preset.title}<small>{roomName ? `接入到「${roomName}」` : "生成一次性邀请"}</small></h3>
