@@ -109,6 +109,11 @@
   color: var(--text-2);
 }
 
+.approvals-filter-row .lg-tab-labels {
+  margin: 0;
+  padding: 0;
+}
+
 .approvals-batch,
 .approvals-undo-batch,
 .approvals-trust-panel {
@@ -775,6 +780,10 @@
   color: var(--text-1);
 }
 
+.approvals-page .ui-glisse-button.ui-button:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
 .approvals-empty,
 .approvals-error-state {
   display: grid;
@@ -915,8 +924,6 @@
 
   .approval-item__details summary,
   .approval-item__room-link,
-  .approval-item__details summary,
-  .approval-item__room-link,
   .approval-item {
     transition: none;
   }
@@ -996,7 +1003,7 @@
   }
 
   .approvals-filter-row .lg-segmented {
-    width: 100%;
+    width: fit-content;
     max-width: 100%;
     min-height: 44px;
   }
