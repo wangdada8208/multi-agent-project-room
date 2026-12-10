@@ -4,10 +4,11 @@
   gap: var(--s-4);
   margin: var(--s-5) 0 var(--s-6);
   padding: var(--s-5);
-  border-radius: var(--r-2xl);
+  border: 0;
+  border-radius: var(--r-lg);
   background: var(--bg-surface);
   color: var(--text-1);
-  box-shadow: var(--elev-raised);
+  box-shadow: var(--ring-hair-strong);
 }
 
 .agent-prompt-setup--compact {

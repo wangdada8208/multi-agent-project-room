@@ -2,7 +2,6 @@
   position: relative;
   isolation: isolate;
   min-height: 100dvh;
-  background: var(--bg-canvas);
   color: var(--text-1);
 }
 
@@ -100,9 +99,10 @@
 
 .connect-demo-page .card,
 .connect-demo__card {
-  border-radius: var(--r-xl);
+  border: 0;
+  border-radius: var(--r-lg);
   background: var(--bg-surface);
-  box-shadow: var(--elev-raised);
+  box-shadow: var(--ring-hair-strong);
 }
 
 .connect-demo__card {
