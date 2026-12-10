@@ -1,6 +1,6 @@
-import { Check, LogOut, Monitor, MonitorSmartphone, Moon, Settings as SettingsIcon, Sun, User } from "lucide-react";
+import { Check, LogOut, Monitor, MonitorSmartphone, Moon, Settings as SettingsIcon, Sun, User, X } from "lucide-react";
 import { Glass, Menu } from "glisse";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { roomAttentionRank } from "../../lib/domain/attentionQueue";
 import { useApprovalCenter, useApprovalDecisionQueue } from "../../hooks/useApprovalCenter";
@@ -21,9 +21,12 @@ import "../../styles-legacy.css";
 import "./AppShell.css";
 import "../../styles-workspace.css";
 import { ShellSidebar, useRailRoomMarkers } from "./ShellSidebar";
+import { ShellNavButton, ShellTopbarSlot, type ShellTopbarProps } from "./ShellTopbar";
 import { useRailResize } from "./useRailResize";
 import type { Room } from "../../types/chat";
 import { CommandPalette } from "./CommandPalette";
+
+const LazyNavDrawer = lazy(async () => ({ default: (await import("../ui/NavDrawer")).NavDrawer }));
 
 const themes = [
   { value: "light", label: "浅色模式", icon: Sun },
@@ -45,7 +48,12 @@ function navCurrent(pathname: string, to: string): "page" | undefined {
   return pathname === to || pathname.startsWith(`${to}/`) ? "page" : undefined;
 }
 
-export function AppShell({ children, roomId, pending }: { children: ReactNode; roomId?: string; pending?: number }) {
+export function AppShell({ children, roomId, pending, topbar }: {
+  children: ReactNode;
+  roomId?: string;
+  pending?: number;
+  topbar?: Omit<ShellTopbarProps, "onOpenNav">;
+}) {
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
   const location = useLocation();
@@ -59,6 +67,10 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
   const workspaceAttention = useWorkspaceAttention();
   const approvalDecisionQueue = useApprovalDecisionQueue();
   const roomMarkers = useRailRoomMarkers(rooms, user?.id);
+  const navTrigger = useRef<HTMLButtonElement>(null);
+  const drawerClose = useRef<HTMLButtonElement>(null);
+  const [navOpen, setNavOpen] = useState(false);
+  const [navDrawerArmed, setNavDrawerArmed] = useState(false);
   const { style, dragging, separator } = useRailResize();
   const pendingRoomIds = new Set(pendingGroups.map((group) => group.room.id));
   if (roomId && pending !== undefined) {
@@ -87,7 +99,7 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
     const { button, locationKey } = paletteTrigger.current;
     paletteTrigger.current = null;
     if (location.key === locationKey && !shortcutsOpen && !createRoomOpen) {
-      if (button.isConnected) button.focus({ preventScroll: true });
+      (button.isConnected && (button.checkVisibility?.() ?? true) ? button : navTrigger.current)?.focus({ preventScroll: true });
     }
   }, [paletteOpen, location.key, shortcutsOpen, createRoomOpen]);
 
@@ -146,7 +158,7 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
 
   useGlobalShortcuts({
     toggleCommandPalette: () => {
-      setPaletteOpen((open) => !open);
+      if (!navOpen) setPaletteOpen((open) => !open);
     },
     focusRoomSearch,
     openCreateRoom,
@@ -221,8 +233,8 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
         items={[
           ...themeItems,
           "separator" as const,
-          { label: "设置", icon: <SettingsIcon size={14} aria-hidden="true" />, onSelect: () => navigate("/settings") },
-          { label: "退出其他浏览器", icon: <MonitorSmartphone size={14} aria-hidden="true" />, onSelect: () => setSignoutOtherBrowsersOpen(true) },
+          { label: "设置", icon: <SettingsIcon size={14} aria-hidden="true" />, onSelect: () => { setNavOpen(false); navigate("/settings"); } },
+          { label: "退出其他浏览器", icon: <MonitorSmartphone size={14} aria-hidden="true" />, onSelect: () => { setNavOpen(false); setSignoutOtherBrowsersOpen(true); } },
           { label: <span className="app-account__logout"><LogOut size={14} />退出登录</span>, onSelect: logout },
         ]}
       />
@@ -231,14 +243,37 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
 
   const resolvedDark = theme === "dark" || (theme === "system" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: dark)").matches);
 
+  function changeNavOpen(open: boolean) {
+    if (open) setNavDrawerArmed(true);
+    setNavOpen(open);
+    if (!open) window.requestAnimationFrame(() => navTrigger.current?.focus({ preventScroll: true }));
+  }
+
+  useEffect(() => {
+    if (!navOpen) return;
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const closeOnDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) setNavOpen(false);
+    };
+    const frame = window.requestAnimationFrame(() => drawerClose.current?.focus());
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      desktop.removeEventListener("change", closeOnDesktop);
+    };
+  }, [navOpen]);
+
+  const navButton = <ShellNavButton buttonRef={navTrigger} open={navOpen} onClick={() => changeNavOpen(true)} />;
   const sidebar = (
     <ShellSidebar
       rooms={roomsWithAttention}
       paletteOpen={paletteOpen}
       usesCommandKey={usesCommandKey}
+      onNavigate={() => setNavOpen(false)}
       onOpenPalette={(button) => {
-        button.focus({ preventScroll: true });
-        paletteTrigger.current = { button, locationKey: location.key };
+        if (!navOpen) button.focus({ preventScroll: true });
+        paletteTrigger.current = { button: navOpen ? navTrigger.current ?? button : button, locationKey: location.key };
+        setNavOpen(false);
         openPalette();
       }}
       navigation={<>
@@ -274,9 +309,22 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
       {sidebar}
       <div className="app-rail__resizer" role="separator" tabIndex={0} aria-label="调整侧栏宽度"
         aria-orientation="vertical" {...separator} />
-      <main className="app-shell__main" data-glisse-backdrop="" data-section="main">
+      {(!topbar || roomId) && <div className="pd-topbar__mobile-nav">{navButton}</div>}
+      <main className="app-shell__main" data-glisse-backdrop="">
+        {topbar && !roomId && <ShellTopbarSlot {...topbar} navButton={navButton} />}
         {children}
       </main>
+      {navDrawerArmed && (
+        <Suspense fallback={null}>
+          <LazyNavDrawer open={navOpen} onOpenChange={changeNavOpen} title="导航" className="pd-shell-drawer">
+            <div className="pd-shell-drawer__body" onKeyDown={(event) => event.stopPropagation()}>
+              <button ref={drawerClose} type="button" className="pd-shell-drawer__close" aria-label="关闭导航"
+                onClick={() => changeNavOpen(false)}><X size={18} aria-hidden="true" /></button>
+              {sidebar}
+            </div>
+          </LazyNavDrawer>
+        </Suspense>
+      )}
       <CommandPalette
         open={paletteOpen}
         rooms={rooms}

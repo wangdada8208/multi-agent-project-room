@@ -352,8 +352,73 @@
   user-select: none;
   transition: none;
 }
+.pd-topbar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: var(--z-header);
+  height: var(--topbar-h);
+}
+.pd-topbar .pd-topbar__body {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 100%;
+  padding-inline: var(--s-3);
+  border-radius: 0;
+}
+.pd-topbar__titles { display: grid; flex: 1; min-width: 0; }
+.pd-topbar__titles > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pd-topbar__title { font-size: var(--fs-lg); font-weight: var(--fw-semibold); }
+.pd-topbar__subtitle { color: var(--text-3); font-size: var(--fs-caption); }
+.pd-topbar__actions { display: flex; flex: none; gap: var(--s-1); }
+.pd-topbar__actions > button, .pd-topbar__nav, .pd-shell-drawer__close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+}
+.pd-topbar__actions > button:hover, .pd-topbar__nav:hover, .pd-shell-drawer__close:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+.pd-topbar__secondary { opacity: .55; }
+.pd-topbar__secondary:is(:hover, :focus-visible) { opacity: 1; }
+.pd-topbar__nav, .pd-topbar__mobile-nav { display: none; }
+
 @media (max-width: 1023px) {
   .app-rail__resizer { display: none; }
+  .pd-topbar__actions > button, .pd-topbar__nav, .pd-shell-drawer__close { min-width: 44px; min-height: 44px; }
+}
+@media (max-width: 767px) {
+  .pd-topbar__nav { display: grid; }
+  .pd-topbar__mobile-nav { display: flex; padding: var(--safe-top) 6px 0; }
+  .pd-navdrawer__overlay { z-index: calc(var(--z-popover) - 1); }
+  .pd-shell-drawer { z-index: var(--z-popover); }
+  .pd-shell-drawer .pd-navdrawer__surface { display: flex; flex-direction: column; }
+  .pd-shell-drawer__body { display: flex; flex: 1; min-height: 0; }
+  .pd-shell-drawer .pd-navdrawer__title { padding-inline-end: 56px; }
+  .pd-shell-drawer .app-rail {
+    display: flex;
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    padding-top: 0;
+    --pd-row-fill: var(--bg-surface);
+  }
+  .pd-shell-drawer .app-rail a { text-decoration: none; }
+  .pd-shell-drawer .app-rail nav a, .pd-shell-drawer .app-rail__quick-jump,
+  .pd-shell-drawer .app-account.lg-menu > button.lg-button { min-height: 44px; }
+  .pd-shell-drawer__close { position: absolute; inset: calc(var(--safe-top) + 4px) 8px auto auto; z-index: 1; }
+}
+@media (hover: none) {
+  .pd-topbar__secondary { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .app-rail__rooms h2 .pd-row__actions { transition: none; }

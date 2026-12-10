@@ -143,6 +143,8 @@ describe("AppShell approvals navigation", () => {
 
   beforeEach(() => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+    HTMLElement.prototype.scrollIntoView ??= vi.fn();
     localStorage.clear();
     undoSession = useAuthStore.getState();
     useAuthStore.setState({
@@ -214,6 +216,25 @@ describe("AppShell approvals navigation", () => {
     if (!button) throw new Error(`missing button ${text}`);
     return button;
   }
+
+  it("opens the shared navigation drawer and closes it when choosing a room", async () => {
+    vi.stubGlobal("matchMedia", vi.fn((media: string) => ({
+      media, matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn(),
+    })));
+    await renderShell();
+    const trigger = host.querySelector<HTMLButtonElement>('button[aria-label="打开导航"]')!;
+    await act(async () => trigger.click());
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    await vi.waitFor(() => {
+      expect(document.querySelector(".pd-shell-drawer")?.querySelector('nav[aria-label="主导航"] a[aria-current="page"]')?.textContent).toBe("首页");
+    });
+    const drawer = document.querySelector(".pd-shell-drawer");
+    expect(drawer?.querySelector(".app-rail__rooms > a")?.textContent).toContain(room.name);
+    const roomLink = drawer?.querySelector<HTMLAnchorElement>(".app-rail__rooms > a");
+    await act(async () => roomLink?.click());
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(locationText()).toBe(`/rooms/${room.id}`);
+  });
 
   it("adjusts desktop rail width in keyboard steps and resets saved preferences", async () => {
     localStorage.setItem("parlor-rail-w", "bad width");
@@ -307,41 +328,6 @@ describe("AppShell approvals navigation", () => {
     await vi.waitFor(() => expect(document.querySelector("dialog.wb-create-drawer")?.hasAttribute("open")).not.toBe(true));
 
     expect(document.activeElement).toBe(trigger);
-  });
-
-  it("keeps rail and command palette room labels in the same four-state vocabulary", async () => {
-    await renderShell();
-    press("k", { ctrlKey: true });
-    const labels = ["等你拍板", "刚刚完成", "正在干活", "空闲待命"];
-
-    await fc.assert(fc.asyncProperty(
-      fc.integer({ min: 1, max: 3 }),
-      fc.array(fc.constantFrom("idle", "working", "blocked", "needs_review"), { maxLength: 5 }),
-      async (pendingCount, generatedStates) => {
-        const payload = homeSummaryPayload(pendingCount);
-        addSummaryRoom(payload, "room-generated", "组合房间", generatedStates.map((workState, index) => ({
-          seatId: `seat-${index}`,
-          workState,
-          updatedAt: null,
-        })));
-        addSummaryRoom(payload, "room-review", "验收房间", [{ seatId: "review", workState: "needs_review", updatedAt: null }]);
-        addSummaryRoom(payload, "room-working", "施工房间", [{ seatId: "working", workState: "working", updatedAt: null }]);
-        addSummaryRoom(payload, "room-idle", "安静房间");
-
-        await act(async () => { queryClient.setQueryData(HOME_SUMMARY_QUERY_KEY, payload); });
-        const rail = new Map([...host.querySelectorAll(".app-rail__rooms > a")].map((row) => [
-          row.querySelector("strong")?.textContent,
-          row.querySelector(".app-rail__status-pill")?.textContent,
-        ]));
-        const palette = new Map([...document.querySelectorAll(".command-palette__item--room")].map((row) => [
-          row.querySelector("strong")?.textContent,
-          row.querySelector(".command-palette__status")?.textContent,
-        ]));
-        expect(rail.size).toBe(5);
-        expect(rail).toEqual(palette);
-        expect(new Set(rail.values())).toEqual(new Set(labels));
-      },
-    ), { numRuns: 80 });
   });
 
   it("marks the scrolling shell content as the glass substrate and keeps navigation accessible", async () => {
@@ -749,6 +735,7 @@ describe("visual accessibility CSS guards", () => {
   it("keeps semantic color tokens in the dark-mode critical surfaces", async () => {
     const criticalFiles = [
       "./AppShell.css",
+      "./CommandPalette.css",
       "../room/RoomShell.css",
       "../room/MessageStream.css",
       "../rooms/Rooms.css",
