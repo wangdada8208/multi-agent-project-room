@@ -390,11 +390,15 @@ async def test_redis_rate_limit_unexpected_lua_result_fails_closed_property(monk
     monkeypatch.setattr(rate_limit, "_get_redis_async", AsyncMock(return_value=broken))
     monkeypatch.setattr(rate_limit, "get_settings", lambda: production)
 
-    with pytest.raises(HTTPException) as caught:
-        await rate_limit.check_rate_limit(request, "login", identifier="wave124-rate-victim")
+    try:
+        with pytest.raises(HTTPException) as caught:
+            await rate_limit.check_rate_limit(request, "login", identifier="wave124-rate-victim")
 
-    assert caught.value.status_code == 503
-    assert not rate_limit._attempts
+        assert caught.value.status_code == 503
+        assert not rate_limit._attempts
+    finally:
+        rate_limit._redis_state = rate_limit._STATE_CLOSED
+        rate_limit._redis_opened_at = 0.0
 
 
 @example("service.internal.")
