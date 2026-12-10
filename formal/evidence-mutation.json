@@ -26398,6 +26398,706 @@
       "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
       "meaning": "revocation polling is encrypted-only bounded and non-retrying",
       "found": true
+    },
+    {
+      "id": "m79.frontend.useroomdata",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "frontend/src/hooks/room/useRoomData.ts",
+      "meaning": "useRoomData guards the frontend-state-guard boundary (B001)",
+      "found": true
+    },
+    {
+      "id": "m79.frontend.result",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "frontend/src/hooks/room/useInviteFlow.ts",
+      "meaning": "result guards the frontend-state-guard boundary (B002)",
+      "found": true
+    },
+    {
+      "id": "m79.discover.parsedetectedassistants",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "frontend/src/lib/detectedAssistants.ts",
+      "meaning": "parseDetectedAssistants guards the discovery/join boundary (B003)",
+      "found": true
+    },
+    {
+      "id": "m79.a2a.register",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "backend/app/a2a/discovery.py",
+      "meaning": "register guards the a2a/task/wakeup/ws boundary (B004)",
+      "found": true
+    },
+    {
+      "id": "m79.discover.entryparts",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "frontend/src/lib/detectedAssistants.ts",
+      "meaning": "entryParts guards the discovery/join boundary (B005)",
+      "found": true
+    },
+    {
+      "id": "m79.workergu.loadgoogleaccesstoken",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "workers/xmtp-member/src/connectors/googleCredential.ts",
+      "meaning": "loadGoogleAccessToken guards the worker-guard boundary (B006)",
+      "found": true
+    },
+    {
+      "id": "m79.consent.ownerfetch",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "frontend/src/lib/ownerConsole.ts",
+      "meaning": "ownerFetch guards the consent/grant boundary (B007)",
+      "found": true
+    },
+    {
+      "id": "m79.consent.body",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "frontend/src/lib/ownerConsole.ts",
+      "meaning": "body guards the consent/grant boundary (B008)",
+      "found": true
+    },
+    {
+      "id": "m79.workergu.homepath",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "workers/xmtp-member/src/personalAgents/types.ts",
+      "meaning": "homePath guards the worker-guard boundary (B009)",
+      "found": true
+    },
+    {
+      "id": "m79.workergu.readgooglecredentials",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "workers/xmtp-member/src/connectors/googleCredential.ts",
+      "meaning": "readGoogleCredentials guards the worker-guard boundary (B010)",
+      "found": true
+    },
+    {
+      "id": "m79.frontend.list",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "frontend/src/hooks/agents/useLocalAgents.ts",
+      "meaning": "list guards the frontend-state-guard boundary (B011)",
+      "found": true
+    },
+    {
+      "id": "m79.frontend.evaluatenotificationpayloa",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "frontend/src/hooks/useNotification.ts",
+      "meaning": "evaluateNotificationPayloads guards the frontend-state-guard boundary (B012)",
+      "found": true
+    },
+    {
+      "id": "m79.frontend.parseglobalapprovalredempt",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "frontend/src/lib/api/approvals.ts",
+      "meaning": "parseGlobalApprovalRedemption guards the frontend-state-guard boundary (B013)",
+      "found": true
+    },
+    {
+      "id": "m79.frontend.loginwithgoogle",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "frontend/src/lib/api/auth.ts",
+      "meaning": "loginWithGoogle guards the frontend-state-guard boundary (B014)",
+      "found": true
+    },
+    {
+      "id": "m79.a2a.handle-chat",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "handle_chat guards the a2a/task/wakeup/ws boundary (B015)",
+      "found": true
+    },
+    {
+      "id": "m79.frontend.useroomworkspace",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
+      "meaning": "useRoomWorkspace guards the frontend-state-guard boundary (B016)",
+      "found": true
+    },
+    {
+      "id": "m79.membersh.room-bootstrap",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "room_bootstrap guards the membership-read-boundary boundary (B017)",
+      "found": true
+    },
+    {
+      "id": "m79.workergu.buildrawmessage",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailSend.ts",
+      "meaning": "buildRawMessage guards the worker-guard boundary (B018)",
+      "found": true
+    },
+    {
+      "id": "m79.e2ee.decryptstoredchunkedxmtpat",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "decryptStoredChunkedXmtpAttachment guards the E2EE/crypto boundary (B019)",
+      "found": true
+    },
+    {
+      "id": "\\",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "isOverflowMarker guards the ledger/revocation-integrity boundary (B020)",
+      "found": true
+    },
+    {
+      "id": "m79.consent.useremotemcptokens",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "frontend/src/hooks/agents/useRemoteMcpTokens.ts",
+      "meaning": "useRemoteMcpTokens keeps the full secret in hook memory only, never persisted (B021)",
+      "found": true
+    },
+    {
+      "id": "m79.discover.dir",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "dir (const/block in cliJoin) guards the discovery/join boundary (B022)",
+      "found": true
+    },
+    {
+      "id": "m79.invite.redeem-room-invite",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "redeem_room_invite guards the invite/redeem boundary (B023)",
+      "found": true
+    },
+    {
+      "id": "\\",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "encryptChunkedXmtpAttachment guards the E2EE/crypto boundary (B024)",
+      "found": true
+    },
+    {
+      "id": "m79.workergu.seatenv",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "seatEnv guards the worker-guard boundary (B025)",
+      "found": true
+    },
+    {
+      "id": "m79.auth.issue-nonce",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "issue_nonce guards the auth/nonce/session boundary (B026)",
+      "found": true
+    },
+    {
+      "id": "m79.auth.postsessionrevocation",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "frontend/src/stores/authStore.ts",
+      "meaning": "postSessionRevocation guards the auth/nonce/session boundary (B027)",
+      "found": true
+    },
+    {
+      "id": "m79.a2a.guarded",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "guarded (const/block in http_protocol) guards the a2a/task/wakeup/ws boundary (B028)",
+      "found": true
+    },
+    {
+      "id": "m79.a2a.entry",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "entry (const/block in http_protocol) guards the a2a/task/wakeup/ws boundary (B029)",
+      "found": true
+    },
+    {
+      "id": "m79.workergu.sendtoconversation",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "sendToConversation guards the worker-guard boundary (B030)",
+      "found": true
+    },
+    {
+      "id": "m79.frontend.ononline",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "frontend/src/hooks/room/useRoomChecklist.ts",
+      "meaning": "onOnline guards the frontend-state-guard boundary (B031)",
+      "found": true
+    },
+    {
+      "id": "m79.workergu.startmanagedseatlease",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "workers/xmtp-member/src/runtime/process.ts",
+      "meaning": "startManagedSeatLease guards the worker-guard boundary (B032)",
+      "found": true
+    },
+    {
+      "id": "m79.e2ee.readchunkedattachmentmanif",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "readChunkedAttachmentManifest guards the E2EE/crypto boundary (B033)",
+      "found": true
+    },
+    {
+      "id": "m79.ssrf.validate-agent-card-url",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "validate_agent_card_url guards the SSRF/URL-egress boundary (B034)",
+      "found": true
+    },
+    {
+      "id": "m79.frontend.usepermissionsmembership",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "frontend/src/components/panels/usePermissionsMembership.ts",
+      "meaning": "usePermissionsMembership guards the frontend-state-guard boundary (B035)",
+      "found": true
+    },
+    {
+      "id": "\\",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "probe (const/block in up) guards the discovery/join boundary (B036)",
+      "found": true
+    },
+    {
+      "id": "m79.frontend.tick",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "frontend/src/hooks/room/useGroupSync.ts",
+      "meaning": "tick (const/block in useGroupSync) guards the frontend-state-guard boundary (B037)",
+      "found": true
+    },
+    {
+      "id": "\\",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "names (const/block in roomInbox) guards the ledger/revocation-integrity boundary (B038)",
+      "found": true
+    },
+    {
+      "id": "m79.auth.require-signed-nonce",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "require_signed_nonce guards the auth/nonce/session boundary (B039)",
+      "found": true
+    },
+    {
+      "id": "m79.consent.validoptionaltime",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "validOptionalTime guards the consent/grant boundary (B040)",
+      "found": true
+    },
+    {
+      "id": "\\",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "rotatePairingToken guards the helper/seat/pairing boundary (B041)",
+      "found": true
+    },
+    {
+      "id": "m79.a2a.on-list-tasks",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "on_list_tasks guards the a2a/task/wakeup/ws boundary (B042)",
+      "found": true
+    },
+    {
+      "id": "m79.membersh.load-decision-state",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "_load_decision_state guards the membership-read-boundary boundary (B043)",
+      "found": true
+    },
+    {
+      "id": "m79.config.reconcile-orphan-files",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "backend/app/core/retention.py",
+      "meaning": "reconcile_orphan_files guards the config/db/observability boundary (B044)",
+      "found": true
+    },
+    {
+      "id": "\\",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "collect guards the worker-guard boundary (B045)",
+      "found": true
+    },
+    {
+      "id": "m79.discover.runclicommand",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "runCliCommand guards the discovery/join boundary (B046)",
+      "found": true
+    },
+    {
+      "id": "m79.frontend.humans",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
+      "meaning": "humans (const/block in useRoomWorkspace) guards the frontend-state-guard boundary (B047)",
+      "found": true
+    },
+    {
+      "id": "m79.invite.accept-room-invite",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "accept_room_invite guards the invite/redeem boundary (B048)",
+      "found": true
+    },
+    {
+      "id": "m79.a2a.scan",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "_scan guards the a2a/task/wakeup/ws boundary (B049)",
+      "found": true
+    },
+    {
+      "id": "m79.workergu.readandscrubhash",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "workers/xmtp-member/src/helper/page/scriptActions.ts",
+      "meaning": "readAndScrubHash guards the worker-guard boundary (B050)",
+      "found": true
+    },
+    {
+      "id": "\\",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkFormat.ts",
+      "meaning": "validateManifestRecord guards the E2EE/crypto boundary (B051)",
+      "found": true
+    },
+    {
+      "id": "\\",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "openEncryptedDraft guards the E2EE/crypto boundary (B052)",
+      "found": true
+    },
+    {
+      "id": "m79.e2ee.encryptxmtpattachment",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "frontend/src/lib/xmtpAttachments.ts",
+      "meaning": "encryptXmtpAttachment guards the E2EE/crypto boundary (B053)",
+      "found": true
+    },
+    {
+      "id": "m79.ledger.loadorcreateinboxkey",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "loadOrCreateInboxKey guards the ledger/revocation-integrity boundary (B054)",
+      "found": true
+    },
+    {
+      "id": "m79.invite.agent-register-status",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "backend/app/api/invites_agent.py",
+      "meaning": "agent_register_status guards the invite/redeem boundary (B055)",
+      "found": true
+    },
+    {
+      "id": "m79.e2ee.sendoutboundchunkedattachm",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
+      "meaning": "sendOutboundChunkedAttachment guards the E2EE/crypto boundary (B056)",
+      "found": true
+    },
+    {
+      "id": "m79.discover.setlocalseatmode",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "frontend/src/lib/localHelper.ts",
+      "meaning": "setLocalSeatMode guards the discovery/join boundary (B057)",
+      "found": true
+    },
+    {
+      "id": "m79.workergu.allocate-room-sequences",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "backend/app/chat/models.py",
+      "meaning": "allocate_room_sequences guards the worker-guard boundary (B058)",
+      "found": true
+    },
+    {
+      "id": "m79.membersh.ingest-one-checkpoint",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "_ingest_one_checkpoint guards the membership-read-boundary boundary (B059)",
+      "found": true
+    },
+    {
+      "id": "m79.helper.issue-join-ticket",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "backend/app/helper/service_pairing.py",
+      "meaning": "issue_join_ticket guards the helper/seat/pairing boundary (B060)",
+      "found": true
+    },
+    {
+      "id": "m79.workergu.failures",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "failures (const/block in triggers) guards the worker-guard boundary (B061)",
+      "found": true
+    },
+    {
+      "id": "m79.invite.issue-invitation",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "issue_invitation guards the invite/redeem boundary (B062)",
+      "found": true
+    },
+    {
+      "id": "m79.e2ee.encryptmanifest",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkFormat.ts",
+      "meaning": "encryptManifest guards the E2EE/crypto boundary (B063)",
+      "found": true
+    },
+    {
+      "id": "m79.a2a.on-message-send",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "on_message_send guards the a2a/task/wakeup/ws boundary (B064)",
+      "found": true
+    },
+    {
+      "id": "m79.a2a.validate-loaded-task",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "_validate_loaded_task guards the a2a/task/wakeup/ws boundary (B065)",
+      "found": true
+    },
+    {
+      "id": "m79.a2a.init",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "backend/app/chat/pg_wakeup.py",
+      "meaning": "__init__ guards the a2a/task/wakeup/ws boundary (B066)",
+      "found": true
+    },
+    {
+      "id": "m79.auth.issue-ws-ticket",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "issue_ws_ticket guards the auth/nonce/session boundary (B067)",
+      "found": true
+    },
+    {
+      "id": "m79.auth.change-password",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "change_password guards the auth/nonce/session boundary (B068)",
+      "found": true
+    },
+    {
+      "id": "m79.frontend.useapprovaldecisionqueue",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "useApprovalDecisionQueue guards the frontend-state-guard boundary (B069)",
+      "found": true
+    },
+    {
+      "id": "m79.e2ee.encryptpayloadchunks",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "frontend/src/lib/xmtpAttachments.ts",
+      "meaning": "encryptPayloadChunks guards the E2EE/crypto boundary (B070)",
+      "found": true
+    },
+    {
+      "id": "m79.ratelimi.check-rate-limit-async",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "_check_rate_limit_async guards the rate-limit/quota boundary (B071)",
+      "found": true
+    },
+    {
+      "id": "m79.ratelimi.check-rate-limit-sync",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "backend/app/auth/rate_limit_adapters.py",
+      "meaning": "_check_rate_limit_sync guards the rate-limit/quota boundary (B072)",
+      "found": true
+    },
+    {
+      "id": "m79.auth.login-with-google",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "login_with_google guards the auth/nonce/session boundary (B073)",
+      "found": true
+    },
+    {
+      "id": "m79.a2a.resume",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "resume guards the a2a/task/wakeup/ws boundary (B074)",
+      "found": true
+    },
+    {
+      "id": "m79.auth.decode-access-token",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "decode_access_token guards the auth/nonce/session boundary (B075)",
+      "found": true
+    },
+    {
+      "id": "m79.consent.executionblocked",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "workers/xmtp-member/src/runtime/consentRuntime.ts",
+      "meaning": "executionBlocked guards the consent/grant boundary (B076)",
+      "found": true
+    },
+    {
+      "id": "\\",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "frontend/src/lib/xmtp/attachmentMessages.ts",
+      "meaning": "validateTransfer guards the E2EE/crypto boundary (B077)",
+      "found": true
+    },
+    {
+      "id": "\\",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "frontend/src/stores/chatStore.ts",
+      "meaning": "sanitizeTaskPatch guards the frontend-state-guard boundary (B078)",
+      "found": true
+    },
+    {
+      "id": "m79.invite.agent-register",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "backend/app/api/invites_agent.py",
+      "meaning": "_agent_register guards the invite/redeem boundary (B079)",
+      "found": true
+    },
+    {
+      "id": "m79.workergu.raw",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "raw guards the worker-guard boundary (B080)",
+      "found": true
+    },
+    {
+      "id": "m79.config.validate-production-secret",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "backend/app/config.py",
+      "meaning": "validate_production_secrets guards the config/db/observability boundary (B081)",
+      "found": true
+    },
+    {
+      "id": "\\",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "decodeEnvelope guards the ledger/revocation-integrity boundary (B082)",
+      "found": true
+    },
+    {
+      "id": "m79.a2a.require-dialogue-room-role",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "_require_dialogue_room_role guards the a2a/task/wakeup/ws boundary (B083)",
+      "found": true
+    },
+    {
+      "id": "m79.membersh.decide-approval",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "decide_approval guards the membership-read-boundary boundary (B084)",
+      "found": true
+    },
+    {
+      "id": "m79.helper.issue-local-helper-session",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "backend/app/helper/service_pairing.py",
+      "meaning": "issue_local_helper_session guards the helper/seat/pairing boundary (B085)",
+      "found": true
+    },
+    {
+      "id": "\\",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "post guards the helper/seat/pairing boundary (B086)",
+      "found": true
+    },
+    {
+      "id": "\\",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "frontend/src/lib/encryptedRoomChecklist.ts",
+      "meaning": "loadEncryptedRoomChecklist guards the E2EE/crypto boundary (B087)",
+      "found": true
+    },
+    {
+      "id": "m79.auth.verify-google-id-token",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "verify_google_id_token guards the auth/nonce/session boundary (B088)",
+      "found": true
+    },
+    {
+      "id": "m79.frontend.withxmtpdeadline",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "frontend/src/hooks/room/useXmtpSession.ts",
+      "meaning": "withXmtpDeadline guards the frontend-state-guard boundary (B089)",
+      "found": true
+    },
+    {
+      "id": "m79.discover.executerevocationintent",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "frontend/src/lib/seatGroupSync.ts",
+      "meaning": "executeRevocationIntent guards the discovery/join boundary (B090)",
+      "found": true
+    },
+    {
+      "id": "m79.a2a.stop",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "stop guards the a2a/task/wakeup/ws boundary (B091)",
+      "found": true
+    },
+    {
+      "id": "m79.helper.get-or-create-agent-user",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "backend/app/helper/service_common.py",
+      "meaning": "_get_or_create_agent_user guards the helper/seat/pairing boundary (B092)",
+      "found": true
+    },
+    {
+      "id": "m79.a2a.broadcast",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "broadcast guards the a2a/task/wakeup/ws boundary (B093)",
+      "found": true
+    },
+    {
+      "id": "m79.workergu.flushoutbox",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "flushOutbox guards the worker-guard boundary (B094)",
+      "found": true
+    },
+    {
+      "id": "m79.consent.approveconsent",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "approveConsent guards the consent/grant boundary (B095)",
+      "found": true
+    },
+    {
+      "id": "m79.workergu.signedproof",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "signedProof guards the worker-guard boundary (B096)",
+      "found": true
+    },
+    {
+      "id": "\\",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "restoreInbox guards the worker-guard boundary (B097)",
+      "found": true
+    },
+    {
+      "id": "m79.workergu.dispatchtext",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "dispatchText guards the worker-guard boundary (B098)",
+      "found": true
+    },
+    {
+      "id": "\\",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
+      "meaning": "registerOutboundChunkedAttachment guards the E2EE/crypto boundary (B099)",
+      "found": true
+    },
+    {
+      "id": "m79.ratelimi.acquire",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "acquire guards the rate-limit/quota boundary (B100)",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -91881,6 +92581,1306 @@
       "shortest_counterexample": "1. commit the modeled Wave 135A frontend theme navigation and locked-room boundary  →  model78[revocations-query-encrypted-bounded-no-retry, facts=('guard-broken:revocations-query-encrypted-bounded-no-retry', 'risk:revocations-query-encrypted-bounded-no-retry-boundary-broken'), outcome=mutation]\nviolation-state: model78[revocations-query-encrypted-bounded-no-retry, facts=('guard-broken:revocations-query-encrypted-bounded-no-retry', 'risk:revocations-query-encrypted-bounded-no-retry-boundary-broken'), outcome=mutation]",
       "counterexample_actions": [
         "commit the modeled Wave 135A frontend theme navigation and locked-room boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary/frontend-discovery-useroomdata-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B001 frontend-state-guard boundary for useRoomData: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A frontend-discovery boundary  →  model79[frontend-discovery-useroomdata, facts=('guard-broken:frontend-discovery-useroomdata', 'risk:frontend-discovery-useroomdata-boundary-broken'), outcome=mutation]\nviolation-state: model79[frontend-discovery-useroomdata, facts=('guard-broken:frontend-discovery-useroomdata', 'risk:frontend-discovery-useroomdata-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A frontend-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary/frontend-discovery-result-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B002 frontend-state-guard boundary for result: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A frontend-discovery boundary  →  model79[frontend-discovery-result, facts=('guard-broken:frontend-discovery-result', 'risk:frontend-discovery-result-boundary-broken'), outcome=mutation]\nviolation-state: model79[frontend-discovery-result, facts=('guard-broken:frontend-discovery-result', 'risk:frontend-discovery-result-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A frontend-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary/frontend-discovery-parsedetectedassistants-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B003 discovery/join boundary for parseDetectedAssistants: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A frontend-discovery boundary  →  model79[frontend-discovery-parsedetectedassistants, facts=('guard-broken:frontend-discovery-parsedetectedassistants', 'risk:frontend-discovery-parsedetectedassistants-boundary-broken'), outcome=mutation]\nviolation-state: model79[frontend-discovery-parsedetectedassistants, facts=('guard-broken:frontend-discovery-parsedetectedassistants', 'risk:frontend-discovery-parsedetectedassistants-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A frontend-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary/frontend-discovery-register-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B004 a2a/task/wakeup/ws boundary for register: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A frontend-discovery boundary  →  model79[frontend-discovery-register, facts=('guard-broken:frontend-discovery-register', 'risk:frontend-discovery-register-boundary-broken'), outcome=mutation]\nviolation-state: model79[frontend-discovery-register, facts=('guard-broken:frontend-discovery-register', 'risk:frontend-discovery-register-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A frontend-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary/frontend-discovery-entryparts-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B005 discovery/join boundary for entryParts: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A frontend-discovery boundary  →  model79[frontend-discovery-entryparts, facts=('guard-broken:frontend-discovery-entryparts', 'risk:frontend-discovery-entryparts-boundary-broken'), outcome=mutation]\nviolation-state: model79[frontend-discovery-entryparts, facts=('guard-broken:frontend-discovery-entryparts', 'risk:frontend-discovery-entryparts-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A frontend-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary/frontend-discovery-loadgoogleaccesstoken-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B006 worker-guard boundary for loadGoogleAccessToken: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A frontend-discovery boundary  →  model79[frontend-discovery-loadgoogleaccesstoken, facts=('guard-broken:frontend-discovery-loadgoogleaccesstoken', 'risk:frontend-discovery-loadgoogleaccesstoken-boundary-broken'), outcome=mutation]\nviolation-state: model79[frontend-discovery-loadgoogleaccesstoken, facts=('guard-broken:frontend-discovery-loadgoogleaccesstoken', 'risk:frontend-discovery-loadgoogleaccesstoken-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A frontend-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary/frontend-discovery-ownerfetch-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B007 consent/grant boundary for ownerFetch: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A frontend-discovery boundary  →  model79[frontend-discovery-ownerfetch, facts=('guard-broken:frontend-discovery-ownerfetch', 'risk:frontend-discovery-ownerfetch-boundary-broken'), outcome=mutation]\nviolation-state: model79[frontend-discovery-ownerfetch, facts=('guard-broken:frontend-discovery-ownerfetch', 'risk:frontend-discovery-ownerfetch-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A frontend-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary/frontend-discovery-body-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B008 consent/grant boundary for body: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A frontend-discovery boundary  →  model79[frontend-discovery-body, facts=('guard-broken:frontend-discovery-body', 'risk:frontend-discovery-body-boundary-broken'), outcome=mutation]\nviolation-state: model79[frontend-discovery-body, facts=('guard-broken:frontend-discovery-body', 'risk:frontend-discovery-body-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A frontend-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary/frontend-discovery-homepath-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B009 worker-guard boundary for homePath: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A frontend-discovery boundary  →  model79[frontend-discovery-homepath, facts=('guard-broken:frontend-discovery-homepath', 'risk:frontend-discovery-homepath-boundary-broken'), outcome=mutation]\nviolation-state: model79[frontend-discovery-homepath, facts=('guard-broken:frontend-discovery-homepath', 'risk:frontend-discovery-homepath-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A frontend-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary/frontend-discovery-readgooglecredentials-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B010 worker-guard boundary for readGoogleCredentials: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A frontend-discovery boundary  →  model79[frontend-discovery-readgooglecredentials, facts=('guard-broken:frontend-discovery-readgooglecredentials', 'risk:frontend-discovery-readgooglecredentials-boundary-broken'), outcome=mutation]\nviolation-state: model79[frontend-discovery-readgooglecredentials, facts=('guard-broken:frontend-discovery-readgooglecredentials', 'risk:frontend-discovery-readgooglecredentials-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A frontend-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary/frontend-discovery-list-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B011 frontend-state-guard boundary for list: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A frontend-discovery boundary  →  model79[frontend-discovery-list, facts=('guard-broken:frontend-discovery-list', 'risk:frontend-discovery-list-boundary-broken'), outcome=mutation]\nviolation-state: model79[frontend-discovery-list, facts=('guard-broken:frontend-discovery-list', 'risk:frontend-discovery-list-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A frontend-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary/frontend-discovery-evaluatenotificationpayloads-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B012 frontend-state-guard boundary for evaluateNotificationPayloads: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A frontend-discovery boundary  →  model79[frontend-discovery-evaluatenotificationpayloads, facts=('guard-broken:frontend-discovery-evaluatenotificationpayloads', 'risk:frontend-discovery-evaluatenotificationpayloads-boundary-broken'), outcome=mutation]\nviolation-state: model79[frontend-discovery-evaluatenotificationpayloads, facts=('guard-broken:frontend-discovery-evaluatenotificationpayloads', 'risk:frontend-discovery-evaluatenotificationpayloads-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A frontend-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary/frontend-discovery-parseglobalapprovalredemption-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B013 frontend-state-guard boundary for parseGlobalApprovalRedemption: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A frontend-discovery boundary  →  model79[frontend-discovery-parseglobalapprovalredemption, facts=('guard-broken:frontend-discovery-parseglobalapprovalredemption', 'risk:frontend-discovery-parseglobalapprovalredemption-boundary-broken'), outcome=mutation]\nviolation-state: model79[frontend-discovery-parseglobalapprovalredemption, facts=('guard-broken:frontend-discovery-parseglobalapprovalredemption', 'risk:frontend-discovery-parseglobalapprovalredemption-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A frontend-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary/frontend-discovery-loginwithgoogle-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B014 frontend-state-guard boundary for loginWithGoogle: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A frontend-discovery boundary  →  model79[frontend-discovery-loginwithgoogle, facts=('guard-broken:frontend-discovery-loginwithgoogle', 'risk:frontend-discovery-loginwithgoogle-boundary-broken'), outcome=mutation]\nviolation-state: model79[frontend-discovery-loginwithgoogle, facts=('guard-broken:frontend-discovery-loginwithgoogle', 'risk:frontend-discovery-loginwithgoogle-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A frontend-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary/frontend-discovery-handle-chat-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B015 a2a/task/wakeup/ws boundary for handle_chat: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A frontend-discovery boundary  →  model79[frontend-discovery-handle-chat, facts=('guard-broken:frontend-discovery-handle-chat', 'risk:frontend-discovery-handle-chat-boundary-broken'), outcome=mutation]\nviolation-state: model79[frontend-discovery-handle-chat, facts=('guard-broken:frontend-discovery-handle-chat', 'risk:frontend-discovery-handle-chat-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A frontend-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary/frontend-discovery-useroomworkspace-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B016 frontend-state-guard boundary for useRoomWorkspace: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A frontend-discovery boundary  →  model79[frontend-discovery-useroomworkspace, facts=('guard-broken:frontend-discovery-useroomworkspace', 'risk:frontend-discovery-useroomworkspace-boundary-broken'), outcome=mutation]\nviolation-state: model79[frontend-discovery-useroomworkspace, facts=('guard-broken:frontend-discovery-useroomworkspace', 'risk:frontend-discovery-useroomworkspace-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A frontend-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary/frontend-discovery-room-bootstrap-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B017 membership-read-boundary boundary for room_bootstrap: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A frontend-discovery boundary  →  model79[frontend-discovery-room-bootstrap, facts=('guard-broken:frontend-discovery-room-bootstrap', 'risk:frontend-discovery-room-bootstrap-boundary-broken'), outcome=mutation]\nviolation-state: model79[frontend-discovery-room-bootstrap, facts=('guard-broken:frontend-discovery-room-bootstrap', 'risk:frontend-discovery-room-bootstrap-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A frontend-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary/frontend-discovery-buildrawmessage-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B018 worker-guard boundary for buildRawMessage: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A frontend-discovery boundary  →  model79[frontend-discovery-buildrawmessage, facts=('guard-broken:frontend-discovery-buildrawmessage', 'risk:frontend-discovery-buildrawmessage-boundary-broken'), outcome=mutation]\nviolation-state: model79[frontend-discovery-buildrawmessage, facts=('guard-broken:frontend-discovery-buildrawmessage', 'risk:frontend-discovery-buildrawmessage-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A frontend-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary/frontend-discovery-decryptstoredchunkedxmtpattachment-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B019 E2EE/crypto boundary for decryptStoredChunkedXmtpAttachment: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A frontend-discovery boundary  →  model79[frontend-discovery-decryptstoredchunkedxmtpattachment, facts=('guard-broken:frontend-discovery-decryptstoredchunkedxmtpattachment', 'risk:frontend-discovery-decryptstoredchunkedxmtpattachment-boundary-broken'), outcome=mutation]\nviolation-state: model79[frontend-discovery-decryptstoredchunkedxmtpattachment, facts=('guard-broken:frontend-discovery-decryptstoredchunkedxmtpattachment', 'risk:frontend-discovery-decryptstoredchunkedxmtpattachment-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A frontend-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary/frontend-discovery-isoverflowmarker-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B020 ledger/revocation-integrity boundary for isOverflowMarker: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A frontend-discovery boundary  →  model79[frontend-discovery-isoverflowmarker, facts=('guard-broken:frontend-discovery-isoverflowmarker', 'risk:frontend-discovery-isoverflowmarker-boundary-broken'), outcome=mutation]\nviolation-state: model79[frontend-discovery-isoverflowmarker, facts=('guard-broken:frontend-discovery-isoverflowmarker', 'risk:frontend-discovery-isoverflowmarker-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A frontend-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary/backend-a2a-auth-useremotemcptokens-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B021 consent/grant boundary for useRemoteMcpTokens: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A backend-a2a-auth boundary  →  model79[backend-a2a-auth-useremotemcptokens, facts=('guard-broken:backend-a2a-auth-useremotemcptokens', 'risk:backend-a2a-auth-useremotemcptokens-boundary-broken'), outcome=mutation]\nviolation-state: model79[backend-a2a-auth-useremotemcptokens, facts=('guard-broken:backend-a2a-auth-useremotemcptokens', 'risk:backend-a2a-auth-useremotemcptokens-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A backend-a2a-auth boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary/backend-a2a-auth-dir-const-block-in-clijoin-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B022 discovery/join boundary for dir (const/block in cliJoin): the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A backend-a2a-auth boundary  →  model79[backend-a2a-auth-dir-const-block-in-clijoin, facts=('guard-broken:backend-a2a-auth-dir-const-block-in-clijoin', 'risk:backend-a2a-auth-dir-const-block-in-clijoin-boundary-broken'), outcome=mutation]\nviolation-state: model79[backend-a2a-auth-dir-const-block-in-clijoin, facts=('guard-broken:backend-a2a-auth-dir-const-block-in-clijoin', 'risk:backend-a2a-auth-dir-const-block-in-clijoin-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A backend-a2a-auth boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary/backend-a2a-auth-redeem-room-invite-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B023 invite/redeem boundary for redeem_room_invite: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A backend-a2a-auth boundary  →  model79[backend-a2a-auth-redeem-room-invite, facts=('guard-broken:backend-a2a-auth-redeem-room-invite', 'risk:backend-a2a-auth-redeem-room-invite-boundary-broken'), outcome=mutation]\nviolation-state: model79[backend-a2a-auth-redeem-room-invite, facts=('guard-broken:backend-a2a-auth-redeem-room-invite', 'risk:backend-a2a-auth-redeem-room-invite-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A backend-a2a-auth boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary/backend-a2a-auth-encryptchunkedxmtpattachment-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B024 E2EE/crypto boundary for encryptChunkedXmtpAttachment: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A backend-a2a-auth boundary  →  model79[backend-a2a-auth-encryptchunkedxmtpattachment, facts=('guard-broken:backend-a2a-auth-encryptchunkedxmtpattachment', 'risk:backend-a2a-auth-encryptchunkedxmtpattachment-boundary-broken'), outcome=mutation]\nviolation-state: model79[backend-a2a-auth-encryptchunkedxmtpattachment, facts=('guard-broken:backend-a2a-auth-encryptchunkedxmtpattachment', 'risk:backend-a2a-auth-encryptchunkedxmtpattachment-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A backend-a2a-auth boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary/backend-a2a-auth-seatenv-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B025 worker-guard boundary for seatEnv: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A backend-a2a-auth boundary  →  model79[backend-a2a-auth-seatenv, facts=('guard-broken:backend-a2a-auth-seatenv', 'risk:backend-a2a-auth-seatenv-boundary-broken'), outcome=mutation]\nviolation-state: model79[backend-a2a-auth-seatenv, facts=('guard-broken:backend-a2a-auth-seatenv', 'risk:backend-a2a-auth-seatenv-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A backend-a2a-auth boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary/backend-a2a-auth-issue-nonce-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B026 auth/nonce/session boundary for issue_nonce: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A backend-a2a-auth boundary  →  model79[backend-a2a-auth-issue-nonce, facts=('guard-broken:backend-a2a-auth-issue-nonce', 'risk:backend-a2a-auth-issue-nonce-boundary-broken'), outcome=mutation]\nviolation-state: model79[backend-a2a-auth-issue-nonce, facts=('guard-broken:backend-a2a-auth-issue-nonce', 'risk:backend-a2a-auth-issue-nonce-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A backend-a2a-auth boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary/backend-a2a-auth-postsessionrevocation-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B027 auth/nonce/session boundary for postSessionRevocation: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A backend-a2a-auth boundary  →  model79[backend-a2a-auth-postsessionrevocation, facts=('guard-broken:backend-a2a-auth-postsessionrevocation', 'risk:backend-a2a-auth-postsessionrevocation-boundary-broken'), outcome=mutation]\nviolation-state: model79[backend-a2a-auth-postsessionrevocation, facts=('guard-broken:backend-a2a-auth-postsessionrevocation', 'risk:backend-a2a-auth-postsessionrevocation-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A backend-a2a-auth boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary/backend-a2a-auth-guarded-const-block-in-http-protocol-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B028 a2a/task/wakeup/ws boundary for guarded (const/block in http_protocol): the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A backend-a2a-auth boundary  →  model79[backend-a2a-auth-guarded-const-block-in-http-protocol, facts=('guard-broken:backend-a2a-auth-guarded-const-block-in-http-protocol', 'risk:backend-a2a-auth-guarded-const-block-in-http-protocol-boundary-broken'), outcome=mutation]\nviolation-state: model79[backend-a2a-auth-guarded-const-block-in-http-protocol, facts=('guard-broken:backend-a2a-auth-guarded-const-block-in-http-protocol', 'risk:backend-a2a-auth-guarded-const-block-in-http-protocol-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A backend-a2a-auth boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary/backend-a2a-auth-entry-const-block-in-http-protocol-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B029 a2a/task/wakeup/ws boundary for entry (const/block in http_protocol): the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A backend-a2a-auth boundary  →  model79[backend-a2a-auth-entry-const-block-in-http-protocol, facts=('guard-broken:backend-a2a-auth-entry-const-block-in-http-protocol', 'risk:backend-a2a-auth-entry-const-block-in-http-protocol-boundary-broken'), outcome=mutation]\nviolation-state: model79[backend-a2a-auth-entry-const-block-in-http-protocol, facts=('guard-broken:backend-a2a-auth-entry-const-block-in-http-protocol', 'risk:backend-a2a-auth-entry-const-block-in-http-protocol-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A backend-a2a-auth boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary/backend-a2a-auth-sendtoconversation-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B030 worker-guard boundary for sendToConversation: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A backend-a2a-auth boundary  →  model79[backend-a2a-auth-sendtoconversation, facts=('guard-broken:backend-a2a-auth-sendtoconversation', 'risk:backend-a2a-auth-sendtoconversation-boundary-broken'), outcome=mutation]\nviolation-state: model79[backend-a2a-auth-sendtoconversation, facts=('guard-broken:backend-a2a-auth-sendtoconversation', 'risk:backend-a2a-auth-sendtoconversation-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A backend-a2a-auth boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary/backend-a2a-auth-ononline-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B031 frontend-state-guard boundary for onOnline: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A backend-a2a-auth boundary  →  model79[backend-a2a-auth-ononline, facts=('guard-broken:backend-a2a-auth-ononline', 'risk:backend-a2a-auth-ononline-boundary-broken'), outcome=mutation]\nviolation-state: model79[backend-a2a-auth-ononline, facts=('guard-broken:backend-a2a-auth-ononline', 'risk:backend-a2a-auth-ononline-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A backend-a2a-auth boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary/backend-a2a-auth-startmanagedseatlease-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B032 worker-guard boundary for startManagedSeatLease: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A backend-a2a-auth boundary  →  model79[backend-a2a-auth-startmanagedseatlease, facts=('guard-broken:backend-a2a-auth-startmanagedseatlease', 'risk:backend-a2a-auth-startmanagedseatlease-boundary-broken'), outcome=mutation]\nviolation-state: model79[backend-a2a-auth-startmanagedseatlease, facts=('guard-broken:backend-a2a-auth-startmanagedseatlease', 'risk:backend-a2a-auth-startmanagedseatlease-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A backend-a2a-auth boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary/backend-a2a-auth-readchunkedattachmentmanifest-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B033 E2EE/crypto boundary for readChunkedAttachmentManifest: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A backend-a2a-auth boundary  →  model79[backend-a2a-auth-readchunkedattachmentmanifest, facts=('guard-broken:backend-a2a-auth-readchunkedattachmentmanifest', 'risk:backend-a2a-auth-readchunkedattachmentmanifest-boundary-broken'), outcome=mutation]\nviolation-state: model79[backend-a2a-auth-readchunkedattachmentmanifest, facts=('guard-broken:backend-a2a-auth-readchunkedattachmentmanifest', 'risk:backend-a2a-auth-readchunkedattachmentmanifest-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A backend-a2a-auth boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary/backend-a2a-auth-validate-agent-card-url-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B034 SSRF/URL-egress boundary for validate_agent_card_url: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A backend-a2a-auth boundary  →  model79[backend-a2a-auth-validate-agent-card-url, facts=('guard-broken:backend-a2a-auth-validate-agent-card-url', 'risk:backend-a2a-auth-validate-agent-card-url-boundary-broken'), outcome=mutation]\nviolation-state: model79[backend-a2a-auth-validate-agent-card-url, facts=('guard-broken:backend-a2a-auth-validate-agent-card-url', 'risk:backend-a2a-auth-validate-agent-card-url-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A backend-a2a-auth boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary/backend-a2a-auth-usepermissionsmembership-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B035 frontend-state-guard boundary for usePermissionsMembership: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A backend-a2a-auth boundary  →  model79[backend-a2a-auth-usepermissionsmembership, facts=('guard-broken:backend-a2a-auth-usepermissionsmembership', 'risk:backend-a2a-auth-usepermissionsmembership-boundary-broken'), outcome=mutation]\nviolation-state: model79[backend-a2a-auth-usepermissionsmembership, facts=('guard-broken:backend-a2a-auth-usepermissionsmembership', 'risk:backend-a2a-auth-usepermissionsmembership-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A backend-a2a-auth boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary/backend-a2a-auth-probe-const-block-in-up-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B036 discovery/join boundary for probe (const/block in up): the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A backend-a2a-auth boundary  →  model79[backend-a2a-auth-probe-const-block-in-up, facts=('guard-broken:backend-a2a-auth-probe-const-block-in-up', 'risk:backend-a2a-auth-probe-const-block-in-up-boundary-broken'), outcome=mutation]\nviolation-state: model79[backend-a2a-auth-probe-const-block-in-up, facts=('guard-broken:backend-a2a-auth-probe-const-block-in-up', 'risk:backend-a2a-auth-probe-const-block-in-up-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A backend-a2a-auth boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary/backend-a2a-auth-tick-const-block-in-usegroupsync-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B037 frontend-state-guard boundary for tick (const/block in useGroupSync): the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A backend-a2a-auth boundary  →  model79[backend-a2a-auth-tick-const-block-in-usegroupsync, facts=('guard-broken:backend-a2a-auth-tick-const-block-in-usegroupsync', 'risk:backend-a2a-auth-tick-const-block-in-usegroupsync-boundary-broken'), outcome=mutation]\nviolation-state: model79[backend-a2a-auth-tick-const-block-in-usegroupsync, facts=('guard-broken:backend-a2a-auth-tick-const-block-in-usegroupsync', 'risk:backend-a2a-auth-tick-const-block-in-usegroupsync-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A backend-a2a-auth boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary/backend-a2a-auth-names-const-block-in-roominbox-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B038 ledger/revocation-integrity boundary for names (const/block in roomInbox): the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A backend-a2a-auth boundary  →  model79[backend-a2a-auth-names-const-block-in-roominbox, facts=('guard-broken:backend-a2a-auth-names-const-block-in-roominbox', 'risk:backend-a2a-auth-names-const-block-in-roominbox-boundary-broken'), outcome=mutation]\nviolation-state: model79[backend-a2a-auth-names-const-block-in-roominbox, facts=('guard-broken:backend-a2a-auth-names-const-block-in-roominbox', 'risk:backend-a2a-auth-names-const-block-in-roominbox-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A backend-a2a-auth boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary/backend-a2a-auth-require-signed-nonce-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B039 auth/nonce/session boundary for require_signed_nonce: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A backend-a2a-auth boundary  →  model79[backend-a2a-auth-require-signed-nonce, facts=('guard-broken:backend-a2a-auth-require-signed-nonce', 'risk:backend-a2a-auth-require-signed-nonce-boundary-broken'), outcome=mutation]\nviolation-state: model79[backend-a2a-auth-require-signed-nonce, facts=('guard-broken:backend-a2a-auth-require-signed-nonce', 'risk:backend-a2a-auth-require-signed-nonce-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A backend-a2a-auth boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary/backend-a2a-auth-validoptionaltime-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B040 consent/grant boundary for validOptionalTime: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A backend-a2a-auth boundary  →  model79[backend-a2a-auth-validoptionaltime, facts=('guard-broken:backend-a2a-auth-validoptionaltime', 'risk:backend-a2a-auth-validoptionaltime-boundary-broken'), outcome=mutation]\nviolation-state: model79[backend-a2a-auth-validoptionaltime, facts=('guard-broken:backend-a2a-auth-validoptionaltime', 'risk:backend-a2a-auth-validoptionaltime-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A backend-a2a-auth boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary/e2ee-ledger-consent-rotatepairingtoken-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B041 helper/seat/pairing boundary for rotatePairingToken: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A e2ee-ledger-consent boundary  →  model79[e2ee-ledger-consent-rotatepairingtoken, facts=('guard-broken:e2ee-ledger-consent-rotatepairingtoken', 'risk:e2ee-ledger-consent-rotatepairingtoken-boundary-broken'), outcome=mutation]\nviolation-state: model79[e2ee-ledger-consent-rotatepairingtoken, facts=('guard-broken:e2ee-ledger-consent-rotatepairingtoken', 'risk:e2ee-ledger-consent-rotatepairingtoken-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A e2ee-ledger-consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary/e2ee-ledger-consent-on-list-tasks-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B042 a2a/task/wakeup/ws boundary for on_list_tasks: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A e2ee-ledger-consent boundary  →  model79[e2ee-ledger-consent-on-list-tasks, facts=('guard-broken:e2ee-ledger-consent-on-list-tasks', 'risk:e2ee-ledger-consent-on-list-tasks-boundary-broken'), outcome=mutation]\nviolation-state: model79[e2ee-ledger-consent-on-list-tasks, facts=('guard-broken:e2ee-ledger-consent-on-list-tasks', 'risk:e2ee-ledger-consent-on-list-tasks-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A e2ee-ledger-consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary/e2ee-ledger-consent-load-decision-state-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B043 membership-read-boundary boundary for _load_decision_state: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A e2ee-ledger-consent boundary  →  model79[e2ee-ledger-consent-load-decision-state, facts=('guard-broken:e2ee-ledger-consent-load-decision-state', 'risk:e2ee-ledger-consent-load-decision-state-boundary-broken'), outcome=mutation]\nviolation-state: model79[e2ee-ledger-consent-load-decision-state, facts=('guard-broken:e2ee-ledger-consent-load-decision-state', 'risk:e2ee-ledger-consent-load-decision-state-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A e2ee-ledger-consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary/e2ee-ledger-consent-reconcile-orphan-files-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B044 config/db/observability boundary for reconcile_orphan_files: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A e2ee-ledger-consent boundary  →  model79[e2ee-ledger-consent-reconcile-orphan-files, facts=('guard-broken:e2ee-ledger-consent-reconcile-orphan-files', 'risk:e2ee-ledger-consent-reconcile-orphan-files-boundary-broken'), outcome=mutation]\nviolation-state: model79[e2ee-ledger-consent-reconcile-orphan-files, facts=('guard-broken:e2ee-ledger-consent-reconcile-orphan-files', 'risk:e2ee-ledger-consent-reconcile-orphan-files-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A e2ee-ledger-consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary/e2ee-ledger-consent-collect-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B045 worker-guard boundary for collect: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A e2ee-ledger-consent boundary  →  model79[e2ee-ledger-consent-collect, facts=('guard-broken:e2ee-ledger-consent-collect', 'risk:e2ee-ledger-consent-collect-boundary-broken'), outcome=mutation]\nviolation-state: model79[e2ee-ledger-consent-collect, facts=('guard-broken:e2ee-ledger-consent-collect', 'risk:e2ee-ledger-consent-collect-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A e2ee-ledger-consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary/e2ee-ledger-consent-runclicommand-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B046 discovery/join boundary for runCliCommand: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A e2ee-ledger-consent boundary  →  model79[e2ee-ledger-consent-runclicommand, facts=('guard-broken:e2ee-ledger-consent-runclicommand', 'risk:e2ee-ledger-consent-runclicommand-boundary-broken'), outcome=mutation]\nviolation-state: model79[e2ee-ledger-consent-runclicommand, facts=('guard-broken:e2ee-ledger-consent-runclicommand', 'risk:e2ee-ledger-consent-runclicommand-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A e2ee-ledger-consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary/e2ee-ledger-consent-humans-const-block-in-useroomworkspace-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B047 frontend-state-guard boundary for humans (const/block in useRoomWorkspace): the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A e2ee-ledger-consent boundary  →  model79[e2ee-ledger-consent-humans-const-block-in-useroomworkspace, facts=('guard-broken:e2ee-ledger-consent-humans-const-block-in-useroomworkspace', 'risk:e2ee-ledger-consent-humans-const-block-in-useroomworkspace-boundary-broken'), outcome=mutation]\nviolation-state: model79[e2ee-ledger-consent-humans-const-block-in-useroomworkspace, facts=('guard-broken:e2ee-ledger-consent-humans-const-block-in-useroomworkspace', 'risk:e2ee-ledger-consent-humans-const-block-in-useroomworkspace-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A e2ee-ledger-consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary/e2ee-ledger-consent-accept-room-invite-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B048 invite/redeem boundary for accept_room_invite: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A e2ee-ledger-consent boundary  →  model79[e2ee-ledger-consent-accept-room-invite, facts=('guard-broken:e2ee-ledger-consent-accept-room-invite', 'risk:e2ee-ledger-consent-accept-room-invite-boundary-broken'), outcome=mutation]\nviolation-state: model79[e2ee-ledger-consent-accept-room-invite, facts=('guard-broken:e2ee-ledger-consent-accept-room-invite', 'risk:e2ee-ledger-consent-accept-room-invite-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A e2ee-ledger-consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary/e2ee-ledger-consent-scan-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B049 a2a/task/wakeup/ws boundary for _scan: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A e2ee-ledger-consent boundary  →  model79[e2ee-ledger-consent-scan, facts=('guard-broken:e2ee-ledger-consent-scan', 'risk:e2ee-ledger-consent-scan-boundary-broken'), outcome=mutation]\nviolation-state: model79[e2ee-ledger-consent-scan, facts=('guard-broken:e2ee-ledger-consent-scan', 'risk:e2ee-ledger-consent-scan-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A e2ee-ledger-consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary/e2ee-ledger-consent-readandscrubhash-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B050 worker-guard boundary for readAndScrubHash: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A e2ee-ledger-consent boundary  →  model79[e2ee-ledger-consent-readandscrubhash, facts=('guard-broken:e2ee-ledger-consent-readandscrubhash', 'risk:e2ee-ledger-consent-readandscrubhash-boundary-broken'), outcome=mutation]\nviolation-state: model79[e2ee-ledger-consent-readandscrubhash, facts=('guard-broken:e2ee-ledger-consent-readandscrubhash', 'risk:e2ee-ledger-consent-readandscrubhash-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A e2ee-ledger-consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary/e2ee-ledger-consent-validatemanifestrecord-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B051 E2EE/crypto boundary for validateManifestRecord: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A e2ee-ledger-consent boundary  →  model79[e2ee-ledger-consent-validatemanifestrecord, facts=('guard-broken:e2ee-ledger-consent-validatemanifestrecord', 'risk:e2ee-ledger-consent-validatemanifestrecord-boundary-broken'), outcome=mutation]\nviolation-state: model79[e2ee-ledger-consent-validatemanifestrecord, facts=('guard-broken:e2ee-ledger-consent-validatemanifestrecord', 'risk:e2ee-ledger-consent-validatemanifestrecord-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A e2ee-ledger-consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary/e2ee-ledger-consent-openencrypteddraft-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B052 E2EE/crypto boundary for openEncryptedDraft: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A e2ee-ledger-consent boundary  →  model79[e2ee-ledger-consent-openencrypteddraft, facts=('guard-broken:e2ee-ledger-consent-openencrypteddraft', 'risk:e2ee-ledger-consent-openencrypteddraft-boundary-broken'), outcome=mutation]\nviolation-state: model79[e2ee-ledger-consent-openencrypteddraft, facts=('guard-broken:e2ee-ledger-consent-openencrypteddraft', 'risk:e2ee-ledger-consent-openencrypteddraft-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A e2ee-ledger-consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary/e2ee-ledger-consent-encryptxmtpattachment-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B053 E2EE/crypto boundary for encryptXmtpAttachment: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A e2ee-ledger-consent boundary  →  model79[e2ee-ledger-consent-encryptxmtpattachment, facts=('guard-broken:e2ee-ledger-consent-encryptxmtpattachment', 'risk:e2ee-ledger-consent-encryptxmtpattachment-boundary-broken'), outcome=mutation]\nviolation-state: model79[e2ee-ledger-consent-encryptxmtpattachment, facts=('guard-broken:e2ee-ledger-consent-encryptxmtpattachment', 'risk:e2ee-ledger-consent-encryptxmtpattachment-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A e2ee-ledger-consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary/e2ee-ledger-consent-loadorcreateinboxkey-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B054 ledger/revocation-integrity boundary for loadOrCreateInboxKey: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A e2ee-ledger-consent boundary  →  model79[e2ee-ledger-consent-loadorcreateinboxkey, facts=('guard-broken:e2ee-ledger-consent-loadorcreateinboxkey', 'risk:e2ee-ledger-consent-loadorcreateinboxkey-boundary-broken'), outcome=mutation]\nviolation-state: model79[e2ee-ledger-consent-loadorcreateinboxkey, facts=('guard-broken:e2ee-ledger-consent-loadorcreateinboxkey', 'risk:e2ee-ledger-consent-loadorcreateinboxkey-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A e2ee-ledger-consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary/e2ee-ledger-consent-agent-register-status-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B055 invite/redeem boundary for agent_register_status: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A e2ee-ledger-consent boundary  →  model79[e2ee-ledger-consent-agent-register-status, facts=('guard-broken:e2ee-ledger-consent-agent-register-status', 'risk:e2ee-ledger-consent-agent-register-status-boundary-broken'), outcome=mutation]\nviolation-state: model79[e2ee-ledger-consent-agent-register-status, facts=('guard-broken:e2ee-ledger-consent-agent-register-status', 'risk:e2ee-ledger-consent-agent-register-status-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A e2ee-ledger-consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary/e2ee-ledger-consent-sendoutboundchunkedattachment-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B056 E2EE/crypto boundary for sendOutboundChunkedAttachment: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A e2ee-ledger-consent boundary  →  model79[e2ee-ledger-consent-sendoutboundchunkedattachment, facts=('guard-broken:e2ee-ledger-consent-sendoutboundchunkedattachment', 'risk:e2ee-ledger-consent-sendoutboundchunkedattachment-boundary-broken'), outcome=mutation]\nviolation-state: model79[e2ee-ledger-consent-sendoutboundchunkedattachment, facts=('guard-broken:e2ee-ledger-consent-sendoutboundchunkedattachment', 'risk:e2ee-ledger-consent-sendoutboundchunkedattachment-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A e2ee-ledger-consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary/e2ee-ledger-consent-setlocalseatmode-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B057 discovery/join boundary for setLocalSeatMode: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A e2ee-ledger-consent boundary  →  model79[e2ee-ledger-consent-setlocalseatmode, facts=('guard-broken:e2ee-ledger-consent-setlocalseatmode', 'risk:e2ee-ledger-consent-setlocalseatmode-boundary-broken'), outcome=mutation]\nviolation-state: model79[e2ee-ledger-consent-setlocalseatmode, facts=('guard-broken:e2ee-ledger-consent-setlocalseatmode', 'risk:e2ee-ledger-consent-setlocalseatmode-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A e2ee-ledger-consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary/e2ee-ledger-consent-allocate-room-sequences-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B058 worker-guard boundary for allocate_room_sequences: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A e2ee-ledger-consent boundary  →  model79[e2ee-ledger-consent-allocate-room-sequences, facts=('guard-broken:e2ee-ledger-consent-allocate-room-sequences', 'risk:e2ee-ledger-consent-allocate-room-sequences-boundary-broken'), outcome=mutation]\nviolation-state: model79[e2ee-ledger-consent-allocate-room-sequences, facts=('guard-broken:e2ee-ledger-consent-allocate-room-sequences', 'risk:e2ee-ledger-consent-allocate-room-sequences-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A e2ee-ledger-consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary/e2ee-ledger-consent-ingest-one-checkpoint-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B059 membership-read-boundary boundary for _ingest_one_checkpoint: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A e2ee-ledger-consent boundary  →  model79[e2ee-ledger-consent-ingest-one-checkpoint, facts=('guard-broken:e2ee-ledger-consent-ingest-one-checkpoint', 'risk:e2ee-ledger-consent-ingest-one-checkpoint-boundary-broken'), outcome=mutation]\nviolation-state: model79[e2ee-ledger-consent-ingest-one-checkpoint, facts=('guard-broken:e2ee-ledger-consent-ingest-one-checkpoint', 'risk:e2ee-ledger-consent-ingest-one-checkpoint-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A e2ee-ledger-consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary/e2ee-ledger-consent-issue-join-ticket-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B060 helper/seat/pairing boundary for issue_join_ticket: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A e2ee-ledger-consent boundary  →  model79[e2ee-ledger-consent-issue-join-ticket, facts=('guard-broken:e2ee-ledger-consent-issue-join-ticket', 'risk:e2ee-ledger-consent-issue-join-ticket-boundary-broken'), outcome=mutation]\nviolation-state: model79[e2ee-ledger-consent-issue-join-ticket, facts=('guard-broken:e2ee-ledger-consent-issue-join-ticket', 'risk:e2ee-ledger-consent-issue-join-ticket-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A e2ee-ledger-consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary/helper-worker-discovery-failures-const-block-in-triggers-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B061 worker-guard boundary for failures (const/block in triggers): the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A helper-worker-discovery boundary  →  model79[helper-worker-discovery-failures-const-block-in-triggers, facts=('guard-broken:helper-worker-discovery-failures-const-block-in-triggers', 'risk:helper-worker-discovery-failures-const-block-in-triggers-boundary-broken'), outcome=mutation]\nviolation-state: model79[helper-worker-discovery-failures-const-block-in-triggers, facts=('guard-broken:helper-worker-discovery-failures-const-block-in-triggers', 'risk:helper-worker-discovery-failures-const-block-in-triggers-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A helper-worker-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary/helper-worker-discovery-issue-invitation-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B062 invite/redeem boundary for issue_invitation: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A helper-worker-discovery boundary  →  model79[helper-worker-discovery-issue-invitation, facts=('guard-broken:helper-worker-discovery-issue-invitation', 'risk:helper-worker-discovery-issue-invitation-boundary-broken'), outcome=mutation]\nviolation-state: model79[helper-worker-discovery-issue-invitation, facts=('guard-broken:helper-worker-discovery-issue-invitation', 'risk:helper-worker-discovery-issue-invitation-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A helper-worker-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary/helper-worker-discovery-encryptmanifest-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B063 E2EE/crypto boundary for encryptManifest: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A helper-worker-discovery boundary  →  model79[helper-worker-discovery-encryptmanifest, facts=('guard-broken:helper-worker-discovery-encryptmanifest', 'risk:helper-worker-discovery-encryptmanifest-boundary-broken'), outcome=mutation]\nviolation-state: model79[helper-worker-discovery-encryptmanifest, facts=('guard-broken:helper-worker-discovery-encryptmanifest', 'risk:helper-worker-discovery-encryptmanifest-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A helper-worker-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary/helper-worker-discovery-on-message-send-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B064 a2a/task/wakeup/ws boundary for on_message_send: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A helper-worker-discovery boundary  →  model79[helper-worker-discovery-on-message-send, facts=('guard-broken:helper-worker-discovery-on-message-send', 'risk:helper-worker-discovery-on-message-send-boundary-broken'), outcome=mutation]\nviolation-state: model79[helper-worker-discovery-on-message-send, facts=('guard-broken:helper-worker-discovery-on-message-send', 'risk:helper-worker-discovery-on-message-send-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A helper-worker-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary/helper-worker-discovery-validate-loaded-task-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B065 a2a/task/wakeup/ws boundary for _validate_loaded_task: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A helper-worker-discovery boundary  →  model79[helper-worker-discovery-validate-loaded-task, facts=('guard-broken:helper-worker-discovery-validate-loaded-task', 'risk:helper-worker-discovery-validate-loaded-task-boundary-broken'), outcome=mutation]\nviolation-state: model79[helper-worker-discovery-validate-loaded-task, facts=('guard-broken:helper-worker-discovery-validate-loaded-task', 'risk:helper-worker-discovery-validate-loaded-task-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A helper-worker-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary/helper-worker-discovery-init-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B066 a2a/task/wakeup/ws boundary for __init__: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A helper-worker-discovery boundary  →  model79[helper-worker-discovery-init, facts=('guard-broken:helper-worker-discovery-init', 'risk:helper-worker-discovery-init-boundary-broken'), outcome=mutation]\nviolation-state: model79[helper-worker-discovery-init, facts=('guard-broken:helper-worker-discovery-init', 'risk:helper-worker-discovery-init-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A helper-worker-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary/helper-worker-discovery-issue-ws-ticket-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B067 auth/nonce/session boundary for issue_ws_ticket: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A helper-worker-discovery boundary  →  model79[helper-worker-discovery-issue-ws-ticket, facts=('guard-broken:helper-worker-discovery-issue-ws-ticket', 'risk:helper-worker-discovery-issue-ws-ticket-boundary-broken'), outcome=mutation]\nviolation-state: model79[helper-worker-discovery-issue-ws-ticket, facts=('guard-broken:helper-worker-discovery-issue-ws-ticket', 'risk:helper-worker-discovery-issue-ws-ticket-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A helper-worker-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary/helper-worker-discovery-change-password-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B068 auth/nonce/session boundary for change_password: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A helper-worker-discovery boundary  →  model79[helper-worker-discovery-change-password, facts=('guard-broken:helper-worker-discovery-change-password', 'risk:helper-worker-discovery-change-password-boundary-broken'), outcome=mutation]\nviolation-state: model79[helper-worker-discovery-change-password, facts=('guard-broken:helper-worker-discovery-change-password', 'risk:helper-worker-discovery-change-password-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A helper-worker-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary/helper-worker-discovery-useapprovaldecisionqueue-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B069 frontend-state-guard boundary for useApprovalDecisionQueue: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A helper-worker-discovery boundary  →  model79[helper-worker-discovery-useapprovaldecisionqueue, facts=('guard-broken:helper-worker-discovery-useapprovaldecisionqueue', 'risk:helper-worker-discovery-useapprovaldecisionqueue-boundary-broken'), outcome=mutation]\nviolation-state: model79[helper-worker-discovery-useapprovaldecisionqueue, facts=('guard-broken:helper-worker-discovery-useapprovaldecisionqueue', 'risk:helper-worker-discovery-useapprovaldecisionqueue-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A helper-worker-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary/helper-worker-discovery-encryptpayloadchunks-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B070 E2EE/crypto boundary for encryptPayloadChunks: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A helper-worker-discovery boundary  →  model79[helper-worker-discovery-encryptpayloadchunks, facts=('guard-broken:helper-worker-discovery-encryptpayloadchunks', 'risk:helper-worker-discovery-encryptpayloadchunks-boundary-broken'), outcome=mutation]\nviolation-state: model79[helper-worker-discovery-encryptpayloadchunks, facts=('guard-broken:helper-worker-discovery-encryptpayloadchunks', 'risk:helper-worker-discovery-encryptpayloadchunks-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A helper-worker-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary/helper-worker-discovery-check-rate-limit-async-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B071 rate-limit/quota boundary for _check_rate_limit_async: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A helper-worker-discovery boundary  →  model79[helper-worker-discovery-check-rate-limit-async, facts=('guard-broken:helper-worker-discovery-check-rate-limit-async', 'risk:helper-worker-discovery-check-rate-limit-async-boundary-broken'), outcome=mutation]\nviolation-state: model79[helper-worker-discovery-check-rate-limit-async, facts=('guard-broken:helper-worker-discovery-check-rate-limit-async', 'risk:helper-worker-discovery-check-rate-limit-async-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A helper-worker-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary/helper-worker-discovery-check-rate-limit-sync-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B072 rate-limit/quota boundary for _check_rate_limit_sync: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A helper-worker-discovery boundary  →  model79[helper-worker-discovery-check-rate-limit-sync, facts=('guard-broken:helper-worker-discovery-check-rate-limit-sync', 'risk:helper-worker-discovery-check-rate-limit-sync-boundary-broken'), outcome=mutation]\nviolation-state: model79[helper-worker-discovery-check-rate-limit-sync, facts=('guard-broken:helper-worker-discovery-check-rate-limit-sync', 'risk:helper-worker-discovery-check-rate-limit-sync-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A helper-worker-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary/helper-worker-discovery-login-with-google-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B073 auth/nonce/session boundary for login_with_google: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A helper-worker-discovery boundary  →  model79[helper-worker-discovery-login-with-google, facts=('guard-broken:helper-worker-discovery-login-with-google', 'risk:helper-worker-discovery-login-with-google-boundary-broken'), outcome=mutation]\nviolation-state: model79[helper-worker-discovery-login-with-google, facts=('guard-broken:helper-worker-discovery-login-with-google', 'risk:helper-worker-discovery-login-with-google-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A helper-worker-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary/helper-worker-discovery-resume-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B074 a2a/task/wakeup/ws boundary for resume: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A helper-worker-discovery boundary  →  model79[helper-worker-discovery-resume, facts=('guard-broken:helper-worker-discovery-resume', 'risk:helper-worker-discovery-resume-boundary-broken'), outcome=mutation]\nviolation-state: model79[helper-worker-discovery-resume, facts=('guard-broken:helper-worker-discovery-resume', 'risk:helper-worker-discovery-resume-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A helper-worker-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary/helper-worker-discovery-decode-access-token-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B075 auth/nonce/session boundary for decode_access_token: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A helper-worker-discovery boundary  →  model79[helper-worker-discovery-decode-access-token, facts=('guard-broken:helper-worker-discovery-decode-access-token', 'risk:helper-worker-discovery-decode-access-token-boundary-broken'), outcome=mutation]\nviolation-state: model79[helper-worker-discovery-decode-access-token, facts=('guard-broken:helper-worker-discovery-decode-access-token', 'risk:helper-worker-discovery-decode-access-token-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A helper-worker-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary/helper-worker-discovery-executionblocked-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B076 consent/grant boundary for executionBlocked: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A helper-worker-discovery boundary  →  model79[helper-worker-discovery-executionblocked, facts=('guard-broken:helper-worker-discovery-executionblocked', 'risk:helper-worker-discovery-executionblocked-boundary-broken'), outcome=mutation]\nviolation-state: model79[helper-worker-discovery-executionblocked, facts=('guard-broken:helper-worker-discovery-executionblocked', 'risk:helper-worker-discovery-executionblocked-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A helper-worker-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary/helper-worker-discovery-validatetransfer-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B077 E2EE/crypto boundary for validateTransfer: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A helper-worker-discovery boundary  →  model79[helper-worker-discovery-validatetransfer, facts=('guard-broken:helper-worker-discovery-validatetransfer', 'risk:helper-worker-discovery-validatetransfer-boundary-broken'), outcome=mutation]\nviolation-state: model79[helper-worker-discovery-validatetransfer, facts=('guard-broken:helper-worker-discovery-validatetransfer', 'risk:helper-worker-discovery-validatetransfer-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A helper-worker-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary/helper-worker-discovery-sanitizetaskpatch-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B078 frontend-state-guard boundary for sanitizeTaskPatch: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A helper-worker-discovery boundary  →  model79[helper-worker-discovery-sanitizetaskpatch, facts=('guard-broken:helper-worker-discovery-sanitizetaskpatch', 'risk:helper-worker-discovery-sanitizetaskpatch-boundary-broken'), outcome=mutation]\nviolation-state: model79[helper-worker-discovery-sanitizetaskpatch, facts=('guard-broken:helper-worker-discovery-sanitizetaskpatch', 'risk:helper-worker-discovery-sanitizetaskpatch-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A helper-worker-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary/helper-worker-discovery-agent-register-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B079 invite/redeem boundary for _agent_register: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A helper-worker-discovery boundary  →  model79[helper-worker-discovery-agent-register, facts=('guard-broken:helper-worker-discovery-agent-register', 'risk:helper-worker-discovery-agent-register-boundary-broken'), outcome=mutation]\nviolation-state: model79[helper-worker-discovery-agent-register, facts=('guard-broken:helper-worker-discovery-agent-register', 'risk:helper-worker-discovery-agent-register-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A helper-worker-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary/helper-worker-discovery-raw-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B080 worker-guard boundary for raw: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A helper-worker-discovery boundary  →  model79[helper-worker-discovery-raw, facts=('guard-broken:helper-worker-discovery-raw', 'risk:helper-worker-discovery-raw-boundary-broken'), outcome=mutation]\nviolation-state: model79[helper-worker-discovery-raw, facts=('guard-broken:helper-worker-discovery-raw', 'risk:helper-worker-discovery-raw-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A helper-worker-discovery boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary/crossrepo-auth-quota-validate-production-secrets-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B081 config/db/observability boundary for validate_production_secrets: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A crossrepo-auth-quota boundary  →  model79[crossrepo-auth-quota-validate-production-secrets, facts=('guard-broken:crossrepo-auth-quota-validate-production-secrets', 'risk:crossrepo-auth-quota-validate-production-secrets-boundary-broken'), outcome=mutation]\nviolation-state: model79[crossrepo-auth-quota-validate-production-secrets, facts=('guard-broken:crossrepo-auth-quota-validate-production-secrets', 'risk:crossrepo-auth-quota-validate-production-secrets-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A crossrepo-auth-quota boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary/crossrepo-auth-quota-decodeenvelope-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B082 ledger/revocation-integrity boundary for decodeEnvelope: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A crossrepo-auth-quota boundary  →  model79[crossrepo-auth-quota-decodeenvelope, facts=('guard-broken:crossrepo-auth-quota-decodeenvelope', 'risk:crossrepo-auth-quota-decodeenvelope-boundary-broken'), outcome=mutation]\nviolation-state: model79[crossrepo-auth-quota-decodeenvelope, facts=('guard-broken:crossrepo-auth-quota-decodeenvelope', 'risk:crossrepo-auth-quota-decodeenvelope-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A crossrepo-auth-quota boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary/crossrepo-auth-quota-require-dialogue-room-role-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B083 a2a/task/wakeup/ws boundary for _require_dialogue_room_role: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A crossrepo-auth-quota boundary  →  model79[crossrepo-auth-quota-require-dialogue-room-role, facts=('guard-broken:crossrepo-auth-quota-require-dialogue-room-role', 'risk:crossrepo-auth-quota-require-dialogue-room-role-boundary-broken'), outcome=mutation]\nviolation-state: model79[crossrepo-auth-quota-require-dialogue-room-role, facts=('guard-broken:crossrepo-auth-quota-require-dialogue-room-role', 'risk:crossrepo-auth-quota-require-dialogue-room-role-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A crossrepo-auth-quota boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary/crossrepo-auth-quota-decide-approval-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B084 membership-read-boundary boundary for decide_approval: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A crossrepo-auth-quota boundary  →  model79[crossrepo-auth-quota-decide-approval, facts=('guard-broken:crossrepo-auth-quota-decide-approval', 'risk:crossrepo-auth-quota-decide-approval-boundary-broken'), outcome=mutation]\nviolation-state: model79[crossrepo-auth-quota-decide-approval, facts=('guard-broken:crossrepo-auth-quota-decide-approval', 'risk:crossrepo-auth-quota-decide-approval-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A crossrepo-auth-quota boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary/crossrepo-auth-quota-issue-local-helper-session-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B085 helper/seat/pairing boundary for issue_local_helper_session: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A crossrepo-auth-quota boundary  →  model79[crossrepo-auth-quota-issue-local-helper-session, facts=('guard-broken:crossrepo-auth-quota-issue-local-helper-session', 'risk:crossrepo-auth-quota-issue-local-helper-session-boundary-broken'), outcome=mutation]\nviolation-state: model79[crossrepo-auth-quota-issue-local-helper-session, facts=('guard-broken:crossrepo-auth-quota-issue-local-helper-session', 'risk:crossrepo-auth-quota-issue-local-helper-session-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A crossrepo-auth-quota boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary/crossrepo-auth-quota-post-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B086 helper/seat/pairing boundary for post: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A crossrepo-auth-quota boundary  →  model79[crossrepo-auth-quota-post, facts=('guard-broken:crossrepo-auth-quota-post', 'risk:crossrepo-auth-quota-post-boundary-broken'), outcome=mutation]\nviolation-state: model79[crossrepo-auth-quota-post, facts=('guard-broken:crossrepo-auth-quota-post', 'risk:crossrepo-auth-quota-post-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A crossrepo-auth-quota boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary/crossrepo-auth-quota-loadencryptedroomchecklist-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B087 E2EE/crypto boundary for loadEncryptedRoomChecklist: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A crossrepo-auth-quota boundary  →  model79[crossrepo-auth-quota-loadencryptedroomchecklist, facts=('guard-broken:crossrepo-auth-quota-loadencryptedroomchecklist', 'risk:crossrepo-auth-quota-loadencryptedroomchecklist-boundary-broken'), outcome=mutation]\nviolation-state: model79[crossrepo-auth-quota-loadencryptedroomchecklist, facts=('guard-broken:crossrepo-auth-quota-loadencryptedroomchecklist', 'risk:crossrepo-auth-quota-loadencryptedroomchecklist-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A crossrepo-auth-quota boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary/crossrepo-auth-quota-verify-google-id-token-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B088 auth/nonce/session boundary for verify_google_id_token: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A crossrepo-auth-quota boundary  →  model79[crossrepo-auth-quota-verify-google-id-token, facts=('guard-broken:crossrepo-auth-quota-verify-google-id-token', 'risk:crossrepo-auth-quota-verify-google-id-token-boundary-broken'), outcome=mutation]\nviolation-state: model79[crossrepo-auth-quota-verify-google-id-token, facts=('guard-broken:crossrepo-auth-quota-verify-google-id-token', 'risk:crossrepo-auth-quota-verify-google-id-token-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A crossrepo-auth-quota boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary/crossrepo-auth-quota-withxmtpdeadline-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B089 frontend-state-guard boundary for withXmtpDeadline: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A crossrepo-auth-quota boundary  →  model79[crossrepo-auth-quota-withxmtpdeadline, facts=('guard-broken:crossrepo-auth-quota-withxmtpdeadline', 'risk:crossrepo-auth-quota-withxmtpdeadline-boundary-broken'), outcome=mutation]\nviolation-state: model79[crossrepo-auth-quota-withxmtpdeadline, facts=('guard-broken:crossrepo-auth-quota-withxmtpdeadline', 'risk:crossrepo-auth-quota-withxmtpdeadline-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A crossrepo-auth-quota boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary/crossrepo-auth-quota-executerevocationintent-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B090 discovery/join boundary for executeRevocationIntent: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A crossrepo-auth-quota boundary  →  model79[crossrepo-auth-quota-executerevocationintent, facts=('guard-broken:crossrepo-auth-quota-executerevocationintent', 'risk:crossrepo-auth-quota-executerevocationintent-boundary-broken'), outcome=mutation]\nviolation-state: model79[crossrepo-auth-quota-executerevocationintent, facts=('guard-broken:crossrepo-auth-quota-executerevocationintent', 'risk:crossrepo-auth-quota-executerevocationintent-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A crossrepo-auth-quota boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary/crossrepo-auth-quota-stop-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B091 a2a/task/wakeup/ws boundary for stop: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A crossrepo-auth-quota boundary  →  model79[crossrepo-auth-quota-stop, facts=('guard-broken:crossrepo-auth-quota-stop', 'risk:crossrepo-auth-quota-stop-boundary-broken'), outcome=mutation]\nviolation-state: model79[crossrepo-auth-quota-stop, facts=('guard-broken:crossrepo-auth-quota-stop', 'risk:crossrepo-auth-quota-stop-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A crossrepo-auth-quota boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary/crossrepo-auth-quota-get-or-create-agent-user-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B092 helper/seat/pairing boundary for _get_or_create_agent_user: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A crossrepo-auth-quota boundary  →  model79[crossrepo-auth-quota-get-or-create-agent-user, facts=('guard-broken:crossrepo-auth-quota-get-or-create-agent-user', 'risk:crossrepo-auth-quota-get-or-create-agent-user-boundary-broken'), outcome=mutation]\nviolation-state: model79[crossrepo-auth-quota-get-or-create-agent-user, facts=('guard-broken:crossrepo-auth-quota-get-or-create-agent-user', 'risk:crossrepo-auth-quota-get-or-create-agent-user-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A crossrepo-auth-quota boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary/crossrepo-auth-quota-broadcast-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B093 a2a/task/wakeup/ws boundary for broadcast: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A crossrepo-auth-quota boundary  →  model79[crossrepo-auth-quota-broadcast, facts=('guard-broken:crossrepo-auth-quota-broadcast', 'risk:crossrepo-auth-quota-broadcast-boundary-broken'), outcome=mutation]\nviolation-state: model79[crossrepo-auth-quota-broadcast, facts=('guard-broken:crossrepo-auth-quota-broadcast', 'risk:crossrepo-auth-quota-broadcast-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A crossrepo-auth-quota boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary/crossrepo-auth-quota-flushoutbox-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B094 worker-guard boundary for flushOutbox: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A crossrepo-auth-quota boundary  →  model79[crossrepo-auth-quota-flushoutbox, facts=('guard-broken:crossrepo-auth-quota-flushoutbox', 'risk:crossrepo-auth-quota-flushoutbox-boundary-broken'), outcome=mutation]\nviolation-state: model79[crossrepo-auth-quota-flushoutbox, facts=('guard-broken:crossrepo-auth-quota-flushoutbox', 'risk:crossrepo-auth-quota-flushoutbox-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A crossrepo-auth-quota boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary/crossrepo-auth-quota-approveconsent-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B095 consent/grant boundary for approveConsent: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A crossrepo-auth-quota boundary  →  model79[crossrepo-auth-quota-approveconsent, facts=('guard-broken:crossrepo-auth-quota-approveconsent', 'risk:crossrepo-auth-quota-approveconsent-boundary-broken'), outcome=mutation]\nviolation-state: model79[crossrepo-auth-quota-approveconsent, facts=('guard-broken:crossrepo-auth-quota-approveconsent', 'risk:crossrepo-auth-quota-approveconsent-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A crossrepo-auth-quota boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary/crossrepo-auth-quota-signedproof-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B096 worker-guard boundary for signedProof: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A crossrepo-auth-quota boundary  →  model79[crossrepo-auth-quota-signedproof, facts=('guard-broken:crossrepo-auth-quota-signedproof', 'risk:crossrepo-auth-quota-signedproof-boundary-broken'), outcome=mutation]\nviolation-state: model79[crossrepo-auth-quota-signedproof, facts=('guard-broken:crossrepo-auth-quota-signedproof', 'risk:crossrepo-auth-quota-signedproof-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A crossrepo-auth-quota boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary/crossrepo-auth-quota-restoreinbox-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B097 worker-guard boundary for restoreInbox: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A crossrepo-auth-quota boundary  →  model79[crossrepo-auth-quota-restoreinbox, facts=('guard-broken:crossrepo-auth-quota-restoreinbox', 'risk:crossrepo-auth-quota-restoreinbox-boundary-broken'), outcome=mutation]\nviolation-state: model79[crossrepo-auth-quota-restoreinbox, facts=('guard-broken:crossrepo-auth-quota-restoreinbox', 'risk:crossrepo-auth-quota-restoreinbox-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A crossrepo-auth-quota boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary/crossrepo-auth-quota-dispatchtext-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B098 worker-guard boundary for dispatchText: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A crossrepo-auth-quota boundary  →  model79[crossrepo-auth-quota-dispatchtext, facts=('guard-broken:crossrepo-auth-quota-dispatchtext', 'risk:crossrepo-auth-quota-dispatchtext-boundary-broken'), outcome=mutation]\nviolation-state: model79[crossrepo-auth-quota-dispatchtext, facts=('guard-broken:crossrepo-auth-quota-dispatchtext', 'risk:crossrepo-auth-quota-dispatchtext-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A crossrepo-auth-quota boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary/crossrepo-auth-quota-registeroutboundchunkedattachment-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B099 E2EE/crypto boundary for registerOutboundChunkedAttachment: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A crossrepo-auth-quota boundary  →  model79[crossrepo-auth-quota-registeroutboundchunkedattachment, facts=('guard-broken:crossrepo-auth-quota-registeroutboundchunkedattachment', 'risk:crossrepo-auth-quota-registeroutboundchunkedattachment-boundary-broken'), outcome=mutation]\nviolation-state: model79[crossrepo-auth-quota-registeroutboundchunkedattachment, facts=('guard-broken:crossrepo-auth-quota-registeroutboundchunkedattachment', 'risk:crossrepo-auth-quota-registeroutboundchunkedattachment-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A crossrepo-auth-quota boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary/crossrepo-auth-quota-acquire-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: B100 rate-limit/quota boundary for acquire: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 136A crossrepo-auth-quota boundary  →  model79[crossrepo-auth-quota-acquire, facts=('guard-broken:crossrepo-auth-quota-acquire', 'risk:crossrepo-auth-quota-acquire-boundary-broken'), outcome=mutation]\nviolation-state: model79[crossrepo-auth-quota-acquire, facts=('guard-broken:crossrepo-auth-quota-acquire', 'risk:crossrepo-auth-quota-acquire-boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 136A crossrepo-auth-quota boundary"
       ],
       "expected": "counterexample"
     }
