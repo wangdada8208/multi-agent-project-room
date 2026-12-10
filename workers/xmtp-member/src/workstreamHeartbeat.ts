@@ -166,6 +166,7 @@ function looksLikeCapabilityToken(candidate: string): boolean {
   const hasUpper = /[A-Z]/.test(candidate);
   const hasLower = /[a-z]/.test(candidate);
   const hasDigit = /[0-9]/.test(candidate);
+  if (/^[a-fA-F0-9]{64}$/.test(candidate)) return true;
   return [hasUpper, hasLower, hasDigit].filter(Boolean).length >= 2;
 }
 
