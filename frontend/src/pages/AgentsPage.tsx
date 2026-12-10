@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type KeyboardEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AppShell } from "../components/layout/AppShell";
-import { Avatar } from "../components/ui/Avatar";
+import { AssistantBrand } from "../components/agents/CloudAgentCard";
 import { CloudAgentSection } from "../components/agents/CloudAgentSection";
 import { LocalAgentSectionView, PersonalAgentCatalogSection } from "../components/agents/LocalAgentSection";
 import { RemoteMcpSection } from "../components/agents/remote/RemoteMcpSection";
@@ -11,6 +11,9 @@ import { lazy, Suspense } from "react";
 const PairedDevices = lazy(() => import("../components/agents/PairedDevices").then((m) => ({ default: m.PairedDevices })));
 import { CreateTargetRoom, TargetRoomPicker } from "../components/agents/TargetRoomPicker";
 import { Button } from "../components/ui/Button";
+const AtmosphereWallpaper = lazy(() => import("../components/ui/AtmosphereWallpaper").then((m) => ({ default: m.AtmosphereWallpaper })));
+import { EmptyState } from "../components/ui/EmptyState";
+import { StatusDot, StatusHalo } from "../components/ui/StatusDot";
 import { Drawer } from "../components/ui/Drawer";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { useViewportWidth } from "../hooks/useViewportWidth";
@@ -22,7 +25,6 @@ import { HOME_SUMMARY_QUERY_KEY } from "../hooks/useWorkspaceAttention";
 import { isMobileBrowser } from "../lib/localHelper";
 import "../components/agents/Agents.css";
 import "./AgentsPage.css";
-import "../styles-workspace.css";
 
 
 type FleetState = "working" | "blocked" | "needs_review" | "paused" | "idle";
@@ -199,7 +201,7 @@ function AgentFleetOverview() {
     }
   }
 
-  return <section className="agent-fleet" aria-labelledby="agent-fleet-title">
+  return <section className="agent-fleet pd-card" aria-labelledby="agent-fleet-title">
     <div className="agent-fleet__head">
       <div>
         <h2 id="agent-fleet-title">助手现在怎么样</h2>
@@ -218,8 +220,8 @@ function AgentFleetOverview() {
     </div> : summaryQuery.isPending && rows.length === 0 ? <div className="agent-fleet__empty" role="status">
       <strong>正在读取助手状态…</strong>
     </div> : rows.length === 0 ? <div className="agent-fleet__empty">
-      <strong>还没有接入助手。</strong>
-      <p>从下面选择电脑端或云端助手，接入后会在这里看到进度。</p>
+      <EmptyState scene="assistants" title="还没有接入助手。"
+        description="从下面选择电脑端或云端助手，接入后会在这里看到进度。" />
     </div> : <div className="agent-fleet__groups" onKeyDown={handleFleetKeyDown}>
       {fleetGroups.map((group) => group.rows.length > 0 && (
         <section className="agent-fleet-group" key={group.source} aria-labelledby={`agent-fleet-group-${group.source}`}>
@@ -234,7 +236,7 @@ function AgentFleetOverview() {
             {group.rows.map((row) => <li key={row.key} className="agent-fleet-card-shell">
               <Link
                 to={fleetHref(row)}
-                className={`agent-fleet-card agent-fleet-card--${row.state}`}
+                className={`agent-fleet-card agent-fleet-card--${row.state} pd-row`}
                 data-agent-fleet-link=""
                 data-agent-fleet-key={row.key}
                 aria-label={`${row.name}，${fleetStateCopy[row.state]}，在「${row.roomName}」，${fleetActionCopy[row.state]}`}
@@ -242,8 +244,13 @@ function AgentFleetOverview() {
                   try { window.sessionStorage.setItem(AGENT_FLEET_RETURN_KEY, row.key); } catch { /* storage may be unavailable */ }
                 }}
               >
-                <Avatar actor={row.source === "cloud" ? "cloud" : "local"} name={row.name} size="md" />
+                <span className="agent-fleet-card__brand" aria-hidden="true">
+                  {row.state === "working"
+                    ? <StatusHalo kind="working"><AssistantBrand name={row.name} /></StatusHalo>
+                    : <AssistantBrand name={row.name} />}
+                </span>
                 <span className="agent-fleet-card__identity">
+                  {row.state !== "working" && <StatusDot kind={row.state === "blocked" || row.state === "needs_review" ? "attention" : "idle"} />}
                   <strong>{row.name}</strong>
                 </span>
                 <span className="agent-fleet-card__state">
@@ -301,6 +308,8 @@ function AgentsPageContent() {
 
   return <AppShell>
     <div className="wb-agents-page">
+      <Suspense fallback={null}><AtmosphereWallpaper mode="quiet" seed="agents" /></Suspense>
+      <div className="wb-agents-page__content">
       <header className="wb-agents-head">
         <div>
           <h1>接入助手</h1>
@@ -325,6 +334,7 @@ function AgentsPageContent() {
       </div>
       <Button variant="secondary" onClick={() => setManaging(true)}>管理已配对电脑</Button>
       {managing && <Drawer open title="管理设备" onClose={() => setManaging(false)}><Suspense fallback={null}><PairedDevices /></Suspense></Drawer>}
+      </div>
     </div>
   </AppShell>;
 }

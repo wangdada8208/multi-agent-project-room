@@ -7,6 +7,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAuthStore } from "../stores/authStore";
 import { LoginPage } from "./LoginPage";
 
+async function readLoginSource(path: string): Promise<string> {
+  const nodeFsSpecifier = ["node", "fs"].join(":");
+  const fs = await import(nodeFsSpecifier);
+  const source: unknown = fs.readFileSync(new URL(path, import.meta.url), "utf8");
+  if (typeof source !== "string") throw new Error(`could not read login source ${path}`);
+  return source;
+}
+
 function LocationEcho() {
   const loc = useLocation();
   return <div data-testid="location">{`${loc.pathname}${loc.search}`}</div>;
@@ -109,9 +117,25 @@ describe("LoginPage", () => {
       expect(intro!.textContent).toContain("房间内容只给成员看");
       expect(host.querySelectorAll("h1")).toHaveLength(1);
       expect(host.querySelector(".wb-auth-card h2")?.textContent).toContain("登录 Parlor");
+      await act(async () => {
+        await import("../components/ui/AtmosphereWallpaper");
+      });
+      const wallpaper = host.querySelector("main.wb-auth__center")?.firstElementChild;
+      expect(wallpaper?.matches('.pd-atmo[data-atmo-mode="auth"]')).toBe(true);
+      expect(wallpaper?.textContent).toBe("");
+      expect(host.querySelector(".wb-auth-card > .ui-card__glass .wb-auth-card__content")).not.toBeNull();
     } finally {
       unmount();
     }
+  });
+
+  it("uses the 400px glass layout without the previous backdrop geometry", async () => {
+    const loginCss = await readLoginSource("./LoginPage.css");
+    const loginSource = await readLoginSource("./LoginPage.tsx");
+    expect(loginCss).toMatch(/\.wb-auth-card\s*\{[^}]*width:\s*min\(400px, 100%\)/u);
+    expect(loginCss).not.toContain("--gallery");
+    expect(loginCss).not.toContain("wb-auth__backdrop-geometry");
+    expect(loginSource).not.toContain("wb-auth__backdrop-geometry");
   });
 
   it("opens the register form directly at /register", async () => {

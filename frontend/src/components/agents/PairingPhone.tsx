@@ -48,7 +48,7 @@ export function PairingPhone({ url }: { url: string }) {
         <h3>在电脑上打开这一页</h3>
       </div>
       <p>用电脑浏览器打开下面这个地址，或者扫一扫二维码，就能在这台手机上看到的同一页继续配对，不用抄任何命令。</p>
-      <div className="wb-phone-qr__card">
+      <div className="wb-phone-qr__card pd-card">
         <PhoneQrPattern seed={url} />
         <p className="wb-phone-qr__url">{url}</p>
       </div>
