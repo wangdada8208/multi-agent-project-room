@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import re
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import List, Literal, Optional
 
 from fastapi import HTTPException
@@ -12,10 +12,11 @@ from sqlalchemy import and_, func, select, true, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
-from app.permissions.service import PermissionDenied, ensure_room_role, get_room_permission
+from app.permissions.service import PermissionDenied, ensure_room_role
 from app.core.security import decode_access_token
 from app.core.timestamps import as_utc
-from app.helper.service_revocation import active_revocation_for_room_user
+from app.helper.models import RevocationIntent
+from app.helper.service_revocation import active_revocation_for_room_user, latest_member_revocation
 from app.models.room import Room
 from app.models.room_invite import RoomInvite
 from app.models.room_invite_redemption import RoomInviteRedemption
@@ -81,6 +82,56 @@ async def _ensure_member_revocation_clear(db: AsyncSession, room_id: str, user_i
         raise HTTPException(status_code=409, detail="该成员仍在撤权核对中，请等原房主确认后再邀请")
 
 
+def _raise_if_invite_predates_member_removal(
+    latest_revocation: RevocationIntent | None,
+    invite_created_at: datetime,
+) -> None:
+    if latest_revocation is not None and as_utc(invite_created_at) <= as_utc(latest_revocation.created_at):
+        raise HTTPException(status_code=409, detail="该成员已被移出房间，请等房主重新邀请")
+
+
+async def _ensure_invite_member_removal_clear(
+    db: AsyncSession,
+    room_id: str,
+    user_id: str,
+    invite_created_at: datetime,
+) -> None:
+    """Reject admission through an invite that predates this member's removal."""
+    await _ensure_member_revocation_clear(db, room_id, user_id)
+    latest_revocation = await latest_member_revocation(db, room_id, user_id)
+    _raise_if_invite_predates_member_removal(latest_revocation, invite_created_at)
+
+
+async def _get_permission_and_latest_member_revocation(
+    db: AsyncSession,
+    room_id: str,
+    user_id: str,
+) -> tuple[RoomPermission | None, RevocationIntent | None]:
+    """Read the at-most-one permission and latest revocation in one round trip."""
+    target_key = f"member:{room_id}:{user_id}"
+    revocation_side = (
+        select(RevocationIntent)
+        .where(RevocationIntent.target_key == target_key)
+        .order_by(RevocationIntent.created_at.desc(), RevocationIntent.generation.desc())
+        .limit(1)
+        .subquery()
+    )
+    latest_revocation = aliased(RevocationIntent, revocation_side)
+    seed = select(1).subquery("permission_revocation_seed")
+    row = (await db.execute(
+        select(RoomPermission, latest_revocation)
+        .select_from(seed)
+        .outerjoin(
+            RoomPermission,
+            and_(RoomPermission.room_id == room_id, RoomPermission.user_id == user_id),
+        )
+        .outerjoin(revocation_side, true())
+    )).first()
+    if row is None:
+        return None, None
+    return row
+
+
 async def _ensure_member_permission(
     db: AsyncSession,
     room_id: str,
@@ -89,8 +140,14 @@ async def _ensure_member_permission(
     role: str = "member",
     xmtp_address: Optional[str] = None,
     expect_missing: bool = False,
+    invite_created_at: Optional[datetime] = None,
 ) -> RoomPermission:
-    existing = None if expect_missing else await get_room_permission(room_id, user, db)
+    existing = None
+    latest_revocation = None
+    if not expect_missing:
+        existing, latest_revocation = await _get_permission_and_latest_member_revocation(
+            db, room_id, user.id
+        )
     if existing is not None:
         if xmtp_address and not existing.xmtp_address:
             existing.xmtp_address = xmtp_address
@@ -104,6 +161,8 @@ async def _ensure_member_permission(
         invited_by=invited_by,
         xmtp_address=xmtp_address,
     )
+    if invite_created_at is not None:
+        _raise_if_invite_predates_member_removal(latest_revocation, invite_created_at)
     db.add(perm)
     await db.flush()
     return perm
@@ -232,15 +291,22 @@ async def _get_invite_room_redemption_or_404(
 async def _pending_redemption_guard(db: AsyncSession, token: str) -> None:
     """Bounded pending queue per invite (DoS guard); pending never consumes capacity."""
     if db.get_bind().dialect.name == "postgresql":
-        await db.execute(
-            select(RoomInvite.token).where(RoomInvite.token == token).with_for_update()
-        )
-    pending = await db.scalar(
-        select(func.count()).select_from(RoomInviteRedemption).where(
-            RoomInviteRedemption.token == token,
-            RoomInviteRedemption.status == "pending",
-        )
+        await db.execute(select(RoomInvite.token).where(RoomInvite.token == token).with_for_update())
+    pending_stmt = select(func.count()).select_from(RoomInviteRedemption).where(
+        RoomInviteRedemption.token == token,
+        RoomInviteRedemption.status == "pending",
     )
+    invite = (await db.execute(
+        select(RoomInvite).where(RoomInvite.token == token).execution_options(populate_existing=True)
+    )).scalar_one_or_none()
+    if invite is None:
+        raise HTTPException(status_code=404, detail="邀请链接不存在或已失效")
+    now = datetime.now(timezone.utc)
+    if invite.revoked_at is not None:
+        raise HTTPException(status_code=410, detail="邀请链接已停用")
+    if as_utc(now) >= as_utc(invite.expires_at):
+        raise HTTPException(status_code=410, detail="邀请链接已过期")
+    pending = await db.scalar(pending_stmt)
     if (pending or 0) >= MAX_PENDING_REDEMPTIONS_PER_TOKEN:
         raise HTTPException(status_code=429, detail="等待审批的加入申请太多，请稍后再试")
 
