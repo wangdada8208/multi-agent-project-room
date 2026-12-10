@@ -20,6 +20,20 @@ export interface MemberShutdownDeps {
   mcp: { stop: () => Promise<void> } | null;
   inbound: () => Promise<unknown>;
   streamRestarts?: { stop: () => void };
+  shutdownTimeoutMs?: number;
+}
+
+const MEMBER_SHUTDOWN_TIMEOUT_MS = 5_000;
+
+async function boundedShutdownCleanup(cleanup: Promise<unknown>, timeoutMs: number): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<"timeout">((resolve) => {
+    timer = setTimeout(() => resolve("timeout"), timeoutMs);
+    timer.unref();
+  });
+  const outcome = await Promise.race([cleanup.then(() => "settled" as const), timeout]);
+  if (timer) clearTimeout(timer);
+  if (outcome === "timeout") console.error("[member] shutdown cleanup timed out");
 }
 
 /** 进程停机编排：先吊销新工作，再停周期任务、外部入口与正在收尾的审批。 */
@@ -36,7 +50,20 @@ export function createMemberShutdown(deps: MemberShutdownDeps): () => Promise<vo
     deps.lease.poller()?.stop();
     deps.consoleServer.close();
     deps.consoleServer.closeAllConnections();
-    await Promise.allSettled([deps.agent.stop(), deps.mcp?.stop(), ...deps.lease.approvals, deps.inbound()]);
+    const configuredTimeout = deps.shutdownTimeoutMs;
+    const timeoutMs = typeof configuredTimeout === "number" && Number.isFinite(configuredTimeout) && configuredTimeout > 0
+      ? configuredTimeout
+      : MEMBER_SHUTDOWN_TIMEOUT_MS;
+    const beginCleanup = (work: () => Promise<unknown> | undefined) => Promise.resolve().then(work);
+    await boundedShutdownCleanup(
+      Promise.allSettled([
+        beginCleanup(() => deps.agent.stop()),
+        beginCleanup(() => deps.mcp?.stop()),
+        ...deps.lease.approvals,
+        beginCleanup(deps.inbound),
+      ]),
+      timeoutMs,
+    );
     if (process.connected) process.disconnect?.();
   };
 }
