@@ -571,7 +571,6 @@ export class TriggerEngine {
             : "connector_error";
     await this.deps.store.updateState(state.id, {
       consecutive_failures: failures,
-      last_poll_at: now.toISOString(),
       next_poll_at: new Date(now.getTime() + backoff).toISOString(),
     });
     await this.deps.appendLedger(

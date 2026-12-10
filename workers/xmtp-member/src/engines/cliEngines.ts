@@ -198,9 +198,11 @@ export function minimalEnv(
 
   if (platform === "win32") {
     const parts: string[] = [];
-    if (binaryPath) parts.push(path.win32.dirname(binaryPath));
+    if (binaryPath && path.win32.isAbsolute(binaryPath)) parts.push(path.win32.dirname(binaryPath));
     const rawPath = parent.PATH ?? parent.Path ?? "";
-    if (rawPath) parts.push(rawPath);
+    if (rawPath) {
+      parts.push(...rawPath.split(";").map((value) => value.trim()).filter((value) => path.win32.isAbsolute(value)));
+    }
     if (parts.length > 0) out.PATH = parts.join(";");
     for (const winKey of ["SystemRoot", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "PATHEXT"] as const) {
       if (parent[winKey] !== undefined) out[winKey] = parent[winKey];
@@ -212,7 +214,7 @@ export function minimalEnv(
   const dirs: string[] = [];
   const add = (dir: string | undefined) => {
     const cleaned = (dir || "").trim();
-    if (!cleaned || seen.has(cleaned)) return;
+    if (!cleaned || !path.posix.isAbsolute(cleaned) || seen.has(cleaned)) return;
     seen.add(cleaned);
     dirs.push(cleaned);
   };
@@ -442,7 +444,18 @@ const ARG0_SCAN_FILES = 32;
  * 软链目标指向安装包 vendor 目录；白名单模式下目标目录可能在家目录遮挡之下，
  * 需要把解析后的目标目录补挂回去。扫描有上限，悬空软链跳过。
  */
-function arg0HelperDirs(codexHome: string): string[] {
+function pathInside(dir: string, root: string): boolean {
+  const relative = path.relative(root, dir);
+  return relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative));
+}
+
+const CODEX_VENDOR_DIR_RE = /(?:^|\/)node_modules\/@openai\/codex(?:-(?:linux|darwin|win32)-(?:x64|arm64))?\/vendor(?:\/|$)/;
+
+function isCodexVendorDir(dir: string): boolean {
+  return CODEX_VENDOR_DIR_RE.test(path.posix.normalize(dir));
+}
+
+function arg0HelperDirs(codexHome: string, allowedRoots: readonly string[]): string[] {
   const dirs = new Set<string>();
   const roots = [path.join(codexHome, "tmp", "arg0")];
   const agentsDir = path.join(codexHome, "agents");
@@ -468,7 +481,8 @@ function arg0HelperDirs(codexHome: string): string[] {
       }
       for (const file of files) {
         try {
-          dirs.add(path.dirname(realpathSync(path.join(dir, file))));
+          const targetDir = path.dirname(realpathSync(path.join(dir, file)));
+          if (allowedRoots.some((root) => pathInside(targetDir, root)) || isCodexVendorDir(targetDir)) dirs.add(targetDir);
         } catch { /* 悬空软链跳过 */ }
       }
     }
@@ -476,12 +490,19 @@ function arg0HelperDirs(codexHome: string): string[] {
   return [...dirs];
 }
 
-/** home 不在 /home、/root 之下时（如 /data）需要单独遮住。 */
-function homeMaskDir(homeDir: string | null): string | null {
-  if (!homeDir || homeDir === "/") return null;
-  if (homeDir === "/home" || homeDir === "/root") return null;
-  if (homeDir.startsWith("/home/") || homeDir.startsWith("/root/")) return null;
-  return homeDir;
+/** home 不在 /home、/root 之下时（如 /data）需要单独遮住；软链真实目标也要一起遮住。 */
+function homeMaskDirs(homeDir: string | null): string[] {
+  if (!homeDir) return [];
+  const candidates = new Set<string>([path.posix.normalize(homeDir)]);
+  try {
+    candidates.add(realpathSync(homeDir));
+  } catch { /* 家目录不存在时仍遮住字面路径 */ }
+  return [...candidates].filter((candidate) => {
+    if (candidate === "/") return false;
+    if (candidate === "/home" || candidate === "/root") return false;
+    if (candidate.startsWith("/home/") || candidate.startsWith("/root/")) return false;
+    return true;
+  });
 }
 
 /**
@@ -510,13 +531,15 @@ export function bwrapWrap(inner: string[], spec: BwrapSpec): string[] {
     "--tmpfs", "/home",
     "--tmpfs", "/root",
   ];
-  const homeMask = homeMaskDir(spec.homeDir);
-  if (homeMask) argv.push("--tmpfs", homeMask);
+  for (const homeMask of homeMaskDirs(spec.homeDir)) {
+    argv.push("--tmpfs", homeMask);
+  }
 
   const roDirs = new Set<string>(spec.extraRoDirs ?? []);
-  for (const dir of toolchainDirs(resolved, spec.homeDir)) roDirs.add(dir);
+  const installDirs = toolchainDirs(resolved, spec.homeDir);
+  for (const dir of installDirs) roDirs.add(dir);
   if (spec.codexHome) {
-    for (const dir of arg0HelperDirs(spec.codexHome)) roDirs.add(dir);
+    for (const dir of arg0HelperDirs(spec.codexHome, installDirs)) roDirs.add(dir);
   }
   const rwDirs = new Set<string>(spec.extraRwDirs ?? []);
   for (const dir of [...roDirs].sort()) {
@@ -702,6 +725,7 @@ interface CodexEngineDeps {
   runCliImpl?: typeof runCli;
   findBwrapImpl?: () => string | null;
   env?: NodeJS.ProcessEnv;
+  hostHomeDir?: string;
 }
 
 export function codexEngine(config: CliConfig<"codex">, deps?: CodexEngineDeps): ReplyEngine {
@@ -718,6 +742,7 @@ export function codexEngine(config: CliConfig<"codex">, deps?: CodexEngineDeps):
     });
   const runCliFn = deps?.runCliImpl ?? runCli;
   const envSrc = deps?.env ?? process.env;
+  const hostHomeDir = deps?.hostHomeDir ?? os.homedir();
 
   if (platform === "darwin") {
     try {
@@ -737,7 +762,7 @@ export function codexEngine(config: CliConfig<"codex">, deps?: CodexEngineDeps):
           config.sandboxDir,
           realSandboxDir,
           config.bwrapRwDirs,
-          envSrc.HOME || os.homedir(),
+          envSrc.HOME || hostHomeDir,
           realpathFn
         );
         const argv = [DARWIN_SANDBOX_EXEC, "-p", profile, ...inner];
@@ -784,12 +809,13 @@ export function codexEngine(config: CliConfig<"codex">, deps?: CodexEngineDeps):
     async reply(req: ReplyRequest): Promise<string> {
       const outFile = path.join(config.sandboxDir, `codex-last-${randomUUID()}.txt`);
       const inner = codexArgv(config, outFile);
+      const effectiveHomeDir = envSrc.HOME || hostHomeDir;
       const argv = bwrapWrap(inner, {
         bwrapPath: bwrap,
         binaryPath: config.binaryPath,
         sandboxDir: config.sandboxDir,
-        codexHome: envSrc.CODEX_HOME || (envSrc.HOME ? path.join(envSrc.HOME, ".codex") : null),
-        homeDir: envSrc.HOME || null,
+        codexHome: envSrc.CODEX_HOME || path.join(effectiveHomeDir, ".codex"),
+        homeDir: effectiveHomeDir,
         extraRoDirs: config.bwrapRoDirs,
         extraRwDirs: config.bwrapRwDirs,
       });

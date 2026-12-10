@@ -230,7 +230,6 @@ export function createWorkstreamHeartbeatReporter(options: WorkstreamHeartbeatRe
     if (
       !force &&
       entry.lastAcceptedFingerprint === fingerprint &&
-      sinceAccepted >= 0 &&
       sinceAccepted < samePhaseMs
     ) {
       return Promise.resolve();

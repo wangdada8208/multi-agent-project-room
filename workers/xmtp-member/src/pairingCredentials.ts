@@ -92,14 +92,38 @@ function errorCode(error: unknown): string | undefined {
   return typeof code === "string" ? code : undefined;
 }
 
-type PairingEnvLockIdentity = { dev: number; ino: number };
+type PairingEnvLockIdentity = { dev: number; ino: number; mtimeMs: number; token: string | null };
+
+const PAIRING_ENV_LOCK_TOKEN_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 async function pairingEnvLockIdentity(lockFile: string): Promise<PairingEnvLockIdentity | null> {
   const info = await lstat(lockFile).catch(() => null);
-  return info ? { dev: info.dev, ino: info.ino } : null;
+  if (!info) return null;
+  let token: string | null = null;
+  if (info.isFile() && info.size <= 128) {
+    const handle = await open(lockFile, fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW).catch(() => null);
+    if (handle) {
+      try {
+        const opened = await handle.stat();
+        if (
+          opened.isFile() && opened.dev === info.dev && opened.ino === info.ino &&
+          opened.mtimeMs === info.mtimeMs && opened.size === info.size
+        ) {
+          const text = (await handle.readFile("utf8")).trim();
+          if (PAIRING_ENV_LOCK_TOKEN_RE.test(text)) token = text;
+        }
+      } catch {
+        token = null;
+      } finally {
+        await handle.close().catch(() => {});
+      }
+    }
+  }
+  return { dev: info.dev, ino: info.ino, mtimeMs: info.mtimeMs, token };
 }
 
 function samePairingEnvLock(left: PairingEnvLockIdentity, right: PairingEnvLockIdentity): boolean {
+  if (left.token || right.token) return left.token === right.token;
   return left.dev === right.dev && left.ino === right.ino;
 }
 
@@ -108,7 +132,7 @@ async function removePairingEnvLockIfOwned(lockFile: string, owned: PairingEnvLo
   if (current && samePairingEnvLock(current, owned)) await unlink(lockFile).catch(() => {});
 }
 
-async function acquirePairingEnvLock(envFile: string): Promise<() => Promise<void>> {
+export async function acquirePairingEnvLock(envFile: string): Promise<() => Promise<void>> {
   const lockFile = `${envFile}.rotate-lock`;
   const started = performance.now();
   for (;;) {
@@ -117,12 +141,12 @@ async function acquirePairingEnvLock(envFile: string): Promise<() => Promise<voi
       handle = await open(lockFile, "wx", 0o600);
     } catch (error) {
       if (errorCode(error) !== "EEXIST") throw error;
-      const before = await lstat(lockFile).catch(() => null);
+      const before = await pairingEnvLockIdentity(lockFile);
       if (!before) continue;
       if (Date.now() - before.mtimeMs >= PAIRING_ENV_LOCK_STALE_MS) {
-        const current = await lstat(lockFile).catch(() => null);
+        const current = await pairingEnvLockIdentity(lockFile);
         if (current && current.dev === before.dev && current.ino === before.ino && current.mtimeMs === before.mtimeMs) {
-          await unlink(lockFile).catch(() => {});
+          if (samePairingEnvLock(current, before)) await unlink(lockFile).catch(() => {});
         }
         continue;
       }
@@ -130,14 +154,18 @@ async function acquirePairingEnvLock(envFile: string): Promise<() => Promise<voi
       await sleep(5);
       continue;
     }
+    const ownerToken = randomUUID();
     try {
+      await handle.writeFile(`${ownerToken}\n`, "utf8");
       await handle.close();
     } catch {
+      await handle.close().catch(() => {});
       await unlink(lockFile).catch(() => {});
       throw new Error("pairing_rotation_locked");
     }
     const owned = await pairingEnvLockIdentity(lockFile);
     if (!owned) throw new Error("pairing_rotation_locked");
+    if (owned.token !== ownerToken) throw new Error("pairing_rotation_locked");
     return () => removePairingEnvLockIfOwned(lockFile, owned);
   }
 }

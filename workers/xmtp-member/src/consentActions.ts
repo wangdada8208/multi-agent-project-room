@@ -490,31 +490,36 @@ export async function denyConsent(
 export async function expireDue(deps: ConsentActionDeps): Promise<number> {
   const due = deps.queue.dueForExpiry(deps.now());
   let count = 0;
+  let itemFailures = 0;
   for (const item of due) {
-    if (item.status === "approved") {
-      // 批准了但一直没开始执行（崩溃窗口）——从未执行，可安全过期。
-      const moved = await deps.queue.transition(item.request_id, "expired", deps.now());
-      if (!moved) continue;
-      if (item.conversation_id !== "") {
-        try {
-          await deps.send(
-            item.conversation_id,
-            encodeEnvelope({ kind: "denial", request_id: item.request_id, to: item.requester, reason: "expired" })
-          );
-        } catch {
-          await deps.appendLedger(
-            buildLedgerEntry({ now: deps.now(), kind: "send_failed", requestId: item.request_id, peer: item.requester, scope: item.scope })
-          );
+    try {
+      if (item.status === "approved") {
+        // 批准了但一直没开始执行（崩溃窗口）——从未执行，可安全过期。
+        const moved = await deps.queue.transition(item.request_id, "expired", deps.now());
+        if (!moved) continue;
+        if (item.conversation_id !== "") {
+          try {
+            await deps.send(
+              item.conversation_id,
+              encodeEnvelope({ kind: "denial", request_id: item.request_id, to: item.requester, reason: "expired" })
+            );
+          } catch {
+            await deps.appendLedger(
+              buildLedgerEntry({ now: deps.now(), kind: "send_failed", requestId: item.request_id, peer: item.requester, scope: item.scope })
+            );
+          }
         }
+        await deps.appendLedger(
+          buildLedgerEntry({ now: deps.now(), kind: "consent_expired", requestId: item.request_id, peer: item.requester, scope: item.scope, reason: "expired" })
+        );
+        continue;
       }
-      await deps.appendLedger(
-        buildLedgerEntry({ now: deps.now(), kind: "consent_expired", requestId: item.request_id, peer: item.requester, scope: item.scope, reason: "expired" })
-      );
-      count += 1;
-      continue;
+      await denyConsent(item.request_id, "expired", deps);
+    } catch {
+      itemFailures += 1;
     }
-    const result = await denyConsent(item.request_id, "expired", deps);
-    if (result.ok) count += 1;
+    if (deps.queue.get(item.request_id)?.status === "expired") count += 1;
   }
+  if (itemFailures > 0) console.error("Consent expiry error: consent_expiry_item_failed");
   return count;
 }
