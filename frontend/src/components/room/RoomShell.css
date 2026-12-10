@@ -1691,3 +1691,46 @@
 .wb-paper-room .wb-room-head__actions .ui-button--secondary:hover {
   background: var(--bg-hover);
 }
+
+/* Wave140C polish：玻璃顶栏铺满舞台，标题单行省略，欢迎主钮单行 */
+.wb-paper-room .wb-room-head__glass {
+  width: 100%;
+  max-width: none;
+}
+
+.wb-paper-room .wb-room-head__content {
+  justify-content: space-between;
+}
+
+.wb-paper-room .wb-room-head__title h1 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wb-paper-room .wb-welcome .wb-status__first-actions .ui-button--primary {
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .wb-paper-room .wb-room-head__content {
+    align-items: center;
+    padding-block: 6px;
+  }
+
+  .wb-paper-room .wb-room-head__title {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .wb-paper-room .wb-room-head__actions {
+    flex: none;
+  }
+
+  .wb-paper-room .wb-room-head__title h1 {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
