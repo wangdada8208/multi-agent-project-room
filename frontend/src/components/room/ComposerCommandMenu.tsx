@@ -43,13 +43,14 @@ export function ComposerCommandMenu({ id, items, activeId, onChoose }: {
 
   return (
     <div className="composer-command-menu-shell">
-      <Glass variant="regular" className="composer-command-menu-shell__glass" aria-hidden="true" />
-      <div className="composer-command-menu" id={id} role="listbox" aria-label="可用动作">
+      <Glass variant="regular" className="composer-command-menu-shell__glass">
+        <div className="composer-command-menu" id={id} role="listbox" aria-label="可用动作">
         {items.map((action) => {
           const Icon = icons[action.id];
           return (
             <button
               key={action.id}
+              className="pd-row"
               id={composerCommandOptionId(id, action.id)}
               type="button"
               role="option"
@@ -65,8 +66,9 @@ export function ComposerCommandMenu({ id, items, activeId, onChoose }: {
             </button>
           );
         })}
-        <footer>↑↓ 选择 · Enter 使用 · Esc 关闭</footer>
-      </div>
+          <footer>↑↓ 选择 · Enter 使用 · Esc 关闭</footer>
+        </div>
+      </Glass>
     </div>
   );
 }

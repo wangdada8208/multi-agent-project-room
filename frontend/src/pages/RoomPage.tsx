@@ -1,6 +1,6 @@
 import { AppQueryProvider } from "../lib/appQueryClient";
 import { subscribeSessionInvalidation } from "../lib/xmtpUnlockSession";
-import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { Suspense, lazy, useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { AlertCircle, Clock3, RefreshCw, X } from "lucide-react";
@@ -11,6 +11,7 @@ import { IconButton } from "../components/ui/IconButton";
 import { Composer } from "../components/room/Composer";
 import { MessageList, MESSAGE_LIST_SCROLL_TO_EVENT } from "../components/room/MessageList";
 import { useRoomPrefs } from "../hooks/useRoomPrefs";
+import { InlineDecisionCard } from "../components/room/InlineDecisionCard";
 import { PinnedBar } from "../components/room/PinnedBar";
 import "../components/room/PinnedBar.css";
 import { completeMobileCommandDeckAction, MobileCommandDeck, type MobileCommandDeckAction } from "../components/room/MobileCommandDeck";
@@ -21,6 +22,9 @@ import { RoomChecklistCard, useRoomChecklistEditorState } from "../components/ro
 import { AssistantStatusStrip } from "../components/room/AssistantStatusStrip";
 import { RoomSearch } from "../components/room/RoomSearch";
 import { SeatGuardNotice } from "../components/room/SeatGuardNotice";
+const AtmosphereWallpaper = lazy(() =>
+  import("../components/ui/AtmosphereWallpaper").then((m) => ({ default: m.AtmosphereWallpaper })),
+);
 import { RoomShell } from "../components/room/RoomShell";
 import { RoomStatusCard } from "../components/room/RoomStatusCard";
 import { ActivityTab } from "../components/room/tabs/ActivityTab";
@@ -50,7 +54,6 @@ import {
   type InspectorLevel,
 } from "../lib/domain/streamItems";
 import type { DisplayMessage } from "../lib/domain/displayMessages";
-import "../styles-workspace.css";
 
 const waitingPageStyle: CSSProperties = {
   minHeight: "100dvh",
@@ -496,6 +499,8 @@ function RoomPageContent() {
     ...(requests.syncing ? { syncingName: requests.syncing } : {}),
     ...(syncingRequest ? { syncingRequest } : {}),
   });
+  const dockItem = streamItems.find((item) => item.type === "decision" && (item.canDecide || item.syncingName));
+  const dockPendingCount = streamItems.filter((item) => item.type === "decision" && item.canDecide).length;
   const assistantActivities = latestAssistantActivities(renderedMessages);
   const assistantRows = assistantRowsWithActivity(activeAssistantStatusRows(seats, workStates.states), assistantActivities);
   const assistantActivityLocked = isEncrypted && workspace.session.kind !== "ready";
@@ -631,6 +636,8 @@ function RoomPageContent() {
   }
   return (
     <RoomShell roomId={roomId} pendingCount={pending.length} searchOpen={visibleSearch} mobileDeck={<MobileCommandDeck key={roomId} actions={mobileCommands} />}
+      atmosphere={<Suspense fallback={null}><AtmosphereWallpaper mode="stage" seed={roomId}
+        pulse={streamItems.at(-1)?.id} dormant={isEncrypted && !workspace.xmtpPlaintextVisible} /></Suspense>}
       header={<div className="wb-room-head-wrap">
         <RoomHeader name={room?.name ?? "加载中…"}
           checklist={checklistVisible ? { id: checklistId, open: checklistOpen,
@@ -675,7 +682,7 @@ function RoomPageContent() {
           });
         } : undefined}
         notice={<>
-          {roomPrefs.pin && workspace.displayMessageById.get(roomPrefs.pin.messageId ?? "") && (
+          {(!isEncrypted || workspace.xmtpPlaintextVisible) && roomPrefs.pin && workspace.displayMessageById.get(roomPrefs.pin.messageId ?? "") && (
             <PinnedBar
               sender={workspace.displayMessageById.get(roomPrefs.pin.messageId ?? "")?.sender_name || "一位成员"}
               excerpt={(workspace.displayMessageById.get(roomPrefs.pin.messageId ?? "")?.content ?? "").replace(/\s+/gu, " ").slice(0, 60)}
@@ -718,9 +725,15 @@ function RoomPageContent() {
               <button type="button" className="btn btn-secondary" onClick={() => void workspace.messagesQuery.refetch()}>重新加载</button>
             </div>
           </div>}
-          {!isEncrypted && workspace.messagesQuery.isSuccess && !workspace.displayMessages.length && <p className="wb-status">对话已就绪</p>}
+          {!isEncrypted && workspace.messagesQuery.isSuccess && !workspace.displayMessages.length && <p className="wb-status wb-welcome__plain">对话已就绪</p>}
         </>} />}
       status={<AssistantStatusStrip rows={assistantRows} onSelect={handleAssistantStatusSelect} onStalledAction={(lane, action) => { if (action === "later") toast("先放一放，30 分钟后我再提醒你。", "ok"); else if (action === "continue") onPrefill?.(`@${lane.seatName} 继续刚才那一步。`); else if (action === "retry") onPrefill?.(`@${lane.seatName} 重试这一步，刚才停在哪就从哪继续。`); else if (action === "answer") onPrefill?.(`@${lane.seatName} `); }} />}
+      decisionDock={dockItem?.type === "decision" && <div className="wb-permission-dock">
+        {dockPendingCount > 1 && <p className="wb-decision-dock__more" role="status">还有 {dockPendingCount} 件等你拍板</p>}
+        <InlineDecisionCard key={dockItem.id} variant="dock" request={dockItem.request} canDecide={dockItem.canDecide}
+          syncingName={dockItem.syncingName} busy={requestActions.busy} encrypted={isEncrypted}
+          error={requestActions.error} onDecide={requestActions.onDecide} />
+      </div>}
       composer={workspace.isObserver ? <div className="wb-composer-notice">当前为只读观察者模式，仅可旁听工作过程。</div>
         : <div className="wb-composer-slot">
           {!workspace.canSendNow && <div className="wb-composer-notice">

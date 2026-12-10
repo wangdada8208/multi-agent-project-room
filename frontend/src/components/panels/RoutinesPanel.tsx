@@ -26,7 +26,7 @@ export function RoutinesPanel({ enabled, assistants = [] }: {
       <p className="wb-routines__lead">到点让助手按预置模板干活，你只验收结果。执行型会真的派单，监控型只在有变化时提醒你。</p>
       <div className="wb-routines__presets" role="radiogroup" aria-label="预置模板">
         {ROUTINE_PRESETS.map((preset) => (
-          <label key={preset.id} className={`wb-routines__preset${selectedPreset === preset.id ? " wb-routines__preset--on" : ""}`}>
+          <label key={preset.id} className={`pd-row wb-routines__preset${selectedPreset === preset.id ? " wb-routines__preset--on" : ""}`}>
             <input type="radio" name="routine-preset" value={preset.id} checked={selectedPreset === preset.id} onChange={() => setSelectedPreset(preset.id)} />
             <span>
               <strong>{preset.name}</strong>

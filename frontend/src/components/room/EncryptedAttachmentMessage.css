@@ -86,3 +86,62 @@
   flex: none;
   color: var(--text-2);
 }
+
+
+.encrypted-attachment-message__card {
+  padding: 11px 13px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--bg-surface);
+  box-shadow: var(--rim-top), var(--sh-1);
+  color: var(--text-1);
+  transition: border-color 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.encrypted-attachment-message__card::before,
+.encrypted-attachment-message__card::after,
+.encrypted-attachment-message__card > .lg-drawn {
+  display: none;
+}
+
+.encrypted-attachment-message__card:hover {
+  border-color: var(--border-2);
+  transform: translateY(-1px);
+  box-shadow: var(--rim-top), var(--sh-card);
+}
+
+.encrypted-attachment-message__card:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.encrypted-attachment-message__icon {
+  border: 0;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  color: var(--text-1);
+}
+
+.encrypted-attachment-message__meta {
+  color: var(--text-2);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.encrypted-attachment-message__copy small {
+  color: var(--text-3);
+}
+
+@media (max-width: 767px) {
+  .encrypted-attachment-preview .lg-sheet-close.lg-button,
+  .composer-attachment-dock__card-foot .ui-glisse-button.ui-button,
+  .encrypted-attachment-preview .ui-glisse-button.ui-button--secondary {
+    min-height: 44px;
+  }
+
+  .encrypted-attachment-preview .lg-sheet-close.lg-button {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+  }
+}

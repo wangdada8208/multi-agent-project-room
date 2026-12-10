@@ -31,6 +31,30 @@ describe("InlineDecisionCard", () => {
     vi.unstubAllGlobals();
   });
 
+  it("keeps both approval surfaces actionable and reserves the beam for the pending dock", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    const root = createRoot(host);
+    const onDecide = vi.fn();
+    const human = request();
+    const props = { request: human, canDecide: true, busy: false, encrypted: true, onDecide };
+    try {
+      act(() => root.render(<><InlineDecisionCard {...props} /><InlineDecisionCard {...props} variant="dock" /></>));
+      const timeline = host.querySelector(".wb-decision-card--timeline");
+      const dock = host.querySelector('[role="region"][aria-label="等你拍板"]');
+      expect(dock?.getAttribute("data-beam")).toBe("true");
+      expect(timeline?.getAttribute("data-beam")).toBe("false");
+      act(() => timeline?.querySelector<HTMLButtonElement>('[aria-label="同意林小满加入"]')?.click());
+      act(() => dock?.querySelector<HTMLButtonElement>('[aria-label="拒绝林小满加入"]')?.click());
+      expect(onDecide.mock.calls).toEqual([[human, true], [human, false]]);
+      act(() => root.render(<InlineDecisionCard {...props} variant="dock" syncingName="林小满" />));
+      expect(host.querySelector('[role="region"]')?.getAttribute("data-beam")).toBe("false");
+      expect(host.querySelector(".wb-decision-card__actions")).toBeNull();
+    } finally {
+      act(() => root.unmount());
+    }
+  });
+
   it("lets an owner approve or reject in place and explains both consequences", () => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     const host = document.createElement("div");
