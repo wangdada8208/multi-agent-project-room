@@ -320,13 +320,13 @@ return {
     switch_tab(owner_tab)
     activate_tab(owner_tab)
     goto_url(web + "/approvals")
-    wait(lambda: body_has("待审批"), "owner approvals center", 25)
+    wait(lambda: body_has("待你拍板"), "owner approvals center", 25)
     member_display = json.dumps("Wave6B Member")
     member_username = json.dumps("@" + member_user)
     wait(lambda: js("Boolean([...document.querySelectorAll('.approval-item')].find(row=>row.innerText.includes(%s)&&row.innerText.includes(%s)))" % (member_display, member_username)), "member identity in approvals center", 30)
     identity_rows = js("""(()=>[...document.querySelectorAll('.approval-item')].map(row=>({text:row.innerText,approve:Boolean([...row.querySelectorAll('button')].find(b=>b.textContent.trim()==='同意'))})))()""")
     identity_row = next((row for row in identity_rows if "Wave6B Member" in row["text"] and "@" + member_user in row["text"]), None)
-    expected_identity = "Wave6B Member · 协作者 · 通过邀请链接"
+    expected_identity = "Wave6B Member · 通过邀请链接"
     if not identity_row or not identity_row["approve"] or expected_identity not in identity_row["text"] or "谁要来" not in identity_row["text"] or "同意后" not in identity_row["text"] or "拒绝后" not in identity_row["text"]:
         raise RuntimeError("owner approvals center did not show the applicant real identity and three-answer decision facts: " + json.dumps(identity_rows, ensure_ascii=False))
     shot("05-approvals-identity.png")
