@@ -645,6 +645,8 @@
 
 .wb-message--me.wb-message--continued > .wb-message__content { border-start-end-radius: var(--r-sm); }
 .wb-message--me.wb-message--group-next > .wb-message__content { border-end-end-radius: var(--r-sm); }
+/* 含表格的气泡占满列宽：fit-content 下表格 max-content 失去参照会被压进容器，横滚失效 */
+.wb-message--me:has(.wb-table-scroll) > .wb-message__content { width: 100%; }
 .wb-message__content > header strong { font-weight: var(--fw-medium); }
 .wb-message__content > header time { color: var(--text-3); }
 
