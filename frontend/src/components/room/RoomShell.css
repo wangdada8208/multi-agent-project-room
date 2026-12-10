@@ -1713,21 +1713,21 @@
 }
 
 @media (max-width: 767px) {
-  .wb-paper-room .wb-room-head__content {
+  .wb-room.wb-paper-room .wb-room-head__content {
     align-items: center;
     padding-block: 6px;
   }
 
-  .wb-paper-room .wb-room-head__title {
+  .wb-room.wb-paper-room .wb-room-head__title {
     flex: 1 1 auto;
     min-width: 0;
   }
 
-  .wb-paper-room .wb-room-head__actions {
+  .wb-room.wb-paper-room .wb-room-head__actions {
     flex: none;
   }
 
-  .wb-paper-room .wb-room-head__title h1 {
+  .wb-room.wb-paper-room .wb-room-head__title h1 {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
