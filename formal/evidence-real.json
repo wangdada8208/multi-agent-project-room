@@ -22842,6 +22842,706 @@
       "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
       "meaning": "send cleanup clears the active controller only when the cached outbound object is still the same send",
       "found": true
+    },
+    {
+      "id": "m74.accept-approval-room-lock-before-pending-guard",
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "accept approval filings lock the active room before guarding and inserting a pending row",
+      "found": true
+    },
+    {
+      "id": "m74.redeem-approval-room-lock-before-pending-guard",
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "signed approval redemptions lock the active room before guarding and inserting a pending row",
+      "found": true
+    },
+    {
+      "id": "m74.agent-register-room-lock-before-pending-guard",
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "path": "backend/app/api/invites_agent.py",
+      "meaning": "agent approval registrations lock the active room before guarding and inserting a pending row",
+      "found": true
+    },
+    {
+      "id": "m74.pending-guard-rechecks-revoked-inside-lock",
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "the pending guard rejects a freshly revoked invite before counting queue rows",
+      "found": true
+    },
+    {
+      "id": "m74.pending-guard-rechecks-expiry-before-count",
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "the pending guard rejects a freshly expired invite before counting queue rows",
+      "found": true
+    },
+    {
+      "id": "m74.pending-row-insert-after-removal-cutoff",
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "the member-removal cutoff is enforced before a pending human row is inserted",
+      "found": true
+    },
+    {
+      "id": "m74.approval-passes-invite-created-at-to-permission",
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "owner approval carries invite creation time into membership admission",
+      "found": true
+    },
+    {
+      "id": "m74.latest-revocation-created-generation-order",
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "latest-removal lookup uses creation time and generation as a total order",
+      "found": true
+    },
+    {
+      "id": "m74.invite-cutoff-inclusive",
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "the removal cutoff is inclusive for invites created at the same instant",
+      "found": true
+    },
+    {
+      "id": "m74.permission-cutoff-before-insert",
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "the invite-age cutoff runs before permission insertion and flush",
+      "found": true
+    },
+    {
+      "id": "m74.nonce-advisory-lock-action-address-digest",
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "nonce issuance uses an action-and-address advisory transaction lock",
+      "found": true
+    },
+    {
+      "id": "m74.nonce-expired-delete-before-live-count",
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "expired nonce cleanup precedes the live-challenge count",
+      "found": true
+    },
+    {
+      "id": "m74.nonce-live-count-unconsumed-unexpired",
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "the live nonce count is scoped to action address unconsumed and unexpired rows",
+      "found": true
+    },
+    {
+      "id": "m74.nonce-random-entropy-and-ttl",
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "nonce minting uses fresh entropy and the bounded TTL",
+      "found": true
+    },
+    {
+      "id": "m74.nonce-binding-exact-action-resource-address",
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "nonce verification requires exact stored action resource and address binding",
+      "found": true
+    },
+    {
+      "id": "m74.signature-verified-before-consume",
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "signature recovery and exact signer comparison precede nonce consumption",
+      "found": true
+    },
+    {
+      "id": "m74.nonce-consume-conditional-unexpired-rowcount",
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "nonce consumption is conditional atomic and rowcount-checked",
+      "found": true
+    },
+    {
+      "id": "m74.nonce-race-reread-distinguishes-replay-expiry",
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "nonce consume races are refreshed before replay and expiry classification",
+      "found": true
+    },
+    {
+      "id": "m74.google-first-login-race-returns-winner",
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "first-Google-login races roll back then return the winning account",
+      "found": true
+    },
+    {
+      "id": "m74.username-normalized-keys-bounded-before-registration",
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "both normalized username key forms are length-checked before registration",
+      "found": true
+    },
+    {
+      "id": "m74.agent-room-row-lock-before-permission",
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "agent room authority locks the room row before permission and seat reads",
+      "found": true
+    },
+    {
+      "id": "m74.agent-seat-authority-excludes-removed",
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "agent authority excludes removed seats in the database query",
+      "found": true
+    },
+    {
+      "id": "m74.agent-paused-seats-fail-closed",
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "all-paused agent seats fail closed",
+      "found": true
+    },
+    {
+      "id": "m74.checkpoint-signer-permissions-owner-member",
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "checkpoint signer permissions are restricted to owner and member roles",
+      "found": true
+    },
+    {
+      "id": "m74.merged-xmtp-approval-title-never-selected",
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "merged activity selects approval titles only for plaintext rooms",
+      "found": true
+    },
+    {
+      "id": "m74.merged-output-title-transport-recheck",
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "merged output rechecks transport before exposing approval titles",
+      "found": true
+    },
+    {
+      "id": "m74.batched-title-sql-case-per-room",
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "batched SQL redacts approval titles per row room",
+      "found": true
+    },
+    {
+      "id": "m74.batched-output-title-transport-recheck",
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "batched output rechecks row transport before exposing approval titles",
+      "found": true
+    },
+    {
+      "id": "m74.event-wire-projection-safe-fields",
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "activity ingest stores only the fixed safe metadata projection",
+      "found": true
+    },
+    {
+      "id": "m74.event-duplicate-payload-compare-before-idempotent",
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "event id retries dedupe only after exact payload comparison",
+      "found": true
+    },
+    {
+      "id": "m74.event-flush-per-item-before-batch-commit",
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "event writes flush per item before batch commit",
+      "found": true
+    },
+    {
+      "id": "m74.event-integrity-rolls-back-whole-batch",
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "activity integrity conflicts roll back the atomic batch",
+      "found": true
+    },
+    {
+      "id": "m74.helper-authorizes-all-rooms-before-actor-loop",
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "helper room authorization and actor allowlists precede event acceptance",
+      "found": true
+    },
+    {
+      "id": "m74.agent-event-path-before-actor-check",
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "agent event room mismatch is rejected before actor validation",
+      "found": true
+    },
+    {
+      "id": "m74.checkpoint-insert-stores-normalized-signer",
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "checkpoint rows store the verified normalized signer identity",
+      "found": true
+    },
+    {
+      "id": "m74.checkpoint-integrity-rolls-back-before-409",
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "checkpoint insert races roll back before the conflict response",
+      "found": true
+    },
+    {
+      "id": "m74.upload-size-accounting-before-write",
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "path": "backend/app/files/storage.py",
+      "meaning": "upload chunks are accounted and rejected before writing",
+      "found": true
+    },
+    {
+      "id": "m74.upload-baseexception-close-unlink-rethrow",
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "path": "backend/app/files/storage.py",
+      "meaning": "controlled upload failures clean up before rethrowing",
+      "found": true
+    },
+    {
+      "id": "m74.upload-scan-deterministic-no-symlink-children",
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "path": "backend/app/files/storage.py",
+      "meaning": "upload scans are deterministic and skip symlinked files",
+      "found": true
+    },
+    {
+      "id": "m74.safe-child-resolution-errors-failclosed",
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "path": "backend/app/files/storage.py",
+      "meaning": "safe child path resolution fails closed on resolution errors",
+      "found": true
+    },
+    {
+      "id": "m74.roomtext-base64url-mod4-one-rejected",
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "base64url inputs with impossible modulo-four length are rejected",
+      "found": true
+    },
+    {
+      "id": "m74.roomtext-decoded-length-exact",
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "base64url decode requires exact decoded length",
+      "found": true
+    },
+    {
+      "id": "m74.roomtext-utf16-high-surrogate-requires-low",
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "UTF-16 high surrogates must be paired with low surrogates",
+      "found": true
+    },
+    {
+      "id": "m74.roomtext-utf16-lone-low-surrogate-rejected",
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "unpaired UTF-16 low surrogates are rejected",
+      "found": true
+    },
+    {
+      "id": "m74.roomtext-ciphertext-decoded-before-digest",
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "ciphertext bytes are decoded before digest validation",
+      "found": true
+    },
+    {
+      "id": "m74.roomtext-ciphertext-sha256-recomputed-exact",
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "ciphertext digest is recomputed and compared exactly",
+      "found": true
+    },
+    {
+      "id": "m74.roomtext-payload-valid-before-version-kind",
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "payload schema validation precedes version and kind acceptance",
+      "found": true
+    },
+    {
+      "id": "m74.roomtext-version-kind-before-text-exposure",
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "exact frame version and kind gate text exposure",
+      "found": true
+    },
+    {
+      "id": "m74.group-self-removal-malformed-failclosed",
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "path": "workers/xmtp-member/src/groupUpdates.ts",
+      "meaning": "malformed self-removal updates fail closed",
+      "found": true
+    },
+    {
+      "id": "m74.membership-mutation-requires-nonempty-list",
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "path": "workers/xmtp-member/src/groupUpdates.ts",
+      "meaning": "only non-empty membership lists invalidate the cache",
+      "found": true
+    },
+    {
+      "id": "m74.cache-invalidation-active-group-exact",
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "path": "workers/xmtp-member/src/groupUpdates.ts",
+      "meaning": "membership cache invalidation is scoped to the exact active group",
+      "found": true
+    },
+    {
+      "id": "m74.startmember-invalidation-before-terminal-check",
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "cache invalidation precedes the terminal self-removal decision",
+      "found": true
+    },
+    {
+      "id": "m74.refresh-deletes-old-cache-before-roster-fetch",
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "stale cached membership is deleted before roster fetch",
+      "found": true
+    },
+    {
+      "id": "m74.refresh-stale-epoch-returns-empty",
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "stale roster reads cannot resurrect membership after invalidation",
+      "found": true
+    },
+    {
+      "id": "m74.latest-nonempty-refresh-alone-writes-cache",
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "only latest non-empty roster refreshes write the cache",
+      "found": true
+    },
+    {
+      "id": "m74.sender-epoch-recheck-after-presence",
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "sender authorization fails closed across concurrent invalidation",
+      "found": true
+    },
+    {
+      "id": "m74.jsonl-directory-lstat-symlink-rejected",
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "path": "workers/xmtp-member/src/boundedJsonl.ts",
+      "meaning": "bounded JSONL directories reject symlinks and non-directories",
+      "found": true
+    },
+    {
+      "id": "m74.jsonl-mkdir-private-before-validation",
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "path": "workers/xmtp-member/src/boundedJsonl.ts",
+      "meaning": "JSONL directories are created private before validation",
+      "found": true
+    },
+    {
+      "id": "m74.jsonl-chmod-before-append",
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "path": "workers/xmtp-member/src/boundedJsonl.ts",
+      "meaning": "JSONL directories are tightened before record append",
+      "found": true
+    },
+    {
+      "id": "m74.jsonl-write-chain-tail-delete-same-path",
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "path": "workers/xmtp-member/src/boundedJsonl.ts",
+      "meaning": "JSONL writes are serialized per resolved file with same-tail cleanup",
+      "found": true
+    },
+    {
+      "id": "m74.workstreams-query-key-room-scoped",
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useRoomWorkstreams.ts",
+      "meaning": "workstream cache keys are room scoped",
+      "found": true
+    },
+    {
+      "id": "m74.workstreams-initial-settled-immediate-or-cached",
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useRoomWorkstreams.ts",
+      "meaning": "first workstream fetch is immediate only for immediate or cached data",
+      "found": true
+    },
+    {
+      "id": "m74.workstreams-disabled-room-resets-settled",
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useRoomWorkstreams.ts",
+      "meaning": "disabled or missing rooms reset delayed workstream fetching",
+      "found": true
+    },
+    {
+      "id": "m74.workstreams-cached-or-zero-delay-bypasses-timer",
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useRoomWorkstreams.ts",
+      "meaning": "cached immediate or zero-delay workstreams bypass the first-fetch timer",
+      "found": true
+    },
+    {
+      "id": "m74.workstreams-delay-timer-cleaned",
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useRoomWorkstreams.ts",
+      "meaning": "the first workstream fetch timer is cleaned up",
+      "found": true
+    },
+    {
+      "id": "m74.workstreams-query-enabled-conjunction",
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useRoomWorkstreams.ts",
+      "meaning": "workstream fetching requires room feature and settled gates",
+      "found": true
+    },
+    {
+      "id": "m74.workstreams-polling-foreground-no-focus-retry",
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useRoomWorkstreams.ts",
+      "meaning": "workstream polling is foreground-only without focus refetch or implicit retry",
+      "found": true
+    },
+    {
+      "id": "m74.workstreams-sorted-memo-empty-stable",
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useRoomWorkstreams.ts",
+      "meaning": "workstream sorting is memoized with a stable empty fallback",
+      "found": true
+    },
+    {
+      "id": "m74.reply-target-room-scoped",
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
+      "meaning": "reply targets are scoped to their exact room",
+      "found": true
+    },
+    {
+      "id": "m74.hub-message-query-disabled-encrypted",
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
+      "meaning": "encrypted rooms do not query Hub plaintext messages",
+      "found": true
+    },
+    {
+      "id": "m74.hidden-plaintext-search-transport-undefined",
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
+      "meaning": "hidden encrypted plaintext disables the search transport",
+      "found": true
+    },
+    {
+      "id": "m74.open-search-hidden-plaintext-returns",
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
+      "meaning": "hidden encrypted plaintext blocks opening search",
+      "found": true
+    },
+    {
+      "id": "m74.wire-send-uses-stricter-fresh-or-cached-gate",
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
+      "meaning": "wire sends use the stricter fresh or cached revocation gate",
+      "found": true
+    },
+    {
+      "id": "m74.reply-metadata-only-manifest-part",
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
+      "meaning": "reply metadata is sent only with the manifest part",
+      "found": true
+    },
+    {
+      "id": "m74.workstream-ask-only-blocked-or-working",
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "path": "frontend/src/components/room/AssistantWorkstream.tsx",
+      "meaning": "assistant ask actions are limited to blocked or working lanes",
+      "found": true
+    },
+    {
+      "id": "m74.workstream-click-ask-or-open-exact",
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "path": "frontend/src/components/room/AssistantWorkstream.tsx",
+      "meaning": "assistant lane clicks choose ask or open exactly",
+      "found": true
+    },
+    {
+      "id": "m74.workstream-hidden-overflow-first-hidden",
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "path": "frontend/src/components/room/AssistantWorkstream.tsx",
+      "meaning": "assistant overflow opens the first hidden lane",
+      "found": true
+    },
+    {
+      "id": "m74.approval-items-pending-closed-kind",
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "approval items are pending and closed-kind only",
+      "found": true
+    },
+    {
+      "id": "m74.approval-decisions-allsettled-partial-isolation",
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "approval batches isolate per-item success and failure",
+      "found": true
+    },
+    {
+      "id": "m74.approval-batch-identity-before-mutation",
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "approval completion mutates only entries from the same batch",
+      "found": true
+    },
+    {
+      "id": "m74.heartbeat-work-state-enum-closed",
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "path": "workers/xmtp-member/src/workstreamHeartbeat.ts",
+      "meaning": "heartbeat work states are closed",
+      "found": true
+    },
+    {
+      "id": "m74.heartbeat-event-kind-enum-closed",
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "path": "workers/xmtp-member/src/workstreamHeartbeat.ts",
+      "meaning": "heartbeat event kinds are closed",
+      "found": true
+    },
+    {
+      "id": "m74.heartbeat-blocked-copy-requires-blocker",
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "path": "workers/xmtp-member/src/workstreamHeartbeat.ts",
+      "meaning": "blocked heartbeat states require fixed blocker text",
+      "found": true
+    },
+    {
+      "id": "m74.heartbeat-idle-fixed-no-blocker",
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "path": "workers/xmtp-member/src/workstreamHeartbeat.ts",
+      "meaning": "idle heartbeat has fixed copy and no blocker",
+      "found": true
+    },
+    {
+      "id": "m74.heartbeat-control-chars-replaced-except-joiners",
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "path": "workers/xmtp-member/src/workstreamHeartbeat.ts",
+      "meaning": "heartbeat control characters are normalized except meaningful joiners",
+      "found": true
+    },
+    {
+      "id": "m74.heartbeat-invisible-text-null",
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "path": "workers/xmtp-member/src/workstreamHeartbeat.ts",
+      "meaning": "invisible heartbeat text is rejected",
+      "found": true
+    },
+    {
+      "id": "m74.heartbeat-secret-scan-before-truncation",
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "path": "workers/xmtp-member/src/workstreamHeartbeat.ts",
+      "meaning": "secret scanning precedes heartbeat truncation",
+      "found": true
+    },
+    {
+      "id": "m74.heartbeat-truncation-codepoints-not-units",
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "path": "workers/xmtp-member/src/workstreamHeartbeat.ts",
+      "meaning": "heartbeat truncation is by Unicode code point",
+      "found": true
+    },
+    {
+      "id": "m74.heartbeat-post-truncation-secret-rescan",
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "path": "workers/xmtp-member/src/workstreamHeartbeat.ts",
+      "meaning": "heartbeat text is rescanned after truncation",
+      "found": true
+    },
+    {
+      "id": "m74.heartbeat-capability-token-mixed-shape",
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "path": "workers/xmtp-member/src/workstreamHeartbeat.ts",
+      "meaning": "capability token detection uses bounded mixed-shape heuristics",
+      "found": true
+    },
+    {
+      "id": "m74.heartbeat-safe-identifier-secret-scanned",
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "path": "workers/xmtp-member/src/workstreamHeartbeat.ts",
+      "meaning": "heartbeat identifiers are grammar-bound and secret-scanned",
+      "found": true
+    },
+    {
+      "id": "m74.heartbeat-artifact-label-fixed-catalog",
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "path": "workers/xmtp-member/src/workstreamHeartbeat.ts",
+      "meaning": "artifact labels are fixed catalog text",
+      "found": true
+    },
+    {
+      "id": "m74.heartbeat-epoch-seq-positive-integers",
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "path": "workers/xmtp-member/src/workstreamHeartbeat.ts",
+      "meaning": "heartbeat epoch and sequence are positive safe integers",
+      "found": true
+    },
+    {
+      "id": "m74.heartbeat-fingerprint-fixed-safe-fields",
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "path": "workers/xmtp-member/src/workstreamHeartbeat.ts",
+      "meaning": "heartbeat fingerprints contain only fixed safe fields",
+      "found": true
+    },
+    {
+      "id": "m74.inbound-chunk-index-length-bounds",
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
+      "meaning": "inbound chunk index and ciphertext length are bounded",
+      "found": true
+    },
+    {
+      "id": "m74.inbound-ciphertext-copied-before-storage",
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
+      "meaning": "inbound ciphertext is copied before storage",
+      "found": true
+    },
+    {
+      "id": "m74.inbound-global-eviction-count-and-bytes",
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
+      "meaning": "inbound attachment caches are bounded by count and bytes",
+      "found": true
+    },
+    {
+      "id": "m74.cancel-requires-active-sending-controller",
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
+      "meaning": "cancel requires an active sending controller and marks cancelling before abort",
+      "found": true
+    },
+    {
+      "id": "m74.send-terminal-progress-before-rethrow",
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
+      "meaning": "terminal send progress is published before cancellation or failure rethrows",
+      "found": true
+    },
+    {
+      "id": "m74.clear-state-aborts-controllers-before-clear",
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
+      "meaning": "attachment cleanup aborts controllers before clearing state",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -47536,6 +48236,906 @@
     {
       "model": "attachment-crypto-transport-cancel-boundary",
       "invariant": "send cleanup clears the active controller only when the cached outbound object is still the same send",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "invariant": "the approval accept path takes the active-room write lock before the pending queue guard or insertion",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "invariant": "the signed redeem approval path takes the active-room write lock before the pending queue guard or insertion",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "invariant": "agent self-registration takes the active-room write lock before the pending queue guard or insertion",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "invariant": "the pending guard re-reads the invite and rejects a revoked invite before counting queue rows",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "invariant": "the pending guard re-reads the invite and rejects exact expiry before counting queue rows",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "invariant": "a human pending row is inserted only after the member-removal cutoff gate succeeds",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "invariant": "owner approval passes the invite creation time into the membership admission boundary",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "invariant": "the latest member removal is ordered by creation time and then revocation generation",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "invariant": "an invite created at exactly the removal time is too old to readmit that member",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "invariant": "the invite-age cutoff runs before a replacement permission row is added or flushed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "invariant": "PostgreSQL nonce issuance serializes on a signed advisory key derived from action and normalized address",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "invariant": "expired nonce rows are deleted before the live-challenge count is measured",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "invariant": "the nonce cap counts only rows for the same action and address that are unconsumed and unexpired",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "invariant": "each nonce is fresh URL-safe entropy with the fixed bounded challenge lifetime",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "invariant": "verification rejects a nonce unless action resource and normalized address exactly match the stored row",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "invariant": "the recovered signer is compared with the claimed address before any nonce consumption update",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "invariant": "nonce consumption is one conditional unconsumed unexpired update whose rowcount decides success",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "invariant": "a lost nonce consume race is re-read and reported truthfully as replay or expiry",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "invariant": "concurrent first Google logins roll back the loser and converge to the winning human account",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave123b-invite-nonce-removal-race-boundary",
+      "invariant": "registration rejects a username whose casefolded or comparison identity key exceeds the database boundary",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "invariant": "agent activity authority takes the room row lock before reading permission or seat authority",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "invariant": "agent seat authority queries exclude removed seats in SQL",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "invariant": "an agent whose every seat is paused cannot ingest activity",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "invariant": "checkpoint signer permission addresses come only from owner or member rows",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "invariant": "the merged SQL projection selects approval titles only when the room is plaintext",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "invariant": "merged output reapplies the plaintext-room check before exposing an approval title",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "invariant": "the batched SQL projection computes approval title visibility per row room with a CASE expression",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "invariant": "batched output rechecks the row room transport before exposing the SQL title field",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "invariant": "activity events are re-projected through the fixed safe metadata constructor rather than copied wholesale",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "invariant": "an existing event id is accepted as a duplicate only after canonical payload comparison",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "invariant": "each event insert is flushed immediately so id races surface before the atomic batch commit",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "invariant": "an activity insert integrity conflict rolls back the whole batch before returning 409",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "invariant": "helper ingest loads room authority and actor allowlists before the event acceptance loop",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "invariant": "agent ingest rejects a room-path mismatch before evaluating actor authority",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "invariant": "checkpoint persistence stores the verified normalized signer rather than the client-supplied signer text",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "invariant": "a concurrent checkpoint insert race rolls back the atomic batch before conflict is returned",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "invariant": "upload size accounting and limit rejection happen before each chunk write",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "invariant": "every controlled upload exception closes and unlinks the temporary file before rethrowing",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "invariant": "upload reconciliation scans room directories and files deterministically while skipping symlinks",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-activity-upload-zero-plaintext-concurrency-boundary",
+      "invariant": "safe upload child resolution converts filesystem and path-value errors into rejection",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "invariant": "member attachment decoding rejects impossible base64url lengths modulo four before allocation",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "invariant": "member attachment base64url bytes are accepted only when decoded length exactly matches the length calculation",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "invariant": "member attachment text rejects a high surrogate unless a low surrogate immediately follows it",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "invariant": "member attachment text rejects an unpaired low surrogate",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "invariant": "member attachment ciphertext is fully decoded before its digest is recomputed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "invariant": "member attachment control text is hidden unless recomputed ciphertext SHA-256 exactly matches the declared lowercase digest",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "invariant": "member attachment payload schema validation runs before version and kind acceptance",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "invariant": "only an exact v1 encrypted-attachment frame can expose its human text field",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "invariant": "malformed group updates or empty local inbox ids never count as self removal",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "invariant": "cache invalidation treats only non-empty added or removed inbox arrays as membership mutations",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "invariant": "membership invalidation runs only for the exact active physical group id",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "invariant": "the member runtime invalidates membership cache before evaluating whether the update was self removal",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "invariant": "a membership refresh removes any old cache entry before awaiting the untrusted roster read",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "invariant": "a roster read that finishes after invalidation returns an empty set rather than resurrecting membership",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "invariant": "only the latest non-empty roster refresh may populate the membership cache",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "invariant": "group sender authorization re-reads the invalidation epoch after membership presence and fails closed on change",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "invariant": "JSONL appends lstat the containing directory and reject symlinked or non-directory state paths",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "invariant": "JSONL creation uses private directory mode before validating the final directory object",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "invariant": "the JSONL directory is tightened to owner-only permissions before the no-follow record append",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave127d-member-attachment-group-jsonl-boundary",
+      "invariant": "JSONL writes chain per resolved file and remove the chain entry only when it is still the same tail",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "invariant": "assistant workstream cache keys are exactly scoped to the room id",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "invariant": "the first workstream fetch settles immediately only for explicit immediate mode or already cached room data",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "invariant": "disabling the workstream query or losing the room resets the delayed settled state",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "invariant": "cached immediate or zero-delay workstream fetches bypass the delayed first-fetch timer",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "invariant": "the delayed first-fetch timer is cancelled on dependency change or unmount",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "invariant": "workstream network fetching requires a room the feature flag and the settled first-fetch gate together",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "invariant": "workstream polling is foreground-only and does not refetch on focus or retry errors implicitly",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "invariant": "workstream rows are sorted only when data exists and otherwise use a stable empty array",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "invariant": "a remembered reply target is visible only in the exact room that created it",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "invariant": "the Hub plaintext message query is disabled for encrypted rooms",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "invariant": "message search receives no transport at all while encrypted plaintext is hidden",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "invariant": "the room search command returns before opening search while encrypted plaintext is hidden",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "invariant": "the XMTP wire send evaluates fresh and cached revocation gates and uses whichever gate is not clear",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "invariant": "reply reference metadata is attached only to the manifest part and never repeated into chunk frames",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "invariant": "the assistant strip offers the ask action only for blocked or working lanes",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "invariant": "clicking an assistant lane asks only when the lane is askable and a handler exists; otherwise it opens the lane",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "invariant": "the hidden assistant overflow action opens the first hidden lane rather than an arbitrary lane",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "invariant": "approval-center items require pending status and a closed human-or-agent kind",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "invariant": "batched approval decisions use all-settled outcomes so one failure does not rewrite successful decisions as failures",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-workstream-approval-zero-plaintext-boundary",
+      "invariant": "approval submission changes or removes only entries still belonging to the same batch",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "invariant": "workstream heartbeat work states are the closed four-state enum",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "invariant": "workstream heartbeat event kinds are a closed enum ending in processing failure and idle",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "invariant": "blocked heartbeat states carry fixed blocker text while non-blocked states carry null",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "invariant": "the idle heartbeat projection is exactly idle work and phase with no blocker hint",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "invariant": "heartbeat normalization replaces Unicode control characters while preserving only meaningful joiners",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "invariant": "heartbeat text that has no visible non-control character is rejected",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "invariant": "heartbeat text is scanned for secret-like content before bounded truncation",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "invariant": "heartbeat truncation counts Unicode code points rather than UTF-16 code units",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "invariant": "bounded heartbeat text is scanned again after truncation before it can be emitted",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "invariant": "capability-token detection requires bounded length URL-safe shape and at least two character classes",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "invariant": "heartbeat identifiers must match the closed identifier grammar and also survive secret scanning",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "invariant": "heartbeat artifact labels come only from the fixed artifact-kind catalog rather than untrusted input",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "invariant": "heartbeat epoch and sequence are positive safe integers",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "invariant": "heartbeat fingerprints serialize only fixed safe projection fields and the sanitized artifact triple",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "invariant": "inbound chunk ciphertext is rejected unless its index and ciphertext length are inside closed bounds",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "invariant": "accepted inbound chunk ciphertext is copied before entering the reception cache",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "invariant": "inbound attachment caches evict oldest state while either attachment count or total ciphertext bytes exceed their caps",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "invariant": "cancellation is a no-op unless the same outbound send is actively sending, then progress flips before abort",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "invariant": "failed or cancelled attachment sends publish their terminal progress state before rethrowing",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "crossrepo-zeroleak-attachment-cancel-boundary",
+      "invariant": "global attachment cleanup aborts every outbound controller before clearing outbound and progress state",
       "status": "proved",
       "states_explored": 40,
       "transitions_explored": 20,
