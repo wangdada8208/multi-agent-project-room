@@ -156,6 +156,8 @@ export function Composer({
   const offlineSinceRef = useRef<number | null>(navigator.onLine ? null : Date.now());
   const [attachmentPreviewOpen, setAttachmentPreviewOpen] = useState(false);
   const [attachmentSendError, setAttachmentSendError] = useState<string | null>(null);
+  const [composing, setComposing] = useState(false);
+  const [menuDismissedAt, setMenuDismissedAt] = useState<{ text: string; cursor: number } | null>(null);
   const roomKey = roomId ?? "";
   const activeRoomKey = useRef(roomKey);
   const finishSend = (key: string) => {
@@ -182,6 +184,8 @@ export function Composer({
     setPendingAttachment(null);
     setAttachmentPreviewOpen(false);
     setAttachmentSendError(null);
+    setComposing(false);
+    setMenuDismissedAt(null);
     setRecovery(navigator.onLine ? { kind: "none" } : { kind: "offline" });
   }
 
@@ -190,13 +194,15 @@ export function Composer({
     ...onlineAgents.map((name): MentionCandidate => ({ id: name, name, actor: "local", disabled: false })),
     ...pausedAgents.map((name): MentionCandidate => ({ id: name, name, actor: "local", disabled: true })),
   ];
-  const mention = dismissed ? null : parseMentionQuery(text, cursor);
+  const mentionSuppressed = dismissed || (menuDismissedAt !== null && menuDismissedAt.text === text && menuDismissedAt.cursor === cursor);
+  const mention = mentionSuppressed ? null : parseMentionQuery(text, cursor);
   const matches = mention ? filterMentionCandidates(pickerItems, mention.query) : [];
   const selectable = matches.filter((item) => !item.disabled);
   const active = selectable[activeIndex % (selectable.length || 1)];
   const hasPicker = matches.length > 0 && !disabled;
 
-  const actionQuery = commandDismissed ? null : parseComposerActionQuery(text, cursor);
+  const commandSuppressed = commandDismissed || (menuDismissedAt !== null && menuDismissedAt.text === text && menuDismissedAt.cursor === cursor);
+  const actionQuery = commandSuppressed ? null : parseComposerActionQuery(text, cursor);
   const commandMatches = actionQuery ? filterComposerMenuActions(actionQuery.query, intent) : [];
   const activeCommand = commandMatches[commandActiveIndex % (commandMatches.length || 1)];
   const hasCommandMenu = Boolean(actionQuery && commandMatches.length > 0 && !disabled);
@@ -336,6 +342,7 @@ export function Composer({
     setDismissed(false);
     setCommandActiveIndex(0);
     setCommandDismissed(false);
+    setMenuDismissedAt(null);
   };
 
   const syncInputElement = (element: HTMLTextAreaElement) => {
@@ -626,7 +633,7 @@ export function Composer({
                 aria-label={`不再发给 ${recipient.label}`}
                 disabled={disabled}
               >
-                <X size={12} strokeWidth={2} />
+                <X size={13} strokeWidth={2} />
               </button>
             </span>
           ))}
@@ -737,7 +744,9 @@ export function Composer({
           onInput={(event) => syncInputElement(event.currentTarget)}
           onChange={(event) => syncInputElement(event.currentTarget)}
           onPaste={scheduleInputSync}
+          onCompositionStart={() => setComposing(true)}
           onCompositionEnd={(event) => {
+            setComposing(false);
             syncInputElement(event.currentTarget);
             scheduleInputSync();
           }}
@@ -746,6 +755,7 @@ export function Composer({
             setInputState((previous) => previous.cursor === selection ? previous : { ...previous, cursor: selection });
           }}
           onBlur={() => {
+            setComposing(false);
             setDismissed(true);
             setCommandDismissed(true);
           }}
@@ -759,6 +769,7 @@ export function Composer({
             if (hasCommandMenu && e.key === "Escape") {
               e.preventDefault();
               setCommandDismissed(true);
+              setMenuDismissedAt({ text: inputRef.current?.value ?? text, cursor });
               return;
             }
             if (hasCommandMenu && commandMatches.length && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
@@ -781,6 +792,7 @@ export function Composer({
             if (hasPicker && e.key === "Escape") {
               e.preventDefault();
               setDismissed(true);
+              setMenuDismissedAt({ text: inputRef.current?.value ?? text, cursor });
               return;
             }
             if (hasPicker && selectable.length && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
@@ -819,16 +831,16 @@ export function Composer({
         <div className="wb-composer__bar">
           <ComposerAttachmentDock key={roomKey || "roomless"} disabled={disabled || !encrypted} onReady={attachmentReady} triggerRef={attachmentTriggerRef} />
           <button type="button" className="wb-mention-trigger" aria-label="提及成员" onClick={openMentions} disabled={disabled}><PaperIcon name="at" /></button>
-          <div className="composer-intent" role="group" aria-label="选择发送方式" title="Alt+M 切换聊天与交办"
+          <div className="composer-intent" role="radiogroup" aria-label="选择发送方式" title="Alt+M 切换聊天与交办"
             onKeyDown={(event) => {
-              if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+              if (event.key !== "ArrowLeft" && event.key !== "ArrowRight" && event.key !== "Home" && event.key !== "End") return;
               event.preventDefault();
-              const next = event.key === "ArrowLeft" ? "chat" : "handoff";
+              const next: ComposerIntent = event.key === "Home" || event.key === "ArrowLeft" ? "chat" : "handoff";
               setIntent(next);
               event.currentTarget.querySelector<HTMLButtonElement>(`[data-intent="${next}"]`)?.focus();
             }}>
-            <button type="button" data-intent="chat" aria-pressed={intent === "chat"} onClick={() => setIntent("chat")} disabled={disabled}>聊天</button>
-            <button type="button" data-intent="handoff" aria-pressed={intent === "handoff"} onClick={() => setIntent("handoff")} disabled={disabled}>交办</button>
+            <button type="button" role="radio" data-intent="chat" aria-checked={intent === "chat"} onClick={() => setIntent("chat")} disabled={disabled}>聊天</button>
+            <button type="button" role="radio" data-intent="handoff" aria-checked={intent === "handoff"} onClick={() => setIntent("handoff")} disabled={disabled}>交办</button>
           </div>
           <span className="composer-sr-only" role="status" aria-live="polite">当前是{intent === "chat" ? "聊天" : "交办"}方式</span>
           <span className="composer-mode-note">{intent === "handoff" ? "交给助手做" : "只聊天"}</span>

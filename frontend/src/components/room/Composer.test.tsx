@@ -946,3 +946,71 @@ describe("Composer encrypted attachments", () => {
     }
   });
 });
+
+describe("Composer Wave118C keyboard polish", () => {
+  function key118(input: HTMLTextAreaElement, name: string, init: KeyboardEventInit = {}) {
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true, ...init }));
+  }
+  function render118(send = vi.fn(() => true)) {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    act(() => root.render(<Composer disabled={false} onlineAgents={[]} candidates={[
+      { id: "muse", name: "Muse", actor: "cloud", disabled: false },
+    ]} onSend={send} />));
+    const input = host.querySelector<HTMLTextAreaElement>("textarea");
+    if (!input) throw new Error("Missing composer textarea");
+    return { host, root, input, send };
+  }
+  afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+
+  it("stays on the same slash query after Escape until text or cursor changes", async () => {
+    const { host, root, input } = render118();
+    try {
+      typeText(input, "/");
+      expect(host.querySelector(".composer-command-menu")).not.toBeNull();
+      act(() => key118(input, "Escape"));
+      expect(host.querySelector(".composer-command-menu")).toBeNull();
+      // A plain re-render without a text/cursor change must not reopen it.
+      act(() => root.render(<Composer disabled={false} onlineAgents={[]} candidates={[
+        { id: "muse", name: "Muse", actor: "cloud", disabled: false },
+      ]} onSend={vi.fn(() => true)} />));
+      expect(host.querySelector(".composer-command-menu")).toBeNull();
+      typeText(input, "/搜");
+      expect(host.querySelector(".composer-command-menu")).not.toBeNull();
+    } finally { act(() => root.unmount()); host.remove(); }
+  });
+
+  it("exposes intent as a radiogroup and moves with Home/End arrows", async () => {
+    const { host, root, input } = render118();
+    try {
+      const group = host.querySelector('[role="radiogroup"]');
+      expect(group?.getAttribute("aria-label")).toBe("选择发送方式");
+      const chat = host.querySelector<HTMLButtonElement>('[data-intent="chat"]');
+      const handoff = host.querySelector<HTMLButtonElement>('[data-intent="handoff"]');
+      expect(chat?.getAttribute("aria-checked")).toBe("true");
+      expect(handoff?.getAttribute("aria-checked")).toBe("false");
+      expect(input.placeholder).toContain("发消息");
+      act(() => handoff?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true, cancelable: true })));
+      expect(input.placeholder).toContain("发消息");
+      act(() => chat?.dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true, cancelable: true })));
+      expect(input.placeholder).toBe("说清要助手做成什么样…");
+      act(() => handoff?.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true, cancelable: true })));
+      expect(input.placeholder).toContain("发消息，输入 @ 呼叫助手");
+      expect(host.textContent).toContain("当前是聊天方式");
+    } finally { act(() => root.unmount()); host.remove(); }
+  });
+
+  it("does not choose a slash action while IME composition is active", async () => {
+    const { host, root, input, send } = render118();
+    try {
+      typeText(input, "/");
+      const before = input.value;
+      act(() => input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true, cancelable: true })));
+      expect(input.value).toBe(before);
+      expect(send).not.toHaveBeenCalled();
+      expect(host.querySelector(".composer-command-menu")).not.toBeNull();
+    } finally { act(() => root.unmount()); host.remove(); }
+  });
+});

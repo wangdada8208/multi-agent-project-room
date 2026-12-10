@@ -291,6 +291,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
   const [showPassword, setShowPassword] = useState(false);
   const [confirmingReset, setConfirmingReset] = useState(false);
   const [resetConfirmation, setResetConfirmation] = useState("");
+  const [resetError, setResetError] = useState("");
   const [workState, setWorkState] = useState<UnlockWorkState>({ kind: "idle" });
   const [error, setError] = useState("");
   const [passwordError, setPasswordError] = useState("");
@@ -346,6 +347,12 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
     setWaitingDraft("");
     setWorkState({ kind: "idle" });
   }), []);
+
+  useEffect(() => {
+    const currentVisibleError = error || (workState.kind === "failed" ? workState.message : "");
+    if (!currentVisibleError) return;
+    focusInput(passwordInputRef.current);
+  }, [error, workState]);
 
   useEffect(() => {
     if (!confirmingReset) return;
@@ -537,17 +544,24 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
   function cancelReset() {
     setConfirmingReset(false);
     setResetConfirmation("");
+    setResetError("");
     window.setTimeout(() => resetLinkRef.current?.focus({ preventScroll: true }), 0);
   }
 
   function handleReset() {
-    if (resetConfirmation.trim() !== RESET_CONFIRMATION_WORD) return;
+    if (resetConfirmation.trim() !== RESET_CONFIRMATION_WORD) {
+      setResetError(`请先输入「${RESET_CONFIRMATION_WORD}」再确认。`);
+      focusInput(resetInputRef.current);
+      return;
+    }
+    setResetError("");
     resetLocalXmtpIdentity();
     clearFirstUnlockDraft();
     setWaitingDraft("");
     setVaultExists(false);
     setConfirmingReset(false);
     setResetConfirmation("");
+    setResetError("");
     setPassword("");
     setConfirmation("");
     setPasswordError("");
@@ -670,7 +684,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
         )}
 
         {visibleError && (
-          <p className="error-text" role="alert">
+          <p className="error-text" id="xmtp-unlock-general-error" role="alert">
             {visibleError}
           </p>
         )}
@@ -714,17 +728,23 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
                   className="input"
                   type="text"
                   value={resetConfirmation}
-                  onChange={(event) => setResetConfirmation(event.target.value)}
+                  onChange={(event) => {
+                    setResetConfirmation(event.target.value);
+                    if (event.target.value.trim() === RESET_CONFIRMATION_WORD) setResetError("");
+                  }}
                   onKeyDown={(event) => {
                     if (event.key !== "Enter" || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
                     event.preventDefault();
                     handleReset();
                   }}
                   placeholder="重设"
+                  aria-describedby={resetError ? "xmtp-reset-confirm-error" : undefined}
+                  aria-invalid={resetError ? true : undefined}
                   aria-label="输入重设确认"
                   autoComplete="off"
                   disabled={pending}
                 />
+                {resetError && <p className="error-text" id="xmtp-reset-confirm-error" role="alert">{resetError}</p>}
               </div>
               <div className="ui-confirm__actions">
                 <Button variant="secondary" size="sm" onClick={cancelReset}>取消</Button>

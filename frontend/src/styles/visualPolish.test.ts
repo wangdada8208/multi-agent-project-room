@@ -284,3 +284,40 @@ describe("Wave 117C settings, helper, and login polish contracts", () => {
     expect(css).toMatch(/@media \(max-width: 700px\)[\s\S]*?grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)/u);
   });
 });
+
+describe("Wave 118C composer and unlock polish contracts", () => {
+  it("keeps recipient removal, mention chips, and unlock eye at touch floors with negative-margin hit expansion", async () => {
+    const composer = await cssSource("../components/room/Composer.css");
+    expect(composer).toMatch(/\.composer-pill__remove\s*\{[^}]*width:\s*40px;[^}]*height:\s*40px;[^}]*margin:\s*-6px/u);
+    const legacy = await cssSource("../styles-legacy.css");
+    expect(legacy).toMatch(/\.mention-btn\s*\{[^}]*min-height:\s*40px/u);
+    expect(legacy).toMatch(/@media \(max-width:\s*767px\)[\s\S]*?\.mention-btn\s*\{[^}]*min-height:\s*44px/u);
+    expect(legacy).toMatch(/@media \(max-width:\s*767px\)[\s\S]*?\.unlock-eye\s*\{[^}]*width:\s*44px;[^}]*height:\s*44px/u);
+  });
+
+  it("keeps handoff send rectangular while chat send stays a pill and intent uses checked state", async () => {
+    const composer = await cssSource("../components/room/Composer.css");
+    const workspace = await cssSource("../styles-workspace.css");
+    expect(composer).toContain(".wb-composer .wb-send--handoff");
+    expect(workspace).toMatch(/\.wb-composer \.wb-send--handoff\s*\{[^}]*border-radius:\s*10px/u);
+    expect(workspace).toMatch(/\.composer-intent button\[aria-checked="true"\]/u);
+    expect(workspace).toMatch(/\.wb-composer--handoff\s*\{/u);
+    expect(composer).toMatch(/\.wb-composer--handoff \.wb-send--ready/u);
+  });
+
+  it("links unlock errors to fields and marks invalid inputs with the danger token", async () => {
+    const unlock = await cssSource("../components/XmtpUnlock.tsx");
+    const unlockCss = await cssSource("../components/XmtpUnlock.css");
+    expect(unlock).toContain("xmtp-unlock-confirm-error");
+    expect(unlock).toContain("xmtp-unlock-password-error");
+    expect(unlock).toContain("aria-invalid");
+    expect(unlockCss).toMatch(/\.unlock-card \.input\[aria-invalid="true"\][^}]*border-color:\s*var\(--danger\)/u);
+  });
+
+  it("hides the Enter hint on small screens while long mode notes ellipsize instead of wrapping", async () => {
+    const paper = await cssSource("../components/room/RoomPaper.css");
+    const composer = await cssSource("../components/room/Composer.css");
+    expect(paper).toMatch(/@media \(max-width:\s*767px\)[\s\S]*?\.wb-composer__hint\s*\{[^}]*display:\s*none/u);
+    expect(composer).toMatch(/\.composer-mode-note\s*\{[^}]*white-space:\s*nowrap/u);
+  });
+});

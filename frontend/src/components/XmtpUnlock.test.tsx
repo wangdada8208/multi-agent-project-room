@@ -180,6 +180,38 @@ describe("XmtpUnlock", { timeout: 20_000 }, () => {
     expect(onUnlock).not.toHaveBeenCalled();
   });
 
+  it("links mismatch errors to the field and focuses the faulty input (Wave118C)", async () => {
+    await act(async () => {
+      setNativeValue(inputByLabel(host, "设置口令"), goodPassword);
+      setNativeValue(inputByLabel(host, "确认口令"), `${goodPassword} different`);
+    });
+    await act(async () => buttonByText(host, "保存并进入").click());
+    await flush();
+    const confirmation = inputByLabel(host, "确认口令");
+    expect(confirmation.getAttribute("aria-invalid")).toBe("true");
+    expect(confirmation.getAttribute("aria-describedby")).toContain("xmtp-unlock-confirm-error");
+    expect(document.getElementById("xmtp-unlock-confirm-error")?.textContent).toContain("两次输入的口令不一致，请重新输入");
+    expect(document.activeElement).toBe(confirmation);
+  });
+
+  it("focuses the password field after a wrong-password error (Wave118C)", async () => {
+    act(() => root.unmount());
+    await storeEncryptedKey(sampleKey, goodPassword, localStorage, 1000);
+    act(() => {
+      root = createRoot(host);
+      root.render(<XmtpUnlock onUnlock={onUnlock} />);
+    });
+    await act(async () => setNativeValue(inputByLabel(host, "加密口令"), "wrong password"));
+    await act(async () => buttonByText(host, "解锁").click());
+    await waitForUnlockAssertion(() => {
+      expect(host.textContent).toContain("口令不对，请检查大小写后重试，或点下方重设这把房间锁");
+    });
+    const password = inputByLabel(host, "加密口令");
+    expect(password.getAttribute("aria-invalid")).toBe("true");
+    expect(password.getAttribute("aria-describedby")).toContain("xmtp-unlock-password-error");
+    expect(document.activeElement).toBe(password);
+  });
+
   it("creates an encrypted vault and requires the passphrase again after refresh", async () => {
     await act(async () => {
       setNativeValue(inputByLabel(host, "设置口令"), goodPassword);

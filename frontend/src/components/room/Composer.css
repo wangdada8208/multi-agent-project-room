@@ -32,8 +32,9 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 24px;
-  height: 24px;
+  width: 40px;
+  height: 40px;
+  margin: -6px;
   border-radius: 50%;
   color: var(--text-2);
   cursor: pointer;
@@ -285,7 +286,7 @@
   min-width: 64px;
   height: 40px;
   padding: 0 9px;
-  border-radius: var(--r-full);
+  border-radius: 10px;
   box-sizing: border-box;
 }
 
@@ -353,6 +354,25 @@
     width: 68px;
     min-width: 68px;
     height: 44px;
+  }
+}
+
+.wb-composer--handoff .wb-send--ready{box-shadow:var(--key-shadow,var(--ws-shadow-sm))}
+
+.composer-intent button[aria-checked="true"] {
+  background: var(--ws-surface);
+  color: var(--ws-ink-1);
+  box-shadow: var(--ws-shadow-sm);
+}
+
+@media (max-width: 767px) {
+  .wb-composer__bar > .composer-mode-note {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .composer-pill__remove {
+    margin: -6px;
   }
 }
 
