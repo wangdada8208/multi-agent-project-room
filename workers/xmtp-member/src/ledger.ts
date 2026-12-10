@@ -1,9 +1,99 @@
 import { createHash } from "node:crypto";
 import { constants } from "node:fs";
-import { chmod, mkdir, open, readdir, rename, rm, type FileHandle } from "node:fs/promises";
+import { chmod, lstat, mkdir, open, readdir, rename, rm, unlink, type FileHandle } from "node:fs/promises";
 import path from "node:path";
 import { canonicalStringify } from "./canonical.ts";
 import { appendStateFileNoFollow, readStateFileNoFollow, writeTextSecure } from "./secureFile.ts";
+
+type LedgerAppendLockIdentity = { dev: number; ino: number; mtimeMs: number; token: string | null };
+
+const LEDGER_APPEND_LOCK_TOKEN_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const LEDGER_APPEND_LOCK_STALE_MS = 30_000;
+const LEDGER_APPEND_LOCK_WAIT_MS = 5_000;
+const LEDGER_APPEND_LOCK_POLL_MS = 2;
+
+async function ledgerAppendLockIdentity(lockFile: string): Promise<LedgerAppendLockIdentity | null> {
+  const info = await lstat(lockFile).catch(() => null);
+  if (!info) return null;
+  let token: string | null = null;
+  if (info.isFile() && info.size <= 128) {
+    const handle = await open(lockFile, constants.O_RDONLY | constants.O_NOFOLLOW).catch(() => null);
+    if (handle) {
+      try {
+        const opened = await handle.stat();
+        if (opened.isFile() && opened.dev === info.dev && opened.ino === info.ino && opened.mtimeMs === info.mtimeMs && opened.size === info.size) {
+          const text = (await handle.readFile("utf8")).trim();
+          if (LEDGER_APPEND_LOCK_TOKEN_RE.test(text)) token = text;
+        }
+      } catch {
+        token = null;
+      } finally {
+        await handle.close().catch(() => {});
+      }
+    }
+  }
+  return { dev: info.dev, ino: info.ino, mtimeMs: info.mtimeMs, token };
+}
+
+function sameLedgerAppendLock(left: LedgerAppendLockIdentity, right: LedgerAppendLockIdentity): boolean {
+  if (left.token || right.token) return left.token === right.token;
+  return left.dev === right.dev && left.ino === right.ino;
+}
+
+async function removeLedgerAppendLockIfOwned(lockFile: string, owned: LedgerAppendLockIdentity): Promise<void> {
+  const current = await ledgerAppendLockIdentity(lockFile);
+  if (current && sameLedgerAppendLock(current, owned)) await unlink(lockFile).catch(() => {});
+}
+
+async function withLedgerAppendLock<T>(file: string, operation: () => Promise<T>): Promise<T> {
+  const { randomUUID } = await import("node:crypto");
+  const dir = path.dirname(file);
+  await mkdir(dir, { recursive: true, mode: 0o700 });
+  await chmod(dir, 0o700);
+  const lockFile = `${file}.append-lock`;
+  const ownerToken = randomUUID();
+  const startedAt = performance.now();
+  let owned: LedgerAppendLockIdentity | null = null;
+  for (;;) {
+    let handle;
+    try {
+      handle = await open(lockFile, "wx", 0o600);
+    } catch (error) {
+      const code = error && typeof error === "object" && "code" in error ? Reflect.get(error, "code") : undefined;
+      if (code !== "EEXIST") throw error;
+      const before = await ledgerAppendLockIdentity(lockFile);
+      if (!before) continue;
+      if (Date.now() - before.mtimeMs >= LEDGER_APPEND_LOCK_STALE_MS) {
+        const current = await ledgerAppendLockIdentity(lockFile);
+        if (current && current.dev === before.dev && current.ino === before.ino && current.mtimeMs === before.mtimeMs && sameLedgerAppendLock(current, before)) {
+          await unlink(lockFile).catch(() => {});
+        }
+        continue;
+      }
+      if (performance.now() - startedAt >= LEDGER_APPEND_LOCK_WAIT_MS) throw new Error("state_file_append_lock_timeout");
+      await new Promise((resolve) => setTimeout(resolve, LEDGER_APPEND_LOCK_POLL_MS));
+      continue;
+    }
+    try {
+      await handle.writeFile(`${ownerToken}\n`, "utf8");
+      await handle.sync();
+      await handle.close();
+    } catch {
+      await handle.close().catch(() => {});
+      await unlink(lockFile).catch(() => {});
+      throw new Error("state_file_append_lock_timeout");
+    }
+    const identity = await ledgerAppendLockIdentity(lockFile);
+    if (!identity || identity.token !== ownerToken) throw new Error("state_file_append_lock_timeout");
+    owned = identity;
+    break;
+  }
+  try {
+    return await operation();
+  } finally {
+    if (owned) await removeLedgerAppendLockIfOwned(lockFile, owned);
+  }
+}
 
 export type LedgerKind =
   | "sender_dropped"
@@ -272,8 +362,7 @@ async function discardUncommittedJsonlTail(file: string): Promise<void> {
   }
 }
 
-async function appendChained(file: string, entry: LedgerEntry, options: ResolvedAppendLedgerOptions): Promise<void> {
-  await cleanupLedgerCompactionArtifacts(file);
+async function appendChainedLocked(file: string, entry: LedgerEntry, options: ResolvedAppendLedgerOptions): Promise<void> {
   await discardUncommittedJsonlTail(file);
   let prev = await lastChainedEntry(file);
   if (prev.chainedEntries + 1 > options.maxEntries) {
@@ -298,6 +387,14 @@ async function appendChained(file: string, entry: LedgerEntry, options: Resolved
   await chmod(dir, 0o700);
   await appendStateFileNoFollow(file, JSON.stringify(chained) + "\n");
 }
+
+async function appendChained(file: string, entry: LedgerEntry, options: ResolvedAppendLedgerOptions): Promise<void> {
+  await cleanupLedgerCompactionArtifacts(file);
+  let prev = await lastChainedEntry(file);
+  void prev;
+  await withLedgerAppendLock(file, () => appendChainedLocked(file, entry, options));
+}
+
 
 function chainedFields(entry: LedgerEntry): entry is LedgerEntry & { seq: number; prev_hash: string; entry_hash: string } {
   return Number.isInteger(entry.seq) && typeof entry.prev_hash === "string" && typeof entry.entry_hash === "string";
