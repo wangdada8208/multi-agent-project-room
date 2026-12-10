@@ -26398,6 +26398,706 @@
       "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
       "meaning": "revocation polling is encrypted-only bounded and non-retrying",
       "found": true
+    },
+    {
+      "id": "m79.frontend.useroomdata",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "frontend/src/hooks/room/useRoomData.ts",
+      "meaning": "useRoomData guards the frontend-state-guard boundary (B001)",
+      "found": true
+    },
+    {
+      "id": "m79.frontend.result",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "frontend/src/hooks/room/useInviteFlow.ts",
+      "meaning": "result guards the frontend-state-guard boundary (B002)",
+      "found": true
+    },
+    {
+      "id": "m79.discover.parsedetectedassistants",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "frontend/src/lib/detectedAssistants.ts",
+      "meaning": "parseDetectedAssistants guards the discovery/join boundary (B003)",
+      "found": true
+    },
+    {
+      "id": "m79.a2a.register",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "backend/app/a2a/discovery.py",
+      "meaning": "register guards the a2a/task/wakeup/ws boundary (B004)",
+      "found": true
+    },
+    {
+      "id": "m79.discover.entryparts",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "frontend/src/lib/detectedAssistants.ts",
+      "meaning": "entryParts guards the discovery/join boundary (B005)",
+      "found": true
+    },
+    {
+      "id": "m79.workergu.loadgoogleaccesstoken",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "workers/xmtp-member/src/connectors/googleCredential.ts",
+      "meaning": "loadGoogleAccessToken guards the worker-guard boundary (B006)",
+      "found": true
+    },
+    {
+      "id": "m79.consent.ownerfetch",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "frontend/src/lib/ownerConsole.ts",
+      "meaning": "ownerFetch guards the consent/grant boundary (B007)",
+      "found": true
+    },
+    {
+      "id": "m79.consent.body",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "frontend/src/lib/ownerConsole.ts",
+      "meaning": "body guards the consent/grant boundary (B008)",
+      "found": true
+    },
+    {
+      "id": "m79.workergu.homepath",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "workers/xmtp-member/src/personalAgents/types.ts",
+      "meaning": "homePath guards the worker-guard boundary (B009)",
+      "found": true
+    },
+    {
+      "id": "m79.workergu.readgooglecredentials",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "workers/xmtp-member/src/connectors/googleCredential.ts",
+      "meaning": "readGoogleCredentials guards the worker-guard boundary (B010)",
+      "found": true
+    },
+    {
+      "id": "m79.frontend.list",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "frontend/src/hooks/agents/useLocalAgents.ts",
+      "meaning": "list guards the frontend-state-guard boundary (B011)",
+      "found": true
+    },
+    {
+      "id": "m79.frontend.evaluatenotificationpayloa",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "frontend/src/hooks/useNotification.ts",
+      "meaning": "evaluateNotificationPayloads guards the frontend-state-guard boundary (B012)",
+      "found": true
+    },
+    {
+      "id": "m79.frontend.parseglobalapprovalredempt",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "frontend/src/lib/api/approvals.ts",
+      "meaning": "parseGlobalApprovalRedemption guards the frontend-state-guard boundary (B013)",
+      "found": true
+    },
+    {
+      "id": "m79.frontend.loginwithgoogle",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "frontend/src/lib/api/auth.ts",
+      "meaning": "loginWithGoogle guards the frontend-state-guard boundary (B014)",
+      "found": true
+    },
+    {
+      "id": "m79.a2a.handle-chat",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "handle_chat guards the a2a/task/wakeup/ws boundary (B015)",
+      "found": true
+    },
+    {
+      "id": "m79.frontend.useroomworkspace",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
+      "meaning": "useRoomWorkspace guards the frontend-state-guard boundary (B016)",
+      "found": true
+    },
+    {
+      "id": "m79.membersh.room-bootstrap",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "room_bootstrap guards the membership-read-boundary boundary (B017)",
+      "found": true
+    },
+    {
+      "id": "m79.workergu.buildrawmessage",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailSend.ts",
+      "meaning": "buildRawMessage guards the worker-guard boundary (B018)",
+      "found": true
+    },
+    {
+      "id": "m79.e2ee.decryptstoredchunkedxmtpat",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "decryptStoredChunkedXmtpAttachment guards the E2EE/crypto boundary (B019)",
+      "found": true
+    },
+    {
+      "id": "\\",
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "isOverflowMarker guards the ledger/revocation-integrity boundary (B020)",
+      "found": true
+    },
+    {
+      "id": "m79.consent.useremotemcptokens",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "frontend/src/hooks/agents/useRemoteMcpTokens.ts",
+      "meaning": "useRemoteMcpTokens keeps the full secret in hook memory only, never persisted (B021)",
+      "found": true
+    },
+    {
+      "id": "m79.discover.dir",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "dir (const/block in cliJoin) guards the discovery/join boundary (B022)",
+      "found": true
+    },
+    {
+      "id": "m79.invite.redeem-room-invite",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "redeem_room_invite guards the invite/redeem boundary (B023)",
+      "found": true
+    },
+    {
+      "id": "\\",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "encryptChunkedXmtpAttachment guards the E2EE/crypto boundary (B024)",
+      "found": true
+    },
+    {
+      "id": "m79.workergu.seatenv",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "seatEnv guards the worker-guard boundary (B025)",
+      "found": true
+    },
+    {
+      "id": "m79.auth.issue-nonce",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "issue_nonce guards the auth/nonce/session boundary (B026)",
+      "found": true
+    },
+    {
+      "id": "m79.auth.postsessionrevocation",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "frontend/src/stores/authStore.ts",
+      "meaning": "postSessionRevocation guards the auth/nonce/session boundary (B027)",
+      "found": true
+    },
+    {
+      "id": "m79.a2a.guarded",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "guarded (const/block in http_protocol) guards the a2a/task/wakeup/ws boundary (B028)",
+      "found": true
+    },
+    {
+      "id": "m79.a2a.entry",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "entry (const/block in http_protocol) guards the a2a/task/wakeup/ws boundary (B029)",
+      "found": true
+    },
+    {
+      "id": "m79.workergu.sendtoconversation",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "sendToConversation guards the worker-guard boundary (B030)",
+      "found": true
+    },
+    {
+      "id": "m79.frontend.ononline",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "frontend/src/hooks/room/useRoomChecklist.ts",
+      "meaning": "onOnline guards the frontend-state-guard boundary (B031)",
+      "found": true
+    },
+    {
+      "id": "m79.workergu.startmanagedseatlease",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "workers/xmtp-member/src/runtime/process.ts",
+      "meaning": "startManagedSeatLease guards the worker-guard boundary (B032)",
+      "found": true
+    },
+    {
+      "id": "m79.e2ee.readchunkedattachmentmanif",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "readChunkedAttachmentManifest guards the E2EE/crypto boundary (B033)",
+      "found": true
+    },
+    {
+      "id": "m79.ssrf.validate-agent-card-url",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "validate_agent_card_url guards the SSRF/URL-egress boundary (B034)",
+      "found": true
+    },
+    {
+      "id": "m79.frontend.usepermissionsmembership",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "frontend/src/components/panels/usePermissionsMembership.ts",
+      "meaning": "usePermissionsMembership guards the frontend-state-guard boundary (B035)",
+      "found": true
+    },
+    {
+      "id": "\\",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "probe (const/block in up) guards the discovery/join boundary (B036)",
+      "found": true
+    },
+    {
+      "id": "m79.frontend.tick",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "frontend/src/hooks/room/useGroupSync.ts",
+      "meaning": "tick (const/block in useGroupSync) guards the frontend-state-guard boundary (B037)",
+      "found": true
+    },
+    {
+      "id": "\\",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "names (const/block in roomInbox) guards the ledger/revocation-integrity boundary (B038)",
+      "found": true
+    },
+    {
+      "id": "m79.auth.require-signed-nonce",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "require_signed_nonce guards the auth/nonce/session boundary (B039)",
+      "found": true
+    },
+    {
+      "id": "m79.consent.validoptionaltime",
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "validOptionalTime guards the consent/grant boundary (B040)",
+      "found": true
+    },
+    {
+      "id": "\\",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "rotatePairingToken guards the helper/seat/pairing boundary (B041)",
+      "found": true
+    },
+    {
+      "id": "m79.a2a.on-list-tasks",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "on_list_tasks guards the a2a/task/wakeup/ws boundary (B042)",
+      "found": true
+    },
+    {
+      "id": "m79.membersh.load-decision-state",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "_load_decision_state guards the membership-read-boundary boundary (B043)",
+      "found": true
+    },
+    {
+      "id": "m79.config.reconcile-orphan-files",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "backend/app/core/retention.py",
+      "meaning": "reconcile_orphan_files guards the config/db/observability boundary (B044)",
+      "found": true
+    },
+    {
+      "id": "\\",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "collect guards the worker-guard boundary (B045)",
+      "found": true
+    },
+    {
+      "id": "m79.discover.runclicommand",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "runCliCommand guards the discovery/join boundary (B046)",
+      "found": true
+    },
+    {
+      "id": "m79.frontend.humans",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
+      "meaning": "humans (const/block in useRoomWorkspace) guards the frontend-state-guard boundary (B047)",
+      "found": true
+    },
+    {
+      "id": "m79.invite.accept-room-invite",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "accept_room_invite guards the invite/redeem boundary (B048)",
+      "found": true
+    },
+    {
+      "id": "m79.a2a.scan",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "_scan guards the a2a/task/wakeup/ws boundary (B049)",
+      "found": true
+    },
+    {
+      "id": "m79.workergu.readandscrubhash",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "workers/xmtp-member/src/helper/page/scriptActions.ts",
+      "meaning": "readAndScrubHash guards the worker-guard boundary (B050)",
+      "found": true
+    },
+    {
+      "id": "\\",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkFormat.ts",
+      "meaning": "validateManifestRecord guards the E2EE/crypto boundary (B051)",
+      "found": true
+    },
+    {
+      "id": "\\",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "openEncryptedDraft guards the E2EE/crypto boundary (B052)",
+      "found": true
+    },
+    {
+      "id": "m79.e2ee.encryptxmtpattachment",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "frontend/src/lib/xmtpAttachments.ts",
+      "meaning": "encryptXmtpAttachment guards the E2EE/crypto boundary (B053)",
+      "found": true
+    },
+    {
+      "id": "m79.ledger.loadorcreateinboxkey",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "loadOrCreateInboxKey guards the ledger/revocation-integrity boundary (B054)",
+      "found": true
+    },
+    {
+      "id": "m79.invite.agent-register-status",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "backend/app/api/invites_agent.py",
+      "meaning": "agent_register_status guards the invite/redeem boundary (B055)",
+      "found": true
+    },
+    {
+      "id": "m79.e2ee.sendoutboundchunkedattachm",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
+      "meaning": "sendOutboundChunkedAttachment guards the E2EE/crypto boundary (B056)",
+      "found": true
+    },
+    {
+      "id": "m79.discover.setlocalseatmode",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "frontend/src/lib/localHelper.ts",
+      "meaning": "setLocalSeatMode guards the discovery/join boundary (B057)",
+      "found": true
+    },
+    {
+      "id": "m79.workergu.allocate-room-sequences",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "backend/app/chat/models.py",
+      "meaning": "allocate_room_sequences guards the worker-guard boundary (B058)",
+      "found": true
+    },
+    {
+      "id": "m79.membersh.ingest-one-checkpoint",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "_ingest_one_checkpoint guards the membership-read-boundary boundary (B059)",
+      "found": true
+    },
+    {
+      "id": "m79.helper.issue-join-ticket",
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "path": "backend/app/helper/service_pairing.py",
+      "meaning": "issue_join_ticket guards the helper/seat/pairing boundary (B060)",
+      "found": true
+    },
+    {
+      "id": "m79.workergu.failures",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "failures (const/block in triggers) guards the worker-guard boundary (B061)",
+      "found": true
+    },
+    {
+      "id": "m79.invite.issue-invitation",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "issue_invitation guards the invite/redeem boundary (B062)",
+      "found": true
+    },
+    {
+      "id": "m79.e2ee.encryptmanifest",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkFormat.ts",
+      "meaning": "encryptManifest guards the E2EE/crypto boundary (B063)",
+      "found": true
+    },
+    {
+      "id": "m79.a2a.on-message-send",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "on_message_send guards the a2a/task/wakeup/ws boundary (B064)",
+      "found": true
+    },
+    {
+      "id": "m79.a2a.validate-loaded-task",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "_validate_loaded_task guards the a2a/task/wakeup/ws boundary (B065)",
+      "found": true
+    },
+    {
+      "id": "m79.a2a.init",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "backend/app/chat/pg_wakeup.py",
+      "meaning": "__init__ guards the a2a/task/wakeup/ws boundary (B066)",
+      "found": true
+    },
+    {
+      "id": "m79.auth.issue-ws-ticket",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "issue_ws_ticket guards the auth/nonce/session boundary (B067)",
+      "found": true
+    },
+    {
+      "id": "m79.auth.change-password",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "change_password guards the auth/nonce/session boundary (B068)",
+      "found": true
+    },
+    {
+      "id": "m79.frontend.useapprovaldecisionqueue",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "useApprovalDecisionQueue guards the frontend-state-guard boundary (B069)",
+      "found": true
+    },
+    {
+      "id": "m79.e2ee.encryptpayloadchunks",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "frontend/src/lib/xmtpAttachments.ts",
+      "meaning": "encryptPayloadChunks guards the E2EE/crypto boundary (B070)",
+      "found": true
+    },
+    {
+      "id": "m79.ratelimi.check-rate-limit-async",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "_check_rate_limit_async guards the rate-limit/quota boundary (B071)",
+      "found": true
+    },
+    {
+      "id": "m79.ratelimi.check-rate-limit-sync",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "backend/app/auth/rate_limit_adapters.py",
+      "meaning": "_check_rate_limit_sync guards the rate-limit/quota boundary (B072)",
+      "found": true
+    },
+    {
+      "id": "m79.auth.login-with-google",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "login_with_google guards the auth/nonce/session boundary (B073)",
+      "found": true
+    },
+    {
+      "id": "m79.a2a.resume",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "resume guards the a2a/task/wakeup/ws boundary (B074)",
+      "found": true
+    },
+    {
+      "id": "m79.auth.decode-access-token",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "decode_access_token guards the auth/nonce/session boundary (B075)",
+      "found": true
+    },
+    {
+      "id": "m79.consent.executionblocked",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "workers/xmtp-member/src/runtime/consentRuntime.ts",
+      "meaning": "executionBlocked guards the consent/grant boundary (B076)",
+      "found": true
+    },
+    {
+      "id": "\\",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "frontend/src/lib/xmtp/attachmentMessages.ts",
+      "meaning": "validateTransfer guards the E2EE/crypto boundary (B077)",
+      "found": true
+    },
+    {
+      "id": "\\",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "frontend/src/stores/chatStore.ts",
+      "meaning": "sanitizeTaskPatch guards the frontend-state-guard boundary (B078)",
+      "found": true
+    },
+    {
+      "id": "m79.invite.agent-register",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "backend/app/api/invites_agent.py",
+      "meaning": "_agent_register guards the invite/redeem boundary (B079)",
+      "found": true
+    },
+    {
+      "id": "m79.workergu.raw",
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "raw guards the worker-guard boundary (B080)",
+      "found": true
+    },
+    {
+      "id": "m79.config.validate-production-secret",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "backend/app/config.py",
+      "meaning": "validate_production_secrets guards the config/db/observability boundary (B081)",
+      "found": true
+    },
+    {
+      "id": "\\",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "decodeEnvelope guards the ledger/revocation-integrity boundary (B082)",
+      "found": true
+    },
+    {
+      "id": "m79.a2a.require-dialogue-room-role",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "_require_dialogue_room_role guards the a2a/task/wakeup/ws boundary (B083)",
+      "found": true
+    },
+    {
+      "id": "m79.membersh.decide-approval",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "decide_approval guards the membership-read-boundary boundary (B084)",
+      "found": true
+    },
+    {
+      "id": "m79.helper.issue-local-helper-session",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "backend/app/helper/service_pairing.py",
+      "meaning": "issue_local_helper_session guards the helper/seat/pairing boundary (B085)",
+      "found": true
+    },
+    {
+      "id": "\\",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "post guards the helper/seat/pairing boundary (B086)",
+      "found": true
+    },
+    {
+      "id": "\\",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "frontend/src/lib/encryptedRoomChecklist.ts",
+      "meaning": "loadEncryptedRoomChecklist guards the E2EE/crypto boundary (B087)",
+      "found": true
+    },
+    {
+      "id": "m79.auth.verify-google-id-token",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "verify_google_id_token guards the auth/nonce/session boundary (B088)",
+      "found": true
+    },
+    {
+      "id": "m79.frontend.withxmtpdeadline",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "frontend/src/hooks/room/useXmtpSession.ts",
+      "meaning": "withXmtpDeadline guards the frontend-state-guard boundary (B089)",
+      "found": true
+    },
+    {
+      "id": "m79.discover.executerevocationintent",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "frontend/src/lib/seatGroupSync.ts",
+      "meaning": "executeRevocationIntent guards the discovery/join boundary (B090)",
+      "found": true
+    },
+    {
+      "id": "m79.a2a.stop",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "stop guards the a2a/task/wakeup/ws boundary (B091)",
+      "found": true
+    },
+    {
+      "id": "m79.helper.get-or-create-agent-user",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "backend/app/helper/service_common.py",
+      "meaning": "_get_or_create_agent_user guards the helper/seat/pairing boundary (B092)",
+      "found": true
+    },
+    {
+      "id": "m79.a2a.broadcast",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "broadcast guards the a2a/task/wakeup/ws boundary (B093)",
+      "found": true
+    },
+    {
+      "id": "m79.workergu.flushoutbox",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "flushOutbox guards the worker-guard boundary (B094)",
+      "found": true
+    },
+    {
+      "id": "m79.consent.approveconsent",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "approveConsent guards the consent/grant boundary (B095)",
+      "found": true
+    },
+    {
+      "id": "m79.workergu.signedproof",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "signedProof guards the worker-guard boundary (B096)",
+      "found": true
+    },
+    {
+      "id": "\\",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "restoreInbox guards the worker-guard boundary (B097)",
+      "found": true
+    },
+    {
+      "id": "m79.workergu.dispatchtext",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "dispatchText guards the worker-guard boundary (B098)",
+      "found": true
+    },
+    {
+      "id": "\\",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
+      "meaning": "registerOutboundChunkedAttachment guards the E2EE/crypto boundary (B099)",
+      "found": true
+    },
+    {
+      "id": "m79.ratelimi.acquire",
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "acquire guards the rate-limit/quota boundary (B100)",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -55664,6 +56364,906 @@
     {
       "model": "wave135a-frontend-theme-navigation-lock-boundary",
       "invariant": "revocation polling is enabled only for ready encrypted rooms uses bounded freshness intervals foreground-only polling and no retry loop",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "invariant": "B001 frontend-state-guard boundary for useRoomData: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "invariant": "B002 frontend-state-guard boundary for result: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "invariant": "B003 discovery/join boundary for parseDetectedAssistants: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "invariant": "B004 a2a/task/wakeup/ws boundary for register: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "invariant": "B005 discovery/join boundary for entryParts: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "invariant": "B006 worker-guard boundary for loadGoogleAccessToken: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "invariant": "B007 consent/grant boundary for ownerFetch: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "invariant": "B008 consent/grant boundary for body: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "invariant": "B009 worker-guard boundary for homePath: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "invariant": "B010 worker-guard boundary for readGoogleCredentials: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "invariant": "B011 frontend-state-guard boundary for list: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "invariant": "B012 frontend-state-guard boundary for evaluateNotificationPayloads: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "invariant": "B013 frontend-state-guard boundary for parseGlobalApprovalRedemption: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "invariant": "B014 frontend-state-guard boundary for loginWithGoogle: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "invariant": "B015 a2a/task/wakeup/ws boundary for handle_chat: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "invariant": "B016 frontend-state-guard boundary for useRoomWorkspace: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "invariant": "B017 membership-read-boundary boundary for room_bootstrap: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "invariant": "B018 worker-guard boundary for buildRawMessage: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "invariant": "B019 E2EE/crypto boundary for decryptStoredChunkedXmtpAttachment: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-frontend-discovery-state-boundary",
+      "invariant": "B020 ledger/revocation-integrity boundary for isOverflowMarker: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "invariant": "B021 consent/grant boundary for useRemoteMcpTokens: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "invariant": "B022 discovery/join boundary for dir (const/block in cliJoin): the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "invariant": "B023 invite/redeem boundary for redeem_room_invite: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "invariant": "B024 E2EE/crypto boundary for encryptChunkedXmtpAttachment: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "invariant": "B025 worker-guard boundary for seatEnv: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "invariant": "B026 auth/nonce/session boundary for issue_nonce: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "invariant": "B027 auth/nonce/session boundary for postSessionRevocation: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "invariant": "B028 a2a/task/wakeup/ws boundary for guarded (const/block in http_protocol): the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "invariant": "B029 a2a/task/wakeup/ws boundary for entry (const/block in http_protocol): the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "invariant": "B030 worker-guard boundary for sendToConversation: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "invariant": "B031 frontend-state-guard boundary for onOnline: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "invariant": "B032 worker-guard boundary for startManagedSeatLease: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "invariant": "B033 E2EE/crypto boundary for readChunkedAttachmentManifest: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "invariant": "B034 SSRF/URL-egress boundary for validate_agent_card_url: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "invariant": "B035 frontend-state-guard boundary for usePermissionsMembership: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "invariant": "B036 discovery/join boundary for probe (const/block in up): the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "invariant": "B037 frontend-state-guard boundary for tick (const/block in useGroupSync): the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "invariant": "B038 ledger/revocation-integrity boundary for names (const/block in roomInbox): the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "invariant": "B039 auth/nonce/session boundary for require_signed_nonce: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-backend-a2a-auth-boundary",
+      "invariant": "B040 consent/grant boundary for validOptionalTime: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "invariant": "B041 helper/seat/pairing boundary for rotatePairingToken: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "invariant": "B042 a2a/task/wakeup/ws boundary for on_list_tasks: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "invariant": "B043 membership-read-boundary boundary for _load_decision_state: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "invariant": "B044 config/db/observability boundary for reconcile_orphan_files: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "invariant": "B045 worker-guard boundary for collect: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "invariant": "B046 discovery/join boundary for runCliCommand: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "invariant": "B047 frontend-state-guard boundary for humans (const/block in useRoomWorkspace): the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "invariant": "B048 invite/redeem boundary for accept_room_invite: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "invariant": "B049 a2a/task/wakeup/ws boundary for _scan: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "invariant": "B050 worker-guard boundary for readAndScrubHash: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "invariant": "B051 E2EE/crypto boundary for validateManifestRecord: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "invariant": "B052 E2EE/crypto boundary for openEncryptedDraft: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "invariant": "B053 E2EE/crypto boundary for encryptXmtpAttachment: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "invariant": "B054 ledger/revocation-integrity boundary for loadOrCreateInboxKey: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "invariant": "B055 invite/redeem boundary for agent_register_status: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "invariant": "B056 E2EE/crypto boundary for sendOutboundChunkedAttachment: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "invariant": "B057 discovery/join boundary for setLocalSeatMode: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "invariant": "B058 worker-guard boundary for allocate_room_sequences: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "invariant": "B059 membership-read-boundary boundary for _ingest_one_checkpoint: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-e2ee-ledger-consent-boundary",
+      "invariant": "B060 helper/seat/pairing boundary for issue_join_ticket: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "invariant": "B061 worker-guard boundary for failures (const/block in triggers): the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "invariant": "B062 invite/redeem boundary for issue_invitation: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "invariant": "B063 E2EE/crypto boundary for encryptManifest: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "invariant": "B064 a2a/task/wakeup/ws boundary for on_message_send: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "invariant": "B065 a2a/task/wakeup/ws boundary for _validate_loaded_task: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "invariant": "B066 a2a/task/wakeup/ws boundary for __init__: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "invariant": "B067 auth/nonce/session boundary for issue_ws_ticket: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "invariant": "B068 auth/nonce/session boundary for change_password: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "invariant": "B069 frontend-state-guard boundary for useApprovalDecisionQueue: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "invariant": "B070 E2EE/crypto boundary for encryptPayloadChunks: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "invariant": "B071 rate-limit/quota boundary for _check_rate_limit_async: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "invariant": "B072 rate-limit/quota boundary for _check_rate_limit_sync: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "invariant": "B073 auth/nonce/session boundary for login_with_google: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "invariant": "B074 a2a/task/wakeup/ws boundary for resume: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "invariant": "B075 auth/nonce/session boundary for decode_access_token: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "invariant": "B076 consent/grant boundary for executionBlocked: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "invariant": "B077 E2EE/crypto boundary for validateTransfer: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "invariant": "B078 frontend-state-guard boundary for sanitizeTaskPatch: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "invariant": "B079 invite/redeem boundary for _agent_register: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-helper-worker-discovery-boundary",
+      "invariant": "B080 worker-guard boundary for raw: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "invariant": "B081 config/db/observability boundary for validate_production_secrets: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "invariant": "B082 ledger/revocation-integrity boundary for decodeEnvelope: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "invariant": "B083 a2a/task/wakeup/ws boundary for _require_dialogue_room_role: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "invariant": "B084 membership-read-boundary boundary for decide_approval: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "invariant": "B085 helper/seat/pairing boundary for issue_local_helper_session: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "invariant": "B086 helper/seat/pairing boundary for post: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "invariant": "B087 E2EE/crypto boundary for loadEncryptedRoomChecklist: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "invariant": "B088 auth/nonce/session boundary for verify_google_id_token: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "invariant": "B089 frontend-state-guard boundary for withXmtpDeadline: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "invariant": "B090 discovery/join boundary for executeRevocationIntent: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "invariant": "B091 a2a/task/wakeup/ws boundary for stop: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "invariant": "B092 helper/seat/pairing boundary for _get_or_create_agent_user: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "invariant": "B093 a2a/task/wakeup/ws boundary for broadcast: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "invariant": "B094 worker-guard boundary for flushOutbox: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "invariant": "B095 consent/grant boundary for approveConsent: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "invariant": "B096 worker-guard boundary for signedProof: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "invariant": "B097 worker-guard boundary for restoreInbox: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "invariant": "B098 worker-guard boundary for dispatchText: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "invariant": "B099 E2EE/crypto boundary for registerOutboundChunkedAttachment: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave136a-crossrepo-auth-quota-boundary",
+      "invariant": "B100 rate-limit/quota boundary for acquire: the anchored production guard fails closed so the modeled boundary stays closed",
       "status": "proved",
       "states_explored": 40,
       "transitions_explored": 20,
