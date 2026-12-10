@@ -76,7 +76,11 @@ export class GroupMemberCache {
     if (!opts.forceRefresh && entry && Date.now() - entry.at < this.ttlMs) {
       if (entry.members.has(sender)) return true;
     }
-    const fresh = await this.refresh(key, group);
+    // wave132d P1-1：stale-grace 只适用于「快照取于 TTL 内」的旧条目；在刷新
+    // 同步段（无 await）内先判定过期并丢弃，避免过期条目走冷路径后被误恢复。
+    const staleSnapshot = entry && Date.now() - entry.at < this.ttlMs ? entry : undefined;
+    if (this.cache.get(key) === entry && !staleSnapshot) this.cache.delete(key);
+    const fresh = await this.refresh(key, group, !opts.forceRefresh && staleSnapshot !== undefined);
     return fresh.has(sender);
   }
 
@@ -95,8 +99,8 @@ export class GroupMemberCache {
     return this.cache.size;
   }
 
-  private async refresh(key: string, group: GroupLike): Promise<Set<string>> {
-    const version = {};
+  private async refresh(key: string, group: GroupLike, allowStaleOnFailure = true): Promise<Set<string>> {
+    const version: { allowStaleOnFailure: boolean } = { allowStaleOnFailure };
     this.refreshVersions.set(key, version);
     try {
       return await this.refreshNow(key, group, version);
@@ -107,24 +111,44 @@ export class GroupMemberCache {
 
   private async refreshNow(key: string, group: GroupLike, version: object): Promise<Set<string>> {
     const gen = this.epoch(key);
+    const stale = this.cache.get(key);
+    const staleOk = (version as { allowStaleOnFailure?: boolean }).allowStaleOnFailure !== false;
     if (this.cache.has(key)) this.cache.delete(key);
     let members = new Set<string>();
+    let fetchFailed = false;
     try {
       members = parseGroupMembers(await group.members?.());
     } catch {
-      return members;
+      fetchFailed = true;
+      // wave132d P1-1：拉取失败时恢复未过期旧条目并缩短有效期（stale-grace 半轮 TTL）：
+      // 已授权成员不在瞬时抖动中当场失权，也不会被无限续命。纪元在 catch 内同步复核
+      // （catch 到下方纪元闸门之间无 await，不存在被中途失效插入的窗口）；
+      // forceRefresh（撤销复核）不走此路，仍须新鲜结果才授权。
+      if (staleOk && stale && this.epoch(key) === gen) {
+        members = stale.members;
+        this.restoreStaleOnFailure(key, stale, version);
+      }
     }
     if (this.epoch(key) === gen) {
       if (this.refreshVersions.get(key) === version && members.size > 0) {
-        if (this.cache.has(key)) this.cache.delete(key);
+        if (!fetchFailed) { if (this.cache.has(key)) this.cache.delete(key);
         this.cache.set(key, { at: Date.now(), members });
         while (this.cache.size > this.maxGroups) {
           this.cache.delete(this.cache.keys().next().value as string);
-        }
+        } }
       }
       return members;
     }
     return new Set<string>();
+  }
+
+  /** 拉取失败时以半轮 TTL 的 grace 恢复未过期旧条目；过期或版本已旧则不恢复。 */
+  private restoreStaleOnFailure(key: string, stale: { at: number; members: Set<string> }, version: object): void {
+    if (Date.now() - stale.at >= this.ttlMs) return;
+    if (this.refreshVersions.get(key) !== version) return;
+    const graceAt = Math.min(stale.at + this.ttlMs, Date.now() + this.ttlMs / 2) - this.ttlMs;
+    this.cache.set(key, { at: graceAt, members: stale.members });
+    while (this.cache.size > this.maxGroups) this.cache.delete(this.cache.keys().next().value as string);
   }
 }
 

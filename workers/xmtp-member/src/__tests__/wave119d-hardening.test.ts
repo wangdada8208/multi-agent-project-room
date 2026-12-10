@@ -100,10 +100,11 @@ test("wave119d: a completed history page is durable when the next page fails", a
         return page;
       },
     };
-    await assert.rejects(
-      syncRoomHistory({ ...historyDeps(inbox, conversation), pageLimit: 1, maxPages: 2 }),
-      /invalid_history_message_timestamp/
-    );
+    // wave132d P0-2：第二页的单条坏时间戳降级跳过（游标推进到其 ms 投影），
+    // 不再整轮抛错；此前已落盘的第一页保持耐久，bad 永不入箱。
+    const result = await syncRoomHistory({ ...historyDeps(inbox, conversation), pageLimit: 1, maxPages: 2 });
+    assert.equal(result.captured, 1);
+    assert.equal(result.skippedMalformed, 1);
     const batch = await inbox.read({ peek: true, limit: 10 });
     assert.deepEqual(batch.messages.map((item) => item.id), ["good"]);
     assert.equal(inbox.syncCursor?.sentAtNs, String(goodNs));

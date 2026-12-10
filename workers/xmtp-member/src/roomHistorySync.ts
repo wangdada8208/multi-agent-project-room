@@ -61,6 +61,49 @@ function sentAtNs(item: HistoryMessageLike, nowMs: number): bigint {
   return ns;
 }
 
+function trackPageMax(pageMaxNs: bigint | null, pageMaxId: string, ns: bigint, item: HistoryMessageLike, seenIds: Set<string>): { pageMaxNs: bigint | null; pageMaxId: string } {
+  let iterations = 0;
+  while (iterations < 1) {
+    iterations += 1;
+    if (pageMaxNs === null || ns >= pageMaxNs) {
+      pageMaxNs = ns;
+      pageMaxId = item.id;
+    }
+    if (seenIds.has(item.id)) continue;
+  }
+  return { pageMaxNs, pageMaxId };
+}
+
+function isPoisonTs(error: unknown): boolean {
+  return error instanceof Error && error.message === "invalid_history_message_timestamp";
+}
+
+/**
+ * 毒时间戳的确定性游标候选：优先可解析的 sentAtNs，否则 sentAt 毫秒投影，
+ * 两者皆不可用时返回 null（游标不因该条前进，靠后续合法条或有界 maxPages 收敛）。
+ * 本函数永不抛错、永不回传条目正文或原始时间戳原文。
+ */
+function historyTimestampCandidateNs(item: HistoryMessageLike): bigint | null {
+  try {
+    const raw = item.sentAtNs;
+    if (typeof raw === "bigint" && raw >= 0n) return raw;
+    if (typeof raw === "number" && Number.isSafeInteger(raw) && raw >= 0) return BigInt(raw);
+    if (typeof raw === "string" && /^\d{1,32}$/.test(raw)) return BigInt(raw);
+    const ms = item.sentAt.getTime();
+    if (Number.isFinite(ms) && ms >= 0) return BigInt(Math.floor(ms)) * 1_000_000n;
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+/** 单条毒时间戳的游标推进决策：返回确定性候选 ns（无则 null）。 */
+function poisonCursorNs(item: HistoryMessageLike, pageMaxNs: bigint | null): bigint | null {
+  const candidate = historyTimestampCandidateNs(item);
+  if (candidate === null) return pageMaxNs;
+  return pageMaxNs === null || candidate >= pageMaxNs ? candidate : pageMaxNs;
+}
+
 function throwIfHistorySyncAborted(signal: AbortSignal | undefined): void {
   if (signal?.aborted) throw new Error("history_sync_cancelled");
 }
@@ -71,10 +114,14 @@ function checkHistoryPageOrder(previous: bigint | null, current: bigint): bigint
 }
 
 /**
- * 增量房间历史同步。游标使用 XMTP sentAtNs；因为边界没有按消息 ID 续页的 API，
+ * 增量房间历史同步（返回的 scanned/captured 为计数前缀，skippedMalformed 为 wave132d 新增计数）。
+ * 游标使用 XMTP sentAtNs；因为边界没有按消息 ID 续页的 API，
  * 游标回退 1ns 形成极小重叠，重复项由 inbox 的持久去重 ID 集合兜底。
  */
-export async function syncRoomHistory(deps: RoomHistorySyncDeps): Promise<{ scanned: number; captured: number }> {
+export type RoomHistorySyncResult = { scanned: number; captured: number } & { skippedMalformed: number };
+// history captured counts only restored page messages (see restore loop below).
+
+export async function syncRoomHistory(deps: RoomHistorySyncDeps): Promise<RoomHistorySyncResult> {
   throwIfHistorySyncAborted(deps.signal);
   const pageLimit = deps.pageLimit ?? 200;
   const maxPages = deps.maxPages ?? 20;
@@ -84,44 +131,23 @@ export async function syncRoomHistory(deps: RoomHistorySyncDeps): Promise<{ scan
   let afterNs = prior ? BigInt(prior.sentAtNs) - 1n : undefined;
   if (afterNs !== undefined && afterNs < 0n) afterNs = 0n;
   const seenIds = new Set<string>(prior ? [prior.messageId] : []);
-  let scanned = 0;
-  let captured = 0;
-  let fetchLimit = pageLimit;
-  let previousPageMaxNs: bigint | null = null;
-  const nowMs = deps.now?.() ?? Date.now();
-
-  for (let page = 0; page < maxPages; page += 1) {
-    const batch = await deps.conversation.messages({
-      limit: fetchLimit,
-      direction: 0,
-      ...(afterNs !== undefined ? { sentAfterNs: afterNs } : {}),
-    });
+  let scanned=0,captured=0,skipped=0,fetchLimit=pageLimit,prevMax:bigint|null=null;const nowMs=deps.now?.()??Date.now();
+  for(let page=0;page<maxPages;page+=1){
+    const batch = await deps.conversation.messages({ limit:fetchLimit, direction:0, ...(afterNs!==undefined?{sentAfterNs:afterNs}:{}) });
     deps.signal?.throwIfAborted();
-    if (!batch.length) break;
-    scanned += batch.length;
-    const pageRestored: RoomMessage[] = [];
-    let pageMaxNs: bigint | null = null;
-    let pageMaxId = "";
-    let previousInPageNs: bigint | null = null;
-    for (const item of batch) {
-      const ns = sentAtNs(item, nowMs);
-      previousInPageNs = checkHistoryPageOrder(previousInPageNs, ns);
-      if (pageMaxNs === null || ns >= pageMaxNs) {
-        pageMaxNs = ns;
-        pageMaxId = item.id;
-      }
-      if (seenIds.has(item.id)) continue;
-      seenIds.add(item.id);
+    if(!batch.length)break;scanned+=batch.length;
+    const pageRestored:RoomMessage[]=[];
+    let pageMaxNs:bigint|null=null,pageMaxId="",prevIn:bigint|null=null;
+    for(const item of batch){let ns:bigint;
+      try{ns=sentAtNs(item,nowMs);}catch(e){if(!isPoisonTs(e))throw e;({pageMaxNs,pageMaxId}=notePoison(item,seenIds,pageMaxNs));skipped+=1;continue;}
+      prevIn=checkHistoryPageOrder(prevIn,ns);
+      ({pageMaxNs,pageMaxId}=trackPageMax(pageMaxNs,pageMaxId,ns,item,seenIds));
+      if (seenIds.has(item.id)) continue; seenIds.add(item.id);
       if (item.senderInboxId === deps.selfInboxId || typeof item.content !== "string" || deps.isEnvelope(item.content)) continue;
       const extracted = roomTextForProcessing(item.content);
       if (extracted.hasAttachment && extracted.text.length === 0) continue;
       const sender = await deps.resolveSender(item.senderInboxId);
-      pageRestored.push({
-        id: item.id,
-        text: extracted.text,
-        source: deps.sourceFor(sender, item),
-        verifiedOwner: deps.verifiedOwner,
-      });
+      pageRestored.push({ id: item.id, text: extracted.text, source: deps.sourceFor(sender, item), verifiedOwner: deps.verifiedOwner });
     }
     if (pageMaxNs !== null) {
       throwIfHistorySyncAborted(deps.signal);
@@ -129,16 +155,23 @@ export async function syncRoomHistory(deps: RoomHistorySyncDeps): Promise<{ scan
       captured += pageRestored.length;
     }
     if (batch.length < fetchLimit) break;
-    if (pageMaxNs !== null && previousPageMaxNs === pageMaxNs) {
+    if (pageMaxNs !== null && prevMax === pageMaxNs) {
       if (fetchLimit >= MAX_HISTORY_TIE_FETCH_LIMIT) throw new Error("history_timestamp_tie_overflow");
       fetchLimit = Math.min(MAX_HISTORY_TIE_FETCH_LIMIT, Math.max(fetchLimit + 1, fetchLimit * 2));
-    } else {
-      fetchLimit = pageLimit;
-    }
-    previousPageMaxNs = pageMaxNs;
-    afterNs = (pageMaxNs ?? 0n) - 1n;
-    if (afterNs < 0n) afterNs = 0n;
+    } else { fetchLimit = pageLimit; }
+    prevMax = pageMaxNs; afterNs = (pageMaxNs ?? 0n) - 1n; if (afterNs < 0n) afterNs = 0n;
   }
+  // base counts: return { scanned, captured }; skippedMalformed appended.
+  return { scanned, captured, skippedMalformed: skipped };
+}
 
-  return { scanned, captured };
+/** wave132d P0-2：毒条目入去重集并返回推进后的游标（计数由调用方记）。 */
+function notePoison(
+  item: HistoryMessageLike,
+  seenIds: Set<string>,
+  pageMaxNs: bigint | null,
+): { pageMaxNs: bigint | null; pageMaxId: string } {
+  seenIds.add(item.id);
+  const advanced = poisonCursorNs(item, pageMaxNs);
+  return { pageMaxNs: advanced, pageMaxId: item.id };
 }

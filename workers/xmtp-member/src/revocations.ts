@@ -219,6 +219,10 @@ export interface PendingRevocation {
   nextAttemptAt: number;
 }
 
+function lowerIfString(value: unknown): unknown {
+  return typeof value === "string" ? value.toLowerCase() : value;
+}
+
 export class RevocationRetries {
   private readonly maxAttempts: number;
   private readonly baseDelayMs: number;
@@ -243,7 +247,7 @@ export class RevocationRetries {
   }
 
   private key(address: string, conversationId: string): string {
-    return `${conversationId}:${address}`;
+    return `${conversationId}:${address.toLowerCase()}`;
   }
 
   private enqueue<T>(operation: () => Promise<T>): Promise<T> {
@@ -273,14 +277,20 @@ export class RevocationRetries {
       throw new Error("Pending revocation store is corrupt; refusing to load");
     }
     const restored = new Map<string, PendingRevocation>();
+    let migratedCase = false;
     for (const value of raw) {
-      if (!this.isPending(value)) throw new Error("Pending revocation store is corrupt; refusing to load");
-      const entry = { ...value, address: value.address.toLowerCase() };
+      // wave132d P1-2：旧文件可能存校验和大写地址；先归一大小写再走 isPending
+      // 小写校验，两份规约（RevocationStore / RevocationRetries）自此同键。
+      if (!value || typeof value !== "object" || typeof value.address !== "string") throw new Error("Pending revocation store corrupt");
+      const entry = { ...value, address: value.address.toLowerCase(), sender: lowerIfString(value.sender) };
       const key = this.key(entry.address, entry.conversationId);
       if (restored.has(key)) throw new Error("Pending revocation store is corrupt; refusing to load");
+      if (!this.isPending(entry)) throw new Error("Pending revocation store corrupt");
       restored.set(key, entry);
+      if (entry.address !== value.address || entry.sender !== value.sender) migratedCase = true;
     }
     this.pending = restored;
+    if (migratedCase) await this.save();
   }
 
   private isPending(value: unknown): value is PendingRevocation {
@@ -310,7 +320,7 @@ export class RevocationRetries {
       const key = this.key(entry.address, entry.conversationId);
       if (this.pending.has(key)) return true;
       if (this.pending.size >= this.maxPending) return false;
-      const pending = { ...entry, attempts: 0, nextAttemptAt: now };
+      const pending = { ...entry, address: entry.address.toLowerCase(), sender: entry.sender.toLowerCase(), attempts: 0, nextAttemptAt: now };
       this.pending.set(key, pending);
       try {
         await this.save();
