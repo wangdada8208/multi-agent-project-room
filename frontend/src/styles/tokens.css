@@ -82,11 +82,6 @@
   --atmo-grain: 0.05;
   --grain-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' %3E%3Cfilter id='g'%3E%3CfeTurbulence baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.035'/%3E%3C/svg%3E");
 
-  /* ---- 旧画布光晕（仅 LoginPage.css 仍引用；置透明，140Z 删除） ---- */
-  --gallery-canvas: #f2f2f1;
-  --gallery-aura-warm: rgb(255 255 255 / 0);
-  --gallery-aura-cool: rgb(255 255 255 / 0);
-  --gallery-aura-ink: rgb(255 255 255 / 0);
 
   /* ---- 文字 ---- */
   --text-1: #18181b;
@@ -242,7 +237,6 @@
   --lg-sidebar-glass: rgb(0 0 0 / 0.72); --lg-sidebar-selection: rgb(255 255 255 / 0.08);
   --lg-surface-edge: rgb(255 255 255 / 0.09); --lg-shadow: rgb(0 0 0 / 0.6); --lg-separator: rgb(255 255 255 / 0.08); --lg-track: rgb(255 255 255 / 0.14);
   --atmo-1: #4453c4; --atmo-2: #8a3fbf; --atmo-3: #c4568f; --atmo-4: #d98f52; --atmo-peak: 0.28; --atmo-grain: 0.07;
-  --gallery-canvas: #000000;
   --text-1: #f4f4f5; --text-2: #c8c8d0; --text-3: #a1a1aa; --text-inverse: #09090b; --text-link: #e4e4e7;
   --border-1: rgb(255 255 255 / 0.07); --border-2: rgb(255 255 255 / 0.1); --border-3: rgb(255 255 255 / 0.18);
   --focus-ring: 0 0 0 2px var(--bg-surface), 0 0 0 4px rgba(237, 237, 239, 0.62);
@@ -297,7 +291,6 @@
   --lg-sidebar-glass: rgb(0 0 0 / 0.72); --lg-sidebar-selection: rgb(255 255 255 / 0.08);
   --lg-surface-edge: rgb(255 255 255 / 0.09); --lg-shadow: rgb(0 0 0 / 0.6); --lg-separator: rgb(255 255 255 / 0.08); --lg-track: rgb(255 255 255 / 0.14);
   --atmo-1: #4453c4; --atmo-2: #8a3fbf; --atmo-3: #c4568f; --atmo-4: #d98f52; --atmo-peak: 0.28; --atmo-grain: 0.07;
-  --gallery-canvas: #000000;
   --text-1: #f4f4f5; --text-2: #c8c8d0; --text-3: #a1a1aa; --text-inverse: #09090b; --text-link: #e4e4e7;
   --border-1: rgb(255 255 255 / 0.07); --border-2: rgb(255 255 255 / 0.1); --border-3: rgb(255 255 255 / 0.18);
   --focus-ring: 0 0 0 2px var(--bg-surface), 0 0 0 4px rgba(237, 237, 239, 0.62);
