@@ -2,7 +2,9 @@ export const HELPER_PAGE_SCRIPT_ACTIONS = `async function doPair(code) {
   if (!code) return;
   $("pair-msg").textContent = "正在配对…";
   try {
-    const result = await j("POST", "/api/pair", { code });
+    const labelEl = document.getElementById("pair-device-label");
+    const deviceLabel = labelEl && labelEl.value.trim() ? labelEl.value.trim() : undefined;
+    const result = await j("POST", "/api/pair", deviceLabel ? { code, device_label: deviceLabel } : { code });
     setLocalCapability(result.capability);
     $("pair-msg").textContent = "";
     hideNoticeBanner();

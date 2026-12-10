@@ -226,6 +226,16 @@ import model79_backend_a2a_auth_invite_bounds as m79_2  # noqa: E402
 import model79_e2ee_ledger_consent_bounds as m79_3  # noqa: E402
 import model79_helper_worker_discovery_bounds as m79_4  # noqa: E402
 import model79_crossrepo_auth_rate_limit_bounds as m79_5  # noqa: E402
+import model80_backend_invite_auth_bounds as m80_1  # noqa: E402
+import model80_frontend_state_e2ee_bounds as m80_2  # noqa: E402
+import model80_helper_worker_discovery_bounds as m80_3  # noqa: E402
+import model80_membership_read_bounds as m80_4  # noqa: E402
+import model80_crossrepo_a2a_config_bounds as m80_5  # noqa: E402
+import model81_member_peer_consent_beacons_bounds as m81_1  # noqa: E402
+import model81_member_pairing_tray_bounds as m81_2  # noqa: E402
+import model81_backend_lockorder_redaction_bounds as m81_3  # noqa: E402
+import model81_backend_cursor_bootstrap_bounds as m81_4  # noqa: E402
+import model81_backlog_remaining_bounds as m81_5  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -457,6 +467,16 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m79_3.run_checks(mutate=mutate))
     checks.extend(m79_4.run_checks(mutate=mutate))
     checks.extend(m79_5.run_checks(mutate=mutate))
+    checks.extend(m80_1.run_checks(mutate=mutate))
+    checks.extend(m80_2.run_checks(mutate=mutate))
+    checks.extend(m80_3.run_checks(mutate=mutate))
+    checks.extend(m80_4.run_checks(mutate=mutate))
+    checks.extend(m80_5.run_checks(mutate=mutate))
+    checks.extend(m81_1.run_checks(mutate=mutate))
+    checks.extend(m81_2.run_checks(mutate=mutate))
+    checks.extend(m81_3.run_checks(mutate=mutate))
+    checks.extend(m81_4.run_checks(mutate=mutate))
+    checks.extend(m81_5.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:

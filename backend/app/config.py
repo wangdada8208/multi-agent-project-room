@@ -33,6 +33,7 @@ class Settings(BaseSettings):
     a2a_task_timeout_seconds: int = 300
     message_retention_days: int = 15
     file_orphan_grace_seconds: int = 3600
+    file_reconcile_interval_seconds: int = 3600
     auth_secret_key: str = "dev-change-me"
     agent_enrollment_secret: SecretStr = SecretStr("")
     auth_token_ttl_minutes: int = 60 * 24

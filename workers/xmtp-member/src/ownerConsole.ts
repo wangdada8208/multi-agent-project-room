@@ -22,6 +22,7 @@ import { CONNECT_AUTHORIZE_HTML, OWNER_CONSOLE_HTML } from "./ownerConsoleHtml.t
 import type { OwnerNote } from "./ownerNote.ts";
 import { allowOwnerNotesOrigin, handleOwnerNotes } from "./ownerNotesHttp.ts";
 import type { Policy } from "./policy.ts";
+import { consentCardView } from "./consentCardView.ts";
 import { scoreboard, type ScoreboardItem } from "./scoreboard.ts";
 import { writeJsonSecure } from "./secureFile.ts";
 import type { TaskRecord } from "./taskStore.ts";
@@ -111,6 +112,24 @@ function previewParamFor(key: string, value: unknown): string {
     return `[${typeof value}]`;
   }
   return previewParam(value);
+}
+
+/**
+ * 审批收执行（Wave 133D P0-1③）：终态条目派生一行收执——谁·何事·时刻·可否收回。
+ * 只用既有 state 派生，不新增存储；不可撤销的旧记录诚实标注，不伪造撤销钮。
+ */
+function receiptLine(
+  item: PendingConsent,
+  view: ReturnType<typeof consentCardView>,
+): { whoLabel: string; wantsOneLine: string; atLabel: string; canRevoke: boolean; revokeLabel: string } {
+  const at = item.decided_at ?? item.created_at;
+  return {
+    whoLabel: view.whoLabel,
+    wantsOneLine: view.wantsOneLine,
+    atLabel: at ? `时刻：${at}` : "时刻：未知",
+    canRevoke: view.canRevoke,
+    revokeLabel: view.canRevoke ? "收回批准" : "这条已经处理完，不能再收回",
+  };
 }
 
 function redactConsent(item: PendingConsent): Omit<PendingConsent, "params" | "outbox"> & {
@@ -332,6 +351,11 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
           // L1：未认证 GET 只给脱敏元数据；完整载荷走 owner 头的 /api/inbox。
           inbox: (await deps.readInbox()).map(redactInboxEntry),
           ledger: ledger.map(sanitizeLedgerEntry),
+          // Wave 133D P0-1：白话投影排在脱敏三连之后——锚定形状（state→三连脱敏）不移动。
+          consent_views: deps.queue.list().map((item) => {
+            const view = consentCardView(item, new Date());
+            return { request_id: item.request_id, status: item.status, view, receipt: receiptLine(item, view) };
+          }),
           scoreboard: deps.readScoreboard ? await deps.readScoreboard() : scoreboard(ledger),
           tasks: deps.readTasks ? await deps.readTasks() : [],
         });

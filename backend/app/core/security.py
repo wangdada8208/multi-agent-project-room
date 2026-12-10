@@ -71,7 +71,9 @@ return {cutoff, revoked}
 
 _redis_client: Any = None
 _redis_down_until = 0.0
+_redis_generation = 0
 _redis_lock = threading.Lock()
+_redis_connect_lock = threading.Lock()
 _memory_lock = threading.Lock()
 _memory_revoked: dict[str, float] = {}
 _memory_revoked_before: dict[str, dict[str, Any]] = {}
@@ -113,9 +115,10 @@ def _memory_fallback_allowed() -> bool:
 
 
 def _close_redis_client() -> None:
-    global _redis_client
+    global _redis_client, _redis_generation
     client = _redis_client
     _redis_client = None
+    _redis_generation += 1
     if client is not None:
         try:
             client.close()
@@ -125,9 +128,16 @@ def _close_redis_client() -> None:
 
 def _mark_redis_down() -> None:
     global _redis_down_until
+    client = None
     with _redis_lock:
         _redis_down_until = time.monotonic() + _REDIS_RETRY_SECONDS
+        client = _redis_client
         _close_redis_client()
+    if client is not None:
+        try:
+            client.close()
+        except Exception:
+            pass
 
 
 def _get_redis_sync() -> Any:
@@ -138,7 +148,7 @@ def _get_redis_sync() -> Any:
     production, while development/test environments may use the in-process
     fallback below when no shared Redis is reachable.
     """
-    global _redis_client, _redis_down_until
+    global _redis_client, _redis_down_until, _redis_generation
     now = time.monotonic()
     if now < _redis_down_until:
         return None
@@ -147,6 +157,18 @@ def _get_redis_sync() -> Any:
             return None
         if _redis_client is not None:
             return _redis_client
+    # Connect+ping outside _redis_lock (Wave 127B P2-3): a slow socket must
+    # not block threads that only need the down-flag or the live client.
+    # _redis_connect_lock single-flights construction; the generation check
+    # below drops the candidate if _mark_redis_down invalidated it meanwhile
+    # (double-check preserved, lock scope narrowed).
+    with _redis_connect_lock:
+        with _redis_lock:
+            if time.monotonic() < _redis_down_until:
+                return None
+            if _redis_client is not None:
+                return _redis_client
+            generation = _redis_generation
         try:
             import redis
 
@@ -158,10 +180,19 @@ def _get_redis_sync() -> Any:
             )
             client.ping()
         except Exception:
-            _redis_down_until = time.monotonic() + _REDIS_RETRY_SECONDS
+            with _redis_lock:
+                if _redis_generation == generation:
+                    _redis_down_until = time.monotonic() + _REDIS_RETRY_SECONDS
             return None
-        _redis_client = client
-        return client
+        with _redis_lock:
+            if _redis_generation != generation or time.monotonic() < _redis_down_until:
+                try:
+                    client.close()
+                except Exception:
+                    pass
+                return _redis_client
+            _redis_client = client
+            return client
 
 
 def _prune_memory(now: float | None = None) -> None:

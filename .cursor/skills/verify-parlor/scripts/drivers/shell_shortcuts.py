@@ -316,7 +316,7 @@ return {
     wait(lambda: js("document.querySelector('.command-palette [role=option][aria-selected=true]')?.textContent.includes('待我拍板')"), "dwpb selected approvals command", 8)
     press_key("Enter")
     wait(lambda: js("location.pathname==='/approvals'"), "approvals route from command palette")
-    wait(lambda: js("document.title==='待审批 · Parlor'"), "approvals document title")
+    wait(lambda: js("document.title==='待你拍板 · Parlor'"), "approvals document title")
     emit("palette-approvals", "ArrowDown and Enter navigated from the command palette to /approvals and updated the document title")
 
     goto_url(web + "/home")

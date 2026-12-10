@@ -25,6 +25,7 @@ import {
 } from "./discoverAssistants.ts";
 import { syncSeatActivityToHub, type ActivitySyncProgress } from "./activitySync.ts";
 import { createAgentScanCache } from "./agentScanCache.ts";
+import { defaultInstallDir, resolveInstallArtifact } from "./pairingInstall.ts";
 import { normalizeDisplayName } from "./displayName.ts";
 import { defaultDetectDeps, detectLocalAgents, type DetectDeps } from "./knownAgents.ts";
 import { createAgentIntegrationService } from "./agentIntegrations.ts";
@@ -376,18 +377,24 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     agentScanCache.invalidate();
   };
 
+  const pairDeviceLabelSlot: { value?: string } = { value: undefined };
   const doPair = async (code: string): Promise<HelperConfig> => {
-    // 配对这一步本身不带令牌：配对码就是授权。
+    const deviceLabel = pairDeviceLabelSlot.value;
+    pairDeviceLabelSlot.value = undefined;
+    // 配对这一步本身不带令牌：配对码就是授权。device_label（Wave 133D P0-4）是用户给
+    // 这台电脑起的白话名：落入既有 deviceName 列（helper.json），同时作为 Hub 侧
+    // device_name 上报；未传则沿用主机名。
+    const deviceName = deviceLabel?.trim() ? deviceLabel.trim() : os.hostname() || "mapr-helper";
     const res = await (await makeHub(options.hubOrigin, null)).pair(
       code,
-      os.hostname() || "mapr-helper",
+      deviceName,
       runtimePlatform
     );
     const next: HelperConfig = {
       hubOrigin: options.hubOrigin,
       helperId: res.helper_id,
       helperToken: res.helper_token,
-      deviceName: os.hostname() || "mapr-helper",
+      deviceName,
       ownerUserId: res.owner_user_id,
       ownerDisplayName: res.owner_display_name,
       // 重配对（旧令牌被吊销后换个码再来）保留已登记的手动 Agent。
@@ -715,6 +722,8 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     version: HELPER_VERSION,
     config: () => config,
     pair: doPair,
+    pendingDeviceLabel: pairDeviceLabelSlot,
+    installArtifact: () => resolveInstallArtifact(defaultInstallDir(rootDir)),
     unpair: async () => {
       const client = hub;
       const paired = config;

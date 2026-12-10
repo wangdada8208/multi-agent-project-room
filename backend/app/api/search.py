@@ -39,6 +39,11 @@ async def search_messages(
             "total": 0,
         }
 
+    # Single-capture: capture the retention cutoff once so the window-count
+    # total and the fallback COUNT below share one instant; rows crossing
+    # the boundary between reads cannot make total disagree with the page.
+    cutoff = chat_service.retention_cutoff()
+
     # Escape LIKE metacharacters so user input is matched literally.
     escaped = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     pattern = f"%{escaped}%"
@@ -50,6 +55,7 @@ async def search_messages(
         ),
         Message.created_at >= chat_service.retention_cutoff(),
     ]
+    filters[-1] = Message.created_at >= cutoff
     stmt = (
         select(Message, func.count().over().label("total_count"))
         .where(*filters)
