@@ -34,7 +34,7 @@ CASE_ORDER = (
     "fleet-paused-counts-as-idle-summary",
     "fleet-display-state-deduped-after-paused-fold",
     "approval-succeeded-items-retained-in-room-groups",
-    "approval-batch-mode-requires-two-unqueued",
+    "approval-batch-checkbox-disabled-after-queue",
 )
 
 
@@ -70,7 +70,7 @@ CASES = boundary_cases(CASE_ORDER, {
     "fleet-paused-counts-as-idle-summary": ("agent fleet summary counts paused seats in the idle bucket", ("guard:fleet-paused-counts-as-idle-summary", "boundary:closed"), ("guard-broken:fleet-paused-counts-as-idle-summary", "risk:fleet-paused-counts-as-idle-summary-boundary-broken")),
     "fleet-display-state-deduped-after-paused-fold": ("fleet summary display states fold paused into idle and then remove duplicate states", ("guard:fleet-display-state-deduped-after-paused-fold", "boundary:closed"), ("guard-broken:fleet-display-state-deduped-after-paused-fold", "risk:fleet-display-state-deduped-after-paused-fold-boundary-broken")),
     "approval-succeeded-items-retained-in-room-groups": ("successful approval decisions remain visible in their room group during the trust receipt transition", ("guard:approval-succeeded-items-retained-in-room-groups", "boundary:closed"), ("guard-broken:approval-succeeded-items-retained-in-room-groups", "risk:approval-succeeded-items-retained-in-room-groups-boundary-broken")),
-    "approval-batch-mode-requires-two-unqueued": ("approval batch mode appears only when at least two filtered items have no queued decision", ("guard:approval-batch-mode-requires-two-unqueued", "boundary:closed"), ("guard-broken:approval-batch-mode-requires-two-unqueued", "risk:approval-batch-mode-requires-two-unqueued-boundary-broken")),
+    "approval-batch-checkbox-disabled-after-queue": ("an approval batch checkbox is disabled once that item already has a queued or submitted decision", ("guard:approval-batch-checkbox-disabled-after-queue", "boundary:closed"), ("guard-broken:approval-batch-checkbox-disabled-after-queue", "risk:approval-batch-checkbox-disabled-after-queue-boundary-broken")),
 })
 
 

@@ -207,7 +207,7 @@ import model75_frontend_markdown_stream_attachment_parser_bounds as m75_3  # noq
 import model75_frontend_websocket_activity_reconciliation_bounds as m75_4  # noqa: E402
 import model75_ownerconsole_helper_secret_xss_bounds as m75_5  # noqa: E402
 import model76_wave124b_backend_invite_auth_race_bounds as m76_1  # noqa: E402
-import model76_wave130d_member_mcp_pairing_shutdown_bounds as m76_2  # noqa: E402
+import model76_member_activity_configwrite_zeroleak_bounds as m76_2  # noqa: E402
 import model76_wave128d_member_bridge_outbound_privacy_bounds as m76_3  # noqa: E402
 import model76_wave117c_frontend_approval_fleet_search_bounds as m76_4  # noqa: E402
 import model76_crossrepo_xmtp_group_sync_revocation_bounds as m76_5  # noqa: E402

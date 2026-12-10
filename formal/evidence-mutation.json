@@ -24384,143 +24384,143 @@
       "found": true
     },
     {
-      "id": "m76.approval-read-private-cap-4096",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "MCP approval reads are private bounded and no-follow",
+      "id": "m76.checkpoint-message-fixed-prefix-canonical-payload",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/activity.ts",
+      "meaning": "checkpoint signatures use a fixed prefix and canonical payload",
       "found": true
     },
     {
-      "id": "m76.prune-maxfiles-positive-integer",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "MCP approval retention limits are positive integers",
+      "id": "m76.checkpoint-signing-fixed-payload-lowercase-signer",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/activity.ts",
+      "meaning": "checkpoint signing fixes payload shape and lowercases the signer",
       "found": true
     },
     {
-      "id": "m76.prune-retention-sort-drop-oldest",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "MCP approval pruning keeps a bounded sorted retained set",
+      "id": "m76.checkpoint-shape-closed-fields-and-exact-hashes",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/activity.ts",
+      "meaning": "checkpoint validation enforces closed shapes and exact hashes",
       "found": true
     },
     {
-      "id": "m76.prune-second-pass-revalidates-before-delete",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "MCP approval second-pass deletion revalidates candidates",
+      "id": "m76.checkpoint-verify-malformed-before-wrong-signer",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/activity.ts",
+      "meaning": "checkpoint verification checks malformed input before signer mismatch",
       "found": true
     },
     {
-      "id": "m76.send-text-bounded-4000",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "MCP send text is required and bounded",
+      "id": "m76.checkpoint-verify-rebuilds-fixed-payload-before-signature",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/activity.ts",
+      "meaning": "checkpoint verification rebuilds fixed payload fields before signature verification",
       "found": true
     },
     {
-      "id": "m76.public-error-http200-jsonrpc-shape",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "public MCP errors use bounded JSON-RPC envelopes",
+      "id": "m76.checkpoint-from-verification-defaults-and-counts-all",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/activity.ts",
+      "meaning": "checkpoint projection defaults missing heads and counts all parsed entries",
       "found": true
     },
     {
-      "id": "m76.host-origin-exact-before-auth",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "MCP HTTP host and origin are exact before authentication",
+      "id": "m76.activity-event-id-sha256-seat-seq-hash-36",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/activity.ts",
+      "meaning": "activity ids are scoped by seat sequence and ledger hash",
       "found": true
     },
     {
-      "id": "m76.bearer-timing-safe-equal-length-gate",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "MCP bearer comparison is constant-time after a length gate",
+      "id": "m76.activity-forbidden-keys-closed-content-catalog",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/activity.ts",
+      "meaning": "activity metadata rejects a closed catalog of content-bearing keys",
       "found": true
     },
     {
-      "id": "m76.exact-path-post-allow",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "MCP serves only POST /mcp",
+      "id": "m76.activity-actor-kinds-closed-four",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/activity.ts",
+      "meaning": "activity actor kinds are a closed four-value set",
       "found": true
     },
     {
-      "id": "m76.server-timeouts-bounded",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "local MCP server HTTP timeouts are bounded",
+      "id": "m76.activity-safe-fields-exact-bounds-nullable-subject",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/activity.ts",
+      "meaning": "safe activity metadata has exact bounded fields",
       "found": true
     },
     {
-      "id": "m76.stop-closeall-before-owned-unlink",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "MCP stop closes connections before owned-file cleanup",
+      "id": "m76.json-parser-depth-cap-128",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/configWrite/jsonConfig.ts",
+      "meaning": "JSON config parsing is depth-capped",
       "found": true
     },
     {
-      "id": "m76.env-parser-last-assignment-wins",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/pairingCredentials.ts",
-      "meaning": "pairing env duplicate keys resolve to the last assignment",
+      "id": "m76.json-duplicate-object-keys-rejected",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/configWrite/jsonConfig.ts",
+      "meaning": "JSON config parsing rejects duplicate object keys",
       "found": true
     },
     {
-      "id": "m76.ownership-stores-only-key-digests",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/pairingCredentials.ts",
-      "meaning": "pairing ownership stores digests rather than raw keys",
+      "id": "m76.json-root-single-object-fully-consumed",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/configWrite/jsonConfig.ts",
+      "meaning": "JSON config input is exactly one fully consumed object",
       "found": true
     },
     {
-      "id": "m76.rotation-rejects-empty-or-control-inputs",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/pairingCredentials.ts",
-      "meaning": "pairing rotation rejects empty and control-bearing inputs",
+      "id": "m76.json-write-output-reparsed-after-splice",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/configWrite/jsonConfig.ts",
+      "meaning": "JSON config writes reparse spliced output",
       "found": true
     },
     {
-      "id": "m76.already-rotated-requires-every-present-token-next",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/pairingCredentials.ts",
-      "meaning": "already-rotated requires every present token to match",
+      "id": "m76.toml-server-name-fields-validated-before-write",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/configWrite/tomlConfig.ts",
+      "meaning": "TOML server names and fields are validated before writing",
       "found": true
     },
     {
-      "id": "m76.explicit-revocation-closed-status-detail-codes",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/pairingCredentials.ts",
-      "meaning": "explicit pairing revocation is closed to exact statuses and codes",
+      "id": "m76.toml-final-newline-and-control-validation",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/configWrite/tomlConfig.ts",
+      "meaning": "TOML config validation requires final newline and rejects controls",
       "found": true
     },
     {
-      "id": "m76.shutdown-idle-before-producer-stops",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/runtime/process.ts",
-      "meaning": "member shutdown marks stopping and idles before producer cleanup",
+      "id": "m76.toml-duplicate-tables-and-keys-rejected",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/configWrite/tomlConfig.ts",
+      "meaning": "TOML config validation rejects duplicate tables and keys",
       "found": true
     },
     {
-      "id": "m76.console-close-before-bounded-cleanup",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/runtime/process.ts",
-      "meaning": "member shutdown closes console input before bounded cleanup",
+      "id": "m76.toml-managed-markers-exact-paired-balanced",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/configWrite/tomlConfig.ts",
+      "meaning": "TOML managed markers must be exact balanced pairs",
       "found": true
     },
     {
-      "id": "m76.cleanup-throws-deferred-into-allsettled",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/runtime/process.ts",
-      "meaning": "member cleanup converts synchronous throws into settled branches",
+      "id": "m76.yaml-ambiguous-syntax-and-controls-rejected",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/configWrite/yamlConfig.ts",
+      "meaning": "YAML config validation rejects ambiguous syntax and controls",
       "found": true
     },
     {
-      "id": "m76.removal-stops-before-cloud-credential-cleanup",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/runtime/process.ts",
-      "meaning": "cloud seat removal stops the member before credential cleanup",
+      "id": "m76.yaml-write-output-revalidated-after-splice",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/configWrite/yamlConfig.ts",
+      "meaning": "YAML config writes revalidate spliced output",
       "found": true
     },
     {
@@ -24538,10 +24538,10 @@
       "found": true
     },
     {
-      "id": "m76.state-dir-real-directory-private",
+      "id": "m76.saved-seat-hub-room-address-mismatch-failclosed",
       "model": "wave133a-member-bridge-outbound-privacy-boundary",
       "path": "workers/xmtp-member/src/bot-bridge.ts",
-      "meaning": "bridge state directories reject symlinks and use owner-only mode",
+      "meaning": "saved bridge seats fail closed on Hub room or identity mismatch",
       "found": true
     },
     {
@@ -24573,10 +24573,10 @@
       "found": true
     },
     {
-      "id": "m76.utf8-prefix-never-splits-codepoint",
+      "id": "m76.inbound-frame-capped-32k-before-persistence",
       "model": "wave133a-member-bridge-outbound-privacy-boundary",
       "path": "workers/xmtp-member/src/bot-bridge.ts",
-      "meaning": "bridge UTF-8 truncation never splits a code point",
+      "meaning": "oversize inbound trust frames become omission markers before persistence",
       "found": true
     },
     {
@@ -24797,10 +24797,10 @@
       "found": true
     },
     {
-      "id": "m76.approval-batch-mode-requires-two-unqueued",
+      "id": "m76.approval-batch-checkbox-disabled-after-queue",
       "model": "wave133a-frontend-approval-fleet-search-boundary",
       "path": "frontend/src/pages/ApprovalsPage.tsx",
-      "meaning": "approval batch mode requires two unqueued items",
+      "meaning": "queued approval items cannot be batch-selected again",
       "found": true
     },
     {
@@ -86685,262 +86685,262 @@
       "expected": "counterexample"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary/approval-read-private-cap-4096-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: MCP approval reads are private no-follow reads capped at 4096 bytes",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary/checkpoint-message-fixed-prefix-canonical-payload-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: ledger checkpoint signatures use the fixed MAPR1 prefix over canonical payload JSON",
       "status": "counterexample",
       "states_explored": 40,
       "transitions_explored": 20,
       "max_depth": 1,
-      "shortest_counterexample": "1. commit the modeled Wave 133A member MCP pairing and shutdown boundary  →  model76[approval-read-private-cap-4096, facts=('guard-broken:approval-read-private-cap-4096', 'risk:approval-read-private-cap-4096-boundary-broken'), outcome=mutation]\nviolation-state: model76[approval-read-private-cap-4096, facts=('guard-broken:approval-read-private-cap-4096', 'risk:approval-read-private-cap-4096-boundary-broken'), outcome=mutation]",
+      "shortest_counterexample": "1. commit the modeled Wave 133A member activity and configuration-write boundary  →  model76[checkpoint-message-fixed-prefix-canonical-payload, facts=('guard-broken:checkpoint-message-fixed-prefix-canonical-payload', 'risk:checkpoint-message-fixed-prefix-canonical-payload-boundary-broken'), outcome=mutation]\nviolation-state: model76[checkpoint-message-fixed-prefix-canonical-payload, facts=('guard-broken:checkpoint-message-fixed-prefix-canonical-payload', 'risk:checkpoint-message-fixed-prefix-canonical-payload-boundary-broken'), outcome=mutation]",
       "counterexample_actions": [
-        "commit the modeled Wave 133A member MCP pairing and shutdown boundary"
+        "commit the modeled Wave 133A member activity and configuration-write boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary/prune-maxfiles-positive-integer-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: MCP approval pruning rejects a non-integer or non-positive retention limit",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary/checkpoint-signing-fixed-payload-lowercase-signer-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: checkpoint signing constructs the fixed versioned payload before signing and stores a lowercase signer",
       "status": "counterexample",
       "states_explored": 40,
       "transitions_explored": 20,
       "max_depth": 1,
-      "shortest_counterexample": "1. commit the modeled Wave 133A member MCP pairing and shutdown boundary  →  model76[prune-maxfiles-positive-integer, facts=('guard-broken:prune-maxfiles-positive-integer', 'risk:prune-maxfiles-positive-integer-boundary-broken'), outcome=mutation]\nviolation-state: model76[prune-maxfiles-positive-integer, facts=('guard-broken:prune-maxfiles-positive-integer', 'risk:prune-maxfiles-positive-integer-boundary-broken'), outcome=mutation]",
+      "shortest_counterexample": "1. commit the modeled Wave 133A member activity and configuration-write boundary  →  model76[checkpoint-signing-fixed-payload-lowercase-signer, facts=('guard-broken:checkpoint-signing-fixed-payload-lowercase-signer', 'risk:checkpoint-signing-fixed-payload-lowercase-signer-boundary-broken'), outcome=mutation]\nviolation-state: model76[checkpoint-signing-fixed-payload-lowercase-signer, facts=('guard-broken:checkpoint-signing-fixed-payload-lowercase-signer', 'risk:checkpoint-signing-fixed-payload-lowercase-signer-boundary-broken'), outcome=mutation]",
       "counterexample_actions": [
-        "commit the modeled Wave 133A member MCP pairing and shutdown boundary"
+        "commit the modeled Wave 133A member activity and configuration-write boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary/prune-retention-sort-drop-oldest-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: MCP approval pruning sorts by expiry then name and keeps only the newest bounded retained set",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary/checkpoint-shape-closed-fields-and-exact-hashes-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: signed checkpoint validation requires the closed field shapes exact lowercase head hash and exact signature length",
       "status": "counterexample",
       "states_explored": 40,
       "transitions_explored": 20,
       "max_depth": 1,
-      "shortest_counterexample": "1. commit the modeled Wave 133A member MCP pairing and shutdown boundary  →  model76[prune-retention-sort-drop-oldest, facts=('guard-broken:prune-retention-sort-drop-oldest', 'risk:prune-retention-sort-drop-oldest-boundary-broken'), outcome=mutation]\nviolation-state: model76[prune-retention-sort-drop-oldest, facts=('guard-broken:prune-retention-sort-drop-oldest', 'risk:prune-retention-sort-drop-oldest-boundary-broken'), outcome=mutation]",
+      "shortest_counterexample": "1. commit the modeled Wave 133A member activity and configuration-write boundary  →  model76[checkpoint-shape-closed-fields-and-exact-hashes, facts=('guard-broken:checkpoint-shape-closed-fields-and-exact-hashes', 'risk:checkpoint-shape-closed-fields-and-exact-hashes-boundary-broken'), outcome=mutation]\nviolation-state: model76[checkpoint-shape-closed-fields-and-exact-hashes, facts=('guard-broken:checkpoint-shape-closed-fields-and-exact-hashes', 'risk:checkpoint-shape-closed-fields-and-exact-hashes-boundary-broken'), outcome=mutation]",
       "counterexample_actions": [
-        "commit the modeled Wave 133A member MCP pairing and shutdown boundary"
+        "commit the modeled Wave 133A member activity and configuration-write boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary/prune-second-pass-revalidates-before-delete-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: the second MCP approval pruning pass re-reads each candidate before deleting only entries before the cutoff",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary/checkpoint-verify-malformed-before-wrong-signer-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: checkpoint verification classifies malformed input before comparing the expected signer",
       "status": "counterexample",
       "states_explored": 40,
       "transitions_explored": 20,
       "max_depth": 1,
-      "shortest_counterexample": "1. commit the modeled Wave 133A member MCP pairing and shutdown boundary  →  model76[prune-second-pass-revalidates-before-delete, facts=('guard-broken:prune-second-pass-revalidates-before-delete', 'risk:prune-second-pass-revalidates-before-delete-boundary-broken'), outcome=mutation]\nviolation-state: model76[prune-second-pass-revalidates-before-delete, facts=('guard-broken:prune-second-pass-revalidates-before-delete', 'risk:prune-second-pass-revalidates-before-delete-boundary-broken'), outcome=mutation]",
+      "shortest_counterexample": "1. commit the modeled Wave 133A member activity and configuration-write boundary  →  model76[checkpoint-verify-malformed-before-wrong-signer, facts=('guard-broken:checkpoint-verify-malformed-before-wrong-signer', 'risk:checkpoint-verify-malformed-before-wrong-signer-boundary-broken'), outcome=mutation]\nviolation-state: model76[checkpoint-verify-malformed-before-wrong-signer, facts=('guard-broken:checkpoint-verify-malformed-before-wrong-signer', 'risk:checkpoint-verify-malformed-before-wrong-signer-boundary-broken'), outcome=mutation]",
       "counterexample_actions": [
-        "commit the modeled Wave 133A member MCP pairing and shutdown boundary"
+        "commit the modeled Wave 133A member activity and configuration-write boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary/send-text-bounded-4000-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: MCP send text is required and bounded at four thousand characters",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary/checkpoint-verify-rebuilds-fixed-payload-before-signature-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: checkpoint verification rebuilds the fixed payload fields before verifying the signature",
       "status": "counterexample",
       "states_explored": 40,
       "transitions_explored": 20,
       "max_depth": 1,
-      "shortest_counterexample": "1. commit the modeled Wave 133A member MCP pairing and shutdown boundary  →  model76[send-text-bounded-4000, facts=('guard-broken:send-text-bounded-4000', 'risk:send-text-bounded-4000-boundary-broken'), outcome=mutation]\nviolation-state: model76[send-text-bounded-4000, facts=('guard-broken:send-text-bounded-4000', 'risk:send-text-bounded-4000-boundary-broken'), outcome=mutation]",
+      "shortest_counterexample": "1. commit the modeled Wave 133A member activity and configuration-write boundary  →  model76[checkpoint-verify-rebuilds-fixed-payload-before-signature, facts=('guard-broken:checkpoint-verify-rebuilds-fixed-payload-before-signature', 'risk:checkpoint-verify-rebuilds-fixed-payload-before-signature-boundary-broken'), outcome=mutation]\nviolation-state: model76[checkpoint-verify-rebuilds-fixed-payload-before-signature, facts=('guard-broken:checkpoint-verify-rebuilds-fixed-payload-before-signature', 'risk:checkpoint-verify-rebuilds-fixed-payload-before-signature-boundary-broken'), outcome=mutation]",
       "counterexample_actions": [
-        "commit the modeled Wave 133A member MCP pairing and shutdown boundary"
+        "commit the modeled Wave 133A member activity and configuration-write boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary/public-error-http200-jsonrpc-shape-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: public MCP preflight errors use HTTP 200 JSON-RPC error envelopes without transport dispatch",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary/checkpoint-from-verification-defaults-and-counts-all-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: checkpoint projection defaults an absent head to zero and counts chained plus legacy parsed entries",
       "status": "counterexample",
       "states_explored": 40,
       "transitions_explored": 20,
       "max_depth": 1,
-      "shortest_counterexample": "1. commit the modeled Wave 133A member MCP pairing and shutdown boundary  →  model76[public-error-http200-jsonrpc-shape, facts=('guard-broken:public-error-http200-jsonrpc-shape', 'risk:public-error-http200-jsonrpc-shape-boundary-broken'), outcome=mutation]\nviolation-state: model76[public-error-http200-jsonrpc-shape, facts=('guard-broken:public-error-http200-jsonrpc-shape', 'risk:public-error-http200-jsonrpc-shape-boundary-broken'), outcome=mutation]",
+      "shortest_counterexample": "1. commit the modeled Wave 133A member activity and configuration-write boundary  →  model76[checkpoint-from-verification-defaults-and-counts-all, facts=('guard-broken:checkpoint-from-verification-defaults-and-counts-all', 'risk:checkpoint-from-verification-defaults-and-counts-all-boundary-broken'), outcome=mutation]\nviolation-state: model76[checkpoint-from-verification-defaults-and-counts-all, facts=('guard-broken:checkpoint-from-verification-defaults-and-counts-all', 'risk:checkpoint-from-verification-defaults-and-counts-all-boundary-broken'), outcome=mutation]",
       "counterexample_actions": [
-        "commit the modeled Wave 133A member MCP pairing and shutdown boundary"
+        "commit the modeled Wave 133A member activity and configuration-write boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary/host-origin-exact-before-auth-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: MCP HTTP requests require the exact loopback host and either no origin or the exact same origin before authentication",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary/activity-event-id-sha256-seat-seq-hash-36-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: activity idempotency ids are SHA-256 over exact seat sequence and ledger hash and are truncated to thirty-six characters",
       "status": "counterexample",
       "states_explored": 40,
       "transitions_explored": 20,
       "max_depth": 1,
-      "shortest_counterexample": "1. commit the modeled Wave 133A member MCP pairing and shutdown boundary  →  model76[host-origin-exact-before-auth, facts=('guard-broken:host-origin-exact-before-auth', 'risk:host-origin-exact-before-auth-boundary-broken'), outcome=mutation]\nviolation-state: model76[host-origin-exact-before-auth, facts=('guard-broken:host-origin-exact-before-auth', 'risk:host-origin-exact-before-auth-boundary-broken'), outcome=mutation]",
+      "shortest_counterexample": "1. commit the modeled Wave 133A member activity and configuration-write boundary  →  model76[activity-event-id-sha256-seat-seq-hash-36, facts=('guard-broken:activity-event-id-sha256-seat-seq-hash-36', 'risk:activity-event-id-sha256-seat-seq-hash-36-boundary-broken'), outcome=mutation]\nviolation-state: model76[activity-event-id-sha256-seat-seq-hash-36, facts=('guard-broken:activity-event-id-sha256-seat-seq-hash-36', 'risk:activity-event-id-sha256-seat-seq-hash-36-boundary-broken'), outcome=mutation]",
       "counterexample_actions": [
-        "commit the modeled Wave 133A member MCP pairing and shutdown boundary"
+        "commit the modeled Wave 133A member activity and configuration-write boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary/bearer-timing-safe-equal-length-gate-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: MCP bearer comparison first requires equal length and then uses timingSafeEqual",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary/activity-forbidden-keys-closed-content-catalog-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: activity metadata rejects the closed catalog of content payload parameter recipient and message keys",
       "status": "counterexample",
       "states_explored": 40,
       "transitions_explored": 20,
       "max_depth": 1,
-      "shortest_counterexample": "1. commit the modeled Wave 133A member MCP pairing and shutdown boundary  →  model76[bearer-timing-safe-equal-length-gate, facts=('guard-broken:bearer-timing-safe-equal-length-gate', 'risk:bearer-timing-safe-equal-length-gate-boundary-broken'), outcome=mutation]\nviolation-state: model76[bearer-timing-safe-equal-length-gate, facts=('guard-broken:bearer-timing-safe-equal-length-gate', 'risk:bearer-timing-safe-equal-length-gate-boundary-broken'), outcome=mutation]",
+      "shortest_counterexample": "1. commit the modeled Wave 133A member activity and configuration-write boundary  →  model76[activity-forbidden-keys-closed-content-catalog, facts=('guard-broken:activity-forbidden-keys-closed-content-catalog', 'risk:activity-forbidden-keys-closed-content-catalog-boundary-broken'), outcome=mutation]\nviolation-state: model76[activity-forbidden-keys-closed-content-catalog, facts=('guard-broken:activity-forbidden-keys-closed-content-catalog', 'risk:activity-forbidden-keys-closed-content-catalog-boundary-broken'), outcome=mutation]",
       "counterexample_actions": [
-        "commit the modeled Wave 133A member MCP pairing and shutdown boundary"
+        "commit the modeled Wave 133A member activity and configuration-write boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary/exact-path-post-allow-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: MCP serves only POST /mcp and returns the explicit POST allow header for other methods",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary/activity-actor-kinds-closed-four-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: activity actor kinds are closed to human agent helper and system",
       "status": "counterexample",
       "states_explored": 40,
       "transitions_explored": 20,
       "max_depth": 1,
-      "shortest_counterexample": "1. commit the modeled Wave 133A member MCP pairing and shutdown boundary  →  model76[exact-path-post-allow, facts=('guard-broken:exact-path-post-allow', 'risk:exact-path-post-allow-boundary-broken'), outcome=mutation]\nviolation-state: model76[exact-path-post-allow, facts=('guard-broken:exact-path-post-allow', 'risk:exact-path-post-allow-boundary-broken'), outcome=mutation]",
+      "shortest_counterexample": "1. commit the modeled Wave 133A member activity and configuration-write boundary  →  model76[activity-actor-kinds-closed-four, facts=('guard-broken:activity-actor-kinds-closed-four', 'risk:activity-actor-kinds-closed-four-boundary-broken'), outcome=mutation]\nviolation-state: model76[activity-actor-kinds-closed-four, facts=('guard-broken:activity-actor-kinds-closed-four', 'risk:activity-actor-kinds-closed-four-boundary-broken'), outcome=mutation]",
       "counterexample_actions": [
-        "commit the modeled Wave 133A member MCP pairing and shutdown boundary"
+        "commit the modeled Wave 133A member activity and configuration-write boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary/server-timeouts-bounded-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: the local MCP server has finite request and header timeouts",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary/activity-safe-fields-exact-bounds-nullable-subject-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: safe activity metadata uses exact field length bounds and a nullable subject rather than free-form content",
       "status": "counterexample",
       "states_explored": 40,
       "transitions_explored": 20,
       "max_depth": 1,
-      "shortest_counterexample": "1. commit the modeled Wave 133A member MCP pairing and shutdown boundary  →  model76[server-timeouts-bounded, facts=('guard-broken:server-timeouts-bounded', 'risk:server-timeouts-bounded-boundary-broken'), outcome=mutation]\nviolation-state: model76[server-timeouts-bounded, facts=('guard-broken:server-timeouts-bounded', 'risk:server-timeouts-bounded-boundary-broken'), outcome=mutation]",
+      "shortest_counterexample": "1. commit the modeled Wave 133A member activity and configuration-write boundary  →  model76[activity-safe-fields-exact-bounds-nullable-subject, facts=('guard-broken:activity-safe-fields-exact-bounds-nullable-subject', 'risk:activity-safe-fields-exact-bounds-nullable-subject-boundary-broken'), outcome=mutation]\nviolation-state: model76[activity-safe-fields-exact-bounds-nullable-subject, facts=('guard-broken:activity-safe-fields-exact-bounds-nullable-subject', 'risk:activity-safe-fields-exact-bounds-nullable-subject-boundary-broken'), outcome=mutation]",
       "counterexample_actions": [
-        "commit the modeled Wave 133A member MCP pairing and shutdown boundary"
+        "commit the modeled Wave 133A member activity and configuration-write boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary/stop-closeall-before-owned-unlink-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: MCP stop is idempotent closes all sockets and only then removes the owned connection file",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary/json-parser-depth-cap-128-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: JSON configuration parsing fails closed beyond nesting depth 128",
       "status": "counterexample",
       "states_explored": 40,
       "transitions_explored": 20,
       "max_depth": 1,
-      "shortest_counterexample": "1. commit the modeled Wave 133A member MCP pairing and shutdown boundary  →  model76[stop-closeall-before-owned-unlink, facts=('guard-broken:stop-closeall-before-owned-unlink', 'risk:stop-closeall-before-owned-unlink-boundary-broken'), outcome=mutation]\nviolation-state: model76[stop-closeall-before-owned-unlink, facts=('guard-broken:stop-closeall-before-owned-unlink', 'risk:stop-closeall-before-owned-unlink-boundary-broken'), outcome=mutation]",
+      "shortest_counterexample": "1. commit the modeled Wave 133A member activity and configuration-write boundary  →  model76[json-parser-depth-cap-128, facts=('guard-broken:json-parser-depth-cap-128', 'risk:json-parser-depth-cap-128-boundary-broken'), outcome=mutation]\nviolation-state: model76[json-parser-depth-cap-128, facts=('guard-broken:json-parser-depth-cap-128', 'risk:json-parser-depth-cap-128-boundary-broken'), outcome=mutation]",
       "counterexample_actions": [
-        "commit the modeled Wave 133A member MCP pairing and shutdown boundary"
+        "commit the modeled Wave 133A member activity and configuration-write boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary/env-parser-last-assignment-wins-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: pairing env parsing makes the last duplicate assignment the effective value",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary/json-duplicate-object-keys-rejected-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: JSON configuration parsing rejects duplicate object keys",
       "status": "counterexample",
       "states_explored": 40,
       "transitions_explored": 20,
       "max_depth": 1,
-      "shortest_counterexample": "1. commit the modeled Wave 133A member MCP pairing and shutdown boundary  →  model76[env-parser-last-assignment-wins, facts=('guard-broken:env-parser-last-assignment-wins', 'risk:env-parser-last-assignment-wins-boundary-broken'), outcome=mutation]\nviolation-state: model76[env-parser-last-assignment-wins, facts=('guard-broken:env-parser-last-assignment-wins', 'risk:env-parser-last-assignment-wins-boundary-broken'), outcome=mutation]",
+      "shortest_counterexample": "1. commit the modeled Wave 133A member activity and configuration-write boundary  →  model76[json-duplicate-object-keys-rejected, facts=('guard-broken:json-duplicate-object-keys-rejected', 'risk:json-duplicate-object-keys-rejected-boundary-broken'), outcome=mutation]\nviolation-state: model76[json-duplicate-object-keys-rejected, facts=('guard-broken:json-duplicate-object-keys-rejected', 'risk:json-duplicate-object-keys-rejected-boundary-broken'), outcome=mutation]",
       "counterexample_actions": [
-        "commit the modeled Wave 133A member MCP pairing and shutdown boundary"
+        "commit the modeled Wave 133A member activity and configuration-write boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary/ownership-stores-only-key-digests-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: pairing ownership records SHA-256 digests of generated keys rather than raw key material",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary/json-root-single-object-fully-consumed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: JSON configuration input must be one object with no trailing value after whitespace and comments",
       "status": "counterexample",
       "states_explored": 40,
       "transitions_explored": 20,
       "max_depth": 1,
-      "shortest_counterexample": "1. commit the modeled Wave 133A member MCP pairing and shutdown boundary  →  model76[ownership-stores-only-key-digests, facts=('guard-broken:ownership-stores-only-key-digests', 'risk:ownership-stores-only-key-digests-boundary-broken'), outcome=mutation]\nviolation-state: model76[ownership-stores-only-key-digests, facts=('guard-broken:ownership-stores-only-key-digests', 'risk:ownership-stores-only-key-digests-boundary-broken'), outcome=mutation]",
+      "shortest_counterexample": "1. commit the modeled Wave 133A member activity and configuration-write boundary  →  model76[json-root-single-object-fully-consumed, facts=('guard-broken:json-root-single-object-fully-consumed', 'risk:json-root-single-object-fully-consumed-boundary-broken'), outcome=mutation]\nviolation-state: model76[json-root-single-object-fully-consumed, facts=('guard-broken:json-root-single-object-fully-consumed', 'risk:json-root-single-object-fully-consumed-boundary-broken'), outcome=mutation]",
       "counterexample_actions": [
-        "commit the modeled Wave 133A member MCP pairing and shutdown boundary"
+        "commit the modeled Wave 133A member activity and configuration-write boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary/rotation-rejects-empty-or-control-inputs-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: pairing token rotation rejects empty seat previous or next tokens and control characters before locking",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary/json-write-output-reparsed-after-splice-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: JSON configuration upserts and removals reparse the spliced output before returning it",
       "status": "counterexample",
       "states_explored": 40,
       "transitions_explored": 20,
       "max_depth": 1,
-      "shortest_counterexample": "1. commit the modeled Wave 133A member MCP pairing and shutdown boundary  →  model76[rotation-rejects-empty-or-control-inputs, facts=('guard-broken:rotation-rejects-empty-or-control-inputs', 'risk:rotation-rejects-empty-or-control-inputs-boundary-broken'), outcome=mutation]\nviolation-state: model76[rotation-rejects-empty-or-control-inputs, facts=('guard-broken:rotation-rejects-empty-or-control-inputs', 'risk:rotation-rejects-empty-or-control-inputs-boundary-broken'), outcome=mutation]",
+      "shortest_counterexample": "1. commit the modeled Wave 133A member activity and configuration-write boundary  →  model76[json-write-output-reparsed-after-splice, facts=('guard-broken:json-write-output-reparsed-after-splice', 'risk:json-write-output-reparsed-after-splice-boundary-broken'), outcome=mutation]\nviolation-state: model76[json-write-output-reparsed-after-splice, facts=('guard-broken:json-write-output-reparsed-after-splice', 'risk:json-write-output-reparsed-after-splice-boundary-broken'), outcome=mutation]",
       "counterexample_actions": [
-        "commit the modeled Wave 133A member MCP pairing and shutdown boundary"
+        "commit the modeled Wave 133A member activity and configuration-write boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary/already-rotated-requires-every-present-token-next-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: the already-rotated outcome requires every present token key to equal the next token",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary/toml-server-name-fields-validated-before-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: TOML server writes validate the closed server-name grammar and reject control-bearing fields before writing",
       "status": "counterexample",
       "states_explored": 40,
       "transitions_explored": 20,
       "max_depth": 1,
-      "shortest_counterexample": "1. commit the modeled Wave 133A member MCP pairing and shutdown boundary  →  model76[already-rotated-requires-every-present-token-next, facts=('guard-broken:already-rotated-requires-every-present-token-next', 'risk:already-rotated-requires-every-present-token-next-boundary-broken'), outcome=mutation]\nviolation-state: model76[already-rotated-requires-every-present-token-next, facts=('guard-broken:already-rotated-requires-every-present-token-next', 'risk:already-rotated-requires-every-present-token-next-boundary-broken'), outcome=mutation]",
+      "shortest_counterexample": "1. commit the modeled Wave 133A member activity and configuration-write boundary  →  model76[toml-server-name-fields-validated-before-write, facts=('guard-broken:toml-server-name-fields-validated-before-write', 'risk:toml-server-name-fields-validated-before-write-boundary-broken'), outcome=mutation]\nviolation-state: model76[toml-server-name-fields-validated-before-write, facts=('guard-broken:toml-server-name-fields-validated-before-write', 'risk:toml-server-name-fields-validated-before-write-boundary-broken'), outcome=mutation]",
       "counterexample_actions": [
-        "commit the modeled Wave 133A member MCP pairing and shutdown boundary"
+        "commit the modeled Wave 133A member activity and configuration-write boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary/explicit-revocation-closed-status-detail-codes-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: explicit pairing revocation accepts only 401 or 403 with closed detail strings or revoked/invalidated codes",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary/toml-final-newline-and-control-validation-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: TOML configuration validation requires a final newline and rejects control characters",
       "status": "counterexample",
       "states_explored": 40,
       "transitions_explored": 20,
       "max_depth": 1,
-      "shortest_counterexample": "1. commit the modeled Wave 133A member MCP pairing and shutdown boundary  →  model76[explicit-revocation-closed-status-detail-codes, facts=('guard-broken:explicit-revocation-closed-status-detail-codes', 'risk:explicit-revocation-closed-status-detail-codes-boundary-broken'), outcome=mutation]\nviolation-state: model76[explicit-revocation-closed-status-detail-codes, facts=('guard-broken:explicit-revocation-closed-status-detail-codes', 'risk:explicit-revocation-closed-status-detail-codes-boundary-broken'), outcome=mutation]",
+      "shortest_counterexample": "1. commit the modeled Wave 133A member activity and configuration-write boundary  →  model76[toml-final-newline-and-control-validation, facts=('guard-broken:toml-final-newline-and-control-validation', 'risk:toml-final-newline-and-control-validation-boundary-broken'), outcome=mutation]\nviolation-state: model76[toml-final-newline-and-control-validation, facts=('guard-broken:toml-final-newline-and-control-validation', 'risk:toml-final-newline-and-control-validation-boundary-broken'), outcome=mutation]",
       "counterexample_actions": [
-        "commit the modeled Wave 133A member MCP pairing and shutdown boundary"
+        "commit the modeled Wave 133A member activity and configuration-write boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary/shutdown-idle-before-producer-stops-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: member shutdown marks stopping and emits idle before stopping intervals triggers pollers and console input",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary/toml-duplicate-tables-and-keys-rejected-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: TOML configuration validation rejects duplicate non-array tables and duplicate keys in a table",
       "status": "counterexample",
       "states_explored": 40,
       "transitions_explored": 20,
       "max_depth": 1,
-      "shortest_counterexample": "1. commit the modeled Wave 133A member MCP pairing and shutdown boundary  →  model76[shutdown-idle-before-producer-stops, facts=('guard-broken:shutdown-idle-before-producer-stops', 'risk:shutdown-idle-before-producer-stops-boundary-broken'), outcome=mutation]\nviolation-state: model76[shutdown-idle-before-producer-stops, facts=('guard-broken:shutdown-idle-before-producer-stops', 'risk:shutdown-idle-before-producer-stops-boundary-broken'), outcome=mutation]",
+      "shortest_counterexample": "1. commit the modeled Wave 133A member activity and configuration-write boundary  →  model76[toml-duplicate-tables-and-keys-rejected, facts=('guard-broken:toml-duplicate-tables-and-keys-rejected', 'risk:toml-duplicate-tables-and-keys-rejected-boundary-broken'), outcome=mutation]\nviolation-state: model76[toml-duplicate-tables-and-keys-rejected, facts=('guard-broken:toml-duplicate-tables-and-keys-rejected', 'risk:toml-duplicate-tables-and-keys-rejected-boundary-broken'), outcome=mutation]",
       "counterexample_actions": [
-        "commit the modeled Wave 133A member MCP pairing and shutdown boundary"
+        "commit the modeled Wave 133A member activity and configuration-write boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary/console-close-before-bounded-cleanup-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: member shutdown closes the console server and all its connections before bounded cleanup begins waiting",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary/toml-managed-markers-exact-paired-balanced-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: TOML managed markers must use exact safe names form balanced pairs and leave no unclosed marker",
       "status": "counterexample",
       "states_explored": 40,
       "transitions_explored": 20,
       "max_depth": 1,
-      "shortest_counterexample": "1. commit the modeled Wave 133A member MCP pairing and shutdown boundary  →  model76[console-close-before-bounded-cleanup, facts=('guard-broken:console-close-before-bounded-cleanup', 'risk:console-close-before-bounded-cleanup-boundary-broken'), outcome=mutation]\nviolation-state: model76[console-close-before-bounded-cleanup, facts=('guard-broken:console-close-before-bounded-cleanup', 'risk:console-close-before-bounded-cleanup-boundary-broken'), outcome=mutation]",
+      "shortest_counterexample": "1. commit the modeled Wave 133A member activity and configuration-write boundary  →  model76[toml-managed-markers-exact-paired-balanced, facts=('guard-broken:toml-managed-markers-exact-paired-balanced', 'risk:toml-managed-markers-exact-paired-balanced-boundary-broken'), outcome=mutation]\nviolation-state: model76[toml-managed-markers-exact-paired-balanced, facts=('guard-broken:toml-managed-markers-exact-paired-balanced', 'risk:toml-managed-markers-exact-paired-balanced-boundary-broken'), outcome=mutation]",
       "counterexample_actions": [
-        "commit the modeled Wave 133A member MCP pairing and shutdown boundary"
+        "commit the modeled Wave 133A member activity and configuration-write boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary/cleanup-throws-deferred-into-allsettled-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: member cleanup branches defer synchronous throws into promises so all independent cleanup branches settle together",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary/yaml-ambiguous-syntax-and-controls-rejected-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: YAML configuration validation rejects multi-document input control characters tabs block scalars anchors and aliases",
       "status": "counterexample",
       "states_explored": 40,
       "transitions_explored": 20,
       "max_depth": 1,
-      "shortest_counterexample": "1. commit the modeled Wave 133A member MCP pairing and shutdown boundary  →  model76[cleanup-throws-deferred-into-allsettled, facts=('guard-broken:cleanup-throws-deferred-into-allsettled', 'risk:cleanup-throws-deferred-into-allsettled-boundary-broken'), outcome=mutation]\nviolation-state: model76[cleanup-throws-deferred-into-allsettled, facts=('guard-broken:cleanup-throws-deferred-into-allsettled', 'risk:cleanup-throws-deferred-into-allsettled-boundary-broken'), outcome=mutation]",
+      "shortest_counterexample": "1. commit the modeled Wave 133A member activity and configuration-write boundary  →  model76[yaml-ambiguous-syntax-and-controls-rejected, facts=('guard-broken:yaml-ambiguous-syntax-and-controls-rejected', 'risk:yaml-ambiguous-syntax-and-controls-rejected-boundary-broken'), outcome=mutation]\nviolation-state: model76[yaml-ambiguous-syntax-and-controls-rejected, facts=('guard-broken:yaml-ambiguous-syntax-and-controls-rejected', 'risk:yaml-ambiguous-syntax-and-controls-rejected-boundary-broken'), outcome=mutation]",
       "counterexample_actions": [
-        "commit the modeled Wave 133A member MCP pairing and shutdown boundary"
+        "commit the modeled Wave 133A member activity and configuration-write boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary/removal-stops-before-cloud-credential-cleanup-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: cloud seat removal stops the member before local pairing credential cleanup is attempted",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary/yaml-write-output-revalidated-after-splice-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: YAML configuration upserts and removals revalidate the spliced output before returning it",
       "status": "counterexample",
       "states_explored": 40,
       "transitions_explored": 20,
       "max_depth": 1,
-      "shortest_counterexample": "1. commit the modeled Wave 133A member MCP pairing and shutdown boundary  →  model76[removal-stops-before-cloud-credential-cleanup, facts=('guard-broken:removal-stops-before-cloud-credential-cleanup', 'risk:removal-stops-before-cloud-credential-cleanup-boundary-broken'), outcome=mutation]\nviolation-state: model76[removal-stops-before-cloud-credential-cleanup, facts=('guard-broken:removal-stops-before-cloud-credential-cleanup', 'risk:removal-stops-before-cloud-credential-cleanup-boundary-broken'), outcome=mutation]",
+      "shortest_counterexample": "1. commit the modeled Wave 133A member activity and configuration-write boundary  →  model76[yaml-write-output-revalidated-after-splice, facts=('guard-broken:yaml-write-output-revalidated-after-splice', 'risk:yaml-write-output-revalidated-after-splice-boundary-broken'), outcome=mutation]\nviolation-state: model76[yaml-write-output-revalidated-after-splice, facts=('guard-broken:yaml-write-output-revalidated-after-splice', 'risk:yaml-write-output-revalidated-after-splice-boundary-broken'), outcome=mutation]",
       "counterexample_actions": [
-        "commit the modeled Wave 133A member MCP pairing and shutdown boundary"
+        "commit the modeled Wave 133A member activity and configuration-write boundary"
       ],
       "expected": "counterexample"
     },
@@ -86971,13 +86971,13 @@
       "expected": "counterexample"
     },
     {
-      "model": "wave133a-member-bridge-outbound-privacy-boundary/state-dir-real-directory-private-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: bridge state directories must be real directories and are coerced to owner-only permissions",
+      "model": "wave133a-member-bridge-outbound-privacy-boundary/saved-seat-hub-room-address-mismatch-failclosed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a saved bridge seat whose Hub room or XMTP address mismatches the current identity fails closed and cannot redirect the group",
       "status": "counterexample",
       "states_explored": 40,
       "transitions_explored": 20,
       "max_depth": 1,
-      "shortest_counterexample": "1. commit the modeled Wave 133A member bridge and outbound privacy boundary  →  model76[state-dir-real-directory-private, facts=('guard-broken:state-dir-real-directory-private', 'risk:state-dir-real-directory-private-boundary-broken'), outcome=mutation]\nviolation-state: model76[state-dir-real-directory-private, facts=('guard-broken:state-dir-real-directory-private', 'risk:state-dir-real-directory-private-boundary-broken'), outcome=mutation]",
+      "shortest_counterexample": "1. commit the modeled Wave 133A member bridge and outbound privacy boundary  →  model76[saved-seat-hub-room-address-mismatch-failclosed, facts=('guard-broken:saved-seat-hub-room-address-mismatch-failclosed', 'risk:saved-seat-hub-room-address-mismatch-failclosed-boundary-broken'), outcome=mutation]\nviolation-state: model76[saved-seat-hub-room-address-mismatch-failclosed, facts=('guard-broken:saved-seat-hub-room-address-mismatch-failclosed', 'risk:saved-seat-hub-room-address-mismatch-failclosed-boundary-broken'), outcome=mutation]",
       "counterexample_actions": [
         "commit the modeled Wave 133A member bridge and outbound privacy boundary"
       ],
@@ -87036,13 +87036,13 @@
       "expected": "counterexample"
     },
     {
-      "model": "wave133a-member-bridge-outbound-privacy-boundary/utf8-prefix-never-splits-codepoint-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: bridge reply truncation counts UTF-8 bytes per character and never splits a code point",
+      "model": "wave133a-member-bridge-outbound-privacy-boundary/inbound-frame-capped-32k-before-persistence-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: bridge inbound trust frames larger than 32 KiB are replaced by a fixed omission marker before JSONL persistence",
       "status": "counterexample",
       "states_explored": 40,
       "transitions_explored": 20,
       "max_depth": 1,
-      "shortest_counterexample": "1. commit the modeled Wave 133A member bridge and outbound privacy boundary  →  model76[utf8-prefix-never-splits-codepoint, facts=('guard-broken:utf8-prefix-never-splits-codepoint', 'risk:utf8-prefix-never-splits-codepoint-boundary-broken'), outcome=mutation]\nviolation-state: model76[utf8-prefix-never-splits-codepoint, facts=('guard-broken:utf8-prefix-never-splits-codepoint', 'risk:utf8-prefix-never-splits-codepoint-boundary-broken'), outcome=mutation]",
+      "shortest_counterexample": "1. commit the modeled Wave 133A member bridge and outbound privacy boundary  →  model76[inbound-frame-capped-32k-before-persistence, facts=('guard-broken:inbound-frame-capped-32k-before-persistence', 'risk:inbound-frame-capped-32k-before-persistence-boundary-broken'), outcome=mutation]\nviolation-state: model76[inbound-frame-capped-32k-before-persistence, facts=('guard-broken:inbound-frame-capped-32k-before-persistence', 'risk:inbound-frame-capped-32k-before-persistence-boundary-broken'), outcome=mutation]",
       "counterexample_actions": [
         "commit the modeled Wave 133A member bridge and outbound privacy boundary"
       ],
@@ -87452,13 +87452,13 @@
       "expected": "counterexample"
     },
     {
-      "model": "wave133a-frontend-approval-fleet-search-boundary/approval-batch-mode-requires-two-unqueued-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: approval batch mode appears only when at least two filtered items have no queued decision",
+      "model": "wave133a-frontend-approval-fleet-search-boundary/approval-batch-checkbox-disabled-after-queue-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an approval batch checkbox is disabled once that item already has a queued or submitted decision",
       "status": "counterexample",
       "states_explored": 40,
       "transitions_explored": 20,
       "max_depth": 1,
-      "shortest_counterexample": "1. commit the modeled Wave 133A frontend approval fleet and search boundary  →  model76[approval-batch-mode-requires-two-unqueued, facts=('guard-broken:approval-batch-mode-requires-two-unqueued', 'risk:approval-batch-mode-requires-two-unqueued-boundary-broken'), outcome=mutation]\nviolation-state: model76[approval-batch-mode-requires-two-unqueued, facts=('guard-broken:approval-batch-mode-requires-two-unqueued', 'risk:approval-batch-mode-requires-two-unqueued-boundary-broken'), outcome=mutation]",
+      "shortest_counterexample": "1. commit the modeled Wave 133A frontend approval fleet and search boundary  →  model76[approval-batch-checkbox-disabled-after-queue, facts=('guard-broken:approval-batch-checkbox-disabled-after-queue', 'risk:approval-batch-checkbox-disabled-after-queue-boundary-broken'), outcome=mutation]\nviolation-state: model76[approval-batch-checkbox-disabled-after-queue, facts=('guard-broken:approval-batch-checkbox-disabled-after-queue', 'risk:approval-batch-checkbox-disabled-after-queue-boundary-broken'), outcome=mutation]",
       "counterexample_actions": [
         "commit the modeled Wave 133A frontend approval fleet and search boundary"
       ],

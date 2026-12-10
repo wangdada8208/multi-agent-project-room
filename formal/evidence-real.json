@@ -24384,143 +24384,143 @@
       "found": true
     },
     {
-      "id": "m76.approval-read-private-cap-4096",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "MCP approval reads are private bounded and no-follow",
+      "id": "m76.checkpoint-message-fixed-prefix-canonical-payload",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/activity.ts",
+      "meaning": "checkpoint signatures use a fixed prefix and canonical payload",
       "found": true
     },
     {
-      "id": "m76.prune-maxfiles-positive-integer",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "MCP approval retention limits are positive integers",
+      "id": "m76.checkpoint-signing-fixed-payload-lowercase-signer",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/activity.ts",
+      "meaning": "checkpoint signing fixes payload shape and lowercases the signer",
       "found": true
     },
     {
-      "id": "m76.prune-retention-sort-drop-oldest",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "MCP approval pruning keeps a bounded sorted retained set",
+      "id": "m76.checkpoint-shape-closed-fields-and-exact-hashes",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/activity.ts",
+      "meaning": "checkpoint validation enforces closed shapes and exact hashes",
       "found": true
     },
     {
-      "id": "m76.prune-second-pass-revalidates-before-delete",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "MCP approval second-pass deletion revalidates candidates",
+      "id": "m76.checkpoint-verify-malformed-before-wrong-signer",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/activity.ts",
+      "meaning": "checkpoint verification checks malformed input before signer mismatch",
       "found": true
     },
     {
-      "id": "m76.send-text-bounded-4000",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "MCP send text is required and bounded",
+      "id": "m76.checkpoint-verify-rebuilds-fixed-payload-before-signature",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/activity.ts",
+      "meaning": "checkpoint verification rebuilds fixed payload fields before signature verification",
       "found": true
     },
     {
-      "id": "m76.public-error-http200-jsonrpc-shape",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "public MCP errors use bounded JSON-RPC envelopes",
+      "id": "m76.checkpoint-from-verification-defaults-and-counts-all",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/activity.ts",
+      "meaning": "checkpoint projection defaults missing heads and counts all parsed entries",
       "found": true
     },
     {
-      "id": "m76.host-origin-exact-before-auth",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "MCP HTTP host and origin are exact before authentication",
+      "id": "m76.activity-event-id-sha256-seat-seq-hash-36",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/activity.ts",
+      "meaning": "activity ids are scoped by seat sequence and ledger hash",
       "found": true
     },
     {
-      "id": "m76.bearer-timing-safe-equal-length-gate",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "MCP bearer comparison is constant-time after a length gate",
+      "id": "m76.activity-forbidden-keys-closed-content-catalog",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/activity.ts",
+      "meaning": "activity metadata rejects a closed catalog of content-bearing keys",
       "found": true
     },
     {
-      "id": "m76.exact-path-post-allow",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "MCP serves only POST /mcp",
+      "id": "m76.activity-actor-kinds-closed-four",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/activity.ts",
+      "meaning": "activity actor kinds are a closed four-value set",
       "found": true
     },
     {
-      "id": "m76.server-timeouts-bounded",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "local MCP server HTTP timeouts are bounded",
+      "id": "m76.activity-safe-fields-exact-bounds-nullable-subject",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/activity.ts",
+      "meaning": "safe activity metadata has exact bounded fields",
       "found": true
     },
     {
-      "id": "m76.stop-closeall-before-owned-unlink",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "MCP stop closes connections before owned-file cleanup",
+      "id": "m76.json-parser-depth-cap-128",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/configWrite/jsonConfig.ts",
+      "meaning": "JSON config parsing is depth-capped",
       "found": true
     },
     {
-      "id": "m76.env-parser-last-assignment-wins",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/pairingCredentials.ts",
-      "meaning": "pairing env duplicate keys resolve to the last assignment",
+      "id": "m76.json-duplicate-object-keys-rejected",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/configWrite/jsonConfig.ts",
+      "meaning": "JSON config parsing rejects duplicate object keys",
       "found": true
     },
     {
-      "id": "m76.ownership-stores-only-key-digests",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/pairingCredentials.ts",
-      "meaning": "pairing ownership stores digests rather than raw keys",
+      "id": "m76.json-root-single-object-fully-consumed",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/configWrite/jsonConfig.ts",
+      "meaning": "JSON config input is exactly one fully consumed object",
       "found": true
     },
     {
-      "id": "m76.rotation-rejects-empty-or-control-inputs",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/pairingCredentials.ts",
-      "meaning": "pairing rotation rejects empty and control-bearing inputs",
+      "id": "m76.json-write-output-reparsed-after-splice",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/configWrite/jsonConfig.ts",
+      "meaning": "JSON config writes reparse spliced output",
       "found": true
     },
     {
-      "id": "m76.already-rotated-requires-every-present-token-next",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/pairingCredentials.ts",
-      "meaning": "already-rotated requires every present token to match",
+      "id": "m76.toml-server-name-fields-validated-before-write",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/configWrite/tomlConfig.ts",
+      "meaning": "TOML server names and fields are validated before writing",
       "found": true
     },
     {
-      "id": "m76.explicit-revocation-closed-status-detail-codes",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/pairingCredentials.ts",
-      "meaning": "explicit pairing revocation is closed to exact statuses and codes",
+      "id": "m76.toml-final-newline-and-control-validation",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/configWrite/tomlConfig.ts",
+      "meaning": "TOML config validation requires final newline and rejects controls",
       "found": true
     },
     {
-      "id": "m76.shutdown-idle-before-producer-stops",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/runtime/process.ts",
-      "meaning": "member shutdown marks stopping and idles before producer cleanup",
+      "id": "m76.toml-duplicate-tables-and-keys-rejected",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/configWrite/tomlConfig.ts",
+      "meaning": "TOML config validation rejects duplicate tables and keys",
       "found": true
     },
     {
-      "id": "m76.console-close-before-bounded-cleanup",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/runtime/process.ts",
-      "meaning": "member shutdown closes console input before bounded cleanup",
+      "id": "m76.toml-managed-markers-exact-paired-balanced",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/configWrite/tomlConfig.ts",
+      "meaning": "TOML managed markers must be exact balanced pairs",
       "found": true
     },
     {
-      "id": "m76.cleanup-throws-deferred-into-allsettled",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/runtime/process.ts",
-      "meaning": "member cleanup converts synchronous throws into settled branches",
+      "id": "m76.yaml-ambiguous-syntax-and-controls-rejected",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/configWrite/yamlConfig.ts",
+      "meaning": "YAML config validation rejects ambiguous syntax and controls",
       "found": true
     },
     {
-      "id": "m76.removal-stops-before-cloud-credential-cleanup",
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "path": "workers/xmtp-member/src/runtime/process.ts",
-      "meaning": "cloud seat removal stops the member before credential cleanup",
+      "id": "m76.yaml-write-output-revalidated-after-splice",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/configWrite/yamlConfig.ts",
+      "meaning": "YAML config writes revalidate spliced output",
       "found": true
     },
     {
@@ -24538,10 +24538,10 @@
       "found": true
     },
     {
-      "id": "m76.state-dir-real-directory-private",
+      "id": "m76.saved-seat-hub-room-address-mismatch-failclosed",
       "model": "wave133a-member-bridge-outbound-privacy-boundary",
       "path": "workers/xmtp-member/src/bot-bridge.ts",
-      "meaning": "bridge state directories reject symlinks and use owner-only mode",
+      "meaning": "saved bridge seats fail closed on Hub room or identity mismatch",
       "found": true
     },
     {
@@ -24573,10 +24573,10 @@
       "found": true
     },
     {
-      "id": "m76.utf8-prefix-never-splits-codepoint",
+      "id": "m76.inbound-frame-capped-32k-before-persistence",
       "model": "wave133a-member-bridge-outbound-privacy-boundary",
       "path": "workers/xmtp-member/src/bot-bridge.ts",
-      "meaning": "bridge UTF-8 truncation never splits a code point",
+      "meaning": "oversize inbound trust frames become omission markers before persistence",
       "found": true
     },
     {
@@ -24797,10 +24797,10 @@
       "found": true
     },
     {
-      "id": "m76.approval-batch-mode-requires-two-unqueued",
+      "id": "m76.approval-batch-checkbox-disabled-after-queue",
       "model": "wave133a-frontend-approval-fleet-search-boundary",
       "path": "frontend/src/pages/ApprovalsPage.tsx",
-      "meaning": "approval batch mode requires two unqueued items",
+      "meaning": "queued approval items cannot be batch-selected again",
       "found": true
     },
     {
@@ -51623,8 +51623,8 @@
       "expected": "proved"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "invariant": "MCP approval reads are private no-follow reads capped at 4096 bytes",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "ledger checkpoint signatures use the fixed MAPR1 prefix over canonical payload JSON",
       "status": "proved",
       "states_explored": 40,
       "transitions_explored": 20,
@@ -51632,8 +51632,8 @@
       "expected": "proved"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "invariant": "MCP approval pruning rejects a non-integer or non-positive retention limit",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "checkpoint signing constructs the fixed versioned payload before signing and stores a lowercase signer",
       "status": "proved",
       "states_explored": 40,
       "transitions_explored": 20,
@@ -51641,8 +51641,8 @@
       "expected": "proved"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "invariant": "MCP approval pruning sorts by expiry then name and keeps only the newest bounded retained set",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "signed checkpoint validation requires the closed field shapes exact lowercase head hash and exact signature length",
       "status": "proved",
       "states_explored": 40,
       "transitions_explored": 20,
@@ -51650,8 +51650,8 @@
       "expected": "proved"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "invariant": "the second MCP approval pruning pass re-reads each candidate before deleting only entries before the cutoff",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "checkpoint verification classifies malformed input before comparing the expected signer",
       "status": "proved",
       "states_explored": 40,
       "transitions_explored": 20,
@@ -51659,8 +51659,8 @@
       "expected": "proved"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "invariant": "MCP send text is required and bounded at four thousand characters",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "checkpoint verification rebuilds the fixed payload fields before verifying the signature",
       "status": "proved",
       "states_explored": 40,
       "transitions_explored": 20,
@@ -51668,8 +51668,8 @@
       "expected": "proved"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "invariant": "public MCP preflight errors use HTTP 200 JSON-RPC error envelopes without transport dispatch",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "checkpoint projection defaults an absent head to zero and counts chained plus legacy parsed entries",
       "status": "proved",
       "states_explored": 40,
       "transitions_explored": 20,
@@ -51677,8 +51677,8 @@
       "expected": "proved"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "invariant": "MCP HTTP requests require the exact loopback host and either no origin or the exact same origin before authentication",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "activity idempotency ids are SHA-256 over exact seat sequence and ledger hash and are truncated to thirty-six characters",
       "status": "proved",
       "states_explored": 40,
       "transitions_explored": 20,
@@ -51686,8 +51686,8 @@
       "expected": "proved"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "invariant": "MCP bearer comparison first requires equal length and then uses timingSafeEqual",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "activity metadata rejects the closed catalog of content payload parameter recipient and message keys",
       "status": "proved",
       "states_explored": 40,
       "transitions_explored": 20,
@@ -51695,8 +51695,8 @@
       "expected": "proved"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "invariant": "MCP serves only POST /mcp and returns the explicit POST allow header for other methods",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "activity actor kinds are closed to human agent helper and system",
       "status": "proved",
       "states_explored": 40,
       "transitions_explored": 20,
@@ -51704,8 +51704,8 @@
       "expected": "proved"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "invariant": "the local MCP server has finite request and header timeouts",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "safe activity metadata uses exact field length bounds and a nullable subject rather than free-form content",
       "status": "proved",
       "states_explored": 40,
       "transitions_explored": 20,
@@ -51713,8 +51713,8 @@
       "expected": "proved"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "invariant": "MCP stop is idempotent closes all sockets and only then removes the owned connection file",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "JSON configuration parsing fails closed beyond nesting depth 128",
       "status": "proved",
       "states_explored": 40,
       "transitions_explored": 20,
@@ -51722,8 +51722,8 @@
       "expected": "proved"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "invariant": "pairing env parsing makes the last duplicate assignment the effective value",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "JSON configuration parsing rejects duplicate object keys",
       "status": "proved",
       "states_explored": 40,
       "transitions_explored": 20,
@@ -51731,8 +51731,8 @@
       "expected": "proved"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "invariant": "pairing ownership records SHA-256 digests of generated keys rather than raw key material",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "JSON configuration input must be one object with no trailing value after whitespace and comments",
       "status": "proved",
       "states_explored": 40,
       "transitions_explored": 20,
@@ -51740,8 +51740,8 @@
       "expected": "proved"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "invariant": "pairing token rotation rejects empty seat previous or next tokens and control characters before locking",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "JSON configuration upserts and removals reparse the spliced output before returning it",
       "status": "proved",
       "states_explored": 40,
       "transitions_explored": 20,
@@ -51749,8 +51749,8 @@
       "expected": "proved"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "invariant": "the already-rotated outcome requires every present token key to equal the next token",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "TOML server writes validate the closed server-name grammar and reject control-bearing fields before writing",
       "status": "proved",
       "states_explored": 40,
       "transitions_explored": 20,
@@ -51758,8 +51758,8 @@
       "expected": "proved"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "invariant": "explicit pairing revocation accepts only 401 or 403 with closed detail strings or revoked/invalidated codes",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "TOML configuration validation requires a final newline and rejects control characters",
       "status": "proved",
       "states_explored": 40,
       "transitions_explored": 20,
@@ -51767,8 +51767,8 @@
       "expected": "proved"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "invariant": "member shutdown marks stopping and emits idle before stopping intervals triggers pollers and console input",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "TOML configuration validation rejects duplicate non-array tables and duplicate keys in a table",
       "status": "proved",
       "states_explored": 40,
       "transitions_explored": 20,
@@ -51776,8 +51776,8 @@
       "expected": "proved"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "invariant": "member shutdown closes the console server and all its connections before bounded cleanup begins waiting",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "TOML managed markers must use exact safe names form balanced pairs and leave no unclosed marker",
       "status": "proved",
       "states_explored": 40,
       "transitions_explored": 20,
@@ -51785,8 +51785,8 @@
       "expected": "proved"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "invariant": "member cleanup branches defer synchronous throws into promises so all independent cleanup branches settle together",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "YAML configuration validation rejects multi-document input control characters tabs block scalars anchors and aliases",
       "status": "proved",
       "states_explored": 40,
       "transitions_explored": 20,
@@ -51794,8 +51794,8 @@
       "expected": "proved"
     },
     {
-      "model": "wave133a-member-mcp-pairing-shutdown-boundary",
-      "invariant": "cloud seat removal stops the member before local pairing credential cleanup is attempted",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "YAML configuration upserts and removals revalidate the spliced output before returning it",
       "status": "proved",
       "states_explored": 40,
       "transitions_explored": 20,
@@ -51822,7 +51822,7 @@
     },
     {
       "model": "wave133a-member-bridge-outbound-privacy-boundary",
-      "invariant": "bridge state directories must be real directories and are coerced to owner-only permissions",
+      "invariant": "a saved bridge seat whose Hub room or XMTP address mismatches the current identity fails closed and cannot redirect the group",
       "status": "proved",
       "states_explored": 40,
       "transitions_explored": 20,
@@ -51867,7 +51867,7 @@
     },
     {
       "model": "wave133a-member-bridge-outbound-privacy-boundary",
-      "invariant": "bridge reply truncation counts UTF-8 bytes per character and never splits a code point",
+      "invariant": "bridge inbound trust frames larger than 32 KiB are replaced by a fixed omission marker before JSONL persistence",
       "status": "proved",
       "states_explored": 40,
       "transitions_explored": 20,
@@ -52155,7 +52155,7 @@
     },
     {
       "model": "wave133a-frontend-approval-fleet-search-boundary",
-      "invariant": "approval batch mode appears only when at least two filtered items have no queued decision",
+      "invariant": "an approval batch checkbox is disabled once that item already has a queued or submitted decision",
       "status": "proved",
       "states_explored": 40,
       "transitions_explored": 20,
