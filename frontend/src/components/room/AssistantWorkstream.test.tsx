@@ -62,7 +62,9 @@ describe("AssistantWorkstream", () => {
 
     const text = host.textContent ?? "";
     expect(host.querySelector(".wb-assistant-workstream")).not.toBeNull();
-    expect(host.querySelectorAll(".wb-assistant-workstream__glass")).toHaveLength(1);
+    // Wave140C：空玻璃背板已删除，lane 自身即日志行（spec §5.4）
+    expect(host.querySelectorAll(".wb-assistant-workstream__glass")).toHaveLength(0);
+    expect(host.querySelectorAll(".wb-assistant-workstream__lane.pd-logrow")).toHaveLength(3);
     expect(host.querySelectorAll(".wb-assistant-workstream__lane")).toHaveLength(3);
     expect(text).toContain("1 位等你拍板 · 1 项等你验收 · 1 位干活中");
     expect(text.indexOf("小林")).toBeLessThan(text.indexOf("Muse"));

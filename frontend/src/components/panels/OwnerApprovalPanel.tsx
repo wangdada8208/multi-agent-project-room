@@ -1,3 +1,4 @@
+import "../ui/DockCard.css";
 import { HelperLink } from "../HelperLink";
 import { useCallback, useEffect, useState } from "react";
 import { ExternalLink, ShieldCheck } from "lucide-react";
@@ -80,8 +81,9 @@ export function ConsentCard({
 
   return (
     <div
-      className="panel-card"
-      style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12.5 }}
+      className="panel-card pd-dock pd-dock--attention"
+      data-beam={canDecide}
+      style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12.5, border: 0 }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
         <code style={{ fontFamily: "var(--font-mono-compact)", fontSize: 11.5, color: "var(--text-1)" }}>

@@ -13,9 +13,10 @@
   max-width: 100%;
   min-height: 32px;
   padding: 3px 5px 3px 10px;
-  border: 1px solid var(--border-1);
+  border: 0;
+  box-shadow: var(--ring-hair);
   border-radius: var(--r-full);
-  background: var(--bg-subtle);
+  background: var(--bg-hover);
   color: var(--text-1);
   font-size: 12.5px;
   line-height: 20px;
@@ -178,10 +179,8 @@
 }
 
 .composer-command-menu-shell__glass {
-  position: absolute;
-  inset: 0;
+  position: relative;
   border-radius: inherit;
-  pointer-events: none;
 }
 
 .composer-command-menu {
@@ -263,7 +262,7 @@
 
 .composer-mode-note {
   flex: none;
-  color: var(--ws-ink-2);
+  color: var(--text-2);
   font-size: 12px;
   font-weight: var(--fw-medium);
   line-height: 18px;
@@ -360,9 +359,9 @@
 
 
 .composer-intent button[aria-checked="true"] {
-  background: var(--ws-surface);
-  color: var(--ws-ink-1);
-  box-shadow: var(--ws-shadow-sm);
+  background: var(--bg-surface);
+  color: var(--text-1);
+  box-shadow: var(--sh-1);
 }
 
 @media (max-width: 767px) {
@@ -390,14 +389,15 @@
   min-width: 0;
   margin-bottom: var(--s-2);
   padding: 8px 8px 8px 12px;
-  border: 1px solid var(--warn-border);
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--warn-border);
   border-radius: 14px;
   background: var(--warn-bg);
   color: var(--text-1);
 }
 
 .composer-recovery--ok {
-  border-color: var(--jade-border);
+  box-shadow: inset 0 0 0 1px var(--jade-border);
   background: var(--jade-bg);
 }
 
@@ -435,7 +435,8 @@
   gap: 5px;
   min-height: 40px;
   padding-inline: 10px;
-  border: 1px solid var(--border-1);
+  border: 0;
+  box-shadow: var(--ring-hair);
   border-radius: 9px;
   background: var(--bg-surface);
   color: var(--text-1);
@@ -489,5 +490,194 @@
     min-height: 44px;
     width: 100%;
     padding-inline: 8px;
+  }
+}
+
+
+.wb-chat .wb-composer {
+  border-radius: var(--r-2xl);
+  background: transparent;
+  box-shadow: var(--rim-top), var(--sh-lift);
+  transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wb-chat .wb-composer:focus-within {
+  border-color: var(--border-2);
+  box-shadow: var(--rim-top), var(--focus-field), var(--sh-lift);
+}
+
+.wb-composer .wb-composer__input {
+  padding: 14px 16px 6px;
+  min-height: 50px;
+  color: var(--text-1);
+  font-size: 14.5px;
+  line-height: 23px;
+}
+
+.wb-composer .wb-composer__input::placeholder {
+  color: var(--text-3);
+}
+
+.wb-composer__bar {
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 10px 9px;
+}
+
+.wb-composer__bar > span {
+  color: var(--text-3);
+  font-size: 12px;
+}
+
+.wb-composer__bar kbd {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--text-2);
+  font-weight: 500;
+}
+
+.wb-composer__bar svg {
+  color: var(--text-3);
+}
+
+.composer-intent {
+  height: auto;
+  padding: 2px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+}
+
+.wb-composer--handoff {
+  box-shadow: var(--rim-top), var(--key-shadow, var(--sh-lift));
+}
+
+.composer-intent button {
+  min-width: 44px;
+  min-height: 40px;
+  padding: 0 11px;
+  border-radius: 8px;
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.composer-intent button[aria-pressed="true"],
+.composer-intent button[aria-checked="true"] {
+  background: var(--bg-surface);
+  color: var(--text-1);
+  box-shadow: var(--sh-1);
+}
+
+.wb-composer .wb-mention-trigger,
+.composer-attachment-dock__trigger {
+  border-radius: 10px;
+  color: var(--text-2);
+  transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1), color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wb-composer .wb-mention-trigger:hover:not(:disabled),
+.composer-attachment-dock__trigger:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.wb-composer .wb-send {
+  border-radius: 999px;
+  box-shadow: var(--sh-1);
+}
+
+.wb-composer .wb-send--handoff {
+  border-radius: 10px;
+}
+
+.wb-composer .wb-send--empty,
+.wb-composer .wb-send--empty:disabled {
+  background: var(--bg-subtle);
+  color: var(--text-3);
+  box-shadow: none;
+}
+
+.wb-composer .wb-send--ready {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+@media (max-width: 767px) {
+  .wb-room-head-wrap .wb-room-head {
+    min-height: 56px;
+  }
+
+  .wb-room-head__content {
+    min-height: 56px;
+    padding: 4px 6px;
+  }
+
+  .wb-stream-shell .wb-stream__inner {
+    padding-top: 76px;
+  }
+
+  .wb-chat--searching {
+    padding-top: calc(57px + var(--safe-top));
+  }
+
+  .wb-search .search-bar {
+    padding: 10px 12px;
+  }
+
+  .wb-composer__bar {
+    padding: 4px 8px 8px;
+    gap: 6px;
+  }
+
+  .composer-attachment-dock {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .composer-attachment-dock__note {
+    max-width: none;
+    white-space: normal;
+    text-overflow: clip;
+    overflow: visible;
+    line-height: 16px;
+    font-size: 11.5px;
+  }
+
+  .composer-intent button {
+    min-height: 44px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .wb-room-head__actions .ui-glisse-button.ui-icon-button {
+    width: 44px;
+    min-height: 44px;
+  }
+
+  .wb-room-head__actions .ui-glisse-button.ui-button--secondary {
+    min-height: 44px;
+  }
+
+  .wb-room-head .wb-encryption__badge {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .wb-paper-room .wb-checklist-toggle {
+    min-height: 44px;
+  }
+
+  .wb-room .wb-composer :is(.composer-intent button, .wb-send, .wb-mention-trigger, .composer-attachment-dock__trigger) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .wb-room .wb-stream-jump {
+    min-height: 44px;
   }
 }

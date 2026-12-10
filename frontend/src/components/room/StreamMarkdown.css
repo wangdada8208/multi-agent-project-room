@@ -1,0 +1,5 @@
+@source "../../../node_modules/streamdown/dist/*.js";
+
+.wb-markdown--stream .wb-markdown__bad-link {
+  color: inherit;
+}

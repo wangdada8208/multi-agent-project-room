@@ -42,7 +42,7 @@
 .wb-room .wb-chat .wb-message--me:hover,
 .wb-room .wb-chat .wb-message--cloud:hover,
 .wb-room .wb-chat .wb-message--local:hover {
-  background: var(--ws-surface-hover);
+  background: var(--bg-hover);
 }
 
 .wb-room .wb-chat .wb-message--continued {
@@ -115,10 +115,10 @@
   align-items: center;
   gap: 2px;
   padding: 3px;
-  border: 1px solid var(--ws-hairline);
+  border: 0;
   border-radius: 10px;
-  background: var(--ws-surface-raised);
-  box-shadow: var(--ws-rim-top), var(--ws-shadow-float);
+  background: var(--bg-raised);
+  box-shadow: var(--elev-floating);
   opacity: 0;
   pointer-events: none;
   transform: translateY(-2px);
@@ -581,5 +581,83 @@
 }
 
 .wb-message-later { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 12px 12px; }
-.wb-message-later__btn { min-height: 44px; padding: 8px 14px; border-radius: var(--r-md); border: 1px solid var(--border-2); background: var(--bg-surface); color: var(--text-1); font-size: var(--fs-sm); cursor: pointer; }
+.wb-message-later__btn { min-height: 44px; padding: 8px 14px; border-radius: var(--r-md); border: 0; box-shadow: var(--ring-hair); background: var(--bg-hover); color: var(--text-1); font-size: var(--fs-sm); cursor: pointer; }
 .wb-message-later__btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* The header and dock sit outside the scrollport, so each fade starts at its own edge. */
+.wb-paper-room .wb-stream.pd-fade-y {
+  --pd-fade-top: var(--fade-edge);
+  --pd-fade-bottom: var(--fade-edge);
+  scroll-padding-block: var(--fade-edge);
+}
+
+.wb-paper-room .wb-stream-day {
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.wb-paper-room .wb-stream-day time {
+  padding: 2px 10px;
+  border-radius: var(--r-full);
+  background: var(--bg-surface);
+  box-shadow: var(--ring-hair);
+  font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.wb-paper-room .wb-stream__inner:not(.wb-stream__inner--virtual) > .wb-stream-day {
+  position: sticky;
+  top: var(--fade-edge);
+  z-index: 1;
+  opacity: 0;
+  transition: opacity var(--dur-1) var(--ease-pop);
+}
+
+.wb-paper-room .wb-stream-shell--scrolling .wb-stream__inner > .wb-stream-day { opacity: 1; }
+
+.wb-paper-room .wb-chat .wb-message {
+  grid-template-columns: 24px minmax(0, 1fr);
+}
+
+.wb-paper-room .wb-chat .wb-message--me {
+  grid-template-columns: minmax(0, 1fr) 24px;
+  padding-block: 2px;
+}
+
+.wb-paper-room .wb-chat .wb-message--me::before { content: none; }
+
+.wb-message--me > :is(.ui-avatar, .wb-message__cont-time) {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.wb-message--me > .wb-message__content {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: end;
+  max-width: min(100%, 64ch);
+  padding: 8px 14px;
+  border-radius: 15px;
+  background: var(--bg-me);
+}
+
+.wb-message--me.wb-message--continued > .wb-message__content { border-start-end-radius: var(--r-sm); }
+.wb-message--me.wb-message--group-next > .wb-message__content { border-end-end-radius: var(--r-sm); }
+.wb-message__content > header strong { font-weight: var(--fw-medium); }
+.wb-message__content > header time { color: var(--text-3); }
+
+.wb-paper-room .wb-chat .wb-system {
+  justify-content: flex-start;
+  max-width: none;
+  margin-inline: 0;
+  padding-inline-start: 36px;
+  text-align: start;
+}
+
+.wb-paper-room .wb-conclusion {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: inset 0.5px 0 var(--border-3);
+}

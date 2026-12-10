@@ -38,9 +38,9 @@
   min-height: 40px;
   margin: 2px 0 0;
   padding: 0 10px;
-  border: 1px solid var(--border-2);
+  border: 0;
   border-radius: 9px;
-  background: var(--bg-surface);
+  background: transparent;
   color: var(--text-1);
   font-size: 12.5px;
   font-weight: var(--fw-medium);
@@ -105,4 +105,42 @@
   .wb-decision-card .wb-decision-card__actions .ui-button {
     min-height: 44px;
   }
+}
+
+.wb-paper-room .wb-decision-card--timeline {
+  margin: 8px 0;
+  max-width: none;
+  width: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: inset 0.5px 0 var(--border-3);
+}
+
+.wb-permission-dock {
+  width: min(var(--lane-w), calc(100% - 48px));
+  margin: 0 auto 8px;
+  max-height: min(32dvh, 18rem);
+  overflow: auto;
+  padding: 2px;
+}
+
+.wb-paper-room .wb-decision-card--dock {
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--elev-raised);
+}
+
+.wb-decision-dock__more {
+  margin: 0 0 4px;
+  color: var(--attn);
+  font-size: var(--fs-caption);
+}
+
+@media (max-width: 767px) {
+  .wb-permission-dock { width: calc(100% - 20px); }
 }

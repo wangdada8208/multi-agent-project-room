@@ -68,6 +68,7 @@ export function AssistantQuickStart({ seats, roomId, onCommand }: {
             <button
               key={command.label}
               type="button"
+              className="pd-row wb-suggestion"
               title={text}
               aria-label={`填入：${text}`}
               onClick={() => onCommand(text)}

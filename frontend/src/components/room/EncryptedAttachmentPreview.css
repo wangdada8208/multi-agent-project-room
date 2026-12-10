@@ -1,7 +1,7 @@
 .encrypted-attachment-preview {
   --lg-modal-width: 580px;
   --lg-sheet-width: 760px;
-  color: var(--ws-ink-1);
+  color: var(--text-1);
 }
 
 .encrypted-attachment-preview__content {
@@ -35,7 +35,7 @@
 
 .encrypted-attachment-preview__waiting strong,
 .encrypted-attachment-preview__notice strong {
-  color: var(--ws-ink-1);
+  color: var(--text-1);
   font-size: 14.5px;
   font-weight: 600;
   line-height: 21px;
@@ -249,14 +249,15 @@
 .encrypted-attachment-preview__pdf-frame iframe {
   width: 100%;
   height: min(54vh, 520px);
-  border: 1px solid var(--ws-hairline);
+  border: 0;
+  box-shadow: var(--ring-hair);
   border-radius: 14px;
-  background: var(--ws-surface);
+  background: var(--bg-surface);
 }
 
 .encrypted-attachment-preview__pdf-frame p {
   margin: 0;
-  color: var(--ws-ink-2);
+  color: var(--text-2);
   font-size: var(--fs-caption);
 }
 
@@ -269,3 +270,139 @@
   font-size: var(--fs-caption);
   line-height: var(--lh-caption);
 }
+
+
+.encrypted-attachment-preview .lg-dialog-scrim,
+.encrypted-attachment-preview .lg-sheet-scrim {
+  background: var(--bg-overlay);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.encrypted-attachment-preview--modal .lg-modal-card.lg-dialog-card.lg-glass {
+  --lg-modal-width: 580px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--bg-raised);
+  box-shadow: var(--rim-top), var(--sh-pop);
+  color: var(--text-1);
+}
+
+.encrypted-attachment-preview--modal:has(.code-change-review, .encrypted-attachment-preview__pdf-frame, .encrypted-attachment-preview__image-frame, .encrypted-attachment-preview__document) .lg-modal-card.lg-dialog-card.lg-glass {
+  --lg-modal-width: 880px;
+}
+
+.encrypted-attachment-preview--sheet .lg-sheet-panel.lg-glass {
+  border: 0;
+  background: var(--bg-raised);
+  box-shadow: var(--rim-top), var(--sh-pop);
+  color: var(--text-1);
+}
+
+.encrypted-attachment-preview .lg-modal-bar.lg-sheet-bar,
+.encrypted-attachment-preview .lg-sheet-bar {
+  min-height: 56px;
+  padding: 0 12px 0 22px;
+  border-bottom: 0;
+  background: var(--bg-raised);
+}
+
+.encrypted-attachment-preview .lg-modal-bar .lg-sheet-title,
+.encrypted-attachment-preview .lg-sheet-bar .lg-sheet-title {
+  color: var(--text-1);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+  letter-spacing: -0.01em;
+}
+
+.encrypted-attachment-preview--modal .lg-modal-card:has(> .lg-modal-bar) .lg-modal-body {
+  padding: 74px 22px 22px;
+  scroll-padding-top: 74px;
+}
+
+.encrypted-attachment-preview .lg-sheet-close.lg-button {
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-2);
+  backdrop-filter: none;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.encrypted-attachment-preview .lg-sheet-close.lg-button::before,
+.encrypted-attachment-preview .lg-sheet-close.lg-button::after,
+.encrypted-attachment-preview .lg-sheet-close.lg-button > .lg-drawn {
+  display: none;
+}
+
+.encrypted-attachment-preview .lg-sheet-close.lg-button:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.encrypted-attachment-preview .lg-sheet-close.lg-button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.encrypted-attachment-preview .lg-sheet-close.lg-button > svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.85;
+}
+
+.encrypted-attachment-preview__privacy {
+  align-items: center;
+  gap: 9px;
+  padding: 10px 13px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  color: var(--text-2);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+
+.encrypted-attachment-preview__privacy svg {
+  width: 15px;
+  height: 15px;
+  margin-top: 0;
+  color: var(--jade);
+}
+
+.encrypted-attachment-preview__waiting {
+  padding: 18px 20px;
+  gap: 12px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--bg-subtle);
+}
+
+.encrypted-attachment-preview__waiting--receiving {
+  min-height: 124px;
+}
+
+.encrypted-attachment-preview__waiting strong {
+  color: var(--text-1);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 21px;
+}
+
+.encrypted-attachment-preview__waiting-row {
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.encrypted-attachment-preview__receiving-hint {
+  color: var(--text-3);
+}
+
+/* Smooth Liquid Progress Bar across Dock & Preview */

@@ -39,15 +39,15 @@ export function MentionPicker({ id, items, activeId, onChoose }: {
 
   return (
     <div className="composer-command-menu-shell wb-mentions-shell">
-      <Glass variant="regular" className="composer-command-menu-shell__glass" aria-hidden="true" />
-      <div className="wb-mentions" id={id} role="listbox" aria-label="提及候选">
+      <Glass variant="regular" className="composer-command-menu-shell__glass">
+        <div className="wb-mentions" id={id} role="listbox" aria-label="提及候选">
         {groups.map(({ label, matches }) => {
           const group = items.filter(matches);
           return group.length > 0 && (
             <div key={label} role="group" aria-label={label}>
               <h6>{label}</h6>
               {group.map((item) => (
-                <button key={item.id} id={mentionOptionId(id, item.id)} type="button" role="option"
+                <button key={item.id} id={mentionOptionId(id, item.id)} type="button" role="option" className="pd-row"
                   aria-selected={activeId === item.id} disabled={item.disabled}
                   onMouseDown={(event) => event.preventDefault()} onClick={() => onChoose(item)}>
                   {item.actor === "shortcut" ? <AtSign size={19} /> : <Avatar actor={item.actor} name={item.name} size="sm" />}
@@ -59,7 +59,8 @@ export function MentionPicker({ id, items, activeId, onChoose }: {
           );
         })}
         <footer>↑↓ 选择 · Enter / Tab 插入 · Esc 关闭</footer>
-      </div>
+        </div>
+      </Glass>
     </div>
   );
 }

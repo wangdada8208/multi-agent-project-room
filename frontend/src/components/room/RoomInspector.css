@@ -20,7 +20,7 @@
   display: grid;
   gap: 6px;
   padding: 8px;
-  border: 1px solid var(--border-1);
+  box-shadow: var(--elev-raised);
   border-radius: 10px;
   background: var(--bg-canvas);
 }
@@ -67,7 +67,7 @@
 .wb-inspector-dialog .wb-peek-assistant__action {
   min-height: 40px;
   padding: 0 10px;
-  border: 1px solid var(--border-2);
+  box-shadow: var(--ring-hair);
   border-radius: 9px;
   background: var(--bg-surface);
   color: var(--text-1);
@@ -132,10 +132,9 @@
   gap: 8px 10px;
   margin: 10px 12px 0;
   padding: 10px;
-  border: 1px solid var(--border-1);
+  box-shadow: var(--elev-raised);
   border-radius: var(--r-lg);
   background: var(--bg-surface);
-  box-shadow: var(--sh-1);
 }
 .wb-inspector-peek > .wb-lock-card {
   margin: 0;
@@ -182,7 +181,7 @@
   min-width: 0;
   min-height: 40px;
   padding: 0 10px;
-  border: 1px solid var(--border-2);
+  box-shadow: var(--ring-hair);
   border-radius: 9px;
   background: var(--bg-surface);
   color: var(--text-1);
@@ -234,7 +233,7 @@
   flex: 1;
   min-height: 40px;
   padding: 0 10px;
-  border: 1px solid var(--border-2);
+  box-shadow: var(--ring-hair);
   border-radius: 9px;
   background: var(--bg-surface);
   color: var(--text-1);
@@ -248,3 +247,18 @@
 @media (max-width: 1023px) {
   .wb-peek-empty-actions button { min-height: 44px; }
 }
+
+.wb-lock-card__icon { position: relative; }
+.wb-lock-card__icon .pd-status-dot { position: absolute; inset: auto 2px 2px auto; }
+
+:is(.wb-inspector, .wb-inspector-dialog) :is(.wb-seat, .wb-quick-agent, .permission-row, .task-card, .panel-card).pd-row {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+:is(.wb-inspector, .wb-inspector-dialog) :is(.wb-seat, .wb-quick-agent, .permission-row, .task-card, .panel-card).pd-row:hover {
+  background: var(--bg-hover);
+}
+
+:is(.wb-inspector, .wb-inspector-dialog) .task-card.pd-row { display: block; }
