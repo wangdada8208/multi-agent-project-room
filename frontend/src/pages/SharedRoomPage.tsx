@@ -3,7 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { Bot, Eye, Infinity as InfinityIcon, User } from "lucide-react";
 import { AtmosphereWallpaper } from "../components/ui/AtmosphereWallpaper";
 import { EmptyState } from "../components/ui/EmptyState";
-import "../components/ui/surfaces.css";
+import "../components/ui/glisseCompat";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { SharedLinkError, fetchSharedRoomMessages } from "../lib/api";
 import type { ChatMessage } from "../types/chat";
