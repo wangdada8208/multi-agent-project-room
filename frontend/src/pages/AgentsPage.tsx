@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type KeyboardEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AppShell } from "../components/layout/AppShell";
-import { Avatar } from "../components/ui/Avatar";
+import { AssistantBrand } from "../components/agents/CloudAgentCard";
 import { CloudAgentSection } from "../components/agents/CloudAgentSection";
 import { LocalAgentSectionView, PersonalAgentCatalogSection } from "../components/agents/LocalAgentSection";
 import { RemoteMcpSection } from "../components/agents/remote/RemoteMcpSection";
@@ -13,6 +13,7 @@ import { CreateTargetRoom, TargetRoomPicker } from "../components/agents/TargetR
 import { Button } from "../components/ui/Button";
 import { AtmosphereWallpaper } from "../components/ui/AtmosphereWallpaper";
 import { EmptyState } from "../components/ui/EmptyState";
+import { StatusDot, StatusHalo } from "../components/ui/StatusDot";
 import { Drawer } from "../components/ui/Drawer";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { useViewportWidth } from "../hooks/useViewportWidth";
@@ -243,8 +244,13 @@ function AgentFleetOverview() {
                   try { window.sessionStorage.setItem(AGENT_FLEET_RETURN_KEY, row.key); } catch { /* storage may be unavailable */ }
                 }}
               >
-                <Avatar actor={row.source === "cloud" ? "cloud" : "local"} name={row.name} size="md" />
+                <span className="agent-fleet-card__brand" aria-hidden="true">
+                  {row.state === "working"
+                    ? <StatusHalo kind="working"><AssistantBrand name={row.name} /></StatusHalo>
+                    : <AssistantBrand name={row.name} />}
+                </span>
                 <span className="agent-fleet-card__identity">
+                  {row.state !== "working" && <StatusDot kind={row.state === "blocked" || row.state === "needs_review" ? "attention" : "idle"} />}
                   <strong>{row.name}</strong>
                 </span>
                 <span className="agent-fleet-card__state">

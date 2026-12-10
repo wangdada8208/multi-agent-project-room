@@ -1,6 +1,7 @@
 import { Check, Lock, Pause, Play, SquareTerminal } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Glass } from "glisse";
+import { AssistantBrand } from "./agents/CloudAgentCard";
 import "./ui/glisseCompat";
 import "./HelperIntroDemo.css";
 
@@ -88,7 +89,7 @@ function DevicePane({ step }: { step: DemoStep }) {
       <div className="helper-intro__assistant-list">
         {ASSISTANTS.map((assistant) => (
           <div className="helper-intro__assistant-row" key={assistant}>
-            <span className="helper-intro__assistant-icon"><SquareTerminal size={15} strokeWidth={1.8} /></span>
+            <span className="helper-intro__assistant-icon"><AssistantBrand name={assistant} size={24} fallback={SquareTerminal} /></span>
             <span className="helper-intro__assistant-copy">
               <strong>{assistant}</strong>
               <small>在这台电脑上</small>

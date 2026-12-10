@@ -1,4 +1,5 @@
 import { Check } from "lucide-react";
+import { AssistantBrand } from "./CloudAgentCard";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -98,8 +99,9 @@ function PersonalAgentCatalogRow({ agent, integration }: {
     if (nextOpen && snippetState.kind === "idle") void loadSnippet();
   }
 
-  return <li className="agent-catalog-entry" data-support={support.kind}>
+  return <li className="agent-catalog-entry pd-row" data-support={support.kind} data-login-state={integration?.loginState}>
     <div className="agent-catalog-entry__main">
+      <AssistantBrand name={agent.displayName} />
       <strong>{agent.displayName}</strong>
       <span>{agent.family}</span>
       <p>{agent.description}</p>

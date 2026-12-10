@@ -343,6 +343,11 @@
   gap: var(--s-3);
 }
 
+.remote-mcp-agent-card header > div {
+  flex: 1;
+  min-width: 0;
+}
+
 .remote-mcp-agent-card header a {
   color: var(--text-link);
   font-size: var(--fs-caption);

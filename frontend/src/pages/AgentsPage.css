@@ -294,11 +294,22 @@
 
 .agent-catalog-entry__main {
   display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   gap: var(--s-1);
+  column-gap: var(--s-3);
   min-width: 0;
 }
 
-.agent-catalog-entry__main > span {
+.agent-catalog-entry__main > :is(.pd-brand, .agent-brand-fallback) {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+
+.agent-catalog-entry__main > :not(.pd-brand, .agent-brand-fallback) {
+  grid-column: 2;
+}
+
+.agent-catalog-entry__main > span:not(.pd-brand, .agent-brand-fallback) {
   color: var(--text-2);
   font-size: var(--fs-caption);
 }
@@ -322,15 +333,18 @@
   font-weight: var(--fw-medium);
 }
 
-.agent-catalog-entry[data-support="configured"] .agent-catalog-entry__pill {
+.agent-catalog-entry:is([data-support="configured"], [data-support="auto-configure"], [data-support="copy-config"]) .agent-catalog-entry__pill {
   background: var(--ok-bg);
   color: var(--ok);
 }
 
-.agent-catalog-entry[data-support="unsupported"] .agent-catalog-entry__pill,
-.agent-catalog-entry[data-support="needs-check"] .agent-catalog-entry__pill {
-  background: var(--warn-bg);
-  color: var(--warn);
+.agent-catalog-entry[data-support="unsupported"] .agent-catalog-entry__pill {
+  color: var(--text-2);
+}
+
+.agent-catalog-entry:is([data-support="needs-check"], [data-login-state="needs-login"]) .agent-catalog-entry__pill {
+  background: var(--attn-bg);
+  color: var(--attn);
 }
 
 .agent-catalog-entry__actions {
@@ -609,7 +623,7 @@
   box-shadow: var(--focus-ring);
 }
 
-.agent-fleet-card > .ui-avatar {
+.agent-fleet-card__brand {
   grid-area: avatar;
   align-self: start;
   margin-top: 1px;
@@ -649,43 +663,14 @@
   white-space: nowrap;
 }
 
-.agent-fleet-card__state strong::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: var(--r-full);
-  background: var(--text-3);
-}
-
-.agent-fleet-card--blocked .agent-fleet-card__state strong {
-  color: var(--attn);
-}
-
-.agent-fleet-card--blocked .agent-fleet-card__state strong::before {
-  background: var(--attn-dot);
-}
-
+.agent-fleet-card--blocked .agent-fleet-card__state strong,
 .agent-fleet-card--needs_review .agent-fleet-card__state strong {
-  color: var(--warn);
-}
-
-.agent-fleet-card--needs_review .agent-fleet-card__state strong::before {
-  background: var(--warn);
+  color: var(--attn);
 }
 
 .agent-fleet-card--paused .agent-fleet-card__state strong,
 .agent-fleet-card--idle .agent-fleet-card__state strong {
   color: var(--text-2);
-}
-
-.agent-fleet-card--paused .agent-fleet-card__state strong::before {
-  background: var(--presence-paused);
-}
-
-.agent-fleet-card--idle .agent-fleet-card__state strong::before {
-  border: 1px solid var(--text-3);
-  background: transparent;
-  box-sizing: border-box;
 }
 
 .agent-fleet-card__action {

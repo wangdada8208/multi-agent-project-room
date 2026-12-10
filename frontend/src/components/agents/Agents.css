@@ -46,6 +46,16 @@
 }
 
 .wb-cloud-card__copy { display: grid; flex: 1; min-width: 0; }
+.agent-brand-fallback {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  border-radius: var(--r-md);
+  background: var(--bg-subtle);
+  box-shadow: var(--ring-hair);
+  color: var(--text-1);
+}
+
 .wb-cloud-card__copy strong { font-size: 15px; }
 .wb-cloud-card__copy small { font-size: 13px; line-height: 19px; color: var(--text-2); }
 .wb-cloud-card__action { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--text-2); white-space: nowrap; }
