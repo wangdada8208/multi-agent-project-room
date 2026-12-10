@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, SendHorizonal } from "lucide-react";
 import { Link } from "react-router-dom";
+import "./ui/glisseCompat";
 const PRACTICE_DEMO_DISCLAIMER = "这是演示，替身助手不会真的干活，连上真助手后就由它接手。";
 const PRACTICE_CTA = "把真的助手接进来";
 const PRACTICE_HEADING = "先试 30 秒，不用装任何东西";
@@ -106,7 +107,7 @@ export function PracticeRoom({ onComplete }: { onComplete?: () => void }) {
   }
 
   return (
-    <section className="wb-practice" aria-labelledby="practice-heading">
+    <section className="wb-practice pd-card" aria-labelledby="practice-heading">
       <header className="wb-practice__head">
         <h2 id="practice-heading">{PRACTICE_HEADING}</h2>
         <p className="wb-practice__disclaimer">{PRACTICE_DEMO_DISCLAIMER}</p>

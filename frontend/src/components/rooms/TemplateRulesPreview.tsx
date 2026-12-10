@@ -1,5 +1,4 @@
 import "../ui/glisseCompat";
-import { Glass } from "glisse";
 import { ChevronRight, ListChecks, MessageSquare, Plus, X } from "lucide-react";
 import type { HouseRuleDecision, RoomTemplateInfo } from "../../lib/api";
 import { Button } from "../ui/Button";
@@ -85,8 +84,7 @@ export function TemplateRulesPreview({
 }: TemplateRulesPreviewProps) {
   if (!template) {
     return (
-      <div className="wb-preview-box">
-        <Glass variant="regular" className="wb-glass-bg" aria-hidden="true" />
+      <div className="wb-preview-box pd-card">
         <header className="wb-preview-box__head">
           <MessageSquare size={14} strokeWidth={1.9} aria-hidden="true" />
           <span>空白房间</span>
@@ -117,8 +115,7 @@ export function TemplateRulesPreview({
   const hasAdvancedDetails = roles.length > 0 || scopeEntries.length > 0 || notes.length > 0;
 
   return (
-    <div className="wb-preview-box">
-      <Glass variant="regular" className="wb-glass-bg" aria-hidden="true" />
+    <div className="wb-preview-box pd-card">
       <header className="wb-preview-box__head">
         <ListChecks size={14} strokeWidth={1.9} aria-hidden="true" />
         <span>房间规则预览</span>
@@ -162,7 +159,7 @@ export function TemplateRulesPreview({
                   <h5>助手行为规则</h5>
                   <div className="wb-preview-rules">
                     {scopeEntries.map(([scope, decision]) => (
-                      <div key={scope} className="wb-preview-rule">
+                      <div key={scope} className="wb-preview-rule pd-row">
                         <span className="wb-preview-rule__scope">
                           <span className="wb-preview-rule__label">{SCOPE_LABELS[scope] ?? "自定义外部能力"}</span>
                         </span>

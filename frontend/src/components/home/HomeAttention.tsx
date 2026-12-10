@@ -1,5 +1,4 @@
 import { m } from "motion/react";
-import { Glass } from "glisse";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import type { AttentionDecisionState, AttentionItemVm } from "../../lib/domain/attentionQueue";
@@ -10,6 +9,7 @@ import { homeAttentionItemCopy } from "./plainStatus";
 import { Avatar } from "../ui/Avatar";
 import { Button } from "../ui/Button";
 import { PaperIcon } from "../ui/PaperIcon";
+import { StatusDot } from "../ui/StatusDot";
 import "./HomeAttention.css";
 
 const EMPTY_DECISIONS: ReadonlyMap<string, AttentionDecisionState> = new Map();
@@ -55,14 +55,12 @@ export function HomeTriagePulse({
   return (
     <section className="wb-attention-pulse" aria-label="首页态势总览">
       <div className="wb-attention-triage">
-        <section className="wb-attention-triage__lane wb-attention-triage__lane--waiting" aria-label="等你拍板">
-          <Glass variant="regular" className="wb-glass-bg" aria-hidden="true" />
-          <div className="wb-attention-triage__lane-head"><span>等你拍板</span><strong>{waitingCount}</strong></div>
+        <section className="wb-attention-triage__lane wb-attention-triage__lane--waiting pd-card" aria-label="等你拍板">
+          <div className="wb-attention-triage__lane-head"><span className="wb-attention-triage__lane-label"><StatusDot kind="attention" />等你拍板</span><strong>{waitingCount}</strong></div>
           <p>{waitingTitle || "现在没有等你拍板的事。"}</p>
         </section>
-        <section className="wb-attention-triage__lane wb-attention-triage__lane--working" aria-label="正在干活的助手">
-          <Glass variant="regular" className="wb-glass-bg" aria-hidden="true" />
-          <div className="wb-attention-triage__lane-head"><span>正在干活的助手</span><strong>{workingItems.length}</strong></div>
+        <section className="wb-attention-triage__lane wb-attention-triage__lane--working pd-card" aria-label="正在干活的助手">
+          <div className="wb-attention-triage__lane-head"><span className="wb-attention-triage__lane-label"><StatusDot kind="working" />正在干活的助手</span><strong>{workingItems.length}</strong></div>
           {workingItems.length === 0 ? <p>现在没有助手在干活。</p> : (
             <ul>
               {workingItems.slice(0, 2).map((item) => (
@@ -76,9 +74,8 @@ export function HomeTriagePulse({
             </ul>
           )}
         </section>
-        <section className="wb-attention-triage__lane wb-attention-triage__lane--done" aria-label="近期房间动态">
-          <Glass variant="regular" className="wb-glass-bg" aria-hidden="true" />
-          <div className="wb-attention-triage__lane-head"><span>近期房间动态</span><strong>{roomActivityItems.length}</strong></div>
+        <section className="wb-attention-triage__lane wb-attention-triage__lane--done pd-card" aria-label="近期房间动态">
+          <div className="wb-attention-triage__lane-head"><span className="wb-attention-triage__lane-label"><StatusDot kind="done" />近期房间动态</span><strong>{roomActivityItems.length}</strong></div>
           {roomActivityItems.length === 0 ? <p>还没有可显示的房间动态。</p> : (
             <ul>
               {roomActivityItems.slice(0, 2).map((item) => (
@@ -234,7 +231,7 @@ export function HomeAttention({
                     transition={SPRING_GENTLE}
                   >
                     <div
-                      className="wb-attention__row"
+                      className="wb-attention__row pd-row"
                       onClick={(event) => {
                         if (event.target instanceof HTMLElement && event.target.closest("button, a, input, label, summary")) return;
                         if (selectionMode && selectable) onToggleSelection(item);
@@ -256,6 +253,7 @@ export function HomeAttention({
                         </label>
                       )}
                       <Avatar actor={item.actor?.kind === "agent" ? "cloud" : "human"} name={item.actor?.name ?? item.roomName} />
+                      <StatusDot kind={item.kind === "needsReview" ? "done" : "attention"} className="wb-attention__status-dot" />
                       <div className="wb-attention__text">
                         <p>
                           {item.actor && item.action ? (
