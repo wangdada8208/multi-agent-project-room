@@ -58,28 +58,28 @@
   min-width: 0;
 }
 
-.wb-setup-local,
+.wb-agents-page .wb-setup-local,
 .wb-setup-paths > .wb-cloud {
   min-width: 0;
   padding: var(--s-4);
 }
 
-.wb-setup-heading {
+.wb-agents-page .wb-setup-heading {
   margin-bottom: var(--s-3);
 }
 
-.wb-setup-heading h2,
+.wb-agents-page .wb-setup-heading h2,
 .wb-setup-paths .wb-agents-section-head h2 {
   font: var(--fw-semibold) var(--fs-h2)/var(--lh-h2) var(--font-sans);
 }
 
-.wb-setup-steps {
+.wb-agents-page .wb-setup-steps {
   list-style: none;
   margin: 0;
   padding-block: 0;
 }
 
-.wb-setup-step {
+.wb-agents-page .wb-setup-step {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
@@ -87,21 +87,21 @@
   padding-block: var(--s-3);
 }
 
-.wb-setup-step[data-step-state="current"] .wb-setup-step__number {
+.wb-agents-page .wb-setup-step[data-step-state="current"] .wb-setup-step__number {
   background: var(--attn-bg);
   color: var(--attn);
 }
 
-.wb-setup-step[data-step-state="done"] .wb-setup-step__number {
+.wb-agents-page .wb-setup-step[data-step-state="done"] .wb-setup-step__number {
   background: var(--jade);
   color: var(--bg-surface);
 }
 
-.wb-setup-step[data-step-state="upcoming"] h3 {
+.wb-agents-page .wb-setup-step[data-step-state="upcoming"] h3 {
   color: var(--text-2);
 }
 
-.wb-setup-step__number {
+.wb-agents-page .wb-setup-step__number {
   display: grid;
   place-items: center;
   position: relative;
@@ -116,33 +116,33 @@
   font-variant-numeric: tabular-nums;
 }
 
-.wb-setup-step__content {
+.wb-agents-page .wb-setup-step__content {
   display: grid;
   justify-items: start;
   gap: var(--s-2);
   min-width: 0;
 }
 
-.wb-setup-step__content h3 {
+.wb-agents-page .wb-setup-step__content h3 {
   font-size: var(--fs-body);
   line-height: var(--lh-body);
   font-weight: var(--fw-semibold);
 }
 
-.wb-setup-step__content p,
-.wb-setup-details {
+.wb-agents-page .wb-setup-step__content p,
+.wb-agents-page .wb-setup-details {
   color: var(--text-2);
 }
 
-.wb-setup-details {
+.wb-agents-page .wb-setup-details {
   width: 100%;
 }
 
-.wb-setup-details > summary {
+.wb-agents-page .wb-setup-details > summary {
   cursor: pointer;
 }
 
-.wb-setup-field {
+.wb-agents-page .wb-setup-field {
   display: grid;
   gap: var(--s-1);
   font-size: var(--fs-caption);
