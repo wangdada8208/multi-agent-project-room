@@ -23,6 +23,7 @@ from app.helper.schemas import (
 )
 from app.helper.service_common import (
     JOIN_TICKET_PREFIX,
+    _check_owner_member_role_under_room_lock,
     _digest,
     _find_code,
     _get_or_create_agent_user,
@@ -59,6 +60,30 @@ async def _can_manage_seat(db: AsyncSession, seat: AgentSeat, user: User) -> boo
     if perm is not None and perm.role == "owner":
         return True
     return perm is not None and perm.role == "member" and (await _seat_owner_user_id(db, seat)) == user.id
+
+
+async def _fresh_seat_under_room_lock(db: AsyncSession, seat_id: str) -> AgentSeat:
+    seat = await db.get(AgentSeat, seat_id, populate_existing=True)
+    if seat is None:
+        raise HTTPException(404, "Seat not found")
+    return seat
+
+
+async def _require_seat_sponsor_authority_under_room_lock(db: AsyncSession, seat: AgentSeat) -> None:
+    """Require the seat sponsor to remain active; caller holds the room lock."""
+    owner_user_id = await _seat_owner_user_id(db, seat)
+    if owner_user_id is None:
+        raise HTTPException(403, "Seat owner unavailable")
+    owner = await db.get(User, owner_user_id, populate_existing=True)
+    if owner is None or owner.user_type != "human" or not owner.is_active:
+        raise HTTPException(403, "Seat owner unavailable")
+    await _check_owner_member_role_under_room_lock(db, seat.room_id, owner_user_id)
+
+
+async def _require_seat_agent_membership(db: AsyncSession, seat: AgentSeat) -> None:
+    permission = await _room_permission(db, seat.room_id, seat.agent_user_id)
+    if permission is None or permission.role not in ("owner", "member"):
+        raise HTTPException(403, "Requires owner or member role")
 
 
 async def mark_group_added(db: AsyncSession, user: User, room_id: str, seat_id: str) -> None:
@@ -147,6 +172,16 @@ async def refresh_agent_seat_token(db: AsyncSession, user: User, seat_id: str) -
         raise HTTPException(409, "Seat removed")
     if seat.paused_at is not None:
         raise HTTPException(409, "Seat paused")
+    await _lock_room_for_seat_lifecycle(db, seat.room_id)
+    seat = await _fresh_seat_under_room_lock(db, seat_id)
+    if seat.agent_user_id != user.id:
+        raise HTTPException(404, "Seat not found")
+    if seat.removed_at is not None:
+        raise HTTPException(409, "Seat removed")
+    if seat.paused_at is not None:
+        raise HTTPException(409, "Seat paused")
+    await _require_seat_agent_membership(db, seat)
+    await _require_seat_sponsor_authority_under_room_lock(db, seat)
     return create_access_token(seat.agent_user_id, "agent")
 
 
@@ -307,13 +342,25 @@ async def get_seat(db: AsyncSession, helper: HelperDevice, seat_id: str) -> Seat
 
 
 async def refresh_agent_token(db: AsyncSession, helper: HelperDevice, seat_id: str) -> str:
+    locked_helper = await _lock_helper_for_seat_lifecycle(db, helper.id)
+    if locked_helper is None or locked_helper.revoked_at is not None:
+        _reject_helper()
     seat = await db.get(AgentSeat, seat_id)
-    if seat is None or seat.helper_id != helper.id:
+    if seat is None or seat.helper_id != locked_helper.id:
         raise HTTPException(404, "Seat not found")
     if seat.removed_at is not None:
         raise HTTPException(409, "Seat removed")
     if seat.paused_at is not None:
         raise HTTPException(409, "Seat paused")
+    await _lock_room_for_seat_lifecycle(db, seat.room_id)
+    seat = await _fresh_seat_under_room_lock(db, seat_id)
+    if seat.helper_id != locked_helper.id:
+        raise HTTPException(404, "Seat not found")
+    if seat.removed_at is not None:
+        raise HTTPException(409, "Seat removed")
+    if seat.paused_at is not None:
+        raise HTTPException(409, "Seat paused")
+    await _check_owner_member_role_under_room_lock(db, seat.room_id, locked_helper.owner_user_id)
     return create_access_token(seat.agent_user_id, "agent")
 
 
