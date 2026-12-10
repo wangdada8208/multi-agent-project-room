@@ -1,4 +1,5 @@
 import type { AgentKind } from "../engines/types.ts";
+import type { LoginMarker } from "../engines/cliAgentSpecs.ts";
 import type { StructuredErrorInfo } from "../structuredError.ts";
 
 /**
@@ -17,7 +18,7 @@ import type { StructuredErrorInfo } from "../structuredError.ts";
  *   ~/.mapr/sandbox/<seatId>/         命令行 Agent 的空白工作目录
  */
 
-export type AgentSource = "detected" | "manual";
+type AgentSource = "detected" | "manual";
 
 /** 只根据文件是否存在判断，不读取任何登录文件的内容。 */
 export type LoginState = "likely-ready" | "needs-login" | "unknown";
@@ -66,7 +67,7 @@ export interface KnownCliAgent {
   binaries: string[];
   versionArgs: string[];
   /** 相对家目录的路径；任一存在即视为 likely-ready。带 minBytes 时文件还需达到最小字节数。 */
-  loginMarkers: (string | { path: string; minBytes?: number })[];
+  loginMarkers: LoginMarker[];
 }
 
 export interface ManualAgent {

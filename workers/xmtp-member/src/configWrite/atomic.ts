@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { chmod, lstat, mkdir, open, readFile, rename, rm } from "node:fs/promises";
+import { constants } from "node:fs";
+import { lstat, mkdir, open, rename, rm, type FileHandle } from "node:fs/promises";
 import path from "node:path";
 import { ConfigWriteError } from "./types.ts";
 
@@ -31,10 +32,31 @@ async function validateParentDirectory(dir: string): Promise<import("node:fs").S
   return st;
 }
 
+async function readConfigBytesIfSafe(file: string): Promise<Buffer> {
+  let handle: FileHandle;
+  try {
+    handle = await open(file, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
+  } catch (err: any) {
+    if (err?.code === "ELOOP") throw new ConfigWriteError("config_symlink_rejected");
+    throw new ConfigWriteError("config_stat_failed");
+  }
+  try {
+    const opened = await handle.stat();
+    if (!opened.isFile()) throw new ConfigWriteError("config_not_regular_file");
+    if (opened.nlink !== 1) throw new ConfigWriteError("config_hardlink_rejected");
+    if (opened.size > MAX_CONFIG_BYTES) throw new ConfigWriteError("config_too_large");
+    try { return await handle.readFile(); } catch { throw new ConfigWriteError("config_stat_failed"); }
+  } finally {
+    await handle.close().catch(() => {});
+  }
+}
+
+const readFile = readConfigBytesIfSafe;
+
 export async function readConfigTextIfSafe(file: string): Promise<string | null> {
   const st = await validateRegular(file);
   if (!st) return null;
-  try { return utf8.decode(await readFile(file)); } catch { throw new ConfigWriteError("config_invalid_utf8"); }
+  try { return utf8.decode(await readFile(file)); } catch (err) { if (err instanceof ConfigWriteError) throw err; throw new ConfigWriteError("config_invalid_utf8"); }
 }
 
 async function fsyncDir(dir: string): Promise<void> {
@@ -44,11 +66,10 @@ async function fsyncDir(dir: string): Promise<void> {
 
 async function writeTempRename(file: string, text: string, mode: number): Promise<void> {
   const dir = path.dirname(file);
-  const tmp = path.join(dir, `.${path.basename(file)}.${randomUUID()}.tmp`);
+  const tmp = path.join(dir, `.mapr-write-${randomUUID()}.tmp`);
   const handle = await open(tmp, "wx", 0o600);
   try {
-    try { await handle.writeFile(text, "utf8"); await handle.sync(); } finally { await handle.close(); }
-    await chmod(tmp, mode);
+    try { await handle.writeFile(text, "utf8"); await handle.chmod(mode); await handle.sync(); } finally { await handle.close(); }
     await rename(tmp, file);
   } catch (err) {
     await rm(tmp, { force: true }).catch(() => {});
@@ -61,21 +82,58 @@ function backupName(file: string, index: number): string {
   return `${file}.mapr-backup.${index}`;
 }
 
+async function backupEntryIsSafe(file: string): Promise<boolean> {
+  let st;
+  try { st = await lstat(file); } catch (err: any) {
+    if (err?.code === "ENOENT") return false;
+    throw new ConfigWriteError("config_backup_failed");
+  }
+  if (st.isSymbolicLink() || !st.isFile() || st.nlink !== 1 || st.size > MAX_CONFIG_BYTES) {
+    throw new ConfigWriteError("config_backup_failed");
+  }
+  return true;
+}
+
+async function chmod(file: string, mode: number): Promise<void> {
+  let handle: FileHandle;
+  try {
+    handle = await open(file, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
+  } catch {
+    throw new ConfigWriteError("config_backup_failed");
+  }
+  try {
+    const st = await handle.stat();
+    if (!st.isFile() || st.nlink !== 1) throw new ConfigWriteError("config_backup_failed");
+    await handle.chmod(mode);
+  } catch (err) {
+    if (err instanceof ConfigWriteError) throw err;
+    throw new ConfigWriteError("config_backup_failed");
+  } finally {
+    await handle.close().catch(() => {});
+  }
+}
+
 async function rotateBackups(file: string): Promise<void> {
+  const backupText = await readConfigTextIfSafe(file);
+  if (backupText === null) throw new ConfigWriteError("config_backup_failed");
   await rm(backupName(file, 5), { force: true }).catch(() => {});
   for (let i = 4; i >= 1; i -= 1) {
-    await rename(backupName(file, i), backupName(file, i + 1)).catch((err: any) => {
+    const source = backupName(file, i);
+    if (!await backupEntryIsSafe(source)) continue;
+    const destination = backupName(file, i + 1);
+    await rename(source, destination).catch((err: any) => {
       if (err?.code !== "ENOENT") throw new ConfigWriteError("config_backup_failed");
     });
+    await chmod(destination, 0o600);
   }
-  await rename(file, backupName(file, 1)).catch(() => { throw new ConfigWriteError("config_backup_failed"); });
-  await chmod(backupName(file, 1), 0o600).catch(() => { throw new ConfigWriteError("config_backup_failed"); });
+  await writeTempRename(backupName(file, 1), backupText, 0o600).catch(() => { throw new ConfigWriteError("config_backup_failed"); });
+  await chmod(backupName(file, 1), 0o600);
 }
 
 async function restoreBackup(file: string, mode: number): Promise<void> {
   try {
-    const backup = await readFile(backupName(file, 1), "utf8");
-    await writeTempRename(file, backup, mode);
+    const backup = await readConfigTextIfSafe(backupName(file, 1));
+    if (backup !== null) await writeTempRename(file, backup, mode);
   } catch {
     // 原文件多数情况下还未被替换；恢复失败时保留原始错误，不伪装成功。
   }

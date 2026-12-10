@@ -18,8 +18,13 @@ export function buildExpandedPath(
   homeDir?: string,
   platform: NodeJS.Platform = process.platform
 ): string {
+  const absoluteDir = (dir: string): boolean => platform === "win32" ? path.win32.isAbsolute(dir) : path.posix.isAbsolute(dir);
   if (platform === "win32") {
-    return env.PATH ?? env.Path ?? "";
+    return (env.PATH ?? env.Path ?? "")
+      .split(";")
+      .map((dir) => dir.trim())
+      .filter((dir) => dir && absoluteDir(dir))
+      .join(";");
   }
 
   const home = (homeDir ?? env.HOME ?? os.homedir()).trim();
@@ -27,7 +32,7 @@ export function buildExpandedPath(
   const entries: string[] = [];
   const push = (dir: string | undefined) => {
     const cleaned = (dir || "").trim();
-    if (!cleaned || seen.has(cleaned)) return;
+    if (!cleaned || !absoluteDir(cleaned) || seen.has(cleaned)) return;
     seen.add(cleaned);
     entries.push(cleaned);
   };
@@ -189,6 +194,13 @@ const MAGPIE_GATEWAY_JSON_CANDIDATES = [
   "Library/Application Support/magpie/config/gateway.json",
 ] as const;
 
+function homePathAllowedOnPlatform(pathFromHome: string, platform: NodeJS.Platform): boolean {
+  const normalized = pathFromHome.replace(/\\/g, "/");
+  if (normalized.startsWith("Library/")) return platform === "darwin";
+  if (normalized.startsWith("AppData/")) return platform === "win32";
+  return true;
+}
+
 function magpieAgentKey(name: string): string | null {
   const key = `magpie:${name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`;
   return key.length > "magpie:".length && key.length <= MAGPIE_AGENT_KEY_MAX_CHARS ? key : null;
@@ -278,6 +290,9 @@ async function detectKnownCliAgent(
   for (const marker of spec.loginMarkers) {
     const markerPath = typeof marker === "string" ? marker : marker.path;
     const markerMin = typeof marker === "string" ? undefined : marker.minBytes;
+    const markerPlatforms = typeof marker === "string" ? undefined : marker.platforms;
+    const platformAllowed = !markerPlatforms || markerPlatforms.some((item) => item === "posix" ? platform !== "win32" : item === platform);
+    if (!platformAllowed || !homePathAllowedOnPlatform(markerPath, platform)) continue;
     if (await deps.exists(markerPath, markerMin)) {
       loginState = "likely-ready";
       break;
@@ -314,9 +329,11 @@ async function detectMagpie(deps: DetectDeps): Promise<MagpieDetection> {
   const magpiePath = await deps.findOnPath("magpie");
   if (!magpiePath || !deps.runLines) return { rows: [], gatewayBaseUrl: null };
   const rows = parseMagpieLs((await deps.runLines(magpiePath, ["ls"])) ?? []);
+  const platform = deps.platform ?? process.platform;
   let gatewayBaseUrl: string | null = null;
   if (rows.some((r) => r.model !== null) && deps.readJsonFile) {
     for (const rel of MAGPIE_GATEWAY_JSON_CANDIDATES) {
+      if (!homePathAllowedOnPlatform(rel, platform)) continue;
       const j = (await deps.readJsonFile(rel)) as { addr?: unknown } | null;
       const addr = typeof j?.addr === "string" ? j.addr.trim() : "";
       const parsed = magpieGatewayBaseUrl(addr);

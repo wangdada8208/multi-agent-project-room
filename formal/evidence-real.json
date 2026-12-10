@@ -24242,6 +24242,706 @@
       "path": "workers/xmtp-member/src/helper/page/scriptRendering.ts",
       "meaning": "helper navigation cannot keep opener access or alter the room path",
       "found": true
+    },
+    {
+      "id": "m76.scope-list-cap-before-normalization",
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "invite scope lists are size-capped before normalization",
+      "found": true
+    },
+    {
+      "id": "m76.scope-normalize-lower-dedupe-order",
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "scope normalization lowercases and deduplicates in first-use order",
+      "found": true
+    },
+    {
+      "id": "m76.forbidden-scope-exact-and-prefix-closed",
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "forbidden invite scopes are closed exact names and prefixes",
+      "found": true
+    },
+    {
+      "id": "m76.approved-scopes-normalized-before-subset",
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "approved scopes are normalized before the subset check",
+      "found": true
+    },
+    {
+      "id": "m76.optional-human-requires-active-human-token",
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "optional invite auth accepts only active human users",
+      "found": true
+    },
+    {
+      "id": "m76.existing-permission-only-fills-empty-address",
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "existing permission rows only fill a missing XMTP address",
+      "found": true
+    },
+    {
+      "id": "m76.invite-state-revoked-expired-capacity-order",
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "invite state checks revocation expiry and capacity in order",
+      "found": true
+    },
+    {
+      "id": "m76.legacy-single-use-used-at-exhausted",
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "legacy used_at still exhausts a single-use invite",
+      "found": true
+    },
+    {
+      "id": "m76.redemption-lookup-exact-token-key-latest",
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "redemption lookup is exact-keyed and newest-first",
+      "found": true
+    },
+    {
+      "id": "m76.invite-room-redemption-outer-join-preserves-missing-room",
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "invite boundary reads use outer joins that preserve missing-room state",
+      "found": true
+    },
+    {
+      "id": "m76.pending-expiry-requires-pending-and-deadline",
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "pending expiry requires pending status and a concrete deadline",
+      "found": true
+    },
+    {
+      "id": "m76.capacity-failure-closed-before-revoked-expired",
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "capacity failure preserves closed revoked expired priority",
+      "found": true
+    },
+    {
+      "id": "m76.legacy-touch-only-first-unconsumed-invite",
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "legacy redeem fields are written only for the first unconsumed invite",
+      "found": true
+    },
+    {
+      "id": "m76.registration-success-keeps-rate-limit-reservation",
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "registration success preserves the rate-limit reservation",
+      "found": true
+    },
+    {
+      "id": "m76.password-login-email-identifier-nfkc-lowercase-before-limiter",
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "email login rate limiting uses normalized lowercase identity",
+      "found": true
+    },
+    {
+      "id": "m76.password-login-success-preserves-ip-failure-trail",
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "successful login does not erase the IP-level failure trail",
+      "found": true
+    },
+    {
+      "id": "m76.google-login-user-flush-before-binding-one-commit",
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "first Google login writes user and binding in one commit",
+      "found": true
+    },
+    {
+      "id": "m76.password-change-postcommit-revoke-before-rate-release",
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "password rotation revokes after commit before releasing rate limit state",
+      "found": true
+    },
+    {
+      "id": "m76.ws-ticket-response-closed-type-bounded-ttl",
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "WebSocket ticket responses use a closed type and configured TTL",
+      "found": true
+    },
+    {
+      "id": "m76.allocate-username-normalizes-seed-and-bounds-base",
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "generated usernames normalize and bound the seed",
+      "found": true
+    },
+    {
+      "id": "m76.checkpoint-message-fixed-prefix-canonical-payload",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/activity.ts",
+      "meaning": "checkpoint signatures use a fixed prefix and canonical payload",
+      "found": true
+    },
+    {
+      "id": "m76.checkpoint-signing-fixed-payload-lowercase-signer",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/activity.ts",
+      "meaning": "checkpoint signing fixes payload shape and lowercases the signer",
+      "found": true
+    },
+    {
+      "id": "m76.checkpoint-shape-closed-fields-and-exact-hashes",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/activity.ts",
+      "meaning": "checkpoint validation enforces closed shapes and exact hashes",
+      "found": true
+    },
+    {
+      "id": "m76.checkpoint-verify-malformed-before-wrong-signer",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/activity.ts",
+      "meaning": "checkpoint verification checks malformed input before signer mismatch",
+      "found": true
+    },
+    {
+      "id": "m76.checkpoint-verify-rebuilds-fixed-payload-before-signature",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/activity.ts",
+      "meaning": "checkpoint verification rebuilds fixed payload fields before signature verification",
+      "found": true
+    },
+    {
+      "id": "m76.checkpoint-from-verification-defaults-and-counts-all",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/activity.ts",
+      "meaning": "checkpoint projection defaults missing heads and counts all parsed entries",
+      "found": true
+    },
+    {
+      "id": "m76.activity-event-id-sha256-seat-seq-hash-36",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/activity.ts",
+      "meaning": "activity ids are scoped by seat sequence and ledger hash",
+      "found": true
+    },
+    {
+      "id": "m76.activity-forbidden-keys-closed-content-catalog",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/activity.ts",
+      "meaning": "activity metadata rejects a closed catalog of content-bearing keys",
+      "found": true
+    },
+    {
+      "id": "m76.activity-actor-kinds-closed-four",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/activity.ts",
+      "meaning": "activity actor kinds are a closed four-value set",
+      "found": true
+    },
+    {
+      "id": "m76.activity-safe-fields-exact-bounds-nullable-subject",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/activity.ts",
+      "meaning": "safe activity metadata has exact bounded fields",
+      "found": true
+    },
+    {
+      "id": "m76.json-parser-depth-cap-128",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/configWrite/jsonConfig.ts",
+      "meaning": "JSON config parsing is depth-capped",
+      "found": true
+    },
+    {
+      "id": "m76.json-duplicate-object-keys-rejected",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/configWrite/jsonConfig.ts",
+      "meaning": "JSON config parsing rejects duplicate object keys",
+      "found": true
+    },
+    {
+      "id": "m76.json-root-single-object-fully-consumed",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/configWrite/jsonConfig.ts",
+      "meaning": "JSON config input is exactly one fully consumed object",
+      "found": true
+    },
+    {
+      "id": "m76.json-write-output-reparsed-after-splice",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/configWrite/jsonConfig.ts",
+      "meaning": "JSON config writes reparse spliced output",
+      "found": true
+    },
+    {
+      "id": "m76.toml-server-name-fields-validated-before-write",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/configWrite/tomlConfig.ts",
+      "meaning": "TOML server names and fields are validated before writing",
+      "found": true
+    },
+    {
+      "id": "m76.toml-final-newline-and-control-validation",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/configWrite/tomlConfig.ts",
+      "meaning": "TOML config validation requires final newline and rejects controls",
+      "found": true
+    },
+    {
+      "id": "m76.toml-duplicate-tables-and-keys-rejected",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/configWrite/tomlConfig.ts",
+      "meaning": "TOML config validation rejects duplicate tables and keys",
+      "found": true
+    },
+    {
+      "id": "m76.toml-managed-markers-exact-paired-balanced",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/configWrite/tomlConfig.ts",
+      "meaning": "TOML managed markers must be exact balanced pairs",
+      "found": true
+    },
+    {
+      "id": "m76.yaml-ambiguous-syntax-and-controls-rejected",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/configWrite/yamlConfig.ts",
+      "meaning": "YAML config validation rejects ambiguous syntax and controls",
+      "found": true
+    },
+    {
+      "id": "m76.yaml-write-output-revalidated-after-splice",
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "path": "workers/xmtp-member/src/configWrite/yamlConfig.ts",
+      "meaning": "YAML config writes revalidate spliced output",
+      "found": true
+    },
+    {
+      "id": "m76.hub-origin-root-no-credentials-query-fragment",
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "bridge Hub origin excludes credentials query and fragment",
+      "found": true
+    },
+    {
+      "id": "m76.wake-key-env-requires-wake-url",
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "wake key configuration requires a wake URL",
+      "found": true
+    },
+    {
+      "id": "m76.saved-seat-hub-room-address-mismatch-failclosed",
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "saved bridge seats fail closed on Hub room or identity mismatch",
+      "found": true
+    },
+    {
+      "id": "m76.parse-seat-requires-complete-seat-and-binds-current-address",
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "saved bridge seats require complete fields and bind the current address",
+      "found": true
+    },
+    {
+      "id": "m76.approval-poll-refreshes-proof-each-round",
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "bridge approval polling refreshes every nonce proof",
+      "found": true
+    },
+    {
+      "id": "m76.registration-accepts-only-consumed-or-approved",
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "bridge registration accepts only consumed or approved states",
+      "found": true
+    },
+    {
+      "id": "m76.stream-error-intercepted-before-sdk-restart",
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "bridge stream errors are routed to the supervisor",
+      "found": true
+    },
+    {
+      "id": "m76.inbound-frame-capped-32k-before-persistence",
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "oversize inbound trust frames become omission markers before persistence",
+      "found": true
+    },
+    {
+      "id": "m76.stop-agent-timeout-failure-contained",
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "bridge agent stop is bounded and failure-contained",
+      "found": true
+    },
+    {
+      "id": "m76.final-stop-aborts-inputs-before-agent-stop",
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "bridge cleanup stops inputs before the XMTP agent",
+      "found": true
+    },
+    {
+      "id": "m76.retry-gate-requires-now-reached",
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "path": "workers/xmtp-member/src/outboxRetry.ts",
+      "meaning": "outbox retries cannot run before their retry instant",
+      "found": true
+    },
+    {
+      "id": "m76.retry-failure-uses-bounded-shared-backoff",
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "path": "workers/xmtp-member/src/outboxRetry.ts",
+      "meaning": "outbox failure uses the shared bounded backoff",
+      "found": true
+    },
+    {
+      "id": "m76.retry-success-clears-state",
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "path": "workers/xmtp-member/src/outboxRetry.ts",
+      "meaning": "outbox success resets retry state",
+      "found": true
+    },
+    {
+      "id": "m76.structured-errors-closed-catalog",
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "path": "workers/xmtp-member/src/structuredError.ts",
+      "meaning": "member browser errors use a closed code catalog",
+      "found": true
+    },
+    {
+      "id": "m76.structured-message-fixed-catalog",
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "path": "workers/xmtp-member/src/structuredError.ts",
+      "meaning": "structured member errors expose fixed safe messages",
+      "found": true
+    },
+    {
+      "id": "m76.owner-note-drops-inbound-and-model-text",
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "path": "workers/xmtp-member/src/ownerNote.ts",
+      "meaning": "owner notes omit inbound and model text",
+      "found": true
+    },
+    {
+      "id": "m76.outbound-unapproved-day-blocks-content",
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "path": "workers/xmtp-member/src/outboundFilter.ts",
+      "meaning": "unapproved weekday content is blocked completely",
+      "found": true
+    },
+    {
+      "id": "m76.outbound-sensitive-keyword-regex-escaped-redaction",
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "path": "workers/xmtp-member/src/outboundFilter.ts",
+      "meaning": "sensitive keywords are escaped before redaction",
+      "found": true
+    },
+    {
+      "id": "m76.loopguard-notice-bypasses-engine-rewrite",
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "path": "workers/xmtp-member/src/onInboundText.ts",
+      "meaning": "loop-guard notices bypass engine rewriting",
+      "found": true
+    },
+    {
+      "id": "m76.filtered-blocked-reply-never-sent",
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "path": "workers/xmtp-member/src/onInboundText.ts",
+      "meaning": "blocked filtered replies are never sent",
+      "found": true
+    },
+    {
+      "id": "m76.approval-feed-only-pending-human-agent",
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "path": "frontend/src/lib/domain/pendingRequests.ts",
+      "meaning": "approval feeds admit only pending human or agent rows",
+      "found": true
+    },
+    {
+      "id": "m76.approval-human-displayname-before-username",
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "path": "frontend/src/lib/domain/pendingRequests.ts",
+      "meaning": "human applicant labels prefer display name over username",
+      "found": true
+    },
+    {
+      "id": "m76.approval-agent-token-lookup-fallback-cloud",
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "path": "frontend/src/lib/domain/pendingRequests.ts",
+      "meaning": "agent applicant names use token lookup with a fixed fallback",
+      "found": true
+    },
+    {
+      "id": "m76.approval-agent-copy-limits-scope-to-room",
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "path": "frontend/src/lib/domain/pendingRequests.ts",
+      "meaning": "agent approval copy states the room scope boundary",
+      "found": true
+    },
+    {
+      "id": "m76.approval-human-encrypted-copy-requires-owner-sync",
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "path": "frontend/src/lib/domain/pendingRequests.ts",
+      "meaning": "encrypted human approval copy requires owner-device synchronization",
+      "found": true
+    },
+    {
+      "id": "m76.blocked-kind-folds-into-decide-preserving-count",
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "path": "frontend/src/components/home/plainStatus.ts",
+      "meaning": "blocked attention folds into decide while preserving count",
+      "found": true
+    },
+    {
+      "id": "m76.review-kind-preserves-count",
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "path": "frontend/src/components/home/plainStatus.ts",
+      "meaning": "review attention preserves count",
+      "found": true
+    },
+    {
+      "id": "m76.working-kind-preserves-count",
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "path": "frontend/src/components/home/plainStatus.ts",
+      "meaning": "working attention preserves count",
+      "found": true
+    },
+    {
+      "id": "m76.idle-kind-zeroes-count",
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "path": "frontend/src/components/home/plainStatus.ts",
+      "meaning": "idle attention displays zero count",
+      "found": true
+    },
+    {
+      "id": "m76.plain-status-rank-total-order",
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "path": "frontend/src/components/home/plainStatus.ts",
+      "meaning": "plain home statuses have a fixed total order",
+      "found": true
+    },
+    {
+      "id": "m76.normalized-blank-query-open",
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "path": "frontend/src/components/home/roomSearch.ts",
+      "meaning": "blank normalized room searches match every room",
+      "found": true
+    },
+    {
+      "id": "m76.removed-seats-excluded-direct-and-status",
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "path": "frontend/src/components/home/roomSearch.ts",
+      "meaning": "removed seats are excluded from room search inputs",
+      "found": true
+    },
+    {
+      "id": "m76.direct-match-before-status-phrases",
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "path": "frontend/src/components/home/roomSearch.ts",
+      "meaning": "direct searchable text is matched before status phrases",
+      "found": true
+    },
+    {
+      "id": "m76.workstate-phrases-include-all-rows",
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "path": "frontend/src/components/home/roomSearch.ts",
+      "meaning": "every work-state row contributes search phrases",
+      "found": true
+    },
+    {
+      "id": "m76.positive-pending-adds-approval-phrases-once",
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "path": "frontend/src/components/home/roomSearch.ts",
+      "meaning": "positive pending counts add approval phrases once",
+      "found": true
+    },
+    {
+      "id": "m76.paused-live-seat-adds-paused-phrase",
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "path": "frontend/src/components/home/roomSearch.ts",
+      "meaning": "paused live seats add paused search phrases",
+      "found": true
+    },
+    {
+      "id": "m76.fleet-paused-counts-as-idle-summary",
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "fleet summaries count paused seats as idle",
+      "found": true
+    },
+    {
+      "id": "m76.fleet-display-state-deduped-after-paused-fold",
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "fleet display states are deduplicated after paused folding",
+      "found": true
+    },
+    {
+      "id": "m76.approval-succeeded-items-retained-in-room-groups",
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "successful approvals remain visible during the trust transition",
+      "found": true
+    },
+    {
+      "id": "m76.approval-batch-checkbox-disabled-after-queue",
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "queued approval items cannot be batch-selected again",
+      "found": true
+    },
+    {
+      "id": "m76.unclosed-revocations-only-revoking",
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "path": "frontend/src/lib/seatGroupSync.ts",
+      "meaning": "unclosed revocations are exactly revoking rows",
+      "found": true
+    },
+    {
+      "id": "m76.revocation-confirm-body-pins-generation-group-target",
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "path": "frontend/src/lib/seatGroupSync.ts",
+      "meaning": "revocation confirmation is pinned to generation group and target",
+      "found": true
+    },
+    {
+      "id": "m76.revocation-step-timeouts-five-phase-values",
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "path": "frontend/src/lib/seatGroupSync.ts",
+      "meaning": "revocation phases have exact finite timeouts",
+      "found": true
+    },
+    {
+      "id": "m76.missing-invalid-address-failclosed",
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "path": "frontend/src/lib/seatGroupSync.ts",
+      "meaning": "missing or invalid revocation targets fail closed",
+      "found": true
+    },
+    {
+      "id": "m76.sync-members-before-removal-decision",
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "path": "frontend/src/lib/seatGroupSync.ts",
+      "meaning": "revocation reads members before removal",
+      "found": true
+    },
+    {
+      "id": "m76.notice-failure-not-authoritative",
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "path": "frontend/src/lib/seatGroupSync.ts",
+      "meaning": "revocation notice is best-effort and not authoritative",
+      "found": true
+    },
+    {
+      "id": "m76.still-present-skips-confirm",
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "path": "frontend/src/lib/seatGroupSync.ts",
+      "meaning": "still-present revocation targets are not confirmed",
+      "found": true
+    },
+    {
+      "id": "m76.own-pending-seats-exact-owner-valid-address",
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "path": "frontend/src/lib/seatGroupSync.ts",
+      "meaning": "own pending seat targets are exact owner-scoped valid addresses",
+      "found": true
+    },
+    {
+      "id": "m76.invite-pending-seats-exact-source-valid-address",
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "path": "frontend/src/lib/seatGroupSync.ts",
+      "meaning": "invite pending seat targets are exact source-scoped valid addresses",
+      "found": true
+    },
+    {
+      "id": "m76.owner-merge-dedupes-seat-ids",
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "path": "frontend/src/lib/seatGroupSync.ts",
+      "meaning": "owner seat synchronization deduplicates seat ids",
+      "found": true
+    },
+    {
+      "id": "m76.collect-blocks-unapproved-redemption-addresses",
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "path": "frontend/src/lib/seatGroupSync.ts",
+      "meaning": "group-sync collection blocks unapproved redemption addresses",
+      "found": true
+    },
+    {
+      "id": "m76.remove-only-after-present-then-besteffort-notice",
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "path": "frontend/src/lib/seatGroupSync.ts",
+      "meaning": "manual removal requires presence and only then notifies",
+      "found": true
+    },
+    {
+      "id": "m76.group-sync-tick-hidden-reentrant-skipped",
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "path": "frontend/src/hooks/room/useGroupSync.ts",
+      "meaning": "group sync ticks are non-reentrant and hidden-aware",
+      "found": true
+    },
+    {
+      "id": "m76.notingroup-sync-list-restart-when-found",
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "path": "frontend/src/hooks/room/useGroupSync.ts",
+      "meaning": "not-in-group recovery restarts only after the exact group appears",
+      "found": true
+    },
+    {
+      "id": "m76.startup-refresh-skipped-inside-stale-window",
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "path": "frontend/src/hooks/room/useGroupSync.ts",
+      "meaning": "startup group refresh is skipped only inside the stale window",
+      "found": true
+    },
+    {
+      "id": "m76.cancelled-sync-never-updates-inbox",
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "path": "frontend/src/hooks/room/useGroupSync.ts",
+      "meaning": "cancelled group sync does not publish member data",
+      "found": true
+    },
+    {
+      "id": "m76.reported-seats-trigger-refetch",
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "path": "frontend/src/hooks/room/useGroupSync.ts",
+      "meaning": "reported seat additions trigger refetch",
+      "found": true
+    },
+    {
+      "id": "m76.collaborator-sync-owner-only",
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "path": "frontend/src/hooks/room/useGroupSync.ts",
+      "meaning": "collaborator invite synchronization is owner-only",
+      "found": true
+    },
+    {
+      "id": "m76.additions-cause-second-sync-member-refresh",
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "path": "frontend/src/hooks/room/useGroupSync.ts",
+      "meaning": "group additions cause a second sync and member refresh",
+      "found": true
+    },
+    {
+      "id": "m76.cleanup-clears-interval-and-visibility-listener",
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "path": "frontend/src/hooks/room/useGroupSync.ts",
+      "meaning": "group sync cleanup clears timer and visibility listener",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -50736,6 +51436,906 @@
     {
       "model": "ownerconsole-helper-secret-xss-boundary",
       "invariant": "helper room links percent-encode room ids and use noopener noreferrer blank-target isolation",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "invariant": "invite scope lists are size-capped before any scope normalization",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "invariant": "invite scopes are trimmed lowercased validated and deduplicated in first-use order",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "invariant": "forbidden invite scopes are a closed exact name and closed high-risk prefix set",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "invariant": "approved scopes are normalized and forbidden-checked before the proposed-scope subset test",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "invariant": "optional invite bearer authentication yields a user only for an active human token and account",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "invariant": "an existing permission absorbs a verified XMTP address only when its address field is empty",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "invariant": "invite state classifies revocation before expiry and expiry before capacity exhaustion",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "invariant": "a legacy single-use invite with used_at is exhausted even when the numeric counter is stale",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "invariant": "redemption lookup is keyed by exact token plus exactly one address or user key and reads the newest row",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "invariant": "the invite redemption boundary query outer-joins room and redemption so a missing room stays distinct",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "invariant": "pending redemption expiry requires a pending row with a concrete deadline in the past",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "invariant": "invite capacity failure rechecks closed room then revoked then expired before reporting exhaustion",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "invariant": "the legacy redeem marker is written only while used_at is still empty",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "invariant": "successful account registration does not erase the registration rate-limit reservation",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "invariant": "email password login rate limiting uses the NFKC lowercase email identity before account lookup",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "invariant": "successful password login clears only the account-scoped failure record and preserves the IP attack trail",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "invariant": "first Google login flushes the user then writes the provider binding in the same commit",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "invariant": "password rotation performs the post-commit revocation sweep before releasing its rate-limit reservation",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "invariant": "WebSocket ticket responses use the closed ticket type and the configured integer TTL",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-backend-invite-auth-race-boundary",
+      "invariant": "generated usernames normalize the seed replace unsafe characters and bound the base before collision retries",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "ledger checkpoint signatures use the fixed MAPR1 prefix over canonical payload JSON",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "checkpoint signing constructs the fixed versioned payload before signing and stores a lowercase signer",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "signed checkpoint validation requires the closed field shapes exact lowercase head hash and exact signature length",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "checkpoint verification classifies malformed input before comparing the expected signer",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "checkpoint verification rebuilds the fixed payload fields before verifying the signature",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "checkpoint projection defaults an absent head to zero and counts chained plus legacy parsed entries",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "activity idempotency ids are SHA-256 over exact seat sequence and ledger hash and are truncated to thirty-six characters",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "activity metadata rejects the closed catalog of content payload parameter recipient and message keys",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "activity actor kinds are closed to human agent helper and system",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "safe activity metadata uses exact field length bounds and a nullable subject rather than free-form content",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "JSON configuration parsing fails closed beyond nesting depth 128",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "JSON configuration parsing rejects duplicate object keys",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "JSON configuration input must be one object with no trailing value after whitespace and comments",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "JSON configuration upserts and removals reparse the spliced output before returning it",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "TOML server writes validate the closed server-name grammar and reject control-bearing fields before writing",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "TOML configuration validation requires a final newline and rejects control characters",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "TOML configuration validation rejects duplicate non-array tables and duplicate keys in a table",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "TOML managed markers must use exact safe names form balanced pairs and leave no unclosed marker",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "YAML configuration validation rejects multi-document input control characters tabs block scalars anchors and aliases",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-activity-configwrite-zeroleak-boundary",
+      "invariant": "YAML configuration upserts and removals revalidate the spliced output before returning it",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "invariant": "bridge Hub configuration reduces to an HTTP or HTTPS root origin without credentials query or fragment",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "invariant": "a bridge wake key environment variable is invalid unless a wake URL is also configured",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "invariant": "a saved bridge seat whose Hub room or XMTP address mismatches the current identity fails closed and cannot redirect the group",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "invariant": "saved bridge seats require room seat and token fields and bind the current XMTP address",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "invariant": "bridge approval polling signs a fresh nonce proof for every status round",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "invariant": "bridge invite registration accepts only consumed or approved terminal Hub states",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "invariant": "bridge streaming errors are intercepted for the supervisor before the SDK can restart outside it",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "invariant": "bridge inbound trust frames larger than 32 KiB are replaced by a fixed omission marker before JSONL persistence",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "invariant": "bridge XMTP agent stop converts timeout and failure into bounded log outcomes instead of hanging or escaping",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "invariant": "bridge final cleanup aborts inputs pollers watchers timers and stream restarts before stopping the XMTP agent",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "invariant": "outbox retry gates network attempts until the current time reaches the stored retry instant",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "invariant": "outbox failure increments the failure count and schedules the shared bounded restart backoff",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "invariant": "outbox success clears both the failure count and the retry instant",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "invariant": "browser-visible member errors come from the closed structured error-code catalog",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "invariant": "structured member errors expose fixed safe messages indexed by the closed error code",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "invariant": "owner notes carry only metadata and never inbound or model-generated text",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "invariant": "a weekday mention outside the approved day set blocks the entire outbound reply",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "invariant": "sensitive keywords are regex-escaped before global case-insensitive redaction",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "invariant": "the loop-guard notice is sent directly and is never rewritten by the engine",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-member-bridge-outbound-privacy-boundary",
+      "invariant": "a blocked or empty filtered reply is never sent and becomes a blocked work-state outcome",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "invariant": "approval pending feeds include only pending human or agent redemptions",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "invariant": "human applicant labels prefer a cleaned display name over a cleaned username",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "invariant": "agent applicant labels use the invite-token lookup with the fixed cloud-assistant fallback",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "invariant": "agent approval copy states the agent may read and speak only in the approved room",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "invariant": "human approval copy for encrypted rooms states that owner-device synchronization is required before reading",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "invariant": "blocked attention folds into the decide plain status while preserving source kind and count",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "invariant": "review attention preserves its review kind and count",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "invariant": "working attention preserves its working kind and count",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "invariant": "idle attention always displays a zero count",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "invariant": "plain home statuses use the exact decide review working idle total order",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "invariant": "room search trims and lowercases queries and a blank query matches every room",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "invariant": "removed seats are excluded from searchable seat text and status-derived phrases",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "invariant": "room search tries direct room and live-seat text before status-derived phrases",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "invariant": "room search appends the status phrases of every work-state row",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "invariant": "positive pending counts add the approval phrase set only when approval is not already present",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "invariant": "a live paused seat adds paused search phrases",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "invariant": "agent fleet summary counts paused seats in the idle bucket",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "invariant": "fleet summary display states fold paused into idle and then remove duplicate states",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "invariant": "successful approval decisions remain visible in their room group during the trust receipt transition",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-frontend-approval-fleet-search-boundary",
+      "invariant": "an approval batch checkbox is disabled once that item already has a queued or submitted decision",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "invariant": "unclosed revocation filters admit only rows still in revoking state",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "invariant": "revocation confirmation sends exact generation group and target-address pins",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "invariant": "revocation sync remove verify confirm and notify phases have exact finite timeout bounds",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "invariant": "revocation execution returns missing-address before client work when the target address is absent or invalid",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "invariant": "revocation execution syncs and reads current members before deciding whether removal is needed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "invariant": "member-revoked notice failure is ignored because the later member re-read is authoritative",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "invariant": "a target still present after verification is never confirmed as revoked",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "invariant": "own pending seat sync targets exactly pending seats owned by the current user with valid XMTP addresses",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "invariant": "cloud invite pending seat sync targets exactly pending invite-source seats with valid XMTP addresses",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "invariant": "owner seat synchronization merges own and invite targets without duplicate seat ids",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "invariant": "group-sync address collection blocks pending denied expired and revoked redemption addresses unless a later approved or consumed row admits them",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "invariant": "manual group removal returns not-member before removal and sends the revocation notice only after removal as best effort",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "invariant": "the group synchronization tick does not overlap itself and does not run while the document is hidden",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "invariant": "a not-in-group client syncs conversations and restarts the listener only when the exact group appears",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "invariant": "group member refresh is skipped only inside the startup-sync stale window",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "invariant": "a cancelled group synchronization does not publish member data into the inbox map",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "invariant": "seat additions reported back to the Hub trigger a seat refetch",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "invariant": "redeemed collaborator invite synchronization runs only for the room owner",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "invariant": "seat or collaborator additions cause a second group sync and a cancellation-aware member refresh",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave133a-xmtp-group-sync-revocation-boundary",
+      "invariant": "group synchronization cleanup clears its interval and removes the visibility recovery listener",
       "status": "proved",
       "states_explored": 40,
       "transitions_explored": 20,

@@ -9,14 +9,17 @@
  * 时追加到末尾；stdin 时写进子进程 stdin）。
  * 每个 CLI 的参数均以该机真实 --help 或官方文档核对过，见各条注释。
  */
-export interface CliAgentSpec {
+type LoginMarkerPlatform = NodeJS.Platform | "posix";
+export type LoginMarker = string | { path: string; minBytes?: number; platforms?: readonly LoginMarkerPlatform[] };
+
+interface CliAgentSpec {
   /** LocalAgent.key（探测项稳定键，也是 Magpie 去重与引擎查表的键）。 */
   key: string;
   displayName: string;
   binaries: readonly string[];
   versionArgs: readonly string[];
   /** 相对家目录的路径；任一存在即视为 likely-ready（只看存在性，不读内容）。 */
-  loginMarkers: readonly (string | { path: string; minBytes?: number })[];
+  loginMarkers: readonly LoginMarker[];
   /** 一次性问答的参数前缀。 */
   argvPrefix: readonly string[];
   /** prompt 追加到 argv 末尾，还是写进 stdin。 */
@@ -126,8 +129,8 @@ export const CLI_AGENT_SPECS: readonly CliAgentSpec[] = [
     // 官方文档：登录凭证是 credentials.toml；只看存在性，不读内容。
     // POSIX 缺省在 XDG data home（即 ~/.local/share/devin），Windows 在 roaming appdata。
     loginMarkers: [
-      { path: ".local/share/devin/credentials.toml", minBytes: 8 },
-      { path: "AppData/Roaming/devin/credentials.toml", minBytes: 8 },
+      { path: ".local/share/devin/credentials.toml", minBytes: 8, platforms: ["posix"] },
+      { path: "AppData/Roaming/devin/credentials.toml", minBytes: 8, platforms: ["win32"] },
     ],
     argvPrefix: ["--print"],
     promptVia: "argv",
