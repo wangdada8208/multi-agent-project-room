@@ -1,6 +1,25 @@
 import { Modal } from "glisse";
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef } from "react";
 import "./ui/glisseCompat";
+import "./ShortcutHelpModal.css";
+
+const SHORTCUT_HELP_LAYOUT_CSS = `
+.shortcut-help.lg-dialog .lg-dialog-card{--lg-modal-width:760px;width:min(calc(100% - 32px),var(--lg-modal-width))}
+.shortcut-help.lg-dialog .lg-modal-body.shortcut-help__body{padding-inline:var(--s-5);padding-bottom:var(--s-5)}
+.shortcut-help .shortcut-help__groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-3);align-items:start}
+.shortcut-help .shortcut-help__group{min-width:0}
+.shortcut-help .shortcut-help__group-title{margin:0 0 var(--s-2);color:var(--text-2);font-size:var(--fs-sm);font-weight:var(--fw-medium)}
+.shortcut-help .shortcut-help__list{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.shortcut-help .shortcut-help__item{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);min-width:0;min-height:44px;padding:8px 10px}
+.shortcut-help .shortcut-help__keys{flex:none;white-space:nowrap}
+.shortcut-help .shortcut-help__description{min-width:0;text-align:right;line-height:var(--lh-sm)}
+.shortcut-help .shortcut-help__close{flex:none;margin-left:auto;width:40px;height:40px;min-width:40px;min-height:40px}
+@media (max-width:1023px){
+.shortcut-help .shortcut-help__close{width:44px;height:44px;min-width:44px;min-height:44px}
+}
+@media (max-width:640px){
+.shortcut-help .shortcut-help__groups{grid-template-columns:minmax(0,1fr)}
+}`;
 
 const SHORTCUT_GROUPS = [
   {
@@ -25,6 +44,12 @@ const SHORTCUT_GROUPS = [
     ],
   },
   {
+    title: "分区导航",
+    items: [
+      { keys: "F6 / Shift + F6", description: "在左栏、主区和面板区之间移动" },
+    ],
+  },
+  {
     title: "房内指挥",
     items: [
       { keys: "⌘ / Ctrl + K", description: "打开命令面板" },
@@ -45,42 +70,6 @@ const SHORTCUT_GROUPS = [
     ],
   },
 ] as const;
-
-const SHORTCUT_HELP_LAYOUT_CSS = `
-.shortcut-help.lg-dialog .lg-dialog-card{--lg-modal-width:760px;width:min(calc(100% - 32px),var(--lg-modal-width))}
-.shortcut-help.lg-dialog .lg-modal-body.shortcut-help__body{padding-inline:var(--s-5);padding-bottom:var(--s-5)}
-.shortcut-help .shortcut-help__groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-3);align-items:start}
-.shortcut-help .shortcut-help__group{min-width:0}
-.shortcut-help .shortcut-help__group-title{margin:0 0 var(--s-2);color:var(--text-2);font-size:var(--fs-sm);font-weight:var(--fw-medium)}
-.shortcut-help .shortcut-help__list{display:grid;gap:6px;margin:0;padding:0;list-style:none}
-.shortcut-help .shortcut-help__item{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);min-width:0;min-height:44px;padding:8px 10px}
-.shortcut-help .shortcut-help__keys{flex:none;white-space:nowrap}
-.shortcut-help .shortcut-help__description{min-width:0;text-align:right;line-height:var(--lh-sm)}
-.shortcut-help .shortcut-help__close{flex:none;margin-left:auto;width:40px;height:40px;min-width:40px;min-height:40px}
-@media (max-width:1023px){
-.shortcut-help .shortcut-help__close{width:44px;height:44px;min-width:44px;min-height:44px}
-}
-@media (max-width:640px){
-.shortcut-help .shortcut-help__groups{grid-template-columns:minmax(0,1fr)}
-}`;
-
-const headerStyle: CSSProperties = {
-  width: "100%",
-  display: "flex",
-  alignItems: "flex-start",
-  justifyContent: "space-between",
-  gap: "var(--s-4)",
-  boxSizing: "border-box",
-  padding: "var(--s-5) var(--s-5) var(--s-3)",
-};
-
-const headerCopyStyle: CSSProperties = {
-  minWidth: 0,
-};
-
-const headerNoteStyle: CSSProperties = {
-  margin: "2px 0 0",
-};
 
 export function ShortcutHelpModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -106,19 +95,21 @@ export function ShortcutHelpModal({ open, onClose }: { open: boolean; onClose: (
       size="lg"
       aria-labelledby="shortcut-help-title"
     >
-      <Modal.Header className="shortcut-help__header" style={headerStyle}>
-        <div style={headerCopyStyle}>
+      <Modal.Header className="shortcut-help__header">
+        <div className="shortcut-help__header-copy">
           <Modal.Title id="shortcut-help-title">快捷键</Modal.Title>
-          <p style={headerNoteStyle}>手不离键盘，就能巡房、跳转和指挥助手。</p>
+          <p>手不离键盘，就能巡房、跳转和指挥助手。</p>
         </div>
         <Modal.Close ref={closeButtonRef} className="shortcut-help__close" aria-label="关闭快捷键帮助" />
       </Modal.Header>
       <Modal.Body className="shortcut-help__body">
-        <style>{SHORTCUT_HELP_LAYOUT_CSS}</style>
         <div className="shortcut-help__groups">
           {SHORTCUT_GROUPS.map((group) => (
-            <section key={group.title} aria-label={group.title} className="shortcut-help__group">
-              <h3 className="shortcut-help__group-title">{group.title}</h3>
+            <section key={group.title}
+              aria-label={group.title === "分区导航" ? undefined : group.title}
+              aria-labelledby={group.title === "分区导航" ? "shortcut-help-sections" : undefined}
+              className="shortcut-help__group">
+              <h3 className="shortcut-help__group-title" id={group.title === "分区导航" ? "shortcut-help-sections" : undefined}>{group.title}</h3>
               <ul className="shortcut-help__list">
                 {group.items.map((shortcut) => (
                   <li key={`${group.title}:${shortcut.keys}`} className="shortcut-help__item">

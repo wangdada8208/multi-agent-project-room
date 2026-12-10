@@ -23,6 +23,7 @@ import "../../styles-workspace.css";
 import { ShellSidebar, useRailRoomMarkers } from "./ShellSidebar";
 import { ShellNavButton, ShellTopbarSlot, type ShellTopbarProps } from "./ShellTopbar";
 import { useRailResize } from "./useRailResize";
+import { useSectionFocus } from "./useSectionFocus";
 import type { Room } from "../../types/chat";
 
 const CommandPalette = lazy(async () => ({ default: (await import("./CommandPalette")).CommandPalette }));
@@ -67,11 +68,13 @@ export function AppShell({ children, roomId, pending, topbar }: {
   const workspaceAttention = useWorkspaceAttention();
   const approvalDecisionQueue = useApprovalDecisionQueue();
   const roomMarkers = useRailRoomMarkers(rooms, user?.id);
+  const shellRef = useRef<HTMLDivElement>(null);
   const navTrigger = useRef<HTMLButtonElement>(null);
   const drawerClose = useRef<HTMLButtonElement>(null);
   const [navOpen, setNavOpen] = useState(false);
   const [navDrawerArmed, setNavDrawerArmed] = useState(false);
   const { style, dragging, separator } = useRailResize();
+  useSectionFocus(shellRef, navOpen);
   const pendingRoomIds = new Set(pendingGroups.map((group) => group.room.id));
   if (roomId && pending !== undefined) {
     pendingRoomIds.delete(roomId);
@@ -309,13 +312,13 @@ export function AppShell({ children, roomId, pending, topbar }: {
   );
 
   return (
-    <div className={roomId ? "app-shell app-shell--room" : "app-shell"} style={style}
+    <div ref={shellRef} className={roomId ? "app-shell app-shell--room" : "app-shell"} style={style}
       data-rail-dragging={dragging ? "" : undefined}>
       {sidebar}
       <div className="app-rail__resizer" role="separator" tabIndex={0} aria-label="调整侧栏宽度"
         aria-orientation="vertical" {...separator} />
       {(!topbar || roomId) && <div className="pd-topbar__mobile-nav">{navButton}</div>}
-      <main className="app-shell__main" data-glisse-backdrop="">
+      <main className="app-shell__main" data-glisse-backdrop="" data-section="main">
         {topbar && !roomId && <ShellTopbarSlot {...topbar} navButton={navButton} />}
         {children}
       </main>

@@ -34,6 +34,9 @@ describe("ShortcutHelpModal", () => {
 
     expect(text).toContain("全局跳转");
     expect(text).toContain("快速切房");
+    expect(text).toContain("分区导航");
+    expect(text).toContain("F6 / Shift + F6");
+    expect(text).toContain("在左栏、主区和面板区之间移动");
     expect(text).toContain("房内指挥");
     expect(text).toContain("审批分诊");
     expect(text).toContain("G 然后 H");
@@ -100,10 +103,12 @@ describe("ShortcutHelpModal", () => {
   it("keeps shortcut rows at least 44px tall for narrow touch screens", async () => {
     const nodeFsSpecifier = ["node", "fs"].join(":");
     const fs = await import(nodeFsSpecifier);
-    const source: unknown = fs.readFileSync("src/components/ShortcutHelpModal.tsx", "utf8");
-    if (typeof source !== "string") throw new Error("could not read ShortcutHelpModal.tsx");
+    const source: unknown = fs.readFileSync("src/components/ShortcutHelpModal.css", "utf8");
+    if (typeof source !== "string") throw new Error("could not read ShortcutHelpModal.css");
 
     expect(source).toMatch(/\.shortcut-help \.shortcut-help__item\{[^}]*min-height:44px/);
+    expect(source).toContain(".shortcut-help__groups");
+    expect(source).toContain(".shortcut-help__close");
   });
 
   it("renders nothing while closed", () => {
