@@ -1,10 +1,13 @@
-import "./SharedRoomPage.css";
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { Bot, Eye, Infinity as InfinityIcon, User } from "lucide-react";
+import { AtmosphereWallpaper } from "../components/ui/AtmosphereWallpaper";
+import { EmptyState } from "../components/ui/EmptyState";
+import "../components/ui/surfaces.css";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { SharedLinkError, fetchSharedRoomMessages } from "../lib/api";
 import type { ChatMessage } from "../types/chat";
+import "./SharedRoomPage.css";
 
 export function SharedRoomPage() {
   const { token } = useParams<{ token: string }>();
@@ -41,6 +44,7 @@ export function SharedRoomPage() {
 
   return (
     <div className="shared-page">
+      <AtmosphereWallpaper mode="quiet" seed="shared" />
       <header className="topbar">
         <Link to="/" className="topbar__brand">
           <InfinityIcon size={17} strokeWidth={2} />
@@ -53,7 +57,7 @@ export function SharedRoomPage() {
       </header>
 
       <div className="shared-page__body">
-        <div className="shared-banner">
+        <div className="shared-banner pd-card">
           <Eye size={15} strokeWidth={1.9} />
           <span>
             {roomName ? `「${roomName}」` : ""}只读分享视图 — 仅可浏览工作记录，无法发言
@@ -67,16 +71,16 @@ export function SharedRoomPage() {
           </div>
         )}
         {error && (
-          <div className="page-error card">
+          <div className="page-error card pd-card">
             <p>{error}</p>
           </div>
         )}
 
         {!loading && !error && (
-          <div className="shared-page__list">
+          <div className="shared-page__list pd-card">
             {messages.length === 0 && (
               <div className="shared-page__empty">
-                <p>暂无公开消息</p>
+                <EmptyState scene="room" title="暂无公开消息" />
               </div>
             )}
             {messages.map((msg) => {

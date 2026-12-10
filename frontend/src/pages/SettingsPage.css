@@ -148,15 +148,17 @@
   align-content: center;
   gap: 3px;
   min-height: 58px;
-  padding: 9px 32px 9px 10px;
+  justify-items: center;
+  padding: 9px 8px;
   border-radius: calc(var(--r-md) - 2px);
   background: transparent;
   color: var(--text-1);
   font-size: var(--fs-body);
+  text-align: center;
   transition: background-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-standard);
 }
 
-.settings-theme-choice__copy > span {
+.settings-theme-choice--selected .settings-theme-choice__copy > span {
   font-weight: var(--fw-medium);
 }
 
@@ -168,10 +170,6 @@
 
 .settings-theme-choice:hover .settings-theme-choice__copy {
   background: var(--bg-hover);
-}
-
-.settings-theme-choice input:focus-visible + .settings-theme-choice__copy {
-  box-shadow: var(--focus-ring);
 }
 
 .settings-theme-choice input:active + .settings-theme-choice__copy {
@@ -189,8 +187,14 @@
   top: 12px;
   right: 10px;
   z-index: 1;
+  width: 14px;
+  height: 14px;
   color: var(--accent);
   pointer-events: none;
+}
+
+.settings-theme-choice input:focus-visible + .settings-theme-choice__copy {
+  box-shadow: var(--focus-ring);
 }
 
 .settings-form {
@@ -291,6 +295,18 @@
 .settings-actions--split {
   justify-content: space-between;
   align-items: flex-start;
+}
+
+.settings-actions--split > .ui-button--secondary:first-child {
+  background: var(--danger-bg);
+  box-shadow: 0 0 0 0.5px var(--danger-border);
+  color: var(--danger);
+}
+
+.settings-actions--split > .ui-button--secondary:first-child:hover:not(:disabled) {
+  background: var(--danger-bg);
+  box-shadow: 0 0 0 0.5px var(--danger);
+  color: var(--danger);
 }
 
 .settings-fact-list {
@@ -489,7 +505,7 @@
   }
 
   .settings-theme-choice__copy {
-    padding: 8px 24px 8px 8px;
+    padding: 8px 6px;
   }
 
   .settings-theme-choice__copy small {

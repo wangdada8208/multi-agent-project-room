@@ -170,6 +170,21 @@
   font-size: var(--fs-body);
 }
 
+.shared-page .spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--r-full);
+  background: conic-gradient(var(--text-3), transparent 72%);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), var(--bg-window) calc(100% - 1px));
+  animation: shared-spin 0.8s linear infinite;
+}
+
+@keyframes shared-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
 .shared-page .page-error {
   max-width: 420px;
   margin: 48px auto;
@@ -219,5 +234,11 @@
   .shared-msg__meta {
     flex-wrap: wrap;
     gap: 2px 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shared-page .spinner {
+    animation-duration: 1.6s;
   }
 }

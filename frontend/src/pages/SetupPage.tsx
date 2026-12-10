@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { Client } from "@xmtp/browser-sdk";
 import { ArrowLeft, ArrowRight, CheckCircle2, Lock, XCircle } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
-import { AgentGlassBackdrop } from "../components/agents/GlassBackdrop";
+import { AtmosphereWallpaper } from "../components/ui/AtmosphereWallpaper";
 import { Button } from "../components/ui/Button";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { apiFetch, bindXmtpGroup } from "../lib/api";
@@ -97,6 +97,7 @@ function SetupPageContent() {
   return (
     <AppShell>
       <div className="wb-setup-page" data-glisse-backdrop="">
+        <AtmosphereWallpaper mode="quiet" seed="setup" />
         <div>
           <Link to="/home" className="ui-button ui-button--ghost ui-button--sm">
             <ArrowLeft size={14} strokeWidth={1.9} />
@@ -112,8 +113,7 @@ function SetupPageContent() {
         )}
 
         {roomQuery.isError && (
-          <div className="wb-setup-card" role="alert">
-            <AgentGlassBackdrop />
+          <div className="wb-setup-card pd-card" role="alert">
             <h1>无法打开此房间</h1>
             <p>房间不存在或你没有访问权限。</p>
             <div className="wb-setup-actions">
@@ -125,8 +125,7 @@ function SetupPageContent() {
         )}
 
         {room && (
-          <section className="wb-setup-card">
-            <AgentGlassBackdrop />
+          <section className="wb-setup-card pd-card">
             <h1>
               <Lock size={20} strokeWidth={1.9} aria-hidden="true" />
               <span>{room.xmtp_group_id ? "房间已准备好" : settingPassphrase ? "给房间上把锁" : "打开这台设备的房间锁"}</span>
