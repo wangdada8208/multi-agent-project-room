@@ -631,6 +631,10 @@
   background: var(--ws-surface-subtle);
 }
 
+.wb-composer--handoff {
+  box-shadow: var(--ws-rim-top), var(--key-shadow, var(--ws-shadow-float));
+}
+
 .composer-intent button {
   min-width: 44px;
   min-height: 40px;
@@ -642,7 +646,8 @@
   transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.composer-intent button[aria-pressed="true"] {
+.composer-intent button[aria-pressed="true"],
+.composer-intent button[aria-checked="true"] {
   background: var(--ws-surface);
   color: var(--ws-ink-1);
   box-shadow: var(--ws-shadow-sm);
@@ -664,6 +669,10 @@
 .wb-composer .wb-send {
   border-radius: 999px;
   box-shadow: var(--ws-shadow-sm);
+}
+
+.wb-composer .wb-send--handoff {
+  border-radius: 10px;
 }
 
 .wb-composer .wb-send--empty,

@@ -849,6 +849,7 @@
   border: 1px solid var(--border-1);
   border-radius: var(--r-full);
   padding: 4px 10px;
+  min-height: 40px;
   cursor: pointer;
 }
 
@@ -857,6 +858,23 @@
   color: var(--info);
   background: var(--info-bg);
   border-color: var(--info-border);
+}
+
+@media (max-width: 767px) {
+  .mention-btn {
+    min-height: 44px;
+  }
+
+  .unlock-eye {
+    width: 44px;
+    height: 44px;
+  }
+
+  .unlock-reset-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
 }
 
 /* ── SharedRoomPage ── */
