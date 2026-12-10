@@ -545,24 +545,31 @@ class Metrics:
         return f"{name}{{{rendered}}}"
 
     def snapshot(self) -> dict[str, Any]:
+        # Copy under the lock, sort/aggregate outside it: sorting up to
+        # max_samples_per_timing values per series must not block
+        # concurrent increments (Wave 127B P2-3).
         with self._lock:
             counters = {
                 self._key_to_text(name, labels): value
                 for (name, labels), value in self._counters.items()
             }
-            timings = {}
-            for (name, labels), samples in self._timings.items():
-                if not samples:
-                    continue
-                ordered = sorted(samples)
-                timings[self._key_to_text(name, labels)] = {
-                    "count": len(ordered),
-                    "min": ordered[0],
-                    "max": ordered[-1],
-                    "avg": math.fsum(sample / len(ordered) for sample in ordered),
-                    "p50": ordered[len(ordered) // 2],
-                    "p95": ordered[min(len(ordered) - 1, int(len(ordered) * 0.95))],
-                }
+            timings_copy = {
+                (name, labels): list(samples)
+                for (name, labels), samples in self._timings.items()
+            }
+        timings = {}
+        for (name, labels), samples in timings_copy.items():
+            if not samples:
+                continue
+            ordered = sorted(samples)
+            timings[self._key_to_text(name, labels)] = {
+                "count": len(ordered),
+                "min": ordered[0],
+                "max": ordered[-1],
+                "avg": math.fsum(sample / len(ordered) for sample in ordered),
+                "p50": ordered[len(ordered) // 2],
+                "p95": ordered[min(len(ordered) - 1, int(len(ordered) * 0.95))],
+            }
         return {"counters": counters, "timings": timings}
 
     def reset(self) -> None:

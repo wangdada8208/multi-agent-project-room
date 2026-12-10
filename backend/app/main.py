@@ -6,6 +6,7 @@ A2A Protocol v1.0 via official a2a-sdk.
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+import asyncio
 import json
 import logging
 
@@ -17,6 +18,7 @@ from fastapi.responses import JSONResponse
 
 from app.config import get_settings
 from app.core.database import init_db, async_session
+from app.core.retention import reconcile_orphan_files
 from app.chat.delivery_sweeper import DeliverySweeper
 from app.chat.task_reconciler import TaskReconciler
 from app.chat.room_synchronizer import RoomSynchronizer
@@ -56,6 +58,29 @@ logger = logging.getLogger(__name__)
 
 # Ensure logging filters are installed immediately upon module import
 install_redacting_filter()
+
+async def _file_reconcile_loop() -> None:
+    """Periodic orphan-file reconciliation (Wave 127B P0-3, wired).
+
+    Failures are logged and swallowed: reconciliation must never block or
+    break application startup. Each pass uses its own session; the grace
+    window comes from settings (``file_orphan_grace_seconds``).
+    """
+    while True:
+        try:
+            async with async_session() as db:
+                report = await reconcile_orphan_files(
+                    db, grace_seconds=settings.file_orphan_grace_seconds
+                )
+            summary = report.to_dict()["counts"]
+            if any(summary.values()):
+                logger.info("file reconciliation completed: %s", summary)
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            logger.warning("file reconciliation pass failed", exc_info=True)
+        await asyncio.sleep(max(60, int(settings.file_reconcile_interval_seconds)))
+
 
 
 async def _buffer_json_request_body(receive):
@@ -263,6 +288,8 @@ async def lifespan(app: FastAPI):
     sweeper.start()
     room_sync = RoomSynchronizer(async_session, connection_manager)
     app.state.room_synchronizer = room_sync
+    reconcile_task = asyncio.create_task(_file_reconcile_loop())
+    app.state.file_reconcile_task = reconcile_task
     room_sync.start()
     reconciler = TaskReconciler(async_session, connection_manager, settings.database_url, room_sync=room_sync)
     app.state.task_reconciler = reconciler
@@ -277,6 +304,11 @@ async def lifespan(app: FastAPI):
             except Exception as exc:
                 if first_stop_error is None:
                     first_stop_error = exc
+        try:
+            reconcile_task.cancel()
+            await reconcile_task
+        except asyncio.CancelledError:
+            pass
         if first_stop_error is not None:
             raise first_stop_error
 
