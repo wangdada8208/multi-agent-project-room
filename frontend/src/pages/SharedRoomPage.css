@@ -1,6 +1,8 @@
 .shared-page {
   position: relative;
   isolation: isolate;
+  width: 100%;
+  max-width: none;
   min-height: 100dvh;
   color: var(--text-1);
 }

@@ -1,9 +1,12 @@
-.wb-setup-page {
+.app-shell__main > .wb-setup-page {
   position: relative;
   isolation: isolate;
-  max-width: 640px;
-  margin-inline: auto;
-  padding: 36px 24px 64px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  min-height: 100%;
+  margin-inline: 0;
+  padding: 36px max(24px, calc((100% - 640px) / 2)) 64px;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -224,7 +227,7 @@
 }
 
 @media (max-width: 767px) {
-  .wb-setup-page {
+  .app-shell__main > .wb-setup-page {
     padding: 20px 12px 44px;
   }
 

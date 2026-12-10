@@ -1,9 +1,12 @@
 .settings-page {
   position: relative;
   isolation: isolate;
-  width: min(100%, var(--lane-w));
-  margin: 0 auto;
-  padding: 28px 28px 56px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  min-height: 100%;
+  margin: 0;
+  padding: 28px max(20px, calc((100% - var(--lane-w)) / 2)) 56px;
   display: grid;
   gap: 18px;
 }
