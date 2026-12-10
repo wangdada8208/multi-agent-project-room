@@ -242,3 +242,45 @@ describe("Wave 110C composer mobile contracts", () => {
     expect(attachment).toContain("min-height: 44px;");
   });
 });
+
+describe("Wave 117C settings, helper, and login polish contracts", () => {
+  it("keeps shared glass cards as one sibling backdrop layer with content above it", async () => {
+    const component = await cssSource("../components/ui/GlassCard.tsx");
+    const css = await cssSource("../components/ui/GlassCard.css");
+    expect(component).toContain('className="ui-card__glass"');
+    expect(component.indexOf('className="ui-card__glass"')).toBeLessThan(component.indexOf("{children}"));
+    expect(css).toMatch(/\.ui-card__glass\s*\{[^}]*position:\s*absolute[^}]*z-index:\s*0/u);
+    expect(css).toMatch(/\.ui-card > :not\(\.ui-card__glass\)\s*\{[^}]*z-index:\s*1/u);
+  });
+
+  it("keeps login as a calm two-pane desktop composition that stacks and stays scrollable on small screens", async () => {
+    const login = await cssSource("../pages/LoginPage.css");
+    expect(login).toMatch(/\.wb-auth__center\s*\{[^}]*overflow:\s*auto/u);
+    expect(login).toMatch(/\.wb-auth__stage\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\) minmax\(360px, 424px\)/u);
+    expect(login).toContain("@media (max-width: 940px)");
+    expect(login).toMatch(/\.wb-auth-intro__facts\s*\{[^}]*display:\s*none/u);
+  });
+
+  it("keeps settings theme choices semantic and password recovery feedback linked to fields", async () => {
+    const page = await cssSource("../pages/SettingsPage.tsx");
+    const css = await cssSource("../pages/SettingsPage.css");
+    expect(page).toContain('role="radiogroup"');
+    expect(page).toContain('aria-label="外观颜色"');
+    expect(page).toContain("settings-confirm-password");
+    expect(page).toContain('fieldErrorProps("settings-reset-confirmation", resetConfirmationError, "settings-reset-confirmation-hint")');
+    expect(page).toContain('FormFieldError inputId="settings-reset-confirmation"');
+    expect(css).toMatch(/\.settings-form \.input\[aria-invalid="true"\],[\s\S]*?border-color:\s*var\(--danger\)/u);
+    expect(css).toContain("box-shadow: var(--focus-field);");
+  });
+
+  it("keeps helper pairing plain by default with the exact command folded away", async () => {
+    const page = await cssSource("../pages/HelperPage.tsx");
+    const guide = await cssSource("../components/agents/PairingGuide.tsx");
+    const css = await cssSource("../pages/HelperPage.css");
+    expect(page).toContain('presentation="guided"');
+    expect(guide).toContain('className="wb-pairing__advanced"');
+    expect(guide).toContain("查看完整安装命令");
+    expect(guide).toContain('guided ? "复制安装指令"');
+    expect(css).toMatch(/@media \(max-width: 700px\)[\s\S]*?grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)/u);
+  });
+});

@@ -61,6 +61,8 @@ it("explains computer-helper onboarding in three plain-language steps", async ()
   expect(container.textContent).toContain("确认配对");
   expect(container.textContent).toContain("进房帮忙");
   expect(container.textContent).toContain("先看一遍会发生什么");
+  expect(container.textContent).toContain("复制安装指令");
+  expect(container.textContent).not.toContain("一键复制终端配对命令");
   expect(createPairingCode).toHaveBeenCalled();
 });
 
