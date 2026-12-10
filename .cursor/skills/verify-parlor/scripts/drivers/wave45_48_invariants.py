@@ -418,8 +418,11 @@ def assert_shortcut_desktop(layout):
     widths = layout["columns"]
     rows = sorted(layout["rowClusters"], key=lambda row: row["value"])
     cols = sorted(layout["columnClusters"], key=lambda row: row["value"])
-    ok = (layout["sectionCount"] == 4 and len(widths) == 2 and abs(widths[0] - widths[1]) <= 2
-          and len(rows) == 2 and len(cols) == 2 and all(row["count"] == 2 for row in rows) and all(col["count"] == 2 for col in cols)
+    # Wave 140B added the F6 分区导航 group: five groups now flow 2+2+1 across
+    # three rows in two balanced columns (left column 3, right column 2).
+    ok = (layout["sectionCount"] == 5 and len(widths) == 2 and abs(widths[0] - widths[1]) <= 2
+          and len(rows) == 3 and [row["count"] for row in rows] == [2, 2, 1]
+          and len(cols) == 2 and [col["count"] for col in cols] == [3, 2]
           and layout["close"]["visible"] and layout["close"]["hasCross"] and layout["close"]["centerRatio"] > 0.78 and layout["close"]["gapRight"] < 42)
     if not ok:
         raise RuntimeError("desktop shortcut help is not a balanced 2x2 grid with the close control at the right: " + json.dumps(layout, ensure_ascii=False)[:1300])
@@ -429,7 +432,7 @@ def assert_shortcut_mobile(layout):
     rows = sorted(layout["rowClusters"], key=lambda row: row["value"])
     cols = layout["columnClusters"]
     widths = layout["widths"]
-    ok = (layout["sectionCount"] == 4 and len(layout["columns"]) == 1 and len(cols) == 1 and len(rows) == 4
+    ok = (layout["sectionCount"] == 5 and len(layout["columns"]) == 1 and len(cols) == 1 and len(rows) == 5
           and max(widths) - min(widths) <= 2 and layout["horizontalOverflow"] == 0
           and layout["scrollWidth"] <= layout["innerWidth"] and layout["bodyScrollWidth"] <= layout["innerWidth"]
           and layout["close"]["visible"] and layout["close"]["hasCross"])

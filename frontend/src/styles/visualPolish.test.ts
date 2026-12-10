@@ -136,8 +136,8 @@ describe("Wave 88C touch and layout contracts", () => {
   });
 
   it("keeps the collapsed home onboarding summary at the mobile touch floor", async () => {
-    const workspace = await cssSource("../styles-workspace.css");
-    expect(workspace).toMatch(/\.wb-rooms-page \.wb-onb-collapsible summary\s*\{[^}]*min-height:\s*44px/u);
+    const roomsCss = await cssSource("../components/rooms/Rooms.css");
+    expect(roomsCss).toMatch(/\.wb-rooms-page \.wb-onb-collapsible summary\s*\{[^}]*min-height:\s*44px/u);
   });
 });
 
@@ -153,11 +153,11 @@ describe("Wave 96B room action target contracts", () => {
 
 describe("Wave 90B tablet touch boundary contracts", () => {
   it("keeps room header, composer, attachment, and jump controls at 44px through the 768px tablet boundary", async () => {
-    const workspace = await cssSource("../styles-workspace.css");
+    const composerCss = await cssSource("../components/room/Composer.css");
     const mediaStart = "@media (min-width: 768px) and (max-width: 1023px)";
-    const start = workspace.indexOf(mediaStart);
+    const start = composerCss.indexOf(mediaStart);
     expect(start).toBeGreaterThanOrEqual(0);
-    const rest = workspace.slice(start);
+    const rest = composerCss.slice(start);
     const nextMedia = rest.indexOf("\n@media", mediaStart.length);
     const tablet = nextMedia === -1 ? rest : rest.slice(0, nextMedia);
 
@@ -184,9 +184,9 @@ describe("Wave 90B tablet touch boundary contracts", () => {
     expect(tablet).toMatch(/\.approvals-filter-row \.lg-segmented,[\s\S]*?min-height:\s*44px/u);
     expect(tablet).toMatch(/\.approval-item__room-link[\s\S]*?min-height:\s*44px/u);
 
-    const legacy = await cssSource("../styles-legacy.css");
-    expect(legacy).toMatch(/\.page-error \.btn\s*\{[^}]*min-height:\s*40px/u);
-    expect(legacy).toMatch(/@media \(max-width: 1023px\)\s*\{\s*\.page-error \.btn\s*\{[^}]*min-height:\s*44px/u);
+    const shellCss = await cssSource("../components/layout/AppShell.css");
+    expect(shellCss).toMatch(/\.page-error \.btn\s*\{[^}]*min-height:\s*40px/u);
+    expect(shellCss).toMatch(/@media \(max-width: 1023px\)\s*\{\s*\.page-error \.btn\s*\{[^}]*min-height:\s*44px/u);
   });
 
   it("keeps Glisse dialog close and button controls at 44px through the tablet boundary", async () => {
@@ -289,20 +289,20 @@ describe("Wave 118C composer and unlock polish contracts", () => {
   it("keeps recipient removal, mention chips, and unlock eye at touch floors with negative-margin hit expansion", async () => {
     const composer = await cssSource("../components/room/Composer.css");
     expect(composer).toMatch(/\.composer-pill__remove\s*\{[^}]*width:\s*40px;[^}]*height:\s*40px;[^}]*margin:\s*-6px/u);
-    const legacy = await cssSource("../styles-legacy.css");
-    expect(legacy).toMatch(/\.mention-btn\s*\{[^}]*min-height:\s*40px/u);
-    expect(legacy).toMatch(/@media \(max-width:\s*767px\)[\s\S]*?\.mention-btn\s*\{[^}]*min-height:\s*44px/u);
-    expect(legacy).toMatch(/@media \(max-width:\s*767px\)[\s\S]*?\.unlock-eye\s*\{[^}]*width:\s*44px;[^}]*height:\s*44px/u);
+    const inspectorCss = await cssSource("../components/room/RoomInspector.css");
+    expect(inspectorCss).toMatch(/\.mention-btn\s*\{[^}]*min-height:\s*40px/u);
+    expect(inspectorCss).toMatch(/@media \(max-width:\s*767px\)[\s\S]*?\.mention-btn\s*\{[^}]*min-height:\s*44px/u);
+    const unlockCss2 = await cssSource("../components/XmtpUnlock.css");
+    expect(unlockCss2).toMatch(/@media \(max-width:\s*767px\)[\s\S]*?\.unlock-eye\s*\{[^}]*width:\s*44px;[^}]*height:\s*44px/u);
   });
 
   it("keeps handoff send rectangular while chat send stays a pill and intent uses checked state", async () => {
     const composer = await cssSource("../components/room/Composer.css");
-    const workspace = await cssSource("../styles-workspace.css");
     expect(composer).toContain(".wb-composer .wb-send--handoff");
-    expect(workspace).toMatch(/\.wb-composer \.wb-send--handoff\s*\{[^}]*border-radius:\s*10px/u);
-    expect(workspace).toMatch(/\.composer-intent button\[aria-checked="true"\]/u);
-    expect(workspace).toMatch(/\.wb-composer--handoff\s*\{/u);
-    expect(workspace).toMatch(/\.wb-composer--handoff\s*\{/u);
+    expect(composer).toMatch(/\.wb-composer \.wb-send--handoff\s*\{[^}]*border-radius:\s*10px/u);
+    expect(composer).toMatch(/\.composer-intent button\[aria-checked="true"\]/u);
+    expect(composer).toMatch(/\.wb-composer--handoff\s*\{/u);
+    expect(composer).toMatch(/\.wb-composer--handoff\s*\{/u);
   });
 
   it("links unlock errors to fields and marks invalid inputs with the danger token", async () => {

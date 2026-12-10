@@ -1423,7 +1423,7 @@ function wave29bContrast(foreground: string, background: string): number {
 describe("Wave 29B home touch and contrast contracts", () => {
   it("keeps shared controls at 40px by default and 44px through the tablet touch boundary", async () => {
     const primitives = await wave29bCssSource("../styles/primitives.css");
-    const legacy = await wave29bCssSource("../styles-legacy.css");
+    const legacy = await wave29bCssSource("../components/layout/AppShell.css");
     expect(primitives).toContain(".ui-button--sm { min-height: 40px;");
     expect(legacy).toContain(".input { min-height: 40px;");
     expect(primitives).toContain("@media (max-width: 1023px)");

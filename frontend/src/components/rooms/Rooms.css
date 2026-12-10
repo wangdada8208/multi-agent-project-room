@@ -1356,4 +1356,8 @@
   .wb-preview-custom__rounds input {
     min-height: 44px;
   }
+
+  .wb-create-drawer__select {
+    height: 44px;
+  }
 }

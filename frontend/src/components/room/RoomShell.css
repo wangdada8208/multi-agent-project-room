@@ -1734,3 +1734,180 @@
     white-space: nowrap;
   }
 }
+
+/* Wave 140Z: room search primitives migrated from retired legacy sheet. */
+/* ── Room Search ── */
+
+.search-bar {
+  display: flex;
+  gap: 8px;
+  padding: 10px 18px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-1);
+}
+
+.search-bar__primary,
+.search-bar__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.search-bar__primary {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.search-bar__primary .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.search-bar__controls {
+  flex: none;
+}
+
+.search-bar__controls select.input {
+  width: auto;
+}
+
+.search-bar__controls .ui-button {
+  margin-left: auto;
+}
+
+.search-results {
+  padding: 10px 18px;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-1);
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.search-result {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  border: 0;
+  border-bottom: 1px solid var(--border-1);
+  background: transparent;
+  font-size: var(--fs-sm);
+  color: var(--text-1);
+  text-align: left;
+  cursor: pointer;
+}
+
+.search-result:hover {
+  background: var(--bg-hover);
+}
+
+.search-result:focus-visible {
+  outline: 2px solid var(--text-1);
+  outline-offset: -2px;
+}
+
+.search-result:last-child {
+  border-bottom: none;
+}
+
+.search-result strong {
+  font-size: var(--fs-caption);
+  margin-right: 6px;
+}
+
+.search-result > span {
+  display: block;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+
+.search-result small {
+  display: block;
+  color: var(--text-3);
+  font-size: 11px;
+  margin-top: 2px;
+}
+
+.search-empty {
+  padding: 12px 18px;
+  margin: 0;
+  border-bottom: 1px solid var(--border-1);
+  background: var(--bg-subtle);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+@media (max-width: 767px) {
+  .search-bar {
+    flex-direction: column;
+    padding: 10px 12px;
+  }
+
+  .search-bar__primary,
+  .search-bar__controls {
+    width: 100%;
+    flex: none;
+  }
+
+  .search-bar__primary .input {
+    min-width: 180px;
+  }
+
+  .search-bar .input {
+    min-height: 44px;
+  }
+
+  .search-bar .ui-icon-button,
+  .search-bar__controls .ui-button {
+    min-height: 44px;
+  }
+
+  .search-bar .ui-icon-button {
+    width: 44px;
+    flex: none;
+  }
+
+  .search-bar__controls select.input {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .search-bar__controls .ui-button {
+    flex: none;
+    min-width: 72px;
+  }
+
+  .search-results,
+  .search-empty {
+    padding-inline: 12px;
+  }
+}
+
+/* Wave 140Z: reduced-motion transition reset migrated from retired workspace sheet. */
+@media (prefers-reduced-motion: reduce) {
+  .app-rail__quick-jump,
+.app-rail nav a,
+.encrypted-attachment-preview .lg-sheet-close.lg-button,
+.composer-attachment-dock .lg-progress-fill,
+.encrypted-attachment-preview .lg-progress-fill,
+.encrypted-attachment-message__card,
+.wb-room-head__actions .ui-glisse-button,
+.wb-encryption__badge.ui-glisse-button,
+.wb-search .search-bar .input,
+.wb-search .search-result,
+.wb-room .wb-chat .wb-message,
+.wb-chat .wb-composer,
+.composer-intent button,
+.wb-composer .wb-mention-trigger,
+.composer-attachment-dock__trigger,
+.approval-item__details summary,
+.approval-item__room-link,
+.wb-rooms-page .wb-room-card,
+.wb-setup-step,
+.wb-cloud-card.agents-preset-card,
+.approval-item {
+    transition: none;
+  }
+}

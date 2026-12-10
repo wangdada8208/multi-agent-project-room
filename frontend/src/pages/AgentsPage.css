@@ -29,6 +29,10 @@
     min-height: 44px;
   }
 
+  .wb-agents-page select {
+    height: 44px;
+  }
+
   .wb-agents-page a[href] {
     min-height: 44px;
   }
