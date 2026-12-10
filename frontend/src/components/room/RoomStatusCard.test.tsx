@@ -107,7 +107,7 @@ describe("RoomStatusCard encryption states", () => {
     expect(onInvite).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps starter chips clickable when an assistant is available", async () => {
+  it("prefills each suggestion when an assistant is available", async () => {
     const onStarter = vi.fn();
     renderCard({
       view: { kind: "ready" },
@@ -115,10 +115,13 @@ describe("RoomStatusCard encryption states", () => {
       onStarter,
     });
 
-    const chips = [...host.querySelectorAll("button")].filter((button) => button.textContent?.startsWith("@助手"));
-    expect(chips).toHaveLength(2);
-    await act(async () => chips[1]?.click());
-    expect(onStarter).toHaveBeenCalledWith("@助手 帮我拆解接下来的推进计划");
+    const suggestions = [...host.querySelectorAll<HTMLButtonElement>("button.wb-suggestion")];
+    expect(suggestions.map((button) => button.lastElementChild?.textContent)).toEqual([
+      "@助手 你好，请先介绍一下你能协助的工作", "@助手 帮我拆解接下来的推进计划",
+    ]);
+    expect(suggestions[1]?.querySelector('.wb-suggestion__mark[aria-hidden="true"]')).not.toBeNull();
+    await act(async () => suggestions[1]?.click());
+    expect(onStarter).toHaveBeenCalledExactlyOnceWith("@助手 帮我拆解接下来的推进计划");
   });
 
   it("keeps the member-facing invitation copy when a non-owner is outside the group", () => {

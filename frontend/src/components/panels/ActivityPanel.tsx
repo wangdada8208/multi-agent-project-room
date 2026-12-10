@@ -327,7 +327,7 @@ export function ActivityPanel({ roomId, integrityOnly = false }: { roomId: strin
       {merged.items.map((item) => (
         <div
           key={item.id}
-          className="panel-card"
+          className="panel-card pd-row"
           style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 12 }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>

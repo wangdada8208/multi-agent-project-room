@@ -24,7 +24,7 @@ export function TasksPanel({ tasks }: { tasks: RoomTask[] }) {
   return (
     <div className="panel-section">
       {tasks.map((task) => (
-        <div key={task.id} className="task-card">
+        <div key={task.id} className="task-card pd-row">
           <div className="task-card__top">
             <strong>{task.target_agent || task.source_agent}</strong>
             <span className={`task-badge ${STATUS_CLASS[task.status] ?? ""}`}>

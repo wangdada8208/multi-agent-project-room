@@ -8,7 +8,7 @@
   align-self: center;
   max-width: none;
   margin-left: 2px;
-  color: var(--ws-ink-3);
+  color: var(--text-3);
   font-size: var(--fs-caption);
   line-height: var(--lh-caption);
   white-space: nowrap;
@@ -197,4 +197,74 @@
   .composer-attachment-dock__dismiss {
     transition: none;
   }
+}
+
+
+.composer-attachment-dock .lg-progress,
+.encrypted-attachment-preview .lg-progress {
+  width: 100%;
+  max-width: none;
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-1) 8%, transparent);
+  overflow: hidden;
+}
+
+.composer-attachment-dock .lg-progress-fill,
+.encrypted-attachment-preview .lg-progress-fill {
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent-hover) 100%);
+  box-shadow: var(--progress-glow);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Composer Attachment Dock Card */
+.composer-attachment-dock__card {
+  width: min(344px, calc(100vw - 24px));
+  padding: 14px 16px;
+  gap: 11px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--bg-raised);
+  box-shadow: var(--rim-top), var(--sh-lift);
+  color: var(--text-1);
+}
+
+.composer-attachment-dock__card-head strong {
+  color: var(--text-1);
+  font-weight: 600;
+}
+
+.composer-attachment-dock__card-head span,
+.composer-attachment-dock__card-foot > span {
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.composer-attachment-dock__card-foot .ui-glisse-button.ui-button,
+.encrypted-attachment-preview .ui-glisse-button.ui-button--secondary {
+  min-height: 40px;
+  padding-inline: 14px;
+  border-radius: 10px;
+  border: 0;
+  background: var(--bg-surface);
+  color: var(--text-1);
+  box-shadow: var(--sh-1);
+  backdrop-filter: none;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.composer-attachment-dock__card-foot .ui-glisse-button.ui-button::before,
+.composer-attachment-dock__card-foot .ui-glisse-button.ui-button::after,
+.composer-attachment-dock__card-foot .ui-glisse-button.ui-button > .lg-drawn,
+.encrypted-attachment-preview .ui-glisse-button.ui-button--secondary::before,
+.encrypted-attachment-preview .ui-glisse-button.ui-button--secondary::after,
+.encrypted-attachment-preview .ui-glisse-button.ui-button--secondary > .lg-drawn {
+  display: none;
+}
+
+.composer-attachment-dock__card-foot .ui-glisse-button.ui-button:hover:not(:disabled),
+.encrypted-attachment-preview .ui-glisse-button.ui-button--secondary:hover:not(:disabled) {
+  border-color: var(--border-2);
+  background: var(--bg-hover);
 }

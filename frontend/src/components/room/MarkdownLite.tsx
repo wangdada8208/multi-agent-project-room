@@ -603,3 +603,5 @@ export function MarkdownLite({ text, candidates = [], checklist = false }: {
   const blocks = parseBlocks(text.split(/\r?\n/u));
   return <div className="wb-markdown">{renderBlocks(blocks, format, checklist)}</div>;
 }
+
+export { CodeBlock, safeLinkUrl };

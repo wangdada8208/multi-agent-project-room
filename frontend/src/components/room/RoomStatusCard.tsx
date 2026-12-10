@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { LockKeyhole, ShieldCheck } from "lucide-react";
+import { LockKeyhole } from "lucide-react";
 import type { RoomStatusView } from "../../lib/domain/roomStatusView";
 import { CopyButton } from "../CopyButton";
 import { XmtpUnlock } from "../XmtpUnlock";
@@ -146,17 +146,27 @@ export function RoomStatusCard({ view, address, roomId, accepted, binding, canBi
       </section>;
     }
     case "ready":
-      return <section className="wb-status">
-        <ShieldCheck size={24} /><strong>端到端加密对话已就绪</strong>
+      return <section className="wb-status wb-welcome">
+        <svg className="wb-welcome__scene" width="120" height="84" viewBox="0 0 120 84"
+          fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M23 50v-8a9 9 0 0 1 9-9h41a9 9 0 0 1 9 9v8M23 68v6m59-6v6M26 53h52" />
+          <path d="M26 49v5h52v-5a7 7 0 0 1 14 0v13a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6V49a7 7 0 0 1 14 0Z" />
+          <path d="M79 11h23a6 6 0 0 1 6 6v9a6 6 0 0 1-6 6H91l-8 6v-6h-4a6 6 0 0 1-6-6v-9a6 6 0 0 1 6-6Zm3 10h17" />
+          <circle className="wb-welcome__pulse" cx="83" cy="38" r="2.5" fill="var(--attn-dot)" stroke="none" />
+        </svg>
+        <strong>端到端加密对话已就绪</strong>
         <p>1. 接入电脑端或云端助手，或直接发消息交代任务</p>
         <p>2. 需要协作时随时点右上角「邀请」拉同事入房</p>
         <div className="wb-actions wb-status__first-actions">
           <Link className="ui-button ui-button--primary" to={`/agents?room=${encodeURIComponent(roomId)}`}>接入助手</Link>
-          <Button variant="secondary" onClick={onInvite}>邀请同事</Button>
+          <Button variant="ghost" onClick={onInvite}>邀请同事</Button>
         </div>
         {onStarter && starters.length > 0 && <>
           <p className="wb-muted">也可以直接试一句：</p>
-          <div className="wb-actions">{starters.map((text) => <Button key={text} variant="secondary" size="sm" onClick={() => onStarter(text)}>{text}</Button>)}</div>
+          <div className="wb-welcome__suggestions">{starters.map((text) =>
+            <button key={text} type="button" className="pd-row wb-suggestion" onClick={() => onStarter(text)}>
+              <span className="wb-suggestion__mark" aria-hidden="true" /><span>{text}</span>
+            </button>)}</div>
         </>}
       </section>;
   }
