@@ -21,7 +21,7 @@ from app.models.room import Room
 from app.models.room_permission import RoomPermission
 from app.a2a.models import A2ATask
 from app.a2a.task_service import TaskService
-from app.a2a import http_protocol as protocol
+from app.a2a import http_protocol as protocol, sse_global_quota as quota
 from app.core.security import create_access_token, revoke_session
 from app.a2a.client import A2AClient
 from app.a2a import url_policy
@@ -259,7 +259,7 @@ async def test_stream_send_delivery_and_cancel_controls(client,db,actors,monkeyp
 async def test_sse_reconnect_reauth_and_connection_limit(client,db,actors,monkeypatch):
     tid=await send(client,actors)
     leases = []
-    for _ in range(protocol.MAX_USER_STREAMS):
+    for _ in range(quota.MAX_USER_STREAMS):
         async with protocol.sessions() as quota_db:
             leases.append(await protocol.quota_policy.acquire(quota_db, actors.users['owner'].id, tid, protocol.HUB_ID))
     r=await client.get('/a2a/tasks/'+tid+':subscribe',headers=actors.headers['owner'])
