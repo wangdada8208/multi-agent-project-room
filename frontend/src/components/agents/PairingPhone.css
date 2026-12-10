@@ -3,7 +3,7 @@
 .wb-phone-qr__head h3 { margin: 0; font-size: var(--fs-lg); color: var(--text-1); }
 .wb-phone-qr p { margin: 0; font-size: var(--fs-sm); line-height: var(--lh-sm); color: var(--text-2); }
 .wb-phone-qr__card { display: grid; justify-items: center; gap: 8px; padding: 16px; border-radius: var(--r-md); background: var(--bg-subtle); border: 1px solid var(--border-1); }
-.wb-phone-qr__svg { width: 168px; height: 168px; image-rendering: pixelated; border-radius: var(--r-sm); background: #fff; }
+.wb-phone-qr__svg { width: 168px; height: 168px; image-rendering: pixelated; border-radius: var(--r-sm); background: var(--qr-quiet); }
 .wb-phone-qr__url { font-family: var(--font-mono-compact); font-size: var(--fs-caption) !important; overflow-wrap: anywhere; text-align: center; }
 .wb-phone-qr__mail { display: grid; gap: 8px; }
 .wb-phone-qr__mail label { font-size: var(--fs-sm); color: var(--text-1); font-weight: var(--fw-medium); }

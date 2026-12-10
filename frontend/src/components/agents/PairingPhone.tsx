@@ -26,9 +26,9 @@ function PhoneQrPattern({ seed }: { seed: string }) {
   const size = 21;
   return (
     <svg className="wb-phone-qr__svg" viewBox={`0 0 ${size} ${size}`} role="img" aria-label="配对页面二维码占位图，请扫描下方地址在电脑打开">
-      <rect width={size} height={size} fill="#ffffff" />
+      <rect width={size} height={size} fill="var(--qr-quiet)" />
       {cells.map((on, index) => on ? (
-        <rect key={index} x={index % size} y={Math.floor(index / size)} width={1} height={1} fill="#111113" />
+        <rect key={index} x={index % size} y={Math.floor(index / size)} width={1} height={1} fill="var(--qr-dark)" />
       ) : null)}
     </svg>
   );

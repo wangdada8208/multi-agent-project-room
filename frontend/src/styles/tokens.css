@@ -11,6 +11,8 @@
 
   /* ---- 纸面三层 ---- */
   --bg-window: #dcd8d1;
+  --qr-quiet: #ffffff;  /* 配对二维码静默区：真实二维码规范底色，只用于二维码图形 */
+  --qr-dark: #111113;   /* 配对二维码深色模块 */
   --bg-canvas: #ece9e4;
   --bg-surface: #fffefc;
   --bg-raised: #fffefc;
