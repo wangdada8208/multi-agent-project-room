@@ -26,6 +26,7 @@ const EXEC_TIMEOUT_MS = 300_000;
 const MAX_REPLY_BYTES = 64 * 1024;
 const WAKE_TIMEOUT_MS = 8000;
 const XMTP_CALL_TIMEOUT_MS = 15_000;
+const AGENT_STOP_TIMEOUT_MS = 5_000;
 const DEFAULT_MAX_PENDING_EVENTS = 64;
 
 type OutboxTextRead = { status: "ok"; text: string } | { status: "too_large" };
@@ -560,6 +561,22 @@ export function execReply(cmd: string, text: string, senderAddress: string, sign
   });
 }
 
+async function stopBridgeAgent(agent: BridgeAgent, timeoutMs: number, io: BridgeIO): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<"timeout">((resolve) => {
+    timer = setTimeout(() => resolve("timeout"), timeoutMs);
+    timer.unref();
+  });
+  const work = Promise.resolve().then(() => agent.stop()).then(
+    () => "stopped" as const,
+    () => "failed" as const,
+  );
+  const outcome = await Promise.race([work, timeout]);
+  if (timer) clearTimeout(timer);
+  if (outcome === "timeout") io.stderr("[bot-bridge] 停止 XMTP 客户端超时");
+  if (outcome === "failed") io.stderr("[bot-bridge] 停止 XMTP 客户端失败");
+}
+
 async function boundedXmtpCall<T>(work: Promise<T>, timeoutMs: number, signal: AbortSignal): Promise<T> {
   return await new Promise<T>((resolve, reject) => {
     let settled = false;
@@ -597,6 +614,7 @@ interface BridgeDeps {
   seatPollMs?: number;
   wakeTimeoutMs?: number;
   xmtpCallTimeoutMs?: number;
+  agentStopTimeoutMs?: number;
   maxPendingEvents?: number;
   input?: NodeJS.ReadableStream;
   outboxRetryBaseDelayMs?: number;
@@ -607,8 +625,10 @@ interface BridgeDeps {
 export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps: BridgeDeps = {}): Promise<void> {
   const fetchImpl = deps.fetchImpl ?? fetch;
   const xmtpCallTimeoutMs = deps.xmtpCallTimeoutMs ?? XMTP_CALL_TIMEOUT_MS;
+  const agentStopTimeoutMs = deps.agentStopTimeoutMs ?? AGENT_STOP_TIMEOUT_MS;
   const maxPendingEvents = deps.maxPendingEvents ?? DEFAULT_MAX_PENDING_EVENTS;
   if (!Number.isFinite(xmtpCallTimeoutMs) || xmtpCallTimeoutMs <= 0) throw new BridgeUsageError("XMTP 调用超时必须为正数");
+  if (!Number.isFinite(agentStopTimeoutMs) || agentStopTimeoutMs <= 0) throw new BridgeUsageError("XMTP 停止超时必须为正数");
   if (!Number.isInteger(maxPendingEvents) || maxPendingEvents < 1 || maxPendingEvents > 1024) {
     throw new BridgeUsageError("待处理群消息上限必须是 1 到 1024 的整数");
   }
@@ -953,7 +973,7 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
     process.off("SIGINT", stop);
     process.off("SIGTERM", stop);
     streamRestarts?.stop();
-    await agent?.stop().catch(() => io.stderr("[bot-bridge] 停止 XMTP 客户端失败"));
+    if (agent) await stopBridgeAgent(agent, agentStopTimeoutMs, io);
   }
 }
 
