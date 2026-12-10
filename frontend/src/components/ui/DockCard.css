@@ -1,0 +1,18 @@
+@property --pd-beam-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.pd-dock { position: relative; border-radius: var(--r-lg); background: var(--bg-surface); box-shadow: var(--elev-raised), 0 0 0 0.5px var(--bg-canvas); overflow: clip; }
+.pd-dock__head, .pd-dock__body { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; padding: 12px 12px 0; }
+.pd-dock__icon { display: inline-flex; align-items: flex-start; justify-content: center; width: 20px; color: var(--text-3); }
+.pd-dock--attention .pd-dock__icon { color: var(--attn); }
+.pd-dock__eyebrow { font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-medium); color: var(--text-3); }
+.pd-dock--attention .pd-dock__eyebrow { color: var(--attn); }
+.pd-dock__title { margin: 0; font-size: var(--fs-lg); line-height: var(--lh-lg); font-weight: var(--fw-semibold); color: var(--text-1); }
+.pd-dock__content { min-width: 0; color: var(--text-2); font-size: var(--fs-sm); line-height: var(--lh-sm); }
+.pd-dock__foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px; }
+.pd-dock[data-beam="true"]::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: conic-gradient(from var(--pd-beam-angle), transparent 0deg, var(--attn) 60deg, transparent 130deg);
+  -webkit-mask: linear-gradient(black, black) content-box, linear-gradient(black, black); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: pd-dock-beam 8s linear infinite; }
+@keyframes pd-dock-beam { to { --pd-beam-angle: 360deg; } }
+@media (prefers-reduced-motion: reduce) {
+  .pd-dock[data-beam="true"]::before { animation: none; background: none; box-shadow: inset 0 0 0 1px var(--attn); -webkit-mask: none; mask: none; }
+}

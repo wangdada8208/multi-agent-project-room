@@ -1,0 +1,11 @@
+/* AtmosphereWallpaper.css（随组件进页面 chunk，绝不进入口）*/
+.pd-atmo { position: absolute; inset: 0; z-index: 0; overflow: clip; pointer-events: none; background: var(--bg-window); contain: strict; }
+.pd-atmo__svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pd-atmo__blob { fill-opacity: var(--atmo-peak); transition: cx 1.6s var(--ease-morph), cy 1.6s var(--ease-morph); }
+.pd-atmo__blob--1 { fill: var(--atmo-1); } .pd-atmo__blob--2 { fill: var(--atmo-2); }
+.pd-atmo__blob--3 { fill: var(--atmo-3); } .pd-atmo__blob--4 { fill: var(--atmo-4); }
+.pd-atmo__grain { opacity: var(--atmo-grain); mix-blend-mode: soft-light; }
+.pd-atmo[data-atmo-mode="quiet"] .pd-atmo__blob { fill-opacity: calc(var(--atmo-peak) * 0.6); }
+.pd-atmo[data-atmo-mode="landing"] .pd-atmo__blob { transition-duration: 2.4s; }
+@media (prefers-reduced-motion: reduce) { .pd-atmo__blob { transition: none; } }
+@media (prefers-reduced-transparency: reduce) { .pd-atmo__svg { display: none; } }

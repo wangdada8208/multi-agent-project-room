@@ -1,16 +1,6 @@
-import { useSyncExternalStore } from "react";
-import "./Toast.css";
+import { Suspense, lazy, useEffect, useState, useSyncExternalStore } from "react";
 
-function CloseIcon() {
-  return (
-    <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-      <path d="M18 6 6 18" />
-      <path d="m6 6 12 12" />
-    </svg>
-  );
-}
-
-interface ToastMessage {
+export interface ToastMessage {
   id: number;
   message: string;
   tone: "info" | "ok" | "danger";
@@ -45,18 +35,11 @@ function subscribe(listener: () => void) {
   return () => { listeners.delete(listener); };
 }
 
+const SonnerToaster = lazy(() => import("./toast/SonnerToaster"));
+
 export function ToastContainer() {
   const items = useSyncExternalStore(subscribe, () => messages, () => empty);
-  return (
-    <div className="ui-toast-list">
-      {items.map((item) => (
-        <div key={item.id} className={`ui-toast ui-toast--${item.tone}`}>
-          <span className="ui-toast__message" role={item.tone === "danger" ? "alert" : "status"}>{item.message}</span>
-          <button type="button" className="ui-toast__close" aria-label="关闭通知" onClick={() => dismiss(item.id)}>
-            <CloseIcon />
-          </button>
-        </div>
-      ))}
-    </div>
-  );
+  const [armed, setArmed] = useState(false);
+  useEffect(() => { if (items.length > 0) setArmed(true); }, [items.length]);
+  return armed ? <Suspense fallback={null}><SonnerToaster items={items} onDismiss={dismiss} /></Suspense> : null;
 }

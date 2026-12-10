@@ -31,12 +31,12 @@
 }
 .ui-button--secondary {
   color: var(--text-1);
-  background: var(--paper-card);
+  background: var(--bg-surface);
   border-color: transparent;
-  box-shadow: var(--sh-card);
+  box-shadow: var(--sh-1);
 }
 .ui-button--ghost { color: var(--text-2); background: transparent; }
-.ui-button--secondary:hover:not(:disabled) { background: var(--bg-raised); box-shadow: var(--sh-lift); }
+.ui-button--secondary:hover:not(:disabled) { background: var(--bg-surface); box-shadow: var(--sh-card); }
 .ui-button--ghost:hover:not(:disabled) { color: var(--text-1); background: var(--bg-hover); }
 .ui-button--danger { color: var(--danger); background: var(--danger-bg); border-color: var(--danger-border); }
 .ui-button--danger:hover:not(:disabled) { background: var(--danger-border); }
@@ -46,7 +46,7 @@
   outline: none;
   box-shadow: var(--focus-ring);
 }
-.ui-icon-button { width: 40px; padding-inline: 0; border-radius: 9px; color: var(--text-2); }
+.ui-icon-button { width: 40px; padding-inline: 0; border-radius: var(--r-md); color: var(--text-2); }
 .ui-icon-button:hover:not(:disabled) { color: var(--text-1); }
 .ui-icon-button.ui-button--lg { width: var(--s-12); }
 .ui-spinner {

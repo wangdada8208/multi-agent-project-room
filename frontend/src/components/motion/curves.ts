@@ -1,0 +1,10 @@
+export const EASE_LAYER = [0.33, 1, 0.68, 1] as const;
+export const EASE_SLIDE = [0.25, 1, 0.5, 1] as const;
+export const EASE_POP = [0.2, 0, 0.2, 1] as const;
+export const EASE_BACK = [0.34, 1.56, 0.64, 1] as const;
+export const EASE_MORPH = [0.37, 0, 0.63, 1] as const;
+export const EASE_DRAWER = [0.32, 0.72, 0, 1] as const;
+export const LAYER_MS = 300;
+export const MOBILE_SLIDE_MS = 450;
+export const POP_MS = 150;
+export const BACK_MS = 250;

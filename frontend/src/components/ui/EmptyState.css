@@ -1,0 +1,8 @@
+.pd-empty { display: grid; justify-items: center; gap: var(--s-2); padding: var(--s-8) var(--s-4); text-align: center; }
+.pd-empty__art { color: var(--text-3); }
+.pd-empty__title { margin: 0; font-size: var(--fs-lg); line-height: var(--lh-lg); font-weight: var(--fw-semibold); color: var(--text-1); }
+.pd-empty__description { margin: 0; max-width: 36ch; font-size: var(--fs-sm); line-height: var(--lh-sm); color: var(--text-2); }
+.pd-empty__action { margin-top: var(--s-2); }
+.pd-empty__accent { fill: var(--attn-dot); animation: pd-empty-breath 2.2s ease-in-out infinite; }
+@keyframes pd-empty-breath { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pd-empty__accent { animation: none; } }
