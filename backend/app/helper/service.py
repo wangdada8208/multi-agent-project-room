@@ -66,6 +66,9 @@ from app.helper.service_revocation import (
 )
 from app.helper.service_seats import (
     _can_manage_seat,
+    _fresh_seat_under_room_lock,
+    _require_seat_agent_membership,
+    _require_seat_sponsor_authority_under_room_lock,
     _seat_owner_user_id,
     create_seat,
     get_agent_seat_status,

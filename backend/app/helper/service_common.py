@@ -130,6 +130,24 @@ async def _room_permission(db: AsyncSession, room_id: str, user_id: str) -> Room
     return (await db.execute(statement)).scalar_one_or_none()
 
 
+async def _check_owner_member_role_under_room_lock(db: AsyncSession, room_id: str, user_id: str) -> None:
+    room = await db.get(Room, room_id, populate_existing=True)
+    permission = await _room_permission(db, room_id, user_id)
+    if (
+        room is None
+        or not room.is_active
+        or permission is None
+        or permission.role not in ("owner", "member")
+    ):
+        raise HTTPException(403, "Requires owner or member role")
+
+
+async def _require_owner_member_role_locked(db: AsyncSession, room_id: str, user_id: str) -> None:
+    """Re-check owner/member authority while holding the room lifecycle lock."""
+    await _lock_room_for_seat_lifecycle(db, room_id)
+    await _check_owner_member_role_under_room_lock(db, room_id, user_id)
+
+
 def _agent_username(owner_id: str, agent_key: str) -> str:
     """Deterministic agent account name; unique index doubles as the create race guard.
 
