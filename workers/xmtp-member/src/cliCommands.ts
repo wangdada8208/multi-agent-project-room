@@ -4,6 +4,7 @@ import { mkdir } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import type { CliIO, CliOutputMode } from "./cli.ts";
+import { isAddress, isBoundedText, isDateRange, KNOWN_SCOPES } from "./envelope.ts";
 import { HUB_RESPONSE_MAX_BYTES, hubRequestInit, readJsonResponseBounded } from "./hubHttp.ts";
 import type { AssistantDiscoveryReport } from "./helper/discoverAssistants.ts";
 import { writeTextSecureExclusive } from "./secureFile.ts";
@@ -32,7 +33,7 @@ async function ownerApiJson(port: string, pathname: string, init: RequestInit): 
   }
 }
 
-export interface CliCommandInput {
+interface CliCommandInput {
   command: string;
   subCommand?: string;
   flags: Record<string, string>;
@@ -42,6 +43,43 @@ export interface CliCommandInput {
   port: string;
   usageFailure: () => number;
   discoverAssistants?: () => Promise<AssistantDiscoveryReport>;
+}
+
+function validRequestFields(flags: Record<string, string>): {
+  to: string;
+  scope: string;
+  date_from: string;
+  date_to: string;
+  purpose: string;
+} {
+  const to = (flags.to || "").trim().toLowerCase();
+  if (!isAddress(to)) throw new Error("bad_address");
+  const scope = flags.scope || "calendar.free_busy";
+  if (!(KNOWN_SCOPES as readonly string[]).includes(scope)) throw new Error("unknown_scope");
+  const date_from = flags.from || "";
+  const date_to = flags["to-date"] || "";
+  if (!isDateRange({ date_from, date_to })) throw new Error("bad_range");
+  const purpose = (flags.purpose || "").trim();
+  if (purpose.length > 280) throw new Error("purpose_too_long");
+  if (!isBoundedText(purpose, 280)) throw new Error("bad_purpose");
+  return { to, scope, date_from, date_to, purpose };
+}
+
+function validTaskFields(flags: Record<string, string>): { to: string; goal: string; acceptance: string[] } {
+  const to = (flags.to || "").trim().toLowerCase();
+  if (!isAddress(to)) throw new Error("invalid_to");
+  const goalInput = flags.goal || "";
+  const goal = goalInput.trim();
+  if (!goal || goalInput.length > 500 || !isBoundedText(goal, 500)) throw new Error("invalid_goal");
+  const acceptance = (flags.acceptance || "").split(",").map((item) => item.trim());
+  if (
+    acceptance.length === 0
+    || acceptance.length > 5
+    || acceptance.some((item) => !item || item.length > 200 || !isBoundedText(item, 200))
+  ) {
+    throw new Error("invalid_acceptance");
+  }
+  return { to, goal, acceptance };
 }
 
 export async function runCliCommand(input: CliCommandInput): Promise<number> {
@@ -97,11 +135,7 @@ export async function runCliCommand(input: CliCommandInput): Promise<number> {
     }
 
     if (command === "request") {
-      const to = flags.to || "";
-      const scope = flags.scope || "calendar.free_busy";
-      const date_from = flags.from || "";
-      const date_to = flags["to-date"] || "";
-      const purpose = flags.purpose || "";
+      const { to, scope, date_from, date_to, purpose } = validRequestFields(flags);
 
       const { res, data } = await ownerApiJson(port, "/api/requests", {
         method: "POST",
@@ -126,7 +160,9 @@ export async function runCliCommand(input: CliCommandInput): Promise<number> {
     }
 
     if (command === "approve") {
+      if (positional[0] && flags.id) throw new Error("conflicting_consent_id");
       const id = positional[0] || flags.id || "";
+      if (!id) throw new Error("consent_id_required");
       const { res, data } = await ownerApiJson(port, `/api/consents/${encodeURIComponent(id)}/approve`, {
         method: "POST",
         headers: {
@@ -138,7 +174,9 @@ export async function runCliCommand(input: CliCommandInput): Promise<number> {
     }
 
     if (command === "deny") {
+      if (positional[0] && flags.id) throw new Error("conflicting_consent_id");
       const id = positional[0] || flags.id || "";
+      if (!id) throw new Error("consent_id_required");
       const { res, data } = await ownerApiJson(port, `/api/consents/${encodeURIComponent(id)}/deny`, {
         method: "POST",
         headers: {
@@ -150,10 +188,7 @@ export async function runCliCommand(input: CliCommandInput): Promise<number> {
     }
 
     if (command === "task") {
-      const to = flags.to || "";
-      const goal = flags.goal || "";
-      const acceptanceRaw = flags.acceptance || "";
-      const acceptance = acceptanceRaw.split(",").map((s) => s.trim()).filter(Boolean);
+      const { to, goal, acceptance } = validTaskFields(flags);
 
       const { res, data } = await ownerApiJson(port, "/api/tasks", {
         method: "POST",
@@ -174,6 +209,7 @@ export async function runCliCommand(input: CliCommandInput): Promise<number> {
 
     if (command === "agent-mcp") {
       const action = positional[0] || "status";
+      if (!["status", "snippet", "install", "remove"].includes(action)) throw new Error("invalid_agent_mcp_action");
       const root = flags.dir || process.env.MAPR_DIR || path.join(os.homedir(), ".mapr");
       const homeDir = flags.home || os.homedir();
       const [{ createAgentIntegrationService }, { defaultDetectDeps }] = await Promise.all([
@@ -194,10 +230,7 @@ export async function runCliCommand(input: CliCommandInput): Promise<number> {
       }
       if (action === "snippet") {
         const agent = flags.agent || "";
-        if (!agent) {
-          io.stderr("Usage: mapr agent-mcp snippet --agent KEY");
-          return 1;
-        }
+        if (!agent) throw new Error("agent_required");
         const result = await service.snippet(agent);
         if (mode === "json") {
           io.stdout(JSON.stringify(result));
@@ -210,17 +243,13 @@ export async function runCliCommand(input: CliCommandInput): Promise<number> {
       if (action === "install" || action === "remove") {
         const agent = flags.agent || "";
         const seat = flags.seat || "";
-        if (!agent || !seat) {
-          io.stderr(`Usage: mapr agent-mcp ${action} --agent KEY --seat SEAT_ID`);
-          return 1;
-        }
+        if (!agent) throw new Error("agent_required");
+        if (!seat) throw new Error("seat_id_required");
         const body = { seatId: seat, method: "auto", confirm: true };
         const result = action === "install" ? await service.install(agent, body) : await service.remove(agent, body);
         io.stdout(JSON.stringify(result));
         return 0;
       }
-      io.stderr("Usage: mapr agent-mcp status|snippet --agent KEY|install --agent KEY --seat SEAT_ID|remove --agent KEY --seat SEAT_ID");
-      return 1;
     }
 
     if (command === "mcp-approve-send") {
@@ -230,10 +259,10 @@ export async function runCliCommand(input: CliCommandInput): Promise<number> {
         import("./helper/seats.ts"),
         import("./mcp.ts"),
       ]);
-      if (!SEAT_ID_RE.test(seat) || !flags.room || !flags.text) {
-        io.stderr("Usage: mapr mcp-approve-send --seat ID --room ID --text TEXT");
-        return 1;
-      }
+      if (!seat) throw new Error("seat_id_required");
+      if (!SEAT_ID_RE.test(seat)) throw new Error("invalid_seat_id");
+      if (!flags.room) throw new Error("room_required");
+      if (!flags.text) throw new Error("text_required");
       const dir = path.join(root, "seats", seat, "state");
       const approval = await authorizeMcpSend(dir, flags.room, flags.text).catch(() => {
         throw new Error("invalid_send_approval");

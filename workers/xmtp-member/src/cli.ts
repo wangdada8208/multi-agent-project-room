@@ -15,7 +15,7 @@ export interface JoinDeps {
   sleep?: (ms: number) => Promise<void>;
 }
 
-export interface CliDeps {
+interface CliDeps {
   discoverAssistants?: () => Promise<AssistantDiscoveryReport>;
 }
 
@@ -159,6 +159,27 @@ function assertKnownFlags(
   if (valuelessFlags.some((flag) => !booleanFlags.has(flag))) throw new Error("missing_flag_value");
 }
 
+function assertPositionalContract(command: string, subCommand: string | undefined, positional: string[]): void {
+  const key = command === "identity" && subCommand ? `${command}:${subCommand}` : command;
+  const maxPositional: Partial<Record<string, number>> = {
+    up: 0,
+    discover: 0,
+    detect: 0,
+    "agent-mcp": 1,
+    join: 1,
+    "mcp-approve-send": 0,
+    "identity:create": 0,
+    start: 0,
+    request: 0,
+    consents: 0,
+    approve: 1,
+    deny: 1,
+    task: 0,
+  };
+  const maximum = maxPositional[key];
+  if (maximum !== undefined && positional.length > maximum) throw new Error("unexpected_positional");
+}
+
 export async function runCli(
   args: string[],
   io: CliIO = { stdout: (m) => console.log(m), stderr: (m) => console.error(m) },
@@ -181,6 +202,7 @@ export async function runCli(
   try {
     if (!command) return writeUsageFailure("", mode, io);
     assertKnownFlags(command, subCommand, flags, valuelessFlags, duplicateFlags);
+    assertPositionalContract(command, subCommand, positional);
 
     if (command === "up") {
       // 本机助手是长驻进程：runHelper 直到收到 SIGINT/SIGTERM 才返回。
