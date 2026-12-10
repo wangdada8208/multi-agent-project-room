@@ -20,6 +20,8 @@ from app.config import get_settings
 from app.core.database import init_db, async_session
 from app.core.retention import reconcile_orphan_files
 from app.chat.delivery_sweeper import DeliverySweeper
+from app.routines.runner import RoutineRunner
+from app.routines.routes import router as routines_router
 from app.chat.task_reconciler import TaskReconciler
 from app.chat.room_synchronizer import RoomSynchronizer
 from app.ws.connection_manager import connection_manager
@@ -280,6 +282,9 @@ async def lifespan(app: FastAPI):
     from app.a2a import http_protocol
     import uuid
     http_protocol.HUB_ID = str(uuid.uuid4())
+    routine_runner = RoutineRunner(async_session, interval=30.0, pass_timeout=5.0)
+    app.state.routine_runner = routine_runner
+    routine_runner.start()
     quota_sweeper = SSEQuotaSweeper(async_session)
     app.state.sse_quota_sweeper = quota_sweeper
     quota_sweeper.start()
@@ -299,16 +304,15 @@ async def lifespan(app: FastAPI):
     finally:
         first_stop_error = None
         for stop in (reconciler.stop, room_sync.stop, sweeper.stop, quota_sweeper.stop):
-            try:
-                await stop()
+            try: await stop()
             except Exception as exc:
-                if first_stop_error is None:
-                    first_stop_error = exc
+                if first_stop_error is None: first_stop_error = exc
         try:
-            reconcile_task.cancel()
-            await reconcile_task
-        except asyncio.CancelledError:
-            pass
+            reconcile_task.cancel(); await reconcile_task
+        except asyncio.CancelledError: pass
+        try: await routine_runner.stop()
+        except Exception as exc:
+            if first_stop_error is None: first_stop_error = exc
         if first_stop_error is not None:
             raise first_stop_error
 
@@ -395,6 +399,7 @@ app.include_router(helper_router)      # /api/v1/helpers & /api/v1/rooms/{id}/se
 app.include_router(work_state_router)  # /api/v1/rooms/{id}/seat-work-states
 app.include_router(activity_router)    # /api/v1/helpers/me/activity & /api/v1/rooms/{id}/activity
 app.include_router(workstream_router)  # /api/v1/rooms/{id}/workstreams
+app.include_router(routines_router)     # /api/v1/rooms/{id}/routines & /rules/from-correction
 
 # A2A v1.0 — official SDK protocol routes (Agent Card + JSON-RPC)
 mount_a2a(app)

@@ -32,6 +32,22 @@ class ApprovalPermissionDenied(ValueError):
     """The decider is not a current room member with decision authority."""
 
 
+class HighRiskBatchForbidden(ValueError):
+    """A batch decision payload contained high-risk approvals (Wave 128B).
+
+    High-risk items must be confirmed one by one through the single-decision
+    channel; the whole batch is rejected with zero writes.
+    """
+
+    def __init__(self, high_risk_ids: list[str]):
+        super().__init__("high_risk_needs_individual_confirm")
+        self.high_risk_ids = list(high_risk_ids)
+
+
+class ApprovalNotFound(LookupError):
+    """A batch payload named an approval id that does not exist."""
+
+
 def validate_approval_metadata(metadata: dict | None) -> None:
     """Reject grant/task metadata shapes that cannot survive the decision path."""
     if metadata is None:
@@ -283,6 +299,49 @@ async def decide_approval(
             await tm.cancel_task(str(task_id))
 
     return approval
+
+
+async def decide_batch(
+    db: AsyncSession,
+    approval_ids: list[str],
+    decider_id: str,
+    decision: str,
+    decider_permission: RoomPermission | None = None,
+    enforce_hub_transport: bool = False,
+) -> list[Approval]:
+    """Decide many approvals, with the high-risk batch guard (Wave 128B).
+
+    Any ``risk_level == "high"`` item rejects the WHOLE batch
+    (:class:`HighRiskBatchForbidden`, zero writes) — high-risk approvals
+    must go through individual confirmation. The single-item
+    :func:`decide_approval` CAS semantics are reused unchanged per item.
+    """
+    if decision not in ("approved", "rejected"):
+        raise ValueError("decision must be 'approved' or 'rejected'")
+    ordered_ids = list(dict.fromkeys(str(a) for a in approval_ids))
+    if not ordered_ids:
+        raise ValueError("approval_ids must not be empty")
+    rows = (await db.execute(
+        select(Approval.id, Approval.risk_level).where(Approval.id.in_(ordered_ids))
+    )).all()
+    risk_by_id = {row[0]: row[1] for row in rows}
+    missing = [aid for aid in ordered_ids if aid not in risk_by_id]
+    if missing:
+        raise ApprovalNotFound(f"approval not found: {missing[0]}")
+    high_risk_ids = [aid for aid in ordered_ids if risk_by_id.get(aid) == "high"]
+    if high_risk_ids:
+        raise HighRiskBatchForbidden(high_risk_ids)
+    results: list[Approval] = []
+    for approval_id in ordered_ids:
+        result = await decide_approval(
+            db=db, approval=approval_id, decider_id=decider_id, decision=decision,
+            decider_permission=decider_permission,
+            enforce_hub_transport=enforce_hub_transport,
+        )
+        if result is None:
+            raise ApprovalNotFound(f"approval not found: {approval_id}")
+        results.append(result)
+    return results
 
 
 def compute_params_hash(params: dict | list | str | None) -> str:
