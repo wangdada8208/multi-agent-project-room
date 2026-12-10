@@ -3,8 +3,8 @@
    Pure Design Token CSS (Quiet Workbench, light & dark, desktop & mobile)
    ===================================================================== */
 
-/* glisse's filled button forces color:#fff at specificity (0,2,0); the 140A key
-   button is a light keycap in dark theme, so the --accent-fg token must win. */
+/* glisse's filled button hard-codes a white label at specificity (0,2,0); the
+   140A key button is a light keycap in dark theme, so --accent-fg must win. */
 .wb-rooms-page .ui-button--primary[data-variant="filled"],
 .wb-onb .ui-button--primary[data-variant="filled"],
 .wb-create-drawer .ui-button--primary[data-variant="filled"] {
