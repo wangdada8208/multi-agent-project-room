@@ -259,7 +259,8 @@ export function useRoomWorkspace(roomId: string) {
   const [dismissedCrashKey, setDismissedCrashKey] = useState("");
 
   useEffect(() => {
-    track("room_enter", roomId);
+    const timer = window.setTimeout(() => void track("room_enter", roomId), 1500);
+    return () => window.clearTimeout(timer);
   }, [roomId, track]);
 
   const messagesQuery = useQuery({

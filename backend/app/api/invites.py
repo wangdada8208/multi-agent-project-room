@@ -389,6 +389,7 @@ async def approve_redemption(
         await _ensure_member_permission(
             db, invite.room_id, human_grantee, invite.created_by,
             role=invite.role, xmtp_address=redemption.redeemer_address,
+            invite_created_at=invite.created_at,
         )
     else:
         await _grant_agent_seat(

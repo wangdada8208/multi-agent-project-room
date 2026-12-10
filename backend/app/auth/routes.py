@@ -506,19 +506,38 @@ async def login_with_google(
         last_seen_at=now,
     )
     db.add(user)
-    await db.flush()
-    db.add(
-        UserOAuthAccount(
-            user_id=user.id,
-            provider="google",
-            provider_subject=identity.sub,
-            provider_email=identity.email,
-        )
-    )
     try:
+        await db.flush()
+        db.add(
+            UserOAuthAccount(
+                user_id=user.id,
+                provider="google",
+                provider_subject=identity.sub,
+                provider_email=identity.email,
+            )
+        )
         await db.commit()
     except IntegrityError:
         await db.rollback()
+        winner_link = await _find_oauth_account(
+            db, provider="google", provider_subject=identity.sub
+        )
+        winner_user = await db.get(User, winner_link.user_id) if winner_link is not None else None
+        if winner_user is not None and winner_user.user_type == "human":
+            if not getattr(winner_user, "is_active", True):
+                raise HTTPException(status_code=401, detail="Inactive account") from None
+            if not winner_user.avatar_url and identity.picture:
+                winner_user.avatar_url = identity.picture
+            winner_user.last_seen_at = now
+            try:
+                await db.commit()
+            except IntegrityError:
+                await db.rollback()
+                raise HTTPException(status_code=409, detail="Google 账号绑定冲突，请重试") from None
+            await db.refresh(winner_user)
+            if reservation is not None:
+                await reservation.release()
+            return _auth_response(winner_user)
         raise HTTPException(status_code=409, detail="账号创建并发冲突，请重试") from None
     await db.refresh(user)
     if reservation is not None:

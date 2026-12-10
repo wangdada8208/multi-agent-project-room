@@ -68,16 +68,20 @@ describe("InlineDecisionCard", () => {
 
     try {
       act(() => root.render(<InlineDecisionCard request={request()} canDecide busy={false} encrypted onDecide={() => {}} />));
-      const toggle = [...host.querySelectorAll<HTMLButtonElement>("button")].find((button) => button.textContent === "看清后果");
+      const toggle = [...host.querySelectorAll<HTMLButtonElement>("button")].find((button) => button.textContent === "看详情");
       expect(toggle).toBeDefined();
       expect(toggle?.getAttribute("aria-expanded")).toBe("false");
       expect(host.textContent).not.toContain("房主设备完成确认前");
+      expect(host.querySelector(".wb-decision-card__details")).toBeNull();
 
       act(() => toggle?.click());
-      const expanded = [...host.querySelectorAll<HTMLButtonElement>("button")].find((button) => button.textContent === "收起后果");
+      const expanded = [...host.querySelectorAll<HTMLButtonElement>("button")].find((button) => button.textContent === "收起详情");
       expect(expanded?.getAttribute("aria-expanded")).toBe("true");
       const region = host.querySelector<HTMLElement>(`#${expanded?.getAttribute("aria-controls")}`);
-      expect(region?.textContent).toContain("房主设备完成确认前，林小满看不到加密聊天");
+      expect(region?.textContent).toContain("房主设备完成确认前，对方看不到加密聊天");
+      expect(region?.textContent).toContain("谁能进来");
+      expect(region?.textContent).toContain("能看到什么");
+      expect(region?.textContent).toContain("之后怎么改");
     } finally {
       act(() => root.unmount());
       host.remove();

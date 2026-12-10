@@ -1,5 +1,27 @@
 .wb-decision-card .wb-decision-card__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--attn);
+}
+
+.wb-decision-card .wb-decision-card__eyebrow::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--attn-dot);
+  transform: rotate(45deg);
+}
+
+.wb-decision-card--syncing .wb-decision-card__eyebrow {
   color: var(--text-2);
+}
+
+.wb-decision-card--syncing .wb-decision-card__eyebrow::before {
+  border-radius: var(--r-full);
+  background: var(--info);
+  transform: none;
 }
 
 .wb-decision-card .wb-decision-card__copy p,
@@ -14,7 +36,7 @@
 .wb-decision-card .wb-decision-card__details-toggle {
   justify-self: start;
   min-height: 40px;
-  margin: 1px 0 0;
+  margin: 2px 0 0;
   padding: 0 10px;
   border: 1px solid var(--border-2);
   border-radius: 9px;
@@ -35,10 +57,33 @@
 }
 
 .wb-decision-card .wb-decision-card__details {
-  padding: 8px 10px;
+  display: grid;
+  gap: 7px;
+  margin: 2px 0 0;
+  padding: 9px 10px;
   border-left: 2px solid var(--border-2);
   border-radius: 0 8px 8px 0;
   background: var(--bg-subtle);
+}
+
+.wb-decision-card .wb-decision-card__fact {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.wb-decision-card .wb-decision-card__fact-term {
+  color: var(--text-3);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: var(--fw-medium);
+}
+
+.wb-decision-card .wb-decision-card__fact-copy {
+  color: var(--text-1);
+  font-size: 12.5px;
+  line-height: 19px;
+  overflow-wrap: anywhere;
 }
 
 .wb-decision-card .wb-decision-card__actions .ui-button {
@@ -52,6 +97,11 @@
 }
 
 @media (max-width: 767px) {
+  .wb-decision-card .wb-decision-card__fact {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+  }
+
   .wb-decision-card .wb-decision-card__actions .ui-button {
     min-height: 44px;
   }

@@ -27,6 +27,7 @@ from app.models.user import User
 from app.api.invites_support import (
     PENDING_REDEMPTION_TTL,
     RedeemInviteRequest,
+    _ensure_invite_member_removal_clear,
     _ensure_member_permission,
     _expire_pending_redemption,
     _find_redemption,
@@ -102,6 +103,9 @@ async def accept_room_invite(
             status="pending",
             redeemer_user_id=current_user.id,
             expires_at=min(as_utc(invite.expires_at), now + PENDING_REDEMPTION_TTL),
+        )
+        await _ensure_invite_member_removal_clear(
+            db, invite.room_id, current_user.id, invite.created_at
         )
         db.add(redemption)
         try:
@@ -310,6 +314,10 @@ async def redeem_room_invite(
             redeemer_address=normalized_address,
             expires_at=min(expires_at_utc, now + PENDING_REDEMPTION_TTL),
         )
+        if human_user is not None:
+            await _ensure_invite_member_removal_clear(
+                db, invite.room_id, human_user.id, invite.created_at
+            )
         db.add(redemption)
         try:
             await db.commit()
@@ -355,6 +363,7 @@ async def redeem_room_invite(
         await _ensure_member_permission(
             db, room_id, human_user, invite.created_by,
             role=invite.role, xmtp_address=normalized_address,
+            invite_created_at=invite.created_at,
         )
     try:
         await db.commit()

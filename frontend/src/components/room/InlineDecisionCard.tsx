@@ -29,10 +29,19 @@ function glanceText(request: PendingRequest, encrypted: boolean): string {
   return "同意后可以进房一起协作；拒绝后不会进入。";
 }
 
-function detailText(request: PendingRequest, encrypted: boolean): string {
-  if (request.kind === "agent") return "你之后仍可在成员里暂停或移出这位助手。";
-  if (encrypted) return `房主设备完成确认前，${request.displayName}看不到加密聊天。你之后仍可在成员里调整或移出。`;
-  return "你之后仍可在成员里调整角色或移出。";
+function detailFacts(request: PendingRequest, encrypted: boolean): Array<[string, string]> {
+  if (request.kind === "agent") {
+    return [
+      ["谁能进来", `${request.displayName} 会使用这个房间的一个助手席位。`],
+      ["能做什么", "按你允许的范围在这个房间读取和发言；不能进入其他房间。"],
+      ["之后怎么改", "你随时能在成员里暂停或移出这位助手。"],
+    ];
+  }
+  return [
+    ["谁能进来", `${request.displayName} 可以加入这个房间一起协作。`],
+    ["能看到什么", encrypted ? "房主设备完成确认前，对方看不到加密聊天；确认后只能看到这个房间的内容。" : "对方可以看到这个房间里的协作内容。"],
+    ["之后怎么改", "你随时能在成员里调整角色或移出。"],
+  ];
 }
 
 export function InlineDecisionCard({ request, canDecide, busy, encrypted, syncingName, error = "", onDecide }: InlineDecisionCardProps) {
@@ -79,9 +88,16 @@ export function InlineDecisionCard({ request, canDecide, busy, encrypted, syncin
               aria-controls={detailsId}
               onClick={() => setDetailsOpen((open) => !open)}
             >
-              {detailsOpen ? "收起后果" : "看清后果"}
+              {detailsOpen ? "收起详情" : "看详情"}
             </button>
-            {detailsOpen ? <p className="wb-decision-card__details" id={detailsId}>{detailText(request, encrypted)}</p> : null}
+            {detailsOpen ? <p className="wb-decision-card__details" id={detailsId}>
+              {detailFacts(request, encrypted).map(([term, description]) => (
+                <span className="wb-decision-card__fact" key={term}>
+                  <span className="wb-decision-card__fact-term">{term}</span>
+                  <span className="wb-decision-card__fact-copy">{description}</span>
+                </span>
+              ))}
+            </p> : null}
           </>
         )}
       </div>
@@ -89,8 +105,8 @@ export function InlineDecisionCard({ request, canDecide, busy, encrypted, syncin
 
     {!syncing && (canDecide ? (
       <div className="wb-decision-card__actions">
-        <Button variant="secondary" size="sm" disabled={busy} onClick={() => decide(false)}>拒绝</Button>
-        <Button size="sm" disabled={busy} onClick={() => decide(true)}>同意</Button>
+        <Button variant="secondary" size="sm" disabled={busy} aria-label={`拒绝${request.displayName}加入`} onClick={() => decide(false)}>拒绝</Button>
+        <Button size="sm" disabled={busy} aria-label={`同意${request.displayName}加入`} onClick={() => decide(true)}>同意</Button>
       </div>
     ) : <p className="wb-decision-card__waiting" role="status">正在等房主处理</p>)}
 

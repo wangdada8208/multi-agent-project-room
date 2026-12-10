@@ -17,6 +17,7 @@ No private key material ever touches this module; only signatures travel.
 """
 from __future__ import annotations
 
+import hashlib
 import re
 import secrets
 from datetime import datetime, timedelta, timezone
@@ -88,6 +89,10 @@ async def issue_nonce(
         raise HTTPException(status_code=422, detail="Unknown nonce action")
     normalized = normalize_address(address)
     now = _now()
+    if db.get_bind().dialect.name == "postgresql":
+        digest = hashlib.sha256(f"{action}\0{normalized}".encode("utf-8")).digest()
+        lock_id = int.from_bytes(digest[:8], "big", signed=True)
+        await db.execute(select(func.pg_advisory_xact_lock(lock_id)))
     # Keep consumed challenges until expiry so replays still return 409.
     await db.execute(
         delete(XmtpAuthNonce)
