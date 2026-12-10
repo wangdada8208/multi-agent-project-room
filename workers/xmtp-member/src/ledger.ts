@@ -121,6 +121,8 @@ export type LedgerKind =
   | "action_result_rejected"
   | "receipt_resent"
   | "recovered_uncertain"
+  | "pointer_beacon_applied"
+  | "pointer_beacon_rejected"
   | "unmatched_response";
 
 export interface LedgerEntry {

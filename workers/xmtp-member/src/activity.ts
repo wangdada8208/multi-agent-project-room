@@ -242,6 +242,8 @@ const STATUS_BY_KIND: Record<LedgerKind, ActivityStatus> = {
   action_result_rejected: "denied",
   receipt_resent: "ok",
   recovered_uncertain: "uncertain",
+  pointer_beacon_applied: "ok",
+  pointer_beacon_rejected: "denied",
   unmatched_response: "uncertain",
 };
 
