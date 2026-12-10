@@ -1,0 +1,155 @@
+"""Room Routines definition validation + preset constants (Wave 128B, 0 migrations).
+
+Definitions live in ``rooms.settings_json["routines"]`` (array, <=4 per room).
+A definition only ever carries a short, user-confirmed instruction template
+(<=240 chars, same class as ``team_config_markdown``) — never message bodies.
+Preset prompts are backend constants: the client sends only ``preset_id`` so
+no free-form long text can be smuggled onto the Hub through a preset.
+"""
+from __future__ import annotations
+
+from fastapi import HTTPException
+
+MAX_ROUTINES_PER_ROOM = 4
+MAX_ROUTINE_ID_CHARS = 36
+MAX_ROUTINE_NAME_CHARS = 40
+MAX_SEAT_REF_CHARS = 64
+MAX_PROMPT_TEMPLATE_CHARS = 240
+MAX_RUNS_PER_DAY_CEILING = 24
+DEFAULT_MAX_RUNS_PER_DAY = 3
+
+CADENCE_KINDS = frozenset({"daily", "weekdays", "weekly", "interval_hours"})
+ROUTINE_MODES = frozenset({"execute", "monitor"})
+OUTPUT_KINDS = frozenset({"conclusion", "checklist"})
+
+# Backend-constant preset prompts (ids shared with the frontend preset cards).
+# Rendered server-side with {date} / {room_name} placeholders only.
+PRESET_PROMPTS: dict[str, str] = {
+    "morning_digest": "请汇总本房间昨天的进展，列出待办与结论（{date}）。",
+    "stall_reminder": "请检查本房间停滞的车道，说明停在哪一步并给出下一步（{date}）。",
+    "friday_review": "请复盘本周的交付与未决事项，列出下周建议（{date}）。",
+}
+
+# Monitor-mode dispatch prompt: a fixed backend constant. Only metadata
+# counts are interpolated — never any message body.
+MONITOR_PROMPT_TEMPLATE = (
+    "请检查并汇报变化：待拍板 {pending_approvals} 项，"
+    "新增加入申请 {pending_applications} 项，房间动态 {activity_count} 条。"
+)
+
+_ROUTINE_KEYS = frozenset({
+    "id", "name", "seat_ref", "preset_id", "prompt_template", "cadence",
+    "mode", "enabled", "max_runs_per_day", "output_kind",
+})
+_CADENCE_KEYS = frozenset({"kind", "hour", "weekday", "interval_hours"})
+
+
+def _reject(detail: str) -> HTTPException:
+    return HTTPException(status_code=422, detail=detail)
+
+
+def _is_int(value) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def validate_cadence(value) -> dict:
+    """Validate one cadence object (closed field set, per-kind requirements)."""
+    if not isinstance(value, dict):
+        raise _reject("routines[].cadence must be an object")
+    if any(not isinstance(k, str) or k not in _CADENCE_KEYS for k in value):
+        raise _reject("routines[].cadence contains unsupported keys")
+    kind = value.get("kind")
+    if kind not in CADENCE_KINDS:
+        raise _reject("routines[].cadence.kind is invalid")
+    hour = value.get("hour")
+    weekday = value.get("weekday")
+    interval = value.get("interval_hours")
+    if kind in ("daily", "weekdays", "weekly"):
+        if not _is_int(hour) or not 0 <= hour <= 23:
+            raise _reject("routines[].cadence.hour must be 0-23 for daily/weekdays/weekly")
+    elif hour is not None:
+        raise _reject("routines[].cadence.hour is not allowed for interval_hours")
+    if kind == "weekly":
+        if not _is_int(weekday) or not 0 <= weekday <= 6:
+            raise _reject("routines[].cadence.weekday must be 0-6 for weekly")
+    elif weekday is not None:
+        raise _reject("routines[].cadence.weekday is only allowed for weekly")
+    if kind == "interval_hours":
+        if not _is_int(interval) or not 1 <= interval <= 168:
+            raise _reject("routines[].cadence.interval_hours must be 1-168")
+    elif interval is not None:
+        raise _reject("routines[].cadence.interval_hours is only allowed for interval_hours")
+    return value
+
+
+def validate_routines(value) -> list:
+    """Validate the ``routines`` settings value. Closed sets, bounded sizes.
+
+    Raises 422 on any violation; callers must not write anything when this
+    raises (settings PATCH validates before assigning, so the stored
+    settings_json and settings_version stay untouched).
+    """
+    if not isinstance(value, list):
+        raise _reject("routines must be a list")
+    if len(value) > MAX_ROUTINES_PER_ROOM:
+        raise _reject("routines exceeds the per-room limit")
+    seen_ids: set[str] = set()
+    for item in value:
+        if not isinstance(item, dict):
+            raise _reject("routines[] must be an object")
+        if any(not isinstance(k, str) or k not in _ROUTINE_KEYS for k in item):
+            raise _reject("routines[] contains unsupported keys")
+        rid = item.get("id")
+        if not isinstance(rid, str) or not rid.strip() or len(rid) > MAX_ROUTINE_ID_CHARS:
+            raise _reject("routines[].id must be a bounded non-empty string")
+        if rid in seen_ids:
+            raise _reject("routines[].id must be unique per room")
+        seen_ids.add(rid)
+        name = item.get("name")
+        if not isinstance(name, str) or not name.strip() or len(name) > MAX_ROUTINE_NAME_CHARS:
+            raise _reject("routines[].name must be a bounded non-empty string")
+        seat_ref = item.get("seat_ref")
+        if not isinstance(seat_ref, str) or not seat_ref.strip() or len(seat_ref) > MAX_SEAT_REF_CHARS:
+            raise _reject("routines[].seat_ref must be a bounded non-empty string")
+        preset_id = item.get("preset_id")
+        if preset_id is not None and preset_id not in PRESET_PROMPTS:
+            raise _reject("routines[].preset_id is not a known preset")
+        template = item.get("prompt_template")
+        if template is not None:
+            if (
+                not isinstance(template, str)
+                or not template.strip()
+                or len(template) > MAX_PROMPT_TEMPLATE_CHARS
+                or "\0" in template
+            ):
+                raise _reject("routines[].prompt_template must be a short bounded string")
+        if preset_id is None and template is None:
+            raise _reject("routines[] needs preset_id or prompt_template")
+        if "cadence" not in item:
+            raise _reject("routines[].cadence is required")
+        validate_cadence(item["cadence"])
+        if item.get("mode") not in ROUTINE_MODES:
+            raise _reject("routines[].mode must be execute or monitor")
+        enabled = item.get("enabled", True)
+        if not isinstance(enabled, bool):
+            raise _reject("routines[].enabled must be a boolean")
+        max_runs = item.get("max_runs_per_day", DEFAULT_MAX_RUNS_PER_DAY)
+        if not _is_int(max_runs) or not 1 <= max_runs <= MAX_RUNS_PER_DAY_CEILING:
+            raise _reject("routines[].max_runs_per_day must be 1-24")
+        output_kind = item.get("output_kind", "conclusion")
+        if output_kind not in OUTPUT_KINDS:
+            raise _reject("routines[].output_kind is invalid")
+    return value
+
+
+def effective_prompt_template(routine: dict) -> str:
+    """Custom template wins; otherwise the backend preset constant."""
+    template = routine.get("prompt_template")
+    if template:
+        return template
+    return PRESET_PROMPTS[routine["preset_id"]]
+
+
+def render_prompt(template: str, *, room_name: str, slot_date: str) -> str:
+    """Render only {date}/{room_name}; other braces in the short template stay literal."""
+    return template.replace("{room_name}", room_name).replace("{date}", slot_date)

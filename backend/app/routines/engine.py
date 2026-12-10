@@ -1,0 +1,405 @@
+"""Room Routines engine (Wave 128B): pure scheduling + same-transaction dispatch.
+
+0-migration ledger: one ``activity_events`` row per slot with the
+deterministic id ``sha256(f"{room_id}:{routine_id}:{slot_iso}")[:36]``.
+Inserting that row and creating the task/delivery in ONE transaction makes
+the run atomic (no "ran but no task" / "task but no ledger"); a retry of the
+same slot finds the existing row (``same_payload``) and dispatches nothing.
+Expired slots (missed grace window) are skipped, never back-filled.
+Monitor mode derives its baseline from the previous ``routine_run`` event
+time — counts are pure metadata reconstructions, never stored bodies.
+"""
+from __future__ import annotations
+
+import hashlib
+import uuid
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
+
+from fastapi import HTTPException
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.activity.models import ActivityEvent
+from app.approval.models import Approval
+from app.chat import delivery_service as ds
+from app.core.timestamps import as_utc
+from app.helper.models import AgentSeat
+from app.models.room import Room
+from app.models.room_invite import RoomInvite
+from app.models.room_invite_redemption import RoomInviteRedemption
+from app.models.room_permission import RoomPermission
+from app.models.user import User
+from app.routines.schemas import (
+    DEFAULT_MAX_RUNS_PER_DAY,
+    MONITOR_PROMPT_TEMPLATE,
+    effective_prompt_template,
+    render_prompt,
+    validate_routines,
+)
+
+GRACE = timedelta(minutes=10)
+_EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
+ACTOR_ID = "routine-engine"
+
+
+@dataclass
+class RoutineOutcome:
+    status: str  # dispatched | quiet | capped | skipped | duplicate
+    routine_id: str
+    frames: list = field(default_factory=list)  # (channel, frame) post-commit broadcasts
+    task_id: str | None = None
+
+
+def _aware(value: datetime) -> datetime:
+    return as_utc(value) if value.tzinfo is None else value.astimezone(timezone.utc)
+
+
+def _trunc_minute(value: datetime) -> datetime:
+    return _aware(value).replace(second=0, microsecond=0)
+
+
+def slot_iso(slot: datetime) -> str:
+    """Canonical minute-precision slot label (UTC), the idempotency input."""
+    return _trunc_minute(slot).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def routine_event_id(room_id: str, routine_id: str, slot_label: str) -> str:
+    return hashlib.sha256(f"{room_id}:{routine_id}:{slot_label}".encode()).hexdigest()[:36]
+
+
+# ---------------------------------------------------------------------------
+# Pure scheduling (UTC-anchored; no timezone dependency, server time rules)
+# ---------------------------------------------------------------------------
+
+def next_slot(cadence: dict, after: datetime) -> datetime:
+    """Smallest slot strictly after ``after`` (minute-precision, UTC)."""
+    after = _trunc_minute(after)
+    # Candidates are compared at minute precision: a slot in the same minute
+    # as `after` (once seconds are truncated) is not strictly after it.
+    kind = cadence["kind"]
+    if kind == "interval_hours":
+        step = timedelta(hours=cadence["interval_hours"])
+        k = (after - _EPOCH) // step
+        candidate = _EPOCH + k * step
+        if candidate <= after:
+            candidate += step
+        return candidate
+    hour = cadence["hour"]
+    if kind == "daily":
+        candidate = after.replace(hour=hour, minute=0)
+        return candidate if candidate > after else candidate + timedelta(days=1)
+    if kind == "weekdays":
+        for delta in range(8):
+            day = (after + timedelta(days=delta)).date()
+            candidate = datetime(day.year, day.month, day.day, hour, tzinfo=timezone.utc)
+            if candidate > after and candidate.weekday() < 5:
+                return candidate
+        raise ValueError("weekdays cadence has no next slot")  # pragma: no cover
+    # weekly
+    target = cadence["weekday"]
+    delta = (target - after.weekday()) % 7
+    day = (after + timedelta(days=delta)).date()
+    candidate = datetime(day.year, day.month, day.day, hour, tzinfo=timezone.utc)
+    return candidate if candidate > after else candidate + timedelta(days=7)
+
+
+def prev_slot(cadence: dict, now: datetime) -> datetime:
+    """Largest slot at or before ``now`` (minute-precision, UTC)."""
+    now = _trunc_minute(now)
+    kind = cadence["kind"]
+    if kind == "interval_hours":
+        step = timedelta(hours=cadence["interval_hours"])
+        k = (now - _EPOCH) // step
+        return _EPOCH + k * step
+    hour = cadence["hour"]
+    if kind == "daily":
+        candidate = now.replace(hour=hour, minute=0)
+        return candidate if candidate <= now else candidate - timedelta(days=1)
+    if kind == "weekdays":
+        for delta in range(8):
+            day = (now - timedelta(days=delta)).date()
+            candidate = datetime(day.year, day.month, day.day, hour, tzinfo=timezone.utc)
+            if candidate <= now and candidate.weekday() < 5:
+                return candidate
+        raise ValueError("weekdays cadence has no previous slot")  # pragma: no cover
+    target = cadence["weekday"]
+    delta = (now.weekday() - target) % 7
+    day = (now - timedelta(days=delta)).date()
+    candidate = datetime(day.year, day.month, day.day, hour, tzinfo=timezone.utc)
+    return candidate if candidate <= now else candidate - timedelta(days=7)
+
+
+def parse_routines(room: Room) -> list[dict]:
+    """Defensively decode stored definitions; invalid stored data never runs."""
+    settings = room.settings_json or {}
+    raw = settings.get("routines") if isinstance(settings, dict) else None
+    if raw is None:
+        return []
+    try:
+        validate_routines(raw)
+    except HTTPException:
+        return []
+    return list(raw)
+
+
+# ---------------------------------------------------------------------------
+# Seat / sender resolution
+# ---------------------------------------------------------------------------
+
+async def resolve_room_seat(db: AsyncSession, room_id: str, seat_ref: str) -> AgentSeat | None:
+    """Resolve seat_ref (seat id | agent_key | agent_user_id) to exactly one live seat."""
+    seats = (await db.execute(
+        select(AgentSeat).where(
+            AgentSeat.room_id == room_id,
+            AgentSeat.removed_at.is_(None),
+        ).execution_options(populate_existing=True)
+    )).scalars().all()
+    matches = {
+        seat.id: seat for seat in seats
+        if seat_ref in (seat.id, seat.agent_key, seat.agent_user_id)
+    }
+    if len(matches) != 1:
+        return None
+    return next(iter(matches.values()))
+
+
+async def _eligible_human_sender(
+    db: AsyncSession, room: Room, preferred_id: str | None,
+) -> User | None:
+    """Human with owner/member permission who can author the source message."""
+    candidates: list[str] = []
+    if preferred_id:
+        candidates.append(preferred_id)
+    if room.created_by:
+        candidates.append(room.created_by)
+    owner_ids = (await db.execute(
+        select(RoomPermission.user_id)
+        .where(RoomPermission.room_id == room.id, RoomPermission.role == "owner")
+        .order_by(RoomPermission.user_id)
+    )).scalars().all()
+    candidates.extend(owner_ids)
+    seen: set[str] = set()
+    for user_id in candidates:
+        if user_id in seen:
+            continue
+        seen.add(user_id)
+        user = await db.get(User, user_id, populate_existing=True)
+        if user is None or user.user_type != "human" or not getattr(user, "is_active", True):
+            continue
+        permission = (await db.execute(
+            select(RoomPermission).where(
+                RoomPermission.room_id == room.id,
+                RoomPermission.user_id == user_id,
+            ).execution_options(populate_existing=True)
+        )).scalar_one_or_none()
+        if permission is not None and permission.role in ("owner", "member"):
+            return user
+    return None
+
+
+# ---------------------------------------------------------------------------
+# Monitor counts (metadata only; reconstructable as-at any past instant)
+# ---------------------------------------------------------------------------
+
+async def monitor_counts(db: AsyncSession, room_id: str, at: datetime) -> dict:
+    at = _aware(at)
+    pending_approvals = await db.scalar(
+        select(func.count()).select_from(Approval).where(
+            Approval.room_id == room_id,
+            Approval.created_at <= at,
+            (Approval.decided_at.is_(None)) | (Approval.decided_at > at),
+        )
+    ) or 0
+    pending_applications = await db.scalar(
+        select(func.count()).select_from(RoomInviteRedemption)
+        .join(RoomInvite, RoomInvite.token == RoomInviteRedemption.token)
+        .where(
+            RoomInvite.room_id == room_id,
+            RoomInviteRedemption.created_at <= at,
+            (RoomInviteRedemption.decided_at.is_(None)) | (RoomInviteRedemption.decided_at > at),
+            (RoomInviteRedemption.expires_at.is_(None)) | (RoomInviteRedemption.expires_at > at),
+        )
+    ) or 0
+    activity_count = await db.scalar(
+        select(func.count()).select_from(ActivityEvent).where(
+            ActivityEvent.room_id == room_id,
+            ActivityEvent.created_at <= at,
+            ActivityEvent.kind != "routine_run",
+        )
+    ) or 0
+    return {
+        "pending_approvals": int(pending_approvals),
+        "pending_applications": int(pending_applications),
+        "activity_count": int(activity_count),
+    }
+
+
+async def _latest_baseline_event(
+    db: AsyncSession, room_id: str, routine_id: str,
+) -> ActivityEvent | None:
+    return (await db.execute(
+        select(ActivityEvent).where(
+            ActivityEvent.room_id == room_id,
+            ActivityEvent.kind == "routine_run",
+            ActivityEvent.subject_id == routine_id,
+            ActivityEvent.status.in_(("dispatched", "quiet")),
+        ).order_by(ActivityEvent.created_at.desc(), ActivityEvent.id).limit(1)
+    )).scalars().first()
+
+
+async def _runs_today(db: AsyncSession, room_id: str, routine_id: str, day_start: datetime) -> int:
+    return int(await db.scalar(
+        select(func.count()).select_from(ActivityEvent).where(
+            ActivityEvent.room_id == room_id,
+            ActivityEvent.kind == "routine_run",
+            ActivityEvent.subject_id == routine_id,
+            ActivityEvent.created_at >= day_start,
+            ActivityEvent.created_at < day_start + timedelta(days=1),
+        )
+    ) or 0)
+
+
+def _new_event(room: Room, routine_id: str, status: str, event_id: str, created_at: datetime) -> ActivityEvent:
+    return ActivityEvent(
+        id=event_id,
+        room_id=room.id,
+        actor_kind="system",
+        actor_id=ACTOR_ID,
+        kind="routine_run",
+        app=None,
+        status=status,
+        subject_id=routine_id,
+        stream_seq=None,
+        reported_by=None,
+        created_at=created_at,
+    )
+
+
+# ---------------------------------------------------------------------------
+# One routine slot inside the caller's transaction (room row already locked)
+# ---------------------------------------------------------------------------
+
+async def process_routine(
+    db: AsyncSession,
+    room: Room,
+    routine: dict,
+    *,
+    now: datetime,
+    slot: datetime,
+    manual: bool = False,
+    actor_id: str | None = None,
+) -> RoutineOutcome:
+    """Run one due slot. Caller owns the transaction (and the room lock)."""
+    from app.a2a.task_service import TaskService
+    from app.chat.delivery_service import slug
+    from app.chat.models import Message
+
+    now = _aware(now)
+    slot = _trunc_minute(slot)
+    routine_id = routine["id"]
+    label = f"manual:{_aware(now).isoformat(timespec='seconds')}:{uuid.uuid4().hex[:8]}" if manual else slot_iso(slot)
+    event_id = routine_event_id(room.id, routine_id, label)
+    event_created_at = now if manual else slot
+
+    # Idempotency short-circuit: same deterministic id + same payload = ran.
+    existing = await db.get(ActivityEvent, event_id, populate_existing=True)
+    if existing is not None:
+        candidate = _new_event(room, routine_id, existing.status or "", event_id, event_created_at)
+        if existing.same_payload(candidate):
+            return RoutineOutcome(status="duplicate", routine_id=routine_id)
+        return RoutineOutcome(status="duplicate", routine_id=routine_id)
+
+    # Daily cap (scheduled runs only; manual test runs are explicit actions
+    # but their events still count toward later scheduled caps).
+    if not manual:
+        day_start = slot.replace(hour=0, minute=0)
+        cap = routine.get("max_runs_per_day", DEFAULT_MAX_RUNS_PER_DAY)
+        if await _runs_today(db, room.id, routine_id, day_start) >= cap:
+            db.add(_new_event(room, routine_id, "capped", event_id, event_created_at))
+            await db.flush()
+            return RoutineOutcome(status="capped", routine_id=routine_id)
+
+    metadata_counts: dict | None = None
+    if routine.get("mode") == "monitor":
+        counts_now = await monitor_counts(db, room.id, now)
+        baseline = await _latest_baseline_event(db, room.id, routine_id)
+        if baseline is None:
+            db.add(_new_event(room, routine_id, "quiet", event_id, event_created_at))
+            await db.flush()
+            return RoutineOutcome(status="quiet", routine_id=routine_id)
+        baseline_counts = await monitor_counts(db, room.id, _aware(baseline.created_at))
+        if counts_now == baseline_counts:
+            db.add(_new_event(room, routine_id, "quiet", event_id, event_created_at))
+            await db.flush()
+            return RoutineOutcome(status="quiet", routine_id=routine_id)
+        metadata_counts = counts_now
+        prompt = MONITOR_PROMPT_TEMPLATE.format(**counts_now)
+    else:
+        prompt = render_prompt(
+            effective_prompt_template(routine),
+            room_name=room.name or "",
+            slot_date=slot.date().isoformat(),
+        )
+
+    # Seat must still resolve at dispatch time; a vanished seat is a skipped
+    # run with a ledger row, never a silent second channel.
+    seat = await resolve_room_seat(db, room.id, routine["seat_ref"])
+    agent = await db.get(User, seat.agent_user_id, populate_existing=True) if seat else None
+    if seat is None or agent is None or agent.user_type != "agent" or not getattr(agent, "is_active", True):
+        db.add(_new_event(room, routine_id, "skipped", event_id, event_created_at))
+        await db.flush()
+        return RoutineOutcome(status="skipped", routine_id=routine_id)
+
+    sender = None
+    if room.transport != "xmtp":
+        sender = await _eligible_human_sender(db, room, actor_id)
+        if sender is None:
+            db.add(_new_event(room, routine_id, "skipped", event_id, event_created_at))
+            await db.flush()
+            return RoutineOutcome(status="skipped", routine_id=routine_id)
+
+    metadata = {"routine_id": routine_id, "routine_slot": label, "mode": routine.get("mode")}
+    if metadata_counts is not None:
+        metadata["monitor_counts"] = metadata_counts
+
+    event = _new_event(room, routine_id, "dispatched", event_id, event_created_at)
+    db.add(event)
+    await db.flush()
+
+    frames: list = []
+    task_id: str | None = None
+    try:
+        async with db.begin_nested():
+            if room.transport == "xmtp":
+                # Body never lands on the Hub: the task row carries an empty
+                # query (same blanking the read paths apply) and no delivery
+                # row, because delivery validation is hub-transport only.
+                # The run payload travels the existing XMTP dispatch channel.
+                task, _evt = await TaskService.create_task(
+                    db, query="", target_agent=agent.username, source_agent="hub",
+                    room_id=room.id, metadata=metadata,
+                )
+                task_id = task.id
+            else:
+                source = Message(
+                    room_id=room.id, sender_id=sender.id, sender_type="human",
+                    sender_name=sender.username, content=prompt, msg_type="text",
+                )
+                db.add(source)
+                await db.flush()
+                task, _evt = await TaskService.create_task(
+                    db, query=prompt, target_agent=agent.username, source_agent="hub",
+                    room_id=room.id, source_message_id=source.id, metadata=metadata,
+                )
+                task_id = task.id
+                delivery = await ds.create_delivery(db, task, agent.id)
+                frame = await ds.offer(db, delivery)
+                if frame:
+                    frames.append(("_agent_" + slug(agent.username), frame))
+    except ds.DeliveryDenied:
+        event.status = "skipped"
+        await db.flush()
+        return RoutineOutcome(status="skipped", routine_id=routine_id, frames=[])
+
+    return RoutineOutcome(status="dispatched", routine_id=routine_id, frames=frames, task_id=task_id)
