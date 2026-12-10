@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { ParlorMark } from "../components/BrandMark";
@@ -6,12 +6,15 @@ import { AgentKinds } from "../components/landing/AgentKinds";
 import { Hero } from "../components/landing/Hero";
 import { SafetyGrid } from "../components/landing/SafetyGrid";
 import { TemplateGrid } from "../components/landing/TemplateGrid";
-import { AtmosphereWallpaper } from "../components/ui/AtmosphereWallpaper";
 import { BRAND_COLOR, type BrandId } from "../components/ui/brand/brandIcons";
 import { BrandIcon } from "../components/ui/BrandIcon";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { useAuthStore } from "../stores/authStore";
 import "../components/landing/Landing.css";
+
+const AtmosphereWallpaper = lazy(() => import("../components/ui/AtmosphereWallpaper").then(
+  ({ AtmosphereWallpaper }) => ({ default: AtmosphereWallpaper }),
+));
 
 const ECOSYSTEM: Array<{ brand: BrandId; name: string }> = [
   { brand: "claude-code", name: "Claude Code" },
@@ -59,7 +62,9 @@ export function LandingPage() {
 
   return (
     <div className="lp" data-glisse-backdrop="">
-      <AtmosphereWallpaper mode="landing" seed="parlor-landing" />
+      <Suspense fallback={null}>
+        <AtmosphereWallpaper mode="landing" seed="parlor-landing" />
+      </Suspense>
       <Hero isAuthenticated={isAuthenticated} startHref={startHref} />
 
       <section className="lp-ecosystem" aria-label="支持的助手生态">

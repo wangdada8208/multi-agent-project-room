@@ -1,6 +1,4 @@
 // @vitest-environment jsdom
-import { readFileSync } from "node:fs";
-import { URL as NodeURL } from "node:url";
 import fc from "fast-check";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -21,6 +19,14 @@ import { unlockOrCreateInboxKeySinglePass, XmtpUnlock } from "./XmtpUnlock";
 const sampleKey = `0x${"ab".repeat(32)}`;
 const goodPassword = "correct horse battery";
 const REAL_ASYNC_TIMEOUT_MS = 15_000;
+
+async function readUnlockCss(path = "./XmtpUnlock.css"): Promise<string> {
+  const nodeFsSpecifier = ["node", "fs"].join(":");
+  const fs = await import(nodeFsSpecifier);
+  const source: unknown = fs.readFileSync(new URL(path, import.meta.url), "utf8");
+  if (typeof source !== "string") throw new Error(`could not read unlock source ${path}`);
+  return source;
+}
 
 async function waitForUnlockAssertion(assertion: () => void) {
   await vi.waitFor(assertion, { timeout: REAL_ASYNC_TIMEOUT_MS, interval: 25 });
@@ -827,8 +833,9 @@ describe("XmtpUnlock", { timeout: 20_000 }, () => {
 
   it("reveals the atmosphere as soon as the local lock starts opening", async () => {
     const unlock = vi.fn(() => new Promise<string>(() => {}));
-    act(() => {
+    await act(async () => {
       root.render(<XmtpUnlock onUnlock={onUnlock} unlock={unlock} />);
+      await import("./ui/AtmosphereWallpaper");
     });
 
     const wrap = host.querySelector(".unlock-wrap");
@@ -847,14 +854,14 @@ describe("XmtpUnlock", { timeout: 20_000 }, () => {
     expect(onUnlock).not.toHaveBeenCalled();
   });
 
-  it("styles the four unlock stages with compact bars and a jade completion state", () => {
-    const unlockCss = readFileSync(new NodeURL("./XmtpUnlock.css", import.meta.url), "utf8");
+  it("styles the four unlock stages with compact bars and a jade completion state", async () => {
+    const unlockCss = await readUnlockCss();
     expect(unlockCss).toMatch(/\.unlock-progress li::before\s*\{[^}]*width:\s*14px;[^}]*height:\s*2px;/u);
     expect(unlockCss).toMatch(/\.unlock-progress__done::before\s*\{[^}]*background:\s*var\(--jade\)/u);
   });
 
-  it("gives the passphrase fields, reveal control, and submit button 44px targets", () => {
-    const unlockCss = readFileSync(new NodeURL("./XmtpUnlock.css", import.meta.url), "utf8");
+  it("gives the passphrase fields, reveal control, and submit button 44px targets", async () => {
+    const unlockCss = await readUnlockCss();
     const fieldSelector = ".unlock-card .unlock-field .input";
     expect(inputByLabel(host, "设置口令").matches(fieldSelector)).toBe(true);
     expect(inputByLabel(host, "确认口令").matches(fieldSelector)).toBe(true);

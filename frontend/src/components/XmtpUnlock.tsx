@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Eye, EyeOff, KeyRound, Lock, ShieldCheck } from "lucide-react";
 import { Glass } from "glisse";
 import "./ui/glisseCompat";
@@ -42,8 +42,11 @@ import {
 } from "../lib/xmtpModulePrewarm";
 import { openEncryptedDraft } from "../lib/encryptedDrafts";
 import { FirstUnlockProgress } from "./room/FirstUnlockProgress";
-import { AtmosphereWallpaper } from "./ui/AtmosphereWallpaper";
 import { Button } from "./ui/Button";
+
+const AtmosphereWallpaper = lazy(() => import("./ui/AtmosphereWallpaper").then(
+  ({ AtmosphereWallpaper }) => ({ default: AtmosphereWallpaper }),
+));
 
 type UnlockFailureStage = "opening" | XmtpUnlockHandoffStage;
 type UnlockFailureReason = "failure" | "timeout";
@@ -544,7 +547,9 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
 
   return (
     <div className="unlock-wrap" data-unlock-revealed={pending ? "true" : "false"}>
-      <AtmosphereWallpaper mode="auth" seed={roomIdFromLocation() ?? "parlor-lock"} dormant={!pending} />
+      <Suspense fallback={null}>
+        <AtmosphereWallpaper mode="auth" seed={roomIdFromLocation() ?? "parlor-lock"} dormant={!pending} />
+      </Suspense>
       <Glass variant="regular" className="unlock-card unlock-card--glass">
         <h3>
           {creating ? (

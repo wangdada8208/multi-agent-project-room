@@ -54,6 +54,12 @@
   opacity: 1;
 }
 
+@starting-style {
+  .unlock-wrap[data-unlock-revealed="true"] > .pd-atmo {
+    opacity: 0;
+  }
+}
+
 .unlock-wrap > .unlock-card {
   position: relative;
   z-index: 1;

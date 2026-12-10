@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Eye, EyeOff, Link2, Lock } from "lucide-react";
 import { ParlorMark } from "../components/BrandMark";
@@ -13,11 +13,14 @@ import {
 } from "../lib/api";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import "../components/ui/glisseCompat";
-import { AtmosphereWallpaper } from "../components/ui/AtmosphereWallpaper";
 import { fieldErrorId, fieldErrorProps } from "../components/ui/formErrors";
 import { GlassCard } from "../components/ui/GlassCard";
 import { useAuthStore } from "../stores/authStore";
 import "./LoginPage.css";
+
+const AtmosphereWallpaper = lazy(() => import("../components/ui/AtmosphereWallpaper").then(
+  ({ AtmosphereWallpaper }) => ({ default: AtmosphereWallpaper }),
+));
 
 declare global {
   interface Window {
@@ -739,7 +742,9 @@ export function LoginPage() {
       </header>
 
       <main className="wb-auth__center" data-glisse-backdrop="">
-        <AtmosphereWallpaper mode="auth" seed="parlor-auth" />
+        <Suspense fallback={null}>
+          <AtmosphereWallpaper mode="auth" seed="parlor-auth" />
+        </Suspense>
         <div className="wb-auth__stage">
           <section className="wb-auth-intro" aria-labelledby="wb-auth-intro-title">
             <p className="wb-auth-intro__eyebrow">多助手房间</p>

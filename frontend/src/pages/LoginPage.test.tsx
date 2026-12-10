@@ -1,6 +1,4 @@
 // @vitest-environment jsdom
-import { readFileSync } from "node:fs";
-import { URL as NodeURL } from "node:url";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
@@ -8,6 +6,14 @@ import fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAuthStore } from "../stores/authStore";
 import { LoginPage } from "./LoginPage";
+
+async function readLoginSource(path: string): Promise<string> {
+  const nodeFsSpecifier = ["node", "fs"].join(":");
+  const fs = await import(nodeFsSpecifier);
+  const source: unknown = fs.readFileSync(new URL(path, import.meta.url), "utf8");
+  if (typeof source !== "string") throw new Error(`could not read login source ${path}`);
+  return source;
+}
 
 function LocationEcho() {
   const loc = useLocation();
@@ -111,6 +117,9 @@ describe("LoginPage", () => {
       expect(intro!.textContent).toContain("房间内容只给成员看");
       expect(host.querySelectorAll("h1")).toHaveLength(1);
       expect(host.querySelector(".wb-auth-card h2")?.textContent).toContain("登录 Parlor");
+      await act(async () => {
+        await import("../components/ui/AtmosphereWallpaper");
+      });
       const wallpaper = host.querySelector("main.wb-auth__center")?.firstElementChild;
       expect(wallpaper?.matches('.pd-atmo[data-atmo-mode="auth"]')).toBe(true);
       expect(wallpaper?.textContent).toBe("");
@@ -120,9 +129,9 @@ describe("LoginPage", () => {
     }
   });
 
-  it("uses the 400px glass layout without the previous backdrop geometry", () => {
-    const loginCss = readFileSync(new NodeURL("./LoginPage.css", import.meta.url), "utf8");
-    const loginSource = readFileSync(new NodeURL("./LoginPage.tsx", import.meta.url), "utf8");
+  it("uses the 400px glass layout without the previous backdrop geometry", async () => {
+    const loginCss = await readLoginSource("./LoginPage.css");
+    const loginSource = await readLoginSource("./LoginPage.tsx");
     expect(loginCss).toMatch(/\.wb-auth-card\s*\{[^}]*width:\s*min\(400px, 100%\)/u);
     expect(loginCss).not.toContain("--gallery");
     expect(loginCss).not.toContain("wb-auth__backdrop-geometry");
