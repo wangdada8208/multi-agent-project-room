@@ -78,7 +78,9 @@ it("collects account, theme, password, session, and encryption recovery in setti
   expect(container.textContent).toContain("加密恢复");
   expect(container.textContent).toContain("登录设备");
 
-  await act(async () => button("浅色").click());
+  const light = container.querySelector<HTMLInputElement>('.settings-theme-grid input[value="light"]');
+  expect(light).toBeTruthy();
+  await act(async () => light!.click());
   expect(localStorage.getItem("mapr-theme")).toBe("light");
   expect(document.documentElement.dataset.theme).toBe("light");
 });
@@ -102,6 +104,66 @@ it("requires matching new passwords before calling the password change API", asy
   expect(container.textContent).toContain("密码已修改，其他浏览器已退出");
 });
 
+it("exposes theme choices as one keyboard-friendly radio group", async () => {
+  await renderSettings();
+  const group = container.querySelector<HTMLElement>('[role="radiogroup"][aria-label="外观颜色"]');
+  expect(group).toBeTruthy();
+  const choices = [...group!.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
+  expect(choices.map((choice) => choice.value)).toEqual(["system", "light", "dark"]);
+
+  const light = choices.find((choice) => choice.value === "light");
+  expect(light).toBeTruthy();
+  await act(async () => light!.click());
+  expect(light!.checked).toBe(true);
+  expect(localStorage.getItem("mapr-theme")).toBe("light");
+});
+
+it("links password mismatch feedback to the confirmation field and moves focus there", async () => {
+  await renderSettings();
+  const current = container.querySelector<HTMLInputElement>("#settings-current-password");
+  const next = container.querySelector<HTMLInputElement>("#settings-new-password");
+  const confirmInput = container.querySelector<HTMLInputElement>("#settings-confirm-password");
+  expect(current && next && confirmInput).toBeTruthy();
+  await act(async () => {
+    inputValue(current!, "old-password");
+    inputValue(next!, "new-password-1");
+    inputValue(confirmInput!, "new-password-2");
+  });
+  await act(async () => button("保存新密码").click());
+
+  expect(changePassword).not.toHaveBeenCalled();
+  expect(container.querySelector("#settings-confirm-password-error")?.textContent).toContain("两次输入的新密码不一致");
+  expect(confirmInput!.getAttribute("aria-invalid")).toBe("true");
+  expect(confirmInput!.getAttribute("aria-describedby")).toContain("settings-confirm-password-error");
+  expect(document.activeElement).toBe(confirmInput);
+});
+
+it("focuses the reset confirmation input when the recovery panel opens", async () => {
+  await renderSettings();
+  await act(async () => button("忘记口令，重设房间锁").click());
+  const input = container.querySelector<HTMLInputElement>("#settings-reset-confirmation");
+  expect(input).toBeTruthy();
+  expect(document.activeElement).toBe(input);
+  expect(input!.getAttribute("aria-describedby")).toContain("settings-reset-confirmation-hint");
+});
+
+it("explains and links an inexact reset confirmation instead of failing silently", async () => {
+  await renderSettings();
+  await act(async () => button("忘记口令，重设房间锁").click());
+  const input = container.querySelector<HTMLInputElement>("#settings-reset-confirmation");
+  expect(input).toBeTruthy();
+  await act(async () => inputValue(input!, "重来"));
+  await act(async () => {
+    input!.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+  });
+
+  expect(container.querySelector("#settings-reset-confirmation-error")?.textContent).toContain("请一字不差输入「重设」");
+  expect(input!.getAttribute("aria-invalid")).toBe("true");
+  expect(input!.getAttribute("aria-describedby")).toContain("settings-reset-confirmation-hint");
+  expect(input!.getAttribute("aria-describedby")).toContain("settings-reset-confirmation-error");
+  expect(document.activeElement).toBe(input);
+});
+
 it("requires the exact Chinese confirmation word before resetting the local room lock", async () => {
   localStorage.setItem("mapr-xmtp-vault", JSON.stringify({
     version: 1,
@@ -121,6 +183,8 @@ it("requires the exact Chinese confirmation word before resetting the local room
   expect(confirm.disabled).toBe(true);
 
   await act(async () => inputValue(input!, "重来"));
+  expect(confirm.disabled).toBe(true);
+  await act(async () => inputValue(input!, " 重设"));
   expect(confirm.disabled).toBe(true);
   await act(async () => inputValue(input!, "重设"));
   expect(confirm.disabled).toBe(false);
