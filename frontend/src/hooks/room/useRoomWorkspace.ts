@@ -465,17 +465,18 @@ export function useRoomWorkspace(roomId: string) {
     });
     return () => handle.cancel();
   }, [roomId, track, canSendNow]);
-  // bootstrap 落地后 1.5 秒补报一次（与旧行为一致），但解锁正在进行时除外：
-  // 连接中（session.kind 非 locked 且未可用）时让上面的正常路径在可用后接管，
-  // 避免入场统计混进首屏快照；已可用或锁着闲置时准时上报，不丢统计也不拖窗。
+  // 已可用时 1.5 秒补报（与旧行为一致，避免统计等待窗跨过后台轮询 tick）；
+  // 锁着闲置时 8 秒兜底补报，保证统计不丢；解锁进行中（连接中）不抢报，
+  // 由上面的正常路径在可用后接管，ref 防重。
   useEffect(() => {
     if (!roomId || !room || roomEnterTrackedRef.current === roomId) return undefined;
+    const delay = canSendNow ? 1_500 : session.kind === "locked" ? 8_000 : null;
+    if (delay === null) return undefined;
     const timer = window.setTimeout(() => {
       if (roomEnterTrackedRef.current === roomId) return;
-      if (!canSendNow && session.kind !== "locked") return;
       roomEnterTrackedRef.current = roomId;
       void track("room_enter", roomId);
-    }, 1_500);
+    }, delay);
     return () => window.clearTimeout(timer);
   }, [roomId, room, canSendNow, session.kind, track]);
   const handleSend = (content: string, senderType: SenderType = "human") => {
