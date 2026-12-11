@@ -10,6 +10,22 @@
   -webkit-font-smoothing: antialiased;
 }
 .app-shell a { text-decoration: none; }
+.pd-kbd-hint {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px;
+  margin: 0 4px 12px; color: var(--text-3);
+  font-size: var(--fs-caption); line-height: var(--lh-caption);
+}
+.pd-kbd-hint .pd-kbd { margin-inline-end: 1px; }
+.pd-kbd-hint__close {
+  display: inline-grid; place-items: center;
+  width: 40px; height: 40px; min-width: 40px; min-height: 40px;
+  margin-inline-start: auto; padding: 0; border: 0; border-radius: var(--r-md);
+  background: transparent; color: var(--text-3); cursor: pointer;
+}
+.pd-kbd-hint__close:hover { background: var(--bg-hover); color: var(--text-1); }
+@media (max-width: 1023px) {
+  .pd-kbd-hint__close { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+}
 :is(.app-shell, .pd-shell-drawer) :focus-visible:not(.lg-input input):not(.lg-button):not(.lg-tab):not(.lg-switch):not(.wb-composer__input):not(.input) { outline: none; box-shadow: var(--focus-ring); }
 .app-shell__main {
   position: relative;

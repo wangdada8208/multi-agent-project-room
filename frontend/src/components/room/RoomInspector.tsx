@@ -7,6 +7,7 @@ import { useViewportWidth } from "../../hooks/useViewportWidth";
 import { useRestoreFocus } from "../ui/useRestoreFocus";
 import {
   assistantActivitySummaryText,
+  assistantHealthLabel,
   assistantWorkStateActionLabel,
   inspectorAssistantWorkStateLabel,
   checklistSummaryText,
@@ -19,6 +20,7 @@ import { useTactileLock, type EncryptionDetailsProps } from "./E2eeBadge";
 import { Drawer } from "../ui/Drawer";
 import { IconButton } from "../ui/IconButton";
 import { Sheet } from "../ui/Sheet";
+
 import { useAssistantActivityRows } from "./AssistantStatusStrip";
 import { ReassuranceCard, type ReassuranceMember } from "./ReassuranceCard";
 import "./RoomInspector.css";
@@ -147,6 +149,7 @@ function AssistantPeekItem({ row, locked, onTab, onChecklist }: {
   const stateLabel = inspectorAssistantWorkStateLabel[row.workState];
   const actionLabel = assistantWorkStateActionLabel[row.workState];
   const summary = assistantActivitySummaryText(row, locked);
+  const health = locked ? "" : assistantHealthLabel({ lastActivityAt: row.activity?.createdAt ?? row.updatedAt });
   const review = row.workState === "needs_review";
   const blocked = row.workState === "blocked";
 
@@ -159,6 +162,7 @@ function AssistantPeekItem({ row, locked, onTab, onChecklist }: {
       <span className="wb-peek-assistant__state">{stateLabel}</span>
     </button>
     <p className="wb-peek-assistant__summary">{summary}</p>
+    {health && <p className="wb-peek-assistant__health">{health}</p>}
     {(review || blocked) && <div className="wb-peek-assistant__actions">
       {review && <>
         <button type="button" className="wb-peek-assistant__action wb-peek-assistant__action--primary"
