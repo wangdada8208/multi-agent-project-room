@@ -664,6 +664,31 @@ describe("AppShell approvals navigation", () => {
     expect(host.querySelector(".app-rail__pending-dot")).toBeNull();
   });
 
+  it("never shows 还没有房间 while a directly-opened room defers home-summary behind the placeholder", async () => {
+    // 房间直达冷进：bootstrap 已把当前房间写入 ["rooms", id] 缓存，
+    // home-summary 被延后释放（summaryReady=false），期间左栏不得误报空状态。
+    queryClient.setQueryData(["rooms", room.id], room);
+    await act(async () => {
+      root.render(
+        <QueryClientProvider client={queryClient}>
+          <MemoryRouter initialEntries={[`/rooms/${room.id}`]}>
+            <AppShell roomId={room.id} summaryReady={false}><div>内容</div></AppShell>
+          </MemoryRouter>
+        </QueryClientProvider>,
+      );
+    });
+    for (let index = 0; index < 3; index += 1) {
+      await act(async () => {
+        await Promise.resolve();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+    }
+    expect(vi.mocked(getHomeSummary)).not.toHaveBeenCalled();
+    expect(host.querySelector(".app-rail__rooms")?.textContent).not.toContain("还没有房间");
+    expect(host.querySelector(".app-rail__empty")).toBeNull();
+    expect(host.querySelector(".app-rail__rooms > a")?.textContent).toContain(room.name);
+  });
+
   it("shows a quiet text status pill for a blocked room", async () => {
     vi.mocked(getHomeSummary).mockResolvedValue(homeSummaryPayload(0, [
       { seatId: "seat-1", workState: "blocked", updatedAt: "2026-11-28T12:00:00Z" },

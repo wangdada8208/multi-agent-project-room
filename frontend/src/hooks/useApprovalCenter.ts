@@ -27,6 +27,7 @@ import { useAuthStore } from "../stores/authStore";
 import type { Room } from "../types/chat";
 import { redemptionsKey } from "./room/usePendingRequests";
 import { roomPermissionsKey, roomSeatsKey } from "./room/useRoomData";
+import { scheduleAfterFirstInteraction } from "../lib/deferNonCritical";
 
 export type ApprovalRequestKind = ApprovalActorKind;
 
@@ -199,18 +200,39 @@ export function globalApprovalsWithoutDecisions(
   return { ...approvals, redemptions: remaining, count: remaining.length };
 }
 
-export function useApprovalCenter({ currentRoomId, currentRoomPendingCount, metadataOnly = false }: {
+export function useApprovalCenter({ currentRoomId, currentRoomPendingCount, metadataOnly = false, deferHomeSummaryUntilReady = false, homeSummaryReady = false }: {
   currentRoomId?: string;
   currentRoomPendingCount?: number;
   metadataOnly?: boolean;
+  /** 房间页：外壳房间列表不是房间首屏必需，延后释放（见下）。其他页面不传，保持立即加载。 */
+  deferHomeSummaryUntilReady?: boolean;
+  /** 房间真正可用（可发送）后由外壳传入 true，开始「首次操作或兜底超时」计时。 */
+  homeSummaryReady?: boolean;
 } = {}) {
   const userId = useAuthStore((state) => state.user?.id);
   const feed = useContext(ApprovalCenterFeedContext);
   const useGlobalFeed = !metadataOnly && feed === "global";
+  // Wave 141C 入场瘦身：从首页等页面进房间时 home-summary 已在缓存（30s 新鲜），
+  // 直接复用不重发；冷进房间时把这次列表请求延后到房间可用后的第一次操作，
+  // 兜底由挂载 20 秒定时器释放（防止 WS/解锁迟迟不到场时侧栏一直空着）。
+  const deferSummary = metadataOnly && deferHomeSummaryUntilReady;
+  const [summaryReleased, setSummaryReleased] = useState(!deferSummary);
+  useEffect(() => {
+    if (!deferSummary || summaryReleased) return undefined;
+    const safety = window.setTimeout(() => setSummaryReleased(true), 20_000);
+    if (!homeSummaryReady) {
+      return () => window.clearTimeout(safety);
+    }
+    const handle = scheduleAfterFirstInteraction(() => setSummaryReleased(true), 20_000);
+    return () => {
+      window.clearTimeout(safety);
+      handle.cancel();
+    };
+  }, [deferSummary, homeSummaryReady, summaryReleased]);
   const homeSummaryQuery = useQuery({
     queryKey: ["home-summary"],
     queryFn: getHomeSummary,
-    enabled: metadataOnly,
+    enabled: metadataOnly && summaryReleased,
     staleTime: 30_000,
     refetchInterval: currentRoomId ? false : 30_000,
     refetchIntervalInBackground: false,
@@ -297,9 +319,19 @@ export function useApprovalCenter({ currentRoomId, currentRoomPendingCount, meta
 
   const legacyPending = roomsQuery.isPending || redemptionQueries.some((query) => query.isPending);
   const legacyError = roomsQuery.isError || redemptionQueries.some((query) => query.isError);
+  // 列表是否已真正加载完成：home-summary 被延后释放尚未触发、或仍在加载时为 false。
+  // 左栏据此 suppress「还没有房间」空状态（房间直达时不得误报没有房间）。
+  const roomsReady = useSummary
+    ? homeSummaryQuery.isSuccess
+    : useLegacy
+      ? roomsQuery.isSuccess
+      : useGlobal
+        ? globalApprovalsQuery.isSuccess
+        : false;
 
   return {
     rooms,
+    roomsReady,
     groups,
     totalCount,
     isPending: metadataOnly

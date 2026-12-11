@@ -328,6 +328,7 @@
 .wb-device-list .wb-seat__info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .wb-device-list .wb-seat__info small { display: block; color: var(--text-2); }
 .wb-device-list .wb-seat > .ui-confirm { flex-basis: 100%; }
+.wb-device-stop-undo { display: flex; flex-basis: 100%; flex-wrap: wrap; align-items: center; gap: var(--s-2); padding: var(--s-2) var(--s-3); border-radius: var(--r-md); background: var(--attn-bg); color: var(--text-1); font-size: var(--fs-sm); }
 
 @media (max-width: 1023px) {
   .wb-target,

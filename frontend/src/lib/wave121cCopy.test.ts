@@ -44,7 +44,7 @@ describe("wave121c copy locks", () => {
     expect(recoveryPassedBadge(Date.parse("2026-12-10T10:00:00+08:00"))).toBe("演练通过 · 12 月 10 日");
   });
 
-  it("keeps routines hidden until the 128B channel lands", () => {
-    expect(ROUTINES_ENABLED).toBe(false);
+  it("enables routines now that the 128B channel is live", () => {
+    expect(ROUTINES_ENABLED).toBe(true);
   });
 });
