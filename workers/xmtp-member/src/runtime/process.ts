@@ -40,7 +40,7 @@ async function boundedShutdownCleanup(cleanup: Promise<unknown>, timeoutMs: numb
 export function createMemberShutdown(deps: MemberShutdownDeps): () => Promise<void> {
   return async function stopTimers() {
     if (deps.lease.stopping()) return;
-    try { deps.lease.markStopping(); } catch { /* 单步失败不得中断其余停机清理 */ }
+    deps.lease.markStopping();
     try { deps.emitWorkState("idle", "idle"); } catch { /* 单步失败不得中断其余停机清理 */ }
     clearInterval(deps.expiryTimer);
     clearInterval(deps.historyTimer);
