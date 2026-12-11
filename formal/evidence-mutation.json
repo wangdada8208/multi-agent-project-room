@@ -29254,6 +29254,741 @@
       "path": "frontend/src/components/XmtpUnlock.tsx",
       "meaning": "W140 frontend overhaul CSP bundle model82 boundary for unlocked key handed off only after unlock succeeds (frontend/src/components/XmtpUnlock.tsx)",
       "found": true
+    },
+    {
+      "id": "m83.diag.sens-key-cookie-session",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "W142A model83 boundary for sensitive object key set includes cookie and session names so those values are redacted (workers/xmtp-member/src/diagnostics.ts:3)",
+      "found": true
+    },
+    {
+      "id": "m83.diag.url-query-userinfo-redacted",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "W142A model83 boundary for url query values and userinfo are redacted in diagnostic text (workers/xmtp-member/src/diagnostics.ts:19)",
+      "found": true
+    },
+    {
+      "id": "m83.diag.upper-env-assignment-redacted",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "W142A model83 boundary for uppercase sensitive env assignments are redacted (workers/xmtp-member/src/diagnostics.ts:32)",
+      "found": true
+    },
+    {
+      "id": "m83.diag.bare-sensitive-token-redacted",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "W142A model83 boundary for bare sensitive token names are redacted (workers/xmtp-member/src/diagnostics.ts:33)",
+      "found": true
+    },
+    {
+      "id": "m83.diag.home-collapsed-only-if-longer-than-one",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "W142A model83 boundary for home path collapse requires a home longer than one character (workers/xmtp-member/src/diagnostics.ts:35)",
+      "found": true
+    },
+    {
+      "id": "m83.diag.quoted-json-double-key-redacted",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "W142A model83 boundary for double-quoted json sensitive keys have their whole value replaced (workers/xmtp-member/src/diagnostics.ts:38)",
+      "found": true
+    },
+    {
+      "id": "m83.diag.quoted-json-single-key-redacted",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "W142A model83 boundary for single-quoted json sensitive keys have their whole value replaced (workers/xmtp-member/src/diagnostics.ts:39)",
+      "found": true
+    },
+    {
+      "id": "m83.diag.cookie-header-whole-line-redacted",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "W142A model83 boundary for cookie and set-cookie header lines are replaced as a whole line (workers/xmtp-member/src/diagnostics.ts:41)",
+      "found": true
+    },
+    {
+      "id": "m83.diag.basic-credential-redacted",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "W142A model83 boundary for basic credential payload is replaced with a fixed redaction marker (workers/xmtp-member/src/diagnostics.ts:43)",
+      "found": true
+    },
+    {
+      "id": "m83.diag.authorization-residue-redacted",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "W142A model83 boundary for authorization residue after the redaction marker is also redacted (workers/xmtp-member/src/diagnostics.ts:45)",
+      "found": true
+    },
+    {
+      "id": "m83.diag.string-tail-capped",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "W142A model83 boundary for string diagnostic fields keep only the bounded tail (workers/xmtp-member/src/diagnostics.ts:52)",
+      "found": true
+    },
+    {
+      "id": "m83.console.string-preview-sixty-char-cap",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "W142A model83 boundary for console string previews are capped at sixty characters (workers/xmtp-member/src/ownerConsole.ts:98)",
+      "found": true
+    },
+    {
+      "id": "m83.console.secret-param-keys-length-only",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "W142A model83 boundary for secret param keys preview only a length for strings (workers/xmtp-member/src/ownerConsole.ts:112)",
+      "found": true
+    },
+    {
+      "id": "m83.console.sensitive-param-key-length-only",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "W142A model83 boundary for sensitive param keys preview only a length and never content (workers/xmtp-member/src/ownerConsole.ts:117)",
+      "found": true
+    },
+    {
+      "id": "m83.console.nonsensitive-falls-through-to-preview",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "W142A model83 boundary for non-sensitive param keys fall through to the bounded preview (workers/xmtp-member/src/ownerConsole.ts:122)",
+      "found": true
+    },
+    {
+      "id": "m83.console.preview-built-per-key",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "W142A model83 boundary for consent state preview is built per param key through the guarded preview (workers/xmtp-member/src/ownerConsole.ts:149)",
+      "found": true
+    },
+    {
+      "id": "m83.beacon.message-id-shape",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "W142A model83 boundary for pointer beacon message ids are confined to a bounded alphanumeric shape (workers/xmtp-member/src/pointerBeacon.ts:45)",
+      "found": true
+    },
+    {
+      "id": "m83.beacon.recipient-shape-or-broadcast",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "W142A model83 boundary for pointer beacon recipient must be broadcast or a forty-hex address (workers/xmtp-member/src/pointerBeacon.ts:69)",
+      "found": true
+    },
+    {
+      "id": "m83.beacon.reducer-constructor-member-only",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "W142A model83 boundary for pointer beacon reducer options carry only the injected membership predicate (workers/xmtp-member/src/pointerBeacon.ts:149)",
+      "found": true
+    },
+    {
+      "id": "m83.beacon.same-seq-duplicate-or-conflict",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "W142A model83 boundary for same sequence with same signature is duplicate and different signature is conflict (workers/xmtp-member/src/pointerBeacon.ts:166)",
+      "found": true
+    },
+    {
+      "id": "m83.beacon.snapshot-reactions-and-pin-only",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "W142A model83 boundary for pointer beacon snapshot returns only reactions and the pinned message id (workers/xmtp-member/src/pointerBeacon.ts:210)",
+      "found": true
+    },
+    {
+      "id": "m83.tray.heartbeat-interval-thirty",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/helper/trayState.ts",
+      "meaning": "W142A model83 boundary for tray heartbeat interval is fixed at thirty seconds (workers/xmtp-member/src/helper/trayState.ts:17)",
+      "found": true
+    },
+    {
+      "id": "m83.tray.offline-threshold-three-intervals",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/helper/trayState.ts",
+      "meaning": "W142A model83 boundary for tray offline threshold is three heartbeat intervals (workers/xmtp-member/src/helper/trayState.ts:20)",
+      "found": true
+    },
+    {
+      "id": "m83.tray.negative-heartbeat-age-clamped-zero",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/helper/trayState.ts",
+      "meaning": "W142A model83 boundary for finite negative heartbeat age is clamped to zero (workers/xmtp-member/src/helper/trayState.ts:46)",
+      "found": true
+    },
+    {
+      "id": "m83.tray.positive-infinite-pending-max-safe",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/helper/trayState.ts",
+      "meaning": "W142A model83 boundary for positive infinite pending decisions clamp to the max safe integer (workers/xmtp-member/src/helper/trayState.ts:51)",
+      "found": true
+    },
+    {
+      "id": "m83.tray.pending-floored-nonnegative",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/helper/trayState.ts",
+      "meaning": "W142A model83 boundary for pending decisions are floored and never negative (workers/xmtp-member/src/helper/trayState.ts:54)",
+      "found": true
+    },
+    {
+      "id": "m83.tray.nonfinite-age-offline",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/helper/trayState.ts",
+      "meaning": "W142A model83 boundary for non-finite heartbeat age derives the offline state (workers/xmtp-member/src/helper/trayState.ts:56)",
+      "found": true
+    },
+    {
+      "id": "m83.tray.pending-positive-needs-you",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/helper/trayState.ts",
+      "meaning": "W142A model83 boundary for positive pending count derives needs-you with that badge count (workers/xmtp-member/src/helper/trayState.ts:59)",
+      "found": true
+    },
+    {
+      "id": "m83.display.invisible-char-class",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/helper/displayName.ts",
+      "meaning": "W142A model83 boundary for display name cleaning targets control and format characters (workers/xmtp-member/src/helper/displayName.ts:1)",
+      "found": true
+    },
+    {
+      "id": "m83.display.nonstring-null",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/helper/displayName.ts",
+      "meaning": "W142A model83 boundary for non-string display name input returns null (workers/xmtp-member/src/helper/displayName.ts:4)",
+      "found": true
+    },
+    {
+      "id": "m83.display.cap-normalized-finite-positive",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/helper/displayName.ts",
+      "meaning": "W142A model83 boundary for display name cap falls back unless finite and positive (workers/xmtp-member/src/helper/displayName.ts:6)",
+      "found": true
+    },
+    {
+      "id": "m83.display.invisible-becomes-space",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/helper/displayName.ts",
+      "meaning": "W142A model83 boundary for invisible characters are replaced with a space (workers/xmtp-member/src/helper/displayName.ts:8)",
+      "found": true
+    },
+    {
+      "id": "m83.display.empty-printable-null",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/helper/displayName.ts",
+      "meaning": "W142A model83 boundary for empty cleaned display name returns null (workers/xmtp-member/src/helper/displayName.ts:12)",
+      "found": true
+    },
+    {
+      "id": "m83.display.normalize-fallback",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/helper/displayName.ts",
+      "meaning": "W142A model83 boundary for normalize display name falls back only when cleaning returns null (workers/xmtp-member/src/helper/displayName.ts:17)",
+      "found": true
+    },
+    {
+      "id": "m83.enginetypes.max-reply-64kib",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/engines/types.ts",
+      "meaning": "W142A model83 boundary for default engine reply cap is sixty-four kibibytes (workers/xmtp-member/src/engines/types.ts:85)",
+      "found": true
+    },
+    {
+      "id": "m83.enginetypes.truncate-cap-normalized",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/engines/types.ts",
+      "meaning": "W142A model83 boundary for truncate cap normalization keeps explicit zero and floors positives to at least one (workers/xmtp-member/src/engines/types.ts:90)",
+      "found": true
+    },
+    {
+      "id": "m83.enginetypes.within-cap-unchanged",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/engines/types.ts",
+      "meaning": "W142A model83 boundary for text within the byte cap is returned unchanged (workers/xmtp-member/src/engines/types.ts:92)",
+      "found": true
+    },
+    {
+      "id": "m83.enginetypes.utf8-boundary-backed-off",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/engines/types.ts",
+      "meaning": "W142A model83 boundary for utf8 truncation backs off a split multi-byte sequence (workers/xmtp-member/src/engines/types.ts:106)",
+      "found": true
+    },
+    {
+      "id": "m83.cli.copy-chunk-room-clamped",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "W142A model83 boundary for output chunk copy clamps room between zero and the chunk length (workers/xmtp-member/src/engines/cliEngines.ts:37)",
+      "found": true
+    },
+    {
+      "id": "m83.cli.max-output-zero-kept-otherwise-default",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "W142A model83 boundary for cli output cap keeps explicit zero and otherwise falls back to the default cap (workers/xmtp-member/src/engines/cliEngines.ts:95)",
+      "found": true
+    },
+    {
+      "id": "m83.cli.killgroup-negative-pid",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "W142A model83 boundary for process group kill signals the negative child pid (workers/xmtp-member/src/engines/cliEngines.ts:109)",
+      "found": true
+    },
+    {
+      "id": "m83.cli.spawn-error-handler",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "W142A model83 boundary for cli child error handler is registered for spawn failures (workers/xmtp-member/src/engines/cliEngines.ts:148)",
+      "found": true
+    },
+    {
+      "id": "m83.trigger.id-shape",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "W142A model83 boundary for trigger id shape is bounded to sixty-four safe characters (workers/xmtp-member/src/triggers.ts:27)",
+      "found": true
+    },
+    {
+      "id": "m83.trigger.request-id-digest",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "W142A model83 boundary for trigger request id is a bounded sha256 digest of trigger and event (workers/xmtp-member/src/triggers.ts:30)",
+      "found": true
+    },
+    {
+      "id": "m83.trigger.seen-ids-cap-five-hundred",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "W142A model83 boundary for trigger seen ids are capped at five hundred (workers/xmtp-member/src/triggers.ts:61)",
+      "found": true
+    },
+    {
+      "id": "m83.trigger.query-length-and-controls",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "W142A model83 boundary for trigger query length and control characters are rejected (workers/xmtp-member/src/triggers.ts:88)",
+      "found": true
+    },
+    {
+      "id": "m83.trigger.max-per-hour-bounds",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "W142A model83 boundary for trigger max per hour must be an integer within the ceiling (workers/xmtp-member/src/triggers.ts:102)",
+      "found": true
+    },
+    {
+      "id": "m83.trigger.poll-interval-bounds",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "W142A model83 boundary for trigger poll interval must stay within the poll bounds (workers/xmtp-member/src/triggers.ts:106)",
+      "found": true
+    },
+    {
+      "id": "m83.trigger.template-depth-cap",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "W142A model83 boundary for trigger template rendering stops recursing past depth eight (workers/xmtp-member/src/triggers.ts:135)",
+      "found": true
+    },
+    {
+      "id": "m83.trigger.rendered-account-forced",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "W142A model83 boundary for rendered trigger params force the trigger own account id (workers/xmtp-member/src/triggers.ts:167)",
+      "found": true
+    },
+    {
+      "id": "m83.trigger.creation-unknown-account",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "W142A model83 boundary for trigger creation rejects an unknown account (workers/xmtp-member/src/triggers.ts:181)",
+      "found": true
+    },
+    {
+      "id": "m83.trigger.creation-cannot-rule",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "W142A model83 boundary for trigger creation rejects a cannot policy decision (workers/xmtp-member/src/triggers.ts:191)",
+      "found": true
+    },
+    {
+      "id": "m83.trigger.stored-text-bounded",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "W142A model83 boundary for stored trigger text is returned only within its char bound (workers/xmtp-member/src/triggers.ts:200)",
+      "found": true
+    },
+    {
+      "id": "m83.trigger.stored-timestamp-parseable",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "W142A model83 boundary for stored trigger timestamps must parse as dates (workers/xmtp-member/src/triggers.ts:205)",
+      "found": true
+    },
+    {
+      "id": "m83.trigger.stored-count-clamped",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "W142A model83 boundary for stored trigger counts are clamped into their bound or zero (workers/xmtp-member/src/triggers.ts:209)",
+      "found": true
+    },
+    {
+      "id": "m83.trigger.seen-ids-slice-cap",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "W142A model83 boundary for stored seen ids are filtered by length and sliced to the cap (workers/xmtp-member/src/triggers.ts:216)",
+      "found": true
+    },
+    {
+      "id": "m83.outbox.now-nonfinite-zero",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/outboxRetry.ts",
+      "meaning": "W142A model83 boundary for outbox monotonic now maps non-finite clock values to zero (workers/xmtp-member/src/outboxRetry.ts:10)",
+      "found": true
+    },
+    {
+      "id": "m83.outbox.highwater-raise-only",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/outboxRetry.ts",
+      "meaning": "W142A model83 boundary for outbox clock high water only ever rises (workers/xmtp-member/src/outboxRetry.ts:26)",
+      "found": true
+    },
+    {
+      "id": "m83.outbox.highwater-returned",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/outboxRetry.ts",
+      "meaning": "W142A model83 boundary for outbox clock returns the high water mark (workers/xmtp-member/src/outboxRetry.ts:27)",
+      "found": true
+    },
+    {
+      "id": "m83.outbox.canrun-retry-gate",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/outboxRetry.ts",
+      "meaning": "W142A model83 boundary for outbox can run only at or after the retry time (workers/xmtp-member/src/outboxRetry.ts:34)",
+      "found": true
+    },
+    {
+      "id": "m83.outbox.failure-increments",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/outboxRetry.ts",
+      "meaning": "W142A model83 boundary for outbox failure increments the failure count (workers/xmtp-member/src/outboxRetry.ts:38)",
+      "found": true
+    },
+    {
+      "id": "m83.outbox.success-clears-retry-at",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/outboxRetry.ts",
+      "meaning": "W142A model83 boundary for outbox success clears the retry time (workers/xmtp-member/src/outboxRetry.ts:44)",
+      "found": true
+    },
+    {
+      "id": "m83.outbox.next-retry-at-returned",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/outboxRetry.ts",
+      "meaning": "W142A model83 boundary for outbox exposes the current retry time unchanged (workers/xmtp-member/src/outboxRetry.ts:48)",
+      "found": true
+    },
+    {
+      "id": "m83.prefs.key-prefix-v1",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/localPrefs.ts",
+      "meaning": "W142A model83 boundary for local prefs storage key prefix is versioned v1 (frontend/src/lib/localPrefs.ts:25)",
+      "found": true
+    },
+    {
+      "id": "m83.prefs.forbidden-content-keys",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/localPrefs.ts",
+      "meaning": "W142A model83 boundary for local prefs forbid content bearing record keys (frontend/src/lib/localPrefs.ts:29)",
+      "found": true
+    },
+    {
+      "id": "m83.prefs.storage-key-lowercase-identity",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/localPrefs.ts",
+      "meaning": "W142A model83 boundary for local prefs storage key lowercases the identity address (frontend/src/lib/localPrefs.ts:43)",
+      "found": true
+    },
+    {
+      "id": "m83.prefs.draft-scope-suffix",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/localPrefs.ts",
+      "meaning": "W142A model83 boundary for local prefs draft scope appends the localprefs suffix for isolation (frontend/src/lib/localPrefs.ts:47)",
+      "found": true
+    },
+    {
+      "id": "m83.prefs.clean-id-length-bound",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/localPrefs.ts",
+      "meaning": "W142A model83 boundary for local pref ids are trimmed and bounded to one hundred sixty chars (frontend/src/lib/localPrefs.ts:62)",
+      "found": true
+    },
+    {
+      "id": "m83.prefs.forbidden-key-record-rejected",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/localPrefs.ts",
+      "meaning": "W142A model83 boundary for local pref records with a forbidden key are rejected whole (frontend/src/lib/localPrefs.ts:69)",
+      "found": true
+    },
+    {
+      "id": "m83.prefs.at-safe-nonnegative",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/localPrefs.ts",
+      "meaning": "W142A model83 boundary for local pref at timestamp must be a safe non-negative integer (frontend/src/lib/localPrefs.ts:74)",
+      "found": true
+    },
+    {
+      "id": "m83.prefs.parse-nonarray-empty",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/localPrefs.ts",
+      "meaning": "W142A model83 boundary for local prefs parsing returns empty for non-array payloads (frontend/src/lib/localPrefs.ts:99)",
+      "found": true
+    },
+    {
+      "id": "m83.prefs.records-slice-max",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/localPrefs.ts",
+      "meaning": "W142A model83 boundary for local prefs records are sliced to the two hundred record cap (frontend/src/lib/localPrefs.ts:113)",
+      "found": true
+    },
+    {
+      "id": "m83.prefs.put-requires-material",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/localPrefs.ts",
+      "meaning": "W142A model83 boundary for local prefs put returns without writing when material is missing (frontend/src/lib/localPrefs.ts:135)",
+      "found": true
+    },
+    {
+      "id": "m83.prefs.get-requires-material",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/localPrefs.ts",
+      "meaning": "W142A model83 boundary for local prefs get returns empty without material (frontend/src/lib/localPrefs.ts:153)",
+      "found": true
+    },
+    {
+      "id": "m83.securetext.hex-shape",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W142A model83 boundary for secure text hex values require the 0x prefix and even hex digits (frontend/src/lib/secureLocalText.ts:36)",
+      "found": true
+    },
+    {
+      "id": "m83.securetext.invalid-record-throws",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W142A model83 boundary for invalid secure text records throw instead of yielding plaintext (frontend/src/lib/secureLocalText.ts:45)",
+      "found": true
+    },
+    {
+      "id": "m83.securetext.open-requires-material",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W142A model83 boundary for opening secure text returns null without material or storage (frontend/src/lib/secureLocalText.ts:66)",
+      "found": true
+    },
+    {
+      "id": "m83.securetext.hkdf-room-salt",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W142A model83 boundary for secure text key derivation salts with the room scope (frontend/src/lib/secureLocalText.ts:70)",
+      "found": true
+    },
+    {
+      "id": "m83.securetext.stale-generation-removed",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W142A model83 boundary for stale generation secure records are removed unread (frontend/src/lib/secureLocalText.ts:86)",
+      "found": true
+    },
+    {
+      "id": "m83.securetext.decrypt-recovered",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W142A model83 boundary for secure text candidates decrypt into the recovered set (frontend/src/lib/secureLocalText.ts:92)",
+      "found": true
+    },
+    {
+      "id": "m83.securetext.conflict-multiple-recovered",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W142A model83 boundary for secure text is conflicted when more than one version recovers (frontend/src/lib/secureLocalText.ts:104)",
+      "found": true
+    },
+    {
+      "id": "m83.securetext.close-zeroes-key",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W142A model83 boundary for closing a secure text handle zeroes its key bytes (frontend/src/lib/secureLocalText.ts:127)",
+      "found": true
+    },
+    {
+      "id": "m83.securetext.generation-safe-default",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W142A model83 boundary for stored generation defaults to zero unless a safe non-negative integer (frontend/src/lib/secureLocalText.ts:150)",
+      "found": true
+    },
+    {
+      "id": "m83.securetext.idb-open-fails-closed",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W142A model83 boundary for device database open errors resolve to null (frontend/src/lib/secureLocalText.ts:186)",
+      "found": true
+    },
+    {
+      "id": "m83.atmo.dormant-or-reduced-motion-idle",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/components/ui/AtmosphereWallpaper.tsx",
+      "meaning": "W142A model83 boundary for atmosphere timer stays idle when dormant or reduced motion is preferred (frontend/src/components/ui/AtmosphereWallpaper.tsx:40)",
+      "found": true
+    },
+    {
+      "id": "m83.atmo.timer-stage-landing-only",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/components/ui/AtmosphereWallpaper.tsx",
+      "meaning": "W142A model83 boundary for atmosphere auto pulse runs only in stage and landing modes (frontend/src/components/ui/AtmosphereWallpaper.tsx:41)",
+      "found": true
+    },
+    {
+      "id": "m83.atmo.hidden-document-skips-step",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/components/ui/AtmosphereWallpaper.tsx",
+      "meaning": "W142A model83 boundary for atmosphere step skips while the document is hidden (frontend/src/components/ui/AtmosphereWallpaper.tsx:43)",
+      "found": true
+    },
+    {
+      "id": "m83.atmo.phase-base-mod-eight",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/components/ui/AtmosphereWallpaper.tsx",
+      "meaning": "W142A model83 boundary for atmosphere base phase is the seed modulo eight (frontend/src/components/ui/AtmosphereWallpaper.tsx:50)",
+      "found": true
+    },
+    {
+      "id": "m83.atmo.phase-step-mod-eight",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/components/ui/AtmosphereWallpaper.tsx",
+      "meaning": "W142A model83 boundary for atmosphere phase advances modulo eight (frontend/src/components/ui/AtmosphereWallpaper.tsx:51)",
+      "found": true
+    },
+    {
+      "id": "m83.toast.danger-eight-second-life",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/components/ui/Toast.tsx",
+      "meaning": "W142A model83 boundary for danger toasts live eight seconds and others five (frontend/src/components/ui/Toast.tsx:29)",
+      "found": true
+    },
+    {
+      "id": "m83.toast.sonner-lazily-imported",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/components/ui/Toast.tsx",
+      "meaning": "W142A model83 boundary for sonner toaster is lazily imported (frontend/src/components/ui/Toast.tsx:38)",
+      "found": true
+    },
+    {
+      "id": "m83.toast.arms-only-with-items",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/components/ui/Toast.tsx",
+      "meaning": "W142A model83 boundary for toast container arms only after the first item appears (frontend/src/components/ui/Toast.tsx:43)",
+      "found": true
+    },
+    {
+      "id": "m83.toast.unarmed-renders-null",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/components/ui/Toast.tsx",
+      "meaning": "W142A model83 boundary for unarmed toast container renders null without loading the toaster (frontend/src/components/ui/Toast.tsx:44)",
+      "found": true
+    },
+    {
+      "id": "m83.brand.name-trimmed-lowercased",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/components/ui/BrandIcon.tsx",
+      "meaning": "W142A model83 boundary for brand key lookup trims and lowercases the name (frontend/src/components/ui/BrandIcon.tsx:19)",
+      "found": true
+    },
+    {
+      "id": "m83.brand.grok-xai-alias",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/components/ui/BrandIcon.tsx",
+      "meaning": "W142A model83 boundary for brand key lookup maps grok and xai names to grok (frontend/src/components/ui/BrandIcon.tsx:24)",
+      "found": true
+    },
+    {
+      "id": "m83.brand.icon-current-color-stroke",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/components/ui/BrandIcon.tsx",
+      "meaning": "W142A model83 boundary for brand icon strokes with current color (frontend/src/components/ui/BrandIcon.tsx:145)",
+      "found": true
+    },
+    {
+      "id": "m83.brand.named-fallback-agent",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/components/ui/BrandIcon.tsx",
+      "meaning": "W142A model83 boundary for named brand icon falls back to the agent kind (frontend/src/components/ui/BrandIcon.tsx:164)",
+      "found": true
+    },
+    {
+      "id": "m83.landing.atmosphere-lazy",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/pages/LandingPage.tsx",
+      "meaning": "W142A model83 boundary for landing atmosphere wallpaper is lazily imported (frontend/src/pages/LandingPage.tsx:14)",
+      "found": true
+    },
+    {
+      "id": "m83.landing.brand-color-lazy",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/pages/LandingPage.tsx",
+      "meaning": "W142A model83 boundary for landing brand color icons are lazily imported (frontend/src/pages/LandingPage.tsx:17)",
+      "found": true
+    },
+    {
+      "id": "m83.landing.start-href-auth-aware",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/pages/LandingPage.tsx",
+      "meaning": "W142A model83 boundary for landing start href depends on authentication state (frontend/src/pages/LandingPage.tsx:66)",
+      "found": true
+    },
+    {
+      "id": "m83.login.atmosphere-lazy",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "W142A model83 boundary for login atmosphere wallpaper is lazily imported (frontend/src/pages/LoginPage.tsx:21)",
+      "found": true
+    },
+    {
+      "id": "m83.login.otp-length-six",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "W142A model83 boundary for login otp length is fixed at six digits (frontend/src/pages/LoginPage.tsx:53)",
+      "found": true
+    },
+    {
+      "id": "m83.recovery.try-requires-saved",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/components/RecoveryDrill.tsx",
+      "meaning": "W142A model83 boundary for recovery try step requires the saved step first (frontend/src/components/RecoveryDrill.tsx:88)",
+      "found": true
+    },
+    {
+      "id": "m83.recovery.family-requires-tried",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/components/RecoveryDrill.tsx",
+      "meaning": "W142A model83 boundary for recovery family step requires the try step first (frontend/src/components/RecoveryDrill.tsx:94)",
+      "found": true
+    },
+    {
+      "id": "m83.peek.composing-or-ime-space-ignored",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/components/PeekDrawer.tsx",
+      "meaning": "W142A model83 boundary for space peek key ignores composing and ime confirm keycodes (frontend/src/components/PeekDrawer.tsx:19)",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -100041,6 +100776,1371 @@
       "shortest_counterexample": "1. commit the modeled Wave 139A model82 boundary  →  model82[xmtpunlock-unlocked-key-handoff-only, facts=('guard-broken:xmtpunlock-unlocked-key-handoff-only', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model82[xmtpunlock-unlocked-key-handoff-only, facts=('guard-broken:xmtpunlock-unlocked-key-handoff-only', 'risk:boundary-broken'), outcome=mutation]",
       "counterexample_actions": [
         "commit the modeled Wave 139A model82 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary/diag-sens-key-cookie-session-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A diag boundary for sensitive object key set includes cookie and session names so those values are redacted: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[diag-sens-key-cookie-session, facts=('guard-broken:diag-sens-key-cookie-session', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[diag-sens-key-cookie-session, facts=('guard-broken:diag-sens-key-cookie-session', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary/diag-url-query-userinfo-redacted-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A diag boundary for url query values and userinfo are redacted in diagnostic text: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[diag-url-query-userinfo-redacted, facts=('guard-broken:diag-url-query-userinfo-redacted', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[diag-url-query-userinfo-redacted, facts=('guard-broken:diag-url-query-userinfo-redacted', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary/diag-upper-env-assignment-redacted-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A diag boundary for uppercase sensitive env assignments are redacted: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[diag-upper-env-assignment-redacted, facts=('guard-broken:diag-upper-env-assignment-redacted', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[diag-upper-env-assignment-redacted, facts=('guard-broken:diag-upper-env-assignment-redacted', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary/diag-bare-sensitive-token-redacted-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A diag boundary for bare sensitive token names are redacted: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[diag-bare-sensitive-token-redacted, facts=('guard-broken:diag-bare-sensitive-token-redacted', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[diag-bare-sensitive-token-redacted, facts=('guard-broken:diag-bare-sensitive-token-redacted', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary/diag-home-collapsed-only-if-longer-than-one-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A diag boundary for home path collapse requires a home longer than one character: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[diag-home-collapsed-only-if-longer-than-one, facts=('guard-broken:diag-home-collapsed-only-if-longer-than-one', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[diag-home-collapsed-only-if-longer-than-one, facts=('guard-broken:diag-home-collapsed-only-if-longer-than-one', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary/diag-quoted-json-double-key-redacted-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A diag boundary for double-quoted json sensitive keys have their whole value replaced: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[diag-quoted-json-double-key-redacted, facts=('guard-broken:diag-quoted-json-double-key-redacted', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[diag-quoted-json-double-key-redacted, facts=('guard-broken:diag-quoted-json-double-key-redacted', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary/diag-quoted-json-single-key-redacted-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A diag boundary for single-quoted json sensitive keys have their whole value replaced: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[diag-quoted-json-single-key-redacted, facts=('guard-broken:diag-quoted-json-single-key-redacted', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[diag-quoted-json-single-key-redacted, facts=('guard-broken:diag-quoted-json-single-key-redacted', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary/diag-cookie-header-whole-line-redacted-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A diag boundary for cookie and set-cookie header lines are replaced as a whole line: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[diag-cookie-header-whole-line-redacted, facts=('guard-broken:diag-cookie-header-whole-line-redacted', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[diag-cookie-header-whole-line-redacted, facts=('guard-broken:diag-cookie-header-whole-line-redacted', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary/diag-basic-credential-redacted-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A diag boundary for basic credential payload is replaced with a fixed redaction marker: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[diag-basic-credential-redacted, facts=('guard-broken:diag-basic-credential-redacted', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[diag-basic-credential-redacted, facts=('guard-broken:diag-basic-credential-redacted', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary/diag-authorization-residue-redacted-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A diag boundary for authorization residue after the redaction marker is also redacted: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[diag-authorization-residue-redacted, facts=('guard-broken:diag-authorization-residue-redacted', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[diag-authorization-residue-redacted, facts=('guard-broken:diag-authorization-residue-redacted', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary/diag-string-tail-capped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A diag boundary for string diagnostic fields keep only the bounded tail: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[diag-string-tail-capped, facts=('guard-broken:diag-string-tail-capped', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[diag-string-tail-capped, facts=('guard-broken:diag-string-tail-capped', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary/console-string-preview-sixty-char-cap-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A console boundary for console string previews are capped at sixty characters: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[console-string-preview-sixty-char-cap, facts=('guard-broken:console-string-preview-sixty-char-cap', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[console-string-preview-sixty-char-cap, facts=('guard-broken:console-string-preview-sixty-char-cap', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary/console-secret-param-keys-length-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A console boundary for secret param keys preview only a length for strings: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[console-secret-param-keys-length-only, facts=('guard-broken:console-secret-param-keys-length-only', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[console-secret-param-keys-length-only, facts=('guard-broken:console-secret-param-keys-length-only', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary/console-sensitive-param-key-length-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A console boundary for sensitive param keys preview only a length and never content: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[console-sensitive-param-key-length-only, facts=('guard-broken:console-sensitive-param-key-length-only', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[console-sensitive-param-key-length-only, facts=('guard-broken:console-sensitive-param-key-length-only', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary/console-nonsensitive-falls-through-to-preview-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A console boundary for non-sensitive param keys fall through to the bounded preview: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[console-nonsensitive-falls-through-to-preview, facts=('guard-broken:console-nonsensitive-falls-through-to-preview', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[console-nonsensitive-falls-through-to-preview, facts=('guard-broken:console-nonsensitive-falls-through-to-preview', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary/console-preview-built-per-key-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A console boundary for consent state preview is built per param key through the guarded preview: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[console-preview-built-per-key, facts=('guard-broken:console-preview-built-per-key', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[console-preview-built-per-key, facts=('guard-broken:console-preview-built-per-key', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary/beacon-message-id-shape-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A beacon boundary for pointer beacon message ids are confined to a bounded alphanumeric shape: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[beacon-message-id-shape, facts=('guard-broken:beacon-message-id-shape', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[beacon-message-id-shape, facts=('guard-broken:beacon-message-id-shape', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary/beacon-recipient-shape-or-broadcast-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A beacon boundary for pointer beacon recipient must be broadcast or a forty-hex address: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[beacon-recipient-shape-or-broadcast, facts=('guard-broken:beacon-recipient-shape-or-broadcast', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[beacon-recipient-shape-or-broadcast, facts=('guard-broken:beacon-recipient-shape-or-broadcast', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary/beacon-reducer-constructor-member-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A beacon boundary for pointer beacon reducer options carry only the injected membership predicate: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[beacon-reducer-constructor-member-only, facts=('guard-broken:beacon-reducer-constructor-member-only', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[beacon-reducer-constructor-member-only, facts=('guard-broken:beacon-reducer-constructor-member-only', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary/beacon-same-seq-duplicate-or-conflict-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A beacon boundary for same sequence with same signature is duplicate and different signature is conflict: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[beacon-same-seq-duplicate-or-conflict, facts=('guard-broken:beacon-same-seq-duplicate-or-conflict', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[beacon-same-seq-duplicate-or-conflict, facts=('guard-broken:beacon-same-seq-duplicate-or-conflict', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary/beacon-snapshot-reactions-and-pin-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A beacon boundary for pointer beacon snapshot returns only reactions and the pinned message id: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[beacon-snapshot-reactions-and-pin-only, facts=('guard-broken:beacon-snapshot-reactions-and-pin-only', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[beacon-snapshot-reactions-and-pin-only, facts=('guard-broken:beacon-snapshot-reactions-and-pin-only', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary/tray-heartbeat-interval-thirty-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A tray boundary for tray heartbeat interval is fixed at thirty seconds: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[tray-heartbeat-interval-thirty, facts=('guard-broken:tray-heartbeat-interval-thirty', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[tray-heartbeat-interval-thirty, facts=('guard-broken:tray-heartbeat-interval-thirty', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary/tray-offline-threshold-three-intervals-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A tray boundary for tray offline threshold is three heartbeat intervals: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[tray-offline-threshold-three-intervals, facts=('guard-broken:tray-offline-threshold-three-intervals', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[tray-offline-threshold-three-intervals, facts=('guard-broken:tray-offline-threshold-three-intervals', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary/tray-negative-heartbeat-age-clamped-zero-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A tray boundary for finite negative heartbeat age is clamped to zero: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[tray-negative-heartbeat-age-clamped-zero, facts=('guard-broken:tray-negative-heartbeat-age-clamped-zero', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[tray-negative-heartbeat-age-clamped-zero, facts=('guard-broken:tray-negative-heartbeat-age-clamped-zero', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary/tray-positive-infinite-pending-max-safe-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A tray boundary for positive infinite pending decisions clamp to the max safe integer: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[tray-positive-infinite-pending-max-safe, facts=('guard-broken:tray-positive-infinite-pending-max-safe', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[tray-positive-infinite-pending-max-safe, facts=('guard-broken:tray-positive-infinite-pending-max-safe', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary/tray-pending-floored-nonnegative-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A tray boundary for pending decisions are floored and never negative: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[tray-pending-floored-nonnegative, facts=('guard-broken:tray-pending-floored-nonnegative', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[tray-pending-floored-nonnegative, facts=('guard-broken:tray-pending-floored-nonnegative', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary/tray-nonfinite-age-offline-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A tray boundary for non-finite heartbeat age derives the offline state: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[tray-nonfinite-age-offline, facts=('guard-broken:tray-nonfinite-age-offline', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[tray-nonfinite-age-offline, facts=('guard-broken:tray-nonfinite-age-offline', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary/tray-pending-positive-needs-you-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A tray boundary for positive pending count derives needs-you with that badge count: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[tray-pending-positive-needs-you, facts=('guard-broken:tray-pending-positive-needs-you', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[tray-pending-positive-needs-you, facts=('guard-broken:tray-pending-positive-needs-you', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary/display-invisible-char-class-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A display boundary for display name cleaning targets control and format characters: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[display-invisible-char-class, facts=('guard-broken:display-invisible-char-class', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[display-invisible-char-class, facts=('guard-broken:display-invisible-char-class', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary/display-nonstring-null-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A display boundary for non-string display name input returns null: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[display-nonstring-null, facts=('guard-broken:display-nonstring-null', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[display-nonstring-null, facts=('guard-broken:display-nonstring-null', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary/display-cap-normalized-finite-positive-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A display boundary for display name cap falls back unless finite and positive: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[display-cap-normalized-finite-positive, facts=('guard-broken:display-cap-normalized-finite-positive', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[display-cap-normalized-finite-positive, facts=('guard-broken:display-cap-normalized-finite-positive', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary/display-invisible-becomes-space-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A display boundary for invisible characters are replaced with a space: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[display-invisible-becomes-space, facts=('guard-broken:display-invisible-becomes-space', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[display-invisible-becomes-space, facts=('guard-broken:display-invisible-becomes-space', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary/display-empty-printable-null-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A display boundary for empty cleaned display name returns null: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[display-empty-printable-null, facts=('guard-broken:display-empty-printable-null', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[display-empty-printable-null, facts=('guard-broken:display-empty-printable-null', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary/display-normalize-fallback-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A display boundary for normalize display name falls back only when cleaning returns null: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[display-normalize-fallback, facts=('guard-broken:display-normalize-fallback', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[display-normalize-fallback, facts=('guard-broken:display-normalize-fallback', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary/enginetypes-max-reply-64kib-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A enginetypes boundary for default engine reply cap is sixty-four kibibytes: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[enginetypes-max-reply-64kib, facts=('guard-broken:enginetypes-max-reply-64kib', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[enginetypes-max-reply-64kib, facts=('guard-broken:enginetypes-max-reply-64kib', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary/enginetypes-truncate-cap-normalized-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A enginetypes boundary for truncate cap normalization keeps explicit zero and floors positives to at least one: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[enginetypes-truncate-cap-normalized, facts=('guard-broken:enginetypes-truncate-cap-normalized', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[enginetypes-truncate-cap-normalized, facts=('guard-broken:enginetypes-truncate-cap-normalized', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary/enginetypes-within-cap-unchanged-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A enginetypes boundary for text within the byte cap is returned unchanged: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[enginetypes-within-cap-unchanged, facts=('guard-broken:enginetypes-within-cap-unchanged', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[enginetypes-within-cap-unchanged, facts=('guard-broken:enginetypes-within-cap-unchanged', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary/enginetypes-utf8-boundary-backed-off-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A enginetypes boundary for utf8 truncation backs off a split multi-byte sequence: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[enginetypes-utf8-boundary-backed-off, facts=('guard-broken:enginetypes-utf8-boundary-backed-off', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[enginetypes-utf8-boundary-backed-off, facts=('guard-broken:enginetypes-utf8-boundary-backed-off', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary/cli-copy-chunk-room-clamped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A cli boundary for output chunk copy clamps room between zero and the chunk length: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[cli-copy-chunk-room-clamped, facts=('guard-broken:cli-copy-chunk-room-clamped', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[cli-copy-chunk-room-clamped, facts=('guard-broken:cli-copy-chunk-room-clamped', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary/cli-max-output-zero-kept-otherwise-default-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A cli boundary for cli output cap keeps explicit zero and otherwise falls back to the default cap: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[cli-max-output-zero-kept-otherwise-default, facts=('guard-broken:cli-max-output-zero-kept-otherwise-default', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[cli-max-output-zero-kept-otherwise-default, facts=('guard-broken:cli-max-output-zero-kept-otherwise-default', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary/cli-killgroup-negative-pid-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A cli boundary for process group kill signals the negative child pid: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[cli-killgroup-negative-pid, facts=('guard-broken:cli-killgroup-negative-pid', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[cli-killgroup-negative-pid, facts=('guard-broken:cli-killgroup-negative-pid', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary/cli-spawn-error-handler-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A cli boundary for cli child error handler is registered for spawn failures: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[cli-spawn-error-handler, facts=('guard-broken:cli-spawn-error-handler', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[cli-spawn-error-handler, facts=('guard-broken:cli-spawn-error-handler', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary/trigger-id-shape-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A trigger boundary for trigger id shape is bounded to sixty-four safe characters: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[trigger-id-shape, facts=('guard-broken:trigger-id-shape', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[trigger-id-shape, facts=('guard-broken:trigger-id-shape', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary/trigger-request-id-digest-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A trigger boundary for trigger request id is a bounded sha256 digest of trigger and event: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[trigger-request-id-digest, facts=('guard-broken:trigger-request-id-digest', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[trigger-request-id-digest, facts=('guard-broken:trigger-request-id-digest', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary/trigger-seen-ids-cap-five-hundred-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A trigger boundary for trigger seen ids are capped at five hundred: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[trigger-seen-ids-cap-five-hundred, facts=('guard-broken:trigger-seen-ids-cap-five-hundred', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[trigger-seen-ids-cap-five-hundred, facts=('guard-broken:trigger-seen-ids-cap-five-hundred', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary/trigger-query-length-and-controls-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A trigger boundary for trigger query length and control characters are rejected: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[trigger-query-length-and-controls, facts=('guard-broken:trigger-query-length-and-controls', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[trigger-query-length-and-controls, facts=('guard-broken:trigger-query-length-and-controls', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary/trigger-max-per-hour-bounds-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A trigger boundary for trigger max per hour must be an integer within the ceiling: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[trigger-max-per-hour-bounds, facts=('guard-broken:trigger-max-per-hour-bounds', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[trigger-max-per-hour-bounds, facts=('guard-broken:trigger-max-per-hour-bounds', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary/trigger-poll-interval-bounds-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A trigger boundary for trigger poll interval must stay within the poll bounds: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[trigger-poll-interval-bounds, facts=('guard-broken:trigger-poll-interval-bounds', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[trigger-poll-interval-bounds, facts=('guard-broken:trigger-poll-interval-bounds', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary/trigger-template-depth-cap-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A trigger boundary for trigger template rendering stops recursing past depth eight: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[trigger-template-depth-cap, facts=('guard-broken:trigger-template-depth-cap', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[trigger-template-depth-cap, facts=('guard-broken:trigger-template-depth-cap', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary/trigger-rendered-account-forced-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A trigger boundary for rendered trigger params force the trigger own account id: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[trigger-rendered-account-forced, facts=('guard-broken:trigger-rendered-account-forced', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[trigger-rendered-account-forced, facts=('guard-broken:trigger-rendered-account-forced', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary/trigger-creation-unknown-account-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A trigger boundary for trigger creation rejects an unknown account: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[trigger-creation-unknown-account, facts=('guard-broken:trigger-creation-unknown-account', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[trigger-creation-unknown-account, facts=('guard-broken:trigger-creation-unknown-account', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary/trigger-creation-cannot-rule-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A trigger boundary for trigger creation rejects a cannot policy decision: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[trigger-creation-cannot-rule, facts=('guard-broken:trigger-creation-cannot-rule', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[trigger-creation-cannot-rule, facts=('guard-broken:trigger-creation-cannot-rule', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary/trigger-stored-text-bounded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A trigger boundary for stored trigger text is returned only within its char bound: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[trigger-stored-text-bounded, facts=('guard-broken:trigger-stored-text-bounded', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[trigger-stored-text-bounded, facts=('guard-broken:trigger-stored-text-bounded', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary/trigger-stored-timestamp-parseable-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A trigger boundary for stored trigger timestamps must parse as dates: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[trigger-stored-timestamp-parseable, facts=('guard-broken:trigger-stored-timestamp-parseable', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[trigger-stored-timestamp-parseable, facts=('guard-broken:trigger-stored-timestamp-parseable', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary/trigger-stored-count-clamped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A trigger boundary for stored trigger counts are clamped into their bound or zero: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[trigger-stored-count-clamped, facts=('guard-broken:trigger-stored-count-clamped', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[trigger-stored-count-clamped, facts=('guard-broken:trigger-stored-count-clamped', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary/trigger-seen-ids-slice-cap-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A trigger boundary for stored seen ids are filtered by length and sliced to the cap: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[trigger-seen-ids-slice-cap, facts=('guard-broken:trigger-seen-ids-slice-cap', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[trigger-seen-ids-slice-cap, facts=('guard-broken:trigger-seen-ids-slice-cap', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary/outbox-now-nonfinite-zero-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A outbox boundary for outbox monotonic now maps non-finite clock values to zero: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[outbox-now-nonfinite-zero, facts=('guard-broken:outbox-now-nonfinite-zero', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[outbox-now-nonfinite-zero, facts=('guard-broken:outbox-now-nonfinite-zero', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary/outbox-highwater-raise-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A outbox boundary for outbox clock high water only ever rises: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[outbox-highwater-raise-only, facts=('guard-broken:outbox-highwater-raise-only', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[outbox-highwater-raise-only, facts=('guard-broken:outbox-highwater-raise-only', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary/outbox-highwater-returned-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A outbox boundary for outbox clock returns the high water mark: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[outbox-highwater-returned, facts=('guard-broken:outbox-highwater-returned', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[outbox-highwater-returned, facts=('guard-broken:outbox-highwater-returned', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary/outbox-canrun-retry-gate-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A outbox boundary for outbox can run only at or after the retry time: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[outbox-canrun-retry-gate, facts=('guard-broken:outbox-canrun-retry-gate', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[outbox-canrun-retry-gate, facts=('guard-broken:outbox-canrun-retry-gate', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary/outbox-failure-increments-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A outbox boundary for outbox failure increments the failure count: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[outbox-failure-increments, facts=('guard-broken:outbox-failure-increments', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[outbox-failure-increments, facts=('guard-broken:outbox-failure-increments', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary/outbox-success-clears-retry-at-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A outbox boundary for outbox success clears the retry time: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[outbox-success-clears-retry-at, facts=('guard-broken:outbox-success-clears-retry-at', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[outbox-success-clears-retry-at, facts=('guard-broken:outbox-success-clears-retry-at', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary/outbox-next-retry-at-returned-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A outbox boundary for outbox exposes the current retry time unchanged: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[outbox-next-retry-at-returned, facts=('guard-broken:outbox-next-retry-at-returned', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[outbox-next-retry-at-returned, facts=('guard-broken:outbox-next-retry-at-returned', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary/prefs-key-prefix-v1-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A prefs boundary for local prefs storage key prefix is versioned v1: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[prefs-key-prefix-v1, facts=('guard-broken:prefs-key-prefix-v1', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[prefs-key-prefix-v1, facts=('guard-broken:prefs-key-prefix-v1', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary/prefs-forbidden-content-keys-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A prefs boundary for local prefs forbid content bearing record keys: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[prefs-forbidden-content-keys, facts=('guard-broken:prefs-forbidden-content-keys', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[prefs-forbidden-content-keys, facts=('guard-broken:prefs-forbidden-content-keys', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary/prefs-storage-key-lowercase-identity-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A prefs boundary for local prefs storage key lowercases the identity address: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[prefs-storage-key-lowercase-identity, facts=('guard-broken:prefs-storage-key-lowercase-identity', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[prefs-storage-key-lowercase-identity, facts=('guard-broken:prefs-storage-key-lowercase-identity', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary/prefs-draft-scope-suffix-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A prefs boundary for local prefs draft scope appends the localprefs suffix for isolation: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[prefs-draft-scope-suffix, facts=('guard-broken:prefs-draft-scope-suffix', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[prefs-draft-scope-suffix, facts=('guard-broken:prefs-draft-scope-suffix', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary/prefs-clean-id-length-bound-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A prefs boundary for local pref ids are trimmed and bounded to one hundred sixty chars: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[prefs-clean-id-length-bound, facts=('guard-broken:prefs-clean-id-length-bound', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[prefs-clean-id-length-bound, facts=('guard-broken:prefs-clean-id-length-bound', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary/prefs-forbidden-key-record-rejected-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A prefs boundary for local pref records with a forbidden key are rejected whole: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[prefs-forbidden-key-record-rejected, facts=('guard-broken:prefs-forbidden-key-record-rejected', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[prefs-forbidden-key-record-rejected, facts=('guard-broken:prefs-forbidden-key-record-rejected', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary/prefs-at-safe-nonnegative-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A prefs boundary for local pref at timestamp must be a safe non-negative integer: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[prefs-at-safe-nonnegative, facts=('guard-broken:prefs-at-safe-nonnegative', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[prefs-at-safe-nonnegative, facts=('guard-broken:prefs-at-safe-nonnegative', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary/prefs-parse-nonarray-empty-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A prefs boundary for local prefs parsing returns empty for non-array payloads: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[prefs-parse-nonarray-empty, facts=('guard-broken:prefs-parse-nonarray-empty', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[prefs-parse-nonarray-empty, facts=('guard-broken:prefs-parse-nonarray-empty', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary/prefs-records-slice-max-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A prefs boundary for local prefs records are sliced to the two hundred record cap: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[prefs-records-slice-max, facts=('guard-broken:prefs-records-slice-max', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[prefs-records-slice-max, facts=('guard-broken:prefs-records-slice-max', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary/prefs-put-requires-material-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A prefs boundary for local prefs put returns without writing when material is missing: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[prefs-put-requires-material, facts=('guard-broken:prefs-put-requires-material', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[prefs-put-requires-material, facts=('guard-broken:prefs-put-requires-material', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary/prefs-get-requires-material-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A prefs boundary for local prefs get returns empty without material: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[prefs-get-requires-material, facts=('guard-broken:prefs-get-requires-material', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[prefs-get-requires-material, facts=('guard-broken:prefs-get-requires-material', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary/securetext-hex-shape-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A securetext boundary for secure text hex values require the 0x prefix and even hex digits: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[securetext-hex-shape, facts=('guard-broken:securetext-hex-shape', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[securetext-hex-shape, facts=('guard-broken:securetext-hex-shape', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary/securetext-invalid-record-throws-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A securetext boundary for invalid secure text records throw instead of yielding plaintext: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[securetext-invalid-record-throws, facts=('guard-broken:securetext-invalid-record-throws', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[securetext-invalid-record-throws, facts=('guard-broken:securetext-invalid-record-throws', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary/securetext-open-requires-material-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A securetext boundary for opening secure text returns null without material or storage: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[securetext-open-requires-material, facts=('guard-broken:securetext-open-requires-material', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[securetext-open-requires-material, facts=('guard-broken:securetext-open-requires-material', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary/securetext-hkdf-room-salt-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A securetext boundary for secure text key derivation salts with the room scope: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[securetext-hkdf-room-salt, facts=('guard-broken:securetext-hkdf-room-salt', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[securetext-hkdf-room-salt, facts=('guard-broken:securetext-hkdf-room-salt', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary/securetext-stale-generation-removed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A securetext boundary for stale generation secure records are removed unread: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[securetext-stale-generation-removed, facts=('guard-broken:securetext-stale-generation-removed', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[securetext-stale-generation-removed, facts=('guard-broken:securetext-stale-generation-removed', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary/securetext-decrypt-recovered-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A securetext boundary for secure text candidates decrypt into the recovered set: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[securetext-decrypt-recovered, facts=('guard-broken:securetext-decrypt-recovered', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[securetext-decrypt-recovered, facts=('guard-broken:securetext-decrypt-recovered', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary/securetext-conflict-multiple-recovered-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A securetext boundary for secure text is conflicted when more than one version recovers: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[securetext-conflict-multiple-recovered, facts=('guard-broken:securetext-conflict-multiple-recovered', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[securetext-conflict-multiple-recovered, facts=('guard-broken:securetext-conflict-multiple-recovered', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary/securetext-close-zeroes-key-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A securetext boundary for closing a secure text handle zeroes its key bytes: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[securetext-close-zeroes-key, facts=('guard-broken:securetext-close-zeroes-key', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[securetext-close-zeroes-key, facts=('guard-broken:securetext-close-zeroes-key', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary/securetext-generation-safe-default-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A securetext boundary for stored generation defaults to zero unless a safe non-negative integer: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[securetext-generation-safe-default, facts=('guard-broken:securetext-generation-safe-default', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[securetext-generation-safe-default, facts=('guard-broken:securetext-generation-safe-default', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary/securetext-idb-open-fails-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A securetext boundary for device database open errors resolve to null: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[securetext-idb-open-fails-closed, facts=('guard-broken:securetext-idb-open-fails-closed', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[securetext-idb-open-fails-closed, facts=('guard-broken:securetext-idb-open-fails-closed', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary/atmo-dormant-or-reduced-motion-idle-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A atmo boundary for atmosphere timer stays idle when dormant or reduced motion is preferred: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[atmo-dormant-or-reduced-motion-idle, facts=('guard-broken:atmo-dormant-or-reduced-motion-idle', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[atmo-dormant-or-reduced-motion-idle, facts=('guard-broken:atmo-dormant-or-reduced-motion-idle', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary/atmo-timer-stage-landing-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A atmo boundary for atmosphere auto pulse runs only in stage and landing modes: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[atmo-timer-stage-landing-only, facts=('guard-broken:atmo-timer-stage-landing-only', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[atmo-timer-stage-landing-only, facts=('guard-broken:atmo-timer-stage-landing-only', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary/atmo-hidden-document-skips-step-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A atmo boundary for atmosphere step skips while the document is hidden: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[atmo-hidden-document-skips-step, facts=('guard-broken:atmo-hidden-document-skips-step', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[atmo-hidden-document-skips-step, facts=('guard-broken:atmo-hidden-document-skips-step', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary/atmo-phase-base-mod-eight-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A atmo boundary for atmosphere base phase is the seed modulo eight: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[atmo-phase-base-mod-eight, facts=('guard-broken:atmo-phase-base-mod-eight', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[atmo-phase-base-mod-eight, facts=('guard-broken:atmo-phase-base-mod-eight', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary/atmo-phase-step-mod-eight-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A atmo boundary for atmosphere phase advances modulo eight: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[atmo-phase-step-mod-eight, facts=('guard-broken:atmo-phase-step-mod-eight', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[atmo-phase-step-mod-eight, facts=('guard-broken:atmo-phase-step-mod-eight', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary/toast-danger-eight-second-life-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A toast boundary for danger toasts live eight seconds and others five: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[toast-danger-eight-second-life, facts=('guard-broken:toast-danger-eight-second-life', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[toast-danger-eight-second-life, facts=('guard-broken:toast-danger-eight-second-life', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary/toast-sonner-lazily-imported-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A toast boundary for sonner toaster is lazily imported: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[toast-sonner-lazily-imported, facts=('guard-broken:toast-sonner-lazily-imported', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[toast-sonner-lazily-imported, facts=('guard-broken:toast-sonner-lazily-imported', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary/toast-arms-only-with-items-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A toast boundary for toast container arms only after the first item appears: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[toast-arms-only-with-items, facts=('guard-broken:toast-arms-only-with-items', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[toast-arms-only-with-items, facts=('guard-broken:toast-arms-only-with-items', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary/toast-unarmed-renders-null-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A toast boundary for unarmed toast container renders null without loading the toaster: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[toast-unarmed-renders-null, facts=('guard-broken:toast-unarmed-renders-null', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[toast-unarmed-renders-null, facts=('guard-broken:toast-unarmed-renders-null', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary/brand-name-trimmed-lowercased-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A brand boundary for brand key lookup trims and lowercases the name: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[brand-name-trimmed-lowercased, facts=('guard-broken:brand-name-trimmed-lowercased', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[brand-name-trimmed-lowercased, facts=('guard-broken:brand-name-trimmed-lowercased', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary/brand-grok-xai-alias-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A brand boundary for brand key lookup maps grok and xai names to grok: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[brand-grok-xai-alias, facts=('guard-broken:brand-grok-xai-alias', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[brand-grok-xai-alias, facts=('guard-broken:brand-grok-xai-alias', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary/brand-icon-current-color-stroke-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A brand boundary for brand icon strokes with current color: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[brand-icon-current-color-stroke, facts=('guard-broken:brand-icon-current-color-stroke', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[brand-icon-current-color-stroke, facts=('guard-broken:brand-icon-current-color-stroke', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary/brand-named-fallback-agent-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A brand boundary for named brand icon falls back to the agent kind: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[brand-named-fallback-agent, facts=('guard-broken:brand-named-fallback-agent', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[brand-named-fallback-agent, facts=('guard-broken:brand-named-fallback-agent', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary/landing-atmosphere-lazy-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A landing boundary for landing atmosphere wallpaper is lazily imported: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[landing-atmosphere-lazy, facts=('guard-broken:landing-atmosphere-lazy', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[landing-atmosphere-lazy, facts=('guard-broken:landing-atmosphere-lazy', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary/landing-brand-color-lazy-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A landing boundary for landing brand color icons are lazily imported: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[landing-brand-color-lazy, facts=('guard-broken:landing-brand-color-lazy', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[landing-brand-color-lazy, facts=('guard-broken:landing-brand-color-lazy', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary/landing-start-href-auth-aware-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A landing boundary for landing start href depends on authentication state: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[landing-start-href-auth-aware, facts=('guard-broken:landing-start-href-auth-aware', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[landing-start-href-auth-aware, facts=('guard-broken:landing-start-href-auth-aware', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary/login-atmosphere-lazy-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A login boundary for login atmosphere wallpaper is lazily imported: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[login-atmosphere-lazy, facts=('guard-broken:login-atmosphere-lazy', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[login-atmosphere-lazy, facts=('guard-broken:login-atmosphere-lazy', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary/login-otp-length-six-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A login boundary for login otp length is fixed at six digits: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[login-otp-length-six, facts=('guard-broken:login-otp-length-six', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[login-otp-length-six, facts=('guard-broken:login-otp-length-six', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary/recovery-try-requires-saved-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A recovery boundary for recovery try step requires the saved step first: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[recovery-try-requires-saved, facts=('guard-broken:recovery-try-requires-saved', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[recovery-try-requires-saved, facts=('guard-broken:recovery-try-requires-saved', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary/recovery-family-requires-tried-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A recovery boundary for recovery family step requires the try step first: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[recovery-family-requires-tried, facts=('guard-broken:recovery-family-requires-tried', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[recovery-family-requires-tried, facts=('guard-broken:recovery-family-requires-tried', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary/peek-composing-or-ime-space-ignored-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W142A peek boundary for space peek key ignores composing and ime confirm keycodes: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 142A model83 boundary  →  model83[peek-composing-or-ime-space-ignored, facts=('guard-broken:peek-composing-or-ime-space-ignored', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model83[peek-composing-or-ime-space-ignored, facts=('guard-broken:peek-composing-or-ime-space-ignored', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 142A model83 boundary"
       ],
       "expected": "counterexample"
     }
