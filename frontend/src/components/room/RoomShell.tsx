@@ -3,9 +3,11 @@ import { AppShell } from "../layout/AppShell";
 import "./RoomShell.css";
 import "./RoomPaper.css";
 
-export function RoomShell({ roomId, pendingCount, header, checklist, search, messages, status, composer, decisionDock, inspector, mobileDeck, searchOpen, atmosphere }: {
+export function RoomShell({ roomId, pendingCount, shellReady, header, checklist, search, messages, status, composer, decisionDock, inspector, mobileDeck, searchOpen, atmosphere }: {
   roomId: string;
   pendingCount: number;
+  /** 房间可用（可发送）后为 true：外壳房间列表延后到此之后的首次操作再请求。 */
+  shellReady?: boolean;
   header: ReactNode;
   checklist?: { id: string; open: boolean; drawer: boolean; content: ReactNode; close: () => void };
   search?: ReactNode;
@@ -58,7 +60,7 @@ export function RoomShell({ roomId, pendingCount, header, checklist, search, mes
     return () => window.cancelAnimationFrame(frame);
   }, [drawerOpen]);
 
-  return <AppShell roomId={roomId} pending={pendingCount}>
+  return <AppShell roomId={roomId} pending={pendingCount} summaryReady={shellReady ?? false}>
     <div className="wb-room wb-paper-room" data-glisse-backdrop="">
       {atmosphere}
       <div className="wb-room-body">

@@ -16,12 +16,14 @@ export interface ShellRoom {
 
 interface ShellSidebarProps {
   rooms: ShellRoom[]; paletteOpen: boolean; usesCommandKey: boolean;
+  /** 房间列表是否已真正加载完成；未就绪（延后/加载中）时绝不显示「还没有房间」空状态。 */
+  roomsReady?: boolean;
   onOpenPalette: (button: HTMLButtonElement) => void; onNavigate?: () => void;
   navigation: ReactNode; renderRoomLink: (room: Room, children: ReactNode) => ReactNode; account: ReactNode;
 }
 
 export function ShellSidebar({
-  rooms, paletteOpen, usesCommandKey, onOpenPalette, onNavigate, navigation, renderRoomLink, account,
+  rooms, paletteOpen, usesCommandKey, onOpenPalette, onNavigate, navigation, renderRoomLink, account, roomsReady = true,
 }: ShellSidebarProps) {
   function closeOnLink(event: MouseEvent<HTMLElement>) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return;
@@ -55,7 +57,7 @@ export function ShellSidebar({
             <Link to="/setup" aria-label="新建房间" title="新建房间"><PaperIcon name="plus" size={14} /></Link>
           </span>
         </h2>
-        {rooms.length === 0 && <EmptyState scene="room" title="还没有房间" className="app-rail__empty" />}
+        {rooms.length === 0 && roomsReady && <EmptyState scene="room" title="还没有房间" className="app-rail__empty" />}
         {rooms.map(({ room, status, pinned, unread }) => {
           const badge = railBadgeFor(status, pinned, unread);
           return renderRoomLink(room, <>
