@@ -133,7 +133,6 @@ function beaconSignature(beacon: PointerBeacon): string {
  * 去重原语（seq 签名表）实现，不新建第二套存储）。
  */
 export class PointerBeaconReducer {
-  private readonly selfAddress: string;
   private readonly isMember?: (sender: string) => boolean;
   /**
    * 每位发送者的单流序号与负载签名：`sender` → {conv_seq, signature}。
@@ -147,8 +146,7 @@ export class PointerBeaconReducer {
   /** 钉状态的全局序号（单槽位后写胜只认严格更大的 conv_seq）。 */
   private pinSeq = 0;
 
-  constructor(selfAddress: string, opts: { isMember?: (sender: string) => boolean } = {}) {
-    this.selfAddress = selfAddress.toLowerCase();
+  constructor(opts: { isMember?: (sender: string) => boolean } = {}) {
     this.isMember = opts.isMember;
   }
 
