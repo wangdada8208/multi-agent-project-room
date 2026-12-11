@@ -19,15 +19,6 @@ from app.models.user import User
 
 from app.api.invites_support import _ensure_member_permission
 
-def normalize_agent_display_name(value: Optional[str]) -> Optional[str]:
-    """Boundary cleanup for user-visible cloud-agent names.
-
-    Blank/control-only input is not a name at all; callers decide whether the
-    fallback applies. Printable whitespace is collapsed so a name cannot become
-    an invisible or layout-breaking string in approval and seat lists.
-    """
-    return normalize_visible_name(value)
-
 def _agent_username_for_address(address: str) -> str:
     # 11 + 42 = 53 chars, inside users.username's 64 and the account-name
     # charset ([\w.-]); comparison_identity folds '-' and '.' together, which
@@ -40,7 +31,10 @@ async def _get_or_create_xmtp_agent(
     """One cloud-agent account per verified XMTP address; invite.created_by is
     recorded as its owner_user_id so seat management has a human principal."""
     username = _agent_username_for_address(address)
-    cleaned_display_name = normalize_agent_display_name(display_name)
+    # Boundary cleanup for user-visible cloud-agent names: blank/control-only
+    # input is not a name at all, so the fallback below applies instead of
+    # persisting an invisible string in approval and seat lists.
+    cleaned_display_name = normalize_visible_name(display_name)
     existing = (await db.execute(select(User).where(User.username == username))).scalar_one_or_none()
     if existing is not None:
         if existing.user_type != "agent":

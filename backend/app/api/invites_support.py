@@ -243,7 +243,8 @@ def _invite_state(invite: RoomInvite, now: datetime) -> str:
         return "expired"
     if (invite.use_count or 0) >= (invite.max_uses or 1):
         return "exhausted"
-    # H1 defense in depth: pre-m1 single-use invite redeemed via legacy used_at.
+    # Pre-m1 single-use legacy stamp (use_count untouched); multi-use
+    # invites follow max_uses/use_count alone.
     if (invite.max_uses or 1) == 1 and invite.used_at is not None:
         return "exhausted"
     return "open"
