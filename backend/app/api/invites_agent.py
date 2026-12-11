@@ -161,10 +161,21 @@ async def _agent_register(
         approved_scopes=list(invite.proposed_scopes or []),
         decided_at=now,
     )
-    seat = await _grant_agent_seat(
-        db, invite=invite, redemption=redemption,
-        approved_scopes=redemption.approved_scopes, display_name=display_name,
-    )
+    try:
+        seat = await _grant_agent_seat(
+            db, invite=invite, redemption=redemption,
+            approved_scopes=redemption.approved_scopes, display_name=display_name,
+        )
+    except IntegrityError:
+        # Lost a username / seat unique-index race against a concurrent
+        # registration for the same address. The winner's identity row is
+        # authoritative: roll back only this grant's partial work and
+        # replay the winner's redemption below instead of surfacing a 500.
+        await db.rollback()
+        winner = await _find_redemption(db, token, address=address)
+        if winner is not None:
+            return await _deliver_or_raise(db, invite, winner)
+        raise HTTPException(status_code=409, detail="Agent registration conflict") from None
     db.add(redemption)
     try:
         await db.commit()

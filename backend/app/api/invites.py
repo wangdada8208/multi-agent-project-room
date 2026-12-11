@@ -69,10 +69,19 @@ async def _consume_invite_use(
         values["redeemed_by_address"] = func.coalesce(
             RoomInvite.redeemed_by_address, legacy_address
         )
+    # Capacity is use_count < max_uses. The single-use ``used_at`` guard is
+    # kept only for the pre-m1 counter-less shape (use_count still 0): it
+    # must never shrink a multi-use invite whose legacy markers were stamped
+    # by an earlier redemption — that row would look exhausted to one path
+    # and open to another.
     conditions = [
         RoomInvite.token == token,
         RoomInvite.use_count < RoomInvite.max_uses,
-        or_(RoomInvite.max_uses > 1, RoomInvite.used_at.is_(None)),
+        or_(
+            RoomInvite.max_uses > 1,
+            RoomInvite.use_count > 0,
+            RoomInvite.used_at.is_(None),
+        ),
         RoomInvite.revoked_at.is_(None),
         RoomInvite.expires_at > now,
     ]
@@ -105,7 +114,17 @@ async def revoke_room_invite(
     """
     await _require_role_for_update(db, room_id, current_user, min_role="owner")
 
-    invite = await db.get(RoomInvite, token)
+    # Lock the invite row first (Room -> RoomPermission already held above;
+    # RoomInvite follows), then judge the consumed-single-use guard on the
+    # locked fresh row — never on a stale identity-map snapshot. A
+    # concurrent approval that consumed the last slot commits only after
+    # this lock is released, so the guard below always sees its effect.
+    stmt = select(RoomInvite).where(RoomInvite.token == token)
+    if db.get_bind().dialect.name == "postgresql":
+        stmt = stmt.with_for_update()
+    invite = (await db.execute(
+        stmt.execution_options(populate_existing=True)
+    )).scalars().one_or_none()
     if invite is None or invite.room_id != room_id:
         raise HTTPException(status_code=404, detail="邀请链接不存在或已失效")
 

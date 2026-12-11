@@ -3,14 +3,16 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import select, func
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent.service import find_username_matches
 from app.core.database import get_db
 from app.core.eip191 import ACTION_BIND_ADDRESS, normalize_address, require_signed_nonce
 from app.core.security import get_current_user
+from app.core.text import has_invisible_identity_chars
 from app.helper.models import AgentSeat, RevocationIntent
 from app.helper.service import ensure_member_revocation, retire_seat_with_revocation
 from app.helper.service_revocation import active_revocation_for_room_user
@@ -38,6 +40,21 @@ async def _lock_room_for_owner_transition(db: AsyncSession, room_id: str) -> Non
 class InviteRequest(BaseModel):
     username: str = Field(min_length=1, max_length=64)
     role: str = Field(default="member", pattern="^(owner|member|viewer)$")
+
+    @field_validator("username")
+    @classmethod
+    def _reject_invisible_identity_chars(cls, value: str) -> str:
+        # A username containing zero-width/bidi/control characters can never
+        # legitimately identify an account: stripping them silently could
+        # invite a different person than the one typed. Refuse at the
+        # boundary (422). Ordinary surrounding whitespace is trimmed so the
+        # casefold lookup still resolves the intended account.
+        if has_invisible_identity_chars(value):
+            raise ValueError("用户名不能包含不可见字符")
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("用户名不能为空白")
+        return cleaned
 
 
 class UpdateRoleRequest(BaseModel):
@@ -274,12 +291,23 @@ async def remove_member(
 
     revocations: list[RevocationIntent] = []
     for seat in seats:
-        await retire_seat_with_revocation(
-            db,
-            seat,
-            requested_by=current_user.id,
-            reason="member_removed",
-        )
+        try:
+            # Savepoint per seat: a concurrent seat-lifecycle transaction
+            # that already persisted this seat's revoking intent (unique
+            # target_key race inside ensure_revocation_intent) must not
+            # abort the whole member removal with a 500. Only this seat's
+            # partial work rolls back; sibling seats still retire below.
+            async with db.begin_nested():
+                await retire_seat_with_revocation(
+                    db,
+                    seat,
+                    requested_by=current_user.id,
+                    reason="member_removed",
+                )
+        except IntegrityError:
+            # The winner's committed intent is authoritative; the
+            # revocations re-read after this loop names it either way.
+            continue
     # Agent accounts normally enter the group through their seat addresses.  A
     # member-row intent is still required for humans, for agents without seats,
     # and for any separately bound member address.
@@ -322,19 +350,21 @@ async def bind_my_xmtp_address(
     use this to complete the 'out of the XMTP group before the Hub row goes'
     removal flow.
     """
+    # Serialize with room lifecycle / owner transitions / member removal:
+    # take the parent room row lock first (Room -> RoomPermission order),
+    # then re-read access inside the critical section. Without this lock a
+    # bind racing an owner removal could resurrect the just-deleted
+    # membership row, and two concurrent binds could silently overwrite
+    # each other.
+    await _lock_room_for_owner_transition(db, room_id)
     room, perm = await get_room_access(room_id, current_user, db)
     if perm is None:
         raise HTTPException(status_code=404, detail="没有在这个房间找到该成员")
     perm = ensure_room_role(room, perm, min_role="viewer")
-
-    await require_signed_nonce(
-        db,
-        action=ACTION_BIND_ADDRESS,
-        resource=room_id,
-        address=payload.xmtp_address,
-        nonce=payload.nonce,
-        signature=payload.signature,
-    )
+    normalized = normalize_address(payload.xmtp_address)
+    await require_signed_nonce(db, action=ACTION_BIND_ADDRESS, resource=room_id, address=normalized, nonce=payload.nonce, signature=payload.signature)
+    if perm.xmtp_address and perm.xmtp_address.lower() != normalized:
+        await db.rollback(); raise HTTPException(status_code=409, detail="已绑定其他地址，请先移出再重邀")
     perm.xmtp_address = normalize_address(payload.xmtp_address)
     await db.commit()
     return {"ok": True, "xmtp_address": perm.xmtp_address}

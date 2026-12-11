@@ -490,37 +490,39 @@ async def get_shared_room_messages(
     token: str,
     db: AsyncSession = Depends(get_db),
 ) -> dict:
-    """Public endpoint for shared room read access. No auth required."""
-    from sqlalchemy import select
+    """Public endpoint for shared room read access. No auth required.
+
+    The token, its still-privileged creator, and the room load in ONE
+    boundary query (outer joins keep each failure mode mapped to its
+    existing status code instead of conflating them)."""
     from app.models.room_share import RoomShareToken
-    from datetime import datetime, timezone
 
-    stmt = select(RoomShareToken).where(
-        RoomShareToken.token == token,
-        RoomShareToken.expires_at > datetime.now(timezone.utc),
-    )
-    result = await db.execute(stmt)
-    share = result.scalars().first()
-    if share is None:
-        raise HTTPException(status_code=404, detail="分享链接不存在或已过期")
-
-    creator = await db.get(User, share.created_by)
-    if creator is None or getattr(creator, "is_active", True) is False:
-        raise HTTPException(status_code=404, detail="分享链接不存在或已过期")
-
-    creator_perm = (await db.execute(
-        select(RoomPermission).where(
-            RoomPermission.room_id == share.room_id,
-            RoomPermission.user_id == share.created_by,
+    row = (await db.execute(
+        select(RoomShareToken, User.is_active, RoomPermission, Room)
+        .select_from(RoomShareToken)
+        .outerjoin(User, User.id == RoomShareToken.created_by)
+        .outerjoin(
+            RoomPermission,
+            and_(
+                RoomPermission.room_id == RoomShareToken.room_id,
+                RoomPermission.user_id == RoomShareToken.created_by,
+            ),
         )
-    )).scalar_one_or_none()
-    if not creator_perm or creator_perm.role not in ("owner", "member"):
+        .outerjoin(Room, Room.id == RoomShareToken.room_id)
+        .where(
+            RoomShareToken.token == token,
+            RoomShareToken.expires_at > datetime.now(timezone.utc),
+        )
+    )).first()
+    if row is None:
         raise HTTPException(status_code=404, detail="分享链接不存在或已过期")
-
-    from app.chat.service import list_messages
-    room = await db.get(Room, share.room_id)
+    share, creator_active, creator_perm, room = row
+    if creator_active is not True or not creator_perm or creator_perm.role not in ("owner", "member"):
+        raise HTTPException(status_code=404, detail="分享链接不存在或已过期")
     if room is None or not room.is_active:
         raise HTTPException(status_code=404, detail="房间不存在或已关闭")
+
+    from app.chat.service import list_messages
     messages = [] if room.transport == "xmtp" else await list_messages(db, share.room_id, page=1, limit=100)
     return {
         "room_name": room.name if room else "Room",
@@ -559,13 +561,17 @@ async def revoke_all_share_tokens(
     from app.models.room_share import RoomShareToken
 
     await _require_role_for_update(db, room_id, current_user, min_role="owner")
-    stmt = select(RoomShareToken).where(RoomShareToken.room_id == room_id)
-    tokens = (await db.execute(stmt)).scalars().all()
-    count = len(tokens)
-    for t in tokens:
-        await db.delete(t)
+    # One bulk DELETE for the whole room instead of loading every token row
+    # and deleting them one round trip at a time.
+    from sqlalchemy import delete as _delete
+
+    result = await db.execute(
+        _delete(RoomShareToken)
+        .where(RoomShareToken.room_id == room_id)
+        .execution_options(synchronize_session=False)
+    )
     await db.commit()
-    return {"revoked": True, "count": count}
+    return {"revoked": True, "count": result.rowcount or 0}
 
 
 class XmtpBindingRequest(BaseModel):

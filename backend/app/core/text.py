@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from typing import Optional
 
 _MEANINGFUL_JOINERS = {"‌", "‍"}
@@ -30,3 +31,20 @@ def normalize_visible_name(value: Optional[str]) -> Optional[str]:
     if not any(ch.isprintable() and not ch.isspace() for ch in cleaned):
         return None
     return cleaned
+
+
+def has_invisible_identity_chars(value: str) -> bool:
+    """True when *value* carries a character that can never legitimately
+    appear inside an account name (zero-width / bidi / control characters).
+
+    Account identities are matched, not rendered: silently rewriting such a
+    character would resolve to a *different* account than the one typed, and
+    storing it would create an invisible name.  Boundary validators refuse
+    these inputs outright (422) instead of normalizing them away.
+    """
+    return any(
+        (not ch.isprintable() and not ch.isspace())
+        or ch in _VISUALLY_BLANK_CHARS
+        or (unicodedata.category(ch) in ("Cf", "Cc") and ch not in _MEANINGFUL_JOINERS)
+        for ch in value
+    )
