@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, ClipboardCheck, Undo2 } from "lucide-react";
 import {
   buildChecklistItemFromAttachment,
+  buildCodeChangeTour,
   summarizeCodePatch,
   summarizeCodePatchInPlainLanguage,
   type AttachmentChecklistDraft,
@@ -148,6 +149,7 @@ export function CodeChangeReview({
 
   const summary = useMemo(() => summarizeCodePatch(files), [files]);
   const plainSummary = useMemo(() => summarizeCodePatchInPlainLanguage(files), [files]);
+  const tour = useMemo(() => buildCodeChangeTour(files), [files]);
   const checklistDraft = useMemo(() => buildChecklistItemFromAttachment({
     fileName,
     mimeType: "text/plain",
@@ -222,12 +224,34 @@ export function CodeChangeReview({
         <p className="code-change-review__notice" role="note">内容较多，只显示前一部分。请先核对能看见的改动。</p>
       )}
 
+      {tour.length > 0 && (
+        <section className="code-change-review__tour" aria-labelledby="code-change-tour-title">
+          <h4 id="code-change-tour-title">先按顺序看这几块</h4>
+          <p className="code-change-review__tour-lead">一共 {tour.length} 块，点开任意一块先看白话原因，再对照下面的前后内容。</p>
+          <ol className="code-change-review__tour-list">
+            {tour.map((item, itemIndex) => (
+              <li key={`${item.anchorId}-${item.displayPath}`}>
+                <details className="code-change-review__tour-item">
+                  <summary>
+                    <span>{itemIndex + 1}. {item.displayPath}</span>
+                    <span className="code-change-review__tour-kind">{item.kindLabel}</span>
+                  </summary>
+                  <p className="code-change-review__tour-reason">{item.reason}</p>
+                  <p className="code-change-review__tour-detail">{item.detail}</p>
+                  <a href={`#${item.anchorId}`}>看这块的前后对照</a>
+                </details>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
       <div className="code-change-review__files">
         {files.length === 0 && (
           <p className="code-change-review__empty">没有识别出可以逐行对照的代码变更。</p>
         )}
         {files.map((file, fileIndex) => (
-          <section className="code-change-review__file" key={`${file.displayPath}-${fileIndex}`}>
+          <section className="code-change-review__file" id={`code-change-file-${fileIndex}`} key={`${file.displayPath}-${fileIndex}`}>
             <header className="code-change-review__file-header">
               <div>
                 <span className={`code-change-review__file-kind code-change-review__file-kind--${file.kind}`}>{fileKindLabel(file.kind)}</span>

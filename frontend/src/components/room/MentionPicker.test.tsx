@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import type { MentionCandidate } from "../../lib/domain/mentions";
 import { Composer } from "./Composer";
+import { mentionBusyHint } from "./MentionPicker";
 
 it("groups mentions, skips paused seats, and leaves composition to the input method", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -56,5 +57,48 @@ it("groups mentions, skips paused seats, and leaves composition to the input met
     act(() => root.unmount());
     host.remove();
     vi.unstubAllGlobals();
+  }
+});
+
+it("suggests an idle substitute only when the highlighted assistant is busy or blocked", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  const items: MentionCandidate[] = [
+    { id: "muse", name: "Muse", actor: "cloud", disabled: false },
+    { id: "codex", name: "Codex", actor: "local", disabled: false },
+  ];
+  const busy = new Map([["muse", { workState: "working" }], ["codex", { workState: "idle" }]]);
+  const hint = mentionBusyHint(items[0], items, busy);
+  expect(hint?.text).toContain("正在干活");
+  expect(hint?.substitute?.id).toBe("codex");
+  const blocked = new Map([["muse", { workState: "blocked" }], ["codex", { workState: "working" }]]);
+  const blockedHint = mentionBusyHint(items[0], items, blocked);
+  expect(blockedHint?.text).toContain("卡住了");
+  expect(blockedHint?.substitute).toBeUndefined();
+  expect(mentionBusyHint(items[1], items, busy)).toBeNull();
+
+  try {
+    act(() => root.render(
+      <Composer disabled={false} onlineAgents={[]} candidates={items} seatWorkStates={busy} onSend={() => true} />,
+    ));
+    const input = host.querySelector("textarea");
+    if (!input) throw new Error("Missing composer textarea");
+    act(() => {
+      host.querySelector<HTMLButtonElement>('button[aria-label="提及成员"]')?.click();
+    });
+    expect(host.textContent).toContain("正在干活，可能会回复慢一点");
+    const switchButton = [...host.querySelectorAll("button")].find((button) => button.textContent?.includes("改找 Codex"));
+    expect(switchButton).toBeDefined();
+    act(() => { switchButton?.click(); });
+    // 选择后 @Muse 被移除、收件人胶囊里出现 Codex（与既有「给 林溪」契约同源）
+    expect(input.value).not.toContain("@");
+    expect(host.textContent).toContain("给 Codex");
+  } finally {
+    act(() => root.unmount());
+    host.remove();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   }
 });

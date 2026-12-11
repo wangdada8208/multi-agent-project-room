@@ -635,7 +635,7 @@ function RoomPageContent() {
     });
   }
   return (
-    <RoomShell roomId={roomId} pendingCount={pending.length} searchOpen={visibleSearch} mobileDeck={<MobileCommandDeck key={roomId} actions={mobileCommands} />}
+    <RoomShell roomId={roomId} pendingCount={pending.length} shellReady={workspace.canSendNow} searchOpen={visibleSearch} mobileDeck={<MobileCommandDeck key={roomId} actions={mobileCommands} />}
       atmosphere={<Suspense fallback={null}><AtmosphereWallpaper mode="stage" seed={roomId}
         pulse={streamItems.at(-1)?.id} dormant={isEncrypted && !workspace.xmtpPlaintextVisible} /></Suspense>}
       header={<div className="wb-room-head-wrap">
@@ -746,7 +746,7 @@ function RoomPageContent() {
             >重新核对</button>}
           </div>}
           {(workspace.canSendNow || !isEncrypted) && <div ref={composerSlot} hidden={!workspace.canSendNow}>
-            <Composer disabled={!workspace.canSendNow} candidates={workspace.candidates} onlineAgents={workspace.onlineAgentNames}
+            <Composer disabled={!workspace.canSendNow} candidates={workspace.candidates} seatWorkStates={workStates.bySeatId} onlineAgents={workspace.onlineAgentNames}
               encrypted={isEncrypted} onSend={workspace.handleSend} roomId={roomId} prefill={prefill}
               identityAddress={isEncrypted ? myXmtpAddress || null : user?.id}
               draftKeyMaterial={isEncrypted ? workspace.draftKeyMaterial : workspace.unencryptedDraftKeyMaterial} onRequestFocus={focusComposer}
@@ -762,7 +762,7 @@ function RoomPageContent() {
           onMarkWorkIdle={(seatId) => void workStates.markSeatIdle(seatId)} onPrefill={onPrefill}
           assistantActivities={assistantActivities} activityLocked={assistantActivityLocked} />}
         {tab === "invite" && <InviteTab permissions={permissions} />}
-        {tab === "rules" && <RulesTab permissions={permissions} encryption={encryption} onLeave={() => navigate("/home")}
+        {tab === "rules" && <RulesTab permissions={permissions} encryption={encryption} seats={seats} onLeave={() => navigate("/home")}
           onDelete={() => deleteRoom.mutate()} deleting={deleteRoom.isPending} error={deleteRoom.error?.message ?? ""} />}
         {tab === "activity" && room && <ActivityTab roomId={roomId} encrypted={isEncrypted}
           tasks={workspace.tasks.filter((task) => !task.room_id || task.room_id === roomId)} agents={workspace.onlineAgentNames} />}

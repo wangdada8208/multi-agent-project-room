@@ -1,79 +1,275 @@
-import { useState } from "react";
-const ROUTINE_PRESETS = [
-  { id: "morning-brief", name: "每日晨间摘要", desc: "每天早上把昨天的进展汇成一页，先给你看再决定要不要继续。" },
-  { id: "stalled-nudge", name: "停滞清单提醒", desc: "助手停下来超过一会儿时，提醒你去看一眼，不替你做决定。" },
-  { id: "friday-review", name: "周五复盘", desc: "周五下午把这周的成果和待办整理成一份清单。" },
-  { id: "keyword-watch", name: "新消息关键词触发", desc: "房间出现你关心的词时，提醒你去看那条消息。" },
-] as const;
+import { useEffect, useRef, useState } from "react";
+import {
+  buildRoutineDefinition,
+  fetchRoutineState,
+  formatRoutineTime,
+  MAX_ROUTINES_PER_ROOM,
+  ROUTINE_PRESET_CARDS,
+  routinePresetCard,
+  routinesSettings,
+  routineRunStatusLabel,
+  runRoutineNow,
+  toRoutineDefinition,
+  type RoutineDefinition,
+  type RoutineMode,
+  type RoutineStateItem,
+} from "../../lib/api/routines";
+import { updateRoomSettings } from "../../lib/api/permissions";
 import { Button } from "../ui/Button";
 import "./RoutinesPanel.css";
 
+export interface RoutinesPanelAssistant {
+  id: string;
+  name: string;
+  source: "cloud" | "local";
+}
+
+type PanelFeedback =
+  | { kind: "idle" }
+  | { kind: "busy"; action: string }
+  | { kind: "ok"; text: string }
+  | { kind: "err"; text: string };
+
+function errorText(error: unknown, fallback: string): string {
+  return error instanceof Error && error.message ? error.message : fallback;
+}
+
 /**
- * 房间例行预置面板（P1-1）：后端通道（128B）就绪前整节不存在，禁止假开关。
- * 通道就绪后由调用方传入 enabled=true 才渲染；预置卡、执行/监控双模、助手标注、每日上限皆为呈现层。
+ * 房间定时帮忙面板（Wave 128B 后端已就绪，Wave 141C 正式接通）：
+ * 列表读 GET /routines/state，新建/暂停/恢复/删除走房间设置 PATCH（合并保留其他设置键），
+ * 立即试跑走 POST /routines/{id}/run-now。短指令模板由后端常量或 ≤240 字模板承载，
+ * 前端从不提交聊天正文。房主才能改与试跑；其他成员只看运行记录。
  */
-export function RoutinesPanel({ enabled, assistants = [] }: {
+export function RoutinesPanel({ enabled, roomId, assistants = [], isOwner = false, settings }: {
   enabled: boolean;
-  assistants?: readonly { id: string; name: string; source: "cloud" | "local" }[];
+  roomId?: string;
+  assistants?: readonly RoutinesPanelAssistant[];
+  isOwner?: boolean;
+  settings?: Record<string, unknown> | null;
 }) {
-  const [mode, setMode] = useState<"execute" | "monitor">("execute");
+  const [mode, setMode] = useState<RoutineMode>("execute");
   const [selectedPreset, setSelectedPreset] = useState<string>("morning-brief");
   const [maxRuns, setMaxRuns] = useState(1);
+  const [selectedSeat, setSelectedSeat] = useState("");
+  const [hourText, setHourText] = useState("");
+  const [feedback, setFeedback] = useState<PanelFeedback>({ kind: "idle" });
+  const [items, setItems] = useState<RoutineStateItem[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [savedSettings, setSavedSettings] = useState<Record<string, unknown> | null>(settings ?? null);
+  const settingsPropRef = useRef(settings);
+  if (settingsPropRef.current !== settings && feedback.kind === "idle") {
+    settingsPropRef.current = settings;
+    setSavedSettings(settings ?? null);
+  }
+
+  const presetCard = routinePresetCard(selectedPreset) ?? ROUTINE_PRESET_CARDS[0];
+  const effectiveSeat = selectedSeat || assistants[0]?.id || "";
+  const busy = feedback.kind === "busy";
+
+  async function reload() {
+    if (!roomId) return;
+    setLoading(true);
+    setLoadError("");
+    try {
+      setItems(await fetchRoutineState(roomId));
+    } catch (error) {
+      setLoadError(errorText(error, "读取定时帮忙失败，请稍后重试"));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!enabled || !roomId) return;
+    void reload();
+    // 只在房间变化/首次挂载时读取一次；保存与试跑后由本组件主动刷新。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled, roomId]);
+
+  async function persistRoutines(nextDefinitions: RoutineDefinition[], successText: string) {
+    if (!roomId) throw new Error("还没有打开房间，无法保存定时帮忙。");
+    const result = await updateRoomSettings(roomId, routinesSettings(savedSettings, nextDefinitions));
+    setSavedSettings(result.settings_json);
+    setFeedback({ kind: "ok", text: successText });
+    await reload();
+  }
+
+  async function handleCreate() {
+    if (busy) return;
+    setFeedback({ kind: "busy", action: "create" });
+    try {
+      if (items.length >= MAX_ROUTINES_PER_ROOM) {
+        throw new Error("一个房间最多 4 个定时帮忙，先删掉一个再新建。");
+      }
+      const hourOverride = hourText.trim() === "" ? undefined : Number(hourText);
+      const definition = buildRoutineDefinition({
+        uiPresetId: selectedPreset,
+        seatRef: effectiveSeat,
+        mode,
+        maxRunsPerDay: maxRuns,
+        ...(hourOverride !== undefined && Number.isFinite(hourOverride) ? { hourOverride } : {}),
+      });
+      const existing = items.map(toRoutineDefinition);
+      if (existing.some((item) => item.id === definition.id)) {
+        throw new Error("这个定时帮忙已经有了，不用重复新建。");
+      }
+      await persistRoutines([...existing, definition], "已保存，助手会按节奏干活。");
+    } catch (error) {
+      setFeedback({ kind: "err", text: errorText(error, "保存失败，请稍后重试") });
+    }
+  }
+
+  async function handleToggle(item: RoutineStateItem) {
+    if (busy) return;
+    setFeedback({ kind: "busy", action: `toggle-${item.id}` });
+    try {
+      const next = items.map((entry) => entry.id === item.id
+        ? { ...toRoutineDefinition(entry), enabled: entry.enabled === false }
+        : toRoutineDefinition(entry));
+      await persistRoutines(next, item.enabled === false ? "已恢复运行。" : "已暂停，不会再自动干活。");
+    } catch (error) {
+      setFeedback({ kind: "err", text: errorText(error, "操作失败，请稍后重试") });
+    }
+  }
+
+  async function handleDelete(item: RoutineStateItem) {
+    if (busy) return;
+    setFeedback({ kind: "busy", action: `delete-${item.id}` });
+    try {
+      const next = items.filter((entry) => entry.id !== item.id).map(toRoutineDefinition);
+      await persistRoutines(next, "已删掉这个定时帮忙。");
+      setConfirmDeleteId(null);
+    } catch (error) {
+      setFeedback({ kind: "err", text: errorText(error, "删除失败，请稍后重试") });
+    }
+  }
+
+  async function handleRunNow(item: RoutineStateItem) {
+    if (busy || !roomId) return;
+    setFeedback({ kind: "busy", action: `run-${item.id}` });
+    try {
+      const result = await runRoutineNow(roomId, item.id);
+      setFeedback({ kind: "ok", text: `${item.name}：${routineRunStatusLabel(result.status)}。` });
+      await reload();
+    } catch (error) {
+      setFeedback({ kind: "err", text: errorText(error, "试跑没有成功，请稍后再试") });
+    }
+  }
+
   if (!enabled) return null;
   return (
     <section className="wb-routines" aria-labelledby="routines-title">
       <h3 id="routines-title">定时帮忙</h3>
       <p className="wb-routines__lead">到点让助手按预置模板干活，你只验收结果。执行型会真的派单，监控型只在有变化时提醒你。</p>
-      <div className="wb-routines__presets" role="radiogroup" aria-label="预置模板">
-        {ROUTINE_PRESETS.map((preset) => (
-          <label key={preset.id} className={`pd-row wb-routines__preset${selectedPreset === preset.id ? " wb-routines__preset--on" : ""}`}>
-            <input type="radio" name="routine-preset" value={preset.id} checked={selectedPreset === preset.id} onChange={() => setSelectedPreset(preset.id)} />
-            <span>
-              <strong>{preset.name}</strong>
-              <small>{preset.desc}</small>
-            </span>
-          </label>
-        ))}
-      </div>
-      <div className="wb-routines__row">
-        <span id="routines-mode-label">方式：</span>
-        <div role="radiogroup" aria-labelledby="routines-mode-label" className="wb-routines__modes">
-          <label>
-            <input type="radio" name="routine-mode" checked={mode === "execute"} onChange={() => setMode("execute")} />
-            执行型（到点派单）
-          </label>
-          <label>
-            <input type="radio" name="routine-mode" checked={mode === "monitor"} onChange={() => setMode("monitor")} />
-            监控型（有变化才提醒）
-          </label>
-        </div>
-      </div>
-      {assistants.length > 0 && (
-        <label className="wb-routines__field">
-          <span>帮手</span>
-          <select className="input" defaultValue={assistants[0].id}>
-            {assistants.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name} · {a.source === "cloud" ? "云端助手（关机也能跑）" : "本机助手（需这台电脑开着）"}
-              </option>
-            ))}
-          </select>
-        </label>
+
+      {roomId && loading && <p className="wb-routines__runs" role="status">正在读取定时帮忙…</p>}
+      {roomId && loadError && <p className="wb-routines__feedback wb-routines__feedback--err" role="alert">{loadError}</p>}
+
+      {roomId && items.length > 0 && (
+        <ul className="wb-routines__list" aria-label="已保存的定时帮忙">
+          {items.map((item) => (
+            <li key={item.id} className="wb-routines__item">
+              <div className="wb-routines__item-main">
+                <strong>{item.name}</strong>
+                <span className="wb-routines__badge">{item.enabled === false ? "已暂停" : "运行中"}</span>
+                <p className="wb-routines__runs">
+                  上次运行：{formatRoutineTime(item.last_run_at)}
+                  {item.last_run_at ? `（${routineRunStatusLabel(item.last_status)}）` : ""}
+                  {" · "}下次运行：{item.enabled === false ? "已暂停" : formatRoutineTime(item.next_run_at)}
+                  {" · "}今天跑了 {item.runs_today ?? 0} 次
+                </p>
+              </div>
+              {isOwner && (
+                <div className="wb-routines__item-actions">
+                  <Button variant="secondary" size="sm" loading={busy && feedback.action === `run-${item.id}`} disabled={busy} onClick={() => void handleRunNow(item)}>
+                    立即试跑一次
+                  </Button>
+                  <Button variant="ghost" size="sm" disabled={busy} onClick={() => void handleToggle(item)}>
+                    {item.enabled === false ? "恢复运行" : "暂停"}
+                  </Button>
+                  {confirmDeleteId === item.id ? (
+                    <>
+                      <Button variant="danger" size="sm" loading={busy && feedback.action === `delete-${item.id}`} disabled={busy} onClick={() => void handleDelete(item)}>
+                        确认删除
+                      </Button>
+                      <Button variant="ghost" size="sm" disabled={busy} onClick={() => setConfirmDeleteId(null)}>留着</Button>
+                    </>
+                  ) : (
+                    <Button variant="ghost" size="sm" disabled={busy} onClick={() => setConfirmDeleteId(item.id)}>删除</Button>
+                  )}
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
       )}
-      <label className="wb-routines__field">
-        <span>每天最多跑几次</span>
-        <input className="input" type="number" min={1} max={24} value={maxRuns} onChange={(e) => setMaxRuns(Math.max(1, Math.min(24, Number(e.target.value) || 1)))} />
-      </label>
-      <p className="wb-routines__runs">上次运行：还没有 · 下次运行：保存后按节奏计算</p>
-      <div className="wb-routines__actions">
-        <Button variant="secondary" size="sm">测试运行一次</Button>
-        <Button variant="ghost" size="sm">暂停</Button>
-      </div>
-      <details className="wb-routines__advanced">
-        <summary>高级：节奏表达式</summary>
-        <p>只有需要自定义时刻时才展开填写；不填就用上面的预置节奏。</p>
-        <input className="input" aria-label="节奏表达式" placeholder="例如每天 9 点（留空用预置）" />
-      </details>
+
+      {isOwner ? (
+        <>
+          <div className="wb-routines__presets" role="radiogroup" aria-label="预置模板">
+            {ROUTINE_PRESET_CARDS.map((preset) => (
+              <label key={preset.uiId} className={`pd-row wb-routines__preset${selectedPreset === preset.uiId ? " wb-routines__preset--on" : ""}`}>
+                <input type="radio" name="routine-preset" value={preset.uiId} checked={selectedPreset === preset.uiId} onChange={() => { setSelectedPreset(preset.uiId); setMode(preset.defaultMode); }} />
+                <span>
+                  <strong>{preset.name}</strong>
+                  <small>{preset.desc}</small>
+                </span>
+              </label>
+            ))}
+          </div>
+          <div className="wb-routines__row">
+            <span id="routines-mode-label">方式：</span>
+            <div role="radiogroup" aria-labelledby="routines-mode-label" className="wb-routines__modes">
+              <label>
+                <input type="radio" name="routine-mode" checked={mode === "execute"} onChange={() => setMode("execute")} />
+                执行型（到点派单）
+              </label>
+              <label>
+                <input type="radio" name="routine-mode" checked={mode === "monitor"} onChange={() => setMode("monitor")} />
+                监控型（有变化才提醒）
+              </label>
+            </div>
+          </div>
+          {assistants.length > 0 ? (
+            <label className="wb-routines__field">
+              <span>帮手</span>
+              <select className="input" value={effectiveSeat} onChange={(event) => setSelectedSeat(event.target.value)}>
+                {assistants.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.name} · {a.source === "cloud" ? "云端助手（关机也能跑）" : "本机助手（需这台电脑开着）"}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : (
+            <p className="wb-routines__hint" role="note">先接入一位助手，才能把定时帮忙交给它。</p>
+          )}
+          <label className="wb-routines__field">
+            <span>每天最多跑几次</span>
+            <input className="input" type="number" min={1} max={24} value={maxRuns} onChange={(e) => setMaxRuns(Math.max(1, Math.min(24, Number(e.target.value) || 1)))} />
+          </label>
+          <details className="wb-routines__advanced">
+            <summary>高级：节奏表达式</summary>
+            <p>只有需要自定义时刻时才展开填写；不填就用上面的预置节奏（{presetCard.cadenceLabel}）。</p>
+            <input className="input" aria-label="节奏表达式" placeholder="例如每天 9 点（留空用预置）" value={hourText} onChange={(event) => setHourText(event.target.value)} />
+          </details>
+          <p className="wb-routines__runs">
+            上次运行：还没有 · 下次运行：保存后按节奏计算（{presetCard.cadenceLabel}）
+          </p>
+          <div className="wb-routines__actions">
+            <Button variant="primary" size="sm" loading={busy && feedback.action === "create"} disabled={busy || !roomId || assistants.length === 0} onClick={() => void handleCreate()}>
+              保存这个定时帮忙
+            </Button>
+          </div>
+        </>
+      ) : (
+        <p className="wb-routines__hint" role="note">只有房主可以新建、暂停或试跑定时帮忙；上面能看到每一次的运行结果。</p>
+      )}
+
+      {feedback.kind === "ok" && <p className="wb-routines__feedback wb-routines__feedback--ok" role="status">{feedback.text}</p>}
+      {feedback.kind === "err" && <p className="wb-routines__feedback wb-routines__feedback--err" role="alert">{feedback.text}</p>}
     </section>
   );
 }

@@ -15,3 +15,13 @@
 .wb-routines__actions .ui-button { min-height: 44px; }
 .wb-routines__advanced summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; color: var(--text-2); font-size: var(--fs-sm); }
 .wb-routines__advanced p { font-size: var(--fs-caption); color: var(--text-3); }
+.wb-routines__list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.wb-routines__item { display: grid; gap: 8px; padding: 10px 12px; border-radius: var(--r-md); background: var(--bg-subtle); box-shadow: var(--ring-hair); }
+.wb-routines__item-main strong { color: var(--text-1); font-size: var(--fs-sm); }
+.wb-routines__badge { margin-inline-start: 8px; padding: 1px 8px; border-radius: var(--r-xs); background: var(--bg-pressed); color: var(--text-2); font-size: var(--fs-caption); }
+.wb-routines__item-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.wb-routines__item-actions .ui-button { min-height: 44px; }
+.wb-routines__hint { margin: 0; font-size: var(--fs-sm); color: var(--text-2); }
+.wb-routines__feedback { margin: 0; font-size: var(--fs-sm); }
+.wb-routines__feedback--ok { color: var(--jade); }
+.wb-routines__feedback--err { color: var(--danger); }
