@@ -32,7 +32,9 @@ interface CliResult {
 
 const SIGKILL_AFTER_MS = 5_000;
 
+// room 归一化：负数此前经 subarray 负索引语义多留一字节，NaN 静默整块丢弃；正值钳到块长、负值归零。
 export function copyOutputChunkWithinCap(chunk: Buffer, room: number): Buffer {
+  room = Math.min(chunk.length, Math.max(0, room));
   return Buffer.from(chunk.subarray(0, room));
 }
 
@@ -85,6 +87,13 @@ export async function runCli(run: CliRun): Promise<CliResult> {
       detached: process.platform !== "win32",
       stdio: ["pipe", "pipe", "pipe"],
     });
+    // 输出上限在挂接数据处理器前归一化（见函数头注释）：Infinity 不限量、NaN 谎报未截断。
+    run = {
+      ...run,
+      maxOutputBytes: Number.isFinite(run.maxOutputBytes) && run.maxOutputBytes > 0
+        ? Math.max(1, Math.floor(run.maxOutputBytes))
+        : run.maxOutputBytes === 0 ? 0 : MAX_REPLY_BYTES,
+    };
 
     const outChunks: Buffer[] = [];
     const errChunks: Buffer[] = [];
@@ -139,6 +148,8 @@ export async function runCli(run: CliRun): Promise<CliResult> {
     child.on("error", (err) => {
       if (settled) return;
       settled = true;
+      // spawn 后错误（如句柄异常）也要收口进程组：只清计时器会留下孤儿孙进程继续写沙箱。
+      killGroup("SIGKILL");
       if (killTimer) clearTimeout(killTimer);
       run.signal.removeEventListener("abort", onAbort);
       reject(err);

@@ -359,7 +359,7 @@ export async function startMember(): Promise<void> {
     // （allowedSenders + 群成员缓存）裁决放行；归约器再以同步成员集合复核——
     // 集合来源与入口裁决同源（seatPeerAddresses），异房指针在此丢弃。
     onPointerBeacon: (() => {
-      const reducer = new PointerBeaconReducer(selfAddress, {
+      const reducer = new PointerBeaconReducer({
         isMember: (sender) => seatPeerAddresses.has(sender) || sender === selfAddress,
       });
       return ({ sender, beacon }) => reducer.apply({ sender, beacon });

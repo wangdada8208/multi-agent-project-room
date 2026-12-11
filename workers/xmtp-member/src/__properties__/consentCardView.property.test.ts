@@ -37,7 +37,6 @@ test("consentCardView 性质：默认字段不泄露 scope/地址/参数原文",
           },
           new Date("2026-12-10T08:30:00.000Z"),
         );
-        const defaults = JSON.stringify({ ...view, advancedScope: undefined });
         // 单段短词（如 "bank"）可能与白话文案的英文子串偶然重合——泄露断言只看默认人话字段整体不含原文。
         const humanFields = [view.whoLabel, view.wantsOneLine, view.scopeLabel, view.expiresLabel, view.riskLabel].join("\n");
         assert.equal(humanFields.includes(sc), false, `scope leaked into human fields: ${sc}`);

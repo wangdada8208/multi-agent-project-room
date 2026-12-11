@@ -1,6 +1,6 @@
 import os from "node:os";
 import { appendJsonLineBounded } from "./boundedJsonl.ts";
-const SENSITIVE_KEY_RE = /(KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL|PRIVATE)/i;
+const SENSITIVE_KEY_RE = /(KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL|PRIVATE|COOKIE|SESSION)/i;
 const URL_USERINFO_RE = /^((?:https?|wss?):\/\/)[^\s/@]+@/i;
 const URL_TEXT_RE = /\b(?:https?|wss?):\/\/[^\s"'<>]+/gi;
 function secretValues(env: NodeJS.ProcessEnv): string[] {
@@ -33,6 +33,16 @@ export function redactSensitiveText(input: string, env: NodeJS.ProcessEnv = proc
   out = out.replace(/\b[A-Z0-9_]{0,48}(?:SECRET|TOKEN|PRIVATE|KEY)[A-Z0-9_]{0,48}\b/g, "[redacted-sensitive-token]");
   const home = env.HOME || os.homedir();
   if (home && home.length > 1) out = out.split(home).join("~");
+  // 带引号键名的 JSON/类 JSON 片段（{"api_key":"..."}）此前整段漏出：引号在键名与冒号之间，
+  // 上面的赋值正则不覆盖这类形态。只匹配双/单引号敏感键，值整体替换为定值。
+  out = out.replace(/("(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|passwd|secret|credential|cookie|authorization|session|helper[_-]?token|agent[_-]?token|token|private[_-]?key|verification[_-]?code|otp|auth[_-]?code)"\s*:\s*")[^"]*(")/gi, "$1[redacted]$2");
+  out = out.replace(/('(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|passwd|secret|credential|cookie|authorization|session|helper[_-]?token|agent[_-]?token|token|private[_-]?key|verification[_-]?code|otp|auth[_-]?code)'\s*:\s*')[^']*(')/gi, "$1[redacted]$2");
+  // Cookie/Set-Cookie 整行头：首个键值对之后的每个 cookie 都曾原样漏出（多 cookie 串只洗第一对）。
+  out = out.replace(/^([ \t]*(?:set-)?cookie[ \t]*:[ \t]*)[^\r\n]*/gim, "$1[redacted-cookie]");
+  // Basic 认证：凭据是 base64(user:password) 整串，Bearer 规则不覆盖、键值规则只洗掉单词 Basic 本身。
+  out = out.replace(/\bBasic\s+[A-Za-z0-9+/=_\-]{4,}/gi, "Basic [redacted]");
+  // Authorization 行先被键值规则洗掉单词 Basic/Bearer，余下凭据串紧跟 [redacted] 之后——一并洗净。
+  out = out.replace(/(\bauthorization\s*[:=]\s*\[redacted\]\s+)[A-Za-z0-9+/=_\-]{4,}/gi, "$1[redacted]");
   return out;
 }
 

@@ -105,8 +105,16 @@ function previewParam(value: unknown, depth = 0): string {
   return `[${typeof value}]`;
 }
 
+/** 参数键名带敏感语义（token/secret/code/key/auth/cookie 等）时同样只给长度，绝不预览内容。 */
+const SENSITIVE_PARAM_KEY_RE = /(token|secret|password|credential|cookie|authorization|otp|verification|auth|code|pin|key)/i;
+
 function previewParamFor(key: string, value: unknown): string {
   if (SECRET_PARAM_KEYS.has(key.toLowerCase())) {
+    if (typeof value === "string") return `[${value.length} 字符]`;
+    if (Array.isArray(value)) return `[${value.length} 项]`;
+    return `[${typeof value}]`;
+  }
+  if (SENSITIVE_PARAM_KEY_RE.test(key)) {
     if (typeof value === "string") return `[${value.length} 字符]`;
     if (Array.isArray(value)) return `[${value.length} 项]`;
     return `[${typeof value}]`;

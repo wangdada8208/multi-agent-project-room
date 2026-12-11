@@ -327,7 +327,6 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
   const modeKey = randomBytes(32);
   let localSession: { helperToken: string; capability: string } | undefined;
   let pairing = false;
-  const pendingDeviceLabelSlot = { value: undefined as string | undefined };
   const createLocalSession = (helperToken: string) => {
     localSession = { helperToken, capability: randomCapability() };
     return localSession.capability;
