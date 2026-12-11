@@ -5,6 +5,7 @@ import logging
 from datetime import datetime, timezone, timedelta
 import hashlib
 import json
+import unicodedata
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
@@ -48,6 +49,50 @@ class ApprovalNotFound(LookupError):
     """A batch payload named an approval id that does not exist."""
 
 
+_METADATA_TEXT_JOINERS = frozenset({"\u200c", "\u200d"})
+_FORBIDDEN_TEXT_CATEGORIES = frozenset({"Cc", "Cf", "Cs", "Zl", "Zp"})
+
+
+def _reject_forbidden_metadata_text(value: str) -> None:
+    for char in value:
+        if char in _METADATA_TEXT_JOINERS or char in "\t\n\r":
+            continue
+        if unicodedata.category(char) in _FORBIDDEN_TEXT_CATEGORIES:
+            raise ValueError("approval metadata contains forbidden control characters")
+
+
+def _validate_metadata_tree(metadata: dict) -> None:
+    """Walk every key/value iteratively (no recursion limit) rejecting text
+    PostgreSQL JSONB/text cannot store, e.g. NUL and lone surrogates."""
+    stack: list[object] = [metadata]
+    seen = 0
+    while stack:
+        node = stack.pop()
+        seen += 1
+        if seen > 10000:
+            raise ValueError("approval metadata payload too large")
+        if isinstance(node, str):
+            _reject_forbidden_metadata_text(node)
+        elif isinstance(node, dict):
+            stack.extend(node.keys())
+            stack.extend(node.values())
+        elif isinstance(node, (list, tuple, set, frozenset)):
+            stack.extend(node)
+
+
+def _check_single_line_identifier(value: str, message: str) -> None:
+    if any(unicodedata.category(c) in _FORBIDDEN_TEXT_CATEGORIES for c in value):
+        raise ValueError(message)
+
+
+def _require_storable_text(value: str | None, field: str) -> None:
+    """Reject NUL / lone surrogates that would fail at the PostgreSQL layer."""
+    if value is None:
+        return
+    if "\0" in value or any(unicodedata.category(c) == "Cs" for c in value):
+        raise ValueError(f"approval {field} must not contain NUL or invalid characters")
+
+
 def validate_approval_metadata(metadata: dict | None) -> None:
     """Reject grant/task metadata shapes that cannot survive the decision path."""
     if metadata is None:
@@ -56,17 +101,26 @@ def validate_approval_metadata(metadata: dict | None) -> None:
         raise ValueError("approval metadata must be an object")
     for key in ("scope", "action_type", "agent_name"):
         value = metadata.get(key)
-        if value is not None and (not isinstance(value, str) or len(value) > 100):
-            raise ValueError(f"approval metadata {key} must be a string of at most 100 characters")
+        if value is not None:
+            if not isinstance(value, str) or len(value) > 100:
+                raise ValueError(f"approval metadata {key} must be a string of at most 100 characters")
+            # Single-line identifiers: newline/tab are forbidden here even
+            # though free-form params text may carry them (tree walk below).
+            _require_storable_text(value, key)
+            _check_single_line_identifier(value, f"approval metadata {key} must be a string of at most 100 characters")
     params = metadata.get("params")
     if params is not None and not isinstance(params, (dict, list, str)):
         raise ValueError("approval metadata params must be an object, array, string, or null")
     task_id = metadata.get("task_id")
-    if task_id is not None and (not isinstance(task_id, str) or len(task_id) > 100):
-        raise ValueError("approval metadata task_id must be a string of at most 100 characters")
+    if task_id is not None:
+        if not isinstance(task_id, str) or len(task_id) > 100:
+            raise ValueError("approval metadata task_id must be a string of at most 100 characters")
+        _require_storable_text(task_id, "task_id")
+        _check_single_line_identifier(task_id, "approval metadata task_id must be a string of at most 100 characters")
+    _validate_metadata_tree(metadata)
     try:
         serialized = json.dumps(metadata, ensure_ascii=False)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, RecursionError):
         raise ValueError("approval metadata must be JSON-serializable") from None
     if len(serialized.encode("utf-8")) > 4096:
         raise ValueError("approval metadata payload too large")
@@ -117,6 +171,8 @@ async def create_approval(
         approval_meta=metadata,
     )
     db.add(approval)
+    _require_storable_text(title, "title")
+    _require_storable_text(description, "description")
     if transport is None:
         transport = await db.scalar(select(Room.transport).where(Room.id == room_id))
     await db.commit()
@@ -141,6 +197,10 @@ async def list_approvals(
     limit: int = 50,
 ) -> list[Approval]:
     """List approvals for a room, with optional status filter."""
+    if type(page) is not int or page < 1:
+        raise ValueError("page must be a positive integer")
+    if type(limit) is not int or not 1 <= limit <= 200:
+        raise ValueError("limit must be between 1 and 200")
     stmt = (
         select(Approval)
         .where(Approval.room_id == room_id)
@@ -215,6 +275,8 @@ async def decide_approval(
     decision: str,  # "approved" | "rejected"
     decider_permission: RoomPermission | None,
     enforce_hub_transport: bool = False,
+    *,
+    commit: bool = True,
 ) -> Approval | None:
     """Approve or reject a pending approval exactly once."""
     if decision not in ("approved", "rejected"):
@@ -262,7 +324,8 @@ async def decide_approval(
         .execution_options(synchronize_session="evaluate")
     )
     if claim.rowcount != 1:
-        await db.rollback()
+        if commit:
+            await db.rollback()
         await db.refresh(approval)
         return terminal_or_conflict()
 
@@ -287,16 +350,17 @@ async def decide_approval(
             commit=False,
         )
 
-    await db.commit()
-    logger.info("approval decided id=%s decision=%s decider=%s", approval.id, decision, decider_id)
-    await _broadcast_approval_frames(room_id_local, approval_data, system_text)
+    if commit:
+        await db.commit()
+        logger.info("approval decided id=%s decision=%s decider=%s", approval.id, decision, decider_id)
+        await _broadcast_approval_frames(room_id_local, approval_data, system_text)
 
-    task_id = (approval.approval_meta or {}).get("task_id")
-    if task_id:
-        if decision == "approved":
-            await tm.link_approval(str(task_id), approval.id, status="working")
-        else:
-            await tm.cancel_task(str(task_id))
+        task_id = (approval.approval_meta or {}).get("task_id")
+        if task_id:
+            if decision == "approved":
+                await tm.link_approval(str(task_id), approval.id, status="working")
+            else:
+                await tm.cancel_task(str(task_id))
 
     return approval
 
@@ -314,7 +378,13 @@ async def decide_batch(
     Any ``risk_level == "high"`` item rejects the WHOLE batch
     (:class:`HighRiskBatchForbidden`, zero writes) — high-risk approvals
     must go through individual confirmation. The single-item
-    :func:`decide_approval` CAS semantics are reused unchanged per item.
+    :func:`decide_approval` CAS semantics are reused unchanged per item,
+    but the batch runs them in ONE transaction: any later failure (a
+    terminal conflict, a permission refusal in another room, an XMTP
+    transport conflict) rolls back every earlier item instead of leaving
+    a silently half-decided batch behind. Items are claimed in ascending
+    (room_id, approval_id) order so concurrent batches take room locks in
+    the same global order; results and broadcasts follow input order.
     """
     if decision not in ("approved", "rejected"):
         raise ValueError("decision must be 'approved' or 'rejected'")
@@ -322,26 +392,70 @@ async def decide_batch(
     if not ordered_ids:
         raise ValueError("approval_ids must not be empty")
     rows = (await db.execute(
-        select(Approval.id, Approval.risk_level).where(Approval.id.in_(ordered_ids))
+        select(Approval.id, Approval.risk_level, Approval.room_id, Approval.status)
+        .where(Approval.id.in_(ordered_ids))
     )).all()
     risk_by_id = {row[0]: row[1] for row in rows}
+    room_by_id = {row[0]: row[2] for row in rows}
+    status_by_id = {row[0]: row[3] for row in rows}
     missing = [aid for aid in ordered_ids if aid not in risk_by_id]
     if missing:
         raise ApprovalNotFound(f"approval not found: {missing[0]}")
     high_risk_ids = [aid for aid in ordered_ids if risk_by_id.get(aid) == "high"]
     if high_risk_ids:
         raise HighRiskBatchForbidden(high_risk_ids)
-    results: list[Approval] = []
-    for approval_id in ordered_ids:
-        result = await decide_approval(
-            db=db, approval=approval_id, decider_id=decider_id, decision=decision,
-            decider_permission=decider_permission,
-            enforce_hub_transport=enforce_hub_transport,
-        )
-        if result is None:
-            raise ApprovalNotFound(f"approval not found: {approval_id}")
-        results.append(result)
-    return results
+    transport_by_room = {
+        room_id: transport
+        for room_id, transport in (await db.execute(
+            select(Room.id, Room.transport)
+            .where(Room.id.in_(sorted(set(room_by_id.values()))))
+        )).all()
+    }
+    input_index = {aid: index for index, aid in enumerate(ordered_ids)}
+    process_ids = sorted(ordered_ids, key=lambda aid: (room_by_id[aid], aid))
+    results_by_id: dict[str, Approval] = {}
+    # (input_index, room_id, approval_id, payload, system_text, task_id)
+    side_effects: list[tuple[int, str, str, dict, str, str | None]] = []
+    try:
+        for approval_id in process_ids:
+            result = await decide_approval(
+                db=db, approval=approval_id, decider_id=decider_id, decision=decision,
+                decider_permission=decider_permission,
+                enforce_hub_transport=enforce_hub_transport,
+                commit=False,
+            )
+            if result is None:
+                raise ApprovalNotFound(f"approval not found: {approval_id}")
+            results_by_id[approval_id] = result
+            if status_by_id[approval_id] == "pending":
+                # Capture the broadcast payload while the transaction is
+                # still open; after commit the objects expire.
+                transport = transport_by_room.get(result.room_id)
+                payload = approval_broadcast_dict(result, transport)
+                emoji = '✅' if decision == 'approved' else '❌'
+                status_text = '审批已批准' if decision == 'approved' else '审批已拒绝'
+                system_text = (
+                    f'{emoji} {status_text}' if transport == "xmtp"
+                    else f'{emoji} {status_text}: {result.title}'
+                )
+                task_id = (result.approval_meta or {}).get("task_id")
+                side_effects.append((
+                    input_index[approval_id], result.room_id, result.id,
+                    payload, system_text, str(task_id) if task_id else None,
+                ))
+        await db.commit()
+    except Exception:
+        await db.rollback()
+        raise
+    for _index, room_id_local, decided_id, payload, system_text, task_id in sorted(side_effects):
+        logger.info("approval decided id=%s decision=%s decider=%s", decided_id, decision, decider_id)
+        await _broadcast_approval_frames(room_id_local, payload, system_text)
+        if task_id:
+            if decision == "approved":
+                await tm.link_approval(task_id, decided_id, status="working")
+            else:
+                await tm.cancel_task(task_id)
+    return [results_by_id[aid] for aid in ordered_ids]
 
 
 def compute_params_hash(params: dict | list | str | None) -> str:
@@ -351,7 +465,10 @@ def compute_params_hash(params: dict | list | str | None) -> str:
     elif isinstance(params, str):
         raw = params
     else:
-        raw = json.dumps(params, sort_keys=True, ensure_ascii=False)
+        try:
+            raw = json.dumps(params, sort_keys=True, ensure_ascii=False)
+        except (TypeError, ValueError, RecursionError):
+            raise ValueError("params must be JSON-serializable") from None
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
