@@ -178,20 +178,16 @@ async def ensure_member_revocation(
     )
 
 
-async def _retire_seat(
-    db: AsyncSession,
-    seat: AgentSeat,
-    *,
-    requested_by: str | None = None,
-    reason: str = "seat_removed",
-) -> None:
-    """Terminate Hub authorization now and persist the XMTP removal debt."""
+def _fresh_seat(db, seat):
+    return db.get(AgentSeat, seat.id, populate_existing=True)
+
+
+async def _retire_seat(db: AsyncSession, seat: AgentSeat, *, requested_by=None, reason="seat_removed") -> None:
     await _lock_room_for_seat_lifecycle(db, seat.room_id)
+    seat = await _fresh_seat(db, seat) or seat
     await ensure_seat_revocation(db, seat, requested_by=requested_by, reason=reason)
-    if seat.removed_at is not None:
-        return
-    now = _now()
-    seat.removed_at = now
+    if seat.removed_at is not None: return
+    now = _now(); seat.removed_at = now
     seat.group_status = "removed"
     await db.flush()
     await _release_membership(db, seat.agent_user_id, seat.room_id)

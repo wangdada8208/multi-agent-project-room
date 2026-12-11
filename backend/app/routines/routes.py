@@ -52,34 +52,67 @@ async def routine_state(
         raise HTTPException(status_code=404, detail="房间不存在或已关闭")
     now = datetime.now(timezone.utc)
     day_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
-    items = []
-    for routine in parse_routines(room):
-        latest = (await db.execute(
-            select(ActivityEvent)
+    routines = parse_routines(room)
+    # Constant SQL for every room: one ranked latest-per-routine query and
+    # one grouped today-count query replace the former two queries *per
+    # routine* (the room cap keeps this at <=4 routines, but the state
+    # endpoint is read on every room open).
+    latest_by_id: dict[str, tuple[object, datetime]] = {}
+    runs_by_id: dict[str, int] = {}
+    if routines:
+        routine_ids = [routine["id"] for routine in routines]
+        ranked = (
+            select(
+                ActivityEvent.subject_id,
+                ActivityEvent.status,
+                ActivityEvent.created_at,
+                func.row_number().over(
+                    partition_by=ActivityEvent.subject_id,
+                    order_by=(
+                        ActivityEvent.created_at.desc(),
+                        ActivityEvent.id.desc(),
+                    ),
+                ).label("rn"),
+            )
             .where(
                 ActivityEvent.room_id == room.id,
                 ActivityEvent.kind == "routine_run",
-                ActivityEvent.subject_id == routine["id"],
+                ActivityEvent.subject_id.in_(routine_ids),
             )
-            .order_by(ActivityEvent.created_at.desc(), ActivityEvent.id)
-            .limit(1)
-        )).scalars().first()
-        runs_today = int(await db.scalar(
-            select(func.count()).select_from(ActivityEvent).where(
-                ActivityEvent.room_id == room.id,
-                ActivityEvent.kind == "routine_run",
-                ActivityEvent.subject_id == routine["id"],
-                ActivityEvent.created_at >= day_start,
-                ActivityEvent.created_at < day_start + timedelta(days=1),
-            )
-        ) or 0)
+            .subquery()
+        )
+        for subject_id, status, created_at in (await db.execute(
+            select(ranked.c.subject_id, ranked.c.status, ranked.c.created_at)
+            .where(ranked.c.rn == 1)
+        )).all():
+            latest_by_id[subject_id] = (status, created_at)
+        runs_by_id = {
+            subject_id: int(count)
+            for subject_id, count in (await db.execute(
+                select(ActivityEvent.subject_id, func.count())
+                .where(
+                    ActivityEvent.room_id == room.id,
+                    ActivityEvent.kind == "routine_run",
+                    ActivityEvent.subject_id.in_(routine_ids),
+                    ActivityEvent.created_at >= day_start,
+                    ActivityEvent.created_at < day_start + timedelta(days=1),
+                )
+                .group_by(ActivityEvent.subject_id)
+            )).all()
+        }
+    items = []
+    for routine in routines:
+        latest_status, latest_created_at = latest_by_id.get(
+            routine["id"], (None, None),
+        )
+        runs_today = runs_by_id.get(routine["id"], 0)
         items.append({
             **routine,
             "enabled": routine.get("enabled", True),
             "max_runs_per_day": routine.get("max_runs_per_day", 3),
             "output_kind": routine.get("output_kind", "conclusion"),
-            "last_run_at": as_utc(latest.created_at).isoformat() if latest else None,
-            "last_status": latest.status if latest else None,
+            "last_run_at": as_utc(latest_created_at).isoformat() if latest_created_at else None,
+            "last_status": latest_status,
             "next_run_at": (
                 next_slot(routine["cadence"], now).isoformat()
                 if routine.get("enabled", True) else None

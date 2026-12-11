@@ -128,6 +128,7 @@ async def set_seat_paused(db: AsyncSession, user: User, room_id: str, seat_id: s
         raise HTTPException(404, "Seat not found")
     if not await _can_manage_seat(db, seat, user):
         raise HTTPException(403, "Requires seat owner or room owner")
+    seat = await _fresh_seat_under_room_lock(db, seat_id)
     if seat.removed_at is not None:
         raise HTTPException(409, "Seat removed")
     now = _now()
