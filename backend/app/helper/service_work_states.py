@@ -16,7 +16,7 @@ from app.helper.service_common import (
     _reject_helper,
     _room_permission,
 )
-from app.helper.service_seats import _can_manage_seat
+from app.helper.service_seats import _can_manage_seat, _fresh_seat_under_room_lock
 from app.models.room import Room
 from app.models.room_permission import RoomPermission
 from app.models.user import User
@@ -37,6 +37,7 @@ async def set_seat_work_state_by_user(db: AsyncSession, user: User, room_id: str
     seat = await _seat_in_room(db, room_id, seat_id)
     if not await _can_manage_seat(db, seat, user):
         raise HTTPException(403, "Requires seat owner or room owner")
+    seat = await _fresh_seat_under_room_lock(db, seat_id)
     if seat.removed_at is not None:
         raise HTTPException(409, "Seat removed")
     if seat.paused_at is not None:

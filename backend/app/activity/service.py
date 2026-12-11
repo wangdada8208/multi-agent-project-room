@@ -834,6 +834,8 @@ async def merged_activity_feed(
     rooms expose only the approval title (already visible via the approvals
     API to any member); description/query/payload stay out regardless.
     """
+    if type(limit) is not int or not 1 <= limit <= 200:
+        raise ValueError("limit must be between 1 and 200")
     room, permission = await get_room_access(room_id, user, db)
     ensure_room_role(room, permission, min_role="viewer")
     plaintext_room = room.transport != "xmtp"

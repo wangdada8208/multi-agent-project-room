@@ -1,6 +1,7 @@
 """Approval REST API — create, list, approve, reject."""
 
 import json
+import unicodedata
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
@@ -24,6 +25,42 @@ router = APIRouter(prefix="/api/v1", tags=["approval"])
 
 # ── Schemas ───────────────────────────────────────────
 
+# NUL / lone surrogates cannot survive PostgreSQL text/JSONB; other C0/C1
+# controls and Unicode format chars corrupt single-line metadata. Newlines
+# stay legal in the description only; ZWJ/ZWNJ joiners stay legal everywhere.
+_SINGLE_LINE_FORBIDDEN = frozenset({"Cc", "Cf", "Cs", "Zl", "Zp"})
+_MULTILINE_FORBIDDEN = frozenset({"Cc", "Cf", "Cs", "Zl", "Zp"})
+_TEXT_JOINERS = frozenset({"\u200c", "\u200d"})
+
+
+def _reject_forbidden_text(value: str, *, multiline: bool) -> str:
+    if "\0" in value:
+        raise ValueError("text must not contain NUL")
+    forbidden = _MULTILINE_FORBIDDEN if multiline else _SINGLE_LINE_FORBIDDEN
+    for char in value:
+        if char in _TEXT_JOINERS or (multiline and char in "\t\n\r"):
+            continue
+        if unicodedata.category(char) in forbidden:
+            raise ValueError("text contains forbidden control characters")
+    return value
+
+
+def _metadata_tree_is_clean(metadata: dict) -> None:
+    stack: list[object] = [metadata]
+    seen = 0
+    while stack:
+        node = stack.pop()
+        seen += 1
+        if seen > 10000:
+            raise ValueError("metadata payload too large")
+        if isinstance(node, str):
+            _reject_forbidden_text(node, multiline=True)
+        elif isinstance(node, dict):
+            stack.extend(node.keys())
+            stack.extend(node.values())
+        elif isinstance(node, (list, tuple, set, frozenset)):
+            stack.extend(node)
+
 
 class CreateApprovalRequest(BaseModel):
     title: str = Field(min_length=1, max_length=256)
@@ -34,14 +71,27 @@ class CreateApprovalRequest(BaseModel):
     risk_summary: Optional[str] = Field(default=None, max_length=1024)
     metadata: Optional[dict] = None
 
+    @field_validator("title", "task_id", "requested_action", "risk_summary")
+    @classmethod
+    def _single_line_text_is_clean(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return value
+        return _reject_forbidden_text(value, multiline=False)
+
+    @field_validator("description")
+    @classmethod
+    def _description_is_clean(cls, value: str) -> str:
+        return _reject_forbidden_text(value, multiline=True)
+
     @field_validator("metadata")
     @classmethod
     def metadata_is_bounded(cls, value: Optional[dict]) -> Optional[dict]:
         if value is None:
             return value
+        _metadata_tree_is_clean(value)
         try:
             serialized = json.dumps(value, ensure_ascii=False)
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, RecursionError):
             raise ValueError("metadata must be JSON-serializable") from None
         if len(serialized.encode("utf-8")) > 4096:
             raise ValueError("metadata payload too large")
