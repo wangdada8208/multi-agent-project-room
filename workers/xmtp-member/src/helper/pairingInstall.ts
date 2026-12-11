@@ -9,7 +9,7 @@
  *    落入既有设备记录（helper.json 的 deviceName 列，复用既有列/JSON，无新表）。
  */
 import { createHash } from "node:crypto";
-import { readdir, stat } from "node:fs/promises";
+import { lstat, readdir } from "node:fs/promises";
 import path from "node:path";
 
 export interface InstallArtifactMeta {
@@ -71,8 +71,9 @@ export async function resolveInstallArtifact(installDir: string): Promise<Instal
   for (const { fileName, version } of ordered) {
     const file = path.join(installDir, fileName);
     try {
-      const info = await stat(file);
+      const info = await lstat(file);
       if (!info.isFile() || info.size <= 0) continue;
+      if (info.isSymbolicLink()) continue;
       const { createReadStream } = await import("node:fs");
       const hash = createHash("sha256");
       await new Promise<void>((resolve, reject) => {

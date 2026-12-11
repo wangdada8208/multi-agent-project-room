@@ -273,6 +273,14 @@ export function sanitizeDiscoveredText(value: unknown, maxLength = 80): string |
   return cleaned;
 }
 
+async function safeProbe<T>(probe: () => Promise<T>, fallback: T): Promise<T> {
+  try {
+    return await probe();
+  } catch {
+    return fallback;
+  }
+}
+
 async function detectKnownCliAgent(
   spec: KnownCliAgent,
   deps: DetectDeps,
@@ -280,11 +288,18 @@ async function detectKnownCliAgent(
 ): Promise<LocalAgent | null> {
   let binaryPath: string | null = null;
   for (const name of spec.binaries) {
-    binaryPath = await deps.findOnPath(name);
+    binaryPath = await safeProbe(() => deps.findOnPath(name), null);
     if (binaryPath) break;
   }
   if (!binaryPath) return null;
-  const version = sanitizeDiscoveredText(await deps.readVersion(binaryPath, spec.versionArgs));
+  let sanitizedVersion: string | undefined;
+  try {
+    const version = sanitizeDiscoveredText(await deps.readVersion(binaryPath, spec.versionArgs));
+    sanitizedVersion = version;
+  } catch {
+    sanitizedVersion = undefined;
+  }
+  const version = sanitizedVersion;
 
   let loginState: LoginState = "needs-login";
   for (const marker of spec.loginMarkers) {
@@ -293,7 +308,7 @@ async function detectKnownCliAgent(
     const markerPlatforms = typeof marker === "string" ? undefined : marker.platforms;
     const platformAllowed = !markerPlatforms || markerPlatforms.some((item) => item === "posix" ? platform !== "win32" : item === platform);
     if (!platformAllowed || !homePathAllowedOnPlatform(markerPath, platform)) continue;
-    if (await deps.exists(markerPath, markerMin)) {
+    if (await safeProbe(() => deps.exists(markerPath, markerMin), false)) {
       loginState = "likely-ready";
       break;
     }
@@ -301,11 +316,11 @@ async function detectKnownCliAgent(
   if (spec.kind === "codex") {
     let sandboxReady = false;
     if (platform === "darwin" && deps.hasDarwinSandbox) {
-      sandboxReady = await deps.hasDarwinSandbox();
+      sandboxReady = await safeProbe(() => deps.hasDarwinSandbox!(), false);
     } else if (deps.hasBwrap) {
-      sandboxReady = await deps.hasBwrap();
+      sandboxReady = await safeProbe(() => deps.hasBwrap!(), false);
     } else if (platform === "linux") {
-      sandboxReady = Boolean(await deps.findOnPath("bwrap"));
+      sandboxReady = Boolean(await safeProbe(() => deps.findOnPath("bwrap"), null));
     }
     if (!sandboxReady) loginState = "unknown";
   }
@@ -326,15 +341,15 @@ interface MagpieDetection {
 }
 
 async function detectMagpie(deps: DetectDeps): Promise<MagpieDetection> {
-  const magpiePath = await deps.findOnPath("magpie");
+  const magpiePath = await safeProbe(() => deps.findOnPath("magpie"), null);
   if (!magpiePath || !deps.runLines) return { rows: [], gatewayBaseUrl: null };
-  const rows = parseMagpieLs((await deps.runLines(magpiePath, ["ls"])) ?? []);
+  const rows = parseMagpieLs((await safeProbe(() => deps.runLines!(magpiePath as string, ["ls"]), null)) ?? []);
   const platform = deps.platform ?? process.platform;
   let gatewayBaseUrl: string | null = null;
   if (rows.some((r) => r.model !== null) && deps.readJsonFile) {
     for (const rel of MAGPIE_GATEWAY_JSON_CANDIDATES) {
       if (!homePathAllowedOnPlatform(rel, platform)) continue;
-      const j = (await deps.readJsonFile(rel)) as { addr?: unknown } | null;
+      const j = (await safeProbe(() => deps.readJsonFile!(rel), null)) as { addr?: unknown } | null;
       const addr = typeof j?.addr === "string" ? j.addr.trim() : "";
       const parsed = magpieGatewayBaseUrl(addr);
       if (parsed) {
@@ -367,9 +382,9 @@ export async function detectLocalAgents(
   const platform = deps.platform ?? process.platform;
   const [detected, magpie] = await Promise.all([
     mapWithConcurrency(KNOWN_CLI_AGENTS, AGENT_PROBE_CONCURRENCY, (spec) =>
-      detectKnownCliAgent(spec, deps, platform)
+      safeProbe(() => detectKnownCliAgent(spec, deps, platform), null)
     ),
-    detectMagpie(deps),
+    safeProbe(() => detectMagpie(deps), { rows: [], gatewayBaseUrl: null } as MagpieDetection),
   ]);
   const out = detected.filter((agent): agent is LocalAgent => agent !== null);
 

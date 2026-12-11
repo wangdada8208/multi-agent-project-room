@@ -1,7 +1,6 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import os from "node:os";
-import path from "node:path";
-import { assistantSearchDirs, dedupeSearchDirs, isExecutableFile } from "./detectedAssistants.ts";
+import { assistantSearchDirs, dedupeSearchDirs, executableNames, isExecutableFile, joinForPlatform } from "./detectedAssistants.ts";
 import { probeChildEnv } from "./probeChildEnv.ts";
 
 export const DISCOVERY_PROBE_TIMEOUT_MS = 1500;
@@ -162,17 +161,6 @@ export function sanitizeAssistantDiscoveryReport(input: unknown, fallbackChecked
     assistants,
     checkedAt: validCheckedAt(raw.checkedAt) ?? validCheckedAt(fallbackCheckedAt) ?? "1970-01-01T00:00:00.000Z",
   };
-}
-
-function joinForPlatform(platform: NodeJS.Platform, ...parts: string[]): string {
-  return platform === "win32" ? path.win32.join(...parts) : path.posix.join(...parts);
-}
-
-function executableNames(command: string, platform: NodeJS.Platform, pathExts: readonly string[] | undefined): string[] {
-  if (platform !== "win32") return [command];
-  const exts = (pathExts && pathExts.length > 0 ? pathExts : [".exe", ".cmd", ".bat", ".com"])
-    .map((ext) => ext.toLowerCase());
-  return [command, ...exts.map((ext) => `${command}${ext}`)];
 }
 
 async function findExecutable(
