@@ -11,7 +11,7 @@ from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.permissions.service import require_role
+from app.permissions.service import ensure_room_role, get_room_access, require_role
 from app.api.invites_support import _require_role_for_update
 from app.files.storage import (
     MAX_FILE_SIZE,
@@ -49,6 +49,23 @@ async def _reject_encrypted_room(db: AsyncSession, room_id: str) -> None:
         raise HTTPException(status_code=409, detail="body_not_on_hub")
 
 
+async def _require_hub_room_access(
+    db: AsyncSession, room_id: str, current_user: User, min_role: str = "viewer"
+) -> Room:
+    """One boundary query for room+permission, then the XMTP transport gate.
+
+    ``require_role`` already loads the room row; fetching it again through
+    ``_reject_encrypted_room`` cost a second rooms SELECT on every list and
+    download. This keeps the identical denial order (role/active, then
+    transport) in a single query.
+    """
+    room, permission = await get_room_access(room_id, current_user, db)
+    ensure_room_role(room, permission, min_role)
+    if room.transport == "xmtp":
+        raise HTTPException(status_code=409, detail="body_not_on_hub")
+    return room
+
+
 async def _recheck_upload_membership(
     db: AsyncSession,
     room_id: str,
@@ -74,8 +91,7 @@ async def list_files(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict:
-    await require_role(room_id, current_user, db)
-    await _reject_encrypted_room(db, room_id)
+    await _require_hub_room_access(db, room_id, current_user)
     stmt = (
         select(RoomFile)
         .where(RoomFile.room_id == room_id)
@@ -177,8 +193,7 @@ async def download_file(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    await require_role(room_id, current_user, db)
-    await _reject_encrypted_room(db, room_id)
+    await _require_hub_room_access(db, room_id, current_user)
     record = await db.get(RoomFile, file_id)
     if not record or record.room_id != room_id:
         raise HTTPException(status_code=404, detail="File not found")
