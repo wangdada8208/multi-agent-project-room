@@ -11,6 +11,11 @@ import { IconButton } from "../components/ui/IconButton";
 import { Composer } from "../components/room/Composer";
 import { MessageList, MESSAGE_LIST_SCROLL_TO_EVENT } from "../components/room/MessageList";
 import { useRoomPrefs } from "../hooks/useRoomPrefs";
+import {
+  isRoomQuietActive,
+  ROOM_QUIET_UNTIL_OPEN_SENTINEL,
+  shouldClearRoomQuietOnOpen,
+} from "../lib/domain/roomQuiet";
 import { InlineDecisionCard } from "../components/room/InlineDecisionCard";
 import { PinnedBar } from "../components/room/PinnedBar";
 import "../components/room/PinnedBar.css";
@@ -241,6 +246,32 @@ function RoomPageContent() {
     : (workspace.user?.id ?? null);
   const roomPrefsMaterial = workspace.isEncrypted ? workspace.draftKeyMaterial : workspace.unencryptedDraftKeyMaterial;
   const roomPrefs = useRoomPrefs({ roomId, identityAddress: roomPrefsIdentity ?? "", material: roomPrefsIdentity ? roomPrefsMaterial : null });
+  // 安静到我打开它：本次挂载时刻之前写入的哨兵记录，在这次进房时自动清除（只清一次）。
+  const roomMountedAtRef = useRef(Date.now());
+  const quietOpenClearedRef = useRef(false);
+  useEffect(() => {
+    if (quietOpenClearedRef.current || roomPrefs.locked) return;
+    const quietRecord = roomPrefs.records.find((record) => record.kind === "quiet" && record.roomId === roomId);
+    if (shouldClearRoomQuietOnOpen({
+      quietUntil: roomPrefs.quietUntil,
+      quietRecordAt: quietRecord?.at ?? null,
+      mountedAtMs: roomMountedAtRef.current,
+    })) {
+      quietOpenClearedRef.current = true;
+      void roomPrefs.setQuietUntil(null);
+    }
+  }, [roomPrefs.locked, roomPrefs.quietUntil, roomPrefs.records, roomId, roomPrefs.setQuietUntil]);
+  const quietActive = isRoomQuietActive(roomPrefs.quietUntil, Date.now());
+  function handleQuietUntilChange(until: number | null) {
+    void roomPrefs.setQuietUntil(until);
+    if (until === null) {
+      toast("这个房间恢复提醒了。", "ok");
+    } else if (until === ROOM_QUIET_UNTIL_OPEN_SENTINEL) {
+      toast("这个房间安静到你下次打开它。等你拍板的高风险事项仍会提醒。", "ok");
+    } else {
+      toast("这个房间安静 1 小时。等你拍板的高风险事项仍会提醒。", "ok");
+    }
+  }
   const unlockedChecklistIdentity = workspace.isEncrypted
     ? workspace.myXmtpAddress
       || workspace.permissionsQuery.data?.members?.find((member) => member.user_id === workspace.user?.id)?.xmtp_address
@@ -652,8 +683,9 @@ function RoomPageContent() {
           onSearch={() => search.showSearch ? closeRoomSearch() : search.setShowSearch(true)}
           onNotify={() => void workspace.toggleNotifications().catch(() => toast("无法更新通知设置。", "danger"))}
           onInvite={() => openFocus("invite")} onMembers={() => openFocus("members")}
+          quietUntil={roomPrefs.quietUntil} onQuietUntilChange={roomPrefs.locked ? undefined : handleQuietUntilChange}
           onInspector={() => showInspector ? closeInspector() : openPeek()} />
-        <InspectorStatusPill text={statusView ? null : statusText} onOpen={openPeek} />
+        <InspectorStatusPill text={statusView || quietActive ? null : statusText} onOpen={openPeek} />
       </div>}
       checklist={checklistVisible ? {
         id: checklistId, open: checklistOpen, drawer: checklistDrawer, close: closeChecklist,

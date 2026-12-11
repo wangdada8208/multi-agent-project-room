@@ -71,6 +71,45 @@ export function assistantActivitySummaryText(row: Pick<AssistantStatusRow, "acti
   return row.activity?.summary ?? "还没有看到它的最近回复";
 }
 
+export const ASSISTANT_HEALTH_STALE_MS = 3 * 60 * 1000;
+
+function parseHealthTime(value: string | null | undefined): number | null {
+  if (!value) return null;
+  const parsed = Date.parse(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+export function onlineDurationLabel(onlineSinceAt: string | null | undefined, nowMs: number): string {
+  const since = parseHealthTime(onlineSinceAt);
+  if (since === null || since > nowMs) return "";
+  const minutes = Math.floor((nowMs - since) / 60_000);
+  if (minutes < 1) return "已在线不到 1 分钟";
+  if (minutes < 60) return `已在线 ${minutes} 分钟`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `已在线 ${hours} 小时`;
+  return `已在线 ${Math.floor(hours / 24)} 天`;
+}
+
+/**
+ * 助手运行健康微条（Wave 144C §1.2）：只消费既有时间戳，不新增请求；文案全白话。
+ * 没有可信时间戳时返回空串，绝不臆测在线时长。
+ */
+export function assistantHealthLabel(input: {
+  lastActivityAt?: string | null;
+  onlineSinceAt?: string | null;
+  nowMs?: number;
+}): string {
+  const now = input.nowMs ?? Date.now();
+  const parts: string[] = [];
+  const online = onlineDurationLabel(input.onlineSinceAt, now);
+  if (online) parts.push(online);
+  const last = parseHealthTime(input.lastActivityAt);
+  if (last !== null && last <= now) {
+    parts.push(now - last < ASSISTANT_HEALTH_STALE_MS ? "刚刚汇报过" : "超过 3 分钟未响应");
+  }
+  return parts.join(" · ");
+}
+
 const assistantStatusPriority: Record<ActiveSeatWorkState, number> = {
   needs_review: 0,
   blocked: 1,
