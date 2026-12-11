@@ -1,5 +1,7 @@
 """Search API: full-text message search within a room."""
 from __future__ import annotations
+import unicodedata
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select, or_
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -12,6 +14,21 @@ from app.chat.models import Message
 from app.models.user import User
 
 router = APIRouter(prefix="/api/v1/rooms", tags=["search"])
+
+# Zero-width joiners are meaningful inside emoji/script graphemes and may
+# legitimately appear in a search term; every other Cc/Cf/Cs/Zl/Zp character
+# can never match stored message text usefully and must not reach the ILIKE.
+_SEARCH_FORBIDDEN_CATEGORIES = frozenset({"Cc", "Cf", "Cs", "Zl", "Zp"})
+_SEARCH_ALLOWED_JOINERS = frozenset({"\u200c", "\u200d"})
+
+
+def _search_query_is_clean(q: str) -> bool:
+    if not q.strip():
+        return False
+    return all(
+        ch in _SEARCH_ALLOWED_JOINERS or unicodedata.category(ch) not in _SEARCH_FORBIDDEN_CATEGORIES
+        for ch in q
+    )
 
 
 @router.get("/{room_id}/messages/search")
@@ -38,6 +55,9 @@ async def search_messages(
             "query": q,
             "total": 0,
         }
+
+    if not _search_query_is_clean(q):
+        raise HTTPException(status_code=422, detail="Invalid search query")
 
     # Single-capture: capture the retention cutoff once so the window-count
     # total and the fallback COUNT below share one instant; rows crossing

@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import json
 import logging
 import time
+import unicodedata
 from typing import Optional
 
 from fastapi import HTTPException
@@ -23,6 +24,19 @@ _JWKS_CACHE_TTL_SECONDS = 6 * 3600
 _JWKS_FORCE_REFRESH_COOLDOWN = 60.0
 _MAX_GOOGLE_JWKS_BYTES = 256 * 1024
 _MAX_GOOGLE_JWKS_KEYS = 64
+_FORBIDDEN_CLAIM_CATEGORIES = frozenset({"Cc", "Cf", "Cs", "Zl", "Zp"})
+_PICTURE_FORBIDDEN_CHARS = frozenset({chr(34), chr(39), "<", ">", "\\", "`"})
+
+
+def _claim_text_is_clean(value: str) -> bool:
+    return all(
+        not ch.isspace() and unicodedata.category(ch) not in _FORBIDDEN_CLAIM_CATEGORIES
+        for ch in value
+    )
+
+
+def _picture_url_is_clean(value: str) -> bool:
+    return _claim_text_is_clean(value) and not any(ch in _PICTURE_FORBIDDEN_CHARS for ch in value)
 
 _jwks_cache: dict[str, object] = {
     "url": "",
@@ -179,6 +193,10 @@ async def verify_google_id_token(credential: str, settings: Settings) -> GoogleI
     if not isinstance(sub, str) or not sub.strip() or len(sub.strip()) > 255:
         raise HTTPException(status_code=401, detail="Google 登录凭证缺少用户标识")
     sub = sub.strip()
+    if not _claim_text_is_clean(sub):
+        # Control/space-bearing subjects can never be stored safely (a NUL
+        # would fail the PostgreSQL write); refuse the claim outright.
+        raise HTTPException(status_code=401, detail="Google 登录凭证缺少用户标识")
 
     if claims.get("email_verified") is not True:
         raise HTTPException(status_code=401, detail="请先在 Google 验证您的邮箱地址")
@@ -196,7 +214,7 @@ async def verify_google_id_token(credential: str, settings: Settings) -> GoogleI
     picture: Optional[str] = None
     if isinstance(raw_picture, str):
         pic = raw_picture.strip()
-        if pic.startswith("https://") and len(pic) <= 512:
+        if pic.startswith("https://") and len(pic) <= 512 and _picture_url_is_clean(pic):
             picture = pic
 
     return GoogleIdentity(

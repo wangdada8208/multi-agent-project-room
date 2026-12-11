@@ -58,6 +58,11 @@ _SAFE_USERNAME_CHAR_RE = re.compile(r"[^a-z0-9_.-]+")
 
 
 def _validate_storable_username(value: str) -> str:
+    if not any(ch.isalnum() for ch in value):
+        # Punctuation-only names ("...", "---", "___") all fold to the same
+        # comparison key, so the first junk account would block the whole
+        # equivalence class while identifying nobody.
+        raise ValueError("username must contain at least one letter or digit")
     for key in (normalize_unicode_casefold(value), comparison_identity(value)):
         if len(key) > _NAME_KEY_MAX_LENGTH:
             raise ValueError(
