@@ -1,4 +1,10 @@
-import type { ComponentProps } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
+import {
+  isRoomQuietActive,
+  ROOM_QUIET_ONE_HOUR_MS,
+  ROOM_QUIET_UNTIL_OPEN_SENTINEL,
+  roomQuietModeLabel,
+} from "../../lib/domain/roomQuiet";
 import { PaperIcon } from "../ui/PaperIcon";
 import { Link } from "react-router-dom";
 import { Glass } from "glisse";
@@ -8,7 +14,7 @@ import { Button } from "../ui/Button";
 import { IconButton } from "../ui/IconButton";
 import { E2eeBadge } from "./E2eeBadge";
 
-export function RoomHeader({ name, encryption, checklist, avatars, pending, inspector, notifications, searchOpen, searchEnabled = true, onSearch, onNotify, onInvite, onMembers, onInspector }: {
+export function RoomHeader({ name, encryption, checklist, avatars, pending, inspector, notifications, searchOpen, searchEnabled = true, quietUntil = null, onQuietUntilChange, onSearch, onNotify, onInvite, onMembers, onInspector }: {
   name: string;
   checklist?: { open: boolean; id: string; done?: number; total?: number; onToggle: () => void };
   encryption?: ComponentProps<typeof E2eeBadge>;
@@ -18,12 +24,42 @@ export function RoomHeader({ name, encryption, checklist, avatars, pending, insp
   notifications: boolean;
   searchOpen: boolean;
   searchEnabled?: boolean;
+  /** 加密本地偏好里的安静到期时间；哨兵值表示「安静到我打开它」。 */
+  quietUntil?: number | null;
+  onQuietUntilChange?: (until: number | null) => void;
   onSearch: () => void;
   onNotify: () => void;
   onInvite: () => void;
   onMembers: () => void;
   onInspector: () => void;
 }) {
+  const [quietMenuOpen, setQuietMenuOpen] = useState(false);
+  const quietMenuRef = useRef<HTMLDivElement | null>(null);
+  const quietActive = isRoomQuietActive(quietUntil, Date.now());
+  const quietMode = quietActive ? roomQuietModeLabel(quietUntil) : "";
+
+  useEffect(() => {
+    if (!quietMenuOpen) return undefined;
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && quietMenuRef.current && !quietMenuRef.current.contains(event.target)) {
+        setQuietMenuOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setQuietMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [quietMenuOpen]);
+
+  function chooseQuiet(until: number | null) {
+    setQuietMenuOpen(false);
+    onQuietUntilChange?.(until);
+  }
   return <header className="wb-room-head">
     <Glass variant="regular" data-glass-scope="chrome" className="wb-room-head__glass">
       <div className="wb-room-head__content">
@@ -48,6 +84,35 @@ export function RoomHeader({ name, encryption, checklist, avatars, pending, insp
             <PaperIcon name="list" size={15} />清单
             {checklist.total !== undefined && <span>{checklist.done}/{checklist.total}</span>}
           </button>}
+          {onQuietUntilChange && (
+            <div className="wb-room-quiet" ref={quietMenuRef}>
+              <IconButton
+                label={quietActive ? `房间安静设置（${quietMode}）` : "房间安静设置"}
+                pressed={quietActive}
+                aria-haspopup="menu"
+                aria-expanded={quietMenuOpen}
+                onClick={() => setQuietMenuOpen((open) => !open)}
+              >
+                <PaperIcon name="moon" />
+              </IconButton>
+              {quietMenuOpen && (
+                <div className="wb-room-quiet__menu" role="menu" aria-label="房间安静">
+                  {quietActive && <p className="wb-room-quiet__state">正在{quietMode}，普通提醒先不打扰；等你拍板的高风险事项仍会提醒。</p>}
+                  <button type="button" role="menuitem" className="wb-room-quiet__item" onClick={() => chooseQuiet(Date.now() + ROOM_QUIET_ONE_HOUR_MS)}>
+                    安静 1 小时
+                  </button>
+                  <button type="button" role="menuitem" className="wb-room-quiet__item" onClick={() => chooseQuiet(ROOM_QUIET_UNTIL_OPEN_SENTINEL)}>
+                    安静到我打开它
+                  </button>
+                  {quietActive && (
+                    <button type="button" role="menuitem" className="wb-room-quiet__item" onClick={() => chooseQuiet(null)}>
+                      恢复提醒
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
           <div className="wb-room-more">
             <IconButton label="更多房间操作" pressed={inspector} onClick={onInspector}><PaperIcon name="more" /></IconButton>
             {pending > 0 && <span className="wb-room-more__dot" role="img" aria-label={`${pending} 个待审批`} />}

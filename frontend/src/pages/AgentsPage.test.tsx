@@ -444,6 +444,28 @@ it("puts plain-language fleet status before setup and hides advanced remote setu
   expect(developer?.querySelector(".agent-catalog")).toBeTruthy();
 });
 
+it("shows a plain health line for active fleet rows from existing timestamps", async () => {
+  await renderAgents("/agents?room=room-42", (summary) => {
+    const roomSummary = summary.room_summaries["room-42"];
+    roomSummary.seats = [
+      { seat_id: "seat-working", room_id: "room-42", agent_user_id: "agent-working", agent_display_name: "Gemini", owner_user_id: "owner-1", kind: "gemini-cli", trust_tier: "local-cli", xmtp_address: "0x6", group_status: "added", source: "helper", paused_at: null },
+      { seat_id: "seat-blocked", room_id: "room-42", agent_user_id: "agent-blocked", agent_display_name: "Claude Code", owner_user_id: "owner-1", kind: "claude-code", trust_tier: "local-cli", xmtp_address: "0x1", group_status: "added", source: "helper", paused_at: null },
+    ];
+    roomSummary.seat_count = 2;
+    roomSummary.total_seat_count = 2;
+    roomSummary.workStates = [
+      { seatId: "seat-working", workState: "working", updatedAt: new Date(Date.now() - 30_000).toISOString() },
+      { seatId: "seat-blocked", workState: "blocked", updatedAt: new Date(Date.now() - 10 * 60_000).toISOString() },
+    ];
+  });
+  await advanceTime(10);
+  const health = [...container.querySelectorAll(".agent-fleet-card__health")].map((el) => el.textContent);
+  expect(health).toContain("刚刚汇报过");
+  expect(health).toContain("超过 3 分钟未响应");
+  // 键盘提示条真实存在且可关闭入口在场。
+  expect(container.querySelector(".pd-kbd-hint")).not.toBeNull();
+});
+
 it("keeps browser title and sharing metadata free of the multi-Agent jargon", () => {
   expect(indexHtml).not.toContain("多 Agent");
   expect(indexHtml).toContain("Parlor — 一个人的多助手房间，也能随时变成团队房");

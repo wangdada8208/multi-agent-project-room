@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Download, FileText, Upload } from "lucide-react";
 import { apiFetch } from "../../lib/api";
+import {
+  ARTIFACT_PREVIEW_MAX_CHARS,
+  artifactKindLabel,
+  artifactSourceLabel,
+  isMarkdownArtifact,
+  isPreviewableTextFile,
+} from "../../lib/domain/artifacts";
+import { MarkdownLite } from "../room/MarkdownLite";
 
 interface RoomFile {
   id: string;
@@ -17,10 +25,17 @@ function formatSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+type PreviewState =
+  | { status: "loading" }
+  | { status: "ready"; text: string; truncated: boolean }
+  | { status: "error" };
+
 export function FilesPanel({ roomId }: { roomId: string }) {
   const [files, setFiles] = useState<RoomFile[]>([]);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
+  const [previews, setPreviews] = useState<ReadonlyMap<string, PreviewState>>(() => new Map());
+  const [openPreviewId, setOpenPreviewId] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const loadFiles = useCallback(async () => {
@@ -83,6 +98,29 @@ export function FilesPanel({ roomId }: { roomId: string }) {
     }
   }
 
+  async function togglePreview(file: RoomFile) {
+    if (openPreviewId === file.id) {
+      setOpenPreviewId(null);
+      return;
+    }
+    setOpenPreviewId(file.id);
+    if (previews.has(file.id)) return;
+    setPreviews((current) => new Map(current).set(file.id, { status: "loading" }));
+    try {
+      const res = await apiFetch(`/api/v1/rooms/${roomId}/files/${file.id}/download`);
+      if (!res.ok) throw new Error("preview failed");
+      const full = await res.text();
+      const truncated = full.length > ARTIFACT_PREVIEW_MAX_CHARS;
+      setPreviews((current) => new Map(current).set(file.id, {
+        status: "ready",
+        text: truncated ? full.slice(0, ARTIFACT_PREVIEW_MAX_CHARS) : full,
+        truncated,
+      }));
+    } catch {
+      setPreviews((current) => new Map(current).set(file.id, { status: "error" }));
+    }
+  }
+
   return (
     <div className="panel-section">
       <input
@@ -106,16 +144,61 @@ export function FilesPanel({ roomId }: { roomId: string }) {
       {files.length === 0 ? (
         <p className="panel-empty">暂无文件</p>
       ) : (
-        files.map((f) => (
-          <button key={f.id} type="button" className="file-row pd-row" onClick={() => handleDownload(f)}>
-            <FileText size={16} strokeWidth={1.8} style={{ color: "var(--text-2)", flexShrink: 0 }} />
-            <div className="file-row__info">
-              <span className="file-row__name">{f.filename}</span>
-              <small>{formatSize(f.size)} · {f.uploaded_by}</small>
+        files.map((f) => {
+          const previewable = isPreviewableTextFile(f.filename, f.size);
+          const preview = previews.get(f.id);
+          const previewOpen = openPreviewId === f.id;
+          return (
+            <div key={f.id} className="file-entry">
+              <div className="file-row pd-row">
+                <FileText size={16} strokeWidth={1.8} style={{ color: "var(--text-2)", flexShrink: 0 }} />
+                <div className="file-row__info">
+                  <span className="file-row__name">{f.filename}</span>
+                  <small>{artifactKindLabel(f.filename)} · {formatSize(f.size)} · {artifactSourceLabel({ actorName: f.uploaded_by, uploadedAt: f.uploaded_at })}</small>
+                </div>
+                {previewable && (
+                  <button
+                    type="button"
+                    className="file-row__preview"
+                    aria-expanded={previewOpen}
+                    aria-controls={`file-preview-${f.id}`}
+                    onClick={() => void togglePreview(f)}
+                  >
+                    {previewOpen ? "收起" : "预览"}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="file-row__download"
+                  aria-label={`下载 ${f.filename}`}
+                  title="下载"
+                  onClick={() => void handleDownload(f)}
+                >
+                  <Download size={15} strokeWidth={1.85} style={{ color: "var(--text-3)", flexShrink: 0 }} />
+                </button>
+              </div>
+              {previewable && previewOpen && (
+                <div className="file-preview" id={`file-preview-${f.id}`} role="region" aria-label={`${f.filename} 预览`}>
+                  {preview?.status === "loading" || !preview ? (
+                    <p role="status">正在打开预览…</p>
+                  ) : preview.status === "error" ? (
+                    <p role="status">预览没打开，下载后看完整内容。</p>
+                  ) : isMarkdownArtifact(f.filename) ? (
+                    <>
+                      <MarkdownLite text={preview.text} />
+                      {preview.truncated && <p className="file-preview__note">只预览前一部分，完整内容请下载。</p>}
+                    </>
+                  ) : (
+                    <>
+                      <pre className="file-preview__text" tabIndex={0}>{preview.text}</pre>
+                      {preview.truncated && <p className="file-preview__note">只预览前一部分，完整内容请下载。</p>}
+                    </>
+                  )}
+                </div>
+              )}
             </div>
-            <Download size={15} strokeWidth={1.85} style={{ color: "var(--text-3)", flexShrink: 0 }} />
-          </button>
-        ))
+          );
+        })
       )}
     </div>
   );

@@ -113,6 +113,10 @@ function PersonalAgentCatalogRow({ agent, integration }: {
       <span>{detected}</span>
     </div>
     <div className="agent-catalog-entry__actions">
+      {integration?.detected && support.kind !== "configured" && (
+        <HelperLink action="console" className="ui-button ui-button--primary ui-button--sm"
+          aria-label={`一键启用 ${agent.displayName}（在本机页面完成）`}>一键启用</HelperLink>
+      )}
       {support.kind === "auto-configure" || support.kind === "configured" || support.kind === "needs-check"
         ? <HelperLink action="console" className="ui-button ui-button--secondary ui-button--sm">在本机页面配置</HelperLink>
         : support.kind === "copy-config" ? <CopyButton text={buildPersonalAgentCopyText(agent)} label="复制配置说明" /> : null}

@@ -6,6 +6,14 @@
 .wb-room-head__actions .ui-icon-button { width: 40px; min-height: 40px; }
 .wb-head-members { display: flex; align-items: center; justify-content: center; min-width: 40px; height: 40px; padding: 0 6px; cursor: pointer; border-radius: var(--r-md); margin-right: 4px; }
 .wb-head-members:hover, .wb-mention-trigger:hover { background: var(--bg-hover); }
+.wb-room-quiet { position: relative; display: flex; }
+.wb-room-quiet__menu { position: fixed; inset-block-start: calc(var(--header-h) + 10px); inset-inline-end: 12px; z-index: 60; width: 264px; max-width: calc(100vw - 24px); display: grid; gap: 2px; padding: 8px; border-radius: var(--r-lg); background: var(--bg-surface); box-shadow: var(--elev-overlay); }
+.wb-room-quiet__state { margin: 2px 6px 6px; color: var(--text-2); font-size: var(--fs-caption); line-height: var(--lh-caption); overflow-wrap: anywhere; }
+.wb-room-quiet__item { display: flex; align-items: center; min-height: 40px; padding: 8px 10px; border: 0; border-radius: var(--r-md); background: transparent; color: var(--text-1); font-size: var(--fs-sm); text-align: left; cursor: pointer; }
+.wb-room-quiet__item:hover { background: var(--bg-hover); }
+@media (max-width: 1023px) {
+  .wb-room-quiet__item { min-height: 44px; }
+}
 .wb-room-head .wb-mobile { display: none; }
 .wb-room-body { flex: 1; min-height: 0; display: flex; }
 .wb-chat { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg-surface); }
@@ -240,12 +248,15 @@
 .wb-conclusion > header small { display: block; font-size: 11.5px; line-height: 16px; color: var(--text-3); }
 .wb-conclusion > header strong { overflow-wrap: anywhere; }
 .wb-conclusion__body { padding: 12px 14px 4px; }
+.wb-conclusion__preview { margin: 4px 14px 2px; padding: 12px 14px; border-radius: var(--r-lg); background: var(--bg-subtle); box-shadow: var(--ring-hair); overflow-wrap: anywhere; }
+.wb-conclusion__preview .wb-markdown { overflow-wrap: anywhere; }
 .wb-markdown .wb-checklist { padding: 0; list-style: none; }
 .wb-checklist li { display: flex; align-items: flex-start; gap: 8px; padding: 4px 0; line-height: 21px; }
 .wb-checklist li svg { flex: none; margin-top: 3px; color: var(--ok); }
 .wb-conclusion > footer { padding: 10px 14px 12px; border-top: 0; }
 .wb-conclusion > footer small { color: var(--text-3); }
 @media (max-width: 767px) {
+  .wb-conclusion > header { flex-wrap: wrap; }
   .wb-conclusion > footer small { flex-basis: 100%; }
   .wb-conclusion > footer button { min-height: 38px; flex: 1; }
 }

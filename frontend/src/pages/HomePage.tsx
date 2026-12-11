@@ -8,6 +8,9 @@ import { PaperIcon } from "../components/ui/PaperIcon";
 import { AppShell } from "../components/layout/AppShell";
 import { HomeAttention, HomeTriagePulse } from "../components/home/HomeAttention";
 import { HomeRoomCard } from "../components/home/HomeRoomCard";
+import { KeyboardHintBar } from "../components/layout/ShellSidebar";
+import { partitionRoomsByDone, withRoomDone } from "../lib/domain/homeArchive";
+import { readDoneRoomIds, writeRoomDone } from "../lib/roomArchivePrefs";
 import { HomeStartCard } from "../components/home/HomeStartCard";
 import { HomeSnoozeUndoBar, type HomeTriageSelectionState, type SnoozeUndoState } from "../components/home/HomeSnoozeUndoBar";
 import { roomMatchesSearch } from "../components/home/roomSearch";
@@ -297,6 +300,26 @@ function HomePageContent() {
   }, [homeSummary, legacyRoomsQuery.data]);
   const roomsLoading = homeSummaryQuery.isLoading || (useLegacyHome && legacyRoomsQuery.isLoading);
   const roomsError = homeSummaryQuery.isError || (useLegacyHome && legacyRoomsQuery.isError);
+
+  // 已完成归档只读本机加密偏好（done 记录），不发任何请求；偏好变化事件触发重读。
+  useEffect(() => {
+    if (!user?.id || rooms.length === 0) {
+      setDoneRoomIds(new Set());
+      return undefined;
+    }
+    let alive = true;
+    const loadDone = () => {
+      void readDoneRoomIds(rooms, user.id).then((ids) => {
+        if (alive) setDoneRoomIds(ids);
+      }).catch(() => {});
+    };
+    loadDone();
+    window.addEventListener("parlor:local-prefs-changed", loadDone);
+    return () => {
+      alive = false;
+      window.removeEventListener("parlor:local-prefs-changed", loadDone);
+    };
+  }, [rooms, user?.id]);
 
   function refetchHome() {
     if (useLegacyHome) {
@@ -878,7 +901,7 @@ function HomePageContent() {
     workStateSummary: homeWorkStateSummary,
   }), [rooms, seatsByRoom, activityByRoom, pendingApprovalCount, homeWorkStateSummary]);
 
-  const filteredRooms = useMemo(() => {
+  const filteredRoomsWithDone = useMemo(() => {
     const q = search.trim().toLowerCase();
     return rooms
       .filter((room) => {
@@ -886,7 +909,6 @@ function HomePageContent() {
         if (filter === "pending" && !activeAttentionItems.some((item) => item.roomId === room.id)) return false;
         if (filter === "new" && !unreadRoomIds.has(room.id) && !activeAttentionItems.some((item) => item.roomId === room.id)) return false;
         if (filter === "mentions" && !mentionRoomIds.has(room.id)) return false;
-        if (doneRoomIds.has(room.id) && filter !== "all") return false;
         if (!q) return true;
         return roomMatchesSearch({
           room,
@@ -906,6 +928,23 @@ function HomePageContent() {
         return activityDiff || a.id.localeCompare(b.id);
       });
   }, [rooms, filter, search, user?.id, pendingByRoom, activityByRoom, roomAttentionById, seatsByRoom, homeSummary, activeAttentionItems]);
+
+  const { activeRooms: filteredRooms, archivedRooms } = useMemo(
+    () => partitionRoomsByDone(filteredRoomsWithDone, doneRoomIds),
+    [filteredRoomsWithDone, doneRoomIds],
+  );
+
+  async function handleToggleRoomDone(room: Room, done: boolean) {
+    const previous = doneRoomIds;
+    setDoneRoomIds(withRoomDone(previous, room.id, done));
+    const saved = await writeRoomDone(room, user?.id, done);
+    if (!saved) {
+      setDoneRoomIds(previous);
+      toast("还没解锁，暂时无法更改已完成状态。", "danger");
+      return;
+    }
+    toast(done ? "已收进已完成，随时可以恢复，不会删除。" : "已恢复到房间列表。", "ok");
+  }
 
   useEffect(() => {
     function moveAttentionHighlight(delta: 1 | -1) {
@@ -1239,6 +1278,7 @@ function HomePageContent() {
             </div>
 
             <p className="wb-home-local-rule">{UNREAD_LOCAL_RULE}，刷新或换设备都不会跟着走。</p>
+            <KeyboardHintBar />
             {laterEntries.length > 0 && (
               <section className="wb-home-later" aria-label="稍后清单">
                 <h3>稍后清单</h3>
@@ -1253,7 +1293,7 @@ function HomePageContent() {
                 </ul>
               </section>
             )}
-            {filteredRooms.length === 0 ? (
+            {filteredRooms.length === 0 && archivedRooms.length === 0 ? (
               <EmptyState
                 className="wb-rooms-state wb-rooms-state--empty"
                 scene="search"
@@ -1300,11 +1340,43 @@ function HomePageContent() {
                         onRequestDelete={() => setConfirmDeleteId(room.id)}
                         onCancelDelete={() => setConfirmDeleteId(null)}
                         onConfirmDelete={() => void handleDeleteRoom(room)}
+                        onToggleArchived={() => void handleToggleRoomDone(room, true)}
                       />
                     </div>
                   );
                 })}
               </div>
+            )}
+            {archivedRooms.length > 0 && (
+              <section className="wb-home-archive" aria-label="已完成的房间">
+                <details>
+                  <summary className="wb-home-archive__summary">
+                    <span className="wb-home-archive__summary-text">已完成（{archivedRooms.length}）· 收进这里不会删除，随时可以恢复</span>
+                    <ChevronDown size={15} strokeWidth={2} aria-hidden="true" />
+                  </summary>
+                  <div className="wb-rooms-grid wb-home-archive__grid">
+                    {archivedRooms.map((room) => (
+                      <HomeRoomCard
+                        key={room.id}
+                        room={room}
+                        currentUserId={user?.id}
+                        currentUserName={userName}
+                        pendingCount={pendingByRoom.get(room.id)?.length ?? 0}
+                        attention={roomAttentionById.get(room.id)}
+                        seats={seatsByRoom.get(room.id) ?? []}
+                        activity={activityByRoom.get(room.id) ?? null}
+                        confirmingDelete={confirmDeleteId === room.id}
+                        deleting={deletingId === room.id}
+                        onRequestDelete={() => setConfirmDeleteId(room.id)}
+                        onCancelDelete={() => setConfirmDeleteId(null)}
+                        onConfirmDelete={() => void handleDeleteRoom(room)}
+                        archived
+                        onToggleArchived={() => void handleToggleRoomDone(room, false)}
+                      />
+                    ))}
+                  </div>
+                </details>
+              </section>
             )}
           </>
         )}

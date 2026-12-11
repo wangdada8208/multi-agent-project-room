@@ -725,6 +725,14 @@
   line-height: 17px;
 }
 
+.agent-fleet-card__health {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--text-3);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+}
+
 .agent-fleet__empty {
   padding: 13px;
   border-radius: var(--r-md);

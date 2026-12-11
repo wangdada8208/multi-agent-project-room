@@ -23,6 +23,8 @@ import { findAgentPreset } from "../lib/agentPresets";
 import { apiUrl, getHomeSummary, type HomeSummaryResponse } from "../lib/api";
 import { HOME_SUMMARY_QUERY_KEY } from "../hooks/useWorkspaceAttention";
 import { isMobileBrowser } from "../lib/localHelper";
+import { assistantHealthLabel } from "../lib/domain/streamItems";
+import { KeyboardHintBar } from "../components/layout/ShellSidebar";
 import "../components/agents/Agents.css";
 import "./AgentsPage.css";
 
@@ -38,6 +40,8 @@ interface FleetRow {
   name: string;
   state: FleetState;
   source: FleetSource;
+  /** 最近一次状态更新时间（既有 workStates 时间戳），无则不展示健康微条。 */
+  healthAt?: string | null;
 }
 
 const fleetStateOrder: Record<FleetState, number> = {
@@ -128,6 +132,7 @@ function fleetRowsFrom(summary: HomeSummaryResponse | null | undefined): FleetRo
     const roomSummary = summary.room_summaries[room.id];
     if (!roomSummary) return [];
     const stateBySeat = new Map((roomSummary.workStates ?? []).map((row) => [row.seatId, row.workState]));
+    const updatedAtBySeat = new Map((roomSummary.workStates ?? []).map((row) => [row.seatId, row.updatedAt]));
     return roomSummary.seats
       .filter((seat) => seat.group_status !== "removed")
       .map((seat) => ({
@@ -137,6 +142,7 @@ function fleetRowsFrom(summary: HomeSummaryResponse | null | undefined): FleetRo
         name: seat.agent_display_name,
         state: seat.paused_at ? "paused" as const : stateBySeat.get(seat.seat_id) ?? "idle" as const,
         source: seat.source === "invite" || seat.kind === "cloud-agent" ? "cloud" as const : "local" as const,
+        healthAt: updatedAtBySeat.get(seat.seat_id) ?? null,
       }));
   }).sort((left, right) => fleetStateOrder[left.state] - fleetStateOrder[right.state] || left.name.localeCompare(right.name, "zh-CN"));
 }
@@ -260,6 +266,9 @@ function AgentFleetOverview() {
                 <span className="agent-fleet-card__secondary">
                   <span className="agent-fleet-card__room">在「{row.roomName}」</span>
                   <small className="agent-fleet-card__detail">{fleetStateDetailCopy[row.state]}</small>
+                  {(row.state === "working" || row.state === "blocked" || row.state === "needs_review") && assistantHealthLabel({ lastActivityAt: row.healthAt }) && (
+                    <small className="agent-fleet-card__health">{assistantHealthLabel({ lastActivityAt: row.healthAt })}</small>
+                  )}
                 </span>
               </Link>
             </li>)}
@@ -318,7 +327,7 @@ function AgentsPageContent() {
         <TargetRoomPicker target={target} />
       </header>
       <CreateTargetRoom target={target} />
-      <p className="wb-keyboard-hint" role="note">J/K 移动 · ⌘K 命令 · 按 ? 看快捷键</p>
+      <KeyboardHintBar />
       <AgentFleetOverview />
       <AgentPathGuide />
       <div className="wb-setup-paths">
