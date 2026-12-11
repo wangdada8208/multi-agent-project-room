@@ -37,7 +37,20 @@ export interface TraySnapshot {
   badgeCount: number;
 }
 
-export function deriveTrayState(signals: TraySignals): TraySnapshot {
+export function deriveTrayState(input: TraySignals): TraySnapshot {
+  // 边界归一化：非有限信号不得污染徽标（Infinity 会让 badgeCount 序列化成 null、NaN 会静默吞掉待拍板）。
+  // +Infinity 待拍板视为「至少有一件」并钳到安全整数；负心跳年龄（时钟回拨）按 0 处理，NaN 年龄保留非有限走 offline。
+  const signals: TraySignals = {
+    ...input,
+    seatHeartbeatAgeSeconds: Number.isFinite(input.seatHeartbeatAgeSeconds)
+      ? Math.max(0, input.seatHeartbeatAgeSeconds)
+      : input.seatHeartbeatAgeSeconds,
+    pendingDecisions: Number.isFinite(input.pendingDecisions)
+      ? input.pendingDecisions
+      : input.pendingDecisions > 0
+        ? Number.MAX_SAFE_INTEGER
+        : 0,
+  };
   const pending = Math.max(0, Math.floor(signals.pendingDecisions));
   const age = signals.seatHeartbeatAgeSeconds;
   if (!Number.isFinite(age) || age > HEARTBEAT_OFFLINE_THRESHOLD_SECONDS) {

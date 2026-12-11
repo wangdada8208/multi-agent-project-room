@@ -53,7 +53,7 @@ test("pointer beacon：解码拒绝富载荷（正文/摘录/房名混入即整�
 });
 
 test("reducer：反应每人至多一枚，再按同枚取消", () => {
-  const r = new PointerBeaconReducer(ME);
+  const r = new PointerBeaconReducer();
   assert.equal(r.apply({ sender: OTHER, beacon: { kind: "reaction", message_id: MSG, glyph: "👍", conv_seq: 1 } }), "applied");
   assert.deepEqual(r.reactionsFor(MSG), [{ sender: OTHER, glyph: "👍" }]);
   // 换枚：覆盖为新枚，不叠加
@@ -68,7 +68,7 @@ test("reducer：反应每人至多一枚，再按同枚取消", () => {
 });
 
 test("reducer：全房钉单槽位，新钉覆盖旧钉，unpin 清空", () => {
-  const r = new PointerBeaconReducer(ME);
+  const r = new PointerBeaconReducer();
   r.apply({ sender: OTHER, beacon: { kind: "room_pin", message_id: "m1", conv_seq: 1 } });
   assert.equal(r.pinnedMessageId(), "m1");
   r.apply({ sender: ME, beacon: { kind: "room_pin", message_id: "m2", conv_seq: 2 } });
@@ -78,7 +78,7 @@ test("reducer：全房钉单槽位，新钉覆盖旧钉，unpin 清空", () => {
 });
 
 test("reducer：幂等重放（同 conv_seq 同 payload 短路、异 payload 拒绝）", () => {
-  const r = new PointerBeaconReducer(ME);
+  const r = new PointerBeaconReducer();
   const beacon: PointerBeacon = { kind: "reaction", message_id: MSG, glyph: "👍", conv_seq: 5 };
   assert.equal(r.apply({ sender: OTHER, beacon }), "applied");
   const before = r.snapshot();
@@ -96,7 +96,7 @@ test("reducer：幂等重放（同 conv_seq 同 payload 短路、异 payload 拒
 });
 
 test("reducer：异房/未授权发送者丢弃（成员校验沿既有 senderPolicy 缝）", () => {
-  const r = new PointerBeaconReducer(ME, { isMember: (sender) => sender === OTHER });
+  const r = new PointerBeaconReducer({ isMember: (sender) => sender === OTHER });
   assert.equal(
     r.apply({ sender: "0x" + "9".repeat(40), beacon: { kind: "room_pin", message_id: MSG, conv_seq: 1 } }),
     "not_member",
@@ -110,7 +110,7 @@ test("reducer：异房/未授权发送者丢弃（成员校验沿既有 senderPo
 });
 
 test("reducer：状态只存指针与发送者派生键，零正文", () => {
-  const r = new PointerBeaconReducer(ME);
+  const r = new PointerBeaconReducer();
   r.apply({ sender: OTHER, beacon: { kind: "reaction", message_id: MSG, glyph: "👍", conv_seq: 1 } });
   const snap = JSON.stringify(r.snapshot());
   assert.equal(snap.includes(SECRET_BODY), false);

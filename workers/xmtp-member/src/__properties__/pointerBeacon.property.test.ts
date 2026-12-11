@@ -47,7 +47,7 @@ test("pointer beacon 性质：随机事件序列归约与参考模型一致、�
   });
   fc.assert(
     fc.property(fc.array(beaconArb, { minLength: 0, maxLength: 30 }), (events) => {
-      const r = new PointerBeaconReducer(ME);
+      const r = new PointerBeaconReducer();
       const applied: { sender: string; beacon: PointerBeacon }[] = [];
       for (const e of events) {
         const beacon: PointerBeacon =
