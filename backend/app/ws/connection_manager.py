@@ -246,6 +246,20 @@ class ConnectionManager:
             self._connections.pop(room_id, None)
             self._participants.pop(room_id, None)
             self._batch_authorization_checks.pop(room_id, None)
+        # A disconnect naming the wrong room must still reap the socket from
+        # the room it was actually registered in; otherwise the stale entry
+        # keeps counting toward the room cap and lingers in presence forever.
+        for other_room_id in list(self._connections):
+            if other_room_id == room_id or websocket not in self._connections[other_room_id]:
+                continue
+            self._connections[other_room_id].discard(websocket)
+            other_participant = self._participants[other_room_id].pop(websocket, None)
+            if participant is None:
+                participant = other_participant
+            if not self._connections[other_room_id]:
+                self._connections.pop(other_room_id, None)
+                self._participants.pop(other_room_id, None)
+                self._batch_authorization_checks.pop(other_room_id, None)
         if self.room_sync:
             self.room_sync.wake()
         return participant
@@ -270,7 +284,8 @@ class ConnectionManager:
     def presence_snapshot(self, room_id: str) -> list[dict]:
         seen: dict[str, dict] = {}
         for participant in self._participants.get(room_id, {}).values():
-            seen[participant["sender_id"]] = participant
+            # Hand out copies: callers must not mutate live presence state.
+            seen[participant["sender_id"]] = dict(participant)
         return list(seen.values())
 
     def get_online_agent_names(self, room_id: str | None = None) -> set[str]:
@@ -288,6 +303,9 @@ class ConnectionManager:
             self.room_sync.wake()
             return
         targets = list(self._connections.get(room_id, set()).copy())
+        if not targets:
+            # Nobody to deliver to: skip payload encoding and authorization.
+            return
 
         async def close_failed(websocket):
             self.disconnect(room_id, websocket)

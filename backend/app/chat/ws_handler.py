@@ -117,6 +117,13 @@ async def _receive_frame(websocket):
         raise FrameRejected("invalid_frame") from None
 
 
+def _frame_type_is_valid(msg_type) -> bool:
+    # Only non-empty string frame types may enter dispatch: unhashable values
+    # (list/dict) crash set-membership tests with TypeError and tear the
+    # socket down; other non-strings were silently swallowed.
+    return isinstance(msg_type, str) and bool(msg_type)
+
+
 async def _load_live_actor_state(db, room_id: str, user_id: str, user_type: str, is_agent_channel: bool, claims):
     if is_agent_channel:
         user, role = await db.get(User, user_id, populate_existing=True), None
@@ -612,6 +619,9 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
             except Exception:
                 await websocket.close(code=4003, reason="Authentication no longer valid")
                 raise WebSocketDisconnect(code=4003)
+            if not _frame_type_is_valid(msg_type):
+                await connection_manager.send_checked(websocket, {"type": "error", "code": "invalid_frame"})
+                continue
             if msg_type == "messages_resume":
                 if not is_agent_channel and connection_manager.room_sync is None:
                     await connection_manager.send_checked(websocket, {"type": "error", "code": "resume_unavailable"})
