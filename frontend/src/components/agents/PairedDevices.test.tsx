@@ -6,16 +6,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { deviceLastUsedLabel, pairedDeviceTitle, PairedDevices } from "./PairedDevices";
 import type { HelperDevice } from "../../lib/localHelper";
 
-const NOW = Date.parse("2026-12-11T10:00:00+08:00");
+// 本地时间构造，避免 CI(UTC) 与本地(+08) 时区不一致时日期标签漂移。
+const NOW = new Date(2026, 11, 11, 10, 0, 0).getTime();
+const localIso = (y: number, mo: number, d: number, h: number, mi: number, s = 0) =>
+  new Date(y, mo, d, h, mi, s).toISOString();
 
 describe("deviceLastUsedLabel", () => {
   it("speaks in plain relative time", () => {
-    expect(deviceLastUsedLabel("2026-12-11T09:59:40+08:00", NOW)).toBe("刚刚用过");
-    expect(deviceLastUsedLabel("2026-12-11T09:30:00+08:00", NOW)).toBe("30 分钟前用过");
-    expect(deviceLastUsedLabel("2026-12-11T07:00:00+08:00", NOW)).toBe("3 小时前用过");
-    expect(deviceLastUsedLabel("2026-12-09T07:00:00+08:00", NOW)).toBe("12 月 9 日用过");
+    expect(deviceLastUsedLabel(localIso(2026, 11, 11, 9, 59, 40), NOW)).toBe("刚刚用过");
+    expect(deviceLastUsedLabel(localIso(2026, 11, 11, 9, 30), NOW)).toBe("30 分钟前用过");
+    expect(deviceLastUsedLabel(localIso(2026, 11, 11, 7, 0), NOW)).toBe("3 小时前用过");
+    expect(deviceLastUsedLabel(localIso(2026, 11, 9, 7, 0), NOW)).toBe("12 月 9 日用过");
     expect(deviceLastUsedLabel(null, NOW)).toBe("从未用过");
-    expect(pairedDeviceTitle({ device_name: "我的电脑", last_seen_at: "2026-12-11T09:59:40+08:00" }, NOW))
+    expect(pairedDeviceTitle({ device_name: "我的电脑", last_seen_at: localIso(2026, 11, 11, 9, 59, 40) }, NOW))
       .toBe("我的电脑 · 刚刚用过");
   });
 });

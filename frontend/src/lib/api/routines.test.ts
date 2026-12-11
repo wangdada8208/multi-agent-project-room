@@ -68,10 +68,12 @@ describe("plain-language labels", () => {
     expect(routineRunStatusLabel("dispatched")).toContain("助手");
     expect(routineRunStatusLabel("quiet")).toContain("不用你看");
     expect(routineRunStatusLabel(null)).toBe("还没有运行结果");
-    const now = Date.parse("2026-12-11T10:00:00+08:00");
-    expect(formatRoutineTime("2026-12-11T09:59:30+08:00", now)).toBe("刚刚");
-    expect(formatRoutineTime("2026-12-11T09:30:00+08:00", now)).toBe("30 分钟前");
-    expect(formatRoutineTime("2026-12-11T08:00:00+08:00", now)).toBe("今天 08:00");
+    // 本地时间构造，避免 CI(UTC) 与本地(+08) 时区不一致时“今天 HH:MM”漂移。
+    const now = new Date(2026, 11, 11, 10, 0, 0).getTime();
+    const localIso = (h: number, mi: number, s = 0) => new Date(2026, 11, 11, h, mi, s).toISOString();
+    expect(formatRoutineTime(localIso(9, 59, 30), now)).toBe("刚刚");
+    expect(formatRoutineTime(localIso(9, 30), now)).toBe("30 分钟前");
+    expect(formatRoutineTime(localIso(8, 0), now)).toBe("今天 08:00");
     expect(formatRoutineTime(null, now)).toBe("还没有");
   });
 });
