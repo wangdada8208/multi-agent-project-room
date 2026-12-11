@@ -465,12 +465,12 @@ export function useRoomWorkspace(roomId: string) {
     });
     return () => handle.cancel();
   }, [roomId, track, canSendNow]);
-  // 已可用时 1.5 秒补报（与旧行为一致，避免统计等待窗跨过后台轮询 tick）；
-  // 锁着闲置时 8 秒兜底补报，保证统计不丢；解锁进行中（连接中）不抢报，
-  // 由上面的正常路径在可用后接管，ref 防重。
+  // 已可用时 1.5 秒补报（与旧行为一致）；锁着闲置时 3 秒兜底补报（赶在 5 秒缓存过期
+  // 引出的后台轮询之前）；解锁进行中（连接中）不抢报，由上面的正常路径在可用后接管，
+  // ref 防重。
   useEffect(() => {
     if (!roomId || !room || roomEnterTrackedRef.current === roomId) return undefined;
-    const delay = canSendNow ? 1_500 : session.kind === "locked" ? 8_000 : null;
+    const delay = canSendNow ? 1_500 : session.kind === "locked" ? 3_000 : null;
     if (delay === null) return undefined;
     const timer = window.setTimeout(() => {
       if (roomEnterTrackedRef.current === roomId) return;
