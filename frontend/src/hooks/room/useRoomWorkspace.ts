@@ -465,17 +465,19 @@ export function useRoomWorkspace(roomId: string) {
     });
     return () => handle.cancel();
   }, [roomId, track, canSendNow]);
-  // 锁着的房间永远到不了 canSendNow：bootstrap 落地后用更长的兜底超时补报一次，
-  // 保证入场统计不丢（解锁成功后上面的正常路径接管，ref 防重）。
+  // bootstrap 落地后 1.5 秒补报一次（与旧行为一致），但解锁正在进行时除外：
+  // 连接中（session.kind 非 locked 且未可用）时让上面的正常路径在可用后接管，
+  // 避免入场统计混进首屏快照；已可用或锁着闲置时准时上报，不丢统计也不拖窗。
   useEffect(() => {
-    if (!roomId || !room || canSendNow || roomEnterTrackedRef.current === roomId) return undefined;
+    if (!roomId || !room || roomEnterTrackedRef.current === roomId) return undefined;
     const timer = window.setTimeout(() => {
       if (roomEnterTrackedRef.current === roomId) return;
+      if (!canSendNow && session.kind !== "locked") return;
       roomEnterTrackedRef.current = roomId;
       void track("room_enter", roomId);
-    }, 8_000);
+    }, 1_500);
     return () => window.clearTimeout(timer);
-  }, [roomId, room, canSendNow, track]);
+  }, [roomId, room, canSendNow, session.kind, track]);
   const handleSend = (content: string, senderType: SenderType = "human") => {
     const commandMatch = extractComposerCommand(content);
     if (commandMatch && isStandaloneComposerCommand(content, commandMatch)) {
