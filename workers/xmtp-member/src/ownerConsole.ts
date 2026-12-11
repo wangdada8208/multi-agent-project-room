@@ -94,6 +94,10 @@ const SECRET_PARAM_KEYS = new Set([
 ]);
 
 function previewParam(value: unknown, depth = 0): string {
+  if (typeof value === "string" && /[\x00-\x1F\x7F]/.test(value)) {
+    const clean = value.replace(/[\x00-\x1F\x7F]/g, " ");
+    return clean.length > 60 ? `${clean.slice(0, 57)}…` : clean;
+  }
   if (value === null || value === undefined) return "";
   if (typeof value === "string") return value.length > 60 ? `${value.slice(0, 57)}…` : value;
   if (typeof value === "number" || typeof value === "boolean") return String(value);
@@ -106,7 +110,7 @@ function previewParam(value: unknown, depth = 0): string {
 }
 
 /** 参数键名带敏感语义（token/secret/code/key/auth/cookie 等）时同样只给长度，绝不预览内容。 */
-const SENSITIVE_PARAM_KEY_RE = /(token|secret|password|credential|cookie|authorization|otp|verification|auth|code|pin|key)/i;
+const SENSITIVE_PARAM_KEY_RE = /(token|secret|password|passphrase|passwd|pwd|credential|cookie|authorization|bearer|session|jwt|signature|otp|verification|auth|code|pin|key|密码|口令|凭据|密钥|验证码)/i;
 
 function previewParamFor(key: string, value: unknown): string {
   if (SECRET_PARAM_KEYS.has(key.toLowerCase())) {

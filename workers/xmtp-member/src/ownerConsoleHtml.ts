@@ -633,6 +633,13 @@ async function submitAction(endpoint) {
   });
   const data = await res.json();
   if (data.redirect_url) {
+    let redirectProtocol = "";
+    try { redirectProtocol = new URL(data.redirect_url).protocol; } catch {}
+    if (redirectProtocol !== "http:" && redirectProtocol !== "https:") {
+      alert(data.ok ? "授权成功" : "已拒绝");
+      if (window.opener) window.close();
+      return;
+    }
     if (window.opener) {
       window.opener.postMessage({ type: "MAPR_CONNECT_RESPONSE", ...data }, new URL(redirectUri).origin);
       window.close();

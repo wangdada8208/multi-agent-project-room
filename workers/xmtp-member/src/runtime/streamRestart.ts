@@ -18,8 +18,14 @@ export function streamRestartDelayMs(
   const capInput = options.capDelayMs ?? 30_000;
   const base = Number.isFinite(baseInput) && baseInput > 0 ? baseInput : 1;
   const cap = Number.isFinite(capInput) && capInput >= 1 ? capInput : Math.max(1, base);
+  let rawRandom = 0.5;
+  try {
+    rawRandom = random();
+  } catch {
+    rawRandom = 0.5;
+  }
   const exponential = Math.min(cap, base * 2 ** Math.max(0, failure - 1));
-  const jitter = 0.5 + restartJitterUnit(random()) * 0.5;
+  const jitter = 0.5 + restartJitterUnit(rawRandom) * 0.5;
   return Math.max(1, Math.floor(exponential * jitter));
 }
 
@@ -40,7 +46,17 @@ interface StreamRestartSupervisorDeps extends StreamRestartOptions {
  */
 export function createStreamRestartSupervisor(deps: StreamRestartSupervisorDeps) {
   const random = deps.random ?? Math.random;
-  const stableMs = deps.stableMs ?? 60_000;
+  const stableInput = deps.stableMs ?? 60_000;
+  const stableMs = Number.isFinite(stableInput) && stableInput > 0
+    ? Math.min(stableInput, 2_147_483_647)
+    : 60_000;
+  const notifyStopFailure = () => {
+    try {
+      deps.onStopFailure?.();
+    } catch {
+      // 观测回调不得中断重启状态机。
+    }
+  };
   let failures = 0;
   let current: Promise<void> | null = null;
   let queued = false;
@@ -58,18 +74,32 @@ export function createStreamRestartSupervisor(deps: StreamRestartSupervisorDeps)
     stableTimer.unref();
   };
 
+  const waitBackoff = (ms: number) => new Promise<void>((resolve) => {
+    const timer = setTimeout(resolve, ms);
+    cancelSleep = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+  });
+
   const restartOnce = async () => {
     failures += 1;
     inStart = false;
     let stopFailed = false;
-    await deps.stop().catch(() => {
+    try {
+      await deps.stop().catch(() => {
+        stopFailed = true;
+        try {
+          deps.onStopFailure?.();
+        } catch {
+          // 观测回调不得中断重启状态机；重复停止路径复用 notifyStopFailure。
+        }
+      });
+    } catch {
+      // stop 同步抛错（未及返回 Promise）同样计作停止失败，走既定延后重启。
       stopFailed = true;
-      try {
-        deps.onStopFailure?.();
-      } catch {
-        // 观测回调不得中断重启状态机；重复停止路径复用 notifyStopFailure。
-      }
-    });
+      notifyStopFailure();
+    }
     const delay = streamRestartDelayMs(failures, random, deps);
     if (deps.sleep) {
       try {
@@ -83,17 +113,11 @@ export function createStreamRestartSupervisor(deps: StreamRestartSupervisorDeps)
         // 可注入 sleep 拒绝（如被中止）不得逃逸为未捕获拒绝；随后按 stopped 检查收口。
         if (stopped || deps.isStopped()) return;
         // 未被中止的 sleep 故障同样只观察不逃逸，但仍执行既定退避时长后继续重启。
-        await new Promise<void>((resolve) => setTimeout(resolve, 0));
+        await waitBackoff(delay);
       }
       cancelSleep = undefined;
     } else {
-      await new Promise<void>((resolve) => {
-        const timer = setTimeout(resolve, delay);
-        cancelSleep = () => {
-          clearTimeout(timer);
-          resolve();
-        };
-      });
+      await waitBackoff(delay);
       cancelSleep = undefined;
     }
     if (stopped || deps.isStopped()) return;
@@ -116,9 +140,9 @@ export function createStreamRestartSupervisor(deps: StreamRestartSupervisorDeps)
       return;
     }
     if (stopped || deps.isStopped()) {
-      await deps.stop().catch(() => {
-        deps.onStopFailure?.();
-      });
+      try {
+        await deps.stop().catch(() => { notifyStopFailure(); });
+      } catch { notifyStopFailure(); }
       return;
     }
     try {
