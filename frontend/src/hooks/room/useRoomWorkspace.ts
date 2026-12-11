@@ -6,6 +6,7 @@ import { useWebSocket } from "../useWebSocket";
 import { useNotification } from "../useNotification";
 import { useLocalHelper } from "../useLocalHelper";
 import { useAnalytics } from "../useAnalytics";
+import { scheduleAfterFirstInteraction } from "../../lib/deferNonCritical";
 import { useRoomData } from "./useRoomData";
 import { useInviteFlow, useInviteRedemption } from "./useInviteFlow";
 import { useXmtpSession } from "./useXmtpSession";
@@ -258,11 +259,6 @@ export function useRoomWorkspace(roomId: string) {
   }, [roomId]);
   const [dismissedCrashKey, setDismissedCrashKey] = useState("");
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => void track("room_enter", roomId), 1500);
-    return () => window.clearTimeout(timer);
-  }, [roomId, track]);
-
   const messagesQuery = useQuery({
     queryKey: ["rooms", roomId, "messages"],
     queryFn: () => fetchMessages(roomId),
@@ -456,6 +452,18 @@ export function useRoomWorkspace(roomId: string) {
   }, [runRoomCommand]);
 
   const canSendNow = !isObserver && !revocationSendBlocked && (isEncrypted ? xmtpConnected : connectionStatus === "open");
+
+  // 入场统计不是首屏必需：房间真正可用后，延后到第一次操作（或兜底超时）再上报，
+  // 不与 bootstrap / 撤权核对 / WS 票据争抢首屏请求（Wave 141C 入场瘦身）。
+  const roomEnterTrackedRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!roomId || !canSendNow || roomEnterTrackedRef.current === roomId) return undefined;
+    const handle = scheduleAfterFirstInteraction(() => {
+      roomEnterTrackedRef.current = roomId;
+      void track("room_enter", roomId);
+    });
+    return () => handle.cancel();
+  }, [roomId, track, canSendNow]);
   const handleSend = (content: string, senderType: SenderType = "human") => {
     const commandMatch = extractComposerCommand(content);
     if (commandMatch && isStandaloneComposerCommand(content, commandMatch)) {

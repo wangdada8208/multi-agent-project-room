@@ -47,11 +47,13 @@ function navCurrent(pathname: string, to: string): "page" | undefined {
   return pathname === to || pathname.startsWith(`${to}/`) ? "page" : undefined;
 }
 
-export function AppShell({ children, roomId, pending, topbar }: {
+export function AppShell({ children, roomId, pending, topbar, summaryReady }: {
   children: ReactNode;
   roomId?: string;
   pending?: number;
   topbar?: Omit<ShellTopbarProps, "onOpenNav">;
+  /** 房间页专用：房间可用后才允许外壳列表走「首次操作后」释放；其他页面不传。 */
+  summaryReady?: boolean;
 }) {
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
@@ -62,6 +64,8 @@ export function AppShell({ children, roomId, pending, topbar }: {
     currentRoomId: roomId,
     currentRoomPendingCount: pending,
     metadataOnly: location.pathname !== "/approvals",
+    deferHomeSummaryUntilReady: summaryReady !== undefined,
+    homeSummaryReady: Boolean(summaryReady),
   });
   const workspaceAttention = useWorkspaceAttention();
   const approvalDecisionQueue = useApprovalDecisionQueue();

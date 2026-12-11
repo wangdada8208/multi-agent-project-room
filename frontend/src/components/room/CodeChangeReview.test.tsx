@@ -117,4 +117,33 @@ describe("CodeChangeReview", () => {
     expect(context?.summary.addedCount).toBe(1);
     expect(host.textContent).toContain("已记下打回意见。");
   });
+
+  it("adds a guided tour grouped by file with one plain reason per block", () => {
+    renderReview();
+    expect(host.textContent).toContain("先按顺序看这几块");
+    const tourItem = host.querySelector(".code-change-review__tour-item");
+    expect(tourItem).not.toBeNull();
+    expect(tourItem?.querySelector("summary")?.textContent).toContain("src/price.ts");
+    expect(tourItem?.querySelector("summary")?.textContent).toContain("有修改");
+    expect(host.textContent).toContain("主要改在「function total」附近。");
+    expect(host.textContent).toContain("新增 1 行 · 删除 1 行 · 改了 1 处");
+    const link = tourItem?.querySelector<HTMLAnchorElement>("a");
+    expect(link?.getAttribute("href")).toBe("#code-change-file-0");
+    expect(host.querySelector("#code-change-file-0")).not.toBeNull();
+    expect(host.textContent).not.toMatch(/diff|hunk/iu);
+  });
+
+  it("builds tour reasons for added and deleted files without reading code", async () => {
+    const { buildCodeChangeTour } = await import("../../lib/domain/attachmentReview");
+    const tour = buildCodeChangeTour([
+      { kind: "added_file", oldPath: "", newPath: "src/new.ts", displayPath: "src/new.ts", addedCount: 12, deletedCount: 0, hunks: [], isBinary: false, truncated: false, omittedLineCount: 0 },
+      { kind: "deleted_file", oldPath: "src/old.ts", newPath: "", displayPath: "src/old.ts", addedCount: 0, deletedCount: 30, hunks: [], isBinary: false, truncated: false, omittedLineCount: 0 },
+    ]);
+    expect(tour).toHaveLength(2);
+    expect(tour[0]?.kindLabel).toBe("新文件");
+    expect(tour[0]?.reason).toContain("全新的文件");
+    expect(tour[1]?.kindLabel).toBe("要删掉");
+    expect(tour[1]?.reason).toContain("确认没人再用它");
+    expect(tour[1]?.anchorId).toBe("code-change-file-1");
+  });
 });

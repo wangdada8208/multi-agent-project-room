@@ -29,7 +29,7 @@ export const RECOVERY_BADGE_PASSED_PREFIX = "演练通过 · ";
 
 export const PEER_LOCKED_TEXT = "先解锁这把房间锁";
 
-export const ROUTINES_ENABLED = false;
+export const ROUTINES_ENABLED = true;
 export const ROUTINE_PRESETS = [
   { id: "morning-brief", name: "每日晨间摘要", desc: "每天早上把昨天的进展汇成一页，先给你看再决定要不要继续。" },
   { id: "stalled-nudge", name: "停滞清单提醒", desc: "助手停下来超过一会儿时，提醒你去看一眼，不替你做决定。" },
