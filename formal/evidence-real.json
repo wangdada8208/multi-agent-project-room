@@ -29254,6 +29254,741 @@
       "path": "frontend/src/components/XmtpUnlock.tsx",
       "meaning": "W140 frontend overhaul CSP bundle model82 boundary for unlocked key handed off only after unlock succeeds (frontend/src/components/XmtpUnlock.tsx)",
       "found": true
+    },
+    {
+      "id": "m83.diag.sens-key-cookie-session",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "W142A model83 boundary for sensitive object key set includes cookie and session names so those values are redacted (workers/xmtp-member/src/diagnostics.ts:3)",
+      "found": true
+    },
+    {
+      "id": "m83.diag.url-query-userinfo-redacted",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "W142A model83 boundary for url query values and userinfo are redacted in diagnostic text (workers/xmtp-member/src/diagnostics.ts:19)",
+      "found": true
+    },
+    {
+      "id": "m83.diag.upper-env-assignment-redacted",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "W142A model83 boundary for uppercase sensitive env assignments are redacted (workers/xmtp-member/src/diagnostics.ts:32)",
+      "found": true
+    },
+    {
+      "id": "m83.diag.bare-sensitive-token-redacted",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "W142A model83 boundary for bare sensitive token names are redacted (workers/xmtp-member/src/diagnostics.ts:33)",
+      "found": true
+    },
+    {
+      "id": "m83.diag.home-collapsed-only-if-longer-than-one",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "W142A model83 boundary for home path collapse requires a home longer than one character (workers/xmtp-member/src/diagnostics.ts:35)",
+      "found": true
+    },
+    {
+      "id": "m83.diag.quoted-json-double-key-redacted",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "W142A model83 boundary for double-quoted json sensitive keys have their whole value replaced (workers/xmtp-member/src/diagnostics.ts:38)",
+      "found": true
+    },
+    {
+      "id": "m83.diag.quoted-json-single-key-redacted",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "W142A model83 boundary for single-quoted json sensitive keys have their whole value replaced (workers/xmtp-member/src/diagnostics.ts:39)",
+      "found": true
+    },
+    {
+      "id": "m83.diag.cookie-header-whole-line-redacted",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "W142A model83 boundary for cookie and set-cookie header lines are replaced as a whole line (workers/xmtp-member/src/diagnostics.ts:41)",
+      "found": true
+    },
+    {
+      "id": "m83.diag.basic-credential-redacted",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "W142A model83 boundary for basic credential payload is replaced with a fixed redaction marker (workers/xmtp-member/src/diagnostics.ts:43)",
+      "found": true
+    },
+    {
+      "id": "m83.diag.authorization-residue-redacted",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "W142A model83 boundary for authorization residue after the redaction marker is also redacted (workers/xmtp-member/src/diagnostics.ts:45)",
+      "found": true
+    },
+    {
+      "id": "m83.diag.string-tail-capped",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "W142A model83 boundary for string diagnostic fields keep only the bounded tail (workers/xmtp-member/src/diagnostics.ts:52)",
+      "found": true
+    },
+    {
+      "id": "m83.console.string-preview-sixty-char-cap",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "W142A model83 boundary for console string previews are capped at sixty characters (workers/xmtp-member/src/ownerConsole.ts:98)",
+      "found": true
+    },
+    {
+      "id": "m83.console.secret-param-keys-length-only",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "W142A model83 boundary for secret param keys preview only a length for strings (workers/xmtp-member/src/ownerConsole.ts:112)",
+      "found": true
+    },
+    {
+      "id": "m83.console.sensitive-param-key-length-only",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "W142A model83 boundary for sensitive param keys preview only a length and never content (workers/xmtp-member/src/ownerConsole.ts:117)",
+      "found": true
+    },
+    {
+      "id": "m83.console.nonsensitive-falls-through-to-preview",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "W142A model83 boundary for non-sensitive param keys fall through to the bounded preview (workers/xmtp-member/src/ownerConsole.ts:122)",
+      "found": true
+    },
+    {
+      "id": "m83.console.preview-built-per-key",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "W142A model83 boundary for consent state preview is built per param key through the guarded preview (workers/xmtp-member/src/ownerConsole.ts:149)",
+      "found": true
+    },
+    {
+      "id": "m83.beacon.message-id-shape",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "W142A model83 boundary for pointer beacon message ids are confined to a bounded alphanumeric shape (workers/xmtp-member/src/pointerBeacon.ts:45)",
+      "found": true
+    },
+    {
+      "id": "m83.beacon.recipient-shape-or-broadcast",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "W142A model83 boundary for pointer beacon recipient must be broadcast or a forty-hex address (workers/xmtp-member/src/pointerBeacon.ts:69)",
+      "found": true
+    },
+    {
+      "id": "m83.beacon.reducer-constructor-member-only",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "W142A model83 boundary for pointer beacon reducer options carry only the injected membership predicate (workers/xmtp-member/src/pointerBeacon.ts:149)",
+      "found": true
+    },
+    {
+      "id": "m83.beacon.same-seq-duplicate-or-conflict",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "W142A model83 boundary for same sequence with same signature is duplicate and different signature is conflict (workers/xmtp-member/src/pointerBeacon.ts:166)",
+      "found": true
+    },
+    {
+      "id": "m83.beacon.snapshot-reactions-and-pin-only",
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "W142A model83 boundary for pointer beacon snapshot returns only reactions and the pinned message id (workers/xmtp-member/src/pointerBeacon.ts:210)",
+      "found": true
+    },
+    {
+      "id": "m83.tray.heartbeat-interval-thirty",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/helper/trayState.ts",
+      "meaning": "W142A model83 boundary for tray heartbeat interval is fixed at thirty seconds (workers/xmtp-member/src/helper/trayState.ts:17)",
+      "found": true
+    },
+    {
+      "id": "m83.tray.offline-threshold-three-intervals",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/helper/trayState.ts",
+      "meaning": "W142A model83 boundary for tray offline threshold is three heartbeat intervals (workers/xmtp-member/src/helper/trayState.ts:20)",
+      "found": true
+    },
+    {
+      "id": "m83.tray.negative-heartbeat-age-clamped-zero",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/helper/trayState.ts",
+      "meaning": "W142A model83 boundary for finite negative heartbeat age is clamped to zero (workers/xmtp-member/src/helper/trayState.ts:46)",
+      "found": true
+    },
+    {
+      "id": "m83.tray.positive-infinite-pending-max-safe",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/helper/trayState.ts",
+      "meaning": "W142A model83 boundary for positive infinite pending decisions clamp to the max safe integer (workers/xmtp-member/src/helper/trayState.ts:51)",
+      "found": true
+    },
+    {
+      "id": "m83.tray.pending-floored-nonnegative",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/helper/trayState.ts",
+      "meaning": "W142A model83 boundary for pending decisions are floored and never negative (workers/xmtp-member/src/helper/trayState.ts:54)",
+      "found": true
+    },
+    {
+      "id": "m83.tray.nonfinite-age-offline",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/helper/trayState.ts",
+      "meaning": "W142A model83 boundary for non-finite heartbeat age derives the offline state (workers/xmtp-member/src/helper/trayState.ts:56)",
+      "found": true
+    },
+    {
+      "id": "m83.tray.pending-positive-needs-you",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/helper/trayState.ts",
+      "meaning": "W142A model83 boundary for positive pending count derives needs-you with that badge count (workers/xmtp-member/src/helper/trayState.ts:59)",
+      "found": true
+    },
+    {
+      "id": "m83.display.invisible-char-class",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/helper/displayName.ts",
+      "meaning": "W142A model83 boundary for display name cleaning targets control and format characters (workers/xmtp-member/src/helper/displayName.ts:1)",
+      "found": true
+    },
+    {
+      "id": "m83.display.nonstring-null",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/helper/displayName.ts",
+      "meaning": "W142A model83 boundary for non-string display name input returns null (workers/xmtp-member/src/helper/displayName.ts:4)",
+      "found": true
+    },
+    {
+      "id": "m83.display.cap-normalized-finite-positive",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/helper/displayName.ts",
+      "meaning": "W142A model83 boundary for display name cap falls back unless finite and positive (workers/xmtp-member/src/helper/displayName.ts:6)",
+      "found": true
+    },
+    {
+      "id": "m83.display.invisible-becomes-space",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/helper/displayName.ts",
+      "meaning": "W142A model83 boundary for invisible characters are replaced with a space (workers/xmtp-member/src/helper/displayName.ts:8)",
+      "found": true
+    },
+    {
+      "id": "m83.display.empty-printable-null",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/helper/displayName.ts",
+      "meaning": "W142A model83 boundary for empty cleaned display name returns null (workers/xmtp-member/src/helper/displayName.ts:12)",
+      "found": true
+    },
+    {
+      "id": "m83.display.normalize-fallback",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/helper/displayName.ts",
+      "meaning": "W142A model83 boundary for normalize display name falls back only when cleaning returns null (workers/xmtp-member/src/helper/displayName.ts:17)",
+      "found": true
+    },
+    {
+      "id": "m83.enginetypes.max-reply-64kib",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/engines/types.ts",
+      "meaning": "W142A model83 boundary for default engine reply cap is sixty-four kibibytes (workers/xmtp-member/src/engines/types.ts:85)",
+      "found": true
+    },
+    {
+      "id": "m83.enginetypes.truncate-cap-normalized",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/engines/types.ts",
+      "meaning": "W142A model83 boundary for truncate cap normalization keeps explicit zero and floors positives to at least one (workers/xmtp-member/src/engines/types.ts:90)",
+      "found": true
+    },
+    {
+      "id": "m83.enginetypes.within-cap-unchanged",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/engines/types.ts",
+      "meaning": "W142A model83 boundary for text within the byte cap is returned unchanged (workers/xmtp-member/src/engines/types.ts:92)",
+      "found": true
+    },
+    {
+      "id": "m83.enginetypes.utf8-boundary-backed-off",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/engines/types.ts",
+      "meaning": "W142A model83 boundary for utf8 truncation backs off a split multi-byte sequence (workers/xmtp-member/src/engines/types.ts:106)",
+      "found": true
+    },
+    {
+      "id": "m83.cli.copy-chunk-room-clamped",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "W142A model83 boundary for output chunk copy clamps room between zero and the chunk length (workers/xmtp-member/src/engines/cliEngines.ts:37)",
+      "found": true
+    },
+    {
+      "id": "m83.cli.max-output-zero-kept-otherwise-default",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "W142A model83 boundary for cli output cap keeps explicit zero and otherwise falls back to the default cap (workers/xmtp-member/src/engines/cliEngines.ts:95)",
+      "found": true
+    },
+    {
+      "id": "m83.cli.killgroup-negative-pid",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "W142A model83 boundary for process group kill signals the negative child pid (workers/xmtp-member/src/engines/cliEngines.ts:109)",
+      "found": true
+    },
+    {
+      "id": "m83.cli.spawn-error-handler",
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "W142A model83 boundary for cli child error handler is registered for spawn failures (workers/xmtp-member/src/engines/cliEngines.ts:148)",
+      "found": true
+    },
+    {
+      "id": "m83.trigger.id-shape",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "W142A model83 boundary for trigger id shape is bounded to sixty-four safe characters (workers/xmtp-member/src/triggers.ts:27)",
+      "found": true
+    },
+    {
+      "id": "m83.trigger.request-id-digest",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "W142A model83 boundary for trigger request id is a bounded sha256 digest of trigger and event (workers/xmtp-member/src/triggers.ts:30)",
+      "found": true
+    },
+    {
+      "id": "m83.trigger.seen-ids-cap-five-hundred",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "W142A model83 boundary for trigger seen ids are capped at five hundred (workers/xmtp-member/src/triggers.ts:61)",
+      "found": true
+    },
+    {
+      "id": "m83.trigger.query-length-and-controls",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "W142A model83 boundary for trigger query length and control characters are rejected (workers/xmtp-member/src/triggers.ts:88)",
+      "found": true
+    },
+    {
+      "id": "m83.trigger.max-per-hour-bounds",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "W142A model83 boundary for trigger max per hour must be an integer within the ceiling (workers/xmtp-member/src/triggers.ts:102)",
+      "found": true
+    },
+    {
+      "id": "m83.trigger.poll-interval-bounds",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "W142A model83 boundary for trigger poll interval must stay within the poll bounds (workers/xmtp-member/src/triggers.ts:106)",
+      "found": true
+    },
+    {
+      "id": "m83.trigger.template-depth-cap",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "W142A model83 boundary for trigger template rendering stops recursing past depth eight (workers/xmtp-member/src/triggers.ts:135)",
+      "found": true
+    },
+    {
+      "id": "m83.trigger.rendered-account-forced",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "W142A model83 boundary for rendered trigger params force the trigger own account id (workers/xmtp-member/src/triggers.ts:167)",
+      "found": true
+    },
+    {
+      "id": "m83.trigger.creation-unknown-account",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "W142A model83 boundary for trigger creation rejects an unknown account (workers/xmtp-member/src/triggers.ts:181)",
+      "found": true
+    },
+    {
+      "id": "m83.trigger.creation-cannot-rule",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "W142A model83 boundary for trigger creation rejects a cannot policy decision (workers/xmtp-member/src/triggers.ts:191)",
+      "found": true
+    },
+    {
+      "id": "m83.trigger.stored-text-bounded",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "W142A model83 boundary for stored trigger text is returned only within its char bound (workers/xmtp-member/src/triggers.ts:200)",
+      "found": true
+    },
+    {
+      "id": "m83.trigger.stored-timestamp-parseable",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "W142A model83 boundary for stored trigger timestamps must parse as dates (workers/xmtp-member/src/triggers.ts:205)",
+      "found": true
+    },
+    {
+      "id": "m83.trigger.stored-count-clamped",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "W142A model83 boundary for stored trigger counts are clamped into their bound or zero (workers/xmtp-member/src/triggers.ts:209)",
+      "found": true
+    },
+    {
+      "id": "m83.trigger.seen-ids-slice-cap",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "W142A model83 boundary for stored seen ids are filtered by length and sliced to the cap (workers/xmtp-member/src/triggers.ts:216)",
+      "found": true
+    },
+    {
+      "id": "m83.outbox.now-nonfinite-zero",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/outboxRetry.ts",
+      "meaning": "W142A model83 boundary for outbox monotonic now maps non-finite clock values to zero (workers/xmtp-member/src/outboxRetry.ts:10)",
+      "found": true
+    },
+    {
+      "id": "m83.outbox.highwater-raise-only",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/outboxRetry.ts",
+      "meaning": "W142A model83 boundary for outbox clock high water only ever rises (workers/xmtp-member/src/outboxRetry.ts:26)",
+      "found": true
+    },
+    {
+      "id": "m83.outbox.highwater-returned",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/outboxRetry.ts",
+      "meaning": "W142A model83 boundary for outbox clock returns the high water mark (workers/xmtp-member/src/outboxRetry.ts:27)",
+      "found": true
+    },
+    {
+      "id": "m83.outbox.canrun-retry-gate",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/outboxRetry.ts",
+      "meaning": "W142A model83 boundary for outbox can run only at or after the retry time (workers/xmtp-member/src/outboxRetry.ts:34)",
+      "found": true
+    },
+    {
+      "id": "m83.outbox.failure-increments",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/outboxRetry.ts",
+      "meaning": "W142A model83 boundary for outbox failure increments the failure count (workers/xmtp-member/src/outboxRetry.ts:38)",
+      "found": true
+    },
+    {
+      "id": "m83.outbox.success-clears-retry-at",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/outboxRetry.ts",
+      "meaning": "W142A model83 boundary for outbox success clears the retry time (workers/xmtp-member/src/outboxRetry.ts:44)",
+      "found": true
+    },
+    {
+      "id": "m83.outbox.next-retry-at-returned",
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "path": "workers/xmtp-member/src/outboxRetry.ts",
+      "meaning": "W142A model83 boundary for outbox exposes the current retry time unchanged (workers/xmtp-member/src/outboxRetry.ts:48)",
+      "found": true
+    },
+    {
+      "id": "m83.prefs.key-prefix-v1",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/localPrefs.ts",
+      "meaning": "W142A model83 boundary for local prefs storage key prefix is versioned v1 (frontend/src/lib/localPrefs.ts:25)",
+      "found": true
+    },
+    {
+      "id": "m83.prefs.forbidden-content-keys",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/localPrefs.ts",
+      "meaning": "W142A model83 boundary for local prefs forbid content bearing record keys (frontend/src/lib/localPrefs.ts:29)",
+      "found": true
+    },
+    {
+      "id": "m83.prefs.storage-key-lowercase-identity",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/localPrefs.ts",
+      "meaning": "W142A model83 boundary for local prefs storage key lowercases the identity address (frontend/src/lib/localPrefs.ts:43)",
+      "found": true
+    },
+    {
+      "id": "m83.prefs.draft-scope-suffix",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/localPrefs.ts",
+      "meaning": "W142A model83 boundary for local prefs draft scope appends the localprefs suffix for isolation (frontend/src/lib/localPrefs.ts:47)",
+      "found": true
+    },
+    {
+      "id": "m83.prefs.clean-id-length-bound",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/localPrefs.ts",
+      "meaning": "W142A model83 boundary for local pref ids are trimmed and bounded to one hundred sixty chars (frontend/src/lib/localPrefs.ts:62)",
+      "found": true
+    },
+    {
+      "id": "m83.prefs.forbidden-key-record-rejected",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/localPrefs.ts",
+      "meaning": "W142A model83 boundary for local pref records with a forbidden key are rejected whole (frontend/src/lib/localPrefs.ts:69)",
+      "found": true
+    },
+    {
+      "id": "m83.prefs.at-safe-nonnegative",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/localPrefs.ts",
+      "meaning": "W142A model83 boundary for local pref at timestamp must be a safe non-negative integer (frontend/src/lib/localPrefs.ts:74)",
+      "found": true
+    },
+    {
+      "id": "m83.prefs.parse-nonarray-empty",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/localPrefs.ts",
+      "meaning": "W142A model83 boundary for local prefs parsing returns empty for non-array payloads (frontend/src/lib/localPrefs.ts:99)",
+      "found": true
+    },
+    {
+      "id": "m83.prefs.records-slice-max",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/localPrefs.ts",
+      "meaning": "W142A model83 boundary for local prefs records are sliced to the two hundred record cap (frontend/src/lib/localPrefs.ts:113)",
+      "found": true
+    },
+    {
+      "id": "m83.prefs.put-requires-material",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/localPrefs.ts",
+      "meaning": "W142A model83 boundary for local prefs put returns without writing when material is missing (frontend/src/lib/localPrefs.ts:135)",
+      "found": true
+    },
+    {
+      "id": "m83.prefs.get-requires-material",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/localPrefs.ts",
+      "meaning": "W142A model83 boundary for local prefs get returns empty without material (frontend/src/lib/localPrefs.ts:153)",
+      "found": true
+    },
+    {
+      "id": "m83.securetext.hex-shape",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W142A model83 boundary for secure text hex values require the 0x prefix and even hex digits (frontend/src/lib/secureLocalText.ts:36)",
+      "found": true
+    },
+    {
+      "id": "m83.securetext.invalid-record-throws",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W142A model83 boundary for invalid secure text records throw instead of yielding plaintext (frontend/src/lib/secureLocalText.ts:45)",
+      "found": true
+    },
+    {
+      "id": "m83.securetext.open-requires-material",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W142A model83 boundary for opening secure text returns null without material or storage (frontend/src/lib/secureLocalText.ts:66)",
+      "found": true
+    },
+    {
+      "id": "m83.securetext.hkdf-room-salt",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W142A model83 boundary for secure text key derivation salts with the room scope (frontend/src/lib/secureLocalText.ts:70)",
+      "found": true
+    },
+    {
+      "id": "m83.securetext.stale-generation-removed",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W142A model83 boundary for stale generation secure records are removed unread (frontend/src/lib/secureLocalText.ts:86)",
+      "found": true
+    },
+    {
+      "id": "m83.securetext.decrypt-recovered",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W142A model83 boundary for secure text candidates decrypt into the recovered set (frontend/src/lib/secureLocalText.ts:92)",
+      "found": true
+    },
+    {
+      "id": "m83.securetext.conflict-multiple-recovered",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W142A model83 boundary for secure text is conflicted when more than one version recovers (frontend/src/lib/secureLocalText.ts:104)",
+      "found": true
+    },
+    {
+      "id": "m83.securetext.close-zeroes-key",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W142A model83 boundary for closing a secure text handle zeroes its key bytes (frontend/src/lib/secureLocalText.ts:127)",
+      "found": true
+    },
+    {
+      "id": "m83.securetext.generation-safe-default",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W142A model83 boundary for stored generation defaults to zero unless a safe non-negative integer (frontend/src/lib/secureLocalText.ts:150)",
+      "found": true
+    },
+    {
+      "id": "m83.securetext.idb-open-fails-closed",
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W142A model83 boundary for device database open errors resolve to null (frontend/src/lib/secureLocalText.ts:186)",
+      "found": true
+    },
+    {
+      "id": "m83.atmo.dormant-or-reduced-motion-idle",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/components/ui/AtmosphereWallpaper.tsx",
+      "meaning": "W142A model83 boundary for atmosphere timer stays idle when dormant or reduced motion is preferred (frontend/src/components/ui/AtmosphereWallpaper.tsx:40)",
+      "found": true
+    },
+    {
+      "id": "m83.atmo.timer-stage-landing-only",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/components/ui/AtmosphereWallpaper.tsx",
+      "meaning": "W142A model83 boundary for atmosphere auto pulse runs only in stage and landing modes (frontend/src/components/ui/AtmosphereWallpaper.tsx:41)",
+      "found": true
+    },
+    {
+      "id": "m83.atmo.hidden-document-skips-step",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/components/ui/AtmosphereWallpaper.tsx",
+      "meaning": "W142A model83 boundary for atmosphere step skips while the document is hidden (frontend/src/components/ui/AtmosphereWallpaper.tsx:43)",
+      "found": true
+    },
+    {
+      "id": "m83.atmo.phase-base-mod-eight",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/components/ui/AtmosphereWallpaper.tsx",
+      "meaning": "W142A model83 boundary for atmosphere base phase is the seed modulo eight (frontend/src/components/ui/AtmosphereWallpaper.tsx:50)",
+      "found": true
+    },
+    {
+      "id": "m83.atmo.phase-step-mod-eight",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/components/ui/AtmosphereWallpaper.tsx",
+      "meaning": "W142A model83 boundary for atmosphere phase advances modulo eight (frontend/src/components/ui/AtmosphereWallpaper.tsx:51)",
+      "found": true
+    },
+    {
+      "id": "m83.toast.danger-eight-second-life",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/components/ui/Toast.tsx",
+      "meaning": "W142A model83 boundary for danger toasts live eight seconds and others five (frontend/src/components/ui/Toast.tsx:29)",
+      "found": true
+    },
+    {
+      "id": "m83.toast.sonner-lazily-imported",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/components/ui/Toast.tsx",
+      "meaning": "W142A model83 boundary for sonner toaster is lazily imported (frontend/src/components/ui/Toast.tsx:38)",
+      "found": true
+    },
+    {
+      "id": "m83.toast.arms-only-with-items",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/components/ui/Toast.tsx",
+      "meaning": "W142A model83 boundary for toast container arms only after the first item appears (frontend/src/components/ui/Toast.tsx:43)",
+      "found": true
+    },
+    {
+      "id": "m83.toast.unarmed-renders-null",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/components/ui/Toast.tsx",
+      "meaning": "W142A model83 boundary for unarmed toast container renders null without loading the toaster (frontend/src/components/ui/Toast.tsx:44)",
+      "found": true
+    },
+    {
+      "id": "m83.brand.name-trimmed-lowercased",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/components/ui/BrandIcon.tsx",
+      "meaning": "W142A model83 boundary for brand key lookup trims and lowercases the name (frontend/src/components/ui/BrandIcon.tsx:19)",
+      "found": true
+    },
+    {
+      "id": "m83.brand.grok-xai-alias",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/components/ui/BrandIcon.tsx",
+      "meaning": "W142A model83 boundary for brand key lookup maps grok and xai names to grok (frontend/src/components/ui/BrandIcon.tsx:24)",
+      "found": true
+    },
+    {
+      "id": "m83.brand.icon-current-color-stroke",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/components/ui/BrandIcon.tsx",
+      "meaning": "W142A model83 boundary for brand icon strokes with current color (frontend/src/components/ui/BrandIcon.tsx:145)",
+      "found": true
+    },
+    {
+      "id": "m83.brand.named-fallback-agent",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/components/ui/BrandIcon.tsx",
+      "meaning": "W142A model83 boundary for named brand icon falls back to the agent kind (frontend/src/components/ui/BrandIcon.tsx:164)",
+      "found": true
+    },
+    {
+      "id": "m83.landing.atmosphere-lazy",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/pages/LandingPage.tsx",
+      "meaning": "W142A model83 boundary for landing atmosphere wallpaper is lazily imported (frontend/src/pages/LandingPage.tsx:14)",
+      "found": true
+    },
+    {
+      "id": "m83.landing.brand-color-lazy",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/pages/LandingPage.tsx",
+      "meaning": "W142A model83 boundary for landing brand color icons are lazily imported (frontend/src/pages/LandingPage.tsx:17)",
+      "found": true
+    },
+    {
+      "id": "m83.landing.start-href-auth-aware",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/pages/LandingPage.tsx",
+      "meaning": "W142A model83 boundary for landing start href depends on authentication state (frontend/src/pages/LandingPage.tsx:66)",
+      "found": true
+    },
+    {
+      "id": "m83.login.atmosphere-lazy",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "W142A model83 boundary for login atmosphere wallpaper is lazily imported (frontend/src/pages/LoginPage.tsx:21)",
+      "found": true
+    },
+    {
+      "id": "m83.login.otp-length-six",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "W142A model83 boundary for login otp length is fixed at six digits (frontend/src/pages/LoginPage.tsx:53)",
+      "found": true
+    },
+    {
+      "id": "m83.recovery.try-requires-saved",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/components/RecoveryDrill.tsx",
+      "meaning": "W142A model83 boundary for recovery try step requires the saved step first (frontend/src/components/RecoveryDrill.tsx:88)",
+      "found": true
+    },
+    {
+      "id": "m83.recovery.family-requires-tried",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/components/RecoveryDrill.tsx",
+      "meaning": "W142A model83 boundary for recovery family step requires the try step first (frontend/src/components/RecoveryDrill.tsx:94)",
+      "found": true
+    },
+    {
+      "id": "m83.peek.composing-or-ime-space-ignored",
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "path": "frontend/src/components/PeekDrawer.tsx",
+      "meaning": "W142A model83 boundary for space peek key ignores composing and ime confirm keycodes (frontend/src/components/PeekDrawer.tsx:19)",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -62192,6 +62927,951 @@
     {
       "model": "wave139a-frontend-csp-bundle-boundary",
       "invariant": "W140 frontend overhaul CSP bundle boundary for unlocked key handed off only after unlock succeeds: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "invariant": "W142A diag boundary for sensitive object key set includes cookie and session names so those values are redacted: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "invariant": "W142A diag boundary for url query values and userinfo are redacted in diagnostic text: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "invariant": "W142A diag boundary for uppercase sensitive env assignments are redacted: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "invariant": "W142A diag boundary for bare sensitive token names are redacted: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "invariant": "W142A diag boundary for home path collapse requires a home longer than one character: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "invariant": "W142A diag boundary for double-quoted json sensitive keys have their whole value replaced: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "invariant": "W142A diag boundary for single-quoted json sensitive keys have their whole value replaced: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "invariant": "W142A diag boundary for cookie and set-cookie header lines are replaced as a whole line: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "invariant": "W142A diag boundary for basic credential payload is replaced with a fixed redaction marker: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "invariant": "W142A diag boundary for authorization residue after the redaction marker is also redacted: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "invariant": "W142A diag boundary for string diagnostic fields keep only the bounded tail: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "invariant": "W142A console boundary for console string previews are capped at sixty characters: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "invariant": "W142A console boundary for secret param keys preview only a length for strings: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "invariant": "W142A console boundary for sensitive param keys preview only a length and never content: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "invariant": "W142A console boundary for non-sensitive param keys fall through to the bounded preview: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "invariant": "W142A console boundary for consent state preview is built per param key through the guarded preview: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "invariant": "W142A beacon boundary for pointer beacon message ids are confined to a bounded alphanumeric shape: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "invariant": "W142A beacon boundary for pointer beacon recipient must be broadcast or a forty-hex address: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "invariant": "W142A beacon boundary for pointer beacon reducer options carry only the injected membership predicate: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "invariant": "W142A beacon boundary for same sequence with same signature is duplicate and different signature is conflict: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-diagnostics-console-boundary",
+      "invariant": "W142A beacon boundary for pointer beacon snapshot returns only reactions and the pinned message id: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "invariant": "W142A tray boundary for tray heartbeat interval is fixed at thirty seconds: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "invariant": "W142A tray boundary for tray offline threshold is three heartbeat intervals: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "invariant": "W142A tray boundary for finite negative heartbeat age is clamped to zero: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "invariant": "W142A tray boundary for positive infinite pending decisions clamp to the max safe integer: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "invariant": "W142A tray boundary for pending decisions are floored and never negative: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "invariant": "W142A tray boundary for non-finite heartbeat age derives the offline state: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "invariant": "W142A tray boundary for positive pending count derives needs-you with that badge count: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "invariant": "W142A display boundary for display name cleaning targets control and format characters: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "invariant": "W142A display boundary for non-string display name input returns null: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "invariant": "W142A display boundary for display name cap falls back unless finite and positive: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "invariant": "W142A display boundary for invisible characters are replaced with a space: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "invariant": "W142A display boundary for empty cleaned display name returns null: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "invariant": "W142A display boundary for normalize display name falls back only when cleaning returns null: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "invariant": "W142A enginetypes boundary for default engine reply cap is sixty-four kibibytes: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "invariant": "W142A enginetypes boundary for truncate cap normalization keeps explicit zero and floors positives to at least one: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "invariant": "W142A enginetypes boundary for text within the byte cap is returned unchanged: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "invariant": "W142A enginetypes boundary for utf8 truncation backs off a split multi-byte sequence: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "invariant": "W142A cli boundary for output chunk copy clamps room between zero and the chunk length: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "invariant": "W142A cli boundary for cli output cap keeps explicit zero and otherwise falls back to the default cap: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "invariant": "W142A cli boundary for process group kill signals the negative child pid: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-engines-tray-display-boundary",
+      "invariant": "W142A cli boundary for cli child error handler is registered for spawn failures: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "invariant": "W142A trigger boundary for trigger id shape is bounded to sixty-four safe characters: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "invariant": "W142A trigger boundary for trigger request id is a bounded sha256 digest of trigger and event: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "invariant": "W142A trigger boundary for trigger seen ids are capped at five hundred: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "invariant": "W142A trigger boundary for trigger query length and control characters are rejected: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "invariant": "W142A trigger boundary for trigger max per hour must be an integer within the ceiling: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "invariant": "W142A trigger boundary for trigger poll interval must stay within the poll bounds: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "invariant": "W142A trigger boundary for trigger template rendering stops recursing past depth eight: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "invariant": "W142A trigger boundary for rendered trigger params force the trigger own account id: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "invariant": "W142A trigger boundary for trigger creation rejects an unknown account: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "invariant": "W142A trigger boundary for trigger creation rejects a cannot policy decision: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "invariant": "W142A trigger boundary for stored trigger text is returned only within its char bound: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "invariant": "W142A trigger boundary for stored trigger timestamps must parse as dates: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "invariant": "W142A trigger boundary for stored trigger counts are clamped into their bound or zero: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "invariant": "W142A trigger boundary for stored seen ids are filtered by length and sliced to the cap: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "invariant": "W142A outbox boundary for outbox monotonic now maps non-finite clock values to zero: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "invariant": "W142A outbox boundary for outbox clock high water only ever rises: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "invariant": "W142A outbox boundary for outbox clock returns the high water mark: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "invariant": "W142A outbox boundary for outbox can run only at or after the retry time: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "invariant": "W142A outbox boundary for outbox failure increments the failure count: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "invariant": "W142A outbox boundary for outbox success clears the retry time: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-member-triggers-outbox-boundary",
+      "invariant": "W142A outbox boundary for outbox exposes the current retry time unchanged: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "invariant": "W142A prefs boundary for local prefs storage key prefix is versioned v1: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "invariant": "W142A prefs boundary for local prefs forbid content bearing record keys: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "invariant": "W142A prefs boundary for local prefs storage key lowercases the identity address: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "invariant": "W142A prefs boundary for local prefs draft scope appends the localprefs suffix for isolation: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "invariant": "W142A prefs boundary for local pref ids are trimmed and bounded to one hundred sixty chars: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "invariant": "W142A prefs boundary for local pref records with a forbidden key are rejected whole: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "invariant": "W142A prefs boundary for local pref at timestamp must be a safe non-negative integer: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "invariant": "W142A prefs boundary for local prefs parsing returns empty for non-array payloads: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "invariant": "W142A prefs boundary for local prefs records are sliced to the two hundred record cap: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "invariant": "W142A prefs boundary for local prefs put returns without writing when material is missing: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "invariant": "W142A prefs boundary for local prefs get returns empty without material: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "invariant": "W142A securetext boundary for secure text hex values require the 0x prefix and even hex digits: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "invariant": "W142A securetext boundary for invalid secure text records throw instead of yielding plaintext: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "invariant": "W142A securetext boundary for opening secure text returns null without material or storage: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "invariant": "W142A securetext boundary for secure text key derivation salts with the room scope: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "invariant": "W142A securetext boundary for stale generation secure records are removed unread: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "invariant": "W142A securetext boundary for secure text candidates decrypt into the recovered set: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "invariant": "W142A securetext boundary for secure text is conflicted when more than one version recovers: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "invariant": "W142A securetext boundary for closing a secure text handle zeroes its key bytes: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "invariant": "W142A securetext boundary for stored generation defaults to zero unless a safe non-negative integer: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-localprefs-security-boundary",
+      "invariant": "W142A securetext boundary for device database open errors resolve to null: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "invariant": "W142A atmo boundary for atmosphere timer stays idle when dormant or reduced motion is preferred: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "invariant": "W142A atmo boundary for atmosphere auto pulse runs only in stage and landing modes: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "invariant": "W142A atmo boundary for atmosphere step skips while the document is hidden: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "invariant": "W142A atmo boundary for atmosphere base phase is the seed modulo eight: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "invariant": "W142A atmo boundary for atmosphere phase advances modulo eight: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "invariant": "W142A toast boundary for danger toasts live eight seconds and others five: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "invariant": "W142A toast boundary for sonner toaster is lazily imported: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "invariant": "W142A toast boundary for toast container arms only after the first item appears: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "invariant": "W142A toast boundary for unarmed toast container renders null without loading the toaster: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "invariant": "W142A brand boundary for brand key lookup trims and lowercases the name: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "invariant": "W142A brand boundary for brand key lookup maps grok and xai names to grok: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "invariant": "W142A brand boundary for brand icon strokes with current color: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "invariant": "W142A brand boundary for named brand icon falls back to the agent kind: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "invariant": "W142A landing boundary for landing atmosphere wallpaper is lazily imported: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "invariant": "W142A landing boundary for landing brand color icons are lazily imported: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "invariant": "W142A landing boundary for landing start href depends on authentication state: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "invariant": "W142A login boundary for login atmosphere wallpaper is lazily imported: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "invariant": "W142A login boundary for login otp length is fixed at six digits: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "invariant": "W142A recovery boundary for recovery try step requires the saved step first: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "invariant": "W142A recovery boundary for recovery family step requires the try step first: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave142a-frontend-ui-primitives-boundary",
+      "invariant": "W142A peek boundary for space peek key ignores composing and ime confirm keycodes: the anchored production guard fails closed so the modeled boundary stays closed",
       "status": "proved",
       "states_explored": 42,
       "transitions_explored": 21,

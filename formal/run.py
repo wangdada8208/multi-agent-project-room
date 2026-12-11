@@ -241,6 +241,11 @@ import model82_backend_routines_engine_approval_bounds as m82_2  # noqa: E402
 import model82_member_inbox_history_bounds as m82_3  # noqa: E402
 import model82_member_connection_revocation_bounds as m82_4  # noqa: E402
 import model82_frontend_overhaul_csp_bundle_bounds as m82_5  # noqa: E402
+import model83_member_diagnostics_console_bounds as m83_1  # noqa: E402
+import model83_member_engines_tray_display_bounds as m83_2  # noqa: E402
+import model83_member_triggers_outbox_bounds as m83_3  # noqa: E402
+import model83_frontend_localprefs_security_bounds as m83_4  # noqa: E402
+import model83_frontend_ui_overhaul_primitives_bounds as m83_5  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -487,6 +492,11 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m82_3.run_checks(mutate=mutate))
     checks.extend(m82_4.run_checks(mutate=mutate))
     checks.extend(m82_5.run_checks(mutate=mutate))
+    checks.extend(m83_1.run_checks(mutate=mutate))
+    checks.extend(m83_2.run_checks(mutate=mutate))
+    checks.extend(m83_3.run_checks(mutate=mutate))
+    checks.extend(m83_4.run_checks(mutate=mutate))
+    checks.extend(m83_5.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
