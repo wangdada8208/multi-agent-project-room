@@ -33,6 +33,7 @@ from app.activity.schemas import (
     CheckpointBatchIn,
     IngestResult,
     MAX_LIMIT,
+    reject_unicode_control_text,
 )
 from app.core.database import get_db
 from app.core.security import get_current_user
@@ -170,6 +171,17 @@ async def room_activity_feed(
     """Merged safe-metadata feed. For ``transport="xmtp"`` rooms the output
     carries zero title/description/query/payload — encrypted-room content
     never enters the Hub activity stream."""
+    # Filter values are matched with SQL lower()/equality; control text can
+    # never match a stored identifier and only pollutes logs, so reject it
+    # at the boundary (422) instead of silently returning an empty feed.
+    for _filter_value, _filter_name in (
+        (actor, "actor"), (app, "app"), (kind, "kind"), (status, "status"),
+    ):
+        if _filter_value is not None:
+            try:
+                reject_unicode_control_text(_filter_value, field=_filter_name)
+            except ValueError as exc:
+                raise HTTPException(422, str(exc)) from None
     return await service.merged_activity_feed(
         db,
         user,

@@ -10,6 +10,7 @@ double-tick check is PostgreSQL-only via the shared harness dialect).
 from __future__ import annotations
 
 import asyncio
+import unicodedata
 import uuid
 from datetime import datetime, timedelta, timezone
 
@@ -198,7 +199,14 @@ def test_validate_routines_prompt_length_matrix(prompt):
         "id": "r", "name": "n", "seat_ref": "s", "prompt_template": prompt,
         "cadence": {"kind": "daily", "hour": 9}, "mode": "execute", "enabled": True,
     }
-    if prompt.strip() and len(prompt) <= 240 and "\0" not in prompt:
+    # Wave 143B: control characters beyond NUL are also rejected (they
+    # cannot survive the PostgreSQL settings JSONB column).
+    if (
+        prompt.strip()
+        and len(prompt) <= 240
+        and "\0" not in prompt
+        and all(unicodedata.category(c) not in {"Cc", "Cf", "Cs", "Zl", "Zp"} or c in "\t\n\r\u200c\u200d" for c in prompt)
+    ):
         assert validate_routines([routine]) == [routine]
     else:
         with pytest.raises(HTTPException) as exc:

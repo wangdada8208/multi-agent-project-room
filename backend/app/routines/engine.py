@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 
 from fastapi import HTTPException
-from sqlalchemy import func, select
+from sqlalchemy import case, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.activity.models import ActivityEvent
@@ -31,6 +31,7 @@ from app.models.room_invite_redemption import RoomInviteRedemption
 from app.models.room_permission import RoomPermission
 from app.models.user import User
 from app.routines.schemas import (
+    CADENCE_KINDS,
     DEFAULT_MAX_RUNS_PER_DAY,
     MONITOR_PROMPT_TEMPLATE,
     effective_prompt_template,
@@ -72,20 +73,48 @@ def routine_event_id(room_id: str, routine_id: str, slot_label: str) -> str:
 # Pure scheduling (UTC-anchored; no timezone dependency, server time rules)
 # ---------------------------------------------------------------------------
 
+def _cadence_parts(cadence: dict) -> tuple[str, int | None, int | None, int | None]:
+    """Validate a cadence shape; malformed shapes raise ``ValueError`` only.
+
+    Stored definitions are revalidated before use, but these pure helpers are
+    also called from state derivation — a corrupt shape must surface as one
+    predictable error, never ``KeyError``/``TypeError`` on unhashable kinds.
+    """
+    if not isinstance(cadence, dict):
+        raise ValueError("cadence must be an object")
+    kind = cadence.get("kind")
+    if not isinstance(kind, str) or kind not in CADENCE_KINDS:
+        raise ValueError("cadence kind is invalid")
+    if kind == "interval_hours":
+        interval = cadence.get("interval_hours")
+        if type(interval) is not int or not 1 <= interval <= 168:
+            raise ValueError("cadence interval_hours must be 1-168")
+        return kind, None, None, interval
+    hour = cadence.get("hour")
+    if type(hour) is not int or not 0 <= hour <= 23:
+        raise ValueError("cadence hour must be 0-23")
+    weekday = cadence.get("weekday")
+    if kind == "weekly":
+        if type(weekday) is not int or not 0 <= weekday <= 6:
+            raise ValueError("cadence weekday must be 0-6")
+    else:
+        weekday = None
+    return kind, hour, weekday, None
+
+
 def next_slot(cadence: dict, after: datetime) -> datetime:
     """Smallest slot strictly after ``after`` (minute-precision, UTC)."""
     after = _trunc_minute(after)
     # Candidates are compared at minute precision: a slot in the same minute
     # as `after` (once seconds are truncated) is not strictly after it.
-    kind = cadence["kind"]
+    kind, hour, weekday, interval = _cadence_parts(cadence)
     if kind == "interval_hours":
-        step = timedelta(hours=cadence["interval_hours"])
+        step = timedelta(hours=interval)
         k = (after - _EPOCH) // step
         candidate = _EPOCH + k * step
         if candidate <= after:
             candidate += step
         return candidate
-    hour = cadence["hour"]
     if kind == "daily":
         candidate = after.replace(hour=hour, minute=0)
         return candidate if candidate > after else candidate + timedelta(days=1)
@@ -97,8 +126,7 @@ def next_slot(cadence: dict, after: datetime) -> datetime:
                 return candidate
         raise ValueError("weekdays cadence has no next slot")  # pragma: no cover
     # weekly
-    target = cadence["weekday"]
-    delta = (target - after.weekday()) % 7
+    delta = (weekday - after.weekday()) % 7
     day = (after + timedelta(days=delta)).date()
     candidate = datetime(day.year, day.month, day.day, hour, tzinfo=timezone.utc)
     return candidate if candidate > after else candidate + timedelta(days=7)
@@ -107,12 +135,11 @@ def next_slot(cadence: dict, after: datetime) -> datetime:
 def prev_slot(cadence: dict, now: datetime) -> datetime:
     """Largest slot at or before ``now`` (minute-precision, UTC)."""
     now = _trunc_minute(now)
-    kind = cadence["kind"]
+    kind, hour, weekday, interval = _cadence_parts(cadence)
     if kind == "interval_hours":
-        step = timedelta(hours=cadence["interval_hours"])
+        step = timedelta(hours=interval)
         k = (now - _EPOCH) // step
         return _EPOCH + k * step
-    hour = cadence["hour"]
     if kind == "daily":
         candidate = now.replace(hour=hour, minute=0)
         return candidate if candidate <= now else candidate - timedelta(days=1)
@@ -123,8 +150,7 @@ def prev_slot(cadence: dict, now: datetime) -> datetime:
             if candidate <= now and candidate.weekday() < 5:
                 return candidate
         raise ValueError("weekdays cadence has no previous slot")  # pragma: no cover
-    target = cadence["weekday"]
-    delta = (now.weekday() - target) % 7
+    delta = (now.weekday() - weekday) % 7
     day = (now - timedelta(days=delta)).date()
     candidate = datetime(day.year, day.month, day.day, hour, tzinfo=timezone.utc)
     return candidate if candidate <= now else candidate - timedelta(days=7)
@@ -138,7 +164,7 @@ def parse_routines(room: Room) -> list[dict]:
         return []
     try:
         validate_routines(raw)
-    except HTTPException:
+    except (HTTPException, TypeError, ValueError):
         return []
     return list(raw)
 
@@ -153,6 +179,11 @@ async def resolve_room_seat(db: AsyncSession, room_id: str, seat_ref: str) -> Ag
         select(AgentSeat).where(
             AgentSeat.room_id == room_id,
             AgentSeat.removed_at.is_(None),
+            or_(
+                AgentSeat.id == seat_ref,
+                AgentSeat.agent_key == seat_ref,
+                AgentSeat.agent_user_id == seat_ref,
+            ),
         ).execution_options(populate_existing=True)
     )).scalars().all()
     matches = {
@@ -180,21 +211,42 @@ async def _eligible_human_sender(
     )).scalars().all()
     candidates.extend(owner_ids)
     seen: set[str] = set()
+    unique_candidates: list[str] = []
     for user_id in candidates:
         if user_id in seen:
             continue
         seen.add(user_id)
-        user = await db.get(User, user_id, populate_existing=True)
-        if user is None or user.user_type != "human" or not getattr(user, "is_active", True):
+        unique_candidates.append(user_id)
+    if not unique_candidates:
+        return None
+    # One joined query replaces the per-candidate user+permission round
+    # trips. Priority order is preserved in SQL: preferred actor first,
+    # then the room creator, then owners by ascending user id.
+    priority_whens = []
+    if preferred_id:
+        priority_whens.append((User.id == preferred_id, 0))
+    if room.created_by:
+        priority_whens.append((User.id == room.created_by, 1))
+    order_clauses = [User.id]
+    if priority_whens:
+        order_clauses.insert(0, case(*priority_whens, else_=2))
+    rows = (await db.execute(
+        select(User)
+        .join(RoomPermission, RoomPermission.user_id == User.id)
+        .where(
+            RoomPermission.room_id == room.id,
+            RoomPermission.role.in_(("owner", "member")),
+            User.id.in_(unique_candidates),
+            User.user_type == "human",
+            User.is_active.is_(True),
+        )
+        .order_by(*order_clauses)
+        .execution_options(populate_existing=True)
+    )).scalars().all()
+    for user in rows:
+        if user.user_type != "human" or not getattr(user, "is_active", True):
             continue
-        permission = (await db.execute(
-            select(RoomPermission).where(
-                RoomPermission.room_id == room.id,
-                RoomPermission.user_id == user_id,
-            ).execution_options(populate_existing=True)
-        )).scalar_one_or_none()
-        if permission is not None and permission.role in ("owner", "member"):
-            return user
+        return user
     return None
 
 
