@@ -9,11 +9,22 @@ export class HubResponseTooLargeError extends Error {
   }
 }
 
+function safeTimeoutMs(timeoutMs: number): number {
+  if (typeof timeoutMs !== "number" || !Number.isFinite(timeoutMs) || timeoutMs <= 0) return HUB_REQUEST_TIMEOUT_MS;
+  return Math.min(Math.floor(timeoutMs), HUB_REQUEST_TIMEOUT_MS);
+}
+
+function safeMaxBytes(maxBytes: number): number {
+  if (typeof maxBytes !== "number" || !Number.isFinite(maxBytes) || maxBytes <= 0) return HUB_RESPONSE_MAX_BYTES;
+  return Math.min(Math.floor(maxBytes), HUB_RESPONSE_MAX_BYTES);
+}
+
 export function hubRequestInit(
   init: RequestInit,
   timeoutMs = HUB_REQUEST_TIMEOUT_MS,
   lifetime?: AbortSignal,
 ): RequestInit {
+  timeoutMs = safeTimeoutMs(timeoutMs);
   const signals = [init.signal, lifetime, AbortSignal.timeout(timeoutMs)]
     .filter((signal): signal is AbortSignal => Boolean(signal));
   const signal = signals.length === 1 ? signals[0] : AbortSignal.any(signals);
@@ -21,6 +32,7 @@ export function hubRequestInit(
 }
 
 async function readTextBounded(response: Response, maxBytes: number): Promise<string> {
+  maxBytes = safeMaxBytes(maxBytes);
   const declared = Number(response.headers.get("content-length") ?? "");
   if (Number.isFinite(declared) && declared > maxBytes) {
     await response.body?.cancel().catch(() => {});

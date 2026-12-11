@@ -77,7 +77,7 @@ export interface AssistantDetectDeps {
   pathExts?: readonly string[];
 }
 
-function joinForPlatform(platform: NodeJS.Platform, ...parts: string[]): string {
+export function joinForPlatform(platform: NodeJS.Platform, ...parts: string[]): string {
   return platform === "win32" ? path.win32.join(...parts) : path.posix.join(...parts);
 }
 
@@ -171,7 +171,7 @@ export function defaultAssistantDetectDeps(): AssistantDetectDeps {
   };
 }
 
-function executableNames(command: string, platform: NodeJS.Platform, pathExts: readonly string[] | undefined): string[] {
+export function executableNames(command: string, platform: NodeJS.Platform, pathExts: readonly string[] | undefined): string[] {
   if (platform !== "win32") return [command];
   const exts = (pathExts && pathExts.length > 0 ? pathExts : [".exe", ".cmd", ".bat", ".com"])
     .map((ext) => ext.toLowerCase());
