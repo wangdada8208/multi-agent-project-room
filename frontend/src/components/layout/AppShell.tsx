@@ -1,5 +1,6 @@
 import { Check, LogOut, Monitor, MonitorSmartphone, Moon, Settings as SettingsIcon, Sun, User, X } from "lucide-react";
 import { Glass, Menu } from "glisse";
+import { useQuery } from "@tanstack/react-query";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { roomAttentionRank } from "../../lib/domain/attentionQueue";
@@ -60,13 +61,23 @@ export function AppShell({ children, roomId, pending, topbar, summaryReady }: {
   const location = useLocation();
   const navigate = useNavigate();
   const currentRoomId = roomId ?? roomIdFromPath(location.pathname);
-  const { rooms, groups: pendingGroups, totalCount: count } = useApprovalCenter({
+  const { rooms, roomsReady, groups: pendingGroups, totalCount: count } = useApprovalCenter({
     currentRoomId: roomId,
     currentRoomPendingCount: pending,
     metadataOnly: location.pathname !== "/approvals",
     deferHomeSummaryUntilReady: summaryReady !== undefined,
     homeSummaryReady: Boolean(summaryReady),
   });
+  // 房间直达冷进时 home-summary 被延后：用 bootstrap 已缓存的当前房间元数据
+  // （["rooms", id] 缓存，只读订阅、零网络请求）占位左栏，列表到达后自动去重。
+  const cachedCurrentRoom = useQuery<Room | undefined>({
+    queryKey: ["rooms", currentRoomId ?? ""],
+    queryFn: async () => undefined,
+    enabled: false,
+  }).data;
+  const displayRooms = currentRoomId && cachedCurrentRoom && !rooms.some((candidate) => candidate.id === currentRoomId)
+    ? [cachedCurrentRoom, ...rooms]
+    : rooms;
   const workspaceAttention = useWorkspaceAttention();
   const approvalDecisionQueue = useApprovalDecisionQueue();
   const roomMarkers = useRailRoomMarkers(rooms, user?.id);
@@ -110,7 +121,7 @@ export function AppShell({ children, roomId, pending, topbar, summaryReady }: {
     }
   }, [paletteOpen, location.key, shortcutsOpen, createRoomOpen]);
 
-  const rankedRooms = rooms.map((room, index) => {
+  const rankedRooms = displayRooms.map((room, index) => {
     const { pinned = false, unread = 0 } = roomMarkers.get(room.id) ?? {};
     const attention = workspaceAttention.byRoomId.get(room.id);
     if (attention && attention.kind !== "idle") {
@@ -277,6 +288,7 @@ export function AppShell({ children, roomId, pending, topbar, summaryReady }: {
   const sidebar = (
     <ShellSidebar
       rooms={roomsWithAttention}
+      roomsReady={roomsReady && !currentRoomId}
       paletteOpen={paletteOpen}
       usesCommandKey={usesCommandKey}
       onNavigate={() => setNavOpen(false)}

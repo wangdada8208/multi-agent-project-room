@@ -319,9 +319,19 @@ export function useApprovalCenter({ currentRoomId, currentRoomPendingCount, meta
 
   const legacyPending = roomsQuery.isPending || redemptionQueries.some((query) => query.isPending);
   const legacyError = roomsQuery.isError || redemptionQueries.some((query) => query.isError);
+  // 列表是否已真正加载完成：home-summary 被延后释放尚未触发、或仍在加载时为 false。
+  // 左栏据此 suppress「还没有房间」空状态（房间直达时不得误报没有房间）。
+  const roomsReady = useSummary
+    ? homeSummaryQuery.isSuccess
+    : useLegacy
+      ? roomsQuery.isSuccess
+      : useGlobal
+        ? globalApprovalsQuery.isSuccess
+        : false;
 
   return {
     rooms,
+    roomsReady,
     groups,
     totalCount,
     isPending: metadataOnly
