@@ -28512,6 +28512,748 @@
       "path": "workers/xmtp-member/src/outboxRetry.ts",
       "meaning": "spillover boundary for outboxRetry success resets retryAt (workers/xmtp-member/src/outboxRetry.ts)",
       "found": true
+    },
+    {
+      "id": "m82.schemas.max-routines-per-room-4",
+      "model": "wave139a-routines-schemas-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W128B routines schemas model82 boundary for per-room routines cap four (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m82.schemas.max-routine-id-chars-36",
+      "model": "wave139a-routines-schemas-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W128B routines schemas model82 boundary for routine id char cap 36 (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m82.schemas.max-routine-name-chars-40",
+      "model": "wave139a-routines-schemas-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W128B routines schemas model82 boundary for routine name char cap 40 (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m82.schemas.max-seat-ref-chars-64",
+      "model": "wave139a-routines-schemas-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W128B routines schemas model82 boundary for seat_ref char cap 64 (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m82.schemas.max-prompt-template-chars-240",
+      "model": "wave139a-routines-schemas-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W128B routines schemas model82 boundary for prompt template char cap 240 (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m82.schemas.max-runs-per-day-ceiling-24",
+      "model": "wave139a-routines-schemas-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W128B routines schemas model82 boundary for max runs per day ceiling 24 (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m82.schemas.default-max-runs-per-day-3",
+      "model": "wave139a-routines-schemas-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W128B routines schemas model82 boundary for default max runs per day three (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m82.schemas.cadence-kinds-closed",
+      "model": "wave139a-routines-schemas-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W128B routines schemas model82 boundary for cadence kinds closed enum (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m82.schemas.routine-modes-closed",
+      "model": "wave139a-routines-schemas-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W128B routines schemas model82 boundary for routine modes execute monitor closed enum (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m82.schemas.output-kinds-closed",
+      "model": "wave139a-routines-schemas-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W128B routines schemas model82 boundary for output kinds closed enum (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m82.schemas.cadence-must-be-object",
+      "model": "wave139a-routines-schemas-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W128B routines schemas model82 boundary for cadence must be an object (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m82.schemas.cadence-unsupported-keys",
+      "model": "wave139a-routines-schemas-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W128B routines schemas model82 boundary for cadence unsupported keys rejected (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m82.schemas.cadence-kind-invalid",
+      "model": "wave139a-routines-schemas-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W128B routines schemas model82 boundary for cadence kind invalid rejected (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m82.schemas.cadence-hour-0-23",
+      "model": "wave139a-routines-schemas-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W128B routines schemas model82 boundary for cadence hour 0-23 bound (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m82.schemas.cadence-hour-not-interval",
+      "model": "wave139a-routines-schemas-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W128B routines schemas model82 boundary for cadence hour forbidden for interval_hours (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m82.schemas.cadence-weekday-0-6",
+      "model": "wave139a-routines-schemas-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W128B routines schemas model82 boundary for cadence weekday 0-6 bound (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m82.schemas.cadence-interval-1-168",
+      "model": "wave139a-routines-schemas-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W128B routines schemas model82 boundary for cadence interval_hours 1-168 bound (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m82.schemas.routines-per-room-limit",
+      "model": "wave139a-routines-schemas-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W128B routines schemas model82 boundary for routines per-room limit guard (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m82.schemas.routine-id-unique",
+      "model": "wave139a-routines-schemas-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W128B routines schemas model82 boundary for routine id unique per room (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m82.schemas.preset-id-known",
+      "model": "wave139a-routines-schemas-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W128B routines schemas model82 boundary for preset_id must be a known preset (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m82.schemas.prompt-template-bounded",
+      "model": "wave139a-routines-schemas-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W128B routines schemas model82 boundary for prompt_template short bounded string (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m82.schemas.max-runs-per-day-1-24",
+      "model": "wave139a-routines-schemas-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W128B routines schemas model82 boundary for max_runs_per_day 1-24 bound (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m82.engine.grace-10-minutes",
+      "model": "wave139a-routines-engine-approval-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W128B routines engine approval templates model82 boundary for engine grace window ten minutes (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m82.engine.deterministic-routine-run-id",
+      "model": "wave139a-routines-engine-approval-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W128B routines engine approval templates model82 boundary for deterministic routine_run id derivation (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m82.engine.slot-iso-minute-label",
+      "model": "wave139a-routines-engine-approval-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W128B routines engine approval templates model82 boundary for slot_iso minute-precision label (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m82.engine.seat-removed-at-none",
+      "model": "wave139a-routines-engine-approval-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W128B routines engine approval templates model82 boundary for seat resolution excludes removed seats (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m82.engine.seat-exactly-one-match",
+      "model": "wave139a-routines-engine-approval-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W128B routines engine approval templates model82 boundary for seat_ref resolves to exactly one live seat (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m82.engine.duplicate-same-payload",
+      "model": "wave139a-routines-engine-approval-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W128B routines engine approval templates model82 boundary for same deterministic id same payload is duplicate (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m82.engine.daily-cap-short-circuit",
+      "model": "wave139a-routines-engine-approval-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W128B routines engine approval templates model82 boundary for daily cap reached short-circuits to capped (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m82.engine.monitor-baseline-none-quiet",
+      "model": "wave139a-routines-engine-approval-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W128B routines engine approval templates model82 boundary for monitor without baseline stays quiet (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m82.engine.monitor-unchanged-quiet",
+      "model": "wave139a-routines-engine-approval-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W128B routines engine approval templates model82 boundary for monitor unchanged counts stay quiet (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m82.engine.seat-vanished-skipped",
+      "model": "wave139a-routines-engine-approval-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W128B routines engine approval templates model82 boundary for vanished or non-agent seat is skipped with ledger row (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m82.engine.begin-nested-atomic",
+      "model": "wave139a-routines-engine-approval-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W128B routines engine approval templates model82 boundary for ledger and dispatch in one nested transaction (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m82.engine.delivery-denied-skipped",
+      "model": "wave139a-routines-engine-approval-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W128B routines engine approval templates model82 boundary for delivery denied converts run to skipped (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m82.engine.xmtp-empty-query-task",
+      "model": "wave139a-routines-engine-approval-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W128B routines engine approval templates model82 boundary for XMTP dispatch carries empty hub query (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m82.engine.parse-routines-defensive",
+      "model": "wave139a-routines-engine-approval-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W128B routines engine approval templates model82 boundary for stored routines defensively revalidated before running (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m82.approval.batch-high-risk-collect",
+      "model": "wave139a-routines-engine-approval-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "W128B routines engine approval templates model82 boundary for batch collects every high-risk id before deciding (backend/app/approval/service.py)",
+      "found": true
+    },
+    {
+      "id": "m82.approval.batch-high-risk-reject-all",
+      "model": "wave139a-routines-engine-approval-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "W128B routines engine approval templates model82 boundary for high-risk batch rejected whole with zero writes (backend/app/approval/service.py)",
+      "found": true
+    },
+    {
+      "id": "m82.approval.batch-422-high-risk-code",
+      "model": "wave139a-routines-engine-approval-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "W128B routines engine approval templates model82 boundary for batch high-risk guard maps to 422 code (backend/app/approval/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m82.approval.batch-empty-rejected",
+      "model": "wave139a-routines-engine-approval-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "W128B routines engine approval templates model82 boundary for empty batch approval_ids rejected (backend/app/approval/service.py)",
+      "found": true
+    },
+    {
+      "id": "m82.approval.batch-decision-validate",
+      "model": "wave139a-routines-engine-approval-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "W128B routines engine approval templates model82 boundary for batch decision enum validated (backend/app/approval/service.py)",
+      "found": true
+    },
+    {
+      "id": "m82.templates.corrections-cap",
+      "model": "wave139a-routines-engine-approval-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "W128B routines engine approval templates model82 boundary for house_rules corrections list cap (backend/app/api/templates.py)",
+      "found": true
+    },
+    {
+      "id": "m82.templates.correction-rule-too-long",
+      "model": "wave139a-routines-engine-approval-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "W128B routines engine approval templates model82 boundary for correction rule_text length bound (backend/app/api/templates.py)",
+      "found": true
+    },
+    {
+      "id": "m82.roominbox.key-missing-with-data-refused",
+      "model": "wave139a-member-inbox-history-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "W132D member inbox history model82 boundary for missing key with ciphertext refuses silent new key (workers/xmtp-member/src/roomInbox.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.roominbox.rotate-archives-old-data",
+      "model": "wave139a-member-inbox-history-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "W132D member inbox history model82 boundary for explicit rotation archives old ciphertext never deletes it (workers/xmtp-member/src/roomInbox.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.roominbox.key-symlink-rejected",
+      "model": "wave139a-member-inbox-history-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "W132D member inbox history model82 boundary for inbox key symlink rejected (workers/xmtp-member/src/roomInbox.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.roominbox.key-permissions-rejected",
+      "model": "wave139a-member-inbox-history-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "W132D member inbox history model82 boundary for inbox key group-other permission bits rejected (workers/xmtp-member/src/roomInbox.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.roominbox.key-length-32",
+      "model": "wave139a-member-inbox-history-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "W132D member inbox history model82 boundary for inbox key must be exactly 32 bytes (workers/xmtp-member/src/roomInbox.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.roominbox.sync-cursor-monotone-advance",
+      "model": "wave139a-member-inbox-history-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "W132D member inbox history model82 boundary for sync cursor advances only monotonically (workers/xmtp-member/src/roomInbox.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.roominbox.aes-256-gcm-encrypt",
+      "model": "wave139a-member-inbox-history-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "W132D member inbox history model82 boundary for inbox payloads encrypted aes-256-gcm (workers/xmtp-member/src/roomInbox.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.roominbox.serial-writes-queue",
+      "model": "wave139a-member-inbox-history-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "W132D member inbox history model82 boundary for inbox writes serialized through one promise queue (workers/xmtp-member/src/roomInbox.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.roominbox.restore-batch-cap",
+      "model": "wave139a-member-inbox-history-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "W132D member inbox history model82 boundary for restore batch size capped (workers/xmtp-member/src/roomInbox.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.history.poison-skip-continue",
+      "model": "wave139a-member-inbox-history-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "W132D member inbox history model82 boundary for poison timestamp message skipped without blocking the batch (workers/xmtp-member/src/roomHistorySync.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.history.skipped-malformed-counted",
+      "model": "wave139a-member-inbox-history-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "W132D member inbox history model82 boundary for history result reports skippedMalformed count (workers/xmtp-member/src/roomHistorySync.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.history.page-order-monotone",
+      "model": "wave139a-member-inbox-history-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "W132D member inbox history model82 boundary for history page order must be monotone (workers/xmtp-member/src/roomHistorySync.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.history.clock-skew-cap-5min",
+      "model": "wave139a-member-inbox-history-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "W132D member inbox history model82 boundary for history clock skew cap five minutes (workers/xmtp-member/src/roomHistorySync.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.history.future-timestamp-rejected",
+      "model": "wave139a-member-inbox-history-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "W132D member inbox history model82 boundary for far-future device timestamps rejected as poison (workers/xmtp-member/src/roomHistorySync.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.history.page-limit-bound",
+      "model": "wave139a-member-inbox-history-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "W132D member inbox history model82 boundary for history page limit bounded (workers/xmtp-member/src/roomHistorySync.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.history.max-pages-bound",
+      "model": "wave139a-member-inbox-history-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "W132D member inbox history model82 boundary for history max pages bounded (workers/xmtp-member/src/roomHistorySync.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.history.cursor-backoff-1ns",
+      "model": "wave139a-member-inbox-history-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "W132D member inbox history model82 boundary for history cursor resumes one nanosecond back for overlap dedupe (workers/xmtp-member/src/roomHistorySync.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.history.tie-overflow-rejected",
+      "model": "wave139a-member-inbox-history-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "W132D member inbox history model82 boundary for history timestamp tie overflow rejected (workers/xmtp-member/src/roomHistorySync.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.history.poison-cursor-monotone",
+      "model": "wave139a-member-inbox-history-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "W132D member inbox history model82 boundary for poison cursor candidate never moves page max backwards (workers/xmtp-member/src/roomHistorySync.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.history.abort-cancelled",
+      "model": "wave139a-member-inbox-history-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "W132D member inbox history model82 boundary for history sync abort raises cancelled (workers/xmtp-member/src/roomHistorySync.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.history.self-message-skipped",
+      "model": "wave139a-member-inbox-history-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "W132D member inbox history model82 boundary for own messages excluded from history restore (workers/xmtp-member/src/roomHistorySync.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.roomconn.group-join-grace-default",
+      "model": "wave139a-member-connection-revocation-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W132D member connection revocation model82 boundary for group join grace defaults to ten minutes (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.roomconn.grace-expire-terminal",
+      "model": "wave139a-member-connection-revocation-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W132D member connection revocation model82 boundary for grace expiry marks active group terminal (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.roomconn.restore-reentrancy-guard",
+      "model": "wave139a-member-connection-revocation-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W132D member connection revocation model82 boundary for restoreInbox reentrancy and seat guards (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.roomconn.syncing-reset-finally",
+      "model": "wave139a-member-connection-revocation-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W132D member connection revocation model82 boundary for syncing flag reset in finally (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.roomconn.joined-room-active-check",
+      "model": "wave139a-member-connection-revocation-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W132D member connection revocation model82 boundary for joined room requires an active group conversation (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.roomconn.history-malformed-warned",
+      "model": "wave139a-member-connection-revocation-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W132D member connection revocation model82 boundary for history sync warns when malformed messages were skipped (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.roomconn.send-rejected-guard",
+      "model": "wave139a-member-connection-revocation-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W132D member connection revocation model82 boundary for outbound send rejection guard (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.roomconn.seat-unavailable-no-room",
+      "model": "wave139a-member-connection-revocation-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W132D member connection revocation model82 boundary for unavailable or terminal seat yields no joined room (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.revocation.key-lowercase-address",
+      "model": "wave139a-member-connection-revocation-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "W132D member connection revocation model82 boundary for revocation key lowercases the address (workers/xmtp-member/src/revocations.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.revocation.stored-address-shape",
+      "model": "wave139a-member-connection-revocation-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "W132D member connection revocation model82 boundary for stored revocation address must be lowercase hex shape (workers/xmtp-member/src/revocations.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.revocation.corrupt-store-refuse-load",
+      "model": "wave139a-member-connection-revocation-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "W132D member connection revocation model82 boundary for corrupt revocation store refuses to load (workers/xmtp-member/src/revocations.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.revocation.overflow-conversations-cap",
+      "model": "wave139a-member-connection-revocation-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "W132D member connection revocation model82 boundary for overflow conversations escalate to overflow-all (workers/xmtp-member/src/revocations.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.revocation.overflow-failclosed-has",
+      "model": "wave139a-member-connection-revocation-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "W132D member connection revocation model82 boundary for overflow-all makes has() fail closed (workers/xmtp-member/src/revocations.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.revocation.remove-failure-restores-entry",
+      "model": "wave139a-member-connection-revocation-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "W132D member connection revocation model82 boundary for failed remove persist restores the entry (workers/xmtp-member/src/revocations.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.revocation.apply-target-lowercase",
+      "model": "wave139a-member-connection-revocation-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "W132D member connection revocation model82 boundary for member_revoked target normalized lowercase (workers/xmtp-member/src/revocations.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.senderpolicy.sender-lowercase",
+      "model": "wave139a-member-connection-revocation-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "W132D member connection revocation model82 boundary for sender normalized lowercase before authorization (workers/xmtp-member/src/senderPolicy.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.senderpolicy.sender-address-shape",
+      "model": "wave139a-member-connection-revocation-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "W132D member connection revocation model82 boundary for sender must match lowercase hex address shape (workers/xmtp-member/src/senderPolicy.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.senderpolicy.isgroup-boolean-required",
+      "model": "wave139a-member-connection-revocation-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "W132D member connection revocation model82 boundary for unknown isGroup fails closed (workers/xmtp-member/src/senderPolicy.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.senderpolicy.roster-epoch-unchanged",
+      "model": "wave139a-member-connection-revocation-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "W132D member connection revocation model82 boundary for roster epoch change during check fails closed (workers/xmtp-member/src/senderPolicy.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.senderpolicy.stale-grace-half-ttl",
+      "model": "wave139a-member-connection-revocation-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "W132D member connection revocation model82 boundary for stale roster restored at half-TTL grace on fetch failure (workers/xmtp-member/src/senderPolicy.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.senderpolicy.stale-expired-not-restored",
+      "model": "wave139a-member-connection-revocation-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "W132D member connection revocation model82 boundary for expired stale roster is not restored (workers/xmtp-member/src/senderPolicy.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.nginx.csp-default-src-none",
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "path": "frontend/nginx.conf",
+      "meaning": "W140 frontend overhaul CSP bundle model82 boundary for CSP default-src none (frontend/nginx.conf)",
+      "found": true
+    },
+    {
+      "id": "m82.nginx.csp-style-src-self-hash",
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "path": "frontend/nginx.conf",
+      "meaning": "W140 frontend overhaul CSP bundle model82 boundary for CSP style-src self with pinned hash and no unsafe-inline (frontend/nginx.conf)",
+      "found": true
+    },
+    {
+      "id": "m82.nginx.csp-object-src-none",
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "path": "frontend/nginx.conf",
+      "meaning": "W140 frontend overhaul CSP bundle model82 boundary for CSP object-src none (frontend/nginx.conf)",
+      "found": true
+    },
+    {
+      "id": "m82.nginx.csp-frame-ancestors-none",
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "path": "frontend/nginx.conf",
+      "meaning": "W140 frontend overhaul CSP bundle model82 boundary for CSP frame-ancestors none (frontend/nginx.conf)",
+      "found": true
+    },
+    {
+      "id": "m82.nginx.nosniff-header",
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "path": "frontend/nginx.conf",
+      "meaning": "W140 frontend overhaul CSP bundle model82 boundary for X-Content-Type-Options nosniff at server scope (frontend/nginx.conf)",
+      "found": true
+    },
+    {
+      "id": "m82.nginx.referrer-no-referrer",
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "path": "frontend/nginx.conf",
+      "meaning": "W140 frontend overhaul CSP bundle model82 boundary for Referrer-Policy no-referrer at server scope (frontend/nginx.conf)",
+      "found": true
+    },
+    {
+      "id": "m82.nginx.x-frame-options-deny",
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "path": "frontend/nginx.conf",
+      "meaning": "W140 frontend overhaul CSP bundle model82 boundary for X-Frame-Options DENY at server scope (frontend/nginx.conf)",
+      "found": true
+    },
+    {
+      "id": "m82.nginx.permissions-policy-none",
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "path": "frontend/nginx.conf",
+      "meaning": "W140 frontend overhaul CSP bundle model82 boundary for Permissions-Policy disables camera microphone geolocation (frontend/nginx.conf)",
+      "found": true
+    },
+    {
+      "id": "m82.nginx.access-log-off",
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "path": "frontend/nginx.conf",
+      "meaning": "W140 frontend overhaul CSP bundle model82 boundary for access log off so capability URLs are never logged (frontend/nginx.conf)",
+      "found": true
+    },
+    {
+      "id": "m82.vite.external-injected-styles-plugin",
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "path": "frontend/vite.config.ts",
+      "meaning": "W140 frontend overhaul CSP bundle model82 boundary for externalInjectedStyles build plugin strips runtime style injection (frontend/vite.config.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.vite.injected-style-call-stripped",
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "path": "frontend/vite.config.ts",
+      "meaning": "W140 frontend overhaul CSP bundle model82 boundary for injected style call removed from sonner and vaul bundles (frontend/vite.config.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.vite.glisse-style-stripped",
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "path": "frontend/vite.config.ts",
+      "meaning": "W140 frontend overhaul CSP bundle model82 boundary for glisse runtime style injection removed (frontend/vite.config.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.vite.react-namespace-interop-scope",
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "path": "frontend/vite.config.ts",
+      "meaning": "W140 frontend overhaul CSP bundle model82 boundary for reactNamespaceInterop limited to cmdk vaul radix-ui build scope (frontend/vite.config.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.vite.manualchunks-xmtp-isolated",
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "path": "frontend/vite.config.ts",
+      "meaning": "W140 frontend overhaul CSP bundle model82 boundary for manualChunks leaves XMTP wasm primitives unchunked and isolated (frontend/vite.config.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.vite.manualchunks-vendor-react",
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "path": "frontend/vite.config.ts",
+      "meaning": "W140 frontend overhaul CSP bundle model82 boundary for manualChunks vendor-react chunk boundary (frontend/vite.config.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.vite.assets-inline-fonts-excluded",
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "path": "frontend/vite.config.ts",
+      "meaning": "W140 frontend overhaul CSP bundle model82 boundary for font assets never inlined against font-src self (frontend/vite.config.ts)",
+      "found": true
+    },
+    {
+      "id": "m82.appshell.appshell-css-import",
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "path": "frontend/src/components/layout/AppShell.tsx",
+      "meaning": "W140 frontend overhaul CSP bundle model82 boundary for AppShell imports its own static css not legacy skins (frontend/src/components/layout/AppShell.tsx)",
+      "found": true
+    },
+    {
+      "id": "m82.tokens.tailwind-source-none-import",
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "path": "frontend/src/styles/tokens.css",
+      "meaning": "W140 frontend overhaul CSP bundle model82 boundary for tokens.css tailwind source-none import boundary (frontend/src/styles/tokens.css)",
+      "found": true
+    },
+    {
+      "id": "m82.tokens.bg-window-token",
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "path": "frontend/src/styles/tokens.css",
+      "meaning": "W140 frontend overhaul CSP bundle model82 boundary for new design tokens carry no legacy gallery variables (frontend/src/styles/tokens.css)",
+      "found": true
+    },
+    {
+      "id": "m82.xmtpunlock.unlock-static-css-import",
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "W140 frontend overhaul CSP bundle model82 boundary for unlock styles ship as static css not runtime style injection (frontend/src/components/XmtpUnlock.tsx)",
+      "found": true
+    },
+    {
+      "id": "m82.xmtpunlock.unlocked-key-handoff-only",
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "W140 frontend overhaul CSP bundle model82 boundary for unlocked key handed off only after unlock succeeds (frontend/src/components/XmtpUnlock.tsx)",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -60499,6 +61241,960 @@
       "status": "proved",
       "states_explored": 40,
       "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-schemas-boundary",
+      "invariant": "W128B routines schemas boundary for per-room routines cap four: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-schemas-boundary",
+      "invariant": "W128B routines schemas boundary for routine id char cap 36: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-schemas-boundary",
+      "invariant": "W128B routines schemas boundary for routine name char cap 40: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-schemas-boundary",
+      "invariant": "W128B routines schemas boundary for seat_ref char cap 64: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-schemas-boundary",
+      "invariant": "W128B routines schemas boundary for prompt template char cap 240: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-schemas-boundary",
+      "invariant": "W128B routines schemas boundary for max runs per day ceiling 24: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-schemas-boundary",
+      "invariant": "W128B routines schemas boundary for default max runs per day three: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-schemas-boundary",
+      "invariant": "W128B routines schemas boundary for cadence kinds closed enum: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-schemas-boundary",
+      "invariant": "W128B routines schemas boundary for routine modes execute monitor closed enum: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-schemas-boundary",
+      "invariant": "W128B routines schemas boundary for output kinds closed enum: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-schemas-boundary",
+      "invariant": "W128B routines schemas boundary for cadence must be an object: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-schemas-boundary",
+      "invariant": "W128B routines schemas boundary for cadence unsupported keys rejected: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-schemas-boundary",
+      "invariant": "W128B routines schemas boundary for cadence kind invalid rejected: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-schemas-boundary",
+      "invariant": "W128B routines schemas boundary for cadence hour 0-23 bound: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-schemas-boundary",
+      "invariant": "W128B routines schemas boundary for cadence hour forbidden for interval_hours: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-schemas-boundary",
+      "invariant": "W128B routines schemas boundary for cadence weekday 0-6 bound: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-schemas-boundary",
+      "invariant": "W128B routines schemas boundary for cadence interval_hours 1-168 bound: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-schemas-boundary",
+      "invariant": "W128B routines schemas boundary for routines per-room limit guard: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-schemas-boundary",
+      "invariant": "W128B routines schemas boundary for routine id unique per room: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-schemas-boundary",
+      "invariant": "W128B routines schemas boundary for preset_id must be a known preset: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-schemas-boundary",
+      "invariant": "W128B routines schemas boundary for prompt_template short bounded string: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-schemas-boundary",
+      "invariant": "W128B routines schemas boundary for max_runs_per_day 1-24 bound: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-engine-approval-boundary",
+      "invariant": "W128B routines engine approval templates boundary for engine grace window ten minutes: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-engine-approval-boundary",
+      "invariant": "W128B routines engine approval templates boundary for deterministic routine_run id derivation: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-engine-approval-boundary",
+      "invariant": "W128B routines engine approval templates boundary for slot_iso minute-precision label: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-engine-approval-boundary",
+      "invariant": "W128B routines engine approval templates boundary for seat resolution excludes removed seats: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-engine-approval-boundary",
+      "invariant": "W128B routines engine approval templates boundary for seat_ref resolves to exactly one live seat: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-engine-approval-boundary",
+      "invariant": "W128B routines engine approval templates boundary for same deterministic id same payload is duplicate: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-engine-approval-boundary",
+      "invariant": "W128B routines engine approval templates boundary for daily cap reached short-circuits to capped: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-engine-approval-boundary",
+      "invariant": "W128B routines engine approval templates boundary for monitor without baseline stays quiet: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-engine-approval-boundary",
+      "invariant": "W128B routines engine approval templates boundary for monitor unchanged counts stay quiet: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-engine-approval-boundary",
+      "invariant": "W128B routines engine approval templates boundary for vanished or non-agent seat is skipped with ledger row: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-engine-approval-boundary",
+      "invariant": "W128B routines engine approval templates boundary for ledger and dispatch in one nested transaction: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-engine-approval-boundary",
+      "invariant": "W128B routines engine approval templates boundary for delivery denied converts run to skipped: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-engine-approval-boundary",
+      "invariant": "W128B routines engine approval templates boundary for XMTP dispatch carries empty hub query: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-engine-approval-boundary",
+      "invariant": "W128B routines engine approval templates boundary for stored routines defensively revalidated before running: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-engine-approval-boundary",
+      "invariant": "W128B routines engine approval templates boundary for batch collects every high-risk id before deciding: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-engine-approval-boundary",
+      "invariant": "W128B routines engine approval templates boundary for high-risk batch rejected whole with zero writes: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-engine-approval-boundary",
+      "invariant": "W128B routines engine approval templates boundary for batch high-risk guard maps to 422 code: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-engine-approval-boundary",
+      "invariant": "W128B routines engine approval templates boundary for empty batch approval_ids rejected: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-engine-approval-boundary",
+      "invariant": "W128B routines engine approval templates boundary for batch decision enum validated: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-engine-approval-boundary",
+      "invariant": "W128B routines engine approval templates boundary for house_rules corrections list cap: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-routines-engine-approval-boundary",
+      "invariant": "W128B routines engine approval templates boundary for correction rule_text length bound: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-inbox-history-boundary",
+      "invariant": "W132D member inbox history boundary for missing key with ciphertext refuses silent new key: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-inbox-history-boundary",
+      "invariant": "W132D member inbox history boundary for explicit rotation archives old ciphertext never deletes it: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-inbox-history-boundary",
+      "invariant": "W132D member inbox history boundary for inbox key symlink rejected: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-inbox-history-boundary",
+      "invariant": "W132D member inbox history boundary for inbox key group-other permission bits rejected: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-inbox-history-boundary",
+      "invariant": "W132D member inbox history boundary for inbox key must be exactly 32 bytes: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-inbox-history-boundary",
+      "invariant": "W132D member inbox history boundary for sync cursor advances only monotonically: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-inbox-history-boundary",
+      "invariant": "W132D member inbox history boundary for inbox payloads encrypted aes-256-gcm: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-inbox-history-boundary",
+      "invariant": "W132D member inbox history boundary for inbox writes serialized through one promise queue: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-inbox-history-boundary",
+      "invariant": "W132D member inbox history boundary for restore batch size capped: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-inbox-history-boundary",
+      "invariant": "W132D member inbox history boundary for poison timestamp message skipped without blocking the batch: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-inbox-history-boundary",
+      "invariant": "W132D member inbox history boundary for history result reports skippedMalformed count: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-inbox-history-boundary",
+      "invariant": "W132D member inbox history boundary for history page order must be monotone: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-inbox-history-boundary",
+      "invariant": "W132D member inbox history boundary for history clock skew cap five minutes: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-inbox-history-boundary",
+      "invariant": "W132D member inbox history boundary for far-future device timestamps rejected as poison: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-inbox-history-boundary",
+      "invariant": "W132D member inbox history boundary for history page limit bounded: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-inbox-history-boundary",
+      "invariant": "W132D member inbox history boundary for history max pages bounded: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-inbox-history-boundary",
+      "invariant": "W132D member inbox history boundary for history cursor resumes one nanosecond back for overlap dedupe: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-inbox-history-boundary",
+      "invariant": "W132D member inbox history boundary for history timestamp tie overflow rejected: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-inbox-history-boundary",
+      "invariant": "W132D member inbox history boundary for poison cursor candidate never moves page max backwards: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-inbox-history-boundary",
+      "invariant": "W132D member inbox history boundary for history sync abort raises cancelled: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-inbox-history-boundary",
+      "invariant": "W132D member inbox history boundary for own messages excluded from history restore: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-connection-revocation-boundary",
+      "invariant": "W132D member connection revocation boundary for group join grace defaults to ten minutes: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-connection-revocation-boundary",
+      "invariant": "W132D member connection revocation boundary for grace expiry marks active group terminal: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-connection-revocation-boundary",
+      "invariant": "W132D member connection revocation boundary for restoreInbox reentrancy and seat guards: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-connection-revocation-boundary",
+      "invariant": "W132D member connection revocation boundary for syncing flag reset in finally: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-connection-revocation-boundary",
+      "invariant": "W132D member connection revocation boundary for joined room requires an active group conversation: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-connection-revocation-boundary",
+      "invariant": "W132D member connection revocation boundary for history sync warns when malformed messages were skipped: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-connection-revocation-boundary",
+      "invariant": "W132D member connection revocation boundary for outbound send rejection guard: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-connection-revocation-boundary",
+      "invariant": "W132D member connection revocation boundary for unavailable or terminal seat yields no joined room: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-connection-revocation-boundary",
+      "invariant": "W132D member connection revocation boundary for revocation key lowercases the address: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-connection-revocation-boundary",
+      "invariant": "W132D member connection revocation boundary for stored revocation address must be lowercase hex shape: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-connection-revocation-boundary",
+      "invariant": "W132D member connection revocation boundary for corrupt revocation store refuses to load: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-connection-revocation-boundary",
+      "invariant": "W132D member connection revocation boundary for overflow conversations escalate to overflow-all: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-connection-revocation-boundary",
+      "invariant": "W132D member connection revocation boundary for overflow-all makes has() fail closed: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-connection-revocation-boundary",
+      "invariant": "W132D member connection revocation boundary for failed remove persist restores the entry: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-connection-revocation-boundary",
+      "invariant": "W132D member connection revocation boundary for member_revoked target normalized lowercase: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-connection-revocation-boundary",
+      "invariant": "W132D member connection revocation boundary for sender normalized lowercase before authorization: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-connection-revocation-boundary",
+      "invariant": "W132D member connection revocation boundary for sender must match lowercase hex address shape: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-connection-revocation-boundary",
+      "invariant": "W132D member connection revocation boundary for unknown isGroup fails closed: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-connection-revocation-boundary",
+      "invariant": "W132D member connection revocation boundary for roster epoch change during check fails closed: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-connection-revocation-boundary",
+      "invariant": "W132D member connection revocation boundary for stale roster restored at half-TTL grace on fetch failure: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-member-connection-revocation-boundary",
+      "invariant": "W132D member connection revocation boundary for expired stale roster is not restored: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "invariant": "W140 frontend overhaul CSP bundle boundary for CSP default-src none: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "invariant": "W140 frontend overhaul CSP bundle boundary for CSP style-src self with pinned hash and no unsafe-inline: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "invariant": "W140 frontend overhaul CSP bundle boundary for CSP object-src none: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "invariant": "W140 frontend overhaul CSP bundle boundary for CSP frame-ancestors none: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "invariant": "W140 frontend overhaul CSP bundle boundary for X-Content-Type-Options nosniff at server scope: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "invariant": "W140 frontend overhaul CSP bundle boundary for Referrer-Policy no-referrer at server scope: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "invariant": "W140 frontend overhaul CSP bundle boundary for X-Frame-Options DENY at server scope: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "invariant": "W140 frontend overhaul CSP bundle boundary for Permissions-Policy disables camera microphone geolocation: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "invariant": "W140 frontend overhaul CSP bundle boundary for access log off so capability URLs are never logged: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "invariant": "W140 frontend overhaul CSP bundle boundary for externalInjectedStyles build plugin strips runtime style injection: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "invariant": "W140 frontend overhaul CSP bundle boundary for injected style call removed from sonner and vaul bundles: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "invariant": "W140 frontend overhaul CSP bundle boundary for glisse runtime style injection removed: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "invariant": "W140 frontend overhaul CSP bundle boundary for reactNamespaceInterop limited to cmdk vaul radix-ui build scope: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "invariant": "W140 frontend overhaul CSP bundle boundary for manualChunks leaves XMTP wasm primitives unchunked and isolated: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "invariant": "W140 frontend overhaul CSP bundle boundary for manualChunks vendor-react chunk boundary: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "invariant": "W140 frontend overhaul CSP bundle boundary for font assets never inlined against font-src self: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "invariant": "W140 frontend overhaul CSP bundle boundary for AppShell imports its own static css not legacy skins: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "invariant": "W140 frontend overhaul CSP bundle boundary for tokens.css tailwind source-none import boundary: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "invariant": "W140 frontend overhaul CSP bundle boundary for new design tokens carry no legacy gallery variables: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "invariant": "W140 frontend overhaul CSP bundle boundary for unlock styles ship as static css not runtime style injection: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave139a-frontend-csp-bundle-boundary",
+      "invariant": "W140 frontend overhaul CSP bundle boundary for unlocked key handed off only after unlock succeeds: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 21,
       "max_depth": 1,
       "expected": "proved"
     }
