@@ -69,11 +69,12 @@ function safeCliReason(err: unknown): string {
 }
 
 function writeUsageFailure(command: string, mode: CliOutputMode, io: CliIO): number {
+  const safeCommand = command.replace(/[\x00-\x1F\x7F]/g, "").slice(0, 64);
   if (mode === "json") {
-    io.stderr(JSON.stringify({ ok: false, reason: "unknown_command", command }));
+    io.stderr(JSON.stringify({ ok: false, reason: "unknown_command", command: safeCommand }));
     return 1;
   }
-  const prefix = command ? `不认识命令 "${command}"。` : "缺少命令。";
+  const prefix = safeCommand ? `不认识命令 "${safeCommand}"。` : "缺少命令。";
   io.stderr(`${prefix}\n\n${CLI_HELP}`);
   return 1;
 }
@@ -86,7 +87,7 @@ function parseArgs(args: string[]): {
   valuelessFlags: string[];
   duplicateFlags: string[];
 } {
-  const flags: Record<string, string> = {};
+  const flags: Record<string, string> = Object.create(null);
   const positional: string[] = [];
   const valuelessFlags: string[] = [];
   const duplicateFlags: string[] = [];

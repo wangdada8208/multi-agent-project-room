@@ -40,19 +40,19 @@ async function boundedShutdownCleanup(cleanup: Promise<unknown>, timeoutMs: numb
 export function createMemberShutdown(deps: MemberShutdownDeps): () => Promise<void> {
   return async function stopTimers() {
     if (deps.lease.stopping()) return;
-    deps.lease.markStopping();
-    deps.emitWorkState("idle", "idle");
+    try { deps.lease.markStopping(); } catch { /* 单步失败不得中断其余停机清理 */ }
+    try { deps.emitWorkState("idle", "idle"); } catch { /* 单步失败不得中断其余停机清理 */ }
     clearInterval(deps.expiryTimer);
     clearInterval(deps.historyTimer);
     clearInterval(deps.peerTimer);
-    deps.streamRestarts?.stop();
-    deps.triggerEngine.stop();
-    deps.lease.poller()?.stop();
-    deps.consoleServer.close();
-    deps.consoleServer.closeAllConnections();
+    try { deps.streamRestarts?.stop(); } catch { /* 单步失败不得中断其余停机清理 */ }
+    try { deps.triggerEngine.stop(); } catch { /* 单步失败不得中断其余停机清理 */ }
+    try { deps.lease.poller()?.stop(); } catch { /* 单步失败不得中断其余停机清理 */ }
+    try { deps.consoleServer.close(); } catch { /* 单步失败不得中断其余停机清理 */ }
+    try { deps.consoleServer.closeAllConnections(); } catch { /* 单步失败不得中断其余停机清理 */ }
     const configuredTimeout = deps.shutdownTimeoutMs;
     const timeoutMs = typeof configuredTimeout === "number" && Number.isFinite(configuredTimeout) && configuredTimeout > 0
-      ? configuredTimeout
+      ? Math.min(configuredTimeout, 2_147_483_647)
       : MEMBER_SHUTDOWN_TIMEOUT_MS;
     const beginCleanup = (work: () => Promise<unknown> | undefined) => Promise.resolve().then(work);
     await boundedShutdownCleanup(
