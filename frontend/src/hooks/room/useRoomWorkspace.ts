@@ -456,6 +456,7 @@ export function useRoomWorkspace(roomId: string) {
   // 入场统计不是首屏必需：房间真正可用后，延后到第一次操作（或兜底超时）再上报，
   // 不与 bootstrap / 撤权核对 / WS 票据争抢首屏请求（Wave 141C 入场瘦身）。
   const roomEnterTrackedRef = useRef<string | null>(null);
+  const unlockInputSeenRef = useRef<string | null>(null);
   useEffect(() => {
     if (!roomId || !canSendNow || roomEnterTrackedRef.current === roomId) return undefined;
     const handle = scheduleAfterFirstInteraction(() => {
@@ -465,19 +466,25 @@ export function useRoomWorkspace(roomId: string) {
     });
     return () => handle.cancel();
   }, [roomId, track, canSendNow]);
-  // 已可用时 1.5 秒补报（与旧行为一致）；锁着闲置时 3 秒兜底补报（赶在 5 秒缓存过期
-  // 引出的后台轮询之前）；解锁进行中（连接中）不抢报，由上面的正常路径在可用后接管，
-  // ref 防重。
+  // 已可用时 1.5 秒补报（与旧行为一致）；锁着闲置时 2 秒兜底补报（赶在 5 秒缓存过期
+  // 引出的后台轮询之前）；解锁进行中（连接中，或已看到口令输入）不抢报，由上面的
+  // 正常路径在可用后接管，ref 防重。
   useEffect(() => {
     if (!roomId || !room || roomEnterTrackedRef.current === roomId) return undefined;
-    const delay = canSendNow ? 1_500 : session.kind === "locked" ? 3_000 : null;
+    const delay = canSendNow ? 1_500 : session.kind === "locked" ? 2_000 : null;
     if (delay === null) return undefined;
+    const onInput = () => { unlockInputSeenRef.current = roomId; };
+    if (!canSendNow) window.addEventListener("input", onInput);
     const timer = window.setTimeout(() => {
       if (roomEnterTrackedRef.current === roomId) return;
+      if (!canSendNow && unlockInputSeenRef.current === roomId) return;
       roomEnterTrackedRef.current = roomId;
       void track("room_enter", roomId);
     }, delay);
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("input", onInput);
+    };
   }, [roomId, room, canSendNow, session.kind, track]);
   const handleSend = (content: string, senderType: SenderType = "human") => {
     const commandMatch = extractComposerCommand(content);
