@@ -28,7 +28,7 @@ from datetime import datetime, timezone
 from typing import Iterable, Optional
 
 from fastapi import HTTPException
-from sqlalchemy import DateTime, Integer, String, case, func, literal, or_, select, union_all
+from sqlalchemy import DateTime, Integer, String, case, func, literal, or_, select, true, union_all
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
@@ -721,7 +721,7 @@ async def batched_activity_summaries(
         "stream_seq": ActivityEvent.stream_seq,
         "reported_by": ActivityEvent.reported_by,
         "created_at": ActivityEvent.created_at,
-    }).select_from(ActivityEvent).where(ActivityEvent.room_id.in_(room_ids))
+    }).select_from(ActivityEvent)
     task_event_select = tagged_select(_BATCHED_ACTIVITY_COLUMNS, "task_event", {
         "room_id": A2ATask.room_id,
         "item_id": TaskEvent.id,
@@ -732,9 +732,7 @@ async def batched_activity_summaries(
         "subject_id": A2ATask.id,
         "stream_seq": TaskEvent.event_seq,
         "created_at": TaskEvent.created_at,
-    }).select_from(TaskEvent).join(A2ATask, TaskEvent.task_id == A2ATask.id).where(
-        A2ATask.room_id.in_(room_ids)
-    )
+    }).select_from(TaskEvent).join(A2ATask, TaskEvent.task_id == A2ATask.id)
     approval_select = tagged_select(_BATCHED_ACTIVITY_COLUMNS, "approval", {
         "room_id": Approval.room_id,
         "item_id": Approval.id,
@@ -746,9 +744,44 @@ async def batched_activity_summaries(
         "reported_by": Approval.decided_by,
         "created_at": Approval.created_at,
         "title": case((Approval.room_id.in_(plaintext_room_ids), Approval.title), else_=None),
-    }).select_from(Approval).outerjoin(User, Approval.requestor_id == User.id).where(
-        Approval.room_id.in_(room_ids)
-    )
+    }).select_from(Approval).outerjoin(User, Approval.requestor_id == User.id)
+
+    if db.get_bind().dialect.name == "postgresql":
+        activity_select = activity_select.where(ActivityEvent.room_id.in_(room_ids))
+        approval_select = approval_select.where(Approval.room_id.in_(room_ids))
+        task_rows = select(
+            A2ATask.id.label("task_id"),
+            A2ATask.room_id.label("task_room_id"),
+            A2ATask.source_agent.label("task_source_agent"),
+            A2ATask.status.label("task_status"),
+        ).where(
+            A2ATask.room_id.in_(room_ids)
+        ).subquery("batched_task_rows")
+        task_events = select(
+            TaskEvent.id.label("item_id"),
+            TaskEvent.event_type.label("event_type"),
+            TaskEvent.event_seq.label("event_seq"),
+            TaskEvent.created_at.label("created_at"),
+        ).where(
+            TaskEvent.task_id == task_rows.c.task_id
+        ).order_by(
+            TaskEvent.created_at.desc(), TaskEvent.id
+        ).limit(limit).lateral("batched_task_events")
+        task_event_select = tagged_select(_BATCHED_ACTIVITY_COLUMNS, "task_event", {
+            "room_id": task_rows.c.task_room_id,
+            "item_id": task_events.c.item_id,
+            "actor_kind": literal("agent"),
+            "actor_id": task_rows.c.task_source_agent,
+            "kind": task_events.c.event_type,
+            "status": task_rows.c.task_status,
+            "subject_id": task_rows.c.task_id,
+            "stream_seq": task_events.c.event_seq,
+            "created_at": task_events.c.created_at,
+        }).select_from(task_rows).join(task_events, true())
+    else:
+        activity_select = activity_select.where(ActivityEvent.room_id.in_(room_ids))
+        task_event_select = task_event_select.where(A2ATask.room_id.in_(room_ids))
+        approval_select = approval_select.where(Approval.room_id.in_(room_ids))
 
     combined = union_all(activity_select, task_event_select, approval_select).subquery("batched_activity_rows")
     ranked = select(
