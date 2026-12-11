@@ -1,4 +1,4 @@
-import { Pin } from "lucide-react";
+import { Pin, X } from "lucide-react";
 import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { currentUnlockedXmtpIdentity, currentUnlockedXmtpKey, subscribeSessionInvalidation } from "../../lib/xmtpUnlockSession";
@@ -16,12 +16,14 @@ export interface ShellRoom {
 
 interface ShellSidebarProps {
   rooms: ShellRoom[]; paletteOpen: boolean; usesCommandKey: boolean;
+  /** 房间列表是否已真正加载完成；未就绪（延后/加载中）时绝不显示「还没有房间」空状态。 */
+  roomsReady?: boolean;
   onOpenPalette: (button: HTMLButtonElement) => void; onNavigate?: () => void;
   navigation: ReactNode; renderRoomLink: (room: Room, children: ReactNode) => ReactNode; account: ReactNode;
 }
 
 export function ShellSidebar({
-  rooms, paletteOpen, usesCommandKey, onOpenPalette, onNavigate, navigation, renderRoomLink, account,
+  rooms, paletteOpen, usesCommandKey, onOpenPalette, onNavigate, navigation, renderRoomLink, account, roomsReady = true,
 }: ShellSidebarProps) {
   function closeOnLink(event: MouseEvent<HTMLElement>) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return;
@@ -55,7 +57,7 @@ export function ShellSidebar({
             <Link to="/setup" aria-label="新建房间" title="新建房间"><PaperIcon name="plus" size={14} /></Link>
           </span>
         </h2>
-        {rooms.length === 0 && <EmptyState scene="room" title="还没有房间" className="app-rail__empty" />}
+        {rooms.length === 0 && roomsReady && <EmptyState scene="room" title="还没有房间" className="app-rail__empty" />}
         {rooms.map(({ room, status, pinned, unread }) => {
           const badge = railBadgeFor(status, pinned, unread);
           return renderRoomLink(room, <>
@@ -74,6 +76,49 @@ export function ShellSidebar({
       </nav>
       <div className="app-rail__me">{account}</div>
     </aside>
+  );
+}
+
+const KEYBOARD_HINT_DISMISSED_KEY = "parlor:keyboard-hint-dismissed-v1";
+
+function readKeyboardHintDismissed(): boolean {
+  try {
+    return window.localStorage.getItem(KEYBOARD_HINT_DISMISSED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * 可关闭的极轻单行键盘提示（Wave 144C §1.4）：只提示本站真实存在的快捷键。
+ * J/K 切换、⌘K 打开命令在首页/助手/审批列表真实生效；? 打开快捷键卡片。
+ */
+export function KeyboardHintBar() {
+  const [dismissed, setDismissed] = useState<boolean>(readKeyboardHintDismissed);
+  if (dismissed) return null;
+  return (
+    <p className="pd-kbd-hint" role="note">
+      <span><kbd className="pd-kbd">J</kbd>/<kbd className="pd-kbd">K</kbd> 切换</span>
+      <span aria-hidden="true">·</span>
+      <span><kbd className="pd-kbd">⌘K</kbd> 打开命令</span>
+      <span aria-hidden="true">·</span>
+      <span><kbd className="pd-kbd">?</kbd> 查看全部快捷键</span>
+      <button
+        type="button"
+        className="pd-kbd-hint__close"
+        aria-label="关闭键盘提示"
+        onClick={() => {
+          setDismissed(true);
+          try {
+            window.localStorage.setItem(KEYBOARD_HINT_DISMISSED_KEY, "1");
+          } catch {
+            // 存储不可用时本次会话内仍保持关闭。
+          }
+        }}
+      >
+        <X size={14} strokeWidth={2} aria-hidden="true" />
+      </button>
+    </p>
   );
 }
 

@@ -32,6 +32,7 @@ const paths = {
   panel: <><rect x="3.5" y="4" width="13" height="12" rx="2.5" {...stroke} /><path d="M12 4v12" {...stroke} /></>,
   trash: <><path d="M4.5 6h11M8 6V4.5h4V6M6 6l.7 9.6a1 1 0 0 0 1 .9h4.6a1 1 0 0 0 1-.9L14 6" {...stroke} /></>,
   pencil: <path d="M12.75 4.75l2.5 2.5-7.5 7.5-3.25.75.75-3.25z" {...stroke} />,
+  archive: <><rect x="3" y="4.5" width="14" height="3.5" rx="1" {...stroke} /><path d="M5 8v6.5a1.5 1.5 0 0 0 1.5 1.5h7A1.5 1.5 0 0 0 15 14.5V8M10 10.5V14M8 12h4" {...stroke} /></>,
 } satisfies Record<string, ReactNode>;
 
 export type PaperIconName = keyof typeof paths;

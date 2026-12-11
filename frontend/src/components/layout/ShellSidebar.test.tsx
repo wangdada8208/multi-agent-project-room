@@ -37,12 +37,14 @@ describe("ShellSidebar", () => {
 
   function render({
     rooms = [shellRoom()],
+    roomsReady,
     onNavigate,
     onOpenPalette = vi.fn(),
     paletteOpen = false,
     usesCommandKey = true,
   }: {
     rooms?: ShellRoom[];
+    roomsReady?: boolean;
     onNavigate?: () => void;
     onOpenPalette?: (button: HTMLButtonElement) => void;
     paletteOpen?: boolean;
@@ -52,6 +54,7 @@ describe("ShellSidebar", () => {
       <MemoryRouter>
         <ShellSidebar
           rooms={rooms}
+          roomsReady={roomsReady}
           paletteOpen={paletteOpen}
           usesCommandKey={usesCommandKey}
           onOpenPalette={onOpenPalette}
@@ -106,6 +109,12 @@ describe("ShellSidebar", () => {
   it("renders the existing empty state when there are no rooms", () => {
     render({ rooms: [] });
     expect(host.querySelector(".app-rail__empty")?.textContent).toContain("还没有房间");
+  });
+
+  it("stays silent instead of claiming no rooms while the room list is not ready", () => {
+    render({ rooms: [], roomsReady: false });
+    expect(host.querySelector(".app-rail__rooms")?.textContent).not.toContain("还没有房间");
+    expect(host.querySelector(".app-rail__empty")).toBeNull();
   });
 
   it("closes its container for plain room navigation but not modified clicks", () => {

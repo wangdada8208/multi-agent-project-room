@@ -108,6 +108,33 @@ it("uses live read-only integration state when the helper supports it", async ()
 });
 
 
+it("offers one-click enable for a detected but unconfigured assistant, and not after it is configured", async () => {
+  vi.mocked(listAgentIntegrations).mockResolvedValue({ state: "ready", integrations: [{
+    key: "claude-code", displayName: "Claude Code", detected: true, loginState: "likely-ready",
+    integrationState: "not-configured", supportedActions: ["install-mcp"], configFormat: "json",
+  }] });
+  await render({ state: "running", hello: { app: "mapr-helper", version: "new", paired: true, hub_origin: null, owner_display_name: null } });
+  await flush();
+  const enable = [...container.querySelectorAll<HTMLAnchorElement>("a")]
+    .find((link) => link.textContent?.trim() === "一键启用");
+  expect(enable).toBeTruthy();
+  expect(enable?.getAttribute("aria-label")).toContain("一键启用 Claude Code");
+  expect(enable?.getAttribute("href") ?? "").not.toBe("");
+});
+
+it("does not offer one-click enable after the assistant is already configured", async () => {
+  vi.mocked(listAgentIntegrations).mockResolvedValue({ state: "ready", integrations: [{
+    key: "claude-code", displayName: "Claude Code", detected: true, loginState: "likely-ready",
+    integrationState: "configured", supportedActions: ["install-mcp"], configFormat: "json",
+  }] });
+  await render({ state: "running", hello: { app: "mapr-helper", version: "new", paired: true, hub_origin: null, owner_display_name: null } });
+  await flush();
+  const enableAfter = [...container.querySelectorAll<HTMLAnchorElement>("a")]
+    .find((link) => link.textContent?.trim() === "一键启用");
+  expect(enableAfter).toBeUndefined();
+  expect(container.textContent).toContain("已配置");
+});
+
 it("loads a redacted snippet only after the user asks and copies it with feedback", async () => {
   const writeText = vi.fn().mockResolvedValue(undefined);
   Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });

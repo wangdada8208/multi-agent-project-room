@@ -70,6 +70,8 @@ export function buildSeatPeerRoster(
   peers: readonly { xmtp_address: unknown; agent_display_name: unknown }[],
   selfAddress: string,
 ): SeatPeerRoster {
+  if (typeof selfAddress !== "string") throw new Error("invalid_seat_peer_entry");
+  const self = selfAddress.toLowerCase();
   const addresses = new Set<string>();
   const namesByAddress = new Map<string, string>();
   const displayNames: string[] = [];
@@ -80,9 +82,13 @@ export function buildSeatPeerRoster(
       throw new Error("invalid_seat_peer_entry");
     }
     const address = rawAddress.toLowerCase();
-    if (address !== selfAddress) addresses.add(address);
-    namesByAddress.set(address, rawName);
-    const trimmed = rawName.trim();
+    if (!/^0x[0-9a-f]{40}$/.test(address)) {
+      throw new Error("invalid_seat_peer_entry");
+    }
+    const name = [...rawName].slice(0, 128).join("");
+    if (address !== self) addresses.add(address);
+    namesByAddress.set(address, name);
+    const trimmed = name.trim();
     if (trimmed) displayNames.push(trimmed);
   }
   return { addresses, namesByAddress, displayNames };
@@ -119,21 +125,28 @@ export async function connectRoomRuntime(deps: RoomConnectionDeps) {
 
   let peerTimer: NodeJS.Timeout | undefined;
   if (hubConfigured) {
+    let refreshingPeers = false;
     const refreshSeatPeers = async () => {
+      if (refreshingPeers) return;
+      refreshingPeers = true;
       try {
-        const peers = await fetchHubSeatPeers({
-          hubBaseUrl: config.hubBaseUrl!,
-          hubRoomId: config.hubRoomId!,
-          hubToken: deps.currentHubToken(),
-        });
-        if (peers === null) return; // 旧版 Hub 没有此接口或暂时失败，保留上一份名单
-        // wave132d P0-3：先完整构建+校验新名单（含 setSeatPeerNames 入参），
-        // 全部成功后才同步整体替换；中途抛错时旧名单一字不动。
-        const roster = buildSeatPeerRoster(peers, deps.selfAddress);
-        deps.setSeatPeerNames(roster.displayNames);
-        replaceSeatPeerRoster(deps.seatPeerAddresses, deps.seatNamesByAddress, roster);
-      } catch {
-        // 网络抖动不致命，下一轮再试。
+        try {
+          const peers = await fetchHubSeatPeers({
+            hubBaseUrl: config.hubBaseUrl!,
+            hubRoomId: config.hubRoomId!,
+            hubToken: deps.currentHubToken(),
+          });
+          if (peers === null) return; // 旧版 Hub 没有此接口或暂时失败，保留上一份名单
+          // wave132d P0-3：先完整构建+校验新名单（含 setSeatPeerNames 入参），
+          // 全部成功后才同步整体替换；中途抛错时旧名单一字不动。
+          const roster = buildSeatPeerRoster(peers, deps.selfAddress);
+          deps.setSeatPeerNames(roster.displayNames);
+          replaceSeatPeerRoster(deps.seatPeerAddresses, deps.seatNamesByAddress, roster);
+        } catch {
+          // 网络抖动不致命，下一轮再试。
+        }
+      } finally {
+        refreshingPeers = false;
       }
     };
     await refreshSeatPeers();

@@ -16,7 +16,7 @@ const approvalId = z.uuid();
 const MCP_ROOM_ID_MAX_CHARS = 128;
 const MCP_APPROVAL_TTL_MS = 5 * 60_000;
 const roomIdSchema = z.string().min(1).max(MCP_ROOM_ID_MAX_CHARS).regex(/^[^\x00-\x1F\x7F]+$/);
-const sendArgs = { roomId: roomIdSchema, text: z.string().min(1).max(4000) };
+const sendArgs = { roomId: roomIdSchema, text: z.string().min(1).max(4000).regex(/^[^\x00-\x08\x0B\x0C\x0E-\x1F\x7F]*$/) };
 const approvedSend = z.object({ ...sendArgs, expiresAt: z.number().int().positive().safe() });
 
 function plausibleApprovalExpiry(expiresAt: number, now = Date.now()): boolean {
@@ -199,6 +199,7 @@ function preflightToolCall(message: unknown, canSend: boolean): string | null {
 
 function preflightToolCallBatch(body: unknown, canSend: boolean): string | null {
   const messages = Array.isArray(body) ? body : [body];
+  if (messages.length > 32) return "invalid_tool_arguments";
   for (const message of messages) {
     const reason = preflightToolCall(message, canSend);
     if (reason) return reason;

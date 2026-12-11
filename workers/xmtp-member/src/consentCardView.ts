@@ -112,6 +112,24 @@ function normalizeRisk(raw: unknown, fallback: ConsentRiskLevel): ConsentRiskLev
   return raw === "low" || raw === "medium" || raw === "high" ? raw : fallback;
 }
 
+const PURPOSE_MAX_CHARS = 280;
+const BARE_ADDRESS_RE = /0x[0-9a-fA-F]{40}/g;
+const CONTROL_CHARS_RE = /[\x00-\x1F\x7F]/g;
+
+/**
+ * 用途原文只作展示：剥控制字符、隐藏裸地址与 scope 原文、截断到信封用途上限——
+ * 默认卡字段不得因请求方自填用途而漏出地址、原始 scope 或终端/日志注入字符。
+ */
+function sanitizePurpose(rawPurpose: unknown, rawScope: unknown): string {
+  if (typeof rawPurpose !== "string") return "";
+  let cleaned = rawPurpose.replace(CONTROL_CHARS_RE, " ").replace(BARE_ADDRESS_RE, "（已隐藏地址）");
+  const scope = typeof rawScope === "string" ? rawScope.trim() : "";
+  if (scope.length >= 4) cleaned = cleaned.split(scope).join("（已隐藏范围）");
+  cleaned = cleaned.replace(/ {2,}/g, " ").trim();
+  if (cleaned.length > PURPOSE_MAX_CHARS) cleaned = `${cleaned.slice(0, PURPOSE_MAX_CHARS - 1)}…`;
+  return cleaned;
+}
+
 /** 到期人话化：≤60s「只用这一次」，分钟/小时取整，已过期诚实标注。 */
 export function humanizeExpiry(expiresAt: string | undefined, now: Date): string {
   if (!expiresAt) return "只用这一次";
@@ -133,7 +151,7 @@ export function consentCardView(record: ConsentLikeRecord, now: Date): ConsentCa
   const riskLevel = normalizeRisk(record.risk_level, translation.riskLevel);
   const status = String(record.status ?? "pending");
   const isTrigger = record.source === "trigger";
-  const purpose = typeof record.purpose === "string" ? record.purpose.trim() : "";
+  const purpose = sanitizePurpose(record.purpose, record.scope);
   return {
     whoLabel: isTrigger ? "你设的自动提醒想请你拍板" : "房间里的一位助手想请你拍板",
     wantsOneLine: translation.wantsOneLine,
@@ -207,6 +225,9 @@ export function receiptView(): PermissionReceipt {
  * 供控制台「高级」折叠区粘贴框使用——值仅在粘贴瞬间可达，渲染层持有本函数副产物。
  */
 export function maskSecretValue(value: string): string {
+  if (typeof value !== "string") return "••••••";
+  const clean = value.replace(CONTROL_CHARS_RE, "");
   if (value.length <= 8) return "••••••";
-  return `${value.slice(0, 2)}••••••${value.slice(-2)}（${value.length} 字符，已掩码）`;
+  if (clean.length <= 8) return "••••••";
+  return `${clean.slice(0, 2)}••••••${clean.slice(-2)}（${value.length} 字符，已掩码）`;
 }

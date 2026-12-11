@@ -18,7 +18,7 @@ import {
   type RecipientRef,
 } from "../../lib/domain/composerCommands";
 import { filterComposerMenuActions, type ComposerMenuAction } from "./composerMenuActions";
-import { MentionPicker, mentionOptionId, recipientRefFromMentionCandidate } from "./MentionPicker";
+import { MentionPicker, mentionOptionId, recipientRefFromMentionCandidate, type MentionWorkStateMap } from "./MentionPicker";
 import { ComposerCommandMenu, composerCommandOptionId } from "./ComposerCommandMenu";
 import { ComposerAttachmentDock, type PreparedEncryptedAttachment } from "./ComposerAttachmentDock";
 import { EncryptedAttachmentPreview } from "./EncryptedAttachmentPreview";
@@ -49,6 +49,7 @@ interface ChatInputProps {
   replyTarget?: ReplyTargetInfo | null;
   onCancelReply?: () => void;
   candidates?: readonly MentionCandidate[];
+  seatWorkStates?: MentionWorkStateMap;
   prefill?: { text: string };
   encrypted?: boolean;
   onRequestFocus?: () => void;
@@ -126,6 +127,7 @@ export function Composer({
   replyTarget,
   onCancelReply,
   candidates,
+  seatWorkStates,
   prefill,
   encrypted,
   onRequestFocus,
@@ -728,7 +730,7 @@ export function Composer({
         {hasCommandMenu && (
           <ComposerCommandMenu id={commandMenuId} items={commandMatches} activeId={activeCommand?.id} onChoose={chooseCommand} />
         )}
-        {hasPicker && <MentionPicker id={pickerId} items={matches} activeId={active?.id} onChoose={choose} />}
+        {hasPicker && <MentionPicker id={pickerId} items={matches} activeId={active?.id} onChoose={choose} seatWorkStates={seatWorkStates} />}
         <textarea
           ref={inputRef}
           className="wb-composer__input"

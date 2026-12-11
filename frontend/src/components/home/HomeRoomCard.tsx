@@ -24,6 +24,9 @@ export interface HomeRoomCardProps {
   onRequestDelete: () => void;
   onCancelDelete: () => void;
   onConfirmDelete: () => void;
+  /** 已收进已完成：显示恢复入口，语义与删除完全分离。 */
+  archived?: boolean;
+  onToggleArchived?: () => void;
 }
 
 
@@ -57,6 +60,8 @@ export function HomeRoomCard({
   onRequestDelete,
   onCancelDelete,
   onConfirmDelete,
+  archived = false,
+  onToggleArchived,
 }: HomeRoomCardProps) {
   const isOwner = Boolean(currentUserId && room.created_by === currentUserId);
   const isEncrypted = (room.transport ?? "xmtp") === "xmtp";
@@ -92,7 +97,7 @@ export function HomeRoomCard({
   const statusDotKind = visibleAttention?.kind === "decide" ? "attention" : visibleAttention?.kind === "working" ? "working" : visibleAttention?.kind === "review" ? "done" : "idle";
 
   return (
-    <article className="wb-room-card pd-card">
+    <article className={`wb-room-card pd-card${archived ? " wb-room-card--archived" : ""}`}>
       <div className="wb-room-card__main">
         <Link className="wb-room-card__row" to={`/rooms/${encodeURIComponent(room.id)}`}>
           <StatusDot kind={statusDotKind} className={`wb-room-card__dot${statusDotKind === "attention" ? " wb-room-card__dot--attention" : ""}`} />
@@ -110,10 +115,24 @@ export function HomeRoomCard({
           <AvatarStack avatars={avatars} max={4} />
           <time dateTime={summary.at} className="wb-room-card__time">{formatRelativeTime(summary.at) || "刚创建"}</time>
         </Link>
-        {isOwner && <button type="button" className="wb-room-card__delete" title="删除房间" aria-label={`删除房间 ${room.name}`}
-          disabled={deleting} onClick={onRequestDelete}>
-          <PaperIcon name="trash" size={15} />
-        </button>}
+        <div className="wb-room-card__actions">
+          {onToggleArchived && (
+            <button
+              type="button"
+              className={`wb-room-card__archive${archived ? " wb-room-card__archive--restore" : ""}`}
+              title={archived ? "恢复到房间列表" : "收进已完成"}
+              aria-label={archived ? `恢复房间 ${room.name}` : `收进已完成 ${room.name}`}
+              onClick={onToggleArchived}
+            >
+              <PaperIcon name={archived ? "tick" : "archive"} size={15} />
+              <span>{archived ? "恢复" : "收进已完成"}</span>
+            </button>
+          )}
+          {isOwner && <button type="button" className="wb-room-card__delete" title="删除房间" aria-label={`删除房间 ${room.name}`}
+            disabled={deleting} onClick={onRequestDelete}>
+            <PaperIcon name="trash" size={15} />
+          </button>}
+        </div>
       </div>
       {confirmingDelete && <div className="wb-room-card__confirm">
         <ConfirmInline confirmLabel="删除房间" loading={deleting} onCancel={onCancelDelete} onConfirm={onConfirmDelete}>
