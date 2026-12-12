@@ -30773,6 +30773,741 @@
       "path": "workers/xmtp-member/src/helper/knownAgents.ts",
       "meaning": "W144A model84 boundary for gateway IPv4 octets above 255 are refused (workers/xmtp-member/src/helper/knownAgents.ts:230)",
       "found": true
+    },
+    {
+      "id": "m85.backend.search-forbidden-categories",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "W148A model85 boundary for the search query admits only the closed complement of control, format, surrogate, line-separator, and paragraph-separator Unicode categories (backend/app/api/search.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.search-allowed-joiners",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "W148A model85 boundary for only the two meaningful zero-width joiners are exempt from the forbidden search-character set (backend/app/api/search.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.search-blank-rejected",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "W148A model85 boundary for a whitespace-only search query is rejected before it can become an unbounded LIKE scan (backend/app/api/search.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.search-dirty-422",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "W148A model85 boundary for a control-bearing search query fails closed with 422 before any message row is read (backend/app/api/search.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.search-auth-before-xmtp",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "W148A model85 boundary for room membership is enforced before even the empty XMTP search response is revealed (backend/app/api/search.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.search-xmtp-empty-no-hub-body",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "W148A model85 boundary for encrypted-room search returns no Hub plaintext rows and carries the explicit body_not_on_hub reason (backend/app/api/search.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.search-like-escape-order",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "W148A model85 boundary for every LIKE metacharacter in the user query is escaped before the contains pattern is built (backend/app/api/search.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.search-room-filter",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "W148A model85 boundary for message and sender search rows are confined to the already authorized room id (backend/app/api/search.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.search-single-cutoff",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "W148A model85 boundary for the page window and fallback count share one captured retention cutoff (backend/app/api/search.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.files-one-query-access",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W148A model85 boundary for list/download room authorization loads the room and caller permission in the single boundary query (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.files-role-before-transport",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W148A model85 boundary for file access applies the role/active-room denial before the XMTP zero-plaintext refusal (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.files-download-room-match",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W148A model85 boundary for a file id valid in another room cannot be downloaded through the authorized room path (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.ws-room-membership-required",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W148A model85 boundary for the initial websocket handshake requires an active room permission in the closed viewer/member/owner set (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.ws-agent-channel-single-owner",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W148A model85 boundary for an agent channel is accepted only when exactly one matching agent identity is the authenticated account (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.ws-batch-default-deny",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W148A model85 boundary for batch outbound authorization starts every websocket at deny before any account or permission evidence is loaded (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.ws-batch-claims-context-match",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W148A model85 boundary for batch authorization drops any live token whose subject or account type no longer matches the registered socket context (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.ws-batch-revoked-session-filter",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W148A model85 boundary for revoked human sessions are filtered out of the outbound authorization snapshot (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.ws-batch-permission-roles",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W148A model85 boundary for outbound fanout authorizes only sockets whose fresh room permission remains in the member-visible role set (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.ws-frame-type-valid",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W148A model85 boundary for only non-empty string frame types may enter websocket dispatch (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.ws-live-identity-each-frame",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W148A model85 boundary for every inbound frame revalidates the live token, active account, account type, and room actor state before dispatch (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.ws-cross-room-target-denied",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W148A model85 boundary for a normal room socket cannot persist or fan out a message into a different target room (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.ws-disconnect-credential-cleanup",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W148A model85 boundary for disconnect removes the socket from online, authorization, credential, and identity indexes together (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.ws-disconnect-wrong-room-scan",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W148A model85 boundary for a disconnect naming the wrong room still reaps the socket from the room where it was actually registered (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.ws-finally-disconnect",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W148A model85 boundary for every websocket exit path passes through final disconnect cleanup (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.google-claim-categories",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W148A model85 boundary for Google subject and picture claims use a closed forbidden Unicode category set (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.google-claim-no-whitespace",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W148A model85 boundary for Google machine claims reject both whitespace and invisible control or format characters (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.google-sub-clean-401",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W148A model85 boundary for a whitespace or control-bearing Google subject is refused with 401 instead of reaching account storage (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.google-picture-forbidden-chars",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W148A model85 boundary for Google picture URLs reject quote, angle-bracket, backslash, and backtick characters that could become markup or log injection (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.google-picture-scheme-length-clean",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W148A model85 boundary for a Google picture is accepted only as a bounded clean https URL (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.google-email-verified-required",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W148A model85 boundary for Google login requires the verified-email claim to be exactly true (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.google-display-name-normalized-capped",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W148A model85 boundary for Google display names pass through visible-name normalization and every fallback is capped at 128 characters (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.username-alnum-required",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W148A model85 boundary for a username must contain at least one letter or digit so punctuation-only equivalence classes cannot be registered (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.username-normalized-key-length-both",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W148A model85 boundary for both normalized username keys must fit the 64-character storage boundary before registration (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.username-register-validator",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W148A model85 boundary for password registration invokes the storable-username validator (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m85.backend.username-email-optional-validator",
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W148A model85 boundary for email registration applies the same storable-username validator whenever an optional username is supplied (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m85.member.mcp-roomid-shape",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "W148A model85 boundary for MCP room ids are non-empty, capped at 128 characters, and free of control characters (workers/xmtp-member/src/mcp.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.mcp-send-text-control",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "W148A model85 boundary for MCP send text is bounded to 4000 characters and rejects control characters other than tab or newline (workers/xmtp-member/src/mcp.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.mcp-approval-expiry-window",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "W148A model85 boundary for an MCP approval is plausible only inside the five-minute future expiry window (workers/xmtp-member/src/mcp.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.mcp-approval-private-mode",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "W148A model85 boundary for an MCP approval file with any group or other permission bit is never consumed (workers/xmtp-member/src/mcp.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.mcp-approval-hardlink-claim",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "W148A model85 boundary for MCP approval consumption first claims the approval with an atomic hard link (workers/xmtp-member/src/mcp.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.mcp-approval-exact-room-text",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "W148A model85 boundary for an approval can execute only for the exact room id and exact text that the owner approved (workers/xmtp-member/src/mcp.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.mcp-approval-unlink-success",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "W148A model85 boundary for a successful MCP approval is unlinked before execution so it cannot be replayed (workers/xmtp-member/src/mcp.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.mcp-inbox-cursor-limit",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "W148A model85 boundary for MCP inbox cursors are non-negative integers and page limits stay inside 1 through 100 (workers/xmtp-member/src/mcp.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.mcp-wait-timeout-cap",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "W148A model85 boundary for MCP wait calls cap caller-controlled waiting at thirty seconds (workers/xmtp-member/src/mcp.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.mcp-strict-tool-arguments",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "W148A model85 boundary for every MCP tool call is preflighted against its closed argument schema before reaching the tool implementation (workers/xmtp-member/src/mcp.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.mcp-batch-max32",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "W148A model85 boundary for one MCP JSON-RPC batch cannot contain more than thirty-two messages (workers/xmtp-member/src/mcp.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.mcp-send-capability-denied",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "W148A model85 boundary for a seat without the send capability rejects parlor_reply during preflight before schema execution (workers/xmtp-member/src/mcp.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.supervisor-failure-floor",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "W148A model85 boundary for the restart failure count is normalized to a finite positive floor before exponentiation (workers/xmtp-member/src/runtime/streamRestart.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.supervisor-base-positive-fallback",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "W148A model85 boundary for an invalid restart base delay falls back to one millisecond instead of zero, NaN, or a negative timer (workers/xmtp-member/src/runtime/streamRestart.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.supervisor-cap-fallback",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "W148A model85 boundary for an invalid restart cap falls back to at least the positive base delay (workers/xmtp-member/src/runtime/streamRestart.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.supervisor-random-throw-fallback",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "W148A model85 boundary for a throwing jitter source cannot escape the restart calculation and falls back to the midpoint (workers/xmtp-member/src/runtime/streamRestart.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.supervisor-jitter-clamped",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "W148A model85 boundary for restart jitter is clamped inside the half-open unit interval with a finite fallback (workers/xmtp-member/src/runtime/streamRestart.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.supervisor-exponential-capped-result-floor",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "W148A model85 boundary for the exponential restart delay is capped before jitter and the returned timer remains at least one millisecond (workers/xmtp-member/src/runtime/streamRestart.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.supervisor-stablems-int32-cap",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "W148A model85 boundary for the stable-reset timer is positive and clamped to the maximum platform timer delay (workers/xmtp-member/src/runtime/streamRestart.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.supervisor-waitbackoff-cancellable",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "W148A model85 boundary for every supervisor backoff timer can be cancelled without leaving a pending sleep (workers/xmtp-member/src/runtime/streamRestart.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.supervisor-stop-sync-throw-notify",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "W148A model85 boundary for even a synchronous stop exception is folded into the stop-failed restart branch and reported through the guarded observer (workers/xmtp-member/src/runtime/streamRestart.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.supervisor-sleep-rejection-waits-backoff",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "W148A model85 boundary for a rejected injected sleep cannot skip the required backoff wait (workers/xmtp-member/src/runtime/streamRestart.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.supervisor-stopfailed-queued-no-start",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "W148A model85 boundary for when stopping the old stream fails the supervisor queues another backoff cycle instead of starting over it (workers/xmtp-member/src/runtime/streamRestart.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.supervisor-startfailed-queued-retry",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "W148A model85 boundary for when start fails before a stream exists the supervisor itself queues the next bounded retry (workers/xmtp-member/src/runtime/streamRestart.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.supervisor-stopped-after-start-restop",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "W148A model85 boundary for a stream that starts after the supervisor is stopped is immediately stopped again (workers/xmtp-member/src/runtime/streamRestart.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.supervisor-noteerror-single-flight-queue",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "W148A model85 boundary for concurrent stream errors share one restart flight and only queue a follow-up while start is in progress (workers/xmtp-member/src/runtime/streamRestart.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.cli-unknown-command-sanitized",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/cli.ts",
+      "meaning": "W148A model85 boundary for CLI unknown-command output strips control characters and caps the echoed command at sixty-four characters (workers/xmtp-member/src/cli.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.cli-flags-null-prototype",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/cli.ts",
+      "meaning": "W148A model85 boundary for CLI flag storage uses a null-prototype object so attacker-controlled flag names cannot collide with object methods (workers/xmtp-member/src/cli.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.cli-unknown-flag-failclosed",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/cli.ts",
+      "meaning": "W148A model85 boundary for CLI commands reject flags outside their closed allowlist (workers/xmtp-member/src/cli.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.console-purpose-control-address-scope",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/consentCardView.ts",
+      "meaning": "W148A model85 boundary for default consent-card purpose output strips control characters, hides bare addresses, and hides the raw scope text (workers/xmtp-member/src/consentCardView.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.console-purpose-length-cap",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/consentCardView.ts",
+      "meaning": "W148A model85 boundary for default consent-card purpose output is capped at the 280-character envelope (workers/xmtp-member/src/consentCardView.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.console-secret-mask-controls",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/consentCardView.ts",
+      "meaning": "W148A model85 boundary for secret masking strips control characters and never reveals prefixes or suffixes when too little clean entropy remains (workers/xmtp-member/src/consentCardView.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.owner-sensitive-keys-length-only",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "W148A model85 boundary for owner-console state collapses values under sensitive parameter keys to lengths rather than previews (workers/xmtp-member/src/ownerConsole.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.owner-state-redaction-triple",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "W148A model85 boundary for unauthenticated owner-console state applies consent, inbox, and ledger redaction projections together (workers/xmtp-member/src/ownerConsole.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.member.owner-output-textcontent",
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "path": "workers/xmtp-member/src/ownerConsoleHtml.ts",
+      "meaning": "W148A model85 boundary for owner-console dynamic values are written through textContent rather than HTML interpolation (workers/xmtp-member/src/ownerConsoleHtml.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.localprefs-closed-kind-enum",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/lib/localPrefs.ts",
+      "meaning": "W148A model85 boundary for local preference kinds are a closed enum that includes quiet and done without accepting arbitrary strings (frontend/src/lib/localPrefs.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.localprefs-forbidden-plaintext-keys",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/lib/localPrefs.ts",
+      "meaning": "W148A model85 boundary for local preference records reject every plaintext body, excerpt, content, room-name, and title carrier key (frontend/src/lib/localPrefs.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.localprefs-clean-id-bound",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/lib/localPrefs.ts",
+      "meaning": "W148A model85 boundary for local preference room and message ids must be non-empty and at most 160 characters (frontend/src/lib/localPrefs.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.localprefs-safe-nonnegative-times",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/lib/localPrefs.ts",
+      "meaning": "W148A model85 boundary for local preference timestamps and due times must be safe non-negative integers (frontend/src/lib/localPrefs.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.localprefs-singleton-key-scoped",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/lib/localPrefs.ts",
+      "meaning": "W148A model85 boundary for pin, home-pin, quiet, and recovery preferences are singleton records scoped to their room (frontend/src/lib/localPrefs.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.localprefs-max-records-200",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/lib/localPrefs.ts",
+      "meaning": "W148A model85 boundary for local preference normalization caps retained records at two hundred (frontend/src/lib/localPrefs.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.localprefs-scope-suffix-isolation",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/lib/localPrefs.ts",
+      "meaning": "W148A model85 boundary for local preferences are encrypted under a room id suffixed with -localprefs so drafts and preferences cannot read each other (frontend/src/lib/localPrefs.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.localprefs-put-no-material-no-write",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/lib/localPrefs.ts",
+      "meaning": "W148A model85 boundary for a local preference write without key material returns before touching storage (frontend/src/lib/localPrefs.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.localprefs-secure-generation-zero",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/lib/localPrefs.ts",
+      "meaning": "W148A model85 boundary for local preference reads and writes use the secure-text encrypted draft format at preference generation zero (frontend/src/lib/localPrefs.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.localprefs-get-no-material-empty",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/lib/localPrefs.ts",
+      "meaning": "W148A model85 boundary for a local preference read without key material returns an empty set rather than plaintext or an error (frontend/src/lib/localPrefs.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.securetext-aesgcm-random-record",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W148A model85 boundary for secure local text writes a random twelve-byte IV and stores only the versioned AES-GCM iv/ciphertext record (frontend/src/lib/secureLocalText.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.securetext-close-zeroes-key",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W148A model85 boundary for closing the secure-text handle zeroes the derived encryption key copy (frontend/src/lib/secureLocalText.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.localprefs-no-network",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/lib/localPrefs.ts",
+      "meaning": "W148A model85 boundary for the local preference storage module contains no fetch, apiFetch, or XMLHttpRequest path that could send plaintext to the server (frontend/src/lib/localPrefs.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.archiveprefs-no-network",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/lib/roomArchivePrefs.ts",
+      "meaning": "W148A model85 boundary for the home archive preference module contains no network path and therefore cannot leak archive or quiet plaintext (frontend/src/lib/roomArchivePrefs.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.archive-plain-material-user-scope",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/lib/roomArchivePrefs.ts",
+      "meaning": "W148A model85 boundary for unencrypted-room archive preferences use device-derived material scoped to the local user id (frontend/src/lib/roomArchivePrefs.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.archive-xmtp-unlocked-identity-stable",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/lib/roomArchivePrefs.ts",
+      "meaning": "W148A model85 boundary for encrypted-room archive writes fail closed unless the XMTP identity and key remain unlocked and stable during resolution (frontend/src/lib/roomArchivePrefs.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.archive-reads-only-stored-relevant",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/lib/roomArchivePrefs.ts",
+      "meaning": "W148A model85 boundary for home archive reads decrypt only rooms that already have a local encrypted preference record (frontend/src/lib/roomArchivePrefs.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.archive-done-exact-room-kind",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/lib/roomArchivePrefs.ts",
+      "meaning": "W148A model85 boundary for a room appears in the archive only when its own decrypted done record is present (frontend/src/lib/roomArchivePrefs.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.archive-write-preserves-other-prefs",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/lib/roomArchivePrefs.ts",
+      "meaning": "W148A model85 boundary for writing one room archive state preserves every unrelated local preference in that room scope (frontend/src/lib/roomArchivePrefs.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.archive-write-fails-closed",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/lib/roomArchivePrefs.ts",
+      "meaning": "W148A model85 boundary for home archive writes return false without a user or encryption material so the caller rolls back optimistic state (frontend/src/lib/roomArchivePrefs.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.archive-done-record-minimal",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/lib/roomArchivePrefs.ts",
+      "meaning": "W148A model85 boundary for the archive write stores only version, done kind, room id, and timestamp (frontend/src/lib/roomArchivePrefs.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.quiet-duration-and-sentinel",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/lib/domain/roomQuiet.ts",
+      "meaning": "W148A model85 boundary for quiet mode has exactly the one-hour duration and the far-future until-open sentinel (frontend/src/lib/domain/roomQuiet.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.quiet-active-strict-future",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/lib/domain/roomQuiet.ts",
+      "meaning": "W148A model85 boundary for a quiet room is active only when its due time is strictly in the future (frontend/src/lib/domain/roomQuiet.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.quiet-mode-label-exhaustive",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/lib/domain/roomQuiet.ts",
+      "meaning": "W148A model85 boundary for quiet labels exhaustively cover sentinel, timed, and inactive states without an undefined fallback (frontend/src/lib/domain/roomQuiet.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.quiet-open-clear-only-older-sentinel",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/lib/domain/roomQuiet.ts",
+      "meaning": "W148A model85 boundary for until-open quiet is cleared only for a sentinel record written before the current room mount (frontend/src/lib/domain/roomQuiet.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.health-stale-threshold-three-minutes",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/lib/domain/streamItems.ts",
+      "meaning": "W148A model85 boundary for assistant health uses the exact three-minute stale threshold (frontend/src/lib/domain/streamItems.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.health-parse-invalid-null",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/lib/domain/streamItems.ts",
+      "meaning": "W148A model85 boundary for missing or unparsable health timestamps normalize to null instead of a fabricated time (frontend/src/lib/domain/streamItems.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.health-online-future-empty",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/lib/domain/streamItems.ts",
+      "meaning": "W148A model85 boundary for a missing or future online timestamp produces no online-duration claim (frontend/src/lib/domain/streamItems.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.health-online-duration-boundaries",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/lib/domain/streamItems.ts",
+      "meaning": "W148A model85 boundary for online duration classification covers sub-minute, minute, hour, and day ranges with explicit bounded branches (frontend/src/lib/domain/streamItems.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.health-fresh-label",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/lib/domain/streamItems.ts",
+      "meaning": "W148A model85 boundary for activity newer than the stale threshold is classified as just reported (frontend/src/lib/domain/streamItems.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.health-stale-label",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/lib/domain/streamItems.ts",
+      "meaning": "W148A model85 boundary for activity at or beyond the stale threshold is classified as not responding for over three minutes (frontend/src/lib/domain/streamItems.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.health-no-undefined-fallback",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/lib/domain/streamItems.ts",
+      "meaning": "W148A model85 boundary for assistant health always returns the joined string classification and has no undefined fallback path (frontend/src/lib/domain/streamItems.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.health-join-separator",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/lib/domain/streamItems.ts",
+      "meaning": "W148A model85 boundary for multiple health facts are joined with the exact middle-dot separator (frontend/src/lib/domain/streamItems.ts)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.inspector-health-locked-suppressed",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/components/room/RoomInspector.tsx",
+      "meaning": "W148A model85 boundary for a locked room suppresses assistant health text instead of exposing activity timing metadata (frontend/src/components/room/RoomInspector.tsx)",
+      "found": true
+    },
+    {
+      "id": "m85.frontend.inspector-health-activity-fallback",
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "path": "frontend/src/components/room/RoomInspector.tsx",
+      "meaning": "W148A model85 boundary for assistant health prefers the latest activity timestamp and falls back only to the existing row update timestamp (frontend/src/components/room/RoomInspector.tsx)",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -65667,6 +66402,951 @@
       "status": "proved",
       "states_explored": 48,
       "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for the search query admits only the closed complement of control, format, surrogate, line-separator, and paragraph-separator Unicode categories: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for only the two meaningful zero-width joiners are exempt from the forbidden search-character set: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for a whitespace-only search query is rejected before it can become an unbounded LIKE scan: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for a control-bearing search query fails closed with 422 before any message row is read: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for room membership is enforced before even the empty XMTP search response is revealed: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for encrypted-room search returns no Hub plaintext rows and carries the explicit body_not_on_hub reason: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for every LIKE metacharacter in the user query is escaped before the contains pattern is built: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for message and sender search rows are confined to the already authorized room id: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for the page window and fallback count share one captured retention cutoff: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for list/download room authorization loads the room and caller permission in the single boundary query: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for file access applies the role/active-room denial before the XMTP zero-plaintext refusal: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for a file id valid in another room cannot be downloaded through the authorized room path: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for the initial websocket handshake requires an active room permission in the closed viewer/member/owner set: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for an agent channel is accepted only when exactly one matching agent identity is the authenticated account: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for batch outbound authorization starts every websocket at deny before any account or permission evidence is loaded: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for batch authorization drops any live token whose subject or account type no longer matches the registered socket context: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for revoked human sessions are filtered out of the outbound authorization snapshot: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for outbound fanout authorizes only sockets whose fresh room permission remains in the member-visible role set: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for only non-empty string frame types may enter websocket dispatch: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for every inbound frame revalidates the live token, active account, account type, and room actor state before dispatch: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for a normal room socket cannot persist or fan out a message into a different target room: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for disconnect removes the socket from online, authorization, credential, and identity indexes together: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for a disconnect naming the wrong room still reaps the socket from the room where it was actually registered: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for every websocket exit path passes through final disconnect cleanup: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for Google subject and picture claims use a closed forbidden Unicode category set: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for Google machine claims reject both whitespace and invisible control or format characters: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for a whitespace or control-bearing Google subject is refused with 401 instead of reaching account storage: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for Google picture URLs reject quote, angle-bracket, backslash, and backtick characters that could become markup or log injection: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for a Google picture is accepted only as a bounded clean https URL: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for Google login requires the verified-email claim to be exactly true: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for Google display names pass through visible-name normalization and every fallback is capped at 128 characters: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for a username must contain at least one letter or digit so punctuation-only equivalence classes cannot be registered: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for both normalized username keys must fit the 64-character storage boundary before registration: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for password registration invokes the storable-username validator: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-backend145b-search-ws-auth-boundary",
+      "invariant": "W148A backend boundary for email registration applies the same storable-username validator whenever an optional username is supplied: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for MCP room ids are non-empty, capped at 128 characters, and free of control characters: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for MCP send text is bounded to 4000 characters and rejects control characters other than tab or newline: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for an MCP approval is plausible only inside the five-minute future expiry window: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for an MCP approval file with any group or other permission bit is never consumed: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for MCP approval consumption first claims the approval with an atomic hard link: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for an approval can execute only for the exact room id and exact text that the owner approved: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for a successful MCP approval is unlinked before execution so it cannot be replayed: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for MCP inbox cursors are non-negative integers and page limits stay inside 1 through 100: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for MCP wait calls cap caller-controlled waiting at thirty seconds: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for every MCP tool call is preflighted against its closed argument schema before reaching the tool implementation: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for one MCP JSON-RPC batch cannot contain more than thirty-two messages: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for a seat without the send capability rejects parlor_reply during preflight before schema execution: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for the restart failure count is normalized to a finite positive floor before exponentiation: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for an invalid restart base delay falls back to one millisecond instead of zero, NaN, or a negative timer: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for an invalid restart cap falls back to at least the positive base delay: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for a throwing jitter source cannot escape the restart calculation and falls back to the midpoint: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for restart jitter is clamped inside the half-open unit interval with a finite fallback: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for the exponential restart delay is capped before jitter and the returned timer remains at least one millisecond: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for the stable-reset timer is positive and clamped to the maximum platform timer delay: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for every supervisor backoff timer can be cancelled without leaving a pending sleep: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for even a synchronous stop exception is folded into the stop-failed restart branch and reported through the guarded observer: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for a rejected injected sleep cannot skip the required backoff wait: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for when stopping the old stream fails the supervisor queues another backoff cycle instead of starting over it: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for when start fails before a stream exists the supervisor itself queues the next bounded retry: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for a stream that starts after the supervisor is stopped is immediately stopped again: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for concurrent stream errors share one restart flight and only queue a follow-up while start is in progress: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for CLI unknown-command output strips control characters and caps the echoed command at sixty-four characters: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for CLI flag storage uses a null-prototype object so attacker-controlled flag names cannot collide with object methods: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for CLI commands reject flags outside their closed allowlist: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for default consent-card purpose output strips control characters, hides bare addresses, and hides the raw scope text: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for default consent-card purpose output is capped at the 280-character envelope: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for secret masking strips control characters and never reveals prefixes or suffixes when too little clean entropy remains: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for owner-console state collapses values under sensitive parameter keys to lengths rather than previews: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for unauthenticated owner-console state applies consent, inbox, and ledger redaction projections together: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-member145d-mcp-supervisor-boundary",
+      "invariant": "W148A member boundary for owner-console dynamic values are written through textContent rather than HTML interpolation: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for local preference kinds are a closed enum that includes quiet and done without accepting arbitrary strings: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for local preference records reject every plaintext body, excerpt, content, room-name, and title carrier key: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for local preference room and message ids must be non-empty and at most 160 characters: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for local preference timestamps and due times must be safe non-negative integers: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for pin, home-pin, quiet, and recovery preferences are singleton records scoped to their room: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for local preference normalization caps retained records at two hundred: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for local preferences are encrypted under a room id suffixed with -localprefs so drafts and preferences cannot read each other: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for a local preference write without key material returns before touching storage: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for local preference reads and writes use the secure-text encrypted draft format at preference generation zero: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for a local preference read without key material returns an empty set rather than plaintext or an error: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for secure local text writes a random twelve-byte IV and stores only the versioned AES-GCM iv/ciphertext record: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for closing the secure-text handle zeroes the derived encryption key copy: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for the local preference storage module contains no fetch, apiFetch, or XMLHttpRequest path that could send plaintext to the server: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for the home archive preference module contains no network path and therefore cannot leak archive or quiet plaintext: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for unencrypted-room archive preferences use device-derived material scoped to the local user id: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for encrypted-room archive writes fail closed unless the XMTP identity and key remain unlocked and stable during resolution: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for home archive reads decrypt only rooms that already have a local encrypted preference record: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for a room appears in the archive only when its own decrypted done record is present: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for writing one room archive state preserves every unrelated local preference in that room scope: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for home archive writes return false without a user or encryption material so the caller rolls back optimistic state: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for the archive write stores only version, done kind, room id, and timestamp: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for quiet mode has exactly the one-hour duration and the far-future until-open sentinel: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for a quiet room is active only when its due time is strictly in the future: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for quiet labels exhaustively cover sentinel, timed, and inactive states without an undefined fallback: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for until-open quiet is cleared only for a sentinel record written before the current room mount: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for assistant health uses the exact three-minute stale threshold: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for missing or unparsable health timestamps normalize to null instead of a fabricated time: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for a missing or future online timestamp produces no online-duration claim: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for online duration classification covers sub-minute, minute, hour, and day ranges with explicit bounded branches: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for activity newer than the stale threshold is classified as just reported: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for activity at or beyond the stale threshold is classified as not responding for over three minutes: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for assistant health always returns the joined string classification and has no undefined fallback path: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for multiple health facts are joined with the exact middle-dot separator: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for a locked room suppresses assistant health text instead of exposing activity timing metadata: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave148a-frontend144c-localprefs-health-boundary",
+      "invariant": "W148A frontend boundary for assistant health prefers the latest activity timestamp and falls back only to the existing row update timestamp: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 35,
       "max_depth": 1,
       "expected": "proved"
     }
