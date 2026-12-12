@@ -4,7 +4,7 @@ Fixed-seed Hypothesis + real-DB regressions. Every defect pinned here was
 reproduced against the pre-fix code first:
 
 * ``sanitize_payload`` leaked the tail of base64 bearer credentials
-  (``abc+/def==``), ``Authorization: Basic``/``Digest`` values, lowercase
+  (``abc+/def==``), ``Authorization`` values across schemes, lowercase
   PEM private-key blocks, URL userinfo, vendor tokens (``ghp_``, ``AKIA``,
   ``xoxb-``), exact-name-only ``token=`` assignments missed composite
   environment variables (``AWS_SECRET_ACCESS_KEY``, ``OPENAI_API_KEY``),
@@ -96,48 +96,55 @@ def _capture_sql():
 
 
 @pytest.mark.parametrize(
-    "secret_text",
+    "secret_text,leaked_fragment",
     [
-        "Bearer abc+/def== tail",
-        "Bearer abc/def+ghi=",
-        "Authorization: Basic dXNlcjp=password",
-        "Authorization: Digest username=\"u\", response=\"abcdef0123456789\"",
-        "-----begin rsa private key-----\nKEYBODY\n-----end rsa private key-----",
-        "-----BEGIN PRIVATE KEY-----\nKEYBODY\n-----END PRIVATE KEY-----",
-        "https://user:password@example.com/x",
-        "token=abc+/def==",
-        "api_key: abcdefghijklmnop",
-        "ghp_1234567890abcdefghijklmnopqrstuv",
-        "AKIAIOSFODNN7EXAMPLE",
-        "xoxb-1234567890-abcdefghijkl",
-        "AWS_SECRET_ACCESS_KEY=abc123SECRET",
-        "OPENAI_API_KEY: abc123SECRET",
-        "private_key = abc123SECRET",
-        "session=abc123SECRET",
-        "otp=abc123SECRET",
-        "'github_token': 'abc123SECRET'",
-        '\"GITHUB_TOKEN\": \"abc123SECRET\"',
-        "-----BEGIN PRIVATE KEY-----\nUNTERMINATED_KEYBODY",
-        "0x" + "a" * 64,
-        "0X" + "A" * 64,
-        "f" * 64,
-        "ya29." + "g0gleOauthToken123",
-        "mhp_helperid.secretToken123",
-        "mpc_pairid.secretToken123",
-        "mjt_ticketid.secretToken123",
-        "Cookie: session=abc123SECRET; other=def",
-        "Set-Cookie: session=abc123SECRET; Path=/",
-        "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.signaturepart123",
+        ("Bearer abc+/def== tail", "abc+/def=="),
+        ("Bearer abc/def+ghi=", "abc/def+ghi="),
+        ("Authorization: Basic dXNlcjp=password", "dXNlcjp=password"),
+        (
+            "Authorization: Digest username=\"u\", response=\"abcdef0123456789\"",
+            "abcdef0123456789",
+        ),
+        (
+            "Authorization: AWS4-HMAC-SHA256 Credential=AKIAIOSFODNN7EXAMPLE/20261213/us-east-1/s3/aws4_request, SignedHeaders=host, Signature=abc123SECRET",
+            "SignedHeaders",
+        ),
+        ("Proxy-Authorization: Basic cHJveHk6c2VjcmV0", "cHJveHk6c2VjcmV0"),
+        ("-----begin rsa private key-----\nKEYBODY\n-----end rsa private key-----", "KEYBODY"),
+        ("-----BEGIN PRIVATE KEY-----\nKEYBODY\n-----END PRIVATE KEY-----", "KEYBODY"),
+        ("https://user:password@example.com/x", "user:password"),
+        ("token=abc+/def==", "abc+/def=="),
+        ("api_key: abcdefghijklmnop", "abcdefghijklmnop"),
+        ("ghp_1234567890abcdefghijklmnopqrstuv", "1234567890abcdefghijklmnopqrstuv"),
+        ("AKIAIOSFODNN7EXAMPLE", "AKIAIOSFODNN7EXAMPLE"),
+        ("xoxb-1234567890-abcdefghijkl", "1234567890-abcdefghijkl"),
+        ("AWS_SECRET_ACCESS_KEY=abc123SECRET", "abc123SECRET"),
+        ("OPENAI_API_KEY: abc123SECRET", "abc123SECRET"),
+        ("private_key = abc123SECRET", "abc123SECRET"),
+        ("session=abc123SECRET", "abc123SECRET"),
+        ("otp=abc123SECRET", "abc123SECRET"),
+        ("'github_token': 'abc123SECRET'", "abc123SECRET"),
+        ('\"GITHUB_TOKEN\": \"abc123SECRET\"', "abc123SECRET"),
+        ("-----BEGIN PRIVATE KEY-----\nUNTERMINATED_KEYBODY", "UNTERMINATED_KEYBODY"),
+        ("0x" + "a" * 64, "a" * 64),
+        ("0X" + "A" * 64, "A" * 64),
+        ("f" * 64, "f" * 64),
+        ("ya29." + "g0gleOauthToken123", "g0gleOauthToken123"),
+        ("mhp_helperid.secretToken123", "secretToken123"),
+        ("mpc_pairid.secretToken123", "secretToken123"),
+        ("mjt_ticketid.secretToken123", "secretToken123"),
+        ("Cookie: session=abc123SECRET; other=def", "other=def"),
+        ("Set-Cookie: session=abc123SECRET; Path=/", "Path=/"),
+        (
+            "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.signaturepart123",
+            "signaturepart123",
+        ),
     ],
 )
-def test_sanitize_scrubs_credential_shapes(secret_text):
+def test_sanitize_scrubs_credential_shapes(secret_text, leaked_fragment):
     out_text = _flatten(sanitize_payload({"note": secret_text}))
-    for fragment in ("def==", "ghi=", "dXNlcjp", "abcdef0123456789", "KEYBODY",
-                     "password", "abc+/def==", "abcdefghijklmnop",
-                     "AAAAAAAA", "BBBBBBBB", "CCCCCCCC", "1111111", "signaturepart",
-                     "abc123SECRET", "UNTERMINATED_KEYBODY", "a" * 64, "A" * 64, "f" * 64,
-                     "g0gleOauthToken123", "secretToken123", "other=def", "Path=/"):
-        assert fragment not in out_text, secret_text
+    assert leaked_fragment not in out_text, secret_text
+    assert "[REDACTED" in out_text, secret_text
 
 
 @pytest.mark.parametrize(

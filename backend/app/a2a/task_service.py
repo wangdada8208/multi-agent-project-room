@@ -73,6 +73,11 @@ JWT_PATTERN = re.compile(r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9
 BEARER_PATTERN = re.compile(r"(bearer\s+)[A-Za-z0-9_\-\.+/=~]+", re.IGNORECASE)
 # Other HTTP auth schemes carry whole credentials after the scheme word.
 AUTH_SCHEME_PATTERN = re.compile(r"\b(Basic|Digest|Negotiate|NTLM|Hawk)\s+[^\s,;\"']+", re.IGNORECASE)
+# Authorization is sensitive regardless of scheme: AWS4-HMAC-SHA256 and other
+# multi-parameter schemes do not fit the single-token Basic/Negotiate shape.
+AUTHORIZATION_HEADER_PATTERN = re.compile(
+    r"\b((?:proxy-)?authorization\s*:\s*)[^\r\n]*", re.IGNORECASE
+)
 # A Digest header continues with comma-separated parameters after its first
 # token, so the remainder of an `Authorization: Digest ...` line is scrubbed.
 DIGEST_HEADER_PATTERN = re.compile(r"(authorization\s*:\s*Digest\s+)[^\r\n]*", re.IGNORECASE)
@@ -130,6 +135,7 @@ def _scrub_text(val: str) -> str:
     val = URL_USERINFO_PATTERN.sub(r"\g<scheme>[REDACTED]@", val)
     lowered = val.lower()
     if "authorization" in lowered:
+        val = AUTHORIZATION_HEADER_PATTERN.sub(r"\1[REDACTED]", val)
         val = DIGEST_HEADER_PATTERN.sub(r"\1[REDACTED]", val)
         val = AUTH_SCHEME_PATTERN.sub(r"\1 [REDACTED]", val)
     if "bearer" in val.lower():
