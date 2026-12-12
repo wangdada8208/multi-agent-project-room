@@ -145,7 +145,7 @@ export async function writeJsonSecure(file: string, value: unknown): Promise<voi
   await writeTextSerialized(file, serialized);
 }
 
-function errnoCode(error: unknown): string | undefined {
+export function errnoCode(error: unknown): string | undefined {
   if (!error || typeof error !== "object" || !("code" in error)) return undefined;
   const code = Reflect.get(error, "code");
   return typeof code === "string" ? code : undefined;

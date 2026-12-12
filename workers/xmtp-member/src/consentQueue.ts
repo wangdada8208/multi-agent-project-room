@@ -1,5 +1,5 @@
 import type { DateRange } from "./envelope.ts";
-import { readStateFileNoFollow, writeJsonSecure } from "./secureFile.ts";
+import { readStateFileNoFollow as readStateFileNoFollowWithLimit, writeJsonSecure } from "./secureFile.ts";
 
 /**
  * 可判别状态机——每个阶段互斥，非法状态不可到达：
@@ -70,6 +70,12 @@ export const MAX_QUEUE_ITEMS = 1000;
 export const MAX_RECEIPT_RESEND_COUNT = 10;
 export const MAX_PENDING_ITEMS = 200;
 export const MAX_PENDING_PER_REQUESTER = 50;
+/** 持久化文件读取上限：正常队列远低于此，超限文件按损坏拒载，不把内存交给无界输入。 */
+export const MAX_CONSENT_QUEUE_BYTES = 16 * 1024 * 1024;
+
+function readStateFileNoFollow(file: string, label: string): Promise<string | null> {
+  return readStateFileNoFollowWithLimit(file, label, MAX_CONSENT_QUEUE_BYTES);
+}
 
 export interface PendingConsent {
   request_id: string;
@@ -123,7 +129,7 @@ function copy(item: PendingConsent): PendingConsent {
   };
 }
 
-function normalizeStatus(raw: any, kind: ConsentKind): ConsentStatus | null {
+function normalizeStatus(raw: any, kind: ConsentKind): ConsentStatus {
   if (typeof raw !== "string") return "pending";
   if ((STATUSES as string[]).includes(raw)) return raw as ConsentStatus;
   // 状态字段损坏：action 绝不悄悄回到可重放轨道；data 无外部副作用可安全回到待批。
@@ -139,7 +145,6 @@ function normalize(raw: any): PendingConsent | null {
   const createdMs = Number.isFinite(createdParsed) ? createdParsed : 0;
   const created = new Date(createdMs).toISOString();
   const status = normalizeStatus(raw.status, kind);
-  if (status === null) return null;
   const validOptionalTime = (value: unknown): boolean =>
     value === undefined || (typeof value === "string" && Number.isFinite(Date.parse(value)));
   if (
