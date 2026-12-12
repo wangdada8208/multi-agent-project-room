@@ -38,33 +38,80 @@ def _effective_trusted_proxies() -> list[str]:
     return [proxy for proxy in configured if proxy not in _DEFAULT_PRIVATE_NETWORKS]
 
 
+def _unmapped_ip(value: str) -> ipaddress.IPv4Address | ipaddress.IPv6Address | None:
+    """Parse an IP literal, unwrapping IPv4-mapped IPv6 forms (::ffff:a.b.c.d).
+
+    Dual-stack peers and X-Forwarded-For hops spell the same IPv4 client two
+    ways; without unwrapping, the mapped form misses IPv4 trusted-proxy
+    networks (collapsing every client behind the proxy into one bucket) and
+    the same client splits across two rate-limit buckets.
+    """
+    try:
+        parsed = ipaddress.ip_address(value)
+    except ValueError:
+        return None
+    if isinstance(parsed, ipaddress.IPv6Address) and parsed.ipv4_mapped is not None:
+        return parsed.ipv4_mapped
+    return parsed
+
+
+def _unmapped_network(
+    network: ipaddress.IPv4Network | ipaddress.IPv6Network,
+) -> ipaddress.IPv4Network | ipaddress.IPv6Network:
+    if not isinstance(network, ipaddress.IPv6Network) or network.prefixlen < 96:
+        return network
+    mapped = network.network_address.ipv4_mapped
+    if mapped is None:
+        return network
+    return ipaddress.ip_network(f"{mapped}/{network.prefixlen - 96}", strict=False)
+
+
 def _is_trusted_proxy(client_host: str) -> bool:
     trusted = _effective_trusted_proxies()
     if client_host in trusted:
         return True
-    try:
-        host_ip = ipaddress.ip_address(client_host)
-    except ValueError:
+    host_ip = _unmapped_ip(client_host)
+    if host_ip is None:
         return False
     for proxy in trusted:
         try:
             if "/" in proxy:
-                if host_ip in ipaddress.ip_network(proxy, strict=False):
+                network = _unmapped_network(ipaddress.ip_network(proxy, strict=False))
+                if host_ip.version == network.version and host_ip in network:
                     return True
-            elif host_ip == ipaddress.ip_address(proxy):
-                return True
+            else:
+                proxy_ip = _unmapped_ip(proxy)
+                if proxy_ip is not None and host_ip == proxy_ip:
+                    return True
         except ValueError:
             continue
     return False
 
 
+def _canonical_ip_literal(host: str) -> str:
+    return str(ipaddress.ip_address(host))
+
+
 def _rate_limit_bucket_key(host: str) -> str:
-    """Return a bounded, canonical rate-limit bucket key for a client hop."""
+    """Return a bounded, canonical literal key for one forwarded hop.
+
+    This helper intentionally preserves the canonical IP family spelling; the
+    client-identity layer below performs the IPv4-mapped collapse so raw
+    literal canonicalization keeps its established contract.
+    """
     try:
-        return str(ipaddress.ip_address(host))
+        return _canonical_ip_literal(host)
     except ValueError:
         digest = hashlib.sha256(host.encode("utf-8", "surrogatepass")).hexdigest()[:32]
         return f"xff:{digest}"
+
+
+def _unmapped_ipv4_host(host: str) -> str:
+    """Return the plain IPv4 spelling for an IPv4-mapped host, else unchanged."""
+    parsed = _unmapped_ip(host)
+    if parsed is not None and parsed.version == 4:
+        return str(parsed)
+    return host
 
 
 def _client_ip(request: Request) -> str:
@@ -75,11 +122,15 @@ def _client_ip(request: Request) -> str:
     actually observed.  Reading the leftmost entry instead would let any client
     prepend a forged address of its choosing.
     """
-    client_host = request.client.host if request.client else "unknown"
+    client_host = _unmapped_ipv4_host(request.client.host if request.client else "unknown")
     forwarded = request.headers.get("X-Forwarded-For")
     if not forwarded or not _is_trusted_proxy(client_host):
         return _rate_limit_bucket_key(client_host)
-    hops = [hop.strip() for hop in forwarded.split(",") if hop.strip()]
+    hops = [
+        _unmapped_ipv4_host(hop.strip())
+        for hop in forwarded.split(",")
+        if hop.strip()
+    ]
     if not hops:
         return _rate_limit_bucket_key(client_host)
     for hop in reversed(hops):

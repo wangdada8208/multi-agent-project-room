@@ -16,6 +16,12 @@ from app.a2a.url_policy import (
 logger = logging.getLogger(__name__)
 
 
+def _card_skills(card_data) -> list:
+    """Return the storable skills list from a probed card, or empty."""
+    skills = card_data.get("skills", []) if isinstance(card_data, dict) else []
+    return skills if isinstance(skills, list) else []
+
+
 class AgentDiscovery:
     """Agent registration and discovery service."""
 
@@ -39,7 +45,10 @@ class AgentDiscovery:
             except Exception:
                 pass
 
-        skills = card_data.get("skills", []) if card_data else []
+        # A hostile/buggy agent card may answer 200 with a JSON array or
+        # scalar; only an object card can carry skills, and only a list
+        # shape is storable in the JSON column.
+        skills = _card_skills(card_data)
 
         async with async_session() as db:
             if agent_user_id is not None:
@@ -104,6 +113,37 @@ class AgentDiscovery:
             "agent_name": agent_name,
             "card_url": card_url,
             "status": status,
+        }
+
+    @staticmethod
+    async def find_by_name(agent_name: str) -> dict | None:
+        """Most recently seen active agent with this exact name, or None.
+
+        Task submission only needs the one routed target; fetching and
+        deduplicating every active registration per submit is wasted rows.
+        Selection matches list_available's dedupe winner for the name.
+        """
+        async with async_session() as db:
+            stmt = (
+                select(AgentCardRecord)
+                .where(
+                    AgentCardRecord.is_active == True,
+                    AgentCardRecord.agent_name == agent_name,
+                )
+                .order_by(AgentCardRecord.last_seen_at.desc())
+                .limit(1)
+            )
+            record = (await db.execute(stmt)).scalars().first()
+        if record is None:
+            return None
+        return {
+            "id": record.id,
+            "name": record.agent_name,
+            "url": record.agent_card_url,
+            "capabilities": record.capabilities if record.capabilities else [],
+            "last_seen": (
+                record.last_seen_at.isoformat() if record.last_seen_at else None
+            ),
         }
 
     @staticmethod
