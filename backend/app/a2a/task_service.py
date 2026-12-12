@@ -35,6 +35,10 @@ SENSITIVE_KEY_PATTERNS = (
     "enrollment_key",
     "private_key",
     "signature",
+    "session",
+    "otp",
+    "verification_code",
+    "auth_code",
 )
 
 # Separator-insensitive forms of the sensitive key names above, plus the
@@ -56,6 +60,8 @@ _SENSITIVE_KEY_COMPACT = (
     "sessionid",
     "sessiontoken",
     "sessionkey",
+    "verificationcode",
+    "authcode",
 )
 
 MAX_SANITIZE_DEPTH = 32
@@ -72,24 +78,35 @@ AUTH_SCHEME_PATTERN = re.compile(r"\b(Basic|Digest|Negotiate|NTLM|Hawk)\s+[^\s,;
 DIGEST_HEADER_PATTERN = re.compile(r"(authorization\s*:\s*Digest\s+)[^\r\n]*", re.IGNORECASE)
 # scheme://user:password@host credentials inside free-form strings.
 URL_USERINFO_PATTERN = re.compile(r"(?P<scheme>[a-zA-Z][a-zA-Z0-9+.\-]*://)[^/@\s]+@")
-# Bare `name=value` credentials embedded in text (`token=...`, `api_key: ...`).
+COOKIE_HEADER_PATTERN = re.compile(r"(?i)\b((?:set-)?cookie\s*:\s*)[^\r\n]*")
+# Bare `name=value` credentials embedded in text (`token=...`,
+# `OPENAI_API_KEY: ...`, quoted dict reprs). Capture any bounded identifier
+# and let `_is_sensitive_key` decide; exact-name-only matching missed composite
+# environment variable names and quoted `{'api_key': '...'}` error text.
 _CREDENTIAL_ASSIGNMENT = re.compile(
-    r"(?i)\b(((?:access|refresh|auth)[_-]?token|api[_-]?key|token|secret|password|passwd|pwd|client[_-]?secret)\s*[=:]\s*)(?:\"[^\"]*\"|'[^']*'|[^\s,;]+)"
+    r"(?i)\b([A-Za-z][A-Za-z0-9_.-]{0,120})(['\"]?)(\s*[=:]\s*)(?:\"[^\"]*\"|'[^']*'|[^\s,;]+)"
 )
 API_KEY_PATTERN = re.compile(r"\b(?:sk|pk|token|api|key)[-_][A-Za-z0-9_\-]{16,}\b", re.IGNORECASE)
 # Vendor-shaped bearer tokens with unambiguous prefixes (GitHub, AWS access
 # key ids, Slack) and Google API keys, which the generic pattern cannot see.
 KNOWN_TOKEN_PATTERN = re.compile(
-    r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}"
+    r"\b(?:"
+    r"(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}"
     r"|github_pat_[A-Za-z0-9_]{20,}"
     r"|(?:AKIA|ASIA)[0-9A-Z]{16}"
     r"|xox[baprs]-[A-Za-z0-9-]{10,}"
-    r"|AIza[0-9A-Za-z_\-]{35}\b"
+    r"|AIza[0-9A-Za-z_\-]{35}"
+    r"|ya29\.[A-Za-z0-9_\-]{8,}"
+    r"|(?:mhp|mpc|mjt)_[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+"
+    r")(?![A-Za-z0-9_\-])"
 )
+# An unterminated PEM tail is still key material: redact through end-of-string
+# when truncation or upstream error formatting removed the closing marker.
 PRIVATE_KEY_PATTERN = re.compile(
-    r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----",
+    r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z0-9 ]*PRIVATE KEY-----|$)",
     re.IGNORECASE,
 )
+HEX_PRIVATE_KEY_PATTERN = re.compile(r"\b(?:0x)?[0-9a-fA-F]{64}\b", re.IGNORECASE)
 
 
 def _is_sensitive_key(key: Any) -> bool:
@@ -98,6 +115,13 @@ def _is_sensitive_key(key: Any) -> bool:
         return True
     compact_k = re.sub(r"[^a-z0-9]", "", lower_k)
     return any(pat in compact_k for pat in _SENSITIVE_KEY_COMPACT)
+
+
+def _redact_credential_assignment(match: re.Match[str]) -> str:
+    key = match.group(1)
+    if not _is_sensitive_key(key):
+        return match.group(0)
+    return f"{key}{match.group(2)}{match.group(3)}[REDACTED]"
 
 
 def _scrub_text(val: str) -> str:
@@ -110,11 +134,13 @@ def _scrub_text(val: str) -> str:
         val = AUTH_SCHEME_PATTERN.sub(r"\1 [REDACTED]", val)
     if "bearer" in val.lower():
         val = BEARER_PATTERN.sub(r"\1[REDACTED]", val)
-    val = _CREDENTIAL_ASSIGNMENT.sub(lambda m: f"{m.group(1)}[REDACTED]", val)
+    val = COOKIE_HEADER_PATTERN.sub(r"\1[REDACTED]", val)
+    val = _CREDENTIAL_ASSIGNMENT.sub(_redact_credential_assignment, val)
     if "eyJ" in val:
         val = JWT_PATTERN.sub("[REDACTED_JWT]", val)
     val = API_KEY_PATTERN.sub("[REDACTED_KEY]", val)
     val = KNOWN_TOKEN_PATTERN.sub("[REDACTED_KEY]", val)
+    val = HEX_PRIVATE_KEY_PATTERN.sub("[REDACTED_PRIVATE_KEY]", val)
     return val
 
 

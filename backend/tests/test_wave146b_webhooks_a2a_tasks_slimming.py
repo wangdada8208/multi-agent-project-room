@@ -6,15 +6,21 @@ reproduced against the pre-fix code first:
 * ``sanitize_payload`` leaked the tail of base64 bearer credentials
   (``abc+/def==``), ``Authorization: Basic``/``Digest`` values, lowercase
   PEM private-key blocks, URL userinfo, vendor tokens (``ghp_``, ``AKIA``,
-  ``xoxb-``), ``token=`` assignments, and header-style sensitive keys
-  (``x-api-key``, ``pass_word``, ``private-key``); deeply nested payloads
-  crashed it with RecursionError. Task failure results stored the raw,
+  ``xoxb-``), exact-name-only ``token=`` assignments missed composite
+  environment variables (``AWS_SECRET_ACCESS_KEY``, ``OPENAI_API_KEY``),
+  quoted dict-repr assignments, unterminated PEM tails, hex private
+  keys, Google/helper bearer token shapes, and multi-value Cookie header
+  lines; header-style sensitive keys (``x-api-key``, ``pass_word``,
+  ``private-key``) were also missed. Deeply nested payloads crashed it
+  with RecursionError. Task failure results stored the raw,
   unsanitized error (including remote exception text) in ``A2ATask.result``.
-* Agent-card URL validation accepted raw spaces/tabs inside the URL,
-  which urlsplit silently strips or httpx later rejects with a
-  non-policy error. (Exact lowercase scheme prefixes stay anchored.)
+* Agent-card URL validation accepted raw spaces/tabs/Unicode control or
+  format characters inside the URL, which urlsplit silently strips or
+  httpx later rejects with a non-policy error. (Exact lowercase scheme
+  prefixes stay anchored.)
 * IPv4-mapped IPv6 peers (``::ffff:10.0.0.1``) missed IPv4 trusted-proxy
-  networks and split one client across two rate-limit buckets.
+  networks, IPv4-mapped trusted-proxy CIDRs missed their plain IPv4 peers,
+  and one client split across two rate-limit buckets.
 * The task-list page token honored forged JSON shapes (string/float/huge
   pages, non-string context/status filters reach SQL binds), and list /
   event / expiry service boundaries raised PG errors (negative OFFSET,
@@ -41,8 +47,10 @@ from sqlalchemy import event
 from sqlalchemy.engine import Engine
 
 from app.a2a import discovery as discovery_module
+from app.a2a import dialogue_loop
 from app.a2a import routes as task_routes
 from app.a2a import task_manager as tm
+from app.a2a.client import A2AClient
 from app.a2a.discovery import AgentDiscovery
 from app.a2a.models import A2ATask
 from app.a2a.server import TaskServiceTaskStore
@@ -101,6 +109,23 @@ def _capture_sql():
         "ghp_1234567890abcdefghijklmnopqrstuv",
         "AKIAIOSFODNN7EXAMPLE",
         "xoxb-1234567890-abcdefghijkl",
+        "AWS_SECRET_ACCESS_KEY=abc123SECRET",
+        "OPENAI_API_KEY: abc123SECRET",
+        "private_key = abc123SECRET",
+        "session=abc123SECRET",
+        "otp=abc123SECRET",
+        "'github_token': 'abc123SECRET'",
+        '\"GITHUB_TOKEN\": \"abc123SECRET\"',
+        "-----BEGIN PRIVATE KEY-----\nUNTERMINATED_KEYBODY",
+        "0x" + "a" * 64,
+        "0X" + "A" * 64,
+        "f" * 64,
+        "ya29." + "g0gleOauthToken123",
+        "mhp_helperid.secretToken123",
+        "mpc_pairid.secretToken123",
+        "mjt_ticketid.secretToken123",
+        "Cookie: session=abc123SECRET; other=def",
+        "Set-Cookie: session=abc123SECRET; Path=/",
         "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.signaturepart123",
     ],
 )
@@ -108,7 +133,9 @@ def test_sanitize_scrubs_credential_shapes(secret_text):
     out_text = _flatten(sanitize_payload({"note": secret_text}))
     for fragment in ("def==", "ghi=", "dXNlcjp", "abcdef0123456789", "KEYBODY",
                      "password", "abc+/def==", "abcdefghijklmnop",
-                     "AAAAAAAA", "BBBBBBBB", "CCCCCCCC", "1111111", "signaturepart"):
+                     "AAAAAAAA", "BBBBBBBB", "CCCCCCCC", "1111111", "signaturepart",
+                     "abc123SECRET", "UNTERMINATED_KEYBODY", "a" * 64, "A" * 64, "f" * 64,
+                     "g0gleOauthToken123", "secretToken123", "other=def", "Path=/"):
         assert fragment not in out_text, secret_text
 
 
@@ -163,6 +190,25 @@ def test_sanitize_safe_strings_property(text):
     assert sanitize_payload({"note": text}) == {"note": text}
 
 
+@hyp_settings(**HYP)
+@given(
+    key=st.sampled_from([
+        "token", "client_secret", "AWS_SECRET_ACCESS_KEY", "OPENAI_API_KEY",
+        "github_token", "private_key", "session", "otp", "safe_field",
+    ]),
+    separator=st.sampled_from(["=", ":", " = ", ": "]),
+    quote=st.sampled_from(["", "'", '\"']),
+)
+def test_sanitize_assignment_property(key, separator, quote):
+    text = f"{quote}{key}{quote}{separator}SENTINELVALUE12345"
+    out = sanitize_payload({"note": text})["note"]
+    if key == "safe_field":
+        assert "SENTINELVALUE12345" in out
+    else:
+        assert "SENTINELVALUE12345" not in out
+        assert key in out
+
+
 # ── Task failure error storage ───────────────────────────────────────────
 
 
@@ -200,11 +246,19 @@ def test_url_policy_exact_scheme_prefixes_only():
 @pytest.mark.parametrize(
     "url",
     ["http://8.8.8.8/a b", "http://8.8.8.8/a\tb", "http://8.8.8.8/a\nb",
-     "http://8.8.8.8/a\rb", "http://8.8.8.8/a\x7fb"],
+     "http://8.8.8.8/a\rb", "http://8.8.8.8/a\x7fb", "http://8.8.8.8/a\u0085b",
+     "http://8.8.8.8/a\u2028b", "http://8.8.8.8/a\u00a0b", "http://8.8.8.8/a\u200bb"],
 )
 def test_url_policy_rejects_embedded_whitespace_and_controls(url):
     with pytest.raises(SSRFValidationError):
         validate_agent_card_url(url)
+
+
+@hyp_settings(**HYP)
+@given(ch=st.characters(categories=("Cc", "Cf", "Zl", "Zp", "Zs")))
+def test_url_policy_control_characters_property(ch):
+    with pytest.raises(SSRFValidationError):
+        validate_agent_card_url(f"http://8.8.8.8/a{ch}b")
 
 
 def test_url_policy_percent_encoded_path_still_accepted():
@@ -226,6 +280,31 @@ def test_trusted_proxy_unwraps_ipv4_mapped(monkeypatch):
     )
     assert rate_limit_proxy._is_trusted_proxy("::ffff:10.1.2.3") is True
     assert rate_limit_proxy._is_trusted_proxy("::ffff:8.8.8.8") is False
+
+    monkeypatch.setattr(
+        rate_limit_proxy, "_effective_trusted_proxies", lambda: ["::ffff:10.0.0.0/104"]
+    )
+    assert rate_limit_proxy._is_trusted_proxy("10.1.2.3") is True
+    assert rate_limit_proxy._is_trusted_proxy("::ffff:10.1.2.3") is True
+    assert rate_limit_proxy._is_trusted_proxy("11.0.0.1") is False
+
+
+@hyp_settings(**HYP)
+@given(
+    second=st.integers(min_value=0, max_value=255),
+    third=st.integers(min_value=0, max_value=255),
+    fourth=st.integers(min_value=0, max_value=255),
+)
+def test_trusted_proxy_ipv4_mapped_property(monkeypatch, second, third, fourth):
+    monkeypatch.setattr(
+        rate_limit_proxy, "_effective_trusted_proxies", lambda: ["10.0.0.0/8"]
+    )
+    plain = f"10.{second}.{third}.{fourth}"
+    mapped = f"::ffff:{plain}"
+    assert rate_limit_proxy._is_trusted_proxy(plain) is True
+    assert rate_limit_proxy._is_trusted_proxy(mapped) is True
+    assert rate_limit_proxy._rate_limit_bucket_key(plain) == \
+        rate_limit_proxy._rate_limit_bucket_key(mapped)
 
 
 # ── Task list cursor + service boundary clamps ──────────────────────────
@@ -374,6 +453,65 @@ async def test_find_by_name_picks_latest_active(db):
     found = await AgentDiscovery.find_by_name(name)
     assert found is not None and found["url"] == "http://8.8.8.8/new"
     assert await AgentDiscovery.find_by_name("w146-missing-name") is None
+
+
+
+
+@pytest.mark.asyncio
+async def test_submit_remote_uses_exact_agent_lookup(db, monkeypatch):
+    name = f"w146-route-{uuid.uuid4().hex[:8]}"
+    now = datetime.now(timezone.utc)
+    db.add_all([
+        AgentCardRecord(agent_name=name, agent_card_url="http://8.8.8.8/target",
+                        capabilities=["x"], is_active=True, last_seen_at=now),
+        AgentCardRecord(agent_name=f"other-{uuid.uuid4().hex[:8]}",
+                        agent_card_url="http://8.8.8.9/other", capabilities=["x"],
+                        is_active=True, last_seen_at=now),
+    ])
+    await db.commit()
+
+    class FakeRemoteClient:
+        async def send_task(self, query, task_id=None, *, return_immediately=True):
+            return {"status": "completed", "artifacts": []}
+
+    monkeypatch.setattr(
+        tm.client_pool, "get", lambda agent_name, url: FakeRemoteClient()
+    )
+    with _capture_sql() as statements:
+        submitted = await tm.submit_task("route this", target_agent=name, route_remote=True)
+    agent_selects = [
+        statement for statement in statements
+        if statement.lstrip().upper().startswith("SELECT")
+        and "AGENT_CARD_RECORDS" in statement.upper()
+    ]
+    assert submitted["status"] == "completed"
+    assert len(agent_selects) == 1
+    assert "agent_card_records.agent_name" in agent_selects[0]
+    assert "LIMIT" in agent_selects[0].upper()
+
+
+@pytest.mark.asyncio
+async def test_dialogue_send_does_not_close_stateless_client(db, monkeypatch):
+    name = f"w146-dialog-{uuid.uuid4().hex[:8]}"
+    db.add(AgentCardRecord(
+        agent_name=name, agent_card_url="http://8.8.8.8/dialog",
+        capabilities=["x"], is_active=True, last_seen_at=datetime.now(timezone.utc),
+    ))
+    await db.commit()
+    close_calls = 0
+
+    async def fake_send_task(self, query, task_id=None, *, return_immediately=True):
+        return {"status": "completed", "artifacts": [{"parts": [{"text": "dialog reply"}]}]}
+
+    async def close_spy(self):
+        nonlocal close_calls
+        close_calls += 1
+
+    monkeypatch.setattr(A2AClient, "send_task", fake_send_task)
+    monkeypatch.setattr(A2AClient, "close", close_spy)
+    reply = await dialogue_loop._send_to_agent(name, "hello")
+    assert reply == "dialog reply"
+    assert close_calls == 0
 
 
 # ── Task read path: no redundant refetch when nothing expired ───────────

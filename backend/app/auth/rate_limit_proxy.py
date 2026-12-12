@@ -55,6 +55,17 @@ def _unmapped_ip(value: str) -> ipaddress.IPv4Address | ipaddress.IPv6Address | 
     return parsed
 
 
+def _unmapped_network(
+    network: ipaddress.IPv4Network | ipaddress.IPv6Network,
+) -> ipaddress.IPv4Network | ipaddress.IPv6Network:
+    if not isinstance(network, ipaddress.IPv6Network) or network.prefixlen < 96:
+        return network
+    mapped = network.network_address.ipv4_mapped
+    if mapped is None:
+        return network
+    return ipaddress.ip_network(f"{mapped}/{network.prefixlen - 96}", strict=False)
+
+
 def _is_trusted_proxy(client_host: str) -> bool:
     trusted = _effective_trusted_proxies()
     if client_host in trusted:
@@ -65,7 +76,7 @@ def _is_trusted_proxy(client_host: str) -> bool:
     for proxy in trusted:
         try:
             if "/" in proxy:
-                network = ipaddress.ip_network(proxy, strict=False)
+                network = _unmapped_network(ipaddress.ip_network(proxy, strict=False))
                 if host_ip.version == network.version and host_ip in network:
                     return True
             else:
