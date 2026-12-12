@@ -38,6 +38,35 @@ _TASK_STATE_TO_STATUS = {
 _VALID_TOKEN_STATUSES = frozenset(_TASK_STATE_TO_STATUS.values()) | {"queued"}
 
 
+def _decode_page_token(raw_token: str) -> tuple[int, str | None, str | None]:
+    """Decode an opaque list cursor, resetting forged shapes to page one."""
+    page, token_context, token_status = 1, None, None
+    if raw_token:
+        try:
+            decoded = json.loads(
+                base64.urlsafe_b64decode(raw_token.encode()).decode()
+            )
+            # The token is client-supplied JSON: only a dict with a real
+            # int page and str/None filters is honored. Forged shapes
+            # (float/str pages, int context/status, huge pages) reset to
+            # page 1 instead of reaching SQL with wrong-typed binds.
+            if not isinstance(decoded, dict):
+                raise ValueError
+            raw_page = decoded["page"]
+            if type(raw_page) is not int or not 1 <= raw_page <= 1_000_000:
+                raise ValueError
+            page = raw_page
+            token_context = decoded.get("context_id")
+            token_status = decoded.get("status")
+            if token_context is not None and type(token_context) is not str:
+                raise ValueError
+            if token_status is not None and token_status not in _VALID_TOKEN_STATUSES:
+                raise ValueError
+        except (ValueError, KeyError, TypeError, binascii.Error, UnicodeDecodeError):
+            page, token_context, token_status = 1, None, None
+    return page, token_context, token_status
+
+
 # ── TaskStore implementation ───────────────────────────
 
 class TaskServiceTaskStore(TaskStore):
@@ -131,31 +160,8 @@ class TaskServiceTaskStore(TaskStore):
         # Real pagination: honor page_size / page_token / status / context_id
         # instead of a fixed first-100 window that silently dropped tasks.
         # page_token is an opaque base64 cursor over (page, context_id, status).
-        page, token_context, token_status = 1, None, None
         raw_token = (params.page_token or "").strip()
-        if raw_token:
-            try:
-                decoded = json.loads(
-                    base64.urlsafe_b64decode(raw_token.encode()).decode()
-                )
-                # The token is client-supplied JSON: only a dict with a real
-                # int page and str/None filters is honored. Forged shapes
-                # (float/str pages, int context/status, huge pages) reset to
-                # page 1 instead of reaching SQL with wrong-typed binds.
-                if not isinstance(decoded, dict):
-                    raise ValueError
-                raw_page = decoded["page"]
-                if type(raw_page) is not int or not 1 <= raw_page <= 1_000_000:
-                    raise ValueError
-                page = raw_page
-                token_context = decoded.get("context_id")
-                token_status = decoded.get("status")
-                if token_context is not None and type(token_context) is not str:
-                    raise ValueError
-                if token_status is not None and token_status not in _VALID_TOKEN_STATUSES:
-                    raise ValueError
-            except (ValueError, KeyError, TypeError, binascii.Error, UnicodeDecodeError):
-                page, token_context, token_status = 1, None, None
+        page, token_context, token_status = _decode_page_token(raw_token)
         limit = params.page_size or 100
         if limit < 1:
             limit = 100

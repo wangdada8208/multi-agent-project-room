@@ -52,10 +52,11 @@ from app.a2a import dialogue_loop
 from app.a2a import routes as task_routes
 from app.a2a import task_manager as tm
 from app.a2a.client import A2AClient
-from app.a2a.discovery import AgentDiscovery
+from app.a2a.discovery import AgentDiscovery, _card_skills
 from app.a2a.models import A2ATask
 from app.a2a.server import TaskServiceTaskStore
 from app.a2a.task_service import TaskService, sanitize_payload
+from app.a2a.task_store import _VALID_TOKEN_STATUSES, _decode_page_token
 from app.a2a.url_policy import SSRFValidationError, validate_agent_card_url
 from app.auth import rate_limit_proxy
 from app.models.agent_card import AgentCardRecord
@@ -345,6 +346,49 @@ def _token(payload) -> str:
     return base64.urlsafe_b64encode(json.dumps(payload).encode()).decode()
 
 
+_JSON_CONTAINER_OR_SCALAR = st.one_of(
+    st.integers(),
+    st.floats(allow_nan=False, allow_infinity=False),
+    st.booleans(),
+    st.lists(st.integers(), max_size=3),
+    st.dictionaries(st.text(alphabet="ab", max_size=2), st.integers(), max_size=2),
+)
+_JSON_BAD_VALUE = st.one_of(_JSON_CONTAINER_OR_SCALAR, st.none())
+_JSON_BAD_FILTER_VALUE = _JSON_CONTAINER_OR_SCALAR
+
+
+@hyp_settings(**HYP)
+@given(page=st.one_of(
+    st.text(max_size=30),
+    st.floats(allow_nan=False, allow_infinity=False),
+    st.booleans(),
+    st.none(),
+    st.integers().filter(lambda value: value < 1 or value > 1_000_000),
+))
+def test_task_store_token_rejects_bad_page_shapes_property(page):
+    assert _decode_page_token(_token({"page": page})) == (1, None, None)
+
+
+@hyp_settings(**HYP)
+@given(bad_filter=_JSON_BAD_FILTER_VALUE)
+def test_task_store_token_rejects_bad_filter_shapes_property(bad_filter):
+    payload = {"page": 2, "context_id": bad_filter, "status": "working"}
+    assert _decode_page_token(_token(payload)) == (1, None, None)
+    payload = {"page": 2, "context_id": "ctx", "status": bad_filter}
+    assert _decode_page_token(_token(payload)) == (1, None, None)
+
+
+@hyp_settings(**HYP)
+@given(
+    page=st.integers(min_value=1, max_value=1_000_000),
+    context=st.one_of(st.none(), st.text(alphabet="abcXYZ_-", max_size=30)),
+    status=st.one_of(st.none(), st.sampled_from(sorted(_VALID_TOKEN_STATUSES))),
+)
+def test_task_store_token_round_trip_property(page, context, status):
+    payload = {"page": page, "context_id": context, "status": status}
+    assert _decode_page_token(_token(payload)) == (page, context, status)
+
+
 async def _seed_tasks(db, count=3, prefix="w146"):
     tasks = []
     for _ in range(count):
@@ -449,6 +493,33 @@ class _FakeCardResponse:
 
     def json(self):
         return self._payload
+
+
+@hyp_settings(**HYP)
+@given(payload=st.one_of(
+    st.lists(st.integers(), max_size=4),
+    st.text(max_size=30),
+    st.integers(),
+    st.none(),
+    st.booleans(),
+))
+def test_discovery_non_object_card_property(payload):
+    assert _card_skills(payload) == []
+
+
+@hyp_settings(**HYP)
+@given(skills=st.one_of(
+    st.lists(st.text(max_size=8), max_size=4),
+    st.text(max_size=30),
+    st.integers(),
+    st.none(),
+))
+def test_discovery_card_skills_shape_property(skills):
+    extracted = _card_skills({"skills": skills})
+    if isinstance(skills, list):
+        assert extracted == skills
+    else:
+        assert extracted == []
 
 
 @pytest.mark.asyncio

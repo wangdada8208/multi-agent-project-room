@@ -16,6 +16,12 @@ from app.a2a.url_policy import (
 logger = logging.getLogger(__name__)
 
 
+def _card_skills(card_data) -> list:
+    """Return the storable skills list from a probed card, or empty."""
+    skills = card_data.get("skills", []) if isinstance(card_data, dict) else []
+    return skills if isinstance(skills, list) else []
+
+
 class AgentDiscovery:
     """Agent registration and discovery service."""
 
@@ -42,9 +48,7 @@ class AgentDiscovery:
         # A hostile/buggy agent card may answer 200 with a JSON array or
         # scalar; only an object card can carry skills, and only a list
         # shape is storable in the JSON column.
-        skills = card_data.get("skills", []) if isinstance(card_data, dict) else []
-        if not isinstance(skills, list):
-            skills = []
+        skills = _card_skills(card_data)
 
         async with async_session() as db:
             if agent_user_id is not None:
