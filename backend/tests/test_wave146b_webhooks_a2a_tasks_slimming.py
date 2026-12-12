@@ -40,6 +40,7 @@ import json
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 
 import pytest
 from hypothesis import HealthCheck, given, settings as hyp_settings, strategies as st
@@ -269,9 +270,26 @@ def test_url_policy_percent_encoded_path_still_accepted():
 # ── Trusted-proxy / rate-limit bucket normalization ─────────────────────
 
 
-def test_rate_limit_bucket_unwraps_ipv4_mapped(monkeypatch):
-    assert rate_limit_proxy._rate_limit_bucket_key("::ffff:10.1.2.3") == \
-        rate_limit_proxy._rate_limit_bucket_key("10.1.2.3") == "10.1.2.3"
+def test_client_ip_bucket_unwraps_ipv4_mapped(monkeypatch):
+    monkeypatch.setattr(
+        rate_limit_proxy, "_effective_trusted_proxies", lambda: ["10.0.0.0/8"]
+    )
+
+    def request_for(xff):
+        return SimpleNamespace(
+            client=SimpleNamespace(host="10.0.0.1"),
+            headers={"X-Forwarded-For": xff},
+        )
+
+    assert rate_limit_proxy._client_ip(request_for("10.1.2.3")) == "10.1.2.3"
+    assert rate_limit_proxy._client_ip(request_for("::ffff:10.1.2.3")) == "10.1.2.3"
+    direct = SimpleNamespace(client=SimpleNamespace(host="::ffff:10.1.2.3"), headers={})
+    assert rate_limit_proxy._client_ip(direct) == "10.1.2.3"
+    # The generic literal canonicalizer keeps its older family-preserving
+    # contract; only the client-identity layer collapses the mapped spelling.
+    assert rate_limit_proxy._rate_limit_bucket_key("::ffff:10.1.2.3") == (
+        "::ffff:10.1.2.3"
+    )
 
 
 def test_trusted_proxy_unwraps_ipv4_mapped(monkeypatch):
@@ -303,8 +321,14 @@ def test_trusted_proxy_ipv4_mapped_property(monkeypatch, second, third, fourth):
     mapped = f"::ffff:{plain}"
     assert rate_limit_proxy._is_trusted_proxy(plain) is True
     assert rate_limit_proxy._is_trusted_proxy(mapped) is True
-    assert rate_limit_proxy._rate_limit_bucket_key(plain) == \
-        rate_limit_proxy._rate_limit_bucket_key(mapped)
+    def request_for(xff):
+        return SimpleNamespace(
+            client=SimpleNamespace(host="10.0.0.1"),
+            headers={"X-Forwarded-For": xff},
+        )
+
+    assert rate_limit_proxy._client_ip(request_for(plain)) == \
+        rate_limit_proxy._client_ip(request_for(mapped)) == plain
 
 
 # ── Task list cursor + service boundary clamps ──────────────────────────

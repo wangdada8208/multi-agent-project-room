@@ -93,14 +93,25 @@ def _canonical_ip_literal(host: str) -> str:
 
 
 def _rate_limit_bucket_key(host: str) -> str:
-    """Return a bounded, canonical rate-limit bucket key for a client hop."""
+    """Return a bounded, canonical literal key for one forwarded hop.
+
+    This helper intentionally preserves the canonical IP family spelling; the
+    client-identity layer below performs the IPv4-mapped collapse so raw
+    literal canonicalization keeps its established contract.
+    """
     try:
-        canonical = _canonical_ip_literal(host)
-        parsed = _unmapped_ip(canonical)
-        return str(parsed) if parsed is not None else canonical
+        return _canonical_ip_literal(host)
     except ValueError:
         digest = hashlib.sha256(host.encode("utf-8", "surrogatepass")).hexdigest()[:32]
         return f"xff:{digest}"
+
+
+def _unmapped_ipv4_host(host: str) -> str:
+    """Return the plain IPv4 spelling for an IPv4-mapped host, else unchanged."""
+    parsed = _unmapped_ip(host)
+    if parsed is not None and parsed.version == 4:
+        return str(parsed)
+    return host
 
 
 def _client_ip(request: Request) -> str:
@@ -111,11 +122,15 @@ def _client_ip(request: Request) -> str:
     actually observed.  Reading the leftmost entry instead would let any client
     prepend a forged address of its choosing.
     """
-    client_host = request.client.host if request.client else "unknown"
+    client_host = _unmapped_ipv4_host(request.client.host if request.client else "unknown")
     forwarded = request.headers.get("X-Forwarded-For")
     if not forwarded or not _is_trusted_proxy(client_host):
         return _rate_limit_bucket_key(client_host)
-    hops = [hop.strip() for hop in forwarded.split(",") if hop.strip()]
+    hops = [
+        _unmapped_ipv4_host(hop.strip())
+        for hop in forwarded.split(",")
+        if hop.strip()
+    ]
     if not hops:
         return _rate_limit_bucket_key(client_host)
     for hop in reversed(hops):
