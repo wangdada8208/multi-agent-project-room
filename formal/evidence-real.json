@@ -29989,6 +29989,790 @@
       "path": "frontend/src/components/PeekDrawer.tsx",
       "meaning": "W142A model83 boundary for space peek key ignores composing and ime confirm keycodes (frontend/src/components/PeekDrawer.tsx:19)",
       "found": true
+    },
+    {
+      "id": "m84.invites.consume-increment",
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "W144A model84 boundary for capacity consumption increments use_count by exactly one (backend/app/api/invites.py:65)",
+      "found": true
+    },
+    {
+      "id": "m84.invites.consume-legacy-used-at",
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "W144A model84 boundary for legacy used_at is stamped only when still empty via coalesce (backend/app/api/invites.py:68)",
+      "found": true
+    },
+    {
+      "id": "m84.invites.consume-legacy-address",
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "W144A model84 boundary for legacy redeemed_by_address is stamped only when still empty via coalesce (backend/app/api/invites.py:70)",
+      "found": true
+    },
+    {
+      "id": "m84.invites.consume-multiuse-branch",
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "W144A model84 boundary for multi-use invites bypass the legacy used_at single-use guard (backend/app/api/invites.py:81)",
+      "found": true
+    },
+    {
+      "id": "m84.invites.consume-used-count-branch",
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "W144A model84 boundary for already-counted invites bypass the legacy used_at guard (backend/app/api/invites.py:82)",
+      "found": true
+    },
+    {
+      "id": "m84.invites.consume-used-at-none",
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "W144A model84 boundary for counter-less legacy invites require an empty used_at (backend/app/api/invites.py:83)",
+      "found": true
+    },
+    {
+      "id": "m84.invites.consume-capacity",
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "W144A model84 boundary for capacity requires use_count below max_uses (backend/app/api/invites.py:79)",
+      "found": true
+    },
+    {
+      "id": "m84.invites.consume-revoked-none",
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "W144A model84 boundary for revoked invites cannot consume capacity (backend/app/api/invites.py:85)",
+      "found": true
+    },
+    {
+      "id": "m84.invites.consume-expiry",
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "W144A model84 boundary for expired invites cannot consume capacity (backend/app/api/invites.py:86)",
+      "found": true
+    },
+    {
+      "id": "m84.invites.consume-pg-room-lock",
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "W144A model84 boundary for the room seat-lifecycle lock is taken only on PostgreSQL with a room id (backend/app/api/invites.py:89)",
+      "found": true
+    },
+    {
+      "id": "m84.invites.consume-room-active",
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "W144A model84 boundary for the room lock source requires an active room (backend/app/api/invites.py:92)",
+      "found": true
+    },
+    {
+      "id": "m84.invites.consume-room-lock-cte",
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "W144A model84 boundary for the room lock is materialized as a named CTE (backend/app/api/invites.py:94)",
+      "found": true
+    },
+    {
+      "id": "m84.invites.consume-room-lock-exists",
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "W144A model84 boundary for capacity consumption is gated on the room lock existence (backend/app/api/invites.py:96)",
+      "found": true
+    },
+    {
+      "id": "m84.invites.revoke-owner-lock",
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "W144A model84 boundary for invite revocation requires the owner role under update locks (backend/app/api/invites.py:115)",
+      "found": true
+    },
+    {
+      "id": "m84.invites.revoke-populate-existing",
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "W144A model84 boundary for invite revocation re-reads the locked row bypassing the identity map (backend/app/api/invites.py:126)",
+      "found": true
+    },
+    {
+      "id": "m84.invites.revoke-room-mismatch",
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "W144A model84 boundary for a missing or cross-room invite is refused on revocation (backend/app/api/invites.py:128)",
+      "found": true
+    },
+    {
+      "id": "m84.invites.revoke-consumed-single",
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "W144A model84 boundary for a consumed single-use invite cannot be revoked (backend/app/api/invites.py:137)",
+      "found": true
+    },
+    {
+      "id": "m84.invites.revoke-cascade",
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "W144A model84 boundary for revocation cascades pending redemptions to revoked in one update (backend/app/api/invites.py:148)",
+      "found": true
+    },
+    {
+      "id": "m84.invites.approve-scopes-within",
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "W144A model84 boundary for approved scopes must stay within proposed scopes at approval time (backend/app/api/invites.py:356)",
+      "found": true
+    },
+    {
+      "id": "m84.invites.approve-dead-redeemer",
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "W144A model84 boundary for approval refuses a dead human redeemer before burning capacity (backend/app/api/invites.py:362)",
+      "found": true
+    },
+    {
+      "id": "m84.invites.grant-seat-savepoint",
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "path": "backend/app/api/invites_identity.py",
+      "meaning": "W144A model84 boundary for agent creation uses a savepoint so a lost username race cannot roll back capacity (backend/app/api/invites_identity.py:58)",
+      "found": true
+    },
+    {
+      "id": "m84.invites.grant-seat-display-clean",
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "path": "backend/app/api/invites_identity.py",
+      "meaning": "W144A model84 boundary for agent display names are normalized through the visible-name boundary (backend/app/api/invites_identity.py:37)",
+      "found": true
+    },
+    {
+      "id": "m84.invites.agent-register-replay",
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "path": "backend/app/api/invites_agent.py",
+      "meaning": "W144A model84 boundary for a lost registration race replays the winner redemption instead of a 500 (backend/app/api/invites_agent.py:177)",
+      "found": true
+    },
+    {
+      "id": "m84.invites.accept-expiry-guard",
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "W144A model84 boundary for the accept path re-checks invite expiry at the exact boundary (backend/app/api/invites.py:457)",
+      "found": true
+    },
+    {
+      "id": "m84.permtext.username-invisible",
+      "model": "wave144a-backend-permissions-text-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "W144A model84 boundary for invite usernames with invisible identity characters are refused (backend/app/api/permissions.py:52)",
+      "found": true
+    },
+    {
+      "id": "m84.permtext.username-trim",
+      "model": "wave144a-backend-permissions-text-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "W144A model84 boundary for invite usernames are trimmed after the invisible-character refusal (backend/app/api/permissions.py:54)",
+      "found": true
+    },
+    {
+      "id": "m84.permtext.username-blank",
+      "model": "wave144a-backend-permissions-text-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "W144A model84 boundary for a whitespace-only invite username is refused (backend/app/api/permissions.py:56)",
+      "found": true
+    },
+    {
+      "id": "m84.permtext.confirm-generation-pin",
+      "model": "wave144a-backend-permissions-text-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "W144A model84 boundary for revocation confirmation is pinned to the stored generation (backend/app/api/permissions.py:166)",
+      "found": true
+    },
+    {
+      "id": "m84.permtext.confirm-group-pin",
+      "model": "wave144a-backend-permissions-text-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "W144A model84 boundary for revocation confirmation is pinned to the stored XMTP group (backend/app/api/permissions.py:167)",
+      "found": true
+    },
+    {
+      "id": "m84.permtext.confirm-address-pin",
+      "model": "wave144a-backend-permissions-text-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "W144A model84 boundary for revocation confirmation is pinned to the stored target address (backend/app/api/permissions.py:168)",
+      "found": true
+    },
+    {
+      "id": "m84.permtext.confirm-idempotent",
+      "model": "wave144a-backend-permissions-text-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "W144A model84 boundary for confirming an already-revoked intent is idempotent (backend/app/api/permissions.py:171)",
+      "found": true
+    },
+    {
+      "id": "m84.permtext.invite-ambiguous-409",
+      "model": "wave144a-backend-permissions-text-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "W144A model84 boundary for an ambiguous username match is refused instead of inviting a guessed account (backend/app/api/permissions.py:195)",
+      "found": true
+    },
+    {
+      "id": "m84.permtext.invite-already-member",
+      "model": "wave144a-backend-permissions-text-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "W144A model84 boundary for inviting an existing member is refused with 409 (backend/app/api/permissions.py:203)",
+      "found": true
+    },
+    {
+      "id": "m84.permtext.invite-revoking-block",
+      "model": "wave144a-backend-permissions-text-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "W144A model84 boundary for inviting a member still under revocation review is refused (backend/app/api/permissions.py:204)",
+      "found": true
+    },
+    {
+      "id": "m84.permtext.remove-savepoint",
+      "model": "wave144a-backend-permissions-text-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "W144A model84 boundary for each seat retirement runs in its own savepoint during member removal (backend/app/api/permissions.py:300)",
+      "found": true
+    },
+    {
+      "id": "m84.permtext.remove-member-intent",
+      "model": "wave144a-backend-permissions-text-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "W144A model84 boundary for a member-row revocation intent is still created for humans and directly bound addresses (backend/app/api/permissions.py:314)",
+      "found": true
+    },
+    {
+      "id": "m84.permtext.remove-seat-intents-read",
+      "model": "wave144a-backend-permissions-text-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "W144A model84 boundary for seat revocation intents are re-read after the per-seat savepoint loop (backend/app/api/permissions.py:327)",
+      "found": true
+    },
+    {
+      "id": "m84.permtext.bind-viewer-role",
+      "model": "wave144a-backend-permissions-text-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "W144A model84 boundary for address binding requires at least viewer membership inside the room lock (backend/app/api/permissions.py:363)",
+      "found": true
+    },
+    {
+      "id": "m84.permtext.text-blank-set",
+      "model": "wave144a-backend-permissions-text-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "W144A model84 boundary for the visually blank character set is enumerated at the text boundary (backend/app/core/text.py:12)",
+      "found": true
+    },
+    {
+      "id": "m84.permtext.text-none-none",
+      "model": "wave144a-backend-permissions-text-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "W144A model84 boundary for a missing display name normalizes to None (backend/app/core/text.py:23)",
+      "found": true
+    },
+    {
+      "id": "m84.permtext.text-blank-to-space",
+      "model": "wave144a-backend-permissions-text-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "W144A model84 boundary for visually blank characters become spaces during name normalization (backend/app/core/text.py:25)",
+      "found": true
+    },
+    {
+      "id": "m84.permtext.text-printable-joiner",
+      "model": "wave144a-backend-permissions-text-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "W144A model84 boundary for non-printable characters become spaces except meaningful joiners (backend/app/core/text.py:27)",
+      "found": true
+    },
+    {
+      "id": "m84.permtext.text-collapse",
+      "model": "wave144a-backend-permissions-text-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "W144A model84 boundary for normalized names collapse whitespace runs to single spaces (backend/app/core/text.py:30)",
+      "found": true
+    },
+    {
+      "id": "m84.permtext.text-nothing-visible",
+      "model": "wave144a-backend-permissions-text-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "W144A model84 boundary for a name with nothing visible remaining is rejected as None (backend/app/core/text.py:31)",
+      "found": true
+    },
+    {
+      "id": "m84.permtext.text-invisible-nonprintable",
+      "model": "wave144a-backend-permissions-text-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "W144A model84 boundary for identity validation flags non-printable non-space characters (backend/app/core/text.py:46)",
+      "found": true
+    },
+    {
+      "id": "m84.permtext.text-invisible-cf-cc",
+      "model": "wave144a-backend-permissions-text-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "W144A model84 boundary for identity validation flags Cf and Cc characters except meaningful joiners (backend/app/core/text.py:48)",
+      "found": true
+    },
+    {
+      "id": "m84.rooms.deactivate-locked-get",
+      "model": "wave144a-backend-rooms-share-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W144A model84 boundary for room deactivation loads the room locked and fresh from the identity map (backend/app/api/rooms.py:426)",
+      "found": true
+    },
+    {
+      "id": "m84.rooms.deactivate-owner-only",
+      "model": "wave144a-backend-rooms-share-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W144A model84 boundary for only the room owner may deactivate a room (backend/app/api/rooms.py:430)",
+      "found": true
+    },
+    {
+      "id": "m84.rooms.deactivate-inactive",
+      "model": "wave144a-backend-rooms-share-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W144A model84 boundary for an inactive room deactivation returns the shared 404 (backend/app/api/rooms.py:432)",
+      "found": true
+    },
+    {
+      "id": "m84.rooms.share-xmtp-refused",
+      "model": "wave144a-backend-rooms-share-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W144A model84 boundary for encrypted rooms refuse read-only share link creation (backend/app/api/rooms.py:463)",
+      "found": true
+    },
+    {
+      "id": "m84.rooms.share-token-secret",
+      "model": "wave144a-backend-rooms-share-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W144A model84 boundary for share tokens are generated from the secrets module (backend/app/api/rooms.py:467)",
+      "found": true
+    },
+    {
+      "id": "m84.rooms.share-expiry-window",
+      "model": "wave144a-backend-rooms-share-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W144A model84 boundary for share expiry is bounded by the validated expires_hours window (backend/app/api/rooms.py:469)",
+      "found": true
+    },
+    {
+      "id": "m84.rooms.shared-outerjoin-user",
+      "model": "wave144a-backend-rooms-share-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W144A model84 boundary for the shared read loads the token creator in the same outer-join query (backend/app/api/rooms.py:503)",
+      "found": true
+    },
+    {
+      "id": "m84.rooms.shared-outerjoin-perm",
+      "model": "wave144a-backend-rooms-share-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W144A model84 boundary for the shared read joins the creator permission in the same query (backend/app/api/rooms.py:507)",
+      "found": true
+    },
+    {
+      "id": "m84.rooms.shared-outerjoin-room",
+      "model": "wave144a-backend-rooms-share-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W144A model84 boundary for the shared read loads the room in the same outer-join query (backend/app/api/rooms.py:511)",
+      "found": true
+    },
+    {
+      "id": "m84.rooms.shared-expiry-where",
+      "model": "wave144a-backend-rooms-share-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W144A model84 boundary for the shared read filters expired tokens inside the boundary query (backend/app/api/rooms.py:514)",
+      "found": true
+    },
+    {
+      "id": "m84.rooms.shared-missing-404",
+      "model": "wave144a-backend-rooms-share-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W144A model84 boundary for a missing or expired share token reads as 404 (backend/app/api/rooms.py:518)",
+      "found": true
+    },
+    {
+      "id": "m84.rooms.shared-creator-guard",
+      "model": "wave144a-backend-rooms-share-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W144A model84 boundary for a share link dies when its creator is inactive or no longer privileged (backend/app/api/rooms.py:520)",
+      "found": true
+    },
+    {
+      "id": "m84.rooms.shared-room-guard",
+      "model": "wave144a-backend-rooms-share-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W144A model84 boundary for a share link for a missing or inactive room reads as 404 (backend/app/api/rooms.py:432)",
+      "found": true
+    },
+    {
+      "id": "m84.rooms.shared-xmtp-empty",
+      "model": "wave144a-backend-rooms-share-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W144A model84 boundary for encrypted rooms return no Hub messages through a share link (backend/app/api/rooms.py:526)",
+      "found": true
+    },
+    {
+      "id": "m84.rooms.revoke-all-bulk",
+      "model": "wave144a-backend-rooms-share-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W144A model84 boundary for revoking all share tokens is one bulk DELETE statement (backend/app/api/rooms.py:569)",
+      "found": true
+    },
+    {
+      "id": "m84.rooms.revoke-all-count",
+      "model": "wave144a-backend-rooms-share-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W144A model84 boundary for bulk share revocation reports the deleted rowcount (backend/app/api/rooms.py:574)",
+      "found": true
+    },
+    {
+      "id": "m84.rooms.binding-conflict-code",
+      "model": "wave144a-backend-rooms-share-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W144A model84 boundary for binding conflicts carry a stable machine-readable code (backend/app/api/rooms.py:586)",
+      "found": true
+    },
+    {
+      "id": "m84.rooms.binding-is-null-claim",
+      "model": "wave144a-backend-rooms-share-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W144A model84 boundary for the first XMTP binding is claimed only while the group id is still null (backend/app/api/rooms.py:618)",
+      "found": true
+    },
+    {
+      "id": "m84.rooms.binding-winner-rowcount",
+      "model": "wave144a-backend-rooms-share-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W144A model84 boundary for a binding claim is judged by the single-row rowcount (backend/app/api/rooms.py:623)",
+      "found": true
+    },
+    {
+      "id": "m84.rooms.binding-same-group-idempotent",
+      "model": "wave144a-backend-rooms-share-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W144A model84 boundary for re-binding the same XMTP group is idempotent after a lost claim race (backend/app/api/rooms.py:640)",
+      "found": true
+    },
+    {
+      "id": "m84.frontend.apierror-record-object",
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "path": "frontend/src/lib/apiError.ts",
+      "meaning": "W144A model84 boundary for non-object error payloads decode to an empty record (frontend/src/lib/apiError.ts:11)",
+      "found": true
+    },
+    {
+      "id": "m84.frontend.apierror-reason-precedence",
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "path": "frontend/src/lib/apiError.ts",
+      "meaning": "W144A model84 boundary for local error detail prefers reason then detail then error (frontend/src/lib/apiError.ts:17)",
+      "found": true
+    },
+    {
+      "id": "m84.frontend.apierror-fallback-slice",
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "path": "frontend/src/lib/apiError.ts",
+      "meaning": "W144A model84 boundary for local error text falls back and is capped at two hundred characters (frontend/src/lib/apiError.ts:18)",
+      "found": true
+    },
+    {
+      "id": "m84.frontend.apierror-code-fallback",
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "path": "frontend/src/lib/apiError.ts",
+      "meaning": "W144A model84 boundary for api errors fall back to a synthesized HTTP status code (frontend/src/lib/apiError.ts:30)",
+      "found": true
+    },
+    {
+      "id": "m84.frontend.apierror-message-fallback",
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "path": "frontend/src/lib/apiError.ts",
+      "meaning": "W144A model84 boundary for api errors fall back to status text when the payload has no message (frontend/src/lib/apiError.ts:31)",
+      "found": true
+    },
+    {
+      "id": "m84.frontend.inboxmap-skip-empty",
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "path": "frontend/src/lib/roomIdentity.ts",
+      "meaning": "W144A model84 boundary for inbox address mapping skips members without an inbox id (frontend/src/lib/roomIdentity.ts:24)",
+      "found": true
+    },
+    {
+      "id": "m84.frontend.inboxmap-eth-only",
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "path": "frontend/src/lib/roomIdentity.ts",
+      "meaning": "W144A model84 boundary for inbox address mapping accepts only Ethereum address identifiers (frontend/src/lib/roomIdentity.ts:27)",
+      "found": true
+    },
+    {
+      "id": "m84.frontend.inboxmap-lowercase",
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "path": "frontend/src/lib/roomIdentity.ts",
+      "meaning": "W144A model84 boundary for inbox addresses are stored lowercased (frontend/src/lib/roomIdentity.ts:28)",
+      "found": true
+    },
+    {
+      "id": "m84.frontend.sender-self-human",
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "path": "frontend/src/lib/roomIdentity.ts",
+      "meaning": "W144A model84 boundary for the local sender resolves to the human self identity (frontend/src/lib/roomIdentity.ts:49)",
+      "found": true
+    },
+    {
+      "id": "m84.frontend.sender-removed-seat-skip",
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "path": "frontend/src/lib/roomIdentity.ts",
+      "meaning": "W144A model84 boundary for sender resolution prefers a seat that was not removed (frontend/src/lib/roomIdentity.ts:59)",
+      "found": true
+    },
+    {
+      "id": "m84.frontend.sender-collaborator-mask",
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "path": "frontend/src/lib/roomIdentity.ts",
+      "meaning": "W144A model84 boundary for unknown addressed senders are masked to a shortened collaborator label (frontend/src/lib/roomIdentity.ts:72)",
+      "found": true
+    },
+    {
+      "id": "m84.frontend.tier-claude-local",
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "path": "frontend/src/lib/seatIdentity.ts",
+      "meaning": "W144A model84 boundary for the claude-code kind maps to the local-cli trust tier (frontend/src/lib/seatIdentity.ts:8)",
+      "found": true
+    },
+    {
+      "id": "m84.frontend.tier-webhook-custom",
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "path": "frontend/src/lib/seatIdentity.ts",
+      "meaning": "W144A model84 boundary for the webhook kind maps to the custom-webhook trust tier (frontend/src/lib/seatIdentity.ts:15)",
+      "found": true
+    },
+    {
+      "id": "m84.frontend.tier-unknown-fallback",
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "path": "frontend/src/lib/seatIdentity.ts",
+      "meaning": "W144A model84 boundary for unknown agent kinds fall back to the custom-webhook trust tier (frontend/src/lib/seatIdentity.ts:19)",
+      "found": true
+    },
+    {
+      "id": "m84.frontend.tier-label-cloud",
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "path": "frontend/src/lib/seatIdentity.ts",
+      "meaning": "W144A model84 boundary for the cloud-api tier label is the cloud interface label (frontend/src/lib/seatIdentity.ts:24)",
+      "found": true
+    },
+    {
+      "id": "m84.frontend.theme-stored-whitelist",
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "path": "frontend/src/lib/theme.ts",
+      "meaning": "W144A model84 boundary for stored theme values outside the whitelist fall back to system (frontend/src/lib/theme.ts:17)",
+      "found": true
+    },
+    {
+      "id": "m84.frontend.theme-storage-unavailable",
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "path": "frontend/src/lib/theme.ts",
+      "meaning": "W144A model84 boundary for unavailable theme storage reports the unavailable variant (frontend/src/lib/theme.ts:21)",
+      "found": true
+    },
+    {
+      "id": "m84.frontend.theme-fallback-preferred",
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "path": "frontend/src/lib/theme.ts",
+      "meaning": "W144A model84 boundary for a preferred fallback theme wins over storage reads (frontend/src/lib/theme.ts:29)",
+      "found": true
+    },
+    {
+      "id": "m84.frontend.theme-storage-other-key",
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "path": "frontend/src/lib/theme.ts",
+      "meaning": "W144A model84 boundary for storage events for other keys are ignored (frontend/src/lib/theme.ts:45)",
+      "found": true
+    },
+    {
+      "id": "m84.frontend.workstate-count-guard",
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "path": "frontend/src/lib/seatWorkStates.ts",
+      "meaning": "W144A model84 boundary for work-state summary counts must be non-negative integers (frontend/src/lib/seatWorkStates.ts:32)",
+      "found": true
+    },
+    {
+      "id": "m84.frontend.workstate-summary-invalid",
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "path": "frontend/src/lib/seatWorkStates.ts",
+      "meaning": "W144A model84 boundary for a non-record work-state summary payload is refused (frontend/src/lib/seatWorkStates.ts:39)",
+      "found": true
+    },
+    {
+      "id": "m84.frontend.workstate-not-ok-empty",
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "path": "frontend/src/lib/seatWorkStates.ts",
+      "meaning": "W144A model84 boundary for a failed summary fetch degrades to the empty summary (frontend/src/lib/seatWorkStates.ts:71)",
+      "found": true
+    },
+    {
+      "id": "m84.member.hubhttp-max-bytes",
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "W144A model84 boundary for hub responses are capped at one mebibyte (workers/xmtp-member/src/hubHttp.ts:2)",
+      "found": true
+    },
+    {
+      "id": "m84.member.hubhttp-timeout",
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "W144A model84 boundary for hub requests time out at fifteen seconds (workers/xmtp-member/src/hubHttp.ts:3)",
+      "found": true
+    },
+    {
+      "id": "m84.member.hubhttp-error-name",
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "W144A model84 boundary for oversized hub responses raise the dedicated error type (workers/xmtp-member/src/hubHttp.ts:8)",
+      "found": true
+    },
+    {
+      "id": "m84.member.hubhttp-safe-timeout",
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "W144A model84 boundary for invalid hub timeouts fall back to the default timeout (workers/xmtp-member/src/hubHttp.ts:13)",
+      "found": true
+    },
+    {
+      "id": "m84.member.hubhttp-safe-maxbytes",
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "W144A model84 boundary for hub response byte caps are clamped to the maximum (workers/xmtp-member/src/hubHttp.ts:19)",
+      "found": true
+    },
+    {
+      "id": "m84.member.hubhttp-redirect-error",
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "W144A model84 boundary for hub requests refuse redirects (workers/xmtp-member/src/hubHttp.ts:31)",
+      "found": true
+    },
+    {
+      "id": "m84.member.hubhttp-declared-length",
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "W144A model84 boundary for a declared content length above the cap cancels the body immediately (workers/xmtp-member/src/hubHttp.ts:37)",
+      "found": true
+    },
+    {
+      "id": "m84.member.hubhttp-streamed-total",
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "W144A model84 boundary for streamed hub bodies are cancelled once the cap is exceeded (workers/xmtp-member/src/hubHttp.ts:51)",
+      "found": true
+    },
+    {
+      "id": "m84.member.hubhttp-release-lock",
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "W144A model84 boundary for bounded body readers always release their lock (workers/xmtp-member/src/hubHttp.ts:61)",
+      "found": true
+    },
+    {
+      "id": "m84.member.hubclient-lease-ms",
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "path": "workers/xmtp-member/src/helper/hubClient.ts",
+      "meaning": "W144A model84 boundary for seat leases last forty-five seconds (workers/xmtp-member/src/helper/hubClient.ts:28)",
+      "found": true
+    },
+    {
+      "id": "m84.member.hubclient-revoked-terminal",
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "path": "workers/xmtp-member/src/helper/hubClient.ts",
+      "meaning": "W144A model84 boundary for a revoked seat lease can never leave the revoked state (workers/xmtp-member/src/helper/hubClient.ts:41)",
+      "found": true
+    },
+    {
+      "id": "m84.member.hubclient-verify-window",
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "path": "workers/xmtp-member/src/helper/hubClient.ts",
+      "meaning": "W144A model84 boundary for lease verification rejects future or stale verification times (workers/xmtp-member/src/helper/hubClient.ts:59)",
+      "found": true
+    },
+    {
+      "id": "m84.member.hubclient-not-paired",
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "path": "workers/xmtp-member/src/helper/hubClient.ts",
+      "meaning": "W144A model84 boundary for authed hub calls without a helper token fail before any request (workers/xmtp-member/src/helper/hubClient.ts:228)",
+      "found": true
+    },
+    {
+      "id": "m84.member.hubclient-network-masked",
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "path": "workers/xmtp-member/src/helper/hubClient.ts",
+      "meaning": "W144A model84 boundary for network failures are masked as status zero hub errors (workers/xmtp-member/src/helper/hubClient.ts:240)",
+      "found": true
+    },
+    {
+      "id": "m84.member.hubclient-204",
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "path": "workers/xmtp-member/src/helper/hubClient.ts",
+      "meaning": "W144A model84 boundary for empty hub responses decode as undefined (workers/xmtp-member/src/helper/hubClient.ts:251)",
+      "found": true
+    },
+    {
+      "id": "m84.member.scancache-ttl-default",
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "path": "workers/xmtp-member/src/helper/agentScanCache.ts",
+      "meaning": "W144A model84 boundary for agent scans are cached for five minutes by default (workers/xmtp-member/src/helper/agentScanCache.ts:3)",
+      "found": true
+    },
+    {
+      "id": "m84.member.scancache-ttl-invalid",
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "path": "workers/xmtp-member/src/helper/agentScanCache.ts",
+      "meaning": "W144A model84 boundary for invalid agent scan TTLs are refused (workers/xmtp-member/src/helper/agentScanCache.ts:45)",
+      "found": true
+    },
+    {
+      "id": "m84.member.scancache-clone",
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "path": "workers/xmtp-member/src/helper/agentScanCache.ts",
+      "meaning": "W144A model84 boundary for cached agent rows are cloned per item on the way out (workers/xmtp-member/src/helper/agentScanCache.ts:40)",
+      "found": true
+    },
+    {
+      "id": "m84.member.scancache-fresh-hit",
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "path": "workers/xmtp-member/src/helper/agentScanCache.ts",
+      "meaning": "W144A model84 boundary for fresh cache snapshots are served without rescanning (workers/xmtp-member/src/helper/agentScanCache.ts:106)",
+      "found": true
+    },
+    {
+      "id": "m84.member.scancache-invalidate",
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "path": "workers/xmtp-member/src/helper/agentScanCache.ts",
+      "meaning": "W144A model84 boundary for invalidation bumps the scan generation so stale scans cannot publish (workers/xmtp-member/src/helper/agentScanCache.ts:114)",
+      "found": true
+    },
+    {
+      "id": "m84.member.pairing-label-codepoints",
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "path": "workers/xmtp-member/src/helper/pairingInstall.ts",
+      "meaning": "W144A model84 boundary for device labels are capped at twenty-four unicode code points (workers/xmtp-member/src/helper/pairingInstall.ts:33)",
+      "found": true
+    },
+    {
+      "id": "m84.member.pairing-label-controls",
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "path": "workers/xmtp-member/src/helper/pairingInstall.ts",
+      "meaning": "W144A model84 boundary for device labels with control characters are refused (workers/xmtp-member/src/helper/pairingInstall.ts:34)",
+      "found": true
+    },
+    {
+      "id": "m84.member.pairing-symlink-skip",
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "path": "workers/xmtp-member/src/helper/pairingInstall.ts",
+      "meaning": "W144A model84 boundary for symlinked install artifacts are skipped (workers/xmtp-member/src/helper/pairingInstall.ts:76)",
+      "found": true
+    },
+    {
+      "id": "m84.member.knownagents-octet-guard",
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "W144A model84 boundary for gateway IPv4 octets above 255 are refused (workers/xmtp-member/src/helper/knownAgents.ts:230)",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -63875,6 +64659,1014 @@
       "status": "proved",
       "states_explored": 42,
       "transitions_explored": 21,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "invariant": "W144A invite concurrency boundary for capacity consumption increments use_count by exactly one: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "invariant": "W144A invite concurrency boundary for legacy used_at is stamped only when still empty via coalesce: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "invariant": "W144A invite concurrency boundary for legacy redeemed_by_address is stamped only when still empty via coalesce: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "invariant": "W144A invite concurrency boundary for multi-use invites bypass the legacy used_at single-use guard: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "invariant": "W144A invite concurrency boundary for already-counted invites bypass the legacy used_at guard: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "invariant": "W144A invite concurrency boundary for counter-less legacy invites require an empty used_at: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "invariant": "W144A invite concurrency boundary for capacity requires use_count below max_uses: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "invariant": "W144A invite concurrency boundary for revoked invites cannot consume capacity: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "invariant": "W144A invite concurrency boundary for expired invites cannot consume capacity: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "invariant": "W144A invite concurrency boundary for the room seat-lifecycle lock is taken only on PostgreSQL with a room id: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "invariant": "W144A invite concurrency boundary for the room lock source requires an active room: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "invariant": "W144A invite concurrency boundary for the room lock is materialized as a named CTE: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "invariant": "W144A invite concurrency boundary for capacity consumption is gated on the room lock existence: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "invariant": "W144A invite concurrency boundary for invite revocation requires the owner role under update locks: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "invariant": "W144A invite concurrency boundary for invite revocation re-reads the locked row bypassing the identity map: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "invariant": "W144A invite concurrency boundary for a missing or cross-room invite is refused on revocation: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "invariant": "W144A invite concurrency boundary for a consumed single-use invite cannot be revoked: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "invariant": "W144A invite concurrency boundary for revocation cascades pending redemptions to revoked in one update: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "invariant": "W144A invite concurrency boundary for approved scopes must stay within proposed scopes at approval time: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "invariant": "W144A invite concurrency boundary for approval refuses a dead human redeemer before burning capacity: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "invariant": "W144A invite concurrency boundary for agent creation uses a savepoint so a lost username race cannot roll back capacity: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "invariant": "W144A invite concurrency boundary for agent display names are normalized through the visible-name boundary: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "invariant": "W144A invite concurrency boundary for a lost registration race replays the winner redemption instead of a 500: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-invites-concurrency-boundary",
+      "invariant": "W144A invite concurrency boundary for the accept path re-checks invite expiry at the exact boundary: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-permissions-text-boundary",
+      "invariant": "W144A permission and text boundary for invite usernames with invisible identity characters are refused: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-permissions-text-boundary",
+      "invariant": "W144A permission and text boundary for invite usernames are trimmed after the invisible-character refusal: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-permissions-text-boundary",
+      "invariant": "W144A permission and text boundary for a whitespace-only invite username is refused: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-permissions-text-boundary",
+      "invariant": "W144A permission and text boundary for revocation confirmation is pinned to the stored generation: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-permissions-text-boundary",
+      "invariant": "W144A permission and text boundary for revocation confirmation is pinned to the stored XMTP group: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-permissions-text-boundary",
+      "invariant": "W144A permission and text boundary for revocation confirmation is pinned to the stored target address: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-permissions-text-boundary",
+      "invariant": "W144A permission and text boundary for confirming an already-revoked intent is idempotent: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-permissions-text-boundary",
+      "invariant": "W144A permission and text boundary for an ambiguous username match is refused instead of inviting a guessed account: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-permissions-text-boundary",
+      "invariant": "W144A permission and text boundary for inviting an existing member is refused with 409: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-permissions-text-boundary",
+      "invariant": "W144A permission and text boundary for inviting a member still under revocation review is refused: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-permissions-text-boundary",
+      "invariant": "W144A permission and text boundary for each seat retirement runs in its own savepoint during member removal: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-permissions-text-boundary",
+      "invariant": "W144A permission and text boundary for a member-row revocation intent is still created for humans and directly bound addresses: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-permissions-text-boundary",
+      "invariant": "W144A permission and text boundary for seat revocation intents are re-read after the per-seat savepoint loop: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-permissions-text-boundary",
+      "invariant": "W144A permission and text boundary for address binding requires at least viewer membership inside the room lock: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-permissions-text-boundary",
+      "invariant": "W144A permission and text boundary for the visually blank character set is enumerated at the text boundary: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-permissions-text-boundary",
+      "invariant": "W144A permission and text boundary for a missing display name normalizes to None: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-permissions-text-boundary",
+      "invariant": "W144A permission and text boundary for visually blank characters become spaces during name normalization: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-permissions-text-boundary",
+      "invariant": "W144A permission and text boundary for non-printable characters become spaces except meaningful joiners: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-permissions-text-boundary",
+      "invariant": "W144A permission and text boundary for normalized names collapse whitespace runs to single spaces: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-permissions-text-boundary",
+      "invariant": "W144A permission and text boundary for a name with nothing visible remaining is rejected as None: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-permissions-text-boundary",
+      "invariant": "W144A permission and text boundary for identity validation flags non-printable non-space characters: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-permissions-text-boundary",
+      "invariant": "W144A permission and text boundary for identity validation flags Cf and Cc characters except meaningful joiners: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-rooms-share-boundary",
+      "invariant": "W144A room share and binding boundary for room deactivation loads the room locked and fresh from the identity map: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-rooms-share-boundary",
+      "invariant": "W144A room share and binding boundary for only the room owner may deactivate a room: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-rooms-share-boundary",
+      "invariant": "W144A room share and binding boundary for an inactive room deactivation returns the shared 404: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-rooms-share-boundary",
+      "invariant": "W144A room share and binding boundary for encrypted rooms refuse read-only share link creation: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-rooms-share-boundary",
+      "invariant": "W144A room share and binding boundary for share tokens are generated from the secrets module: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-rooms-share-boundary",
+      "invariant": "W144A room share and binding boundary for share expiry is bounded by the validated expires_hours window: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-rooms-share-boundary",
+      "invariant": "W144A room share and binding boundary for the shared read loads the token creator in the same outer-join query: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-rooms-share-boundary",
+      "invariant": "W144A room share and binding boundary for the shared read joins the creator permission in the same query: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-rooms-share-boundary",
+      "invariant": "W144A room share and binding boundary for the shared read loads the room in the same outer-join query: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-rooms-share-boundary",
+      "invariant": "W144A room share and binding boundary for the shared read filters expired tokens inside the boundary query: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-rooms-share-boundary",
+      "invariant": "W144A room share and binding boundary for a missing or expired share token reads as 404: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-rooms-share-boundary",
+      "invariant": "W144A room share and binding boundary for a share link dies when its creator is inactive or no longer privileged: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-rooms-share-boundary",
+      "invariant": "W144A room share and binding boundary for a share link for a missing or inactive room reads as 404: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-rooms-share-boundary",
+      "invariant": "W144A room share and binding boundary for encrypted rooms return no Hub messages through a share link: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-rooms-share-boundary",
+      "invariant": "W144A room share and binding boundary for revoking all share tokens is one bulk DELETE statement: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-rooms-share-boundary",
+      "invariant": "W144A room share and binding boundary for bulk share revocation reports the deleted rowcount: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-rooms-share-boundary",
+      "invariant": "W144A room share and binding boundary for binding conflicts carry a stable machine-readable code: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-rooms-share-boundary",
+      "invariant": "W144A room share and binding boundary for the first XMTP binding is claimed only while the group id is still null: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-rooms-share-boundary",
+      "invariant": "W144A room share and binding boundary for a binding claim is judged by the single-row rowcount: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-backend-rooms-share-boundary",
+      "invariant": "W144A room share and binding boundary for re-binding the same XMTP group is idempotent after a lost claim race: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "invariant": "W144A frozen frontend core boundary for non-object error payloads decode to an empty record: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "invariant": "W144A frozen frontend core boundary for local error detail prefers reason then detail then error: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "invariant": "W144A frozen frontend core boundary for local error text falls back and is capped at two hundred characters: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "invariant": "W144A frozen frontend core boundary for api errors fall back to a synthesized HTTP status code: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "invariant": "W144A frozen frontend core boundary for api errors fall back to status text when the payload has no message: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "invariant": "W144A frozen frontend core boundary for inbox address mapping skips members without an inbox id: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "invariant": "W144A frozen frontend core boundary for inbox address mapping accepts only Ethereum address identifiers: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "invariant": "W144A frozen frontend core boundary for inbox addresses are stored lowercased: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "invariant": "W144A frozen frontend core boundary for the local sender resolves to the human self identity: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "invariant": "W144A frozen frontend core boundary for sender resolution prefers a seat that was not removed: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "invariant": "W144A frozen frontend core boundary for unknown addressed senders are masked to a shortened collaborator label: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "invariant": "W144A frozen frontend core boundary for the claude-code kind maps to the local-cli trust tier: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "invariant": "W144A frozen frontend core boundary for the webhook kind maps to the custom-webhook trust tier: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "invariant": "W144A frozen frontend core boundary for unknown agent kinds fall back to the custom-webhook trust tier: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "invariant": "W144A frozen frontend core boundary for the cloud-api tier label is the cloud interface label: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "invariant": "W144A frozen frontend core boundary for stored theme values outside the whitelist fall back to system: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "invariant": "W144A frozen frontend core boundary for unavailable theme storage reports the unavailable variant: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "invariant": "W144A frozen frontend core boundary for a preferred fallback theme wins over storage reads: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "invariant": "W144A frozen frontend core boundary for storage events for other keys are ignored: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "invariant": "W144A frozen frontend core boundary for work-state summary counts must be non-negative integers: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "invariant": "W144A frozen frontend core boundary for a non-record work-state summary payload is refused: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-frontend-frozen-core-boundary",
+      "invariant": "W144A frozen frontend core boundary for a failed summary fetch degrades to the empty summary: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 22,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "invariant": "W144A member hub and discovery boundary for hub responses are capped at one mebibyte: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "invariant": "W144A member hub and discovery boundary for hub requests time out at fifteen seconds: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "invariant": "W144A member hub and discovery boundary for oversized hub responses raise the dedicated error type: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "invariant": "W144A member hub and discovery boundary for invalid hub timeouts fall back to the default timeout: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "invariant": "W144A member hub and discovery boundary for hub response byte caps are clamped to the maximum: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "invariant": "W144A member hub and discovery boundary for hub requests refuse redirects: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "invariant": "W144A member hub and discovery boundary for a declared content length above the cap cancels the body immediately: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "invariant": "W144A member hub and discovery boundary for streamed hub bodies are cancelled once the cap is exceeded: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "invariant": "W144A member hub and discovery boundary for bounded body readers always release their lock: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "invariant": "W144A member hub and discovery boundary for seat leases last forty-five seconds: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "invariant": "W144A member hub and discovery boundary for a revoked seat lease can never leave the revoked state: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "invariant": "W144A member hub and discovery boundary for lease verification rejects future or stale verification times: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "invariant": "W144A member hub and discovery boundary for authed hub calls without a helper token fail before any request: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "invariant": "W144A member hub and discovery boundary for network failures are masked as status zero hub errors: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "invariant": "W144A member hub and discovery boundary for empty hub responses decode as undefined: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "invariant": "W144A member hub and discovery boundary for agent scans are cached for five minutes by default: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "invariant": "W144A member hub and discovery boundary for invalid agent scan TTLs are refused: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "invariant": "W144A member hub and discovery boundary for cached agent rows are cloned per item on the way out: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "invariant": "W144A member hub and discovery boundary for fresh cache snapshots are served without rescanning: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "invariant": "W144A member hub and discovery boundary for invalidation bumps the scan generation so stale scans cannot publish: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "invariant": "W144A member hub and discovery boundary for device labels are capped at twenty-four unicode code points: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "invariant": "W144A member hub and discovery boundary for device labels with control characters are refused: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "invariant": "W144A member hub and discovery boundary for symlinked install artifacts are skipped: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave144a-member143d-hub-discovery-boundary",
+      "invariant": "W144A member hub and discovery boundary for gateway IPv4 octets above 255 are refused: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 24,
       "max_depth": 1,
       "expected": "proved"
     }
