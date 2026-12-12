@@ -34,6 +34,9 @@ _TASK_STATE_TO_STATUS = {
     TaskState.TASK_STATE_INPUT_REQUIRED: "input_required",
 }
 
+# Internal statuses a list page token may legitimately carry back.
+_VALID_TOKEN_STATUSES = frozenset(_TASK_STATE_TO_STATUS.values()) | {"queued"}
+
 
 # ── TaskStore implementation ───────────────────────────
 
@@ -135,10 +138,21 @@ class TaskServiceTaskStore(TaskStore):
                 decoded = json.loads(
                     base64.urlsafe_b64decode(raw_token.encode()).decode()
                 )
-                page = int(decoded["page"])
+                # The token is client-supplied JSON: only a dict with a real
+                # int page and str/None filters is honored. Forged shapes
+                # (float/str pages, int context/status, huge pages) reset to
+                # page 1 instead of reaching SQL with wrong-typed binds.
+                if not isinstance(decoded, dict):
+                    raise ValueError
+                raw_page = decoded["page"]
+                if type(raw_page) is not int or not 1 <= raw_page <= 1_000_000:
+                    raise ValueError
+                page = raw_page
                 token_context = decoded.get("context_id")
                 token_status = decoded.get("status")
-                if page < 1:
+                if token_context is not None and type(token_context) is not str:
+                    raise ValueError
+                if token_status is not None and token_status not in _VALID_TOKEN_STATUSES:
                     raise ValueError
             except (ValueError, KeyError, TypeError, binascii.Error, UnicodeDecodeError):
                 page, token_context, token_status = 1, None, None
@@ -153,20 +167,17 @@ class TaskServiceTaskStore(TaskStore):
             status_filter = token_status
         context_filter = params.context_id or token_context or None
         async with _session() as session:
-            # Page at the requested limit; probe one extra row via a raw
-            # offset read so has_more is exact without shifting offsets.
-            db_tasks = await _server_module().TaskService.list_tasks(
-                session, page=page, limit=limit,
+            # Fetch one row past the page in the same read: the extra row
+            # proves has_more exactly, replacing the former second probe
+            # query on every full page.
+            fetched = await _server_module().TaskService.list_tasks(
+                session, page=page, limit=limit + 1,
                 status=status_filter, context_id=context_filter,
+                offset=(page - 1) * limit,
             )
-            has_more = False
-            if len(db_tasks) == limit:
-                nxt = await _server_module().TaskService.list_tasks(
-                    session, page=page + 1, limit=1,
-                    status=status_filter, context_id=context_filter,
-                )
-                has_more = len(nxt) > 0
-            page_tasks = db_tasks
+            nxt = fetched[limit:]
+            has_more = len(nxt) > 0
+            page_tasks = fetched[:limit]
             sdk_tasks = [self._to_sdk_task(t) for t in page_tasks]
             resp = ListTasksResponse()
             resp.tasks.extend(sdk_tasks)

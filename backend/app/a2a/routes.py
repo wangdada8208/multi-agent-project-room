@@ -42,8 +42,11 @@ async def _get_accessible_task(
         await require_role(room.id, current_user, db, min_role="viewer")
     except PermissionDenied:
         raise HTTPException(status_code=403, detail="No access to task room") from None
-    await tm.expire_stale_tasks(room_id=room.id)
-    task = await tm.get_task(task_id, expire=False)
+    expired = await tm.expire_stale_tasks(room_id=room.id)
+    # The first read is reused unless this sweep actually expired the task;
+    # refetching unconditionally cost one SELECT on every task/event read.
+    if task_id in expired.get("task_ids", []):
+        task = await tm.get_task(task_id, expire=False)
     return task, room
 
 

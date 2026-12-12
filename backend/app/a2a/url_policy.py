@@ -217,6 +217,13 @@ def validate_agent_card_url(card_url: str) -> ValidatedTarget:
     if not card_url:
         raise SSRFValidationError("Card URL cannot be empty")
 
+    # Reject embedded whitespace/control characters: urlsplit silently
+    # strips tabs/newlines (mutating the host/path a downstream client would
+    # see) and a raw space later makes httpx raise InvalidURL instead of the
+    # policy error. Percent-encoded forms remain accepted.
+    if any(ord(ch) <= 0x20 or ord(ch) == 0x7F for ch in card_url):
+        raise SSRFValidationError("Card URL contains whitespace or control characters")
+
     # Reject non-http(s) schemes immediately
     if not (card_url.startswith("http://") or card_url.startswith("https://")):
         raise SSRFValidationError("Scheme must be http or https")

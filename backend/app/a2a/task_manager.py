@@ -59,8 +59,7 @@ async def submit_task(
 
     # Route to remote agent if requested
     if route_remote and target_agent and target_agent != "local":
-        agents = await AgentDiscovery.list_available()
-        target = next((a for a in agents if a["name"] == target_agent), None)
+        target = await AgentDiscovery.find_by_name(target_agent)
         if not target or not target.get("url"):
             error = f"Target agent '{target_agent}' is unavailable"
             return await fail_task(tid, error)
@@ -258,7 +257,7 @@ async def cancel_task(task_id: str) -> dict:
 
 async def expire_stale_tasks(timeout_seconds: int | None = None, room_id: str | None = None) -> dict:
     """Mark submitted/working tasks as failed after the configured timeout."""
-    timeout = timeout_seconds or settings.a2a_task_timeout_seconds
+    timeout = settings.a2a_task_timeout_seconds if timeout_seconds is None else timeout_seconds
     async with async_session() as db:
         expired = await TaskService.expire_stale_tasks(db, timeout, room_id=room_id)
         await db.commit()

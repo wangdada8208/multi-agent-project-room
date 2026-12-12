@@ -38,30 +38,55 @@ def _effective_trusted_proxies() -> list[str]:
     return [proxy for proxy in configured if proxy not in _DEFAULT_PRIVATE_NETWORKS]
 
 
+def _unmapped_ip(value: str) -> ipaddress.IPv4Address | ipaddress.IPv6Address | None:
+    """Parse an IP literal, unwrapping IPv4-mapped IPv6 forms (::ffff:a.b.c.d).
+
+    Dual-stack peers and X-Forwarded-For hops spell the same IPv4 client two
+    ways; without unwrapping, the mapped form misses IPv4 trusted-proxy
+    networks (collapsing every client behind the proxy into one bucket) and
+    the same client splits across two rate-limit buckets.
+    """
+    try:
+        parsed = ipaddress.ip_address(value)
+    except ValueError:
+        return None
+    if isinstance(parsed, ipaddress.IPv6Address) and parsed.ipv4_mapped is not None:
+        return parsed.ipv4_mapped
+    return parsed
+
+
 def _is_trusted_proxy(client_host: str) -> bool:
     trusted = _effective_trusted_proxies()
     if client_host in trusted:
         return True
-    try:
-        host_ip = ipaddress.ip_address(client_host)
-    except ValueError:
+    host_ip = _unmapped_ip(client_host)
+    if host_ip is None:
         return False
     for proxy in trusted:
         try:
             if "/" in proxy:
-                if host_ip in ipaddress.ip_network(proxy, strict=False):
+                network = ipaddress.ip_network(proxy, strict=False)
+                if host_ip.version == network.version and host_ip in network:
                     return True
-            elif host_ip == ipaddress.ip_address(proxy):
-                return True
+            else:
+                proxy_ip = _unmapped_ip(proxy)
+                if proxy_ip is not None and host_ip == proxy_ip:
+                    return True
         except ValueError:
             continue
     return False
 
 
+def _canonical_ip_literal(host: str) -> str:
+    return str(ipaddress.ip_address(host))
+
+
 def _rate_limit_bucket_key(host: str) -> str:
     """Return a bounded, canonical rate-limit bucket key for a client hop."""
     try:
-        return str(ipaddress.ip_address(host))
+        canonical = _canonical_ip_literal(host)
+        parsed = _unmapped_ip(canonical)
+        return str(parsed) if parsed is not None else canonical
     except ValueError:
         digest = hashlib.sha256(host.encode("utf-8", "surrogatepass")).hexdigest()[:32]
         return f"xff:{digest}"
