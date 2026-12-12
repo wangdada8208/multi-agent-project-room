@@ -52,10 +52,7 @@ async def _send_to_agent(agent_name: str, prompt: str) -> str:
     try:
         from app.a2a.client import A2AClient
         client = A2AClient(target["url"])
-        try:
-            result = await client.send_task(prompt, return_immediately=False)
-        finally:
-            await client.close()
+        result = await client.send_task(prompt, return_immediately=False)
         if not result or result.get("status") == "failed":
             return f"[{agent_name}] 无法连接或任务失败，尚未取得回复。"
         if result.get("status") == "canceled":
