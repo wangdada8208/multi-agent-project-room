@@ -13,8 +13,10 @@ import {
 import { activityEventId, ledgerEntryStatus, queryLocalActivity, verifyLedgerCheckpoint, type ActivityStatus } from "./activity.ts";
 import type { Connector } from "./connectors/types.ts";
 import { findConnector } from "./connectors/registry.ts";
+import { normalizeScope } from "./canonical.ts";
+import { isDateRange } from "./envelope.ts";
 import type { ConsentQueue, PendingConsent } from "./consentQueue.ts";
-import { buildGrant, signGrant } from "./grant.ts";
+import { buildGrant, isValidGrantAudience, signGrant } from "./grant.ts";
 import type { InboxEntry } from "./inbox.ts";
 import { buildLedgerEntry, readLedger, verifyLedger, type LedgerAnchor, type LedgerEntry, type LedgerKind } from "./ledger.ts";
 import { checkLocalRequest, OWNER_HEADER } from "./localGuard.ts";
@@ -27,6 +29,7 @@ import { scoreboard, type ScoreboardItem } from "./scoreboard.ts";
 import { writeJsonSecure } from "./secureFile.ts";
 import type { TaskRecord } from "./taskStore.ts";
 import { TriggerStore, validateAndCheckTrigger, type TriggerState } from "./triggers.ts";
+import { hasUnicodeControlText, strictIsoTimestampMs } from "./textBoundary.ts";
 
 export interface OwnerConsoleDeps {
   selfAddress: string;
@@ -74,6 +77,52 @@ const MAX_BODY = 16 * 1024;
 const MAX_CONNECTIONS = 64;
 const HEADERS_TIMEOUT_MS = 2_000;
 const REQUEST_TIMEOUT_MS = 10_000;
+
+function plainRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value && typeof value === "object" && !Array.isArray(value));
+}
+
+function connectRequestIdentity(body: unknown): { appId: string; scope: string } | null {
+  if (!plainRecord(body) || !isValidGrantAudience(body.app_id) || typeof body.scope !== "string") return null;
+  const scope = normalizeScope(body.scope);
+  if (scope.length === 0 || scope.length > 64 || hasUnicodeControlText(scope)) return null;
+  return { appId: body.app_id.toLowerCase(), scope };
+}
+
+function validConnectPurpose(value: unknown): boolean {
+  return value === undefined || (
+    typeof value === "string" &&
+    value.length <= 280 &&
+    !hasUnicodeControlText(value, { allowJoiners: true })
+  );
+}
+
+function validConnectConstraints(scope: string, value: unknown): boolean {
+  if (!isDateRange(value)) return false;
+  const keys = Object.keys(value).sort();
+  if (scope !== "email.receipt") return keys.length === 2 && keys[0] === "date_from" && keys[1] === "date_to";
+  const query = Reflect.get(value, "query");
+  return (
+    keys.length === 3 &&
+    keys[0] === "date_from" &&
+    keys[1] === "date_to" &&
+    keys[2] === "query" &&
+    typeof query === "string" &&
+    query.length > 0 &&
+    query.length <= 200 &&
+    !hasUnicodeControlText(query, { allowJoiners: true })
+  );
+}
+
+function connectApproveInput(body: unknown):
+  | { ok: true; appId: string; scope: string }
+  | { ok: false; reason: "invalid_connect_request" | "invalid_constraints" } {
+  const record = plainRecord(body) ? body : null;
+  const identity = connectRequestIdentity(body);
+  if (!identity || !validConnectPurpose(record?.purpose)) return { ok: false, reason: "invalid_connect_request" };
+  if (!validConnectConstraints(identity.scope, record?.constraints)) return { ok: false, reason: "invalid_constraints" };
+  return { ok: true, ...identity };
+}
 
 function parseContentLength(value: string): number | null {
   const trimmed = value.trim();
@@ -420,18 +469,22 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
           return;
         }
         const body = await readJson(req);
-        if (!validConnectRedirect(body.redirect_uri)) {
+        if (!validConnectRedirect(body?.redirect_uri)) {
           sendJson(res, 400, { ok: false, reason: "invalid_redirect" });
           return;
         }
-        const appId = String(body.app_id || "unknown-app");
-        const scope = String(body.scope || "");
-        const connector = findConnector(deps.connectors || [], scope);
+        const input = connectApproveInput(body);
+        if (!input.ok) {
+          sendJson(res, 400, { ok: false, reason: input.reason });
+          return;
+        }
+        const connector = findConnector(deps.connectors || [], input.scope);
         if (!connector || !deps.privateKey) {
           sendJson(res, 400, { ok: false, reason: "no_connector" });
           return;
         }
-        const payload = await connector.fetch(scope, body.constraints);
+        const payload = await connector.fetch(input.scope, body.constraints);
+        const { appId, scope } = input;
         const grant = buildGrant({
           owner: deps.selfAddress,
           audience: appId,
@@ -462,19 +515,22 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
       }
       if (method === "POST" && url.pathname === "/api/connect/deny") {
         const body = await readJson(req);
-        if (!validConnectRedirect(body.redirect_uri)) {
+        const identity = connectRequestIdentity(body);
+        if (!validConnectRedirect(body?.redirect_uri)) {
           sendJson(res, 400, { ok: false, reason: "invalid_redirect" });
           return;
         }
-        const appId = String(body.app_id || "unknown-app");
-        const scope = String(body.scope || "");
+        if (!identity) {
+          sendJson(res, 400, { ok: false, reason: "invalid_connect_request" });
+          return;
+        }
         if (deps.appendLedger) {
           await deps.appendLedger(
             buildLedgerEntry({
               now: new Date(),
               kind: "consent_denied",
-              peer: appId,
-              scope,
+              peer: identity.appId,
+              scope: identity.scope,
               reason: "user_denied",
             })
           );
@@ -669,7 +725,7 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
         let limit: number | undefined;
         if (rawLimit !== null) {
           limit = Number.parseInt(rawLimit, 10);
-          if (!Number.isInteger(limit) || limit < 0 || limit > 5000) {
+          if (!/^\d{1,4}$/.test(rawLimit) || !Number.isInteger(limit) || limit < 0 || limit > 5000) {
             sendJson(res, 400, { ok: false, reason: "invalid_limit" });
             return;
           }
@@ -682,10 +738,19 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
         const since = url.searchParams.get("since") ?? undefined;
         const until = url.searchParams.get("until") ?? undefined;
         for (const [name, v] of [["since", since], ["until", until]] as const) {
-          if (v !== undefined && !Number.isFinite(Date.parse(v))) {
+          if (v !== undefined && (v.length === 0 || v.length > 64 || hasUnicodeControlText(v) || strictIsoTimestampMs(v) === null)) {
             sendJson(res, 400, { ok: false, reason: `invalid_${name}` });
             return;
           }
+        }
+        if (since !== undefined && until !== undefined && (strictIsoTimestampMs(since) as number) > (strictIsoTimestampMs(until) as number)) {
+          sendJson(res, 400, { ok: false, reason: "invalid_time_range" });
+          return;
+        }
+        const actor = url.searchParams.get("actor") ?? undefined;
+        if (actor !== undefined && (actor.length === 0 || actor.length > 128 || hasUnicodeControlText(actor))) {
+          sendJson(res, 400, { ok: false, reason: "invalid_actor" });
+          return;
         }
         const entries = await readLedger(deps.ledgerFile);
         // M5：本地签名锚点——验签通过才参与校验；相对锚点的截断/改写主动检出。
@@ -697,7 +762,7 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
           { ...(anchor ? { anchoredCheckpoint: anchor } : {}), baseSigner: deps.selfAddress }
         );
         const result = queryLocalActivity(entries, {
-          actor: url.searchParams.get("actor") ?? undefined,
+          actor,
           kind: splitParam("kind") as LedgerKind[] | undefined,
           status: splitParam("status") as ActivityStatus[] | undefined,
           since,

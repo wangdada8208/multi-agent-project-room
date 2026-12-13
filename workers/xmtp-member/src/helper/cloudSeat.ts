@@ -15,8 +15,10 @@
  * 任何返回值/错误都不带令牌、签名或响应原文。
  */
 import { explicitRevocation } from "../pairingCredentials.ts";
+import { strictIsoTimestampMs } from "../textBoundary.ts";
 import { hubRequestInit, readJsonResponseBounded } from "../hubHttp.ts";
 import { createSeatLease, SEAT_POLL_INTERVAL_MS, type LeaseState } from "./hubClient.ts";
+import { SEAT_ID_RE } from "./seats.ts";
 
 export type CloudSeatState = "active" | "paused" | "removed" | "unknown";
 
@@ -42,6 +44,19 @@ export interface CloudSeatClientOptions {
 }
 
 const REQUEST_TIMEOUT_MS = 15_000;
+const PRINTABLE_ASCII_RE = /^[\x21-\x7E]+$/;
+
+function validAgentTokenText(value: unknown): value is string {
+  return typeof value === "string" && value.length <= 2048 && PRINTABLE_ASCII_RE.test(value);
+}
+
+function validSeatTimestamp(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    value.length <= 64 &&
+    strictIsoTimestampMs(value) !== null
+  );
+}
 
 interface ApiResult {
   status: number;
@@ -78,6 +93,9 @@ async function callSeatApi(
 export async function checkCloudSeat(
   options: CloudSeatClientOptions & { seatId: string; agentToken: string; renewToken?: boolean }
 ): Promise<CloudSeatCheck> {
+  if (!SEAT_ID_RE.test(options.seatId) || !validAgentTokenText(options.agentToken)) {
+    throw new Error("invalid_cloud_seat_input");
+  }
   const base = options.hubOrigin.replace(/\/+$/, "");
   const fetchImpl = options.fetchImpl ?? fetch;
   const timeoutMs = options.timeoutMs ?? REQUEST_TIMEOUT_MS;
@@ -107,8 +125,8 @@ export async function checkCloudSeat(
   const body = res.body as Record<string, unknown>;
   if (body.seat_id !== options.seatId ||
       (body.group_status !== "pending" && body.group_status !== "added" && body.group_status !== "removed") ||
-      (body.paused_at != null && typeof body.paused_at !== "string") ||
-      (body.removed_at != null && typeof body.removed_at !== "string")) {
+      (body.paused_at != null && !validSeatTimestamp(body.paused_at)) ||
+      (body.removed_at != null && !validSeatTimestamp(body.removed_at))) {
     return fail("unknown", res.status);
   }
   const pausedAt = typeof body.paused_at === "string" ? body.paused_at : null;
@@ -137,7 +155,7 @@ export async function checkCloudSeat(
       renew.body && typeof renew.body === "object"
         ? (renew.body as Record<string, unknown>).agent_token
         : null;
-    if (renew.status === 200 && typeof tok === "string" && tok) {
+    if (renew.status === 200 && validAgentTokenText(tok)) {
       agentToken = tok;
       tokenRenewed = true;
     }

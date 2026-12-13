@@ -1,11 +1,10 @@
-import { isDateRange } from "../envelope.ts";
+import { isDateRange, MAX_BUSY_SLOTS } from "../envelope.ts";
 import { closeResponseBody, readJsonResponseBounded } from "../hubHttp.ts";
 import { loadGoogleAccessToken } from "./googleCredential.ts";
 import { connectorFetchInit, normalizeConnectorTimeoutMs } from "./http.ts";
 import type { Connector, DateRange, FreeBusyPayload } from "./types.ts";
 
 const CALENDAR_RESPONSE_MAX_BYTES = 1024 * 1024;
-const MAX_BUSY_SLOTS = 1024;
 
 export interface GoogleCalendarConnectorOptions {
   credentialPath: string;

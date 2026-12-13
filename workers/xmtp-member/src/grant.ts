@@ -3,6 +3,7 @@ import { verifyMessage } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { canonicalStringify, normalizeScope } from "./canonical.ts";
 import { isAddress, isDateRange, type DateRange, type Grant } from "./envelope.ts";
+import { hasUnicodeControlText } from "./textBoundary.ts";
 
 export const GRANT_TTL_MS = 10 * 60 * 1000;
 
@@ -32,6 +33,18 @@ export function buildGrant(input: {
   payload: unknown;
   now: Date;
 }): Grant {
+  const owner = typeof input.owner === "string" ? input.owner.toLowerCase() : "";
+  const audience = typeof input.audience === "string" ? input.audience.toLowerCase() : "";
+  const scope = typeof input.scope === "string" ? normalizeScope(input.scope) : "";
+  if (
+    !isAddress(owner) ||
+    !isValidAudience(audience) ||
+    !isBoundedGrantText(input.requestId, 64) ||
+    !isBoundedGrantText(scope, 64) ||
+    !(isDateRange(input.constraints) || isEmptyRange(input.constraints))
+  ) {
+    throw new Error("invalid_grant_input");
+  }
   return {
     grant_id: randomUUID(),
     owner: input.owner.toLowerCase(),
@@ -142,13 +155,17 @@ function isValidAudience(value: unknown): value is string {
   return typeof value === "string" && (isAddress(value) || /^[a-zA-Z0-9_.-]{1,64}$/.test(value));
 }
 
+export function isValidGrantAudience(value: unknown): value is string {
+  return isValidAudience(value);
+}
+
 function isEmptyRange(value: any): boolean {
   // 写动作的批准没有时间范围语义，统一用空对占位；数据披露仍是真实 DateRange。
   return !!value && typeof value === "object" && value.date_from === "" && value.date_to === "";
 }
 
 function isBoundedGrantText(value: unknown, max: number): value is string {
-  return typeof value === "string" && value.length > 0 && value.length <= max && !/[\x00-\x1F\x7F]/.test(value);
+  return typeof value === "string" && value.length > 0 && value.length <= max && !/[\x00-\x1F\x7F]/.test(value) && !hasUnicodeControlText(value);
 }
 
 const GRANT_TIMESTAMP_RE = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?Z$/;
