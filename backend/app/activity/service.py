@@ -466,8 +466,9 @@ async def _ingest_one_checkpoint(
 ) -> bool:
     """Insert one verified checkpoint honoring stream ownership & monotonicity.
 
-    Batch callers pass a preloaded ``state`` (one query per referenced
-    ``(room, stream)``) so ownership/max/same-seq checks are dict lookups;
+    Batch callers pass a preloaded ``state`` (one bounded query for all
+    referenced ``(room, stream)`` pairs) so ownership/max/same-seq checks are
+    dict lookups;
     standalone callers keep the original three reads.
     """
     if state is not None:
