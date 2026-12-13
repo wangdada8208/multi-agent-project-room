@@ -28,6 +28,7 @@ from sqlalchemy import select, func
 
 from app.core.database import async_session
 from app.core.json_boundary import json_depth_exceeded, json_text_has_forbidden_escape
+from app.core.pagination import is_canonical_integer_text
 from app.config import get_settings
 from app.core.security import (
     consume_ws_ticket,
@@ -122,6 +123,10 @@ def _frame_type_is_valid(msg_type) -> bool:
     # (list/dict) crash set-membership tests with TypeError and tear the
     # socket down; other non-strings were silently swallowed.
     return isinstance(msg_type, str) and bool(msg_type)
+
+
+def _protocol_version_is_exactly_one(value: object) -> bool:
+    return type(value) is int and value == 1
 
 
 async def _load_live_actor_state(db, room_id: str, user_id: str, user_type: str, is_agent_channel: bool, claims):
@@ -559,6 +564,8 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
 
     # Cursor is scoped to this authorized room, never UUID/time or another room.
     try:
+        if not is_canonical_integer_text(message_cursor):
+            raise ValueError()
         initial_cursor = int(message_cursor)
         if initial_cursor < 0 or initial_cursor > 2**63 - 1:
             raise ValueError()
@@ -666,7 +673,7 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
                 continue
             if msg_type in {"task_ack", "task_lease", "task_progress", "task_cancel_ack", "task_resume"}:
                 try:
-                    if not is_agent_channel or raw.get("v", 1) != 1:
+                    if not is_agent_channel or not _protocol_version_is_exactly_one(raw.get("v", 1)):
                         raise ds.DeliveryDenied()
                     try:
                         current_claims = decode_access_token(token)
@@ -818,10 +825,12 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
                             AgentTaskDelivery.task_id == str(task_id)
                         ))).scalar_one_or_none()
                         try:
+                            if "v" in raw and not _protocol_version_is_exactly_one(raw.get("v")):
+                                raise ds.DeliveryDenied()
                             if delivery is not None:
                                 message = await ds.finish(db, authenticated_user_id, connection_id, raw, content, message_kind)
                             else:
-                                if raw.get("v") == 1:
+                                if "v" in raw:
                                     raise ds.DeliveryDenied()
                                 message = await ds.finish_legacy(db, authenticated_user_id, str(task_id), target_room, content, message_kind)
                             completed_task = await db.get(A2ATask, str(task_id), populate_existing=True)

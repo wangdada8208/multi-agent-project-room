@@ -343,6 +343,10 @@ async def revoke_email_otp(
     _fallback_cooldowns.pop(cd_key, None)
 
 
+def _otp_code_is_canonical(code: object) -> bool:
+    return isinstance(code, str) and len(code) == 6 and all("0" <= char <= "9" for char in code)
+
+
 async def verify_and_consume_email_otp(
     normalized_email: str,
     code: str,
@@ -350,6 +354,8 @@ async def verify_and_consume_email_otp(
     settings: Settings,
 ) -> None:
     """Verify and atomically consume a 6-digit OTP, enforcing max attempt limits."""
+    if not _otp_code_is_canonical(code):
+        raise HTTPException(status_code=400, detail="请输入 6 位数字验证码")
     code_clean = (code or "").strip()
     if not _OTP_CODE_RE.fullmatch(code_clean):
         raise HTTPException(status_code=400, detail="请输入 6 位数字验证码")
