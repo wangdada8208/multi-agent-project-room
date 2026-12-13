@@ -40,6 +40,7 @@ from a2a.server.jsonrpc_models import JSONRPCError
 from a2a.server.request_handlers.response_helpers import build_error_response
 from a2a.utils import error_handlers as a2a_error_handlers
 from app.core.json_boundary import json_depth_exceeded, json_text_has_forbidden_escape
+from app.core.pagination import is_canonical_integer_text
 from app.core.security import decode_access_token, validate_session_claims
 from app.models.user import User
 from app.models.room import Room
@@ -93,6 +94,12 @@ PAGE_SIZE = 100
 # Idempotency keys are stored and compared verbatim; never truncated. The
 # allowed alphabet keeps them safe as log/SQL values and portable across clients.
 IDEMPOTENCY_KEY_RE = re.compile(r"^[A-Za-z0-9_.:-]{1,128}$")
+
+
+def _idempotency_key_is_exact(value: object) -> bool:
+    return isinstance(value, str) and IDEMPOTENCY_KEY_RE.fullmatch(value) is not None
+
+
 STREAM_SECONDS = 60.0
 POLL_SECONDS = 0.25
 IDLE_MAX_SECONDS = 2.0
@@ -406,11 +413,15 @@ class SQLRequestHandler(DefaultRequestHandler):
                 std_msg_id = getattr(params.message, 'message_id', None) or getattr(params.message, 'messageId', None)
                 if not std_msg_id and isinstance(params.message, dict):
                     std_msg_id = params.message.get('message_id') or params.message.get('messageId')
-                if std_msg_id and str(std_msg_id).strip():
+                if std_msg_id:
                     client_msg_id = str(std_msg_id).strip()
+                    if not client_msg_id or client_msg_id != str(std_msg_id):
+                        raise HTTPException(400, 'Invalid idempotency key format')
 
             if client_msg_id and not IDEMPOTENCY_KEY_RE.match(client_msg_id):
                 # Never silently truncate or normalize: reject and let the client fix it.
+                raise HTTPException(400, 'Invalid idempotency key format')
+            if client_msg_id and not _idempotency_key_is_exact(client_msg_id):
                 raise HTTPException(400, 'Invalid idempotency key format')
 
             is_new_task = True
@@ -616,6 +627,8 @@ class SQLRequestHandler(DefaultRequestHandler):
                 from app.a2a.server import _TASK_STATE_TO_STATUS
                 stmt = stmt.where(A2ATask.status == _TASK_STATE_TO_STATUS.get(params.status, 'invalid'))
             try:
+                if not is_canonical_integer_text(params.page_token or '0'):
+                    raise ValueError
                 offset = int(params.page_token or '0')
                 if offset < 0 or offset > 2**63 - 1:
                     raise ValueError
@@ -964,7 +977,10 @@ def guarded(endpoint, handler, operation, rpc=False):
                     ParseDict(params_dict, pb.ListTasksRequest())
             streaming = method in ('SendStreamingMessage','SubscribeToTask')
             if streaming:
-                after = int(request.headers.get('last-event-id') or request.query_params.get('after_seq', '0'))
+                raw_after = request.headers.get('last-event-id') or request.query_params.get('after_seq', '0')
+                if not is_canonical_integer_text(raw_after):
+                    raise HTTPException(400, 'Invalid event cursor')
+                after = int(raw_after)
                 if not 0 <= after <= 2**31 - 1:
                     raise HTTPException(400, 'Invalid event cursor')
                 started = time.monotonic()

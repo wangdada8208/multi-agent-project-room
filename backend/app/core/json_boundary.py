@@ -1,6 +1,8 @@
 """Shared bounded JSON shape checks for HTTP, WebSocket, and JSON-RPC inputs."""
 from __future__ import annotations
 
+import math
+
 MAX_JSON_DEPTH = 32
 MAX_HTTP_JSON_BODY_BYTES = 1024 * 1024
 
@@ -74,4 +76,29 @@ def json_text_has_forbidden_escape(source: str | bytes | bytearray) -> bool:
         if 0xDC00 <= value <= 0xDFFF:
             return True
         index += 1
+    return False
+
+
+def json_tree_has_nonfinite_number(value: object) -> bool:
+    """Whether a parsed JSON tree contains NaN or an infinity."""
+    stack: list[object] = [value]
+    seen_containers: set[int] = set()
+    while stack:
+        node = stack.pop()
+        if isinstance(node, float):
+            if not math.isfinite(node):
+                return True
+        elif isinstance(node, dict):
+            identity = id(node)
+            if identity in seen_containers:
+                continue
+            seen_containers.add(identity)
+            stack.extend(node.keys())
+            stack.extend(node.values())
+        elif isinstance(node, (list, tuple, set, frozenset)):
+            identity = id(node)
+            if identity in seen_containers:
+                continue
+            seen_containers.add(identity)
+            stack.extend(node)
     return False
