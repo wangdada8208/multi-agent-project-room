@@ -165,7 +165,7 @@ test("签名入席、等待审批和群绑定、席位续约及暂停/恢复/移
     if (route.endsWith("/agent-seats/s1")) {
       if (seatState === "unknown") return Response.json({}, { status: 503 });
       if (seatState === "removed") return Response.json({}, { status: 403 });
-      return Response.json({ seat_id: "s1", group_status: "added", paused_at: seatState === "paused" ? "paused" : null });
+      return Response.json({ seat_id: "s1", group_status: "added", paused_at: seatState === "paused" ? "2026-11-20T00:00:00Z" : null });
     }
     if (route.endsWith("/rooms/r1")) {
       roomAuth.push(headers.get("Authorization"));
