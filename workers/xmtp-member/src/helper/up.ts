@@ -798,11 +798,22 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     if (hub !== client || !config) return;
     console.warn("[helper] device pairing revoked; pair this device again");
     deviceLease.suspend("revoked");
-    await supervisor.stopAll();
+    await supervisor.stopAll().catch(() => {
+      console.error("[helper] seat shutdown incomplete; continuing revocation cleanup");
+    });
     const storedSeats = await store.list()
       .then((seats) => seats.map((seat) => seat.seatId))
       .catch(() => storedSeatIds(rootDir));
-    for (const seatId of storedSeats) await serializedSeatLifecycle(() => removeSeatFully(seatId));
+    let cleanupIncomplete = false;
+    for (const seatId of storedSeats) {
+      try {
+        await serializedSeatLifecycle(() => removeSeatFully(seatId));
+      } catch {
+        cleanupIncomplete = true;
+        console.error(`[helper] seat ${seatId} cleanup incomplete; retrying`);
+      }
+    }
+    if (cleanupIncomplete) throw new Error("seat_revocation_cleanup_incomplete");
     if (hub !== client || !config) return;
     await writeConfig({ ...config, helperId: "", helperToken: "" });
     hub = null;

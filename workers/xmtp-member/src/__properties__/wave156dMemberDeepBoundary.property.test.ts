@@ -339,6 +339,49 @@ test("wave156d property: corrupt local state cannot block device revocation clea
   );
 });
 
+test("wave156d property: device revocation attempts every seat cleanup before retrying incomplete cleanup", async () => {
+  await fc.assert(
+    fc.asyncProperty(fc.constantFrom("seat-1", "seat-2"), async (failingSeat) => {
+      await withTmp("mapr-wave156d-device-cleanup-retry-", async (rootDir) => {
+        await writePairedConfig(rootDir);
+        const store = createSeatStore(rootDir);
+        await store.save(seatFixture("seat-1"));
+        await store.save(seatFixture("seat-2"));
+        const supervisor = passiveSupervisor();
+        let stopAllFails = true;
+        supervisor.stopAll = async () => {
+          if (stopAllFails) throw new Error("stop all failed");
+        };
+        supervisor.stop = async (seatId) => {
+          if (seatId === failingSeat) throw new Error("stop failed");
+        };
+        const rt = await createHelperRuntime({
+          hubOrigin: "https://hub.example",
+          rootDir,
+          detectDeps: EMPTY_DETECT,
+          supervisor,
+          hubClientFactory: () => fakeHub(async () => ({ revoked: true, seats_to_stop: [] })),
+        });
+        await rt.heartbeat();
+        const otherSeat = failingSeat === "seat-1" ? "seat-2" : "seat-1";
+        const failingDir = path.join(rootDir, "seats", failingSeat);
+        await assert.doesNotReject(stat(failingDir), failingSeat);
+        await assert.rejects(stat(path.join(rootDir, "seats", otherSeat)), { code: "ENOENT" }, otherSeat);
+        const afterFirst = JSON.parse(await readFile(path.join(rootDir, "helper.json"), "utf8"));
+        assert.equal(afterFirst.helperToken, "mhp_1.secret", "incomplete cleanup must leave the pairing in place for retry");
+
+        stopAllFails = false;
+        supervisor.stop = async () => {};
+        await rt.heartbeat();
+        await assert.rejects(stat(failingDir), { code: "ENOENT" }, failingSeat);
+        const retired = JSON.parse(await readFile(path.join(rootDir, "helper.json"), "utf8"));
+        assert.equal(retired.helperToken, "", failingSeat);
+      });
+    }),
+    { seed: SEED + 13, numRuns: 4 },
+  );
+});
+
 test("wave156d property: an unreadable seat catalog leaves startup restore stopped without throwing", async () => {
   await fc.assert(
     fc.asyncProperty(binaryText(1, 12), async (noise) => {
