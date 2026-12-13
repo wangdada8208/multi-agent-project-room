@@ -396,7 +396,7 @@ test("wave156d property: MCP approval input rejects invisible Unicode while pres
       ),
       { seed: SEED + 7, numRuns: 20 },
     );
-    await assert.doesNotReject(authorizeMcpSend(dir, "room-1", "hello\tworld\nnext"));
+    await assert.doesNotReject(authorizeMcpSend(dir, "room-1", "hello\tworld\nnext\r\nwindows"));
     await assert.doesNotReject(authorizeMcpSend(dir, "room-1", "emoji👨‍👩‍👧‍👦"));
   });
 });

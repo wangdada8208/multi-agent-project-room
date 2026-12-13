@@ -19,7 +19,7 @@ const MCP_APPROVAL_TTL_MS = 5 * 60_000;
 const roomIdSchema = z.string().min(1).max(MCP_ROOM_ID_MAX_CHARS).regex(/^[^\x00-\x1F\x7F]+$/);
 const sendArgs = { roomId: roomIdSchema, text: z.string().min(1).max(4000).regex(/^[^\x00-\x08\x0B\x0C\x0E-\x1F\x7F]*$/) };
 sendArgs.roomId = roomIdSchema.refine((v) => !hasUnicodeControlText(v));
-sendArgs.text = sendArgs.text.refine((v) => !hasUnicodeControlText(v.replace(/[\t\n]/g, ""), { allowJoiners: true }));
+sendArgs.text = sendArgs.text.refine((v) => !hasUnicodeControlText(v.replace(/[\t\n\r]/g, ""), { allowJoiners: true }));
 const approvedSend = z.object({ ...sendArgs, expiresAt: z.number().int().positive().safe() });
 
 function plausibleApprovalExpiry(expiresAt: number, now = Date.now()): boolean {
