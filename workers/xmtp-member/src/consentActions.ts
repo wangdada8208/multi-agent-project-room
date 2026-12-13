@@ -55,8 +55,8 @@ export type ActionResult =
     };
 
 function expiresAt(item: PendingConsent): number {
-  const parsed = Date.parse(item.expires_at ?? "");
-  return Number.isFinite(parsed) ? parsed : Date.parse(item.created_at) + consentTtl(item.kind ?? "data");
+  const parsed = Date.parse(item.expires_at);
+  return Number.isFinite(parsed) ? parsed : Date.parse(item.created_at) + consentTtl(item.kind);
 }
 
 export async function approveConsent(requestId: string, deps: ConsentActionDeps): Promise<ActionResult> {

@@ -1,7 +1,7 @@
 import { constants } from "node:fs";
 import { open, realpath, unlink, type FileHandle } from "node:fs/promises";
 import path from "node:path";
-import { readStateFileNoFollow, writeJsonSecure } from "./secureFile.ts";
+import { errnoCode, readStateFileNoFollow as readStateFileNoFollowWithLimit, writeJsonSecure } from "./secureFile.ts";
 
 /**
  * 多外部账户登记（WP7）：.state/accounts.json 只保存账户元数据
@@ -37,6 +37,11 @@ const LABEL_MAX = 64;
 const LABEL_CONTROL_CHARS = /[\x00-\x1F\x7F]/;
 const CREDENTIAL_FILE_MAX_BYTES = 64 * 1024;
 const CREDENTIAL_READ_CHUNK_BYTES = 8192;
+const ACCOUNTS_STORE_MAX_BYTES = 8 * 1024 * 1024;
+
+function readStateFileNoFollow(file: string, label: string): Promise<string | null> {
+  return readStateFileNoFollowWithLimit(file, label, ACCOUNTS_STORE_MAX_BYTES);
+}
 
 function normalizeEntry(raw: any): AccountEntry | null {
   if (!raw || typeof raw !== "object") return null;
@@ -68,12 +73,6 @@ export function resolveCredentialPath(credDir: string, credPath: string): string
     throw new Error("cred_path_escapes_root");
   }
   return resolved;
-}
-
-function errnoCode(error: unknown): string | undefined {
-  if (!error || typeof error !== "object" || !("code" in error)) return undefined;
-  const code = Reflect.get(error, "code");
-  return typeof code === "string" ? code : undefined;
 }
 
 /**
@@ -187,28 +186,30 @@ export class AccountStore {
 
   /** 损坏的 accounts.json 一律 fail closed——静默丢账户比报错更危险。 */
   async load(): Promise<void> {
-    const text = await readStateFileNoFollow(this.file, "Accounts store");
-    if (text === null) return;
-    let raw: any;
-    try {
-      raw = JSON.parse(text);
-    } catch {
-      throw new Error("Accounts store is corrupt; refusing to load");
-    }
-    if (!Array.isArray(raw)) throw new Error("Accounts store is corrupt; refusing to load");
-    const items = raw.flatMap((e) => {
-      const n = normalizeEntry(e);
-      return n ? [n] : [];
+    return this.enqueue(async () => {
+      const text = await readStateFileNoFollow(this.file, "Accounts store");
+      if (text === null) return;
+      let raw: any;
+      try {
+        raw = JSON.parse(text);
+      } catch {
+        throw new Error("Accounts store is corrupt; refusing to load");
+      }
+      if (!Array.isArray(raw)) throw new Error("Accounts store is corrupt; refusing to load");
+      const items = raw.flatMap((e) => {
+        const n = normalizeEntry(e);
+        return n ? [n] : [];
+      });
+      if (items.length !== raw.length) throw new Error("Accounts store is corrupt; refusing to load");
+      const seen = new Set<string>();
+      for (const item of items) {
+        if (seen.has(item.id)) throw new Error("Accounts store is corrupt; refusing to load");
+        seen.add(item.id);
+      }
+      const next = items.slice(-this.maxAccounts);
+      if (items.length > this.maxAccounts) await writeJsonSecure(this.file, next);
+      this.items = next;
     });
-    if (items.length !== raw.length) throw new Error("Accounts store is corrupt; refusing to load");
-    const seen = new Set<string>();
-    for (const item of items) {
-      if (seen.has(item.id)) throw new Error("Accounts store is corrupt; refusing to load");
-      seen.add(item.id);
-    }
-    const next = items.slice(-this.maxAccounts);
-    if (items.length > this.maxAccounts) await writeJsonSecure(this.file, next);
-    this.items = next;
   }
 
   list(): AccountEntry[] {

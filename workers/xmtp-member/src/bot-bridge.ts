@@ -246,7 +246,19 @@ async function readState(file: string): Promise<Record<string, unknown> | undefi
     const info = await handle.stat();
     if (!info.isFile() || (info.mode & 0o077) !== 0) throw new BridgeError("本机桥接状态权限不安全");
     if (info.size > 64 * 1024) throw new BridgeError("本机桥接状态过大");
-    return jsonObject(JSON.parse(await handle.readFile("utf8")));
+    // fstat 之后文件仍可能增长——按 64KiB+1 有界读，超限一律拒载。
+    const bytes = Buffer.alloc(64 * 1024 + 1);
+    let total = 0;
+    while (total < bytes.length) {
+      const { bytesRead } = await handle.read(bytes, total, bytes.length - total, total);
+      if (!Number.isInteger(bytesRead) || bytesRead < 0 || bytesRead > bytes.length - total) {
+        throw new BridgeError("无法读取本机桥接状态");
+      }
+      if (bytesRead === 0) break;
+      total += bytesRead;
+    }
+    if (total > 64 * 1024) throw new BridgeError("本机桥接状态过大");
+    return jsonObject(JSON.parse(bytes.toString("utf8", 0, total)));
   } catch (error) {
     if (error instanceof BridgeError) throw error;
     throw new BridgeError("无法读取本机桥接状态");
@@ -299,6 +311,34 @@ async function appendFile(file: string, line: string): Promise<void> {
 
 const MAX_SENT_MESSAGES_RETAINED = 256;
 const MAX_REJECTED_OUTBOX_ARTIFACTS_RETAINED = 64;
+const MAX_INBOUND_DEDUPE_ENTRIES = 2048;
+
+/**
+ * 入站消息有界去重：XMTP 流重连/重启可能把同一条消息重投给 onText，
+ * 不做幂等就会重复落盘、重复唤醒、重复执行 --exec。按协议消息 id 判重；
+ * 没有 id 的事件（测试替身）保持原样放行。容量固定，先进先出淘汰。
+ */
+export class InboundMessageDedupe {
+  private readonly seen = new Map<string, true>();
+  private readonly maxEntries: number;
+
+  constructor(maxEntries = MAX_INBOUND_DEDUPE_ENTRIES) {
+    if (!Number.isInteger(maxEntries) || maxEntries < 1) throw new Error("invalid_dedupe_capacity");
+    this.maxEntries = maxEntries;
+  }
+
+  /** 第一次见到返回 true；重复 id 返回 false。无 id 恒 true（无法判重，维持原行为）。 */
+  firstSeen(id: unknown): boolean {
+    if (typeof id !== "string" || !id) return true;
+    if (this.seen.has(id)) return false;
+    this.seen.set(id, true);
+    if (this.seen.size > this.maxEntries) {
+      const oldest = this.seen.keys().next().value;
+      if (oldest !== undefined) this.seen.delete(oldest);
+    }
+    return true;
+  }
+}
 
 async function pruneFilesBySuffix(dir: string, maxFiles: number, suffix: string, invalidError: string): Promise<void> {
   if (!Number.isInteger(maxFiles) || maxFiles <= 0) throw new Error(invalidError);
@@ -407,7 +447,7 @@ async function registerInvite(
 interface BridgeTextEvent {
   conversation?: { id?: string };
   getSenderAddress?: () => Promise<string | undefined>;
-  message?: { content?: unknown; sentAt?: Date };
+  message?: { content?: unknown; sentAt?: Date; id?: unknown };
 }
 
 interface BridgeAgent {
@@ -801,9 +841,11 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
       await boundedXmtpCall(client.sendText(roomGroup, body, sendSignal), xmtpCallTimeoutMs, sendSignal);
     };
 
+    const inboundDedupe = new InboundMessageDedupe();
     const processInboundText = async (ctx: BridgeTextEvent): Promise<void> => {
       const active = activity?.signal;
       if (!active || signal.aborted || ctx.conversation?.id !== roomGroup) return;
+      if (!inboundDedupe.firstSeen(ctx.message?.id)) return; // 流重连重投——幂等收口
       try {
         const sender = (await ctx.getSenderAddress?.())?.toLowerCase();
         if (!sender || sender === address || active.aborted || signal.aborted) return;

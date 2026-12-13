@@ -162,6 +162,7 @@ export async function runCliCommand(input: CliCommandInput): Promise<number> {
     if (command === "approve") {
       if (positional[0] && flags.id) throw new Error("conflicting_consent_id");
       const id = positional[0] || flags.id || "";
+      if (id.length > 64 || /[\x00-\x1F\x7F]/.test(id)) throw new Error("invalid_consent_id");
       if (!id) throw new Error("consent_id_required");
       const { res, data } = await ownerApiJson(port, `/api/consents/${encodeURIComponent(id)}/approve`, {
         method: "POST",
@@ -176,6 +177,7 @@ export async function runCliCommand(input: CliCommandInput): Promise<number> {
     if (command === "deny") {
       if (positional[0] && flags.id) throw new Error("conflicting_consent_id");
       const id = positional[0] || flags.id || "";
+      if (id.length > 64 || /[\x00-\x1F\x7F]/.test(id)) throw new Error("invalid_consent_id");
       if (!id) throw new Error("consent_id_required");
       const { res, data } = await ownerApiJson(port, `/api/consents/${encodeURIComponent(id)}/deny`, {
         method: "POST",

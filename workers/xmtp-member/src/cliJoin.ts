@@ -288,6 +288,13 @@ async function joinWithInvite(
     writeJoinFailure(io, outputMode, "registration_failed", { ok: false, reason: "invalid_registration_field" });
     return 1;
   }
+  // 合法字段都是短 ASCII（JWT/uuid/群 hex id）。超界或带空白/控制字符的响应字段
+  // 在落盘前拒掉——否则写出的 .env 可能超过 JOIN_ENV_MAX_BYTES，下次读取必然 fail closed。
+  const registrationFieldBounded = (value: string): boolean => value.length <= 2048 && !/[^\x21-\x7E]/.test(value);
+  if (![agentToken, seatId, roomId, groupId].every(registrationFieldBounded)) {
+    writeJoinFailure(io, outputMode, "registration_failed", { ok: false, reason: "invalid_registration_field" });
+    return 1;
+  }
 
   // 3. 落盘 .env（0600）：成员进程要的 XMTP_* + HUB_*，加云端席位自查用的 MAPR_*。
   vars.set("HUB_BASE_URL", hubOrigin);
@@ -309,7 +316,9 @@ async function joinWithInvite(
   // 4. .state/policy.json（0600）：approved_scopes 滤掉硬禁区后写成本机 actor 建议（一律 ask）。
   const approved = (Array.isArray(body.approved_scopes) ? body.approved_scopes : [])
     .filter((s): s is string => typeof s === "string")
-    .filter((s) => !isHardForbiddenScope(s));
+    .filter((s) => s.length > 0 && s.length <= 64 && !/[\x00-\x1F\x7F]/.test(s))
+    .filter((s) => !isHardForbiddenScope(s))
+    .slice(0, 128);
   const policyFile = path.join(dir, ".state", "policy.json");
   let policy: Policy;
   try {
