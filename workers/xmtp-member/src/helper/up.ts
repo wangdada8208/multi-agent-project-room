@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
-import { access, chmod, constants as fsConstants, lstat, mkdir, rm } from "node:fs/promises";
+import { access, chmod, constants as fsConstants, lstat, mkdir, readdir, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { memberAccess, type MemberAccess } from "../capabilities.ts";
@@ -10,6 +10,7 @@ import { readStateFileNoFollow, writeJsonSecure } from "../secureFile.ts";
 import { closeResponseBody } from "../hubHttp.ts";
 import { redactSensitiveText } from "../diagnostics.ts";
 import { isAllowedHttpsOrLoopbackHttpUrl } from "../engines/httpUrlPolicy.ts";
+import { strictIsoTimestampMs } from "../textBoundary.ts";
 import { MAX_HUB_ROOM_SETTINGS_BYTES } from "../rulesEngine.ts";
 import { HubError } from "./hubError.ts";
 import { createHubClient, createSeatLease, SEAT_POLL_INTERVAL_MS, type HubClient, type LeaseState } from "./hubClient.ts";
@@ -249,6 +250,17 @@ async function readJsonSecure(file: string, maxBytes = HELPER_JSON_MAX_BYTES): P
     return JSON.parse(text);
   } catch {
     throw new Error("helper_config_malformed");
+  }
+}
+
+async function storedSeatIds(rootDir: string): Promise<string[]> {
+  try {
+    return (await readdir(path.join(rootDir, "seats"), { withFileTypes: true }))
+      .filter((entry) => entry.isDirectory() && SEAT_ID_RE.test(entry.name))
+      .map((entry) => entry.name)
+      .sort();
+  } catch {
+    return [];
   }
 }
 
@@ -503,19 +515,26 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
   /** 停进程、删 seat.json、删沙箱：三种「移除席位」的路径共用一个收口。 */
   const removeSeatFully = async (seatId: string): Promise<void> => {
     if (!SEAT_ID_RE.test(seatId)) return;
-    const record = await store.get(seatId);
+    const record = await store.get(seatId).catch(() => null);
     await supervisor.stop(seatId);
     const queue = new ConsentQueue(path.join(rootDir, "seats", seatId, "state", "consents.json"));
-    await queue.load();
-    const uncertain = queue.list().filter((item) =>
-      item.kind === "action" &&
-      (item.status === "executing" || item.status === "uncertain" || item.result_status === "uncertain")
-    ).map((item) => ({
-      request_id: item.request_id,
-      scope: item.scope,
-      attempt_at: item.attempt_at,
-      status: "uncertain",
-    }));
+    let queueUnreadable = false;
+    try {
+      await queue.load();
+    } catch {
+      queueUnreadable = true;
+    }
+    const uncertain = queueUnreadable
+      ? [{ request_id: "consent-queue-unreadable", scope: "unknown", attempt_at: undefined, status: "uncertain" as const }]
+      : queue.list().filter((item) =>
+        item.kind === "action" &&
+        (item.status === "executing" || item.status === "uncertain" || item.result_status === "uncertain")
+      ).map((item) => ({
+        request_id: item.request_id,
+        scope: item.scope,
+        attempt_at: item.attempt_at,
+        status: "uncertain" as const,
+      }));
     if (uncertain.length) {
       const report = path.join(rootDir, `uncertain-${seatId}.json`);
       await writeJsonSecure(report, uncertain);
@@ -787,7 +806,12 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     const client = hub;
     if (!client || !config?.helperToken || unpairing) return;
     try {
-      const [agentList, views, records] = await Promise.all([agents(), supervisor.views(), store.list()]);
+      let storeListFailed = false;
+      const recordsPromise = store.list().catch((): SeatRecord[] => {
+        storeListFailed = true;
+        return [];
+      });
+      const [agentList, views, records] = await Promise.all([agents(), supervisor.views(), recordsPromise]);
       const settingsVersions: Record<string, number> = Object.create(null);
       const previous = heartbeatProtocol?.client === client ? heartbeatProtocol : undefined;
       if (previous?.mode === "incremental") {
@@ -801,6 +825,14 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
       const listedSeats = new Set(seats.map((seat) => seat.seat_id));
       for (const seat of records) {
         if (!listedSeats.has(seat.seatId)) seats.push({ seat_id: seat.seatId, status: "stopped" });
+      }
+      if (storeListFailed) {
+        const fallbackSeats = await storedSeatIds(rootDir);
+        for (const seatId of fallbackSeats) {
+          if (!listedSeats.has(seatId) && !seats.some((seat) => seat.seat_id === seatId)) {
+            seats.push({ seat_id: seatId, status: "stopped" });
+          }
+        }
       }
       const verifiedAt = performance.now();
       const baseHeartbeat = {
@@ -827,6 +859,16 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
         Array.isArray(value) && value.every((id) => typeof id === "string" && SEAT_ID_RE.test(id));
       if (res.revoked !== false || !validSeatIds(res.seats_to_stop) ||
           (res.seats_to_pause !== undefined && !validSeatIds(res.seats_to_pause))) return;
+      if ("revocation_cursor" in res) {
+        const cursor = res.revocation_cursor;
+        heartbeatProtocol = {
+          client,
+          mode: "incremental",
+          revocationCursor: typeof cursor === "string" && strictIsoTimestampMs(cursor) !== null ? cursor : undefined,
+        };
+      } else if (!useLegacy) {
+        heartbeatProtocol = { client, mode: "legacy", retryAfter: performance.now() + 5 * 60_000 };
+      }
       // Initiate every stop before waiting for disk writes or child exit.
       const pauseSet = new Set(res.seats_to_pause ?? []);
       const removed = new Set(res.seats_to_stop);
@@ -863,16 +905,6 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
       deviceLease.verify(verifiedAt);
       // WP9：房间安全元数据随心跳下发；settings_version 前进才重写，写进席位 state 目录。
       await syncRoomSettings(rootDir, store, res.rooms ?? []);
-      if ("revocation_cursor" in res) {
-        const cursor = res.revocation_cursor;
-        heartbeatProtocol = {
-          client,
-          mode: "incremental",
-          revocationCursor: typeof cursor === "string" && Number.isFinite(Date.parse(cursor)) ? cursor : undefined,
-        };
-      } else if (!useLegacy) {
-        heartbeatProtocol = { client, mode: "legacy", retryAfter: performance.now() + 5 * 60_000 };
-      }
       // WP4：增量上报各席位的安全元数据活动事件与签名检查点（不带正文，失败不影响心跳）。
       await syncSeatActivityToHub(rootDir, store, client, activityProgress);
       // 补上晚绑定的群号和即将过期的凭据，成员重启也要能再次通过验权。

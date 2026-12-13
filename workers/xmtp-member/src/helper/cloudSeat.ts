@@ -15,7 +15,7 @@
  * 任何返回值/错误都不带令牌、签名或响应原文。
  */
 import { explicitRevocation } from "../pairingCredentials.ts";
-import { strictIsoTimestampMs } from "../textBoundary.ts";
+import { isPrintableAsciiText, strictIsoTimestampMs } from "../textBoundary.ts";
 import { hubRequestInit, readJsonResponseBounded } from "../hubHttp.ts";
 import { createSeatLease, SEAT_POLL_INTERVAL_MS, type LeaseState } from "./hubClient.ts";
 import { SEAT_ID_RE } from "./seats.ts";
@@ -44,10 +44,9 @@ export interface CloudSeatClientOptions {
 }
 
 const REQUEST_TIMEOUT_MS = 15_000;
-const PRINTABLE_ASCII_RE = /^[\x21-\x7E]+$/;
 
 function validAgentTokenText(value: unknown): value is string {
-  return typeof value === "string" && value.length <= 2048 && PRINTABLE_ASCII_RE.test(value);
+  return isPrintableAsciiText(value, 2048);
 }
 
 function validSeatTimestamp(value: unknown): value is string {
