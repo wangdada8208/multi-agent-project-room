@@ -27,6 +27,8 @@ async def create_doc(
     title: str,
     content: str,
     author_id: str | None = None,
+    *,
+    commit: bool = True,
 ) -> KnowledgeDoc:
     if author_id is None:
         raise ValueError("knowledge documents require an authenticated author")
@@ -41,7 +43,10 @@ async def create_doc(
         author_id=author_id,
     )
     db.add(doc)
-    await db.commit()
+    if commit:
+        await db.commit()
+        return doc
+    await db.flush()
     return doc
 
 

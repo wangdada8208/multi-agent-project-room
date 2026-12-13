@@ -52,6 +52,27 @@ def has_invisible_identity_chars(value: str) -> bool:
 
 _MESSAGE_TEXT_FORBIDDEN_CATEGORIES = {"Cc", "Cf", "Cs", "Zl", "Zp"}
 _MESSAGE_TEXT_WHITESPACE = {"\t", "\n", "\r"}
+_METADATA_TEXT_FORBIDDEN_CATEGORIES = _MESSAGE_TEXT_FORBIDDEN_CATEGORIES
+_METADATA_TEXT_WHITESPACE = _MESSAGE_TEXT_WHITESPACE
+
+
+def metadata_text_is_clean(value: object, *, allow_newline: bool = False) -> bool:
+    """Whether user-controlled metadata text is safe to store and redistribute.
+
+    Metadata may span lines only at boundaries that explicitly allow markdown.
+    Terminal escapes, NUL/control bytes, bidi/zero-width format characters,
+    lone surrogates, and Unicode line separators are never valid metadata.
+    Meaningful joiners remain legal so emoji families and writing systems that
+    need them are not mangled.
+    """
+    if not isinstance(value, str):
+        return False
+    for char in value:
+        if char in _MEANINGFUL_JOINERS or (allow_newline and char in _METADATA_TEXT_WHITESPACE):
+            continue
+        if unicodedata.category(char) in _METADATA_TEXT_FORBIDDEN_CATEGORIES:
+            return False
+    return True
 
 
 def message_text_is_clean(value: object) -> bool:

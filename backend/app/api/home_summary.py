@@ -428,7 +428,9 @@ async def home_summary(
                 ranked_redemptions.c.username,
                 ranked_redemptions.c.invite_room_id,
                 ranked_redemptions.c.room_total,
-            ).where(ranked_redemptions.c.room_rank <= _HOME_REDEMPTIONS_PER_ROOM_LIMIT)
+            ).where(
+                ranked_redemptions.c.room_rank <= _HOME_REDEMPTIONS_PER_ROOM_LIMIT
+            ).order_by(ranked_redemptions.c.room_rank)
         )).all()
         for redemption, display_name, username, invite_room_id, room_total in redemption_rows:
             redemption_totals_by_room[invite_room_id] = int(room_total or 0)

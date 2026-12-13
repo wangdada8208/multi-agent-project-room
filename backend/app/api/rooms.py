@@ -9,13 +9,12 @@ from datetime import datetime, timezone
 from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from sqlalchemy import and_, or_, select, update
+from sqlalchemy import and_, case, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.permissions.service import get_room_permission
 from app.core.database import get_db
 from app.core.security import get_current_user
-from app.core.text import normalize_visible_name, validate_xmtp_group_id
+from app.core.text import metadata_text_is_clean, normalize_visible_name, validate_xmtp_group_id
 from app.models.room import Room
 from app.models.user import User
 from app.models.room_permission import RoomPermission
@@ -216,7 +215,12 @@ def _validate_safe_settings_schema(settings: dict, validate_scope_list) -> None:
 
     if "template_key" in settings:
         value = settings["template_key"]
-        if not isinstance(value, str) or not value.strip() or len(value) > 64:
+        if (
+            not isinstance(value, str)
+            or not value.strip()
+            or len(value) > 64
+            or not metadata_text_is_clean(value)
+        ):
             raise HTTPException(status_code=422, detail="template_key must be a bounded string")
 
     if "house_rules" in settings:
@@ -225,7 +229,10 @@ def _validate_safe_settings_schema(settings: dict, validate_scope_list) -> None:
             _validate_house_rules(value)
         elif isinstance(value, list):
             if len(value) > _MAX_HOUSE_RULE_NOTES or any(
-                not isinstance(note, str) or len(note) > _MAX_HOUSE_RULE_NOTE_CHARS for note in value
+                not isinstance(note, str)
+                or len(note) > _MAX_HOUSE_RULE_NOTE_CHARS
+                or not metadata_text_is_clean(note, allow_newline=True)
+                for note in value
             ):
                 raise HTTPException(status_code=422, detail="house_rules notes are too large")
         else:
@@ -233,7 +240,11 @@ def _validate_safe_settings_schema(settings: dict, validate_scope_list) -> None:
 
     if "team_config_markdown" in settings:
         value = settings["team_config_markdown"]
-        if not isinstance(value, str) or len(value) > _MAX_TEAM_CONFIG_CHARS:
+        if (
+            not isinstance(value, str)
+            or len(value) > _MAX_TEAM_CONFIG_CHARS
+            or not metadata_text_is_clean(value, allow_newline=True)
+        ):
             raise HTTPException(status_code=422, detail="team_config_markdown must be a bounded string")
 
     if "default_max_rounds" in settings:
@@ -389,9 +400,30 @@ async def get_room(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict:
-    from app.chat.service import resolve_room
-    room = await resolve_room(db, room_id)
-    permission = None if room is None else await get_room_permission(room.id, current_user, db)
+    room_rows = (await db.execute(
+        select(Room, RoomPermission)
+        .select_from(Room)
+        .outerjoin(
+            RoomPermission,
+            and_(
+                RoomPermission.room_id == Room.id,
+                RoomPermission.user_id == current_user.id,
+            ),
+        )
+        .where(or_(
+            Room.id == room_id,
+            and_(Room.name == room_id, Room.is_active == True),
+        ))
+        .order_by(case((Room.id == room_id, 0), else_=1), Room.created_at, Room.id)
+        .limit(2)
+    )).all()
+    room_row = None
+    if room_rows and room_rows[0][0].id == room_id:
+        room_row = room_rows[0]
+    elif len(room_rows) == 1:
+        room_row = room_rows[0]
+    room = room_row[0] if room_row is not None else None
+    permission = room_row[1] if room_row is not None else None
     if room is None:
         raise HTTPException(status_code=403, detail="你还没有这个房间的访问权限")
     if not room.is_active:
