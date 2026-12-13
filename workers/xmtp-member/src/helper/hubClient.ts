@@ -115,8 +115,20 @@ function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.length > 0;
 }
 
-function isNullableString(value: unknown): value is string | null {
-  return typeof value === "string" || value === null;
+const CONTROL_CHARS = /[\p{Cc}\p{Cs}]/u;
+const SEAT_ID_WIRE_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
+const XMTP_ADDRESS_WIRE_RE = /^0x[0-9a-fA-F]{40}$/;
+
+function boundedWireString(value: unknown, maxChars: number): value is string {
+  return typeof value === "string" && value.length <= maxChars && !CONTROL_CHARS.test(value);
+}
+
+function boundedNullableWireString(value: unknown, maxChars: number): value is string | null {
+  return value === null || boundedWireString(value, maxChars);
+}
+
+function validSeatIdList(value: unknown): value is string[] {
+  return isStringArray(value) && value.length <= 1024 && value.every((entry) => SEAT_ID_WIRE_RE.test(entry));
 }
 
 function isStringArray(value: unknown): value is string[] {
@@ -130,6 +142,8 @@ function validPairResponse(value: unknown): PairResponse | null {
   const ownerUserId = value.owner_user_id;
   const ownerDisplayName = value.owner_display_name;
   if (!isNonEmptyString(helperId) || !isNonEmptyString(helperToken) || !isNonEmptyString(ownerUserId) || !isNonEmptyString(ownerDisplayName)) return null;
+  if (!boundedWireString(helperId, 256) || !boundedWireString(helperToken, 4096) ||
+      !boundedWireString(ownerUserId, 256) || !boundedWireString(ownerDisplayName, 256)) return null;
   return {
     helper_id: helperId,
     helper_token: helperToken,
@@ -141,8 +155,10 @@ function validPairResponse(value: unknown): PairResponse | null {
 function validRooms(value: unknown): HubRoom[] | null {
   if (!Array.isArray(value)) return null;
   const rooms: HubRoom[] = [];
+  if (value.length > 1024) return null;
   for (const entry of value) {
-    if (!isRecord(entry) || !isNonEmptyString(entry.id) || typeof entry.name !== "string" || !isNullableString(entry.xmtp_group_id)) return null;
+    if (!isRecord(entry) || !isNonEmptyString(entry.id) || typeof entry.name !== "string" || !boundedNullableWireString(entry.xmtp_group_id, 512)) return null;
+    if (!boundedWireString(entry.id, 128) || !boundedWireString(entry.name, 4096)) return null;
     if (entry.role !== "owner" && entry.role !== "member" && entry.role !== "viewer") return null;
     rooms.push({ id: entry.id, name: entry.name, xmtp_group_id: entry.xmtp_group_id, role: entry.role });
   }
@@ -159,7 +175,11 @@ function validSeatGrant(value: unknown): SeatGrant | null {
   const agentToken = value.agent_token;
   if (!isNonEmptyString(seatId) || !isNonEmptyString(roomId) || !isNonEmptyString(roomName)) return null;
   if (!isNonEmptyString(agentUserId) || !isNonEmptyString(agentUsername) || !isNonEmptyString(agentToken)) return null;
-  if (!isNullableString(value.xmtp_group_id) || !isStringArray(value.allowed_senders)) return null;
+  if (!boundedNullableWireString(value.xmtp_group_id, 512) || !isStringArray(value.allowed_senders)) return null;
+  if (!SEAT_ID_WIRE_RE.test(seatId) || !boundedWireString(roomId, 128) || !boundedWireString(roomName, 4096) ||
+      !boundedWireString(agentUserId, 256) || !boundedWireString(agentUsername, 256) ||
+      !boundedWireString(agentToken, 4096) ||
+      value.allowed_senders.length > 1024 || !value.allowed_senders.every((sender) => XMTP_ADDRESS_WIRE_RE.test(sender))) return null;
   return {
     seat_id: seatId,
     room_id: roomId,
@@ -173,28 +193,30 @@ function validSeatGrant(value: unknown): SeatGrant | null {
 }
 
 function validSeatGroup(value: unknown): { xmtp_group_id: string | null; group_status: "pending" | "added" | "removed" } | null {
-  if (!isRecord(value) || !isNullableString(value.xmtp_group_id)) return null;
+  if (!isRecord(value) || !boundedNullableWireString(value.xmtp_group_id, 512)) return null;
   if (value.group_status !== "pending" && value.group_status !== "added" && value.group_status !== "removed") return null;
   return { xmtp_group_id: value.xmtp_group_id, group_status: value.group_status };
 }
 
 function validAgentToken(value: unknown): { agent_token: string } | null {
-  if (!isRecord(value) || !isNonEmptyString(value.agent_token)) return null;
+  if (!isRecord(value) || !isNonEmptyString(value.agent_token) || !boundedWireString(value.agent_token, 4096)) return null;
   return { agent_token: value.agent_token };
 }
 
 function validHeartbeat(value: unknown): HeartbeatResponse | null {
   if (!isRecord(value) || typeof value.revoked !== "boolean" || !isStringArray(value.seats_to_stop)) return null;
-  if (value.seats_to_pause !== undefined && !isStringArray(value.seats_to_pause)) return null;
-  if (value.revocation_cursor !== undefined && value.revocation_cursor !== null && typeof value.revocation_cursor !== "string") return null;
+  if (!validSeatIdList(value.seats_to_stop)) return null;
+  if (value.seats_to_pause !== undefined && !validSeatIdList(value.seats_to_pause)) return null;
+  if (value.revocation_cursor !== undefined && !boundedNullableWireString(value.revocation_cursor, 256)) return null;
   const out: HeartbeatResponse = { revoked: value.revoked, seats_to_stop: [...value.seats_to_stop] };
   if (value.seats_to_pause !== undefined) out.seats_to_pause = [...value.seats_to_pause];
   if (value.revocation_cursor !== undefined) out.revocation_cursor = value.revocation_cursor as string | null;
   if (value.rooms !== undefined) {
-    if (!Array.isArray(value.rooms)) return null;
+    if (!Array.isArray(value.rooms) || value.rooms.length > 1024) return null;
     const rooms: NonNullable<HeartbeatResponse["rooms"]> = [];
     for (const entry of value.rooms) {
       if (!isRecord(entry) || !isNonEmptyString(entry.id) || !Number.isInteger(entry.settings_version)) return null;
+      if (!boundedWireString(entry.id, 128) || (entry.settings_version as number) < 0 || (entry.settings_version as number) > 2147483647) return null;
       if (entry.settings_json !== null && !isRecord(entry.settings_json)) return null;
       rooms.push({
         id: entry.id,

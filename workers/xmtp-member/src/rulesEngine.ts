@@ -143,7 +143,7 @@ export const TEAM_CONFIG_MAX_CHARS = 4096;
 const MAX_HUB_RULE_SCOPES = 64;
 const MAX_HUB_RULE_NOTES = 32;
 const MAX_HUB_RULE_NOTE_CHARS = 280;
-const MAX_HUB_ROOM_SETTINGS_BYTES = 64 * 1024;
+export const MAX_HUB_ROOM_SETTINGS_BYTES = 64 * 1024;
 
 const SCOPE_RE = /^[a-z][a-z0-9_.]{0,63}$/;
 
