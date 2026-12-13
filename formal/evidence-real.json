@@ -32292,6 +32292,790 @@
       "path": "workers/xmtp-member/src/configWrite/snippets.ts",
       "meaning": "W149A model86 boundary for rendered integration snippets cannot contain a real sixty-four hex digit token or a concrete home-directory path (workers/xmtp-member/src/configWrite/snippets.ts)",
       "found": true
+    },
+    {
+      "id": "m87.task.sensitive-key-plain-set-includes-auth-session-otp",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for sensitive audit keys include token password secret authorization session OTP and verification-code forms (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.task.sensitive-key-compact-separator-insensitive",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for separator-insensitive sensitive-key matching compacts non-alphanumeric characters before matching (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.task.sensitive-key-legacy-cookie-credential-session-forms",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for legacy pwd passwd cookie credential and session compact spellings remain sensitive (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.task.sensitive-key-stringified-before-match",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for non-string audit keys are stringified and lowercased before sensitive-pattern matching (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.task.sanitize-depth-constant-32",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for recursive audit sanitization uses the exact thirty-two level depth ceiling (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.task.sanitize-dict-over-depth-truncated",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for over-depth dictionaries collapse to TRUNCATED instead of recursing without bound (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.task.sanitize-list-over-depth-truncated",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for over-depth list and tuple containers collapse to TRUNCATED (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.task.sanitize-depth-increment-containers",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for dictionary list and tuple recursion carries depth plus one (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.task.sensitive-key-value-exact-redacted",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for sensitive mapping values are replaced by the exact REDACTED marker before recursion (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.task.container-output-shape-safe",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for sanitization returns a fresh plain dictionary and list container shape (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.task.scalar-passthrough-and-string-scrubbed",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for strings pass through credential scrubbing while scalar values remain unchanged (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.task.private-key-unterminated-tail-redacted",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for private-key redaction continues through the end marker or end-of-string when truncated (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.task.url-userinfo-redacted-preserve-scheme",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for free-form URL userinfo is redacted while preserving only the scheme marker (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.task.authorization-header-whole-value-redacted",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for authorization and proxy-authorization values are redacted through end-of-line (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.task.digest-continuation-whole-line-redacted",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for Digest authorization parameters are redacted through end-of-line (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.task.other-auth-scheme-token-redacted",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for Basic Digest Negotiate NTLM and Hawk credential tokens are redacted (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.task.bearer-rfc6750-alphabet-redacted",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for bearer redaction covers the full RFC6750 plus slash equals tilde alphabet (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.task.cookie-lines-redacted",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for Cookie and Set-Cookie values are redacted through end-of-line (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.task.credential-assignment-sensitive-only",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for assignment redaction preserves non-sensitive values and redacts only sensitive keys (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.task.credential-assignment-shaped-values-redacted",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for bounded equals or colon credential assignments are rewritten through the sensitive-key callback (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.task.jwt-three-segment-redacted",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for three-segment eyJ JSON Web Tokens are replaced by REDACTED_JWT (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.task.generic-api-key-shape-redacted",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for generic API key shapes of at least sixteen characters are redacted (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.task.vendor-token-shapes-closed",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for GitHub AWS Slack Google OAuth and vendor-prefixed tokens use one closed token pattern (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.task.hex-private-key-redacted",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for sixty-four hex character private keys are redacted with or without a 0x prefix (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.task.scrub-order-private-url-auth-cookie-assignment-tokens",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for credential scrub passes run in the anchored private-key URL authorization bearer cookie assignment JWT API-key vendor-key hex-key order (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.task.append-event-sanitizes-before-row",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for audit payloads are sanitized before the immutable TaskEvent row is constructed and added (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.task.append-event-none-payload-stays-none",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for absent audit payloads remain None while present payloads enter the sanitizer (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.task.explicit-seq-validated-before-sanitize-sql",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for explicit event sequence validation runs before payload sanitization or SQL (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.task.create-metadata-through-sanitizer",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for create-task metadata enters the task_created payload that append_event sanitizes (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.task.fail-string-error-sanitized-before-cas",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for string failure reasons are sanitized before the failed compare-and-set write (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.task.fail-nonstring-error-coerced-sanitized",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for non-string failure reasons are coerced to text and still sanitized (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.task.fail-result-stores-scrubbed-error",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for durable failed-task results store only the already scrubbed error variable (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.task.fail-audit-error-capped-after-sanitize",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for task_failed audit errors are capped at five hundred characters after sanitization (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.url.nonstring-before-strip",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "W150A model87 boundary for non-string card URLs are rejected before strip or URL parsing (backend/app/a2a/url_policy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.url.strip-empty-before-control-scan",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "W150A model87 boundary for stripped empty card URLs are rejected before the control scan (backend/app/a2a/url_policy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.url.whitespace-control-format-separator-scan",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "W150A model87 boundary for every URL character rejects Unicode whitespace and Cc Cf Zl Zp categories (backend/app/a2a/url_policy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.url.control-scan-before-scheme-and-urlsplit",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "W150A model87 boundary for control scanning runs before scheme testing and before urlsplit can mutate controls (backend/app/a2a/url_policy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.url.control-error-stable-no-mutation",
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "W150A model87 boundary for control-bearing card URLs fail with the stable SSRFValidationError policy message (backend/app/a2a/url_policy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.cursor.token-valid-status-closed-includes-queued",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W150A model87 boundary for cursor statuses are the closed SDK mapping plus queued (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m87.cursor.token-json-base64-urlsafe",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W150A model87 boundary for list cursors decode through urlsafe base64 then JSON (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m87.cursor.token-nondict-reset",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W150A model87 boundary for non-dictionary decoded cursors are rejected and reset (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m87.cursor.token-page-exact-int",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W150A model87 boundary for cursor pages must be true integers rather than bool float or string values (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m87.cursor.token-page-range-million",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W150A model87 boundary for cursor pages are accepted only from one through one million (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m87.cursor.token-context-type-exact",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W150A model87 boundary for cursor contexts are honored only as real strings or None (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m87.cursor.token-status-membership-exact",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W150A model87 boundary for cursor statuses are honored only inside the closed internal status set (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m87.cursor.token-errors-reset-page1-none",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W150A model87 boundary for malformed cursors atomically reset to page one with no token filters (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m87.cursor.list-uses-decode-helper",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W150A model87 boundary for the SDK list path strips tokens and delegates trust decisions to the strict decoder (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m87.cursor.page-size-invalid-default100",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W150A model87 boundary for missing zero or negative page sizes fall back to one hundred (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m87.cursor.page-size-cap1000",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W150A model87 boundary for SDK page sizes are capped at one thousand before the extra-row probe (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m87.cursor.explicit-status-closed-mapping",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W150A model87 boundary for explicit SDK status filters pass through the closed protobuf-state mapping (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m87.cursor.token-status-fallback",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W150A model87 boundary for validated cursor status is only a fallback when no explicit mapped status exists (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m87.cursor.explicit-context-wins-token",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W150A model87 boundary for explicit context_id wins over validated cursor context before SQL (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m87.cursor.single-fetch-limit-plus-one",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W150A model87 boundary for list pagination fetches limit plus one rows in the same filtered read (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m87.cursor.explicit-offset-preserves-window",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W150A model87 boundary for the extra-row read passes an explicit page-window offset (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m87.cursor.has-more-extra-row-exact",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W150A model87 boundary for has_more is exactly whether a row exists beyond the requested limit (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m87.cursor.page-tasks-slice-limit",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W150A model87 boundary for only the first limit tasks enter the response despite the extra-row read (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m87.cursor.next-token-only-has-more",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W150A model87 boundary for next_page_token is emitted only when the extra-row proof is true (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m87.cursor.next-token-page-context-status-compact-json",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W150A model87 boundary for emitted cursors carry page plus one and exact active filters in compact JSON (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m87.cursor.next-token-base64-urlsafe",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "W150A model87 boundary for emitted cursors are base64url encoded opaque values (backend/app/a2a/task_store.py)",
+      "found": true
+    },
+    {
+      "id": "m87.cursor.events-afterseq-type-positive",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for malformed task-event cursors degrade to zero before SQL (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.cursor.events-limit-type-default-clamped",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for task-event limits require true integers default to one hundred and clamp to one through one hundred (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.cursor.listtasks-page-limit-type-clamped",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for list_tasks page and limit require positive true integers and cap limit at ten thousand (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.cursor.listtasks-invalid-offset-recomputed",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for malformed or negative explicit offsets are recomputed from validated page and limit (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.cursor.listtasks-filter-type-drop",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for non-string status and context filters drop to None before SQL (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.cursor.expiry-timeout-int-nonnegative",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for task expiry timeout requires a true nonnegative integer (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.cursor.expiry-timeout-zero-immediate-cutoff",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for timeout zero uses a zero-second timedelta and a strict older-than-cutoff comparison (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.cursor.expiry-selects-submitted-working-only",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for expiry scans only submitted and working tasks (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.cursor.expiry-failtask-success-only",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W150A model87 boundary for expiry returns only rows whose fail_task CAS reached failed (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m87.discovery.card-skills-object-list-only",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/discovery.py",
+      "meaning": "W150A model87 boundary for non-object cards and non-list skills degrade to an empty storable skill list (backend/app/a2a/discovery.py)",
+      "found": true
+    },
+    {
+      "id": "m87.discovery.register-validates-before-probe",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/discovery.py",
+      "meaning": "W150A model87 boundary for registration validates the card URL before any outbound probe (backend/app/a2a/discovery.py)",
+      "found": true
+    },
+    {
+      "id": "m87.discovery.probe-paths-exact-order",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/discovery.py",
+      "meaning": "W150A model87 boundary for discovery probes the standard well-known path then the a2a fallback in order (backend/app/a2a/discovery.py)",
+      "found": true
+    },
+    {
+      "id": "m87.discovery.probe-only-200-breaks",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/discovery.py",
+      "meaning": "W150A model87 boundary for only HTTP 200 probe responses become card data and stop probing (backend/app/a2a/discovery.py)",
+      "found": true
+    },
+    {
+      "id": "m87.discovery.probe-exceptions-fallback-empty",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/discovery.py",
+      "meaning": "W150A model87 boundary for probe exceptions stay inside the fallback loop and leave safe empty skills (backend/app/a2a/discovery.py)",
+      "found": true
+    },
+    {
+      "id": "m87.discovery.identity-conflict-rowcount-rollback403",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/discovery.py",
+      "meaning": "W150A model87 boundary for identity linking is a conditional single-row update and conflicts roll back with 403 (backend/app/a2a/discovery.py)",
+      "found": true
+    },
+    {
+      "id": "m87.discovery.existing-record-skills-active-refresh",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/discovery.py",
+      "meaning": "W150A model87 boundary for re-registration stores safe skills marks active and refreshes last_seen (backend/app/a2a/discovery.py)",
+      "found": true
+    },
+    {
+      "id": "m87.discovery.same-name-other-url-deactivated",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/discovery.py",
+      "meaning": "W150A model87 boundary for same-name active records at other URLs deactivate before inserting the winner (backend/app/a2a/discovery.py)",
+      "found": true
+    },
+    {
+      "id": "m87.discovery.find-by-name-latest-active-limit1",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/discovery.py",
+      "meaning": "W150A model87 boundary for routed discovery selects exactly one active exact-name newest registration (backend/app/a2a/discovery.py)",
+      "found": true
+    },
+    {
+      "id": "m87.discovery.list-available-dedupe-first-name-winner",
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "path": "backend/app/a2a/discovery.py",
+      "meaning": "W150A model87 boundary for discovery listing dedupes by keeping the first name winner in name/recency order (backend/app/a2a/discovery.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.production-env-default-prod-closed",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for every non-development-like environment is treated as production for trusted-proxy behavior (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.nonproduction-configured-unmodified",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for non-production deployments keep configured trusted proxies unmodified (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.production-env-explicit-configured-unmodified",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for production with explicit MAPR_TRUSTED_PROXIES keeps the operator list (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.production-default-private-proxies-removed",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for production without explicit configuration removes default private trusted ranges (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.production-warning-emitted-once",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for the missing production proxy configuration warning flips its once-only flag before logging (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.trusted-exact-string-fast-path",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for exact configured proxy strings remain trusted before IP parsing (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.unmapped-ip-invalid-none",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for invalid IP text parses to None without raising inside proxy evaluation (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.unmapped-ipv4-mapped-unwrap",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for IPv4-mapped IPv6 literals unwrap to embedded IPv4 before comparisons (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.unmapped-ipv6-normal-preserved",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for non-mapped IPv6 literals remain their parsed IPv6 form (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.unmapped-network-nonipv6-preserved",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for IPv4 networks pass through network unmapping unchanged (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.unmapped-network-prefixlt96-preserved",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for IPv6 networks shorter than ninety-six bits cannot become IPv4-mapped networks (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.unmapped-network-unmapped-base-preserved",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for IPv6 networks without an IPv4-mapped base remain IPv6 networks (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.unmapped-network-mapped-prefix-reduced",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for mapped IPv6 networks convert to IPv4 with prefix length reduced by ninety-six bits (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.trusted-cidr-network-unmapped-before-membership",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for CIDR proxy entries are network-unmapped before membership testing (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.trusted-version-mismatch-never-match",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for CIDR membership requires matching IP versions (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.trusted-literal-unmapped-exact",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for literal proxy entries are unmapped and compared by exact address equality (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.malformed-proxy-entry-skipped",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for malformed trusted-proxy entries are skipped and never become trusted (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.canonical-literal-ipaddress-str",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for valid literal bucket keys use canonical ipaddress spelling (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.bucket-key-preserves-literal-family",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for the low-level bucket helper preserves canonical IP family spelling (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.bucket-invalid-host-sha256-surrogatepass32",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for invalid forwarded hosts become bounded SHA256 surrogatepass xff keys (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.unmapped-ipv4-host-mapped-plain",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for the client-identity helper rewrites IPv4-mapped hosts to plain IPv4 strings (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.unmapped-ipv4-host-unmatched-unchanged",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for non-mapped or invalid host text passes through host unmapping unchanged (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.client-host-normalized-before-trust",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for direct peer hosts are IPv4-unmapped before trust evaluation or fallback bucketing (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.no-xff-direct-key",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for missing forwarding headers always use the direct peer bucket key (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.untrusted-direct-ignores-xff",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for forwarding headers from untrusted direct peers are ignored (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.blank-xff-falls-back-direct",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for blank forwarding headers fall back to the direct peer bucket key (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.hops-stripped-normalized-in-order",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for forwarded hops are stripped normalized and filtered while preserving order (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.xff-walk-right-to-left",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for trusted forwarding walks hops right-to-left (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.rightmost-untrusted-wins",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for the first untrusted hop from the right becomes the client bucket (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.trusted-hops-skipped",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for trusted hops are skipped during the reverse walk rather than collapsing clients into proxy buckets (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.all-trusted-leftmost-origin",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for an all-trusted chain uses the leftmost origin only after the reverse trust walk (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.mapped-and-plain-client-single-bucket",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for mapped and plain spellings of one IPv4 client converge before bucket-key construction (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.mapped-proxy-matches-ipv4-cidr",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for mapped proxy peers can match equivalent IPv4 CIDRs after host and network unmapping (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
+    },
+    {
+      "id": "m87.proxy.literal-helper-mapped-spelling-compat",
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "W150A model87 boundary for direct literal helper calls keep canonical mapped spelling while the client layer performs collapse (backend/app/auth/rate_limit_proxy.py)",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -69139,6 +69923,1014 @@
       "status": "proved",
       "states_explored": 70,
       "transitions_explored": 35,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for sensitive audit keys include token password secret authorization session OTP and verification-code forms in the closed production tuple: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for separator-insensitive key matching compacts non-alphanumeric characters so x-api-key pass_word and private-key spellings cannot escape redaction: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for legacy pwd passwd cookie credential and session id/token/key compact forms remain inside the sensitive-key set: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for non-string mapping keys are stringified and lowercased before sensitive-pattern matching rather than raising or bypassing redaction: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for recursive audit sanitization shares the exact thirty-two level JSON depth ceiling: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for dictionaries nested beyond the depth ceiling collapse to the TRUNCATED marker instead of recursing into attacker-controlled depth: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for list and tuple containers nested beyond the depth ceiling collapse to the TRUNCATED marker instead of recursing without bound: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for every recursive dictionary value list item and tuple item carries depth plus one so nesting cannot restart the depth budget: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for a sensitive mapping value is replaced by the exact REDACTED marker before any nested representation can survive: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for sanitization returns a fresh plain dictionary for mappings and a list for list or tuple inputs rather than preserving attacker-controlled container types: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for strings always pass through credential text scrubbing while integers floats booleans and null remain unchanged: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for PEM private keys are redacted through the end marker or through end-of-string when the closing marker was truncated: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for free-form URLs have userinfo replaced while the scheme is preserved so credentials cannot ride inside error text: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for authorization and proxy-authorization headers redact the entire header value including multi-parameter schemes through end of line: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for Digest authorization parameters after the first token are also redacted through end of line: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for Basic Digest Negotiate NTLM and Hawk credentials after the scheme word are redacted inside authorization-bearing text: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for bearer scrubbing accepts the full RFC6750 token alphabet including plus slash equals and tilde so no credential suffix remains visible: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for Cookie and Set-Cookie header lines redact the entire value through end of line: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for assignment redaction preserves non-sensitive key values and rewrites only keys classified as sensitive: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for bounded credential assignments with equals or colon separators and quoted or unquoted values are rewritten to the REDACTED marker: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for three-segment JSON Web Tokens beginning with eyJ are replaced by the REDACTED_JWT marker: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for generic sk pk token api or key hyphen underscore credential shapes of at least sixteen characters are replaced by REDACTED_KEY: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for GitHub AWS Slack Google OAuth and vendor-prefixed tokens use one closed high-confidence token pattern instead of relying on generic key names: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for sixty-four hexadecimal character private keys with or without a 0x prefix are replaced by REDACTED_PRIVATE_KEY: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for text scrubbing applies private-key URL authorization bearer cookie assignment JWT API-key vendor-key and hex-key passes in the anchored order so earlier broad secrets cannot leave fragments for later passes: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for every audit payload is sanitized before the immutable TaskEvent row is constructed or flushed: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for an absent audit payload remains None instead of becoming a fabricated object while non-None payloads always enter the sanitizer: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for explicit event sequence type and range validation runs before payload sanitization or SQL so malformed sequences cannot reach the database: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for create-task metadata is merged into the task_created audit payload and then passes through the same sanitizer inside append_event: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for a string failure reason is sanitized before the terminal failed compare-and-set write or any response can expose it: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for a non-string failure reason is coerced to text and still passed through sanitize_payload before storage: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for the durable failed-task result stores only the already scrubbed error variable inside the error field: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for the task_failed audit payload slices the already sanitized error to five hundred characters rather than exposing the full remote exception text: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for non-string card URLs are rejected before any strip or parser method can run: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for card URLs are stripped and empty input is rejected before the control-character scan or URL parser runs: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for every remaining URL character rejects Unicode whitespace plus Cc Cf Zl and Zp categories rather than only ASCII controls: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for the whitespace and control scan runs before the scheme prefix test and before urlsplit can silently remove tabs or newlines: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-a2a-sanitization-boundary",
+      "invariant": "W150A model87 boundary for control-bearing card URLs fail with the stable SSRFValidationError policy message instead of downstream httpx InvalidURL or parser exceptions: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for a page-token status is limited to the exact internal status set derived from the SDK mapping plus queued: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for list cursors are opaque base64url encoded JSON objects decoded through the exact urlsafe base64 and JSON pipeline: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for decoded cursor values that are not dictionaries are rejected and reset rather than indexed or trusted: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for cursor page numbers must be true integers so booleans floats and numeric strings cannot become SQL pagination binds: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for cursor pages are accepted only from one through one million and forged huge pages return to page one: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for a cursor context_id is honored only when it is None or a real string: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for a cursor status is honored only when it is None or an exact member of the closed internal status set: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for malformed base64 JSON missing keys bad types or Unicode failures reset the cursor atomically to page one with no token filters: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for the SDK list path trims the client page token and delegates all trust decisions to the strict decode helper before any SQL read: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for missing zero or negative page sizes fall back to the one hundred row default rather than erroring or inverting pagination: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for accepted SDK page sizes are capped at one thousand rows before the extra-row probe is added: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for explicit SDK status filters pass only through the closed protobuf-state to internal-status mapping: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for a validated cursor status is used only when the explicit request has no mapped status filter: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for a non-empty explicit context_id takes precedence over the validated cursor context before either reaches SQL: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for list pagination fetches limit plus one rows in the same filtered read so the has-more probe cannot diverge or require a second query: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for the extra-row read passes an explicit page-window offset so fetching limit plus one does not shift the requested page: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for has_more is exactly whether any row survives beyond the requested limit slice: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for the response contains only the first limit tasks even though the SQL read fetched one extra row: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for next_page_token is emitted only when the extra-row proof says another page exists: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for the emitted cursor carries page plus one plus the exact active context and status filters in compact JSON: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for the emitted cursor is base64url encoded so clients cannot smuggle raw JSON or whitespace through pagination state: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for task-event cursors accept only true positive integers and malformed values degrade to zero instead of reaching SQL: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for task-event limits require true integers default to one hundred and clamp into one through one hundred: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for list_tasks page and limit require positive true integers with the limit capped at ten thousand before SQL: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for a missing malformed boolean or negative explicit offset is recomputed from the validated page and limit instead of reaching SQL: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for non-string status and context filters are dropped to None rather than becoming wrong-typed SQL binds: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for task expiry timeout_seconds must be a true nonnegative integer and invalid values raise before any cutoff query: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for timeout zero uses a zero-second timedelta so only rows strictly older than the captured current time expire immediately: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for expiry scans only submitted and working tasks rather than queued input-required or terminal rows: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for expiry returns only rows whose fail_task compare-and-set actually reached the failed state: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for non-object agent cards and object cards whose skills value is not a list both degrade to an empty storable skill list: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for agent registration validates the card URL against SSRF policy before either well-known probe can initiate outbound traffic: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for discovery probes exactly the standard well-known agent-card path and then the a2a-prefixed fallback in that order: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for only an HTTP 200 probe response is parsed as card data and the first success stops further probing: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for probe exceptions are contained inside the fallback loop and leave card_data empty instead of escaping as registration corruption: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for linking an existing registration to an agent identity is a conditional single-row update and any conflict rolls back with 403: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for re-registering an existing card replaces skills with the safe list marks it active and refreshes last_seen in one update path: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for creating a registration at a new URL deactivates same-name active records at different URLs before inserting the winner: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for task routing lookup selects exactly one active exact-name registration ordered by newest last_seen: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-cursor-discovery-boundary",
+      "invariant": "W150A model87 boundary for discovery listing orders active rows by name and recency then keeps only the first row for each agent name as the dedupe winner: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 80,
+      "transitions_explored": 40,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for any environment outside development test testing or dev is treated as production for trusted-proxy fail-closed behavior: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for non-production deployments keep the configured trusted-proxy list unmodified including private development ranges: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for production with MAPR_TRUSTED_PROXIES set to a non-empty value keeps the operator-configured list rather than silently rewriting it: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for production without an explicit proxy setting removes the default RFC1918 trusted ranges so random private clients cannot inject forwarding headers: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for the missing production proxy configuration warning flips the emitted flag before logging so it is emitted at most once: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for an exact configured proxy string remains trusted before IP parsing preserving the established literal configuration contract: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for invalid IP literal text parses to None rather than raising inside trusted-proxy evaluation: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for IPv4-mapped IPv6 literals unwrap to the embedded IPv4 address before proxy or client identity comparisons: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for non-mapped IPv6 literals remain IPv6 addresses instead of being truncated into IPv4 or rejected wholesale: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for IPv4 trusted-proxy networks pass through network unmapping unchanged: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for IPv6 networks with prefixes shorter than ninety-six bits cannot be treated as IPv4-mapped networks: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for an IPv6 network whose base address is not IPv4-mapped remains an IPv6 network: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for a mapped IPv6 trusted network converts to the embedded IPv4 network with prefix length reduced by ninety-six bits using strict False normalization: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for CIDR trusted-proxy entries are network-unmapped before the membership test so dual-stack proxy spellings follow the same trust decision: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for proxy CIDR membership requires equal IP versions so an IPv6 host cannot accidentally match an IPv4 network or vice versa: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for literal trusted-proxy entries are IP-unmapped and compared by exact address equality: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for malformed trusted-proxy entries are skipped inside the loop rather than aborting evaluation or becoming trusted: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for valid literal bucket keys use the canonical ipaddress string form rather than attacker-controlled spelling: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for the low-level bucket helper intentionally preserves canonical IP family spelling so existing literal bucket keys do not silently migrate: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for invalid forwarded hosts hash with SHA256 surrogatepass UTF-8 and truncate to a bounded thirty-two hex digit xff key: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for the client-identity layer rewrites IPv4-mapped host spellings to the plain embedded IPv4 string before bucketing: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for non-mapped or invalid host text passes through the host-unmapping helper unchanged for the downstream canonical-or-hash boundary: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for the direct peer host is IPv4-unmapped before trusted-proxy evaluation or fallback bucket construction: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for a request without X-Forwarded-For always uses the direct peer bucket key: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for forwarding headers from an untrusted direct peer are ignored and cannot select the client bucket: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for a forwarded header containing only blank or comma entries falls back to the direct peer bucket key: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for forwarded hops are stripped empty entries removed and IPv4-mapped forms normalized while preserving header order: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for trusted forwarding walks hops in reverse order rather than trusting the client-controlled leftmost claim first: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for the first untrusted hop encountered from the right becomes the client bucket because it is what the last trusted proxy observed: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for trusted proxy hops inside X-Forwarded-For are skipped during the reverse walk instead of collapsing clients into the proxy bucket: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for a chain whose every hop is trusted uses the leftmost entry as the origin only after the reverse trust walk completes: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for the same IPv4 client spelled as plain IPv4 or IPv4-mapped IPv6 converges to one canonical IPv4 rate-limit bucket: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for an IPv4-mapped proxy peer can match the equivalent configured IPv4 CIDR after both host and network unmapping: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave150a-backend146b-ipv4mapped-proxy-boundary",
+      "invariant": "W150A model87 boundary for calling the literal bucket helper directly keeps the canonical IPv6-mapped spelling for compatibility while only the client-identity layer collapses it: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 34,
       "max_depth": 1,
       "expected": "proved"
     }
