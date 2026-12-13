@@ -946,3 +946,36 @@ async def test_wave149b_checkpoint_preload_is_constant_sql_not_per_stream(client
         if statement.lstrip().upper().startswith("SELECT") and "activity_checkpoints" in statement.lower()
     ]
     assert len(checkpoint_selects) == 1
+
+
+@pytest.mark.asyncio
+async def test_wave149b_same_sequence_checkpoint_state_does_not_cross_streams(client, paired_helper):
+    """A duplicate retry must dedupe against its own stream, not another stream."""
+    _owner, room, paired = paired_helper
+    wallet = new_wallet()
+    await _make_seat(client, paired, room.id, wallet)
+    first = sign_checkpoint(
+        wallet,
+        room_id=room.id,
+        stream_id="wave149-cross-stream-a",
+        head_seq=1,
+        head_hash="aa" * 32,
+        created_at="2026-01-01T00:00:00Z",
+    )
+    second = sign_checkpoint(
+        wallet,
+        room_id=room.id,
+        stream_id="wave149-cross-stream-b",
+        head_seq=1,
+        head_hash="bb" * 32,
+        created_at="2026-01-01T00:00:00Z",
+    )
+
+    response = await client.post(
+        f"{BASE}/me/activity/checkpoints",
+        headers=_helper_headers(paired),
+        json={"checkpoints": [first, second, dict(second)]},
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["accepted"] == 2
+    assert response.json()["duplicates"] == 1

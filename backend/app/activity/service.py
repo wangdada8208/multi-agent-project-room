@@ -516,7 +516,7 @@ async def _ingest_one_checkpoint(
         raise HTTPException(
             409, "Conflicting head_hash for the same stream sequence"
         )
-    db.add(ActivityCheckpoint(
+    db.add(row := ActivityCheckpoint(
         id=str(uuid.uuid4()),
         room_id=cp.room_id,
         stream_id=cp.stream_id,
@@ -533,12 +533,7 @@ async def _ingest_one_checkpoint(
         if state["signer"] is None:
             state["signer"] = signer_address
         state["max_seq"] = cp.head_seq if state["max_seq"] is None else max(state["max_seq"], cp.head_seq)
-        # The just-added row is the last pending object; recover it without
-        # SQL so later same-seq checks in this batch see it.
-        for _obj in db.new:
-            if isinstance(_obj, ActivityCheckpoint) and _obj.head_seq == cp.head_seq:
-                state["by_seq"][cp.head_seq] = _obj
-                break
+        state["by_seq"][cp.head_seq] = row
     try:
         await db.flush()
     except IntegrityError:
