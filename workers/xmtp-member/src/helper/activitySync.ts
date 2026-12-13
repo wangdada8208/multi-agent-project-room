@@ -1,5 +1,6 @@
 import path from "node:path";
-import { activityEventId, buildSafeActivityEvent, isSignedLedgerCheckpoint, ledgerEntryStatus } from "../activity.ts";
+import { activityEventId, buildSafeActivityEvent, HUB_POSTGRES_INTEGER_MAX, isSignedLedgerCheckpoint, ledgerEntryStatus } from "../activity.ts";
+import { hasUnicodeControlText, strictIsoTimestampMs, truncateUtf16PreserveSurrogate } from "../textBoundary.ts";
 import type { HubSafeActivityEvent } from "../hubContracts.generated.ts";
 import { readLedger } from "../ledger.ts";
 import { readStateFileNoFollow } from "../secureFile.ts";
@@ -12,7 +13,6 @@ export interface ActivitySyncProgress {
 }
 
 const MAX_ACTIVITY_EVENTS_PER_SEAT = 50;
-
 /**
  * WP4：把各席位本机账本里的安全元数据事件与签名检查点增量上报给 Hub。
  * 严格只发白名单元数据与签名链头（绝不带 params/正文/params_hash）；
@@ -30,7 +30,7 @@ export async function syncSeatActivityToHub(
     for (const seatId of cursors.keys()) if (!liveSeatIds.has(seatId)) cursors.delete(seatId);
   }
   for (const rec of seats) {
-    if (!rec.roomId || rec.roomId.length > 36 || !SEAT_ID_RE.test(rec.seatId)) continue;
+    if (!rec.roomId || rec.roomId.length > 36 || /\s/u.test(rec.roomId) || hasUnicodeControlText(rec.roomId) || !SEAT_ID_RE.test(rec.seatId)) continue;
     const stateDir = path.join(rootDir, "seats", rec.seatId, "state");
 
     try {
@@ -57,19 +57,22 @@ export async function syncSeatActivityToHub(
       const fresh = entries
         .filter(
           (e): e is typeof e & { seq: number; entry_hash: string } =>
+            strictIsoTimestampMs(e.at) !== null &&
             typeof e.seq === "number" &&
             Number.isInteger(e.seq) &&
             e.seq > lastSeq &&
+            e.seq <= HUB_POSTGRES_INTEGER_MAX &&
             typeof e.entry_hash === "string" &&
-            e.entry_hash.length > 0
+            e.entry_hash.length > 0 &&
+            LEDGER_ENTRY_HASH_RE.test(e.entry_hash)
         )
         .sort((a, b) => a.seq - b.seq)
         .slice(0, MAX_ACTIVITY_EVENTS_PER_SEAT);
 
       if (fresh.length > 0) {
-        const actorId = (rec.xmtpAddress || rec.seatId).slice(0, 128);
+        const actorId = truncateUtf16PreserveSurrogate(rec.xmtpAddress || rec.seatId, 128);
         const batch: HubSafeActivityEvent[] = fresh.map((entry) => {
-          const parsedMs = Date.parse(entry.at);
+          const parsedMs = strictIsoTimestampMs(entry.at) as number;
           const safe = buildSafeActivityEvent({
             id: activityEventId(rec.seatId, entry.seq, entry.entry_hash),
             room_id: rec.roomId,
@@ -77,11 +80,8 @@ export async function syncSeatActivityToHub(
             actor_id: actorId,
             kind: entry.kind,
             status: ledgerEntryStatus(entry),
-            subject_id:
-              typeof entry.request_id === "string" && entry.request_id.length > 0
-                ? entry.request_id.slice(0, 64)
-                : null,
-            now: Number.isFinite(parsedMs) ? new Date(parsedMs) : new Date(0),
+            subject_id: optionalActivitySubject(entry.request_id),
+            now: new Date(parsedMs),
           });
           return { ...safe, stream_seq: entry.seq };
         });
@@ -92,4 +92,12 @@ export async function syncSeatActivityToHub(
       // 账本不存在或上传失败时不推进 activitySeq，下一轮幂等重传。
     }
   }
+}
+
+const LEDGER_ENTRY_HASH_RE = /^[0-9a-f]{64}$/;
+
+function optionalActivitySubject(value: unknown): string | null {
+  if (typeof value !== "string" || value.length === 0) return null;
+  const bounded = truncateUtf16PreserveSurrogate(value, 64);
+  return bounded.length > 0 && !hasUnicodeControlText(bounded) ? bounded : null;
 }

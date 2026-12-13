@@ -2,6 +2,7 @@
 import os from "node:os";
 import * as nodeModule from "node:module";
 import type { AssistantDiscoveryReport } from "./helper/discoverAssistants.ts";
+import { stripUnicodeControlText } from "./textBoundary.ts";
 
 export interface CliIO {
   stdout: (msg: string) => void;
@@ -70,11 +71,12 @@ function safeCliReason(err: unknown): string {
 
 function writeUsageFailure(command: string, mode: CliOutputMode, io: CliIO): number {
   const safeCommand = command.replace(/[\x00-\x1F\x7F]/g, "").slice(0, 64);
+  const visibleCommand = stripUnicodeControlText(safeCommand);
   if (mode === "json") {
-    io.stderr(JSON.stringify({ ok: false, reason: "unknown_command", command: safeCommand }));
+    io.stderr(JSON.stringify({ ok: false, reason: "unknown_command", command: visibleCommand }));
     return 1;
   }
-  const prefix = safeCommand ? `不认识命令 "${safeCommand}"。` : "缺少命令。";
+  const prefix = visibleCommand ? `不认识命令 "${visibleCommand}"。` : "缺少命令。";
   io.stderr(`${prefix}\n\n${CLI_HELP}`);
   return 1;
 }
