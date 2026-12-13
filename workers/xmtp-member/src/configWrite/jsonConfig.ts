@@ -1,3 +1,4 @@
+import { hasConfigControlChars } from "./controlChars.ts";
 import { ConfigWriteError } from "./types.ts";
 
 type JsonNode = { type: string; start: number; end: number };
@@ -118,6 +119,7 @@ class Parser {
 }
 
 function parseJsonc(text: string): ObjectNode {
+  if (hasConfigControlChars(text)) throw new ConfigWriteError("invalid_json");
   const p = new Parser(text);
   const node = p.value();
   p.skipWs();

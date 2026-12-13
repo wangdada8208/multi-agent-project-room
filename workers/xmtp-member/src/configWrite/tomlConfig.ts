@@ -1,3 +1,4 @@
+import { hasConfigControlChars } from "./controlChars.ts";
 import { ConfigWriteError } from "./types.ts";
 
 type Line = { start: number; end: number; text: string; blank: boolean; comment: boolean };
@@ -93,10 +94,10 @@ function validate(text: string): Line[] {
   if (text.length > 0 && !text.endsWith("\n") && !text.endsWith("\r")) throw new ConfigWriteError("toml_missing_final_newline");
   const lines = linesOf(text);
   validateMarkers(lines);
-  const tables = new Map<string, "table" | "array">();
   let keys = new Set<string>();
+  const tables = new Map<string, "table" | "array">();
   for (const line of lines) {
-    if (/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(line.text)) throw new ConfigWriteError("invalid_toml_control");
+    if (/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(line.text) || hasConfigControlChars(line.text)) throw new ConfigWriteError("invalid_toml_control");
     if (!structural(line)) continue;
     const header = headerOf(line);
     if (header) {
@@ -122,7 +123,7 @@ function validate(text: string): Line[] {
 
 function validateFields(fields: readonly string[]): void {
   for (const field of fields) {
-    if (/[\x00-\x1f\x7f]/.test(field)) throw new ConfigWriteError("toml_field_injection");
+    if (/[\x00-\x1f\x7f]/.test(field) || hasConfigControlChars(field)) throw new ConfigWriteError("toml_field_injection");
   }
 }
 
@@ -193,6 +194,7 @@ export function upsertTomlServer(current: string | null, style: "codex-table" | 
 }
 
 export function removeTomlServer(current: string | null, style: "codex-table" | "zeroclaw-array", serverName: string): string {
+  if (!/^[A-Za-z0-9_-]+$/.test(serverName)) throw new ConfigWriteError("invalid_server_name");
   if (!current) return "";
   const lines = validate(current);
   const marked = markedRanges(lines, serverName);

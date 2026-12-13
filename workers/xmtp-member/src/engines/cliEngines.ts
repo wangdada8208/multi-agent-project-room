@@ -123,8 +123,13 @@ export async function runCli(run: CliRun): Promise<CliResult> {
       run.signal.addEventListener("abort", onAbort, { once: true });
     }
 
+    const destroyOutputPipes = () => {
+      child.stdout.destroy();
+      child.stderr.destroy();
+    };
     const capOutput = () => {
       truncated = true;
+      destroyOutputPipes();
       if (!killTimer) kill();
     };
     child.stdout.on("data", (chunk: Buffer) => {
