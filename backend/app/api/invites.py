@@ -201,31 +201,6 @@ async def list_global_pending_approvals(
         "count": len(redemptions),
     }
 
-async def _redemptions_with_redeemer_identity(
-    db: AsyncSession,
-    rows: list[RoomInviteRedemption],
-) -> list[dict]:
-    """Attach only the safe human-readable applicant fields owners need."""
-    redeemer_ids = sorted({row.redeemer_user_id for row in rows if row.redeemer_user_id})
-    identities: dict[str, tuple[str | None, str | None]] = {}
-    if redeemer_ids:
-        result = await db.execute(
-            select(User.id, User.display_name, User.username).where(User.id.in_(redeemer_ids))
-        )
-        identities = {
-            user_id: (display_name, username)
-            for user_id, display_name, username in result.all()
-        }
-
-    serialized = []
-    for row in rows:
-        item = row.to_dict()
-        display_name, username = identities.get(row.redeemer_user_id or "", (None, None))
-        item["redeemer_display_name"] = display_name
-        item["redeemer_username"] = username
-        serialized.append(item)
-    return serialized
-
 async def list_redemptions(
     room_id: str,
     status: Optional[str] = Query(default=None),
@@ -235,15 +210,22 @@ async def list_redemptions(
     """Owner views the redemption queue (default all; ?status=pending etc.)."""
     await require_role(room_id, current_user, db, min_role="owner")
     stmt = (
-        select(RoomInviteRedemption)
+        select(RoomInviteRedemption, User.display_name, User.username)
         .join(RoomInvite, RoomInviteRedemption.token == RoomInvite.token)
+        .outerjoin(User, RoomInviteRedemption.redeemer_user_id == User.id)
         .where(RoomInvite.room_id == room_id)
         .order_by(RoomInviteRedemption.created_at.desc(), RoomInviteRedemption.id)
     )
     if status:
         stmt = stmt.where(RoomInviteRedemption.status == status)
-    rows = (await db.execute(stmt)).scalars().all()
-    return {"redemptions": await _redemptions_with_redeemer_identity(db, rows)}
+    rows = (await db.execute(stmt)).all()
+    serialized = []
+    for redemption, display_name, username in rows:
+        item = redemption.to_dict()
+        item["redeemer_display_name"] = display_name
+        item["redeemer_username"] = username
+        serialized.append(item)
+    return {"redemptions": serialized}
 
 async def _load_pending_redemption_for_decision(
     db: AsyncSession,
@@ -437,7 +419,7 @@ async def deny_redemption(
         db, room_id, redemption_id, current_user
     )
     await _deny_pending_redemption(
-        db, redemption_id, (payload.reason or "denied")[:64], current_user.id, now
+        db, redemption_id, payload.reason or "denied", current_user.id, now
     )
     return {"redemption": redemption.to_dict()}
 

@@ -28,7 +28,7 @@ from datetime import datetime, timezone
 from typing import Iterable, Optional
 
 from fastapi import HTTPException
-from sqlalchemy import DateTime, Integer, String, case, func, literal, or_, select, union_all
+from sqlalchemy import DateTime, Integer, String, and_, case, func, literal, or_, select, tuple_, union_all
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
@@ -566,21 +566,65 @@ async def _lock_rooms_sorted(db: AsyncSession, room_ids: Iterable[str]) -> None:
 async def _preload_checkpoint_states(
     db: AsyncSession, checkpoints: list[SignedCheckpointIn]
 ) -> dict[tuple[str, str], dict]:
-    """One query per referenced (room, stream) for ownership/max/same-seq state."""
-    states: dict[tuple[str, str], dict] = {}
+    """One bounded query for ownership/max/same-seq state across all streams."""
     keys = sorted({(cp.room_id, cp.stream_id) for cp in checkpoints})
-    for room_id, stream_id in keys:
-        rows = (
-            await db.execute(
-                select(ActivityCheckpoint).where(
-                    ActivityCheckpoint.room_id == room_id,
-                    ActivityCheckpoint.stream_id == stream_id,
-                )
-            )
-        ).scalars().all()
-        by_seq = {row.head_seq: row for row in rows}
-        states[(room_id, stream_id)] = {
-            "signer": rows[0].signer_address if rows else None,
+    states: dict[tuple[str, str], dict] = {
+        key: {"signer": None, "max_seq": None, "by_seq": {}}
+        for key in keys
+    }
+    if not keys:
+        return states
+
+    triples = sorted({
+        (cp.room_id, cp.stream_id, cp.head_seq)
+        for cp in checkpoints
+    })
+    summary = (
+        select(
+            ActivityCheckpoint.room_id,
+            ActivityCheckpoint.stream_id,
+            func.max(ActivityCheckpoint.signer_address).label("signer"),
+            func.max(ActivityCheckpoint.head_seq).label("max_seq"),
+        )
+        .where(tuple_(ActivityCheckpoint.room_id, ActivityCheckpoint.stream_id).in_(keys))
+        .group_by(ActivityCheckpoint.room_id, ActivityCheckpoint.stream_id)
+        .subquery("checkpoint_stream_summary")
+    )
+    candidate = aliased(ActivityCheckpoint)
+    rows = (await db.execute(
+        select(
+            summary.c.room_id,
+            summary.c.stream_id,
+            summary.c.signer,
+            summary.c.max_seq,
+            candidate,
+        )
+        .select_from(summary)
+        .outerjoin(
+            candidate,
+            and_(
+                candidate.room_id == summary.c.room_id,
+                candidate.stream_id == summary.c.stream_id,
+                or_(
+                    candidate.head_seq == summary.c.max_seq,
+                    tuple_(
+                        candidate.room_id,
+                        candidate.stream_id,
+                        candidate.head_seq,
+                    ).in_(triples),
+                ),
+            ),
+        )
+    )).all()
+    for room_id, stream_id, signer, _max_seq, same_seq in rows:
+        state = states[(room_id, stream_id)]
+        state["signer"] = signer
+        if same_seq is not None and same_seq.id is not None:
+            state["by_seq"][same_seq.head_seq] = same_seq
+    for key, state in states.items():
+        by_seq = state["by_seq"]
+        states[key] = {
+            "signer": state["signer"],
             "max_seq": max(by_seq) if by_seq else None,
             "by_seq": by_seq,
         }

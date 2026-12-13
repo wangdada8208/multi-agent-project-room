@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.permissions.service import get_room_permission
 from app.core.database import get_db
 from app.core.security import get_current_user
-from app.core.text import normalize_visible_name
+from app.core.text import normalize_visible_name, validate_xmtp_group_id
 from app.models.room import Room
 from app.models.user import User
 from app.models.room_permission import RoomPermission
@@ -49,7 +49,7 @@ def room_page_after(cursor: str | None):
         created_at = created_at.astimezone(timezone.utc)
         if not isinstance(room_id, str) or not 1 <= len(room_id) <= 36 or "\0" in room_id:
             raise ValueError
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         raise HTTPException(422, "Invalid room cursor") from None
     return or_(
         Room.created_at < created_at,
@@ -577,6 +577,8 @@ async def revoke_all_share_tokens(
 class XmtpBindingRequest(BaseModel):
     model_config = {"extra": "forbid"}
     xmtp_group_id: str = Field(min_length=1, max_length=128)
+
+    _check_group_id = field_validator("xmtp_group_id")(validate_xmtp_group_id)
 
 
 def _xmtp_binding_conflict() -> HTTPException:

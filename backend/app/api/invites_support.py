@@ -7,13 +7,15 @@ from typing import List, Literal, Optional
 
 from fastapi import HTTPException
 from fastapi.security import HTTPAuthorizationCredentials
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import and_, func, select, true, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
 from app.permissions.service import PermissionDenied, ensure_room_role
+from app.core.eip191 import nonce_identifier_is_canonical
 from app.core.security import decode_access_token
+from app.core.text import normalize_visible_name
 from app.core.timestamps import as_utc
 from app.helper.models import RevocationIntent
 from app.helper.service_revocation import active_revocation_for_room_user, latest_member_revocation
@@ -373,11 +375,19 @@ class CreateInviteRequest(BaseModel):
     requires_approval: bool = False
     role: Literal["member", "viewer"] = "member"
 
+def _validate_nonce_identifier(value: str) -> str:
+    if not nonce_identifier_is_canonical(value):
+        raise ValueError("invalid nonce identifier")
+    return value
+
+
 class SignedProof(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     nonce: str = Field(min_length=1, max_length=128)
     signature: str = Field(min_length=10, max_length=200)
+
+    _check_nonce = field_validator("nonce")(_validate_nonce_identifier)
 
 class RedeemInviteRequest(SignedProof):
     xmtp_address: str = Field(min_length=42, max_length=42)
@@ -393,6 +403,8 @@ class NonceRequest(BaseModel):
     resource: str = Field(min_length=1, max_length=128)
     address: str = Field(min_length=42, max_length=42)
 
+    _check_resource = field_validator("resource")(_validate_nonce_identifier)
+
 class ApproveRedemptionRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -403,3 +415,10 @@ class DenyRedemptionRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     reason: Optional[str] = Field(default=None, max_length=64)
+
+    @field_validator("reason")
+    @classmethod
+    def _clean_reason(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
+        return normalize_visible_name(value)

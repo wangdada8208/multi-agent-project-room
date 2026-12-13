@@ -21,6 +21,8 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.core.timestamps import validate_client_timestamp
+
 
 class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -68,6 +70,13 @@ class SafeActivityEventIn(_Strict):
     stream_seq: Optional[int] = Field(default=None, ge=0, le=MAX_POSTGRES_INTEGER)
     created_at: datetime
 
+    @field_validator("created_at")
+    @classmethod
+    def _check_client_created_at(cls, v: datetime) -> datetime:
+        checked = v if v.tzinfo is not None else v.replace(tzinfo=timezone.utc)
+        validate_client_timestamp(checked, field="created_at")
+        return checked
+
     @field_validator("id", "room_id", "actor_id", "kind", "app", "status", "subject_id")
     @classmethod
     def _check_control_text(cls, v: str | None) -> str | None:
@@ -105,28 +114,30 @@ class SignedCheckpointIn(_Strict):
     @field_validator("head_hash")
     @classmethod
     def _check_hash(cls, v: str) -> str:
-        if not _HEAD_HASH_RE.match(v):
+        if not _HEAD_HASH_RE.fullmatch(v):
             raise ValueError("head_hash must be 64 lowercase hex chars")
         return v
 
     @field_validator("signer")
     @classmethod
     def _check_signer(cls, v: str) -> str:
-        if not _ADDRESS_RE.match(v):
+        if not _ADDRESS_RE.fullmatch(v):
             raise ValueError("signer must be a 0x-prefixed address")
         return v
 
     @field_validator("signature")
     @classmethod
     def _check_signature(cls, v: str) -> str:
-        if not _SIGNATURE_RE.match(v):
+        if not _SIGNATURE_RE.fullmatch(v):
             raise ValueError("signature must be 0x-prefixed 65-byte hex")
         return v
 
     @field_validator("created_at")
     @classmethod
     def _check_created_at(cls, v: str) -> str:
-        parse_iso_datetime(v)
+        parsed = parse_iso_datetime(v)
+        checked = parsed if parsed.tzinfo is not None else parsed.replace(tzinfo=timezone.utc)
+        validate_client_timestamp(checked, field="checkpoint created_at")
         return v
 
     def signed_payload(self) -> dict:
