@@ -550,8 +550,21 @@ async def test_wave149b_helper_heartbeat_rejects_malformed_wire_boundaries(clien
         assert paired["helper_token"] not in response.text
 
 
-@pytest.mark.parametrize("bad_value", [True, 1.0, "1"])
-def test_wave149b_wire_integer_fields_are_strict(bad_value):
+@hypothesis_settings(
+    derandomize=True,
+    database=None,
+    deadline=None,
+    max_examples=36,
+    suppress_health_check=[HealthCheck.function_scoped_fixture],
+)
+@given(
+    bad_value=st.one_of(
+        st.booleans(),
+        st.integers(min_value=-8, max_value=8).map(float),
+        st.integers(min_value=-8, max_value=8).map(str),
+    )
+)
+def test_wave149b_property_wire_integer_fields_are_strict(bad_value):
     """Coerced values are not integers on trust-boundary wire fields."""
     activity = _activity_event(str(uuid.uuid4()), "actor", created_at="2026-01-01T00:00:00Z")
     activity["stream_seq"] = bad_value
