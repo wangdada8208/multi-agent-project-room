@@ -48,8 +48,8 @@ function positiveInt(value: number, name: string): void {
 
 function isValidJsonLine(line: string): boolean {
   try {
-    JSON.parse(line);
-    return true;
+    const value = JSON.parse(line);
+    return value !== null && typeof value === "object" && !Array.isArray(value);
   } catch {
     return false;
   }
@@ -119,6 +119,7 @@ export async function appendJsonLineBounded(
   const maxBytes = options.maxBytes ?? DEFAULT_MAX_BYTES;
   positiveInt(maxLines, "max_lines");
   positiveInt(maxBytes, "max_bytes");
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("invalid_bounded_jsonl_value");
   const serialized = JSON.stringify(value);
   if (typeof serialized !== "string") throw new Error("invalid_bounded_jsonl_value");
   const record = `${serialized}\n`;

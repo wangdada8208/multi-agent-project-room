@@ -1,6 +1,6 @@
 import { closeResponseBody, readJsonResponseBounded } from "../hubHttp.ts";
 import { validateGmailSendParams } from "./actionSchemas.ts";
-import { readGoogleCredentials } from "./googleCredential.ts";
+import { readGoogleCredentials, usableToken } from "./googleCredential.ts";
 import { connectorFetchInit, normalizeConnectorTimeoutMs } from "./http.ts";
 import type { ActionReceipt, Connector, ExecuteContext } from "./types.ts";
 
@@ -112,9 +112,9 @@ export class GmailSendConnector implements Connector {
 
   private canRefresh(creds: GmailCredentials): boolean {
     return (
-      typeof creds.refresh_token === "string" &&
-      typeof creds.client_id === "string" &&
-      typeof creds.client_secret === "string"
+      usableToken(creds.refresh_token) &&
+      usableToken(creds.client_id) &&
+      usableToken(creds.client_secret)
     );
   }
 
@@ -144,9 +144,7 @@ export class GmailSendConnector implements Connector {
         return null;
       }
       const data: any = await readJsonResponseBounded(res, TOKEN_RESPONSE_MAX_BYTES);
-      return typeof data?.access_token === "string" && data.access_token.length > 0
-        ? data.access_token
-        : null;
+      return usableToken(data?.access_token) ? data.access_token : null;
     } catch {
       return null;
     }
@@ -154,13 +152,14 @@ export class GmailSendConnector implements Connector {
 
   /** 取可用 token：过期先刷新；返回 null = 需要主人重新授权。 */
   private async accessToken(creds: GmailCredentials): Promise<string | null> {
-    if (typeof creds.access_token === "string" && !this.tokenExpired(creds, Date.now())) {
-      return creds.access_token;
+    const directToken = usableToken(creds.access_token) ? creds.access_token : null;
+    if (directToken && !this.tokenExpired(creds, Date.now())) {
+      return directToken;
     }
     const refreshed = await this.refreshAccessToken(creds);
     if (refreshed) return refreshed;
-    return typeof creds.access_token === "string" && !this.canRefresh(creds)
-      ? creds.access_token // 无刷新条件时拿现有 token 试一次——可能服务端仍有效
+    return directToken && !this.canRefresh(creds)
+      ? directToken // 无刷新条件时拿现有 token 试一次——可能服务端仍有效
       : null;
   }
 
