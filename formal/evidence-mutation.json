@@ -33076,6 +33076,804 @@
       "path": "backend/app/auth/rate_limit_proxy.py",
       "meaning": "W150A model87 boundary for direct literal helper calls keep canonical mapped spelling while the client layer performs collapse (backend/app/auth/rate_limit_proxy.py)",
       "found": true
+    },
+    {
+      "id": "m88.acctconsent.accounts-store-cap-exact-8mib",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "W151A model88 boundary for the accounts store read cap is exactly eight MiB (workers/xmtp-member/src/accounts.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.accounts-wrapper-passes-cap-to-secure-reader",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "W151A model88 boundary for the accounts wrapper passes the eight MiB cap into the no-follow state-file reader (workers/xmtp-member/src/accounts.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.accounts-load-enqueued-before-read",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "W151A model88 boundary for account loading enters the same serial operation chain before reading the persisted store (workers/xmtp-member/src/accounts.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.accounts-add-enqueued-before-mutation",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "W151A model88 boundary for account addition enters the same serial operation chain before validating or mutating memory (workers/xmtp-member/src/accounts.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.operation-chain-starts-after-previous",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "W151A model88 boundary for each account operation starts only after the previously chained operation settles (workers/xmtp-member/src/accounts.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.operation-chain-tail-swallows-settlement",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "W151A model88 boundary for the shared account operation tail swallows fulfillment and rejection so one failure cannot deadlock later operations (workers/xmtp-member/src/accounts.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.load-missing-file-noop",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "W151A model88 boundary for a missing accounts file is an empty load rather than a rewrite or fabricated entry (workers/xmtp-member/src/accounts.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.load-json-parse-fail-closed",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "W151A model88 boundary for malformed accounts JSON fails closed instead of loading partial data (workers/xmtp-member/src/accounts.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.load-nonarray-fail-closed",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "W151A model88 boundary for a non-array accounts JSON document fails closed (workers/xmtp-member/src/accounts.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.load-normalize-every-entry",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "W151A model88 boundary for every persisted account entry must normalize or the whole load fails closed (workers/xmtp-member/src/accounts.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.load-duplicate-id-fail-closed",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "W151A model88 boundary for duplicate persisted account ids fail the whole load closed (workers/xmtp-member/src/accounts.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.load-trim-slice-max",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "W151A model88 boundary for oversized valid account history is trimmed to the trailing maxAccounts slice (workers/xmtp-member/src/accounts.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.load-trim-write-before-memory-swap",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "W151A model88 boundary for trim recovery is persisted before the in-memory account list is replaced (workers/xmtp-member/src/accounts.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.add-normalizes-before-write",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "W151A model88 boundary for account addition normalizes input before duplicate capacity or persistence decisions (workers/xmtp-member/src/accounts.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.add-duplicate-before-write",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "W151A model88 boundary for duplicate account ids return before any persistence write (workers/xmtp-member/src/accounts.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.add-capacity-before-write",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "W151A model88 boundary for a full account store returns before any persistence write (workers/xmtp-member/src/accounts.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.add-snapshot-before-push-rollback",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "W151A model88 boundary for account addition snapshots prior memory before mutation and restores it in the write-failure path (workers/xmtp-member/src/accounts.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.add-write-error-rethrows-after-rollback",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "W151A model88 boundary for account addition rethrows persistence errors after restoring the prior in-memory list (workers/xmtp-member/src/accounts.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.normalize-whitelist-four-fields",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "W151A model88 boundary for account normalization returns only id service label and cred_path (workers/xmtp-member/src/accounts.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.account-id-closed-shape",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "W151A model88 boundary for account ids are limited to the closed one-through-sixty-four alphanumeric dot underscore dash shape (workers/xmtp-member/src/accounts.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.account-service-closed-set",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "W151A model88 boundary for account services are limited to gmail and google_calendar (workers/xmtp-member/src/accounts.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.cred-file-closed-basename-json",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "W151A model88 boundary for credential paths are limited to one-through-one-hundred-twenty-eight character basename-shaped json filenames (workers/xmtp-member/src/accounts.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.consent-queue-cap-exact-16mib",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "W151A model88 boundary for the consent queue read cap is exactly sixteen MiB (workers/xmtp-member/src/consentQueue.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.consent-wrapper-passes-cap-to-secure-reader",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "W151A model88 boundary for the consent queue wrapper passes the sixteen MiB cap into the no-follow state-file reader (workers/xmtp-member/src/consentQueue.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.consent-load-malformed-json-fail-closed",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "W151A model88 boundary for malformed consent queue JSON fails closed instead of loading partial data (workers/xmtp-member/src/consentQueue.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.consent-load-nonarray-fail-closed",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "W151A model88 boundary for a non-array consent queue document fails closed (workers/xmtp-member/src/consentQueue.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.consent-load-normalization-mismatch-fail-closed",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "W151A model88 boundary for every persisted consent entry must normalize or the whole load fails closed (workers/xmtp-member/src/consentQueue.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.consent-load-over-1000-fail-closed",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "W151A model88 boundary for a persisted consent queue over one thousand entries fails closed rather than being truncated (workers/xmtp-member/src/consentQueue.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.consent-load-duplicate-request-id-fail-closed",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "W151A model88 boundary for duplicate persisted consent request ids fail the whole load closed (workers/xmtp-member/src/consentQueue.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.consent-load-corruption-gates-before-memory-swap",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "W151A model88 boundary for all consent corruption gates complete before the in-memory queue is replaced (workers/xmtp-member/src/consentQueue.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.consent-load-bounded-read-before-parse",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "W151A model88 boundary for the consent queue bounded no-follow read completes before JSON parsing begins (workers/xmtp-member/src/consentQueue.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.consent-resend-count-normalization-bounded-0-10",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "W151A model88 boundary for persisted receipt resend counts normalize only when integer valued between zero and ten (workers/xmtp-member/src/consentQueue.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.approve-conflicting-id-rejected-before-network",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "W151A model88 boundary for approve rejects positional and flag consent-id conflicts before any owner API call (workers/xmtp-member/src/cliCommands.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.deny-conflicting-id-rejected-before-network",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "W151A model88 boundary for deny rejects positional and flag consent-id conflicts before any owner API call (workers/xmtp-member/src/cliCommands.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.approve-over64-or-control-id-rejected-before-network",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "W151A model88 boundary for approve rejects over-sixty-four-character or control-character consent ids before any network work (workers/xmtp-member/src/cliCommands.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.deny-over64-or-control-id-rejected-before-network",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "W151A model88 boundary for deny rejects over-sixty-four-character or control-character consent ids before any network work (workers/xmtp-member/src/cliCommands.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.consent-empty-id-required-after-shape-validation",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "W151A model88 boundary for an empty consent id remains required after the wire-shape rejection and before network work (workers/xmtp-member/src/cliCommands.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.acctconsent.approve-id-encoded-owner-post-only-after-validation",
+      "model": "wave151a-member148d-accounts-consent-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "W151A model88 boundary for approve sends only a validated percent-encoded consent id in an owner POST to the loopback API (workers/xmtp-member/src/cliCommands.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.bridge-state-open-nofollow",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for bridge state files are opened read-only with O_NOFOLLOW (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.bridge-state-fstat-regular-required",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for bridge state validation requires the opened inode to be a regular file (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.bridge-state-private-mode-required",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for bridge state validation rejects any group or other permission bits (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.bridge-state-fstat-size-cap-64kib",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for bridge state files over sixty-four KiB at fstat time are rejected (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.bridge-state-read-buffer-max-plus-one",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for bridge state reads allocate exactly sixty-four KiB plus one byte so overflow is observable (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.bridge-state-positioned-chunk-read-same-fd",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for bridge state bytes are read in bounded positioned chunks on the already validated file handle (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.bridge-state-read-count-type-and-bound-validated",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for every bridge state chunk byte count must be an integer within the remaining buffer bound (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.bridge-state-zero-read-eof-break",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for a zero-byte bridge state read ends the bounded chunk loop as end-of-file (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.bridge-state-total-actual-bytes",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for bridge state loading counts only bytes actually returned by the file-handle reads (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.bridge-state-growth-over-64kib-rejected",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for a bridge state file that grows after fstat is still rejected once actual bytes exceed sixty-four KiB (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.bridge-state-parse-actual-read-window",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for bridge state JSON parsing uses exactly the actual read window rather than the fstat size (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.bridge-state-json-array-not-trusted",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for bridge state JSON arrays and non-objects degrade to an empty object instead of trusted state (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.bridge-state-parse-error-stable-no-partial-state",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for bridge state parse and read errors collapse to the stable state-read failure rather than partial trusted state (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.bridge-state-close-finally",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for the opened bridge state handle closes in a finally path after validation reading and parsing (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.bridge-identity-requires-two-private-keys",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for a persisted bridge identity is reused only when both wallet and database encryption keys have private-key shape (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.bridge-identity-invalid-existing-refuses-before-create",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for an invalid existing bridge identity fails closed before any replacement identity can be generated (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.bridge-identity-create-exclusive-write",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for a new bridge identity is written with the secure exclusive-create primitive (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.bridge-identity-eexist-reloads-winner",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for an exclusive-create EEXIST race reloads the winning identity instead of overwriting it (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.outbox-stat-regular-before-read",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for outbox reading validates the opened handle as a regular file before reading bytes (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.outbox-nonfile-close-before-throw",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for a non-file outbox handle is closed before the unsafe-file error escapes (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.outbox-buffer-max-plus-one",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for outbox reads allocate maxBytes plus one so overflow is observable (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.outbox-loop-remaining-bound",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for each outbox chunk read is bounded by the remaining capacity in the preallocated buffer (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.outbox-read-count-validated",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for every outbox chunk byte count must be an integer within the remaining buffer bound (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.outbox-close-finally",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for the opened outbox handle closes in a finally path even when a chunk read fails (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.outbox-over-cap-too-large-status",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for an outbox file whose actual bytes exceed maxBytes returns the explicit too_large status (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.outbox-ok-text-actual-byte-slice",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for a successful bounded outbox read decodes only the actual byte count returned by the reads (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.outbox-open-nofollow",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for outbox files are opened read-only with O_NOFOLLOW (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.outbox-too-large-quarantined-rejected",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for an over-cap outbox artifact is renamed into quarantine instead of being sent (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.dedupe-default-capacity-2048",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for the inbound protocol-message dedupe window defaults to exactly 2048 entries (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.dedupe-capacity-positive-integer",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for custom inbound dedupe capacity must be a positive integer (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.dedupe-nonstring-empty-id-pass-through",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for missing empty or non-string message ids pass through because they cannot be deduplicated (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.dedupe-repeat-id-rejected",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for an already retained inbound protocol message id is rejected as a duplicate (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.dedupe-first-id-accepted-and-stored",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for the first occurrence of an inbound protocol message id is stored and accepted (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.dedupe-eviction-only-over-capacity",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for inbound dedupe eviction runs only after the retained set exceeds its configured capacity (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.dedupe-oldest-id-evicted-fifo",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for inbound dedupe evicts the oldest inserted protocol message id first (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.dedupe-insert-then-bound-enforced",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for every new inbound id insertion is immediately followed by the bounded-window eviction check (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.dedupe-wired-before-inbound-side-effects",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for the live inbound path constructs the dedupe window and consults it before any message side effect (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.bridge.dedupe-duplicate-return-precedes-persist-wake-exec",
+      "model": "wave151a-member148d-bridge-replay-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W151A model88 boundary for a duplicate inbound id returns before persistence wake callbacks or exec side effects can run (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.join-env-max-exact-64kib",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for join reads existing dotenv state through an exact sixty-four KiB cap (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.readenv-private-bounded-nofollow",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for join dotenv reads require private permissions bounded size and no-follow semantics (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.readenv-unsafe-read-fail-closed",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for any unsafe join dotenv read collapses to the stable unsafe_join_env_file failure (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.readenv-missing-file-empty-map",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for a missing join dotenv file produces an empty variable map rather than fabricated state (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.readenv-parser-key-equals-value-shape",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for join dotenv parsing keeps only nonempty key equals value lines and ignores comments or malformed lines (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.writeenv-known-keys-before-extras",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for join dotenv rewriting serializes the known XMTP HUB and MAPR keys before any inherited extras (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.writeenv-key-shape-closed",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for join dotenv rewriting rejects keys outside the closed environment-variable name shape (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.writeenv-value-rejects-cr-lf-nul",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for join dotenv rewriting rejects carriage-return newline and NUL bytes in every value (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.writeenv-validation-before-serialization",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for join dotenv key and value validation completes before the replacement file content is serialized (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.writeenv-secure-atomic-write-path",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for join dotenv content reaches the secure write wrapper rather than a direct file write (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.join-state-dir-prepared-before-read-write",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for join prepares the user state directory before reading or writing dotenv and policy state (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.join-wallet-shape-gates-reuse",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for an existing join wallet key is reusable only when it matches the exact sixty-four-hex private-key shape (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.join-invalid-wallet-regenerated",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for a missing or malformed join wallet key is replaced with a freshly generated key (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.join-db-key-generated-32-bytes",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for a missing XMTP database encryption key is generated from thirty-two random bytes (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.join-xmtp-env-default-dev",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for join supplies dev as the XMTP environment default when no value exists (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.join-hub-origin-http-https-only",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for join hub origins are limited to HTTP or HTTPS URLs (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.join-hub-origin-no-credentials-path-query-fragment",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for join hub origins reject credentials non-root paths queries and fragments (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.join-wait-poll-strict-integer-bounds",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for join wait and poll flags are strict decimal integers inside their documented bounds (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.join-proof-before-register-post",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for join obtains a fresh signed proof before the initial agent-register POST (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.join-poll-fresh-proof-before-get",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for every pending join poll obtains a fresh signed proof before the agent-register GET (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.join-non200-reports-status-only",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for a non-200 join registration response reports only the HTTP status rather than echoing response body data (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.join-incomplete-token-seat-fail-closed",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for join fails closed when a successful registration lacks the agent token or seat id (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.join-registration-envtextsafe-first",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for join registration hub token seat room and group values must first pass CR LF NUL rejection (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.join-registration-printable-ascii-max2048",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for join registration token seat room and group values are bounded to 2048 visible ASCII characters with whitespace and controls excluded (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.join-registration-validation-before-env-write",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for join registration field validation completes before token seat room or group values can be written to dotenv (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.join-invalid-registration-field-fail-closed",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for an over-long or non-printable join registration field returns invalid_registration_field before dotenv or policy writes (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.join-sensitive-values-written-after-validation",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for join writes hub and agent credential fields only after the registration boundary checks complete (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.join-empty-group-deletes-env-key",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for an absent join XMTP group removes the stale dotenv group key instead of preserving or blanking it (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.approved-scopes-array-only",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for join treats a non-array approved_scopes response as an empty scope list (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.approved-scopes-strings-only",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for join drops every non-string approved_scopes entry before policy writing (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.approved-scope-nonempty-max64",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for join approved scopes must be nonempty and at most sixty-four characters (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.approved-scope-no-control-chars",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for join approved scopes reject ASCII control and DEL characters (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.approved-scope-hard-forbidden-filtered",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for join approved scopes remove hard-forbidden scopes before they can become local policy suggestions (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.approved-scope-count-slice128",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for join approved scope suggestions are sliced to at most one hundred twenty-eight entries (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.approved-scope-filter-chain-before-policy-write",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for the complete approved scope type length charset hard-forbidden and count filter chain finishes before policy.json is written (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.join-prior-policy-read-private-bounded",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for an existing join policy file is read through the same private bounded no-follow state-file path (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.join-existing-local-decision-wins",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for an existing local policy decision is never overwritten by a server-approved scope suggestion (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
+    },
+    {
+      "id": "m88.join.join-new-scope-ask-then-secure-write",
+      "model": "wave151a-member148d-clijoin-policy-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "W151A model88 boundary for new approved scopes enter policy only as ask suggestions before the secure policy.json write (workers/xmtp-member/src/cliJoin.ts)",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -110961,6 +111759,1488 @@
       "shortest_counterexample": "1. commit the modeled Wave 150A model87 IPv4-mapped proxy boundary  →  model87[literal-helper-mapped-spelling-compat, facts=('guard-broken:literal-helper-mapped-spelling-compat', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model87[literal-helper-mapped-spelling-compat, facts=('guard-broken:literal-helper-mapped-spelling-compat', 'risk:boundary-broken'), outcome=mutation]",
       "counterexample_actions": [
         "commit the modeled Wave 150A model87 IPv4-mapped proxy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/accounts-store-cap-exact-8mib-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for the accounts store read cap is exactly eight MiB: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[accounts-store-cap-exact-8mib, facts=('guard-broken:accounts-store-cap-exact-8mib', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[accounts-store-cap-exact-8mib, facts=('guard-broken:accounts-store-cap-exact-8mib', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/accounts-wrapper-passes-cap-to-secure-reader-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for the accounts wrapper passes the eight MiB cap into the no-follow state-file reader: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[accounts-wrapper-passes-cap-to-secure-reader, facts=('guard-broken:accounts-wrapper-passes-cap-to-secure-reader', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[accounts-wrapper-passes-cap-to-secure-reader, facts=('guard-broken:accounts-wrapper-passes-cap-to-secure-reader', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/accounts-load-enqueued-before-read-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for account loading enters the same serial operation chain before reading the persisted store: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[accounts-load-enqueued-before-read, facts=('guard-broken:accounts-load-enqueued-before-read', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[accounts-load-enqueued-before-read, facts=('guard-broken:accounts-load-enqueued-before-read', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/accounts-add-enqueued-before-mutation-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for account addition enters the same serial operation chain before validating or mutating memory: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[accounts-add-enqueued-before-mutation, facts=('guard-broken:accounts-add-enqueued-before-mutation', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[accounts-add-enqueued-before-mutation, facts=('guard-broken:accounts-add-enqueued-before-mutation', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/operation-chain-starts-after-previous-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for each account operation starts only after the previously chained operation settles: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[operation-chain-starts-after-previous, facts=('guard-broken:operation-chain-starts-after-previous', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[operation-chain-starts-after-previous, facts=('guard-broken:operation-chain-starts-after-previous', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/operation-chain-tail-swallows-settlement-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for the shared account operation tail swallows fulfillment and rejection so one failure cannot deadlock later operations: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[operation-chain-tail-swallows-settlement, facts=('guard-broken:operation-chain-tail-swallows-settlement', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[operation-chain-tail-swallows-settlement, facts=('guard-broken:operation-chain-tail-swallows-settlement', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/load-missing-file-noop-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for a missing accounts file is an empty load rather than a rewrite or fabricated entry: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[load-missing-file-noop, facts=('guard-broken:load-missing-file-noop', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[load-missing-file-noop, facts=('guard-broken:load-missing-file-noop', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/load-json-parse-fail-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for malformed accounts JSON fails closed instead of loading partial data: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[load-json-parse-fail-closed, facts=('guard-broken:load-json-parse-fail-closed', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[load-json-parse-fail-closed, facts=('guard-broken:load-json-parse-fail-closed', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/load-nonarray-fail-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for a non-array accounts JSON document fails closed: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[load-nonarray-fail-closed, facts=('guard-broken:load-nonarray-fail-closed', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[load-nonarray-fail-closed, facts=('guard-broken:load-nonarray-fail-closed', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/load-normalize-every-entry-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for every persisted account entry must normalize or the whole load fails closed: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[load-normalize-every-entry, facts=('guard-broken:load-normalize-every-entry', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[load-normalize-every-entry, facts=('guard-broken:load-normalize-every-entry', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/load-duplicate-id-fail-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for duplicate persisted account ids fail the whole load closed: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[load-duplicate-id-fail-closed, facts=('guard-broken:load-duplicate-id-fail-closed', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[load-duplicate-id-fail-closed, facts=('guard-broken:load-duplicate-id-fail-closed', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/load-trim-slice-max-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for oversized valid account history is trimmed to the trailing maxAccounts slice: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[load-trim-slice-max, facts=('guard-broken:load-trim-slice-max', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[load-trim-slice-max, facts=('guard-broken:load-trim-slice-max', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/load-trim-write-before-memory-swap-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for trim recovery is persisted before the in-memory account list is replaced: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[load-trim-write-before-memory-swap, facts=('guard-broken:load-trim-write-before-memory-swap', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[load-trim-write-before-memory-swap, facts=('guard-broken:load-trim-write-before-memory-swap', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/add-normalizes-before-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for account addition normalizes input before duplicate capacity or persistence decisions: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[add-normalizes-before-write, facts=('guard-broken:add-normalizes-before-write', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[add-normalizes-before-write, facts=('guard-broken:add-normalizes-before-write', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/add-duplicate-before-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for duplicate account ids return before any persistence write: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[add-duplicate-before-write, facts=('guard-broken:add-duplicate-before-write', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[add-duplicate-before-write, facts=('guard-broken:add-duplicate-before-write', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/add-capacity-before-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for a full account store returns before any persistence write: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[add-capacity-before-write, facts=('guard-broken:add-capacity-before-write', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[add-capacity-before-write, facts=('guard-broken:add-capacity-before-write', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/add-snapshot-before-push-rollback-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for account addition snapshots prior memory before mutation and restores it in the write-failure path: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[add-snapshot-before-push-rollback, facts=('guard-broken:add-snapshot-before-push-rollback', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[add-snapshot-before-push-rollback, facts=('guard-broken:add-snapshot-before-push-rollback', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/add-write-error-rethrows-after-rollback-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for account addition rethrows persistence errors after restoring the prior in-memory list: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[add-write-error-rethrows-after-rollback, facts=('guard-broken:add-write-error-rethrows-after-rollback', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[add-write-error-rethrows-after-rollback, facts=('guard-broken:add-write-error-rethrows-after-rollback', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/normalize-whitelist-four-fields-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for account normalization returns only id service label and cred_path: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[normalize-whitelist-four-fields, facts=('guard-broken:normalize-whitelist-four-fields', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[normalize-whitelist-four-fields, facts=('guard-broken:normalize-whitelist-four-fields', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/account-id-closed-shape-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for account ids are limited to the closed one-through-sixty-four alphanumeric dot underscore dash shape: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[account-id-closed-shape, facts=('guard-broken:account-id-closed-shape', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[account-id-closed-shape, facts=('guard-broken:account-id-closed-shape', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/account-service-closed-set-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for account services are limited to gmail and google_calendar: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[account-service-closed-set, facts=('guard-broken:account-service-closed-set', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[account-service-closed-set, facts=('guard-broken:account-service-closed-set', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/cred-file-closed-basename-json-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for credential paths are limited to one-through-one-hundred-twenty-eight character basename-shaped json filenames: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[cred-file-closed-basename-json, facts=('guard-broken:cred-file-closed-basename-json', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[cred-file-closed-basename-json, facts=('guard-broken:cred-file-closed-basename-json', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/consent-queue-cap-exact-16mib-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for the consent queue read cap is exactly sixteen MiB: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[consent-queue-cap-exact-16mib, facts=('guard-broken:consent-queue-cap-exact-16mib', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[consent-queue-cap-exact-16mib, facts=('guard-broken:consent-queue-cap-exact-16mib', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/consent-wrapper-passes-cap-to-secure-reader-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for the consent queue wrapper passes the sixteen MiB cap into the no-follow state-file reader: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[consent-wrapper-passes-cap-to-secure-reader, facts=('guard-broken:consent-wrapper-passes-cap-to-secure-reader', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[consent-wrapper-passes-cap-to-secure-reader, facts=('guard-broken:consent-wrapper-passes-cap-to-secure-reader', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/consent-load-malformed-json-fail-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for malformed consent queue JSON fails closed instead of loading partial data: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[consent-load-malformed-json-fail-closed, facts=('guard-broken:consent-load-malformed-json-fail-closed', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[consent-load-malformed-json-fail-closed, facts=('guard-broken:consent-load-malformed-json-fail-closed', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/consent-load-nonarray-fail-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for a non-array consent queue document fails closed: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[consent-load-nonarray-fail-closed, facts=('guard-broken:consent-load-nonarray-fail-closed', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[consent-load-nonarray-fail-closed, facts=('guard-broken:consent-load-nonarray-fail-closed', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/consent-load-normalization-mismatch-fail-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for every persisted consent entry must normalize or the whole load fails closed: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[consent-load-normalization-mismatch-fail-closed, facts=('guard-broken:consent-load-normalization-mismatch-fail-closed', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[consent-load-normalization-mismatch-fail-closed, facts=('guard-broken:consent-load-normalization-mismatch-fail-closed', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/consent-load-over-1000-fail-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for a persisted consent queue over one thousand entries fails closed rather than being truncated: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[consent-load-over-1000-fail-closed, facts=('guard-broken:consent-load-over-1000-fail-closed', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[consent-load-over-1000-fail-closed, facts=('guard-broken:consent-load-over-1000-fail-closed', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/consent-load-duplicate-request-id-fail-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for duplicate persisted consent request ids fail the whole load closed: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[consent-load-duplicate-request-id-fail-closed, facts=('guard-broken:consent-load-duplicate-request-id-fail-closed', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[consent-load-duplicate-request-id-fail-closed, facts=('guard-broken:consent-load-duplicate-request-id-fail-closed', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/consent-load-corruption-gates-before-memory-swap-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for all consent corruption gates complete before the in-memory queue is replaced: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[consent-load-corruption-gates-before-memory-swap, facts=('guard-broken:consent-load-corruption-gates-before-memory-swap', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[consent-load-corruption-gates-before-memory-swap, facts=('guard-broken:consent-load-corruption-gates-before-memory-swap', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/consent-load-bounded-read-before-parse-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for the consent queue bounded no-follow read completes before JSON parsing begins: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[consent-load-bounded-read-before-parse, facts=('guard-broken:consent-load-bounded-read-before-parse', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[consent-load-bounded-read-before-parse, facts=('guard-broken:consent-load-bounded-read-before-parse', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/consent-resend-count-normalization-bounded-0-10-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for persisted receipt resend counts normalize only when integer valued between zero and ten: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[consent-resend-count-normalization-bounded-0-10, facts=('guard-broken:consent-resend-count-normalization-bounded-0-10', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[consent-resend-count-normalization-bounded-0-10, facts=('guard-broken:consent-resend-count-normalization-bounded-0-10', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/approve-conflicting-id-rejected-before-network-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for approve rejects positional and flag consent-id conflicts before any owner API call: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[approve-conflicting-id-rejected-before-network, facts=('guard-broken:approve-conflicting-id-rejected-before-network', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[approve-conflicting-id-rejected-before-network, facts=('guard-broken:approve-conflicting-id-rejected-before-network', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/deny-conflicting-id-rejected-before-network-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for deny rejects positional and flag consent-id conflicts before any owner API call: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[deny-conflicting-id-rejected-before-network, facts=('guard-broken:deny-conflicting-id-rejected-before-network', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[deny-conflicting-id-rejected-before-network, facts=('guard-broken:deny-conflicting-id-rejected-before-network', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/approve-over64-or-control-id-rejected-before-network-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for approve rejects over-sixty-four-character or control-character consent ids before any network work: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[approve-over64-or-control-id-rejected-before-network, facts=('guard-broken:approve-over64-or-control-id-rejected-before-network', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[approve-over64-or-control-id-rejected-before-network, facts=('guard-broken:approve-over64-or-control-id-rejected-before-network', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/deny-over64-or-control-id-rejected-before-network-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for deny rejects over-sixty-four-character or control-character consent ids before any network work: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[deny-over64-or-control-id-rejected-before-network, facts=('guard-broken:deny-over64-or-control-id-rejected-before-network', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[deny-over64-or-control-id-rejected-before-network, facts=('guard-broken:deny-over64-or-control-id-rejected-before-network', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/consent-empty-id-required-after-shape-validation-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for an empty consent id remains required after the wire-shape rejection and before network work: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[consent-empty-id-required-after-shape-validation, facts=('guard-broken:consent-empty-id-required-after-shape-validation', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[consent-empty-id-required-after-shape-validation, facts=('guard-broken:consent-empty-id-required-after-shape-validation', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-accounts-consent-boundary/approve-id-encoded-owner-post-only-after-validation-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for approve sends only a validated percent-encoded consent id in an owner POST to the loopback API: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 accounts consent boundary  →  model88[approve-id-encoded-owner-post-only-after-validation, facts=('guard-broken:approve-id-encoded-owner-post-only-after-validation', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[approve-id-encoded-owner-post-only-after-validation, facts=('guard-broken:approve-id-encoded-owner-post-only-after-validation', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 accounts consent boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/bridge-state-open-nofollow-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for bridge state files are opened read-only with O_NOFOLLOW: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[bridge-state-open-nofollow, facts=('guard-broken:bridge-state-open-nofollow', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[bridge-state-open-nofollow, facts=('guard-broken:bridge-state-open-nofollow', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/bridge-state-fstat-regular-required-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for bridge state validation requires the opened inode to be a regular file: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[bridge-state-fstat-regular-required, facts=('guard-broken:bridge-state-fstat-regular-required', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[bridge-state-fstat-regular-required, facts=('guard-broken:bridge-state-fstat-regular-required', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/bridge-state-private-mode-required-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for bridge state validation rejects any group or other permission bits: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[bridge-state-private-mode-required, facts=('guard-broken:bridge-state-private-mode-required', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[bridge-state-private-mode-required, facts=('guard-broken:bridge-state-private-mode-required', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/bridge-state-fstat-size-cap-64kib-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for bridge state files over sixty-four KiB at fstat time are rejected: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[bridge-state-fstat-size-cap-64kib, facts=('guard-broken:bridge-state-fstat-size-cap-64kib', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[bridge-state-fstat-size-cap-64kib, facts=('guard-broken:bridge-state-fstat-size-cap-64kib', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/bridge-state-read-buffer-max-plus-one-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for bridge state reads allocate exactly sixty-four KiB plus one byte so overflow is observable: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[bridge-state-read-buffer-max-plus-one, facts=('guard-broken:bridge-state-read-buffer-max-plus-one', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[bridge-state-read-buffer-max-plus-one, facts=('guard-broken:bridge-state-read-buffer-max-plus-one', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/bridge-state-positioned-chunk-read-same-fd-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for bridge state bytes are read in bounded positioned chunks on the already validated file handle: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[bridge-state-positioned-chunk-read-same-fd, facts=('guard-broken:bridge-state-positioned-chunk-read-same-fd', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[bridge-state-positioned-chunk-read-same-fd, facts=('guard-broken:bridge-state-positioned-chunk-read-same-fd', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/bridge-state-read-count-type-and-bound-validated-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for every bridge state chunk byte count must be an integer within the remaining buffer bound: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[bridge-state-read-count-type-and-bound-validated, facts=('guard-broken:bridge-state-read-count-type-and-bound-validated', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[bridge-state-read-count-type-and-bound-validated, facts=('guard-broken:bridge-state-read-count-type-and-bound-validated', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/bridge-state-zero-read-eof-break-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for a zero-byte bridge state read ends the bounded chunk loop as end-of-file: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[bridge-state-zero-read-eof-break, facts=('guard-broken:bridge-state-zero-read-eof-break', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[bridge-state-zero-read-eof-break, facts=('guard-broken:bridge-state-zero-read-eof-break', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/bridge-state-total-actual-bytes-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for bridge state loading counts only bytes actually returned by the file-handle reads: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[bridge-state-total-actual-bytes, facts=('guard-broken:bridge-state-total-actual-bytes', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[bridge-state-total-actual-bytes, facts=('guard-broken:bridge-state-total-actual-bytes', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/bridge-state-growth-over-64kib-rejected-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for a bridge state file that grows after fstat is still rejected once actual bytes exceed sixty-four KiB: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[bridge-state-growth-over-64kib-rejected, facts=('guard-broken:bridge-state-growth-over-64kib-rejected', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[bridge-state-growth-over-64kib-rejected, facts=('guard-broken:bridge-state-growth-over-64kib-rejected', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/bridge-state-parse-actual-read-window-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for bridge state JSON parsing uses exactly the actual read window rather than the fstat size: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[bridge-state-parse-actual-read-window, facts=('guard-broken:bridge-state-parse-actual-read-window', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[bridge-state-parse-actual-read-window, facts=('guard-broken:bridge-state-parse-actual-read-window', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/bridge-state-json-array-not-trusted-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for bridge state JSON arrays and non-objects degrade to an empty object instead of trusted state: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[bridge-state-json-array-not-trusted, facts=('guard-broken:bridge-state-json-array-not-trusted', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[bridge-state-json-array-not-trusted, facts=('guard-broken:bridge-state-json-array-not-trusted', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/bridge-state-parse-error-stable-no-partial-state-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for bridge state parse and read errors collapse to the stable state-read failure rather than partial trusted state: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[bridge-state-parse-error-stable-no-partial-state, facts=('guard-broken:bridge-state-parse-error-stable-no-partial-state', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[bridge-state-parse-error-stable-no-partial-state, facts=('guard-broken:bridge-state-parse-error-stable-no-partial-state', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/bridge-state-close-finally-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for the opened bridge state handle closes in a finally path after validation reading and parsing: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[bridge-state-close-finally, facts=('guard-broken:bridge-state-close-finally', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[bridge-state-close-finally, facts=('guard-broken:bridge-state-close-finally', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/bridge-identity-requires-two-private-keys-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for a persisted bridge identity is reused only when both wallet and database encryption keys have private-key shape: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[bridge-identity-requires-two-private-keys, facts=('guard-broken:bridge-identity-requires-two-private-keys', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[bridge-identity-requires-two-private-keys, facts=('guard-broken:bridge-identity-requires-two-private-keys', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/bridge-identity-invalid-existing-refuses-before-create-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for an invalid existing bridge identity fails closed before any replacement identity can be generated: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[bridge-identity-invalid-existing-refuses-before-create, facts=('guard-broken:bridge-identity-invalid-existing-refuses-before-create', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[bridge-identity-invalid-existing-refuses-before-create, facts=('guard-broken:bridge-identity-invalid-existing-refuses-before-create', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/bridge-identity-create-exclusive-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for a new bridge identity is written with the secure exclusive-create primitive: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[bridge-identity-create-exclusive-write, facts=('guard-broken:bridge-identity-create-exclusive-write', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[bridge-identity-create-exclusive-write, facts=('guard-broken:bridge-identity-create-exclusive-write', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/bridge-identity-eexist-reloads-winner-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for an exclusive-create EEXIST race reloads the winning identity instead of overwriting it: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[bridge-identity-eexist-reloads-winner, facts=('guard-broken:bridge-identity-eexist-reloads-winner', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[bridge-identity-eexist-reloads-winner, facts=('guard-broken:bridge-identity-eexist-reloads-winner', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/outbox-stat-regular-before-read-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for outbox reading validates the opened handle as a regular file before reading bytes: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[outbox-stat-regular-before-read, facts=('guard-broken:outbox-stat-regular-before-read', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[outbox-stat-regular-before-read, facts=('guard-broken:outbox-stat-regular-before-read', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/outbox-nonfile-close-before-throw-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for a non-file outbox handle is closed before the unsafe-file error escapes: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[outbox-nonfile-close-before-throw, facts=('guard-broken:outbox-nonfile-close-before-throw', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[outbox-nonfile-close-before-throw, facts=('guard-broken:outbox-nonfile-close-before-throw', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/outbox-buffer-max-plus-one-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for outbox reads allocate maxBytes plus one so overflow is observable: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[outbox-buffer-max-plus-one, facts=('guard-broken:outbox-buffer-max-plus-one', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[outbox-buffer-max-plus-one, facts=('guard-broken:outbox-buffer-max-plus-one', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/outbox-loop-remaining-bound-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for each outbox chunk read is bounded by the remaining capacity in the preallocated buffer: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[outbox-loop-remaining-bound, facts=('guard-broken:outbox-loop-remaining-bound', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[outbox-loop-remaining-bound, facts=('guard-broken:outbox-loop-remaining-bound', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/outbox-read-count-validated-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for every outbox chunk byte count must be an integer within the remaining buffer bound: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[outbox-read-count-validated, facts=('guard-broken:outbox-read-count-validated', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[outbox-read-count-validated, facts=('guard-broken:outbox-read-count-validated', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/outbox-close-finally-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for the opened outbox handle closes in a finally path even when a chunk read fails: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[outbox-close-finally, facts=('guard-broken:outbox-close-finally', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[outbox-close-finally, facts=('guard-broken:outbox-close-finally', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/outbox-over-cap-too-large-status-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for an outbox file whose actual bytes exceed maxBytes returns the explicit too_large status: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[outbox-over-cap-too-large-status, facts=('guard-broken:outbox-over-cap-too-large-status', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[outbox-over-cap-too-large-status, facts=('guard-broken:outbox-over-cap-too-large-status', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/outbox-ok-text-actual-byte-slice-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for a successful bounded outbox read decodes only the actual byte count returned by the reads: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[outbox-ok-text-actual-byte-slice, facts=('guard-broken:outbox-ok-text-actual-byte-slice', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[outbox-ok-text-actual-byte-slice, facts=('guard-broken:outbox-ok-text-actual-byte-slice', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/outbox-open-nofollow-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for outbox files are opened read-only with O_NOFOLLOW: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[outbox-open-nofollow, facts=('guard-broken:outbox-open-nofollow', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[outbox-open-nofollow, facts=('guard-broken:outbox-open-nofollow', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/outbox-too-large-quarantined-rejected-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for an over-cap outbox artifact is renamed into quarantine instead of being sent: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[outbox-too-large-quarantined-rejected, facts=('guard-broken:outbox-too-large-quarantined-rejected', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[outbox-too-large-quarantined-rejected, facts=('guard-broken:outbox-too-large-quarantined-rejected', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/dedupe-default-capacity-2048-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for the inbound protocol-message dedupe window defaults to exactly 2048 entries: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[dedupe-default-capacity-2048, facts=('guard-broken:dedupe-default-capacity-2048', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[dedupe-default-capacity-2048, facts=('guard-broken:dedupe-default-capacity-2048', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/dedupe-capacity-positive-integer-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for custom inbound dedupe capacity must be a positive integer: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[dedupe-capacity-positive-integer, facts=('guard-broken:dedupe-capacity-positive-integer', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[dedupe-capacity-positive-integer, facts=('guard-broken:dedupe-capacity-positive-integer', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/dedupe-nonstring-empty-id-pass-through-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for missing empty or non-string message ids pass through because they cannot be deduplicated: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[dedupe-nonstring-empty-id-pass-through, facts=('guard-broken:dedupe-nonstring-empty-id-pass-through', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[dedupe-nonstring-empty-id-pass-through, facts=('guard-broken:dedupe-nonstring-empty-id-pass-through', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/dedupe-repeat-id-rejected-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for an already retained inbound protocol message id is rejected as a duplicate: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[dedupe-repeat-id-rejected, facts=('guard-broken:dedupe-repeat-id-rejected', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[dedupe-repeat-id-rejected, facts=('guard-broken:dedupe-repeat-id-rejected', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/dedupe-first-id-accepted-and-stored-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for the first occurrence of an inbound protocol message id is stored and accepted: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[dedupe-first-id-accepted-and-stored, facts=('guard-broken:dedupe-first-id-accepted-and-stored', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[dedupe-first-id-accepted-and-stored, facts=('guard-broken:dedupe-first-id-accepted-and-stored', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/dedupe-eviction-only-over-capacity-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for inbound dedupe eviction runs only after the retained set exceeds its configured capacity: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[dedupe-eviction-only-over-capacity, facts=('guard-broken:dedupe-eviction-only-over-capacity', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[dedupe-eviction-only-over-capacity, facts=('guard-broken:dedupe-eviction-only-over-capacity', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/dedupe-oldest-id-evicted-fifo-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for inbound dedupe evicts the oldest inserted protocol message id first: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[dedupe-oldest-id-evicted-fifo, facts=('guard-broken:dedupe-oldest-id-evicted-fifo', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[dedupe-oldest-id-evicted-fifo, facts=('guard-broken:dedupe-oldest-id-evicted-fifo', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/dedupe-insert-then-bound-enforced-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for every new inbound id insertion is immediately followed by the bounded-window eviction check: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[dedupe-insert-then-bound-enforced, facts=('guard-broken:dedupe-insert-then-bound-enforced', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[dedupe-insert-then-bound-enforced, facts=('guard-broken:dedupe-insert-then-bound-enforced', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/dedupe-wired-before-inbound-side-effects-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for the live inbound path constructs the dedupe window and consults it before any message side effect: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[dedupe-wired-before-inbound-side-effects, facts=('guard-broken:dedupe-wired-before-inbound-side-effects', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[dedupe-wired-before-inbound-side-effects, facts=('guard-broken:dedupe-wired-before-inbound-side-effects', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-bridge-replay-boundary/dedupe-duplicate-return-precedes-persist-wake-exec-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for a duplicate inbound id returns before persistence wake callbacks or exec side effects can run: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 bridge replay boundary  →  model88[dedupe-duplicate-return-precedes-persist-wake-exec, facts=('guard-broken:dedupe-duplicate-return-precedes-persist-wake-exec', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[dedupe-duplicate-return-precedes-persist-wake-exec, facts=('guard-broken:dedupe-duplicate-return-precedes-persist-wake-exec', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 bridge replay boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/join-env-max-exact-64kib-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for join reads existing dotenv state through an exact sixty-four KiB cap: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[join-env-max-exact-64kib, facts=('guard-broken:join-env-max-exact-64kib', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[join-env-max-exact-64kib, facts=('guard-broken:join-env-max-exact-64kib', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/readenv-private-bounded-nofollow-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for join dotenv reads require private permissions bounded size and no-follow semantics: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[readenv-private-bounded-nofollow, facts=('guard-broken:readenv-private-bounded-nofollow', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[readenv-private-bounded-nofollow, facts=('guard-broken:readenv-private-bounded-nofollow', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/readenv-unsafe-read-fail-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for any unsafe join dotenv read collapses to the stable unsafe_join_env_file failure: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[readenv-unsafe-read-fail-closed, facts=('guard-broken:readenv-unsafe-read-fail-closed', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[readenv-unsafe-read-fail-closed, facts=('guard-broken:readenv-unsafe-read-fail-closed', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/readenv-missing-file-empty-map-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for a missing join dotenv file produces an empty variable map rather than fabricated state: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[readenv-missing-file-empty-map, facts=('guard-broken:readenv-missing-file-empty-map', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[readenv-missing-file-empty-map, facts=('guard-broken:readenv-missing-file-empty-map', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/readenv-parser-key-equals-value-shape-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for join dotenv parsing keeps only nonempty key equals value lines and ignores comments or malformed lines: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[readenv-parser-key-equals-value-shape, facts=('guard-broken:readenv-parser-key-equals-value-shape', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[readenv-parser-key-equals-value-shape, facts=('guard-broken:readenv-parser-key-equals-value-shape', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/writeenv-known-keys-before-extras-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for join dotenv rewriting serializes the known XMTP HUB and MAPR keys before any inherited extras: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[writeenv-known-keys-before-extras, facts=('guard-broken:writeenv-known-keys-before-extras', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[writeenv-known-keys-before-extras, facts=('guard-broken:writeenv-known-keys-before-extras', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/writeenv-key-shape-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for join dotenv rewriting rejects keys outside the closed environment-variable name shape: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[writeenv-key-shape-closed, facts=('guard-broken:writeenv-key-shape-closed', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[writeenv-key-shape-closed, facts=('guard-broken:writeenv-key-shape-closed', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/writeenv-value-rejects-cr-lf-nul-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for join dotenv rewriting rejects carriage-return newline and NUL bytes in every value: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[writeenv-value-rejects-cr-lf-nul, facts=('guard-broken:writeenv-value-rejects-cr-lf-nul', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[writeenv-value-rejects-cr-lf-nul, facts=('guard-broken:writeenv-value-rejects-cr-lf-nul', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/writeenv-validation-before-serialization-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for join dotenv key and value validation completes before the replacement file content is serialized: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[writeenv-validation-before-serialization, facts=('guard-broken:writeenv-validation-before-serialization', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[writeenv-validation-before-serialization, facts=('guard-broken:writeenv-validation-before-serialization', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/writeenv-secure-atomic-write-path-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for join dotenv content reaches the secure write wrapper rather than a direct file write: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[writeenv-secure-atomic-write-path, facts=('guard-broken:writeenv-secure-atomic-write-path', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[writeenv-secure-atomic-write-path, facts=('guard-broken:writeenv-secure-atomic-write-path', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/join-state-dir-prepared-before-read-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for join prepares the user state directory before reading or writing dotenv and policy state: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[join-state-dir-prepared-before-read-write, facts=('guard-broken:join-state-dir-prepared-before-read-write', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[join-state-dir-prepared-before-read-write, facts=('guard-broken:join-state-dir-prepared-before-read-write', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/join-wallet-shape-gates-reuse-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for an existing join wallet key is reusable only when it matches the exact sixty-four-hex private-key shape: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[join-wallet-shape-gates-reuse, facts=('guard-broken:join-wallet-shape-gates-reuse', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[join-wallet-shape-gates-reuse, facts=('guard-broken:join-wallet-shape-gates-reuse', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/join-invalid-wallet-regenerated-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for a missing or malformed join wallet key is replaced with a freshly generated key: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[join-invalid-wallet-regenerated, facts=('guard-broken:join-invalid-wallet-regenerated', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[join-invalid-wallet-regenerated, facts=('guard-broken:join-invalid-wallet-regenerated', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/join-db-key-generated-32-bytes-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for a missing XMTP database encryption key is generated from thirty-two random bytes: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[join-db-key-generated-32-bytes, facts=('guard-broken:join-db-key-generated-32-bytes', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[join-db-key-generated-32-bytes, facts=('guard-broken:join-db-key-generated-32-bytes', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/join-xmtp-env-default-dev-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for join supplies dev as the XMTP environment default when no value exists: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[join-xmtp-env-default-dev, facts=('guard-broken:join-xmtp-env-default-dev', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[join-xmtp-env-default-dev, facts=('guard-broken:join-xmtp-env-default-dev', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/join-hub-origin-http-https-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for join hub origins are limited to HTTP or HTTPS URLs: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[join-hub-origin-http-https-only, facts=('guard-broken:join-hub-origin-http-https-only', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[join-hub-origin-http-https-only, facts=('guard-broken:join-hub-origin-http-https-only', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/join-hub-origin-no-credentials-path-query-fragment-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for join hub origins reject credentials non-root paths queries and fragments: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[join-hub-origin-no-credentials-path-query-fragment, facts=('guard-broken:join-hub-origin-no-credentials-path-query-fragment', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[join-hub-origin-no-credentials-path-query-fragment, facts=('guard-broken:join-hub-origin-no-credentials-path-query-fragment', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/join-wait-poll-strict-integer-bounds-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for join wait and poll flags are strict decimal integers inside their documented bounds: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[join-wait-poll-strict-integer-bounds, facts=('guard-broken:join-wait-poll-strict-integer-bounds', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[join-wait-poll-strict-integer-bounds, facts=('guard-broken:join-wait-poll-strict-integer-bounds', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/join-proof-before-register-post-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for join obtains a fresh signed proof before the initial agent-register POST: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[join-proof-before-register-post, facts=('guard-broken:join-proof-before-register-post', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[join-proof-before-register-post, facts=('guard-broken:join-proof-before-register-post', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/join-poll-fresh-proof-before-get-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for every pending join poll obtains a fresh signed proof before the agent-register GET: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[join-poll-fresh-proof-before-get, facts=('guard-broken:join-poll-fresh-proof-before-get', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[join-poll-fresh-proof-before-get, facts=('guard-broken:join-poll-fresh-proof-before-get', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/join-non200-reports-status-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for a non-200 join registration response reports only the HTTP status rather than echoing response body data: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[join-non200-reports-status-only, facts=('guard-broken:join-non200-reports-status-only', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[join-non200-reports-status-only, facts=('guard-broken:join-non200-reports-status-only', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/join-incomplete-token-seat-fail-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for join fails closed when a successful registration lacks the agent token or seat id: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[join-incomplete-token-seat-fail-closed, facts=('guard-broken:join-incomplete-token-seat-fail-closed', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[join-incomplete-token-seat-fail-closed, facts=('guard-broken:join-incomplete-token-seat-fail-closed', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/join-registration-envtextsafe-first-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for join registration hub token seat room and group values must first pass CR LF NUL rejection: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[join-registration-envtextsafe-first, facts=('guard-broken:join-registration-envtextsafe-first', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[join-registration-envtextsafe-first, facts=('guard-broken:join-registration-envtextsafe-first', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/join-registration-printable-ascii-max2048-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for join registration token seat room and group values are bounded to 2048 visible ASCII characters with whitespace and controls excluded: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[join-registration-printable-ascii-max2048, facts=('guard-broken:join-registration-printable-ascii-max2048', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[join-registration-printable-ascii-max2048, facts=('guard-broken:join-registration-printable-ascii-max2048', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/join-registration-validation-before-env-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for join registration field validation completes before token seat room or group values can be written to dotenv: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[join-registration-validation-before-env-write, facts=('guard-broken:join-registration-validation-before-env-write', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[join-registration-validation-before-env-write, facts=('guard-broken:join-registration-validation-before-env-write', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/join-invalid-registration-field-fail-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for an over-long or non-printable join registration field returns invalid_registration_field before dotenv or policy writes: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[join-invalid-registration-field-fail-closed, facts=('guard-broken:join-invalid-registration-field-fail-closed', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[join-invalid-registration-field-fail-closed, facts=('guard-broken:join-invalid-registration-field-fail-closed', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/join-sensitive-values-written-after-validation-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for join writes hub and agent credential fields only after the registration boundary checks complete: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[join-sensitive-values-written-after-validation, facts=('guard-broken:join-sensitive-values-written-after-validation', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[join-sensitive-values-written-after-validation, facts=('guard-broken:join-sensitive-values-written-after-validation', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/join-empty-group-deletes-env-key-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for an absent join XMTP group removes the stale dotenv group key instead of preserving or blanking it: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[join-empty-group-deletes-env-key, facts=('guard-broken:join-empty-group-deletes-env-key', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[join-empty-group-deletes-env-key, facts=('guard-broken:join-empty-group-deletes-env-key', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/approved-scopes-array-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for join treats a non-array approved_scopes response as an empty scope list: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[approved-scopes-array-only, facts=('guard-broken:approved-scopes-array-only', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[approved-scopes-array-only, facts=('guard-broken:approved-scopes-array-only', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/approved-scopes-strings-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for join drops every non-string approved_scopes entry before policy writing: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[approved-scopes-strings-only, facts=('guard-broken:approved-scopes-strings-only', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[approved-scopes-strings-only, facts=('guard-broken:approved-scopes-strings-only', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/approved-scope-nonempty-max64-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for join approved scopes must be nonempty and at most sixty-four characters: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[approved-scope-nonempty-max64, facts=('guard-broken:approved-scope-nonempty-max64', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[approved-scope-nonempty-max64, facts=('guard-broken:approved-scope-nonempty-max64', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/approved-scope-no-control-chars-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for join approved scopes reject ASCII control and DEL characters: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[approved-scope-no-control-chars, facts=('guard-broken:approved-scope-no-control-chars', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[approved-scope-no-control-chars, facts=('guard-broken:approved-scope-no-control-chars', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/approved-scope-hard-forbidden-filtered-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for join approved scopes remove hard-forbidden scopes before they can become local policy suggestions: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[approved-scope-hard-forbidden-filtered, facts=('guard-broken:approved-scope-hard-forbidden-filtered', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[approved-scope-hard-forbidden-filtered, facts=('guard-broken:approved-scope-hard-forbidden-filtered', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/approved-scope-count-slice128-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for join approved scope suggestions are sliced to at most one hundred twenty-eight entries: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[approved-scope-count-slice128, facts=('guard-broken:approved-scope-count-slice128', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[approved-scope-count-slice128, facts=('guard-broken:approved-scope-count-slice128', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/approved-scope-filter-chain-before-policy-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for the complete approved scope type length charset hard-forbidden and count filter chain finishes before policy.json is written: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[approved-scope-filter-chain-before-policy-write, facts=('guard-broken:approved-scope-filter-chain-before-policy-write', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[approved-scope-filter-chain-before-policy-write, facts=('guard-broken:approved-scope-filter-chain-before-policy-write', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/join-prior-policy-read-private-bounded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for an existing join policy file is read through the same private bounded no-follow state-file path: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[join-prior-policy-read-private-bounded, facts=('guard-broken:join-prior-policy-read-private-bounded', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[join-prior-policy-read-private-bounded, facts=('guard-broken:join-prior-policy-read-private-bounded', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/join-existing-local-decision-wins-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for an existing local policy decision is never overwritten by a server-approved scope suggestion: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[join-existing-local-decision-wins, facts=('guard-broken:join-existing-local-decision-wins', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[join-existing-local-decision-wins, facts=('guard-broken:join-existing-local-decision-wins', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave151a-member148d-clijoin-policy-boundary/join-new-scope-ask-then-secure-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W151A model88 boundary for new approved scopes enter policy only as ask suggestions before the secure policy.json write: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[join-new-scope-ask-then-secure-write, facts=('guard-broken:join-new-scope-ask-then-secure-write', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[join-new-scope-ask-then-secure-write, facts=('guard-broken:join-new-scope-ask-then-secure-write', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 151A model88 CLI join policy boundary"
       ],
       "expected": "counterexample"
     }
