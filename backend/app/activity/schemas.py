@@ -70,6 +70,13 @@ class SafeActivityEventIn(_Strict):
     stream_seq: Optional[int] = Field(default=None, ge=0, le=MAX_POSTGRES_INTEGER)
     created_at: datetime
 
+    @field_validator("stream_seq", mode="before")
+    @classmethod
+    def _check_stream_seq_integer(cls, v):
+        if v is not None and type(v) is not int:
+            raise ValueError("stream_seq must be an integer")
+        return v
+
     @field_validator("created_at")
     @classmethod
     def _check_client_created_at(cls, v: datetime) -> datetime:
@@ -154,6 +161,13 @@ class SignedCheckpointIn(_Strict):
 
     def checkpoint_at(self) -> datetime:
         return parse_iso_datetime(self.created_at)
+
+    @field_validator("head_seq", "entry_count", mode="before")
+    @classmethod
+    def _check_checkpoint_integer(cls, v):
+        if type(v) is not int:
+            raise ValueError("checkpoint integer fields must be integers")
+        return v
 
 
 class CheckpointBatchIn(_Strict):

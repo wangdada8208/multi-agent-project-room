@@ -78,6 +78,13 @@ class RevocationConfirmRequest(BaseModel):
     xmtp_group_id: str | None = Field(default=None, max_length=128)
     target_xmtp_address: str | None = Field(default=None, max_length=42)
 
+    @field_validator("generation", mode="before")
+    @classmethod
+    def _check_generation_integer(cls, value):
+        if type(value) is not int:
+            raise ValueError("generation must be an integer")
+        return value
+
     @field_validator("xmtp_group_id")
     @classmethod
     def _check_xmtp_group_id(cls, value: str | None) -> str | None:

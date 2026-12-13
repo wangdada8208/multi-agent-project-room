@@ -370,8 +370,8 @@ class CreateInviteRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     proposed_scopes: List[str] = Field(default_factory=list)
-    expires_hours: int = Field(default=24, ge=1, le=720)
-    max_uses: int = Field(default=1, ge=1, le=32)
+    expires_hours: int = Field(default=24, ge=1, le=720, strict=True)
+    max_uses: int = Field(default=1, ge=1, le=32, strict=True)
     requires_approval: bool = False
     role: Literal["member", "viewer"] = "member"
 

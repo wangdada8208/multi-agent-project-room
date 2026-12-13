@@ -436,7 +436,7 @@ async def deactivate_room(room_id: str, db: AsyncSession = Depends(get_db),
 
 
 class ShareLinkRequest(BaseModel):
-    expires_hours: int = Field(default=72, ge=1, le=720)
+    expires_hours: int = Field(default=72, ge=1, le=720, strict=True)
 
 
 import secrets as _secrets

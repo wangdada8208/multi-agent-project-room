@@ -28,8 +28,15 @@ from _signing import new_wallet
 from app.activity.models import ActivityCheckpoint, ActivityEvent
 from app.activity.schemas import SafeActivityEventIn, SignedCheckpointIn
 from app.activity.service import _preload_checkpoint_states
-from app.api.invites_support import DenyRedemptionRequest, NonceRequest, RedeemInviteRequest
-from app.api.rooms import XmtpBindingRequest, room_page_after
+from app.api.invites_support import (
+    CreateInviteRequest,
+    DenyRedemptionRequest,
+    NonceRequest,
+    RedeemInviteRequest,
+)
+from app.api.permissions import RevocationConfirmRequest
+from app.api.rooms import ShareLinkRequest, XmtpBindingRequest, room_page_after
+from app.api.templates import CreateFromTemplateRequest
 from app.core.security import create_access_token
 from app.core.text import normalize_visible_name
 from app.helper.models import AgentSeat, HelperCode
@@ -541,6 +548,118 @@ async def test_wave149b_helper_heartbeat_rejects_malformed_wire_boundaries(clien
         response = await client.post(f"{BASE}/me/heartbeat", headers=headers, json=payload)
         assert response.status_code == 422, response.text
         assert paired["helper_token"] not in response.text
+
+
+@pytest.mark.parametrize("bad_value", [True, 1.0, "1"])
+def test_wave149b_wire_integer_fields_are_strict(bad_value):
+    """Coerced values are not integers on trust-boundary wire fields."""
+    activity = _activity_event(str(uuid.uuid4()), "actor", created_at="2026-01-01T00:00:00Z")
+    activity["stream_seq"] = bad_value
+    with pytest.raises(ValidationError):
+        SafeActivityEventIn.model_validate(activity)
+
+    checkpoint = {
+        "version": 1,
+        "room_id": str(uuid.uuid4()),
+        "stream_id": "stream",
+        "head_seq": bad_value,
+        "head_hash": "a" * 64,
+        "entry_count": 1,
+        "created_at": "2026-01-01T00:00:00Z",
+        "signer": "0x" + "a" * 40,
+        "signature": "0x" + "1" * 130,
+    }
+    with pytest.raises(ValidationError):
+        SignedCheckpointIn.model_validate(checkpoint)
+    checkpoint["head_seq"] = 1
+    checkpoint["entry_count"] = bad_value
+    with pytest.raises(ValidationError):
+        SignedCheckpointIn.model_validate(checkpoint)
+
+    with pytest.raises(ValidationError):
+        CreateInviteRequest.model_validate({"expires_hours": bad_value})
+    with pytest.raises(ValidationError):
+        CreateInviteRequest.model_validate({"max_uses": bad_value})
+    with pytest.raises(ValidationError):
+        ShareLinkRequest.model_validate({"expires_hours": bad_value})
+    with pytest.raises(ValidationError):
+        RevocationConfirmRequest.model_validate({"confirmed_absent": True, "generation": bad_value})
+    with pytest.raises(ValidationError):
+        HeartbeatRequest.model_validate({"agents": [], "seats": [], "settings_version": {"room-1": bad_value}})
+    with pytest.raises(ValidationError):
+        CreateFromTemplateRequest.model_validate({"template_key": "blank", "name": "room", "default_max_rounds": bad_value})
+
+    assert type(SafeActivityEventIn.model_validate({**activity, "stream_seq": 1}).stream_seq) is int
+    checkpoint["entry_count"] = 1
+    assert type(SignedCheckpointIn.model_validate(checkpoint).head_seq) is int
+    assert type(CreateInviteRequest.model_validate({"expires_hours": 1}).expires_hours) is int
+    assert type(ShareLinkRequest.model_validate({"expires_hours": 1}).expires_hours) is int
+    assert type(RevocationConfirmRequest.model_validate({"confirmed_absent": True, "generation": 1}).generation) is int
+    heartbeat = HeartbeatRequest.model_validate({"agents": [], "seats": [], "settings_version": {"room-1": 1}})
+    assert type(heartbeat.settings_version["room-1"]) is int
+    template = CreateFromTemplateRequest.model_validate({"template_key": "blank", "name": "room", "default_max_rounds": 1})
+    assert type(template.default_max_rounds) is int
+
+
+@pytest.mark.asyncio
+async def test_wave149b_numeric_json_fields_fail_closed_before_database_writes(client, db, paired_helper):
+    owner, room, paired = paired_helper
+    helper_headers = _helper_headers(paired)
+    wallet = new_wallet()
+    await _make_seat(client, paired, room.id, wallet)
+
+    for payload in (
+        {"expires_hours": True},
+        {"max_uses": 1.0},
+    ):
+        response = await client.post(
+            f"{ROOMS}/{room.id}/invites", headers=_headers(owner), json=payload
+        )
+        assert response.status_code == 422, response.text
+
+    response = await client.post(
+        f"{ROOMS}/{room.id}/share", headers=_headers(owner), json={"expires_hours": 1.0}
+    )
+    assert response.status_code == 422, response.text
+
+    response = await client.post(
+        f"{ROOMS}/{room.id}/revocations/{uuid.uuid4()}/confirm",
+        headers=_headers(owner),
+        json={"confirmed_absent": True, "generation": True},
+    )
+    assert response.status_code == 422, response.text
+
+    response = await client.post(
+        f"{BASE}/me/heartbeat",
+        headers=helper_headers,
+        json={"agents": [], "seats": [], "settings_version": {room.id: 1.0}},
+    )
+    assert response.status_code == 422, response.text
+
+    for bad_number in (True, 1.0):
+        event = _activity_event(room.id, owner.id, created_at="2026-01-01T00:00:00Z")
+        event["stream_seq"] = bad_number
+        response = await client.post(
+            f"{BASE}/me/activity", headers=helper_headers, json={"events": [event]}
+        )
+        assert response.status_code == 422, response.text
+
+        checkpoint = sign_checkpoint(
+            wallet,
+            room_id=room.id,
+            stream_id=f"wave149-numeric-{type(bad_number).__name__}",
+            head_seq=bad_number,
+            head_hash="cc" * 32,
+            created_at="2026-01-01T00:00:00Z",
+        )
+        response = await client.post(
+            f"{BASE}/me/activity/checkpoints", headers=helper_headers, json={"checkpoints": [checkpoint]}
+        )
+        assert response.status_code == 422, response.text
+
+    assert (await db.scalar(select(func.count()).select_from(RoomInvite))) == 0
+    assert (await db.scalar(select(func.count()).select_from(ActivityEvent))) == 0
+    assert (await db.scalar(select(func.count()).select_from(ActivityCheckpoint))) == 0
 
 
 @pytest.mark.asyncio
