@@ -8,7 +8,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import FileResponse
-from sqlalchemy import select
+from sqlalchemy import inspect as sa_inspect, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.permissions.service import ensure_room_role, get_room_access, require_role
@@ -66,6 +66,10 @@ async def _require_hub_room_access(
     return room
 
 
+def _file_record_needs_refresh(record: RoomFile) -> bool:
+    return sa_inspect(record).expired or record.id is None or record.uploaded_at is None
+
+
 async def _recheck_upload_membership(
     db: AsyncSession,
     room_id: str,
@@ -118,7 +122,7 @@ async def upload_file(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict:
-    await require_role(room_id, current_user, db, min_role="member")
+    _upload_permission = await require_role(room_id, current_user, db, min_role="member")
     await _reject_encrypted_room(db, room_id)
     room_upload_dir = _safe_room_upload_dir(room_id)
 
@@ -178,7 +182,8 @@ async def upload_file(
         await db.rollback()
         temp_path.unlink(missing_ok=True)
         raise
-    await db.refresh(record)
+    if _file_record_needs_refresh(record):
+        await db.refresh(record)
 
     await finalize_upload(temp_path, file_path, total_size)
 

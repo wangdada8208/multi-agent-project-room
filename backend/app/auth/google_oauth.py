@@ -35,6 +35,26 @@ def _claim_text_is_clean(value: str) -> bool:
     )
 
 
+def _machine_claim_text_is_exact(value: object, *, max_length: int = 255) -> bool:
+    """Exact machine-claim text: never strip or canonicalize a signed identity."""
+    return (
+        isinstance(value, str)
+        and bool(value)
+        and len(value) <= max_length
+        and value == value.strip()
+    )
+
+
+def _transport_text_is_exact(value: object, *, max_length: int) -> bool:
+    """Exact transport text: padded credentials are rejected, never trimmed."""
+    return (
+        isinstance(value, str)
+        and bool(value)
+        and len(value) <= max_length
+        and value == value.strip()
+    )
+
+
 def _picture_url_is_clean(value: str) -> bool:
     return _claim_text_is_clean(value) and not any(ch in _PICTURE_FORBIDDEN_CHARS for ch in value)
 
@@ -153,9 +173,9 @@ async def verify_google_id_token(credential: str, settings: Settings) -> GoogleI
     if not client_id:
         raise HTTPException(status_code=503, detail="Google 登录尚未配置")
 
-    if not isinstance(credential, str) or not credential.strip() or len(credential) > 8192:
+    if not _transport_text_is_exact(credential, max_length=8192):
         raise HTTPException(status_code=401, detail="无效的 Google 登录凭证")
-    token = credential.strip()
+    token = credential
 
     try:
         header = jwt.get_unverified_header(token)
@@ -190,9 +210,9 @@ async def verify_google_id_token(credential: str, settings: Settings) -> GoogleI
         raise HTTPException(status_code=401, detail="Google 登录凭证校验失败") from None
 
     sub = claims.get("sub")
-    if not isinstance(sub, str) or not sub.strip() or len(sub.strip()) > 255:
+    if (not isinstance(sub, str) or not sub.strip() or len(sub.strip()) > 255
+            or not _machine_claim_text_is_exact(sub)):
         raise HTTPException(status_code=401, detail="Google 登录凭证缺少用户标识")
-    sub = sub.strip()
     if not _claim_text_is_clean(sub):
         # Control/space-bearing subjects can never be stored safely (a NUL
         # would fail the PostgreSQL write); refuse the claim outright.

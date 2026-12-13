@@ -39,8 +39,9 @@ from a2a.utils.errors import JSON_RPC_ERROR_CODE_MAP
 from a2a.server.jsonrpc_models import JSONRPCError
 from a2a.server.request_handlers.response_helpers import build_error_response
 from a2a.utils import error_handlers as a2a_error_handlers
-from app.core.json_boundary import json_depth_exceeded, json_text_has_forbidden_escape
+from app.core.json_boundary import json_depth_exceeded, json_text_has_forbidden_escape, json_text_has_nonfinite_number
 from app.core.pagination import is_canonical_integer_text
+from app.core.text import message_text_is_clean
 from app.core.security import decode_access_token, validate_session_claims
 from app.models.user import User
 from app.models.room import Room
@@ -387,6 +388,8 @@ class SQLRequestHandler(DefaultRequestHandler):
             from app.chat.delivery_service import create_delivery, offer, slug
             target_slug = slug(target_username)
             text = sanitize_payload('\n'.join(p.text for p in params.message.parts))
+            if not message_text_is_clean(text):
+                raise HTTPException(400, 'Invalid message')
             metadata = getattr(params.message, 'metadata', None) or {}
             client_msg_id = None
             invalid_client_msg_id = False
@@ -920,6 +923,8 @@ def guarded(endpoint, handler, operation, rpc=False):
                         raise HTTPException(413, 'Request too large')
                 raw = bytes(chunks)
                 request._body = raw
+                if json_text_has_nonfinite_number(raw):
+                    raise HTTPException(422, 'JSON body contains a non-finite number')
                 if json_depth_exceeded(raw):
                     raise HTTPException(400, 'Invalid JSON body')
                 if json_text_has_forbidden_escape(raw):

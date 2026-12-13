@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.chat.models import Message
 from app.chat.plaintext_guard import PlaintextStorageForbidden
 from app.config import get_settings
+from app.core.text import message_text_is_clean
 from app.agent.identity import comparison_identity
 from app.models.room import Room
 from app.models.user import User
@@ -42,6 +43,8 @@ async def save_message(
     room = await db.get(Room, room_id)
     if room is not None and room.transport == "xmtp":
         raise PlaintextStorageForbidden(room_id)
+    if not message_text_is_clean(content):
+        raise ValueError("Invalid message content")
 
     if client_message_id is not None:
         import re

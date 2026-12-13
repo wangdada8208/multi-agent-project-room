@@ -57,11 +57,17 @@ def ensure_room_role(
     permission: RoomPermission | None,
     min_role: str = "viewer",
 ) -> RoomPermission:
-    """Apply the role policy after the boundary row has been loaded."""
+    """Apply the role policy after the boundary row has been loaded.
+
+    The transient room reference keeps the already loaded identity-map row
+    reachable for callers that immediately perform a transport gate through
+    the same session; it is never serialized or persisted separately.
+    """
     if permission is None or permission.role not in _ROLE_HIERARCHY or not room or not room.is_active:
         raise PermissionDenied("No access to this room")
     if _ROLE_HIERARCHY[permission.role] < _ROLE_HIERARCHY.get(min_role, 0):
         raise PermissionDenied(f"Requires {min_role} role")
+    permission._access_room = room
     return permission
 
 

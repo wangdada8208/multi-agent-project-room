@@ -7,6 +7,7 @@ import logging
 from sqlalchemy import select
 
 from app.core.database import async_session
+from app.core.json_boundary import json_tree_has_nonfinite_number as _nonfinite_json
 from app.models.agent_card import AgentCardRecord
 from app.a2a.url_policy import (
     validate_agent_card_url,
@@ -19,6 +20,8 @@ logger = logging.getLogger(__name__)
 def _card_skills(card_data) -> list:
     """Return the storable skills list from a probed card, or empty."""
     skills = card_data.get("skills", []) if isinstance(card_data, dict) else []
+    if isinstance(skills, list) and any(map(_nonfinite_json, skills)):
+        return []
     return skills if isinstance(skills, list) else []
 
 

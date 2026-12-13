@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 from datetime import datetime, timezone
 
@@ -15,6 +16,7 @@ from app.agent.identity import (
     expand_casefold_candidates,
 )
 
+from app.core.json_boundary import json_tree_has_nonfinite_number
 from app.models.agent_card import AgentCardRecord
 from app.models.user import User
 from app.a2a.url_policy import validate_agent_card_url
@@ -171,6 +173,19 @@ def _agent_to_dict(record: AgentCardRecord) -> dict:
     }
 
 
+def validate_skill_entries(value: list[dict]) -> list[dict]:
+    for skill in value:
+        if json_tree_has_nonfinite_number(skill):
+            raise ValueError("skills entries must contain only finite JSON numbers")
+        try:
+            encoded = json.dumps(skill, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+        except (TypeError, ValueError, RecursionError):
+            raise ValueError("skills entries must be JSON-serializable") from None
+        if len(encoded.encode("utf-8")) > 1024:
+            raise ValueError("skills entries must serialize to at most 1024 bytes")
+    return value
+
+
 async def register_agent(
     db: AsyncSession,
     name: str,
@@ -178,11 +193,13 @@ async def register_agent(
     capabilities: list[str] | None = None,
     skills: list[dict] | None = None,
     agent_user_id: str | None = None,
+    preauthorized: bool = False,
 ) -> dict:
     """Create or update an agent registration by name."""
-    if agent_user_id is not None:
+    if agent_user_id is not None and not preauthorized:
         actor = await db.get(User, agent_user_id, populate_existing=True)
         await authorize_agent_registration(db, actor, name)
+    skills = validate_skill_entries(skills) if skills is not None else None
     result = await db.execute(
         select(AgentCardRecord).where(AgentCardRecord.agent_name == name)
     )
@@ -217,7 +234,6 @@ async def register_agent(
         record.last_seen_at = now
 
     await db.commit()
-    await db.refresh(record)
     logger.info("agent registered name=%s id=%s", name, record.id)
     return _agent_to_dict(record)
 

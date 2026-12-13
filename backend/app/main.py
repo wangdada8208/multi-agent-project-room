@@ -53,7 +53,12 @@ from app.chat.ws_handler import handle_chat
 
 from app.a2a.sse_sweeper import SSEQuotaSweeper
 from app.core.observability import install_redacting_filter
-from app.core.json_boundary import MAX_HTTP_JSON_BODY_BYTES, json_depth_exceeded, json_text_has_forbidden_escape
+from app.core.json_boundary import (
+    MAX_HTTP_JSON_BODY_BYTES,
+    json_depth_exceeded,
+    json_text_has_forbidden_escape,
+    json_text_has_nonfinite_number,
+)
 
 settings = get_settings()
 logger = logging.getLogger(__name__)
@@ -154,6 +159,7 @@ class EmbeddedNulRejectionMiddleware:
             return
 
         query_string = scope.get("query_string", b"")
+        is_json = False
         transport_has_nul = (
             "\x00" in scope.get("path", "")
             or b"\x00" in query_string
@@ -162,7 +168,7 @@ class EmbeddedNulRejectionMiddleware:
         rejected = transport_has_nul
         messages = []
 
-        if not rejected and self._is_json_content_type(scope.get("headers", [])):
+        if not rejected and (is_json := self._is_json_content_type(scope.get("headers", []))):
             declared_length = self._max_declared_content_length(scope.get("headers", []))
             if declared_length is not None and declared_length > MAX_HTTP_JSON_BODY_BYTES:
                 response = JSONResponse({"detail": "JSON body too large"}, status_code=413)
@@ -192,6 +198,11 @@ class EmbeddedNulRejectionMiddleware:
 
         if rejected:
             response = JSONResponse({"detail": "NUL characters are not accepted"}, status_code=422)
+            await response(scope, receive, send)
+            return
+
+        if is_json and messages and body and json_text_has_nonfinite_number(body):
+            response = JSONResponse({"detail": "JSON body contains a non-finite number"}, status_code=422)
             await response(scope, receive, send)
             return
 

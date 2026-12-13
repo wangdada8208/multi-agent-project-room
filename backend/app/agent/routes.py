@@ -33,8 +33,8 @@ class RegisterAgentRequest(BaseModel):
     @field_validator("skills")
     @classmethod
     def bounded_skills(cls, value: list[dict]) -> list[dict]:
-        for skill in value:
-            encoded = json.dumps(skill, ensure_ascii=False, separators=(",", ":"))
+        for skill in agent_service.validate_skill_entries(value):
+            encoded = json.dumps(skill, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
             if len(encoded.encode("utf-8")) > 1024:
                 raise ValueError("skills entries must serialize to at most 1024 bytes")
         return value
@@ -56,6 +56,7 @@ async def register_agent(
         url=url,
         capabilities=payload.capabilities,
         skills=payload.skills,
+        preauthorized=True,
     )
     return {"agent": agent}
 
