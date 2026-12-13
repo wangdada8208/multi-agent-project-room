@@ -874,14 +874,8 @@ export function geminiCliEngine(
   return {
     kind: "gemini-cli",
     async reply(req: ReplyRequest): Promise<string> {
-      const hasSandbox = Boolean(config.sandboxDir && config.sandboxDir.trim().length > 0);
-      let cwd: string;
-      if (hasSandbox) {
-        await mkdir(config.sandboxDir, { recursive: true, mode: 0o700 });
-        cwd = config.sandboxDir;
-      } else {
-        cwd = os.tmpdir();
-      }
+      const cwd = config.sandboxDir?.trim() ? config.sandboxDir : os.tmpdir();
+      if (config.sandboxDir?.trim()) await mkdir(config.sandboxDir, { recursive: true, mode: 0o700 });
       const base = minimalEnv(envSrc, config.binaryPath);
       const result = await runCliFn({
         argv: geminiArgv(config, req.prompt),

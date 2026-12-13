@@ -22,6 +22,17 @@ export function resolveGroupPlan(input: {
 export type SeatPeer = Pick<HubSeatPeer, "agent_display_name" | "xmtp_address">
   & Partial<Pick<HubSeatPeer, "kind" | "trust_tier">>;
 
+const HUB_ROOM_ID_MAX_CHARS = 128;
+const HUB_ROOM_ID_CONTROL_CHARS = /[\p{Cc}\p{Cs}]/u;
+
+function hubRoomIdPathSegment(hubRoomId: string): string {
+  if (typeof hubRoomId !== "string" || hubRoomId.length === 0 ||
+      hubRoomId.length > HUB_ROOM_ID_MAX_CHARS || HUB_ROOM_ID_CONTROL_CHARS.test(hubRoomId)) {
+    throw new Error("invalid_hub_room_id");
+  }
+  return encodeURIComponent(hubRoomId);
+}
+
 /** 拉取本房席位名单（连环护栏用于区分人/Agent 发言者）。Hub 无此接口或失败时返回 null，调用方保持旧名单。 */
 export async function fetchHubSeatPeers(input: {
   hubBaseUrl: string;
@@ -31,7 +42,8 @@ export async function fetchHubSeatPeers(input: {
   timeoutMs?: number;
 }): Promise<SeatPeer[] | null> {
   const fetchFn = input.fetchImpl ?? fetch;
-  const url = `${input.hubBaseUrl.replace(/\/$/, "")}/api/v1/rooms/${input.hubRoomId}/seat-peers`;
+  const roomPath = hubRoomIdPathSegment(input.hubRoomId);
+  const url = `${input.hubBaseUrl.replace(/\/$/, "")}/api/v1/rooms/${roomPath}/seat-peers`;
   try {
     const resp = await fetchFn(url, hubRequestInit({
       headers: { Authorization: `Bearer ${input.hubToken}` },
@@ -59,7 +71,8 @@ export async function fetchHubGroupId(input: {
   timeoutMs?: number;
 }): Promise<string | null> {
   const fetchFn = input.fetchImpl ?? fetch;
-  const url = `${input.hubBaseUrl.replace(/\/$/, "")}/api/v1/rooms/${input.hubRoomId}`;
+  const roomPath = hubRoomIdPathSegment(input.hubRoomId);
+  const url = `${input.hubBaseUrl.replace(/\/$/, "")}/api/v1/rooms/${roomPath}`;
   const resp = await fetchFn(url, hubRequestInit({
     headers: { Authorization: `Bearer ${input.hubToken}` },
   }, input.timeoutMs ?? HUB_REQUEST_TIMEOUT_MS));

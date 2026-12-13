@@ -1,10 +1,11 @@
 import { spawn } from "node:child_process";
 import { constants, readdirSync } from "node:fs";
-import { access, lstat, readFile, stat } from "node:fs/promises";
+import { access, lstat, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { redactSecrets } from "../connectors/redact.ts";
 import { CLI_AGENT_SPECS } from "../engines/cliAgentSpecs.ts";
+import { readStateFileNoFollow } from "../secureFile.ts";
 import { probeChildEnv } from "./probeChildEnv.ts";
 import { cleanDisplayName } from "./displayName.ts";
 import type { HelperConfig, KnownCliAgent, LocalAgent, LoginState } from "./types.ts";
@@ -343,7 +344,7 @@ interface MagpieDetection {
 async function detectMagpie(deps: DetectDeps): Promise<MagpieDetection> {
   const magpiePath = await safeProbe(() => deps.findOnPath("magpie"), null);
   if (!magpiePath || !deps.runLines) return { rows: [], gatewayBaseUrl: null };
-  const rows = parseMagpieLs((await safeProbe(() => deps.runLines!(magpiePath as string, ["ls"]), null)) ?? []);
+  const rows = parseMagpieLs((await safeProbe(() => deps.runLines!(magpiePath, ["ls"]), null)) ?? []);
   const platform = deps.platform ?? process.platform;
   let gatewayBaseUrl: string | null = null;
   if (rows.some((r) => r.model !== null) && deps.readJsonFile) {
@@ -537,9 +538,9 @@ export function defaultDetectDeps(homeDir?: string): DetectDeps {
     async readJsonFile(pathFromHome) {
       try {
         const p = path.join(home, pathFromHome);
-        const st = await lstat(p);
-        if (st.isSymbolicLink() || !st.isFile() || st.size > 1024 * 1024) return null;
-        return JSON.parse(await readFile(p, "utf8")) as unknown;
+        const text = await readStateFileNoFollow(p, "assistant config", 1024 * 1024);
+        if (text === null) return null;
+        return JSON.parse(text) as unknown;
       } catch {
         return null;
       }

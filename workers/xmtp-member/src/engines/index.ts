@@ -7,15 +7,23 @@ export type { AgentKind, EngineConfig, ReplyEngine, ReplyRequest } from "./types
 
 const DEFAULT_TIMEOUT_MS = 120_000;
 const MAX_TIMEOUT_MS = 15 * 60_000;
+const MAX_ENV_VALUE_CHARS = 4_096;
+const MAX_DIR_LIST_ENTRIES = 32;
+const CONTROL_CHARS = /[\p{Cc}\p{Cs}]/u;
+
+function boundedEnvValue(name: string, value: string): string {
+  if (value.length > MAX_ENV_VALUE_CHARS || CONTROL_CHARS.test(value)) throw new Error(`invalid ${name}`);
+  return value;
+}
 
 function requiredEnv(env: NodeJS.ProcessEnv, name: string): string {
-  const value = (env[name] || "").trim();
+  const value = boundedEnvValue(name, (env[name] || "").trim());
   if (!value) throw new Error(`engine config missing required env ${name}`);
   return value;
 }
 
 function optionalEnv(env: NodeJS.ProcessEnv, name: string): string | undefined {
-  const value = (env[name] || "").trim();
+  const value = boundedEnvValue(name, (env[name] || "").trim());
   return value || undefined;
 }
 
@@ -72,7 +80,12 @@ export function engineConfigFromEnv(env: NodeJS.ProcessEnv): EngineConfig | null
   const parseDirList = (name: string): string[] | undefined => {
     const raw = optionalEnv(env, name);
     if (!raw) return undefined;
-    return raw.split(path.delimiter).filter((s) => s.trim().length > 0 && path.isAbsolute(s));
+    const entries = raw.split(path.delimiter);
+    if (entries.length > MAX_DIR_LIST_ENTRIES) throw new Error(`invalid ${name}`);
+    for (const entry of entries) {
+      if (!path.isAbsolute(entry)) throw new Error(`invalid ${name}`);
+    }
+    return entries;
   };
 
   switch (kind) {
