@@ -36478,6 +36478,902 @@
       "path": "workers/xmtp-member/src/boundedJsonl.ts",
       "meaning": "W154A model91 boundary for bounded JSONL rollover keeps at most half the configured line and byte budgets from the newest tail: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/boundedJsonl.ts)",
       "found": true
+    },
+    {
+      "id": "m92.backend.template-notice-non-authoritative-prefix",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "W155A model92 boundary for template team configuration is explicitly marked advisory rather than an authorization source: the anchored production guard preserves the modeled boundary (backend/app/api/templates.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.team-config-markdown-cap-4096",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "W155A model92 boundary for template team configuration markdown is capped at exactly 4096 characters: the anchored production guard preserves the modeled boundary (backend/app/api/templates.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.correction-title-cap-120",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "W155A model92 boundary for house-rule correction titles are capped at exactly 120 characters: the anchored production guard preserves the modeled boundary (backend/app/api/templates.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.correction-keys-closed-set",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "W155A model92 boundary for house-rule correction entries admit only the closed metadata key set: the anchored production guard preserves the modeled boundary (backend/app/api/templates.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.hr-envelope-copies-inputs",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "W155A model92 boundary for template house-rule envelopes copy scopes and notes instead of aliasing caller mutable containers: the anchored production guard preserves the modeled boundary (backend/app/api/templates.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.system-template-key-sequence-closed",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "W155A model92 boundary for the built-in template catalog is the closed code review brainstorm debate and dev team sequence: the anchored production guard preserves the modeled boundary (backend/app/api/templates.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.static-template-exact-key-match",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "W155A model92 boundary for static template metadata is selected only by an exact template key match: the anchored production guard preserves the modeled boundary (backend/app/api/templates.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.template-columns-derived-from-table",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "W155A model92 boundary for seeded template fields are restricted to columns derived from the actual RoomTemplate table: the anchored production guard preserves the modeled boundary (backend/app/api/templates.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.unknown-template-house-rules-null",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "W155A model92 boundary for unknown database templates receive null house-rule metadata rather than invented rules: the anchored production guard preserves the modeled boundary (backend/app/api/templates.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.static-markdown-overrides-seeded-copy",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "W155A model92 boundary for authoritative static template markdown overrides any stale seeded database copy: the anchored production guard preserves the modeled boundary (backend/app/api/templates.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.seed-nested-transaction-per-template",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "W155A model92 boundary for each system template seed insert is isolated in its own nested transaction: the anchored production guard preserves the modeled boundary (backend/app/api/templates.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.seed-integrity-conflict-continues",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "W155A model92 boundary for concurrent template seed conflicts are consumed one template at a time: the anchored production guard preserves the modeled boundary (backend/app/api/templates.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.seed-inserts-only-template-columns",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "W155A model92 boundary for template seed rows filter code metadata through the database column allowlist: the anchored production guard preserves the modeled boundary (backend/app/api/templates.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.notes-require-strings-with-length-cap",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "W155A model92 boundary for every template house-rule note must be a string within the shared note length cap: the anchored production guard preserves the modeled boundary (backend/app/api/templates.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.wildcard-scope-skips-shared-validator-only",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "W155A model92 boundary for only the wildcard house-rule scope bypasses the shared forbidden-scope validator: the anchored production guard preserves the modeled boundary (backend/app/api/templates.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.scope-keys-canonicalized-strip-lower",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "W155A model92 boundary for template house-rule scope keys are stripped and lowercased before validation and storage: the anchored production guard preserves the modeled boundary (backend/app/api/templates.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.cleaned-scope-map-rebuilt-canonical",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "W155A model92 boundary for template house rules rebuild the scope map under canonical keys rather than storing input keys verbatim: the anchored production guard preserves the modeled boundary (backend/app/api/templates.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.correction-entry-keys-closed-reject",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "W155A model92 boundary for correction entries that are non-objects or carry extra keys are rejected: the anchored production guard preserves the modeled boundary (backend/app/api/templates.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.correction-author-id-bounded-36",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "W155A model92 boundary for correction author identifiers are nonempty strings bounded to thirty-six characters: the anchored production guard preserves the modeled boundary (backend/app/api/templates.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.correction-created-at-bounded-40",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "W155A model92 boundary for correction creation timestamps are optional strings bounded to forty characters: the anchored production guard preserves the modeled boundary (backend/app/api/templates.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.build-settings-starts-template-key",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "W155A model92 boundary for template-derived settings always begin with the template key metadata field: the anchored production guard preserves the modeled boundary (backend/app/api/templates.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.template-room-owner-role-written",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "W155A model92 boundary for creating a room from a template writes the creator owner permission: the anchored production guard preserves the modeled boundary (backend/app/api/templates.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.template-room-settings-version-one",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "W155A model92 boundary for new template-derived rooms start their settings version at one: the anchored production guard preserves the modeled boundary (backend/app/api/templates.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.room-cursor-compact-json-pair",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W155A model92 boundary for room cursors encode exactly the compact timestamp and room-id pair: the anchored production guard preserves the modeled boundary (backend/app/api/rooms.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.room-cursor-base64url-unpadded",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W155A model92 boundary for room cursors are URL-safe base64 with padding removed on the wire: the anchored production guard preserves the modeled boundary (backend/app/api/rooms.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.room-cursor-padding-restored-before-decode",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W155A model92 boundary for room cursor decoding restores exact base64 padding and validates the alphabet: the anchored production guard preserves the modeled boundary (backend/app/api/rooms.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.room-cursor-payload-list-exactly-two",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W155A model92 boundary for decoded room cursors must be a list of exactly two fields: the anchored production guard preserves the modeled boundary (backend/app/api/rooms.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.room-cursor-errors-collapse-422",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W155A model92 boundary for all malformed room cursor shapes collapse to the fixed 422 cursor error: the anchored production guard preserves the modeled boundary (backend/app/api/rooms.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.settings-scope-walker-depth-six",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W155A model92 boundary for settings scope walking fails closed beyond depth six: the anchored production guard preserves the modeled boundary (backend/app/api/rooms.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.settings-wildcard-key-not-scope-but-value-recursed",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W155A model92 boundary for wildcard settings scope-map keys are exempted as keys while their values are still recursively checked: the anchored production guard preserves the modeled boundary (backend/app/api/rooms.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.settings-routine-keys-closed",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W155A model92 boundary for routine settings entries admit only the closed automation field set: the anchored production guard preserves the modeled boundary (backend/app/api/rooms.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.settings-cadence-keys-closed",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W155A model92 boundary for routine cadence settings admit only kind hour weekday and interval hour keys: the anchored production guard preserves the modeled boundary (backend/app/api/rooms.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.plaintext-keys-normalized-tokenized",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W155A model92 boundary for settings plaintext-carrier detection normalizes keys and tokenizes non-alphanumeric separators: the anchored production guard preserves the modeled boundary (backend/app/api/rooms.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.settings-byte-ceiling-8192",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W155A model92 boundary for serialized room settings metadata is capped at eight KiB: the anchored production guard preserves the modeled boundary (backend/app/api/rooms.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.settings-validation-four-barriers-ordered",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W155A model92 boundary for room settings validation applies schema plaintext scope-list and forbidden-token barriers in order: the anchored production guard preserves the modeled boundary (backend/app/api/rooms.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.routine-seat-precheck-before-settings-validation",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W155A model92 boundary for routine seat resolution is prechecked before the final safe-settings validation and write: the anchored production guard preserves the modeled boundary (backend/app/api/rooms.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.routine-seat-precheck-list-one-to-four",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W155A model92 boundary for routine seat prechecking applies only to well-formed one-to-four routine lists: the anchored production guard preserves the modeled boundary (backend/app/api/rooms.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.share-expiry-strict-int-1-to-720",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W155A model92 boundary for share-link expiry hours are strict integers from one through seven hundred twenty: the anchored production guard preserves the modeled boundary (backend/app/api/rooms.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.username-key-max-64",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W155A model92 boundary for stored username comparison keys are bounded to the exact sixty-four character database shape: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.safe-username-alphabet-closed",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W155A model92 boundary for allocated usernames are cleaned down to the closed lowercase ASCII alphanumeric underscore dot hyphen alphabet: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.username-normalized-and-comparison-both-bounded",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W155A model92 boundary for registration checks both normalized and comparison username keys against the storage length boundary: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.register-username-pydantic-shape",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W155A model92 boundary for registration usernames use the exact three-to-sixty-four word dot hyphen wire shape: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.register-user-type-closed-human-agent",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W155A model92 boundary for registration user type is closed to human or agent: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.login-password-max128-no-min",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W155A model92 boundary for password login input is bounded to one hundred twenty-eight characters without imposing a minimum on existing users: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.email-code-input-legacy-max12",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W155A model92 boundary for email code request bodies retain the bounded six-to-twelve legacy input envelope before exact canonical validation: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.google-credential-input-cap-8192",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W155A model92 boundary for Google credential request bodies are bounded to eight thousand one hundred ninety-two characters: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.timing-dummy-hash-lazy-fixed",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W155A model92 boundary for unknown and passwordless logins verify against one lazily created fixed dummy password hash: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.find-user-email-normalized-limit-one",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W155A model92 boundary for email user lookup uses the normalized email column and at most one row: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.oauth-link-provider-subject-limit-one",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W155A model92 boundary for OAuth account lookup is scoped to exact provider and subject with a one-row limit: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.allocate-username-nfkc-strip-lower",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W155A model92 boundary for allocated usernames start from an NFKC stripped lowercase seed: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.allocate-username-sixteen-hex3-retries",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W155A model92 boundary for username allocation makes at most sixteen three-byte random collision retries: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.allocate-username-final-hex6-fallback",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W155A model92 boundary for username allocation falls back to a six-byte random user suffix after bounded retries: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.register-rate-limit-before-agent-secret",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W155A model92 boundary for every registration attempt is rate-limit reserved before any agent enrollment secret check: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.send-code-purpose-scoped-rate-key",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W155A model92 boundary for email-code sends are rate limited under a purpose-scoped normalized-email identifier: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.email-register-otp-before-existing-check",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W155A model92 boundary for email registration consumes the OTP before probing account existence: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.email-login-release-before-clear",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W155A model92 boundary for successful email login releases its own reservation before clearing the account failure record: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.password-login-unique-match-required",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W155A model92 boundary for password username login succeeds only when the canonical username match is unique: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.password-inactive-only-after-verify",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W155A model92 boundary for inactive-account disclosure is checked only after password verification succeeds: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.google-new-user-passwordless",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W155A model92 boundary for new Google-created local users are passwordless rather than receiving a guessable password: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.ws-ticket-binds-session-iat-exp",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W155A model92 boundary for WebSocket ticket issuance is bound to the issuing session issued-at and expiry claims: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.rate-limit-member-unique-monotonic-uuid",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/auth/rate_limit_fallback.py",
+      "meaning": "W155A model92 boundary for rate-limit reservation members combine the timestamp monotonic nanoseconds and random entropy so same-tick requests cannot overwrite each other: the anchored production guard preserves the modeled boundary (backend/app/auth/rate_limit_fallback.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.rate-limit-account-key-strip-casefold",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/auth/rate_limit_fallback.py",
+      "meaning": "W155A model92 boundary for account rate-limit keys are stripped and casefolded before entering the endpoint account bucket: the anchored production guard preserves the modeled boundary (backend/app/auth/rate_limit_fallback.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.otp-code-key-purpose-email-scoped",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W155A model92 boundary for OTP storage keys are scoped by purpose and normalized email: the anchored production guard preserves the modeled boundary (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m92.backend.otp-cooldown-key-purpose-email-scoped",
+      "model": "wave155a-backend-templates-users-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W155A model92 boundary for OTP cooldown keys are scoped by purpose and normalized email: the anchored production guard preserves the modeled boundary (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.vault-storage-key-stable",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "W155A model92 boundary for the encrypted XMTP vault uses one stable local storage key: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpLocalIdentity.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.pbkdf2-default-310000",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "W155A model92 boundary for vault key derivation uses exactly three hundred ten thousand PBKDF2 iterations by default: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpLocalIdentity.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.client-create-timeout-15s",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "W155A model92 boundary for XMTP client creation is bounded by the exact fifteen-second timeout: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpLocalIdentity.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.wrong-passphrase-fixed-incorrect-password",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "W155A model92 boundary for vault decryption failure is collapsed to the fixed incorrect-password rejection without exposing cryptographic detail: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpLocalIdentity.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.unknown-identity-error-fixed-fallback",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "W155A model92 boundary for unknown identity errors collapse to a fixed non-reflecting unlock failure message: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpLocalIdentity.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.existing-vault-finishes-legacy-before-unlock",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "W155A model92 boundary for an existing vault finishes legacy migration before passphrase unlock is attempted: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpLocalIdentity.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.password-length-rejected-before-legacy-or-generation",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "W155A model92 boundary for short vault passwords are rejected before legacy identity validation or key generation: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpLocalIdentity.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.legacy-private-key-exact-hex64",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "W155A model92 boundary for legacy private keys must be exactly thirty-two bytes encoded as sixty-four hex characters after the 0x prefix: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpLocalIdentity.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.interrupted-legacy-migration-fails-closed",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "W155A model92 boundary for an interrupted legacy migration without recoverable key material fails closed: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpLocalIdentity.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.legacy-or-random-key-never-both",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "W155A model92 boundary for vault creation uses the validated legacy key or generates a random key, never both: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpLocalIdentity.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.inbox-address-validated-before-storage-write",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "W155A model92 boundary for private key usability is validated before any encrypted vault storage write: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpLocalIdentity.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.stored-vault-roundtrip-must-return-same-key",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "W155A model92 boundary for a newly stored vault must decrypt back to the same private key before migration completes: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpLocalIdentity.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.pbkdf2-base-key-nonextractable-derivekey-only",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "W155A model92 boundary for the password base key is non-extractable and limited to deriveKey usage: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpLocalIdentity.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.vault-key-aesgcm256-nonextractable-encrypt-decrypt",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "W155A model92 boundary for the derived vault key is a non-extractable AES-GCM 256-bit key limited to encrypt and decrypt: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpLocalIdentity.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.vault-record-hex-fields-and-iteration-returned",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "W155A model92 boundary for the vault record stores only hex-encoded salt iv ciphertext and the iteration count: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpLocalIdentity.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.unsupported-vault-version-rejected-before-decode",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "W155A model92 boundary for unsupported vault versions are rejected before any hex decoding or decryption: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpLocalIdentity.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.vault-decrypt-returns-utf8-private-key",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "W155A model92 boundary for successful vault decryption returns the UTF-8 private key text: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpLocalIdentity.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.save-vault-single-json-record",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "W155A model92 boundary for vault persistence writes one JSON ciphertext record under the vault key: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpLocalIdentity.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.load-vault-required-fields-before-cast",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "W155A model92 boundary for vault loading requires version ciphertext salt and iv fields before trusting the record: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpLocalIdentity.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.invalidation-clears-waiting-draft-before-listeners",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "W155A model92 boundary for lock invalidation clears unlocked key material and waiting plaintext before any listener can react: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpUnlockSession.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.scrub-removes-legacy-and-session-keys-both-areas",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "W155A model92 boundary for legacy scrubbing removes both plaintext legacy key and session unlock markers from both browser storage areas: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpUnlockSession.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.legacy-read-copies-to-weakmap-before-removal",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "W155A model92 boundary for legacy migration copies key material into memory before removing durable plaintext: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpUnlockSession.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.legacy-migration-marker-written-after-key-capture",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "W155A model92 boundary for a legacy migration marker is written only after legacy key material has been captured: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpUnlockSession.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.finish-migration-resets-weakmap-and-pending-key",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "W155A model92 boundary for finishing legacy migration clears in-memory migration copies before final storage scrubbing: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpUnlockSession.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.invalidation-subscription-returns-unsubscribe",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "W155A model92 boundary for session invalidation subscriptions return an exact unsubscribe callback: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpUnlockSession.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.broadcast-channel-name-fixed",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "W155A model92 boundary for cross-tab lock invalidation uses the fixed mapr session invalidation broadcast channel: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpUnlockSession.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.invalidation-generation-recorded-before-clear",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "W155A model92 boundary for an invalidation generation is recorded before key material is cleared so replays are deduplicated: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpUnlockSession.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.persisted-generation-preferred-over-event",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "W155A model92 boundary for durable invalidation generations take precedence over ephemeral broadcast events: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpUnlockSession.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.lock-generation-four-random-words",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "W155A model92 boundary for lock invalidation generations are four random unsigned thirty-two-bit words joined by hyphens: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpUnlockSession.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.broadcast-includes-persistence-bit",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "W155A model92 boundary for session invalidation broadcasts carry whether the durable generation write succeeded: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpUnlockSession.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.identity-object-replaced-only-when-key-changes",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "W155A model92 boundary for the unlocked identity object is replaced only when the unlocked private key changes: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpUnlockSession.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.clear-key-nulls-key-and-identity-before-migration-cleanup",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "W155A model92 boundary for clearing the unlocked key nulls key and identity before legacy migration cleanup: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpUnlockSession.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.secure-record-version-closed-1-or-2",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W155A model92 boundary for secure local text records accept only versions one and two: the anchored production guard preserves the modeled boundary (frontend/src/lib/secureLocalText.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.secure-decrypt-uses-record-iv-ciphertext",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W155A model92 boundary for secure text decryption uses the record iv and ciphertext with AES-GCM: the anchored production guard preserves the modeled boundary (frontend/src/lib/secureLocalText.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.secure-hkdf-salt-identity-info-room",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W155A model92 boundary for secure text keys are HKDF-bound to the normalized identity salt and room id info: the anchored production guard preserves the modeled boundary (frontend/src/lib/secureLocalText.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.secure-candidates-base-plus-revision-prefix",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W155A model92 boundary for secure text recovery reads the base key plus only keys under its revision prefix: the anchored production guard preserves the modeled boundary (frontend/src/lib/secureLocalText.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.secure-stale-generation-removes-only-unchanged-record",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W155A model92 boundary for stale secure text records are removed only when the stored bytes are still the exact bytes that were read: the anchored production guard preserves the modeled boundary (frontend/src/lib/secureLocalText.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.secure-newer-generation-skipped-not-deleted",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W155A model92 boundary for newer-generation secure text records are skipped in place rather than deleted: the anchored production guard preserves the modeled boundary (frontend/src/lib/secureLocalText.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.secure-decrypt-failure-removes-only-unchanged-record",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W155A model92 boundary for corrupt secure text is removed only when its storage bytes are unchanged after the failed decrypt: the anchored production guard preserves the modeled boundary (frontend/src/lib/secureLocalText.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.secure-recovered-text-joined-blank-line",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W155A model92 boundary for multiple recovered secure text revisions are joined with exactly one blank line: the anchored production guard preserves the modeled boundary (frontend/src/lib/secureLocalText.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.secure-conflict-multiple-recovered",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W155A model92 boundary for secure text is conflicted exactly when more than one plaintext revision recovers: the anchored production guard preserves the modeled boundary (frontend/src/lib/secureLocalText.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.secure-revision-write-v2-generation-bound",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W155A model92 boundary for new secure text writes use the version-two generation-bound AES-GCM record shape: the anchored production guard preserves the modeled boundary (frontend/src/lib/secureLocalText.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.secure-old-revision-removal-requires-unchanged",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W155A model92 boundary for old secure text revisions are deleted only if their exact observed ciphertext is still present: the anchored production guard preserves the modeled boundary (frontend/src/lib/secureLocalText.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.secure-close-zeroes-key-once",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W155A model92 boundary for closing secure text is idempotent and zeroes the derived key copy exactly once: the anchored production guard preserves the modeled boundary (frontend/src/lib/secureLocalText.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.draft-write-generation-verifies-readback",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "W155A model92 boundary for draft generation writes are accepted only after a same-value storage readback: the anchored production guard preserves the modeled boundary (frontend/src/lib/encryptedDrafts.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.draft-generation-record-invalid-null",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "W155A model92 boundary for draft record generations must be safe nonnegative integers or the record is treated as invalid: the anchored production guard preserves the modeled boundary (frontend/src/lib/encryptedDrafts.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.device-key-generation-zero-unsuffixed",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "W155A model92 boundary for draft device keys use the unsuffixed identity key at generation zero and explicit generation suffixes afterward: the anchored production guard preserves the modeled boundary (frontend/src/lib/encryptedDrafts.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.draft-retire-closes-handles-before-cache-clear",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "W155A model92 boundary for retiring a draft identity closes live handles before clearing handle and material caches: the anchored production guard preserves the modeled boundary (frontend/src/lib/encryptedDrafts.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.checklist-key-room-lower-identity",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/encryptedRoomChecklist.ts",
+      "meaning": "W155A model92 boundary for encrypted checklist storage keys are scoped by room id and lowercase identity address: the anchored production guard preserves the modeled boundary (frontend/src/lib/encryptedRoomChecklist.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.checklist-write-chain-continues-after-failure",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/encryptedRoomChecklist.ts",
+      "meaning": "W155A model92 boundary for checklist writes are serialized behind the previous write whether it succeeded or failed: the anchored production guard preserves the modeled boundary (frontend/src/lib/encryptedRoomChecklist.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.checklist-key-hkdf-salt-identity-info-room",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/encryptedRoomChecklist.ts",
+      "meaning": "W155A model92 boundary for checklist encryption keys are HKDF-bound to checklist identity salt and room id info: the anchored production guard preserves the modeled boundary (frontend/src/lib/encryptedRoomChecklist.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.checklist-status-closed-three-values",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/encryptedRoomChecklist.ts",
+      "meaning": "W155A model92 boundary for checklist item status is closed to doing needs review or done: the anchored production guard preserves the modeled boundary (frontend/src/lib/encryptedRoomChecklist.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.checklist-item-version-safe-positive-default-one",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/encryptedRoomChecklist.ts",
+      "meaning": "W155A model92 boundary for checklist item versions must be safe positive integers and default to one: the anchored production guard preserves the modeled boundary (frontend/src/lib/encryptedRoomChecklist.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.checklist-payload-version-closed-1-2-3",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/encryptedRoomChecklist.ts",
+      "meaning": "W155A model92 boundary for decrypted checklist payloads accept only versions one two or three with an item array: the anchored production guard preserves the modeled boundary (frontend/src/lib/encryptedRoomChecklist.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.checklist-invalid-events-dropped-by-filter",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/encryptedRoomChecklist.ts",
+      "meaning": "W155A model92 boundary for checklist event lists parse every event and drop entries that fail the closed event parser: the anchored production guard preserves the modeled boundary (frontend/src/lib/encryptedRoomChecklist.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.checklist-empty-state-deletes-record",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/encryptedRoomChecklist.ts",
+      "meaning": "W155A model92 boundary for an empty checklist state deletes the local ciphertext record instead of writing an empty plaintext payload: the anchored production guard preserves the modeled boundary (frontend/src/lib/encryptedRoomChecklist.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.checklist-v3-plaintext-inside-v1-envelope",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/encryptedRoomChecklist.ts",
+      "meaning": "W155A model92 boundary for checklist plaintext format version three is stored only inside the version-one encrypted envelope: the anchored production guard preserves the modeled boundary (frontend/src/lib/encryptedRoomChecklist.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.checklist-corrupt-record-removed-after-decrypt-failure",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/encryptedRoomChecklist.ts",
+      "meaning": "W155A model92 boundary for a checklist record that cannot decrypt or parse is removed after the failure boundary: the anchored production guard preserves the modeled boundary (frontend/src/lib/encryptedRoomChecklist.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.secure-text-no-network-or-api-outbound",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/secureLocalText.ts",
+      "meaning": "W155A model92 boundary for the secure local ciphertext core has no fetch apiFetch or XMLHttpRequest path that could carry plaintext outbound: the anchored production guard preserves the modeled boundary (frontend/src/lib/secureLocalText.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.revocation-error-precedes-loading",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpSend.ts",
+      "meaning": "W155A model92 boundary for revocation refresh errors take precedence over pending or missing data when computing the send gate: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpSend.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.group-syncall-once-before-not-found",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpSend.ts",
+      "meaning": "W155A model92 boundary for a missing XMTP group conversation is synchronized once and reread before failing as not found: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpSend.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.text-codec-xmtp-org-text-v1",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpSend.ts",
+      "meaning": "W155A model92 boundary for XMTP text replies use the exact xmtp.org text codec version one point zero: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpSend.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.explicit-idempotency-key-wins-over-derived",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpSend.ts",
+      "meaning": "W155A model92 boundary for an explicit XMTP idempotency key takes precedence over the deterministic derived key: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpSend.ts)",
+      "found": true
+    },
+    {
+      "id": "m92.frontend.reply-fallback-quote-single-newline",
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "path": "frontend/src/lib/xmtpSend.ts",
+      "meaning": "W155A model92 boundary for reply fallback quoting prepends the quote with exactly one newline separator: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpSend.ts)",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -78704,6 +79600,1158 @@
     {
       "model": "wave154a-member152d-stderr-config-connectors-boundary",
       "invariant": "W154A model91 boundary for bounded JSONL rollover keeps at most half the configured line and byte budgets from the newest tail: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for template team configuration is explicitly marked advisory rather than an authorization source: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for template team configuration markdown is capped at exactly 4096 characters: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for house-rule correction titles are capped at exactly 120 characters: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for house-rule correction entries admit only the closed metadata key set: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for template house-rule envelopes copy scopes and notes instead of aliasing caller mutable containers: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for the built-in template catalog is the closed code review brainstorm debate and dev team sequence: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for static template metadata is selected only by an exact template key match: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for seeded template fields are restricted to columns derived from the actual RoomTemplate table: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for unknown database templates receive null house-rule metadata rather than invented rules: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for authoritative static template markdown overrides any stale seeded database copy: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for each system template seed insert is isolated in its own nested transaction: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for concurrent template seed conflicts are consumed one template at a time: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for template seed rows filter code metadata through the database column allowlist: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for every template house-rule note must be a string within the shared note length cap: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for only the wildcard house-rule scope bypasses the shared forbidden-scope validator: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for template house-rule scope keys are stripped and lowercased before validation and storage: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for template house rules rebuild the scope map under canonical keys rather than storing input keys verbatim: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for correction entries that are non-objects or carry extra keys are rejected: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for correction author identifiers are nonempty strings bounded to thirty-six characters: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for correction creation timestamps are optional strings bounded to forty characters: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for template-derived settings always begin with the template key metadata field: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for creating a room from a template writes the creator owner permission: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for new template-derived rooms start their settings version at one: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for room cursors encode exactly the compact timestamp and room-id pair: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for room cursors are URL-safe base64 with padding removed on the wire: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for room cursor decoding restores exact base64 padding and validates the alphabet: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for decoded room cursors must be a list of exactly two fields: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for all malformed room cursor shapes collapse to the fixed 422 cursor error: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for settings scope walking fails closed beyond depth six: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for wildcard settings scope-map keys are exempted as keys while their values are still recursively checked: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for routine settings entries admit only the closed automation field set: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for routine cadence settings admit only kind hour weekday and interval hour keys: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for settings plaintext-carrier detection normalizes keys and tokenizes non-alphanumeric separators: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for serialized room settings metadata is capped at eight KiB: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for room settings validation applies schema plaintext scope-list and forbidden-token barriers in order: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for routine seat resolution is prechecked before the final safe-settings validation and write: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for routine seat prechecking applies only to well-formed one-to-four routine lists: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for share-link expiry hours are strict integers from one through seven hundred twenty: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for stored username comparison keys are bounded to the exact sixty-four character database shape: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for allocated usernames are cleaned down to the closed lowercase ASCII alphanumeric underscore dot hyphen alphabet: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for registration checks both normalized and comparison username keys against the storage length boundary: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for registration usernames use the exact three-to-sixty-four word dot hyphen wire shape: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for registration user type is closed to human or agent: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for password login input is bounded to one hundred twenty-eight characters without imposing a minimum on existing users: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for email code request bodies retain the bounded six-to-twelve legacy input envelope before exact canonical validation: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for Google credential request bodies are bounded to eight thousand one hundred ninety-two characters: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for unknown and passwordless logins verify against one lazily created fixed dummy password hash: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for email user lookup uses the normalized email column and at most one row: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for OAuth account lookup is scoped to exact provider and subject with a one-row limit: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for allocated usernames start from an NFKC stripped lowercase seed: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for username allocation makes at most sixteen three-byte random collision retries: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for username allocation falls back to a six-byte random user suffix after bounded retries: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for every registration attempt is rate-limit reserved before any agent enrollment secret check: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for email-code sends are rate limited under a purpose-scoped normalized-email identifier: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for email registration consumes the OTP before probing account existence: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for successful email login releases its own reservation before clearing the account failure record: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for password username login succeeds only when the canonical username match is unique: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for inactive-account disclosure is checked only after password verification succeeds: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for new Google-created local users are passwordless rather than receiving a guessable password: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for WebSocket ticket issuance is bound to the issuing session issued-at and expiry claims: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for rate-limit reservation members combine the timestamp monotonic nanoseconds and random entropy so same-tick requests cannot overwrite each other: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for account rate-limit keys are stripped and casefolded before entering the endpoint account bucket: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for OTP storage keys are scoped by purpose and normalized email: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-backend-templates-users-boundary",
+      "invariant": "W155A model92 boundary for OTP cooldown keys are scoped by purpose and normalized email: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for the encrypted XMTP vault uses one stable local storage key: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for vault key derivation uses exactly three hundred ten thousand PBKDF2 iterations by default: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for XMTP client creation is bounded by the exact fifteen-second timeout: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for vault decryption failure is collapsed to the fixed incorrect-password rejection without exposing cryptographic detail: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for unknown identity errors collapse to a fixed non-reflecting unlock failure message: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for an existing vault finishes legacy migration before passphrase unlock is attempted: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for short vault passwords are rejected before legacy identity validation or key generation: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for legacy private keys must be exactly thirty-two bytes encoded as sixty-four hex characters after the 0x prefix: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for an interrupted legacy migration without recoverable key material fails closed: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for vault creation uses the validated legacy key or generates a random key, never both: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for private key usability is validated before any encrypted vault storage write: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for a newly stored vault must decrypt back to the same private key before migration completes: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for the password base key is non-extractable and limited to deriveKey usage: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for the derived vault key is a non-extractable AES-GCM 256-bit key limited to encrypt and decrypt: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for the vault record stores only hex-encoded salt iv ciphertext and the iteration count: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for unsupported vault versions are rejected before any hex decoding or decryption: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for successful vault decryption returns the UTF-8 private key text: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for vault persistence writes one JSON ciphertext record under the vault key: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for vault loading requires version ciphertext salt and iv fields before trusting the record: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for lock invalidation clears unlocked key material and waiting plaintext before any listener can react: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for legacy scrubbing removes both plaintext legacy key and session unlock markers from both browser storage areas: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for legacy migration copies key material into memory before removing durable plaintext: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for a legacy migration marker is written only after legacy key material has been captured: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for finishing legacy migration clears in-memory migration copies before final storage scrubbing: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for session invalidation subscriptions return an exact unsubscribe callback: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for cross-tab lock invalidation uses the fixed mapr session invalidation broadcast channel: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for an invalidation generation is recorded before key material is cleared so replays are deduplicated: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for durable invalidation generations take precedence over ephemeral broadcast events: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for lock invalidation generations are four random unsigned thirty-two-bit words joined by hyphens: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for session invalidation broadcasts carry whether the durable generation write succeeded: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for the unlocked identity object is replaced only when the unlocked private key changes: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for clearing the unlocked key nulls key and identity before legacy migration cleanup: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for secure local text records accept only versions one and two: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for secure text decryption uses the record iv and ciphertext with AES-GCM: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for secure text keys are HKDF-bound to the normalized identity salt and room id info: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for secure text recovery reads the base key plus only keys under its revision prefix: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for stale secure text records are removed only when the stored bytes are still the exact bytes that were read: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for newer-generation secure text records are skipped in place rather than deleted: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for corrupt secure text is removed only when its storage bytes are unchanged after the failed decrypt: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for multiple recovered secure text revisions are joined with exactly one blank line: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for secure text is conflicted exactly when more than one plaintext revision recovers: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for new secure text writes use the version-two generation-bound AES-GCM record shape: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for old secure text revisions are deleted only if their exact observed ciphertext is still present: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for closing secure text is idempotent and zeroes the derived key copy exactly once: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for draft generation writes are accepted only after a same-value storage readback: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for draft record generations must be safe nonnegative integers or the record is treated as invalid: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for draft device keys use the unsuffixed identity key at generation zero and explicit generation suffixes afterward: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for retiring a draft identity closes live handles before clearing handle and material caches: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for encrypted checklist storage keys are scoped by room id and lowercase identity address: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for checklist writes are serialized behind the previous write whether it succeeded or failed: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for checklist encryption keys are HKDF-bound to checklist identity salt and room id info: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for checklist item status is closed to doing needs review or done: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for checklist item versions must be safe positive integers and default to one: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for decrypted checklist payloads accept only versions one two or three with an item array: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for checklist event lists parse every event and drop entries that fail the closed event parser: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for an empty checklist state deletes the local ciphertext record instead of writing an empty plaintext payload: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for checklist plaintext format version three is stored only inside the version-one encrypted envelope: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for a checklist record that cannot decrypt or parse is removed after the failure boundary: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for the secure local ciphertext core has no fetch apiFetch or XMLHttpRequest path that could carry plaintext outbound: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for revocation refresh errors take precedence over pending or missing data when computing the send gate: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for a missing XMTP group conversation is synchronized once and reread before failing as not found: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for XMTP text replies use the exact xmtp.org text codec version one point zero: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for an explicit XMTP idempotency key takes precedence over the deterministic derived key: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave155a-frontend-e2ee-crypto-vault-boundary",
+      "invariant": "W155A model92 boundary for reply fallback quoting prepends the quote with exactly one newline separator: the anchored production guard preserves the modeled boundary",
       "status": "proved",
       "states_explored": 128,
       "transitions_explored": 64,
