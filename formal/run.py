@@ -268,6 +268,8 @@ import model89_backend_auth_session_bounds as m89_2  # noqa: E402
 import model89_member_runtime_supervisor_bounds as m89_3  # noqa: E402
 import model90_backend149b_invites_activity_bounds as m90_1  # noqa: E402
 import model90_member150d_engines_pairing_bounds as m90_2  # noqa: E402
+import model91_backend152b_exactness_routines_bounds as m91_1  # noqa: E402
+import model91_member152d_stderr_config_connectors_bounds as m91_2  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -541,6 +543,8 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m89_3.run_checks(mutate=mutate))
     checks.extend(m90_1.run_checks(mutate=mutate))
     checks.extend(m90_2.run_checks(mutate=mutate))
+    checks.extend(m91_1.run_checks(mutate=mutate))
+    checks.extend(m91_2.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
