@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
-import { access, chmod, constants as fsConstants, lstat, mkdir, readFile, rm } from "node:fs/promises";
+import { access, chmod, constants as fsConstants, lstat, mkdir, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { memberAccess, type MemberAccess } from "../capabilities.ts";
@@ -10,6 +10,7 @@ import { readStateFileNoFollow, writeJsonSecure } from "../secureFile.ts";
 import { closeResponseBody } from "../hubHttp.ts";
 import { redactSensitiveText } from "../diagnostics.ts";
 import { isAllowedHttpsOrLoopbackHttpUrl } from "../engines/httpUrlPolicy.ts";
+import { MAX_HUB_ROOM_SETTINGS_BYTES } from "../rulesEngine.ts";
 import { HubError } from "./hubError.ts";
 import { createHubClient, createSeatLease, SEAT_POLL_INTERVAL_MS, type HubClient, type LeaseState } from "./hubClient.ts";
 import {
@@ -151,9 +152,11 @@ async function syncRoomSettings(rootDir: string, store: SeatStore, rooms: Heartb
   }
 }
 
-async function readRoomSettingsVersion(file: string): Promise<number> {
+export async function readRoomSettingsVersion(file: string): Promise<number> {
   try {
-    const current: unknown = JSON.parse(await readFile(file, "utf8"));
+    const text = await readStateFileNoFollow(file, "hub room settings", MAX_HUB_ROOM_SETTINGS_BYTES);
+    if (text === null) return -1;
+    const current: unknown = JSON.parse(text);
     if (current && typeof current === "object" && "settings_version" in current &&
         typeof current.settings_version === "number" && Number.isInteger(current.settings_version) &&
         current.settings_version >= 0 && current.settings_version <= 2147483647) {

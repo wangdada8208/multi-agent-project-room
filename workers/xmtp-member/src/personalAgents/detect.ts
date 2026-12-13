@@ -6,9 +6,17 @@ import { sanitizeDiscoveredText, type DetectDeps } from "../helper/knownAgents.t
 
 export type PersonalAgentDetectDeps = Pick<DetectDeps, "findOnPath" | "readVersion" | "exists"> & { platform?: NodeJS.Platform };
 
+async function probeOr<T>(probe: () => Promise<T>, fallback: T): Promise<T> {
+  try {
+    return await probe();
+  } catch {
+    return fallback;
+  }
+}
+
 async function configPresent(spec: PersonalAgentSpec, deps: PersonalAgentDetectDeps, platform: NodeJS.Platform): Promise<boolean> {
   for (const target of spec.configTargets) {
-    if (await deps.exists(targetPathFor(target, platform), 1)) return true;
+    if (await probeOr(() => deps.exists(targetPathFor(target, platform), 1), false)) return true;
   }
   return false;
 }
@@ -18,18 +26,22 @@ export async function detectOnePersonalAgent(spec: PersonalAgentSpec, deps: Pers
   let binaryName: string | null = null;
   let binaryPath: string | null = null;
   for (const name of spec.binaries) {
-    binaryPath = await deps.findOnPath(name);
+    binaryPath = await probeOr(() => deps.findOnPath(name), null);
     if (binaryPath) { binaryName = name; break; }
   }
   let markerHit = false;
   for (const marker of spec.loginMarkers) {
-    if (await deps.exists(marker.path, marker.minBytes)) { markerHit = true; break; }
+    if (await probeOr(() => deps.exists(marker.path, marker.minBytes), false)) { markerHit = true; break; }
   }
   const hasConfig = await configPresent(spec, deps, platform);
   let probeState: PersonalAgentDetection["probeState"] = "unavailable";
   let version: string | undefined;
   if (binaryPath && spec.verificationProbe) {
-    const probeOutput = (await deps.readVersion(binaryPath, [...spec.verificationProbe.argv], spec.verificationProbe.timeoutMs)) ?? undefined;
+    const verificationProbe = spec.verificationProbe;
+    const probeOutput = (await probeOr(
+      () => deps.readVersion(binaryPath, [...verificationProbe.argv], verificationProbe.timeoutMs),
+      null,
+    )) ?? undefined;
     version = spec.verificationProbe.argv[0] === "--version" ? sanitizeDiscoveredText(probeOutput) : undefined;
     probeState = probeOutput ? "passed" : "failed";
   }

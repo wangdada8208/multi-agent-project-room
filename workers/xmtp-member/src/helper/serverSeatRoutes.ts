@@ -16,6 +16,12 @@ function httpError(status: number, reason: string): never {
   throw new HelperHttpError(status, reason);
 }
 
+const CONTROL_CHARS = /[\p{Cc}\p{Cs}]/u;
+
+function boundedWireText(value: string, maxChars: number): boolean {
+  return value.length <= maxChars && !CONTROL_CHARS.test(value);
+}
+
 function responseModeOf(deps: HelperServerDeps, rec: SeatRecord): SeatResponseMode {
   return rec.responseMode ?? deps.defaultResponseMode ?? "active";
 }
@@ -66,6 +72,7 @@ async function handleCreateSeatUnlocked(deps: HelperServerDeps, body: unknown): 
   if (via !== "ticket" && via !== "local") httpError(400, "invalid_via");
   const agentKey = typeof b.agent_key === "string" ? b.agent_key.trim() : "";
   if (!agentKey) httpError(400, "agent_key_required");
+  if (!boundedWireText(agentKey, 256)) httpError(400, "invalid_agent_key");
   const hub = deps.hub();
   if (!hub) httpError(409, "not_paired");
   const agent = (await deps.agents()).find((a) => a.key === agentKey);
@@ -74,6 +81,7 @@ async function handleCreateSeatUnlocked(deps: HelperServerDeps, body: unknown): 
 
   if (via === "local") {
     if (!roomId) httpError(400, "room_id_required");
+    if (!boundedWireText(roomId, 128)) httpError(400, "invalid_room_id");
     const existing = (await deps.store.list()).find((s) => s.agentKey === agentKey && s.roomId === roomId);
     if (existing) {
       let gone = false;
@@ -101,6 +109,7 @@ async function handleCreateSeatUnlocked(deps: HelperServerDeps, body: unknown): 
 
   const ticket = via === "ticket" && typeof b.ticket === "string" ? b.ticket.trim() : "";
   if (via === "ticket" && !ticket) httpError(400, "ticket_required");
+  if (via === "ticket" && !boundedWireText(ticket, 4096)) httpError(400, "invalid_ticket");
 
   const { generatePrivateKey, privateKeyToAccount } = await import("viem/accounts");
   const walletKey = generatePrivateKey();

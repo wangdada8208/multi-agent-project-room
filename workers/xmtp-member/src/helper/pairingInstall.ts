@@ -9,7 +9,8 @@
  *    落入既有设备记录（helper.json 的 deviceName 列，复用既有列/JSON，无新表）。
  */
 import { createHash } from "node:crypto";
-import { lstat, readdir } from "node:fs/promises";
+import { constants } from "node:fs";
+import { lstat, open, readdir } from "node:fs/promises";
 import path from "node:path";
 
 export interface InstallArtifactMeta {
@@ -46,12 +47,49 @@ export function defaultInstallDir(rootDir: string): string {
   return process.env.MAPR_HELPER_INSTALL_DIR || path.join(rootDir, "install");
 }
 
+export const INSTALL_ARTIFACT_MAX_BYTES = 512 * 1024 * 1024;
+
+export interface InstallArtifactOptions {
+  maxBytes?: number;
+}
+
+function artifactMaxBytes(value: number | undefined): number {
+  if (!Number.isSafeInteger(value) || !value || value < 1) return INSTALL_ARTIFACT_MAX_BYTES;
+  return Math.min(value, INSTALL_ARTIFACT_MAX_BYTES);
+}
+
+async function hashInstallArtifact(file: string, maxBytes: number): Promise<{ sha256: string; size: number }> {
+  const noFollow = "O_NOFOLLOW" in constants ? constants.O_NOFOLLOW : 0;
+  const handle = await open(file, constants.O_RDONLY | noFollow);
+  try {
+    const info = await handle.stat();
+    if (!info.isFile() || info.size <= 0 || info.size > maxBytes) throw new Error("install_artifact_unsafe");
+    const hash = createHash("sha256");
+    const chunk = Buffer.alloc(Math.min(1024 * 1024, maxBytes));
+    let offset = 0;
+    while (offset < info.size) {
+      const wanted = Math.min(chunk.length, info.size - offset);
+      const { bytesRead } = await handle.read(chunk, 0, wanted, offset);
+      if (bytesRead <= 0) break;
+      hash.update(chunk.subarray(0, bytesRead));
+      offset += bytesRead;
+    }
+    if (offset !== info.size) throw new Error("install_artifact_changed");
+    const extra = await handle.read(chunk, 0, 1, offset);
+    if (extra.bytesRead !== 0) throw new Error("install_artifact_changed");
+    return { sha256: hash.digest("hex"), size: info.size };
+  } finally {
+    await handle.close();
+  }
+}
+
 /**
  * 解析受控目录内最新安装产物（按版本号字典序取最大，确定性）。
  * 目录缺失/无合法产物/文件为空一律 null——端点据此回 404 结构化错误，绝不伪造下载链接。
  * 只回元数据（version/sha256/size/platformHint），不回绝对路径。
  */
-export async function resolveInstallArtifact(installDir: string): Promise<InstallArtifactMeta | null> {
+export async function resolveInstallArtifact(installDir: string, options: InstallArtifactOptions = {}): Promise<InstallArtifactMeta | null> {
+  const maxBytes = artifactMaxBytes(options.maxBytes);
   let entries: string[];
   try {
     entries = await readdir(installDir);
@@ -74,18 +112,12 @@ export async function resolveInstallArtifact(installDir: string): Promise<Instal
       const info = await lstat(file);
       if (!info.isFile() || info.size <= 0) continue;
       if (info.isSymbolicLink()) continue;
-      const { createReadStream } = await import("node:fs");
-      const hash = createHash("sha256");
-      await new Promise<void>((resolve, reject) => {
-        const stream = createReadStream(file);
-        stream.on("data", (chunk: string | Buffer) => hash.update(chunk as Buffer));
-        stream.on("end", resolve);
-        stream.on("error", reject);
-      });
+      if (info.size > maxBytes) continue;
+      const artifact = await hashInstallArtifact(file, maxBytes);
       return {
         version,
-        sha256: hash.digest("hex"),
-        size: info.size,
+        sha256: artifact.sha256,
+        size: artifact.size,
         platformHint: `${process.platform}-${process.arch}`,
       };
     } catch {

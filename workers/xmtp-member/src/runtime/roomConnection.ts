@@ -61,6 +61,8 @@ export interface SeatPeerRoster {
   displayNames: string[];
 }
 
+const SEAT_PEER_NAME_CONTROL_CHARS = /[\p{Cc}\p{Cs}]/u;
+
 /**
  * 先把整份席位名单校验并建成新集合（wave132d P0-3）：任一条目形状损坏
  * （含运行期带毒对象/Proxy 在访问时抛错）都在此处抛出，此时调用方尚未
@@ -83,6 +85,9 @@ export function buildSeatPeerRoster(
     }
     const address = rawAddress.toLowerCase();
     if (!/^0x[0-9a-f]{40}$/.test(address)) {
+      throw new Error("invalid_seat_peer_entry");
+    }
+    if (SEAT_PEER_NAME_CONTROL_CHARS.test(rawName)) {
       throw new Error("invalid_seat_peer_entry");
     }
     const name = [...rawName].slice(0, 128).join("");
