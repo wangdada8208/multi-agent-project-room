@@ -195,30 +195,42 @@ async def resolve_room_seat(db: AsyncSession, room_id: str, seat_ref: str) -> Ag
     return next(iter(matches.values()))
 
 
+async def _resolve_room_seat_agent(
+    db: AsyncSession, room_id: str, seat_ref: str,
+) -> tuple[AgentSeat | None, User | None]:
+    rows = (await db.execute(
+        select(AgentSeat, User)
+        .outerjoin(User, User.id == AgentSeat.agent_user_id)
+        .where(
+            AgentSeat.room_id == room_id,
+            AgentSeat.removed_at.is_(None),
+            or_(
+                AgentSeat.id == seat_ref,
+                AgentSeat.agent_key == seat_ref,
+                AgentSeat.agent_user_id == seat_ref,
+            ),
+        ).execution_options(populate_existing=True)
+    )).all()
+    matches = {
+        seat.id: (seat, agent) for seat, agent in rows
+        if seat_ref in (seat.id, seat.agent_key, seat.agent_user_id)
+    }
+    if len(matches) != 1:
+        return None, None
+    return next(iter(matches.values()))
+
+
 async def _eligible_human_sender(
     db: AsyncSession, room: Room, preferred_id: str | None,
 ) -> User | None:
     """Human with owner/member permission who can author the source message."""
-    candidates: list[str] = []
-    if preferred_id:
-        candidates.append(preferred_id)
-    if room.created_by:
-        candidates.append(room.created_by)
-    owner_ids = (await db.execute(
-        select(RoomPermission.user_id)
-        .where(RoomPermission.room_id == room.id, RoomPermission.role == "owner")
-        .order_by(RoomPermission.user_id)
-    )).scalars().all()
-    candidates.extend(owner_ids)
-    seen: set[str] = set()
-    unique_candidates: list[str] = []
-    for user_id in candidates:
-        if user_id in seen:
-            continue
-        seen.add(user_id)
-        unique_candidates.append(user_id)
-    if not unique_candidates:
-        return None
+    special_ids: list[str] = []
+    for user_id in (preferred_id, room.created_by):
+        if user_id and user_id not in special_ids:
+            special_ids.append(user_id)
+    eligible_identity = RoomPermission.role == "owner"
+    if special_ids:
+        eligible_identity = or_(eligible_identity, User.id.in_(special_ids))
     # One joined query replaces the per-candidate user+permission round
     # trips. Priority order is preserved in SQL: preferred actor first,
     # then the room creator, then owners by ascending user id.
@@ -236,7 +248,7 @@ async def _eligible_human_sender(
         .where(
             RoomPermission.room_id == room.id,
             RoomPermission.role.in_(("owner", "member")),
-            User.id.in_(unique_candidates),
+            eligible_identity,
             User.user_type == "human",
             User.is_active.is_(True),
         )
@@ -396,8 +408,7 @@ async def process_routine(
 
     # Seat must still resolve at dispatch time; a vanished seat is a skipped
     # run with a ledger row, never a silent second channel.
-    seat = await resolve_room_seat(db, room.id, routine["seat_ref"])
-    agent = await db.get(User, seat.agent_user_id, populate_existing=True) if seat else None
+    seat, agent = await _resolve_room_seat_agent(db, room.id, routine["seat_ref"])
     if seat is None or agent is None or agent.user_type != "agent" or not getattr(agent, "is_active", True):
         db.add(_new_event(room, routine_id, "skipped", event_id, event_created_at))
         await db.flush()

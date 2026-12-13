@@ -14,6 +14,7 @@ from app.permissions.service import ensure_room_role, get_room_access
 from app.approval.models import Approval
 from app.core.database import get_db
 from app.core.pagination import MAX_PAGE_AT_LIMIT_200
+from app.core.json_boundary import json_tree_has_nonfinite_number
 from app.core.security import get_current_user
 from app.approval import service as approval_service
 from app.approval.service import ApprovalDecisionConflict, ApprovalNotFound, ApprovalPermissionDenied, ApprovalTransportConflict, HighRiskBatchForbidden
@@ -89,6 +90,8 @@ class CreateApprovalRequest(BaseModel):
         if value is None:
             return value
         _metadata_tree_is_clean(value)
+        if json_tree_has_nonfinite_number(value):
+            raise ValueError("metadata must contain only finite JSON numbers")
         try:
             serialized = json.dumps(value, ensure_ascii=False)
         except (TypeError, ValueError, RecursionError):

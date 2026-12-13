@@ -16,6 +16,7 @@ from app.models.room_permission import RoomPermission
 from app.models.user import User
 from app.a2a import task_manager as tm
 from app.a2a.models import A2ATask
+from app.core.json_boundary import json_tree_has_nonfinite_number
 from app.ws.connection_manager import connection_manager
 
 logger = logging.getLogger(__name__)
@@ -118,6 +119,8 @@ def validate_approval_metadata(metadata: dict | None) -> None:
         _require_storable_text(task_id, "task_id")
         _check_single_line_identifier(task_id, "approval metadata task_id must be a string of at most 100 characters")
     _validate_metadata_tree(metadata)
+    if json_tree_has_nonfinite_number(metadata):
+        raise ValueError("approval metadata must contain only finite JSON numbers")
     try:
         serialized = json.dumps(metadata, ensure_ascii=False)
     except (TypeError, ValueError, RecursionError):
@@ -465,6 +468,8 @@ def compute_params_hash(params: dict | list | str | None) -> str:
     elif isinstance(params, str):
         raw = params
     else:
+        if json_tree_has_nonfinite_number(params):
+            raise ValueError("params must contain only finite JSON numbers")
         try:
             raw = json.dumps(params, sort_keys=True, ensure_ascii=False)
         except (TypeError, ValueError, RecursionError):
