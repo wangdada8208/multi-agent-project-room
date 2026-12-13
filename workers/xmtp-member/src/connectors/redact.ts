@@ -20,8 +20,22 @@ export function redactSecrets(text: string): string {
     .replace(SECRET_ASSIGNMENT_REGEX, "$1[REDACTED]");
 }
 
+function neutralizeControls(text: string): string {
+  return text.replace(/[\p{Cc}\p{Cs}]/gu, " ");
+}
+
+function safeUtf16End(text: string, end: number): number {
+  if (end > 0 && end < text.length) {
+    const last = text.charCodeAt(end - 1);
+    const next = text.charCodeAt(end);
+    if (last >= 0xd800 && last <= 0xdbff && next >= 0xdc00 && next <= 0xdfff) return end - 1;
+  }
+  return end;
+}
+
 export function excerpt(text: string, max: number): string {
   if (!text) return "";
+  text = neutralizeControls(text);
   let sanitized = redactSecrets(text)
     .replace(EMAIL_REGEX, "[EMAIL]")
     .replace(PHONE_REGEX, "[PHONE]");
@@ -30,5 +44,7 @@ export function excerpt(text: string, max: number): string {
     return sanitized;
   }
   const sliceLen = Math.max(0, max - 3);
-  return sanitized.slice(0, sliceLen) + "...";
+  const end = safeUtf16End(sanitized, sliceLen);
+  if (end === sliceLen) return sanitized.slice(0, sliceLen) + "...";
+  return sanitized.slice(0, end) + "...";
 }

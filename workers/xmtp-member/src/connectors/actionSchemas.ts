@@ -11,9 +11,9 @@ export type ParamCheck = { ok: true } | { ok: false; reason: string };
 
 export type ActionParamValidator = (params: unknown) => ParamCheck;
 
-const CONTROL_CHARS = /[\x00-\x1F\x7F]/;
-// 邮件正文允许 \t \r \n（真实换行），其余控制字符（\x00-\x08 \x0B \x0C \x0E-\x1F \x7F）拒绝。
-const BODY_CONTROL_CHARS = /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/;
+const CONTROL_CHARS = /[\p{Cc}\p{Cs}]/u;
+// 邮件正文允许 \t \r \n（真实换行），其余 Unicode 控制字符与孤立代理拒绝。
+const BODY_CONTROL_CHARS = /(?![\t\r\n])[\p{Cc}\p{Cs}]/u;
 // RFC5322 常用形态的务实子集：本域允许点分 atom，域名要求点分标签、不以连字符开头结尾。
 const EMAIL_RE =
   /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$/;

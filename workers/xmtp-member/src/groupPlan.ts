@@ -54,10 +54,11 @@ export async function fetchHubSeatPeers(input: {
     }
     const data: any = await readJsonResponseBounded(resp);
     if (!Array.isArray(data)) return null;
-    return data.filter(
+    if (!data.every(
       (p): p is SeatPeer =>
         p && typeof p.xmtp_address === "string" && typeof p.agent_display_name === "string"
-    );
+    )) return null;
+    return data;
   } catch {
     return null;
   }

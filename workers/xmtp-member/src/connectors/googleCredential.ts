@@ -15,8 +15,8 @@ export async function readGoogleCredentials(credentialPath: string): Promise<Rec
   return raw as Record<string, unknown>;
 }
 
-function usableToken(value: unknown): value is string {
-  return typeof value === "string" && value.length > 0 && value.length <= 4096 && !/[\x00-\x20\x7F]/.test(value);
+export function usableToken(value: unknown): value is string {
+  return typeof value === "string" && value.length > 0 && value.length <= 4096 && !/[\s\p{Cc}\p{Cs}]/u.test(value);
 }
 
 export async function loadGoogleAccessToken(credentialPath: string): Promise<string> {

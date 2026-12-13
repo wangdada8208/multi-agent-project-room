@@ -1,3 +1,4 @@
+import { hasConfigControlChars } from "./controlChars.ts";
 import { ConfigWriteError } from "./types.ts";
 
 type Line = { start: number; end: number; text: string; indent: number; blank: boolean; comment: boolean };
@@ -74,7 +75,7 @@ function validate(text: string): Line[] {
   validateMarkers(lines);
   const frames = [{ indent: 0, keys: new Set<string>() }];
   for (const line of lines) {
-    if (/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(line.text)) throw new ConfigWriteError("invalid_yaml_control");
+    if (/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(line.text) || hasConfigControlChars(line.text)) throw new ConfigWriteError("invalid_yaml_control");
     if (!structural(line)) continue;
     if (line.text.startsWith("\t")) throw new ConfigWriteError("invalid_yaml");
     const key = keyOf(line);
@@ -99,7 +100,7 @@ function validate(text: string): Line[] {
 
 function validateFields(fields: readonly string[]): void {
   for (const field of fields) {
-    if (/[\x00-\x1f\x7f]/.test(field)) throw new ConfigWriteError("yaml_field_injection");
+    if (/[\x00-\x1f\x7f]/.test(field) || hasConfigControlChars(field)) throw new ConfigWriteError("yaml_field_injection");
   }
 }
 

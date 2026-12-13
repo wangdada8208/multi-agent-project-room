@@ -163,12 +163,14 @@ test("runCli hard-stops a stdout flood at the byte cap instead of letting the pr
   await withSandbox(async (dir) => {
     const marker = path.join(dir, "stdout-flood-completed");
     const childCode = `
-      let i = 0;
+      let writes = 0;
       const write = () => {
-        process.stdout.write("x".repeat(65536));
-        i += 1;
-        if (i < 200) setImmediate(write);
-        else require("fs").writeFileSync(process.env.MARKER, "done");
+        process.stdout.write("x".repeat(65536), (err) => {
+          if (err) return;
+          writes += 1;
+          if (writes < 200) write();
+          else require("fs").writeFileSync(process.env.MARKER, "done");
+        });
       };
       write();
     `;
@@ -177,7 +179,7 @@ test("runCli hard-stops a stdout flood at the byte cap instead of letting the pr
       maxOutputBytes: 1024,
     }));
     assert.equal(result.truncated, true);
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    assert.ok(Buffer.byteLength(result.stdout) <= 1024);
     assert.equal(existsSync(marker), false, "flooding child must be terminated after the output cap");
   });
 });
@@ -186,12 +188,15 @@ test("runCli hard-stops a stderr flood and reports it as truncated", async () =>
   await withSandbox(async (dir) => {
     const marker = path.join(dir, "stderr-flood-completed");
     const childCode = `
-      let i = 0;
+      process.on("SIGTERM", () => {});
+      let writes = 0;
       const write = () => {
-        process.stderr.write("e".repeat(65536));
-        i += 1;
-        if (i < 200) setImmediate(write);
-        else require("fs").writeFileSync(process.env.MARKER, "done");
+        process.stderr.write("e".repeat(65536), (err) => {
+          if (err) return;
+          writes += 1;
+          if (writes < 200) write();
+          else require("fs").writeFileSync(process.env.MARKER, "done");
+        });
       };
       write();
     `;
@@ -201,7 +206,6 @@ test("runCli hard-stops a stderr flood and reports it as truncated", async () =>
     }));
     assert.equal(result.truncated, true);
     assert.ok(Buffer.byteLength(result.stderr) <= 1024);
-    await new Promise((resolve) => setTimeout(resolve, 100));
     assert.equal(existsSync(marker), false, "stderr flooding child must be terminated after the output cap");
   });
 });
