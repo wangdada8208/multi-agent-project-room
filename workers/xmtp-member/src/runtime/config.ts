@@ -37,7 +37,37 @@ export function normalizeOwnerNotesPort(raw: string | undefined): string {
 }
 
 function validHubRoomId(value: string): boolean {
-  return value.length > 0 && value.length <= 128 && !/[\x00-\x1F\x7F]/.test(value);
+  return value.length > 0 && value.length <= 128 && !/\s/u.test(value) && !/[\x00-\x1F\x7F\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(value);
+}
+
+const XMTP_GROUP_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:/+=_-]{0,127}$/;
+const PRINTABLE_ASCII_RE = /^[\x21-\x7E]+$/;
+
+function validHubBindingToken(value: string): boolean {
+  return value.length <= 2048 && PRINTABLE_ASCII_RE.test(value);
+}
+
+function validHubBindingOrigin(value: string): boolean {
+  try {
+    if (
+      typeof value !== "string" ||
+      value.length > 2048 ||
+      value !== value.trim() ||
+      /\s/u.test(value) ||
+      /[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(value)
+    ) return false;
+    const url = new URL(value);
+    return (
+      (url.protocol === "https:" || url.protocol === "http:") &&
+      !url.username &&
+      !url.password &&
+      (url.pathname === "/" || url.pathname === "") &&
+      !url.search &&
+      !url.hash
+    );
+  } catch {
+    return false;
+  }
 }
 
 function splitList(raw: string | undefined): string[] {
@@ -97,6 +127,9 @@ export async function bindGroupToHub(
   options: { fetchImpl?: typeof fetch; timeoutMs?: number; signal?: AbortSignal } = {}
 ): Promise<void> {
   if (!validHubRoomId(hubRoomId)) throw new Error("invalid_hub_room_id");
+  if (!XMTP_GROUP_ID_RE.test(groupId)) throw new Error("invalid_xmtp_group_id");
+  if (!validHubBindingToken(hubToken)) throw new Error("invalid_hub_token");
+  if (!validHubBindingOrigin(hubBaseUrl)) throw new Error("invalid_hub_base_url");
   const url = `${hubBaseUrl.replace(/\/$/, "")}/api/v1/rooms/${encodeURIComponent(hubRoomId)}/xmtp-binding`;
   const fetchImpl = options.fetchImpl ?? fetch;
 

@@ -114,7 +114,7 @@ function normalizeRisk(raw: unknown, fallback: ConsentRiskLevel): ConsentRiskLev
 
 const PURPOSE_MAX_CHARS = 280;
 const BARE_ADDRESS_RE = /0x[0-9a-fA-F]{40}/g;
-const CONTROL_CHARS_RE = /[\x00-\x1F\x7F]/g;
+const CONTROL_CHARS_RE = /[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/gu;
 
 /**
  * 用途原文只作展示：剥控制字符、隐藏裸地址与 scope 原文、截断到信封用途上限——
@@ -127,11 +127,12 @@ function sanitizePurpose(rawPurpose: unknown, rawScope: unknown): string {
   if (scope.length >= 4) cleaned = cleaned.split(scope).join("（已隐藏范围）");
   cleaned = cleaned.replace(/ {2,}/g, " ").trim();
   if (cleaned.length > PURPOSE_MAX_CHARS) cleaned = `${cleaned.slice(0, PURPOSE_MAX_CHARS - 1)}…`;
+  cleaned = cleaned.replace(/[\uD800-\uDBFF](?=…$)/u, "");
   return cleaned;
 }
 
 /** 到期人话化：≤60s「只用这一次」，分钟/小时取整，已过期诚实标注。 */
-export function humanizeExpiry(expiresAt: string | undefined, now: Date): string {
+function humanizeExpiry(expiresAt: string | undefined, now: Date): string {
   if (!expiresAt) return "只用这一次";
   const ms = Date.parse(expiresAt) - now.getTime();
   if (!Number.isFinite(ms)) return "只用这一次";
@@ -229,5 +230,7 @@ export function maskSecretValue(value: string): string {
   const clean = value.replace(CONTROL_CHARS_RE, "");
   if (value.length <= 8) return "••••••";
   if (clean.length <= 8) return "••••••";
-  return `${clean.slice(0, 2)}••••••${clean.slice(-2)}（${value.length} 字符，已掩码）`;
+  const head = [...clean].slice(0, 2).join("");
+  const tail = [...clean].slice(-2).join("");
+  return `${head}••••••${tail}（${value.length} 字符，已掩码）`;
 }
