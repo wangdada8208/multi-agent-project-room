@@ -257,6 +257,9 @@ import model85_frontend144c_localprefs_health_bounds as m85_3  # noqa: E402
 import model86_backend_routines_approval_bounds as m86_1  # noqa: E402
 import model86_frontend_routines_tour_bounds as m86_2  # noqa: E402
 import model86_member_connectors_bounds as m86_3  # noqa: E402
+import model87_backend146b_a2a_sanitization_bounds as m87_1  # noqa: E402
+import model87_backend146b_cursor_discovery_bounds as m87_2  # noqa: E402
+import model87_backend146b_ipv4mapped_proxy_bounds as m87_3  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -519,6 +522,9 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m86_1.run_checks(mutate=mutate))
     checks.extend(m86_2.run_checks(mutate=mutate))
     checks.extend(m86_3.run_checks(mutate=mutate))
+    checks.extend(m87_1.run_checks(mutate=mutate))
+    checks.extend(m87_2.run_checks(mutate=mutate))
+    checks.extend(m87_3.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
