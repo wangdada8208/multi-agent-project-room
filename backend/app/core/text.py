@@ -50,6 +50,29 @@ def has_invisible_identity_chars(value: str) -> bool:
     )
 
 
+_MESSAGE_TEXT_FORBIDDEN_CATEGORIES = {"Cc", "Cf", "Cs", "Zl", "Zp"}
+_MESSAGE_TEXT_WHITESPACE = {"\t", "\n", "\r"}
+
+
+def message_text_is_clean(value: object) -> bool:
+    """Whether plaintext message body text is safe to store and fan out.
+
+    Chat bodies may span lines, but terminal escapes, NUL/control bytes,
+    bidi/zero-width format characters, lone surrogates, and Unicode line
+    separators must not be persisted or broadcast as user-visible plaintext.
+    Meaningful joiners remain legal so emoji families and writing systems that
+    need them are not mangled.
+    """
+    if not isinstance(value, str):
+        return False
+    for char in value:
+        if char in _MEANINGFUL_JOINERS or char in _MESSAGE_TEXT_WHITESPACE:
+            continue
+        if unicodedata.category(char) in _MESSAGE_TEXT_FORBIDDEN_CATEGORIES:
+            return False
+    return True
+
+
 _XMTP_GROUP_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/+=_-]{0,127}$")
 
 

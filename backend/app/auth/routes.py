@@ -264,7 +264,6 @@ async def register(request: Request, payload: RegisterRequest, db: AsyncSession 
     except IntegrityError:
         await db.rollback()
         raise HTTPException(status_code=409, detail="Username already exists") from None
-    await db.refresh(user)
 
     # The registration attempt was already reserved above; a success does not
     # erase it, so bulk account creation stays rate limited.
@@ -354,7 +353,6 @@ async def register_with_email(
     except IntegrityError:
         await db.rollback()
         raise HTTPException(status_code=409, detail="邮箱或用户名已被占用") from None
-    await db.refresh(user)
     return _auth_response(user)
 
 
@@ -383,7 +381,6 @@ async def login_with_email_code(
     if user.email_verified_at is None:
         user.email_verified_at = now
     await db.commit()
-    await db.refresh(user)
     return _auth_response(user)
 
 
@@ -426,7 +423,6 @@ async def login(request: Request, payload: LoginRequest, db: AsyncSession = Depe
     access_token = create_access_token(user.id, user.user_type)
     user.last_seen_at = datetime.now(timezone.utc)
     await db.commit()
-    await db.refresh(user)
     return _auth_response(user, access_token=access_token)
 
 
@@ -457,7 +453,6 @@ async def login_with_google(
             user.avatar_url = identity.picture
         user.last_seen_at = now
         await db.commit()
-        await db.refresh(user)
         if reservation is not None:
             await reservation.release()
         return _auth_response(user)
@@ -492,7 +487,6 @@ async def login_with_google(
         except IntegrityError:
             await db.rollback()
             raise HTTPException(status_code=409, detail="Google 账号绑定冲突，请重试") from None
-        await db.refresh(existing_user)
         if reservation is not None:
             await reservation.release()
         return _auth_response(existing_user)
@@ -544,7 +538,6 @@ async def login_with_google(
                 await reservation.release()
             return _auth_response(winner_user)
         raise HTTPException(status_code=409, detail="账号创建并发冲突，请重试") from None
-    await db.refresh(user)
     if reservation is not None:
         await reservation.release()
     return _auth_response(user)

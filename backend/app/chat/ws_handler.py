@@ -27,8 +27,13 @@ from fastapi import WebSocket, WebSocketDisconnect, Query
 from sqlalchemy import select, func
 
 from app.core.database import async_session
-from app.core.json_boundary import json_depth_exceeded, json_text_has_forbidden_escape
+from app.core.json_boundary import (
+    json_depth_exceeded,
+    json_text_has_forbidden_escape,
+    json_text_has_nonfinite_number,
+)
 from app.core.pagination import is_canonical_integer_text
+from app.core.text import message_text_is_clean
 from app.config import get_settings
 from app.core.security import (
     consume_ws_ticket,
@@ -108,10 +113,12 @@ async def _receive_frame(websocket):
         size = len(body.encode("utf-8")) if isinstance(body, str) else len(body)
     except UnicodeEncodeError:
         raise FrameRejected("invalid_frame") from None
+    if size <= MAX_FRAME_BYTES and (
+            json_depth_exceeded(body, MAX_FRAME_JSON_DEPTH) or json_text_has_forbidden_escape(body)
+            or json_text_has_nonfinite_number(body)):
+        raise FrameRejected("invalid_frame")
     if size > MAX_FRAME_BYTES:
         raise FrameRejected("frame_too_large")
-    if json_depth_exceeded(body, MAX_FRAME_JSON_DEPTH) or json_text_has_forbidden_escape(body):
-        raise FrameRejected("invalid_frame")
     try:
         return json.loads(body)
     except (ValueError, UnicodeDecodeError):
@@ -764,6 +771,9 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
                     await connection_manager.send_checked(websocket, {"type": "error", "code": "invalid_content"})
                     continue
                 content = raw_content.strip()
+                if not message_text_is_clean(content):
+                    await connection_manager.send_checked(websocket, {"type": "error", "code": "invalid_content"})
+                    continue
                 if not content:
                     await connection_manager.send_checked(websocket,
                         {"type": "error", "message": "content is required"}

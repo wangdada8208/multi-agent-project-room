@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+import re
 
 MAX_JSON_DEPTH = 32
 MAX_HTTP_JSON_BODY_BYTES = 1024 * 1024
@@ -76,6 +77,45 @@ def json_text_has_forbidden_escape(source: str | bytes | bytearray) -> bool:
         if 0xDC00 <= value <= 0xDFFF:
             return True
         index += 1
+    return False
+
+
+_JSON_NONDECIMAL_CONSTANT_RE = re.compile(rb"NaN|-?Infinity")
+_JSON_NUMBER_RE = re.compile(rb"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?")
+
+
+def _json_outside_strings(data: bytes) -> bytes:
+    outside = bytearray()
+    in_string = False
+    escaped = False
+    for byte in data:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif byte == 0x5C:
+                escaped = True
+            elif byte == 0x22:
+                in_string = False
+            continue
+        if byte == 0x22:
+            in_string = True
+            continue
+        outside.append(byte)
+    return bytes(outside)
+
+
+def json_text_has_nonfinite_number(source: str | bytes | bytearray) -> bool:
+    """Detect Python-only JSON constants or decimal/exponent overflow before parsing."""
+    data = source.encode("utf-8", "surrogatepass") if isinstance(source, str) else bytes(source)
+    outside = _json_outside_strings(data)
+    if _JSON_NONDECIMAL_CONSTANT_RE.search(outside):
+        return True
+    for match in _JSON_NUMBER_RE.finditer(outside):
+        token = match.group(0)
+        if b"." not in token and b"e" not in token.lower():
+            continue
+        if not math.isfinite(float(token)):
+            return True
     return False
 
 
