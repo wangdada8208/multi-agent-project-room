@@ -275,6 +275,8 @@ import model92_frontend_e2ee_crypto_vault_bounds as m92_2  # noqa: E402
 import model93_backend_chat_permissions_bounds as m93_1  # noqa: E402
 import model93_frontend_room_unlock_stream_bounds as m93_2  # noqa: E402
 import model93_member_protocol_wire_bounds as m93_3  # noqa: E402
+import model94_member154d_activity_calendar_bounds as m94_1  # noqa: E402
+import model94_member154d_coordinator_console_bounds as m94_2  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -555,6 +557,8 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m93_1.run_checks(mutate=mutate))
     checks.extend(m93_2.run_checks(mutate=mutate))
     checks.extend(m93_3.run_checks(mutate=mutate))
+    checks.extend(m94_1.run_checks(mutate=mutate))
+    checks.extend(m94_2.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
