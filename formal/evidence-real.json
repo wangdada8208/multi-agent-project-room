@@ -35582,6 +35582,902 @@
       "path": "workers/xmtp-member/src/helper/hubClient.ts",
       "meaning": "W153A model90 boundary for invalid Hub response schemas fail closed as a bad response (workers/xmtp-member/src/helper/hubClient.ts)",
       "found": true
+    },
+    {
+      "id": "m91.backend152b.json-depth-ceiling-exact-32",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "W154A model91 boundary for the shared JSON lexical depth ceiling is exactly 32: the anchored production guard preserves the modeled boundary (backend/app/core/json_boundary.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.json-depth-close-never-negative",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "W154A model91 boundary for the lexical JSON depth counter never goes negative on unmatched closers: the anchored production guard preserves the modeled boundary (backend/app/core/json_boundary.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.json-nul-escape-rejected",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "W154A model91 boundary for an escaped NUL in JSON text is rejected before parsing: the anchored production guard preserves the modeled boundary (backend/app/core/json_boundary.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.json-escape-only-unescaped-u",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "W154A model91 boundary for only slash parity representing an unescaped unicode escape participates in surrogate or NUL detection: the anchored production guard preserves the modeled boundary (backend/app/core/json_boundary.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.json-surrogate-pair-adjacent",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "W154A model91 boundary for a UTF-16 surrogate pair is accepted only as adjacent high then low escape halves: the anchored production guard preserves the modeled boundary (backend/app/core/json_boundary.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.json-lone-low-surrogate-rejected",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "W154A model91 boundary for a lone UTF-16 low surrogate escape is rejected before parsing: the anchored production guard preserves the modeled boundary (backend/app/core/json_boundary.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.json-nonfinite-float-detected",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "W154A model91 boundary for NaN and infinite float values are detected by an explicit finiteness test: the anchored production guard preserves the modeled boundary (backend/app/core/json_boundary.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.json-nonfinite-cycles-not-recursive",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "W154A model91 boundary for nonfinite JSON tree scanning is iterative and remembers container identities so cycles terminate: the anchored production guard preserves the modeled boundary (backend/app/core/json_boundary.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.pagination-bigint-page-ceiling",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/core/pagination.py",
+      "meaning": "W154A model91 boundary for the PostgreSQL BIGINT pagination ceiling is derived for a maximum page size of 200: the anchored production guard preserves the modeled boundary (backend/app/core/pagination.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.pagination-canonical-integer-shape",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/core/pagination.py",
+      "meaning": "W154A model91 boundary for canonical integer text is exactly zero or an optional minus followed by nonzero-leading ASCII digits: the anchored production guard preserves the modeled boundary (backend/app/core/pagination.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.pagination-fullmatch-string-only",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/core/pagination.py",
+      "meaning": "W154A model91 boundary for canonical integer validation requires a string and uses fullmatch rather than a prefix match: the anchored production guard preserves the modeled boundary (backend/app/core/pagination.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.otp-canonical-six-ascii-digits",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W154A model91 boundary for OTP values are exactly six ASCII digits with no whitespace or Unicode digit substitutions: the anchored production guard preserves the modeled boundary (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.otp-canonical-before-strip",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W154A model91 boundary for OTP exactness is checked before any legacy strip normalization can occur: the anchored production guard preserves the modeled boundary (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.otp-regex-fullmatch-second-barrier",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W154A model91 boundary for the post-canonical OTP regex uses fullmatch as a second exactness barrier: the anchored production guard preserves the modeled boundary (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.otp-digest-binds-purpose-email-code",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W154A model91 boundary for OTP digests are HMAC-SHA256 over purpose normalized email and code under the auth secret: the anchored production guard preserves the modeled boundary (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.otp-generation-zero-padded-six",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W154A model91 boundary for OTP generation uses cryptographic randomness formatted as a zero-padded six digit code: the anchored production guard preserves the modeled boundary (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.otp-ttl-floor-sixty-seconds",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W154A model91 boundary for OTP storage TTL is clamped to at least sixty seconds: the anchored production guard preserves the modeled boundary (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.otp-redis-transaction-delete-set-expire",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W154A model91 boundary for Redis OTP replacement happens in one transaction that deletes stale state writes digest attempts and expires the key: the anchored production guard preserves the modeled boundary (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.otp-lua-match-consumes-key",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W154A model91 boundary for the Redis Lua verifier deletes the OTP key in the same atomic operation as a digest match: the anchored production guard preserves the modeled boundary (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.otp-lua-max-attempts-delete",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W154A model91 boundary for the Redis Lua verifier deletes the OTP key when the mismatch counter reaches the attempt ceiling: the anchored production guard preserves the modeled boundary (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.otp-fallback-match-pops-entry",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W154A model91 boundary for the in-process OTP fallback consumes a matching digest by popping the stored entry before returning success: the anchored production guard preserves the modeled boundary (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.ws-query-nonstring-cursor-default-zero",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W154A model91 boundary for a non-string direct-call WebSocket query cursor is replaced by canonical zero before validation: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.ws-initial-cursor-canonical-required",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W154A model91 boundary for the initial WebSocket message cursor must be canonical integer text: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.ws-initial-cursor-int63-range",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W154A model91 boundary for the parsed initial WebSocket cursor is bounded to nonnegative signed int64: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.ws-initial-cursor-not-beyond-room-seq",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W154A model91 boundary for a room WebSocket initial cursor may not exceed the current room message sequence: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.ws-invalid-cursor-closes-before-accept",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W154A model91 boundary for an invalid initial WebSocket cursor closes with 4003 and returns before connection acceptance: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.ws-resume-cursor-strict-int63",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W154A model91 boundary for messages_resume cursors require an actual integer in signed int64 range: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.ws-resume-cursor-authorized-room-bound",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W154A model91 boundary for messages_resume reauthorizes and rejects cursors beyond the live room sequence before moving the cursor: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.ws-protocol-version-exact-int-one",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W154A model91 boundary for WebSocket reliable delivery protocol version one requires the exact Python int value one: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.ws-control-frames-require-agent-v1",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W154A model91 boundary for task control frames are accepted only on the agent channel with an exact v1 protocol marker: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.ws-task-events-v1-cursor-limit-bounds",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W154A model91 boundary for task_events requires exact v1 typing int32 cursor bounds and a one-to-one-hundred integer limit: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.ws-finish-invalid-explicit-version-denied",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W154A model91 boundary for an explicit malformed version on an agent finish frame is denied instead of downgraded: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.ws-legacy-finish-only-unversioned-no-delivery",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W154A model91 boundary for the legacy finish path is reachable only when no delivery exists and the frame carries no version key: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.routine-event-id-deterministic-sha256",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W154A model91 boundary for routine ledger event ids are the first thirty-six hex characters of SHA256 over room routine and slot: the anchored production guard preserves the modeled boundary (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.routine-slot-canonical-utc-minute",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W154A model91 boundary for routine slots are canonical UTC minute-precision labels: the anchored production guard preserves the modeled boundary (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.routine-invalid-stored-config-never-runs",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W154A model91 boundary for invalid stored routine definitions are converted to an empty runnable set: the anchored production guard preserves the modeled boundary (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.routine-seat-room-live-scope",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W154A model91 boundary for routine seat resolution is scoped to the room and to seats without removal timestamps: the anchored production guard preserves the modeled boundary (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.routine-seat-ref-three-exact-forms",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W154A model91 boundary for routine seat references are restricted to exact seat id agent key or agent user id forms: the anchored production guard preserves the modeled boundary (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.routine-seat-exactly-one-match",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W154A model91 boundary for routine seat resolution fails closed unless exactly one live seat matches: the anchored production guard preserves the modeled boundary (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.routine-seat-agent-one-outerjoin",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W154A model91 boundary for dispatch-time seat and agent resolution uses one outer join query instead of separate resolution reads: the anchored production guard preserves the modeled boundary (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.routine-dispatch-agent-active-required",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W154A model91 boundary for routine dispatch skips unless the resolved seat has an active user of type agent: the anchored production guard preserves the modeled boundary (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.routine-sender-active-human-owner-member",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W154A model91 boundary for routine source senders must be active humans with owner or member permission in the room: the anchored production guard preserves the modeled boundary (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.routine-sender-priority-preferred-creator-owners",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W154A model91 boundary for routine sender priority is preferred actor then room creator then owner fallback in ascending id order: the anchored production guard preserves the modeled boundary (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.routine-sender-one-joined-query",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W154A model91 boundary for eligible routine senders are loaded by one joined ordered user permission query: the anchored production guard preserves the modeled boundary (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.routine-xmtp-task-query-empty",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W154A model91 boundary for XMTP routine dispatch creates the task with an empty Hub query so the routine body is not stored as plaintext: the anchored production guard preserves the modeled boundary (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.routine-hub-message-task-delivery-sequence",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W154A model91 boundary for Hub routine dispatch persists the human source message creates the task then creates and offers the delivery: the anchored production guard preserves the modeled boundary (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.approval-metadata-root-object-required",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "W154A model91 boundary for approval metadata must be absent or a JSON object at the root: the anchored production guard preserves the modeled boundary (backend/app/approval/service.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.approval-metadata-node-cap-10000",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "W154A model91 boundary for approval metadata tree validation is iterative and rejects payloads over ten thousand nodes: the anchored production guard preserves the modeled boundary (backend/app/approval/service.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.approval-metadata-nonfinite-before-json-write",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "W154A model91 boundary for approval metadata rejects nonfinite JSON numbers before serialization and database storage: the anchored production guard preserves the modeled boundary (backend/app/approval/service.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.approval-metadata-4096-byte-ceiling",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "W154A model91 boundary for serialized approval metadata is capped at four thousand ninety-six UTF-8 bytes: the anchored production guard preserves the modeled boundary (backend/app/approval/service.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.approval-create-validates-metadata-first",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "W154A model91 boundary for approval creation validates metadata before resolving or trusting its task linkage: the anchored production guard preserves the modeled boundary (backend/app/approval/service.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.approval-params-nonfinite-hash-rejected",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "W154A model91 boundary for action grant parameter hashing rejects nonfinite numbers before canonicalization: the anchored production guard preserves the modeled boundary (backend/app/approval/service.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.approval-params-deterministic-sha256",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "W154A model91 boundary for action grant parameters are hashed as SHA256 over sorted UTF-8 faithful JSON or the verbatim string input: the anchored production guard preserves the modeled boundary (backend/app/approval/service.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.approval-grant-rehash-before-conditional-consume",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "W154A model91 boundary for grant consumption recomputes and compares the parameter hash before the conditional single-use consume update: the anchored production guard preserves the modeled boundary (backend/app/approval/service.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.a2a-idempotency-alphabet-length-exact",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "W154A model91 boundary for A2A idempotency keys are limited to one through one hundred twenty-eight characters from the closed ASCII alphabet: the anchored production guard preserves the modeled boundary (backend/app/a2a/http_protocol.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.a2a-idempotency-exact-string-fullmatch",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "W154A model91 boundary for the A2A exactness helper requires a string and a full regex match: the anchored production guard preserves the modeled boundary (backend/app/a2a/http_protocol.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.a2a-metadata-key-nonstring-empty-invalid",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "W154A model91 boundary for explicit A2A client metadata keys that are empty or non-strings are marked invalid before storage: the anchored production guard preserves the modeled boundary (backend/app/a2a/http_protocol.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.a2a-legacy-message-id-never-normalized",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "W154A model91 boundary for legacy messageId fallback may not change by strip normalization or it is rejected: the anchored production guard preserves the modeled boundary (backend/app/a2a/http_protocol.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.a2a-idempotency-double-exact-validation",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "W154A model91 boundary for A2A idempotency keys pass both the anchored regex barrier and the explicit exactness helper: the anchored production guard preserves the modeled boundary (backend/app/a2a/http_protocol.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.a2a-idempotency-scope-room-sender-key",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "W154A model91 boundary for existing idempotency rows are scoped by room sender and exact client message key: the anchored production guard preserves the modeled boundary (backend/app/a2a/http_protocol.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.a2a-idempotency-payload-mismatch-409",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "W154A model91 boundary for reusing an idempotency key with different payload text conflicts with 409: the anchored production guard preserves the modeled boundary (backend/app/a2a/http_protocol.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.a2a-idempotency-target-mismatch-409",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "W154A model91 boundary for reusing an idempotency key for a different target agent conflicts with 409: the anchored production guard preserves the modeled boundary (backend/app/a2a/http_protocol.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.a2a-list-page-token-canonical-int63",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "W154A model91 boundary for A2A ListTasks page tokens are canonical integer text bounded to signed int64 before conversion: the anchored production guard preserves the modeled boundary (backend/app/a2a/http_protocol.py)",
+      "found": true
+    },
+    {
+      "id": "m91.backend152b.a2a-sse-cursor-canonical-before-lease",
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "W154A model91 boundary for A2A SSE cursors are canonical int32 text and converted before any global stream lease acquisition: the anchored production guard preserves the modeled boundary (backend/app/a2a/http_protocol.py)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.cli-cap-destroys-pipes-before-kill",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "W154A model91 boundary for CLI output overflow destroys both output pipes before entering the termination path: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/engines/cliEngines.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.cli-output-destroy-helper-both-pipes",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "W154A model91 boundary for CLI output teardown uses one helper that destroys both child output pipes: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/engines/cliEngines.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.cli-cap-marks-truncated-before-destroy",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "W154A model91 boundary for CLI output overflow marks the result truncated before pipe destruction: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/engines/cliEngines.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.cli-cap-destroys-stdout-pipe",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "W154A model91 boundary for CLI output overflow forcibly destroys the child stdout pipe: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/engines/cliEngines.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.cli-cap-destroys-stderr-pipe",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "W154A model91 boundary for CLI output overflow forcibly destroys the child stderr pipe: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/engines/cliEngines.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.cli-cap-kills-only-without-timer",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "W154A model91 boundary for CLI output overflow starts the termination path only when no kill timer already exists: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/engines/cliEngines.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.cli-stdout-overflow-triggers-cap",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "W154A model91 boundary for stdout byte counts beyond the normalized cap trigger the output capping path: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/engines/cliEngines.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.cli-stderr-overflow-triggers-cap",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "W154A model91 boundary for stderr byte counts beyond the normalized cap independently trigger the output capping path: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/engines/cliEngines.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.config-control-codepoint-scan",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/configWrite/controlChars.ts",
+      "meaning": "W154A model91 boundary for configuration control validation iterates Unicode code points rather than UTF-16 fragments: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/controlChars.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.config-control-structural-whitespace-allowed",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/configWrite/controlChars.ts",
+      "meaning": "W154A model91 boundary for configuration validation allows only tab LF and CR as structural whitespace: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/controlChars.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.config-control-cc-cs-classes-closed",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/configWrite/controlChars.ts",
+      "meaning": "W154A model91 boundary for configuration control validation closes the Unicode control and surrogate categories: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/controlChars.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.config-control-first-hit-fails-closed",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/configWrite/controlChars.ts",
+      "meaning": "W154A model91 boundary for the first disallowed configuration control code point closes the boundary immediately: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/controlChars.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.json-control-check-before-parser",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/configWrite/jsonConfig.ts",
+      "meaning": "W154A model91 boundary for JSONC text is rejected for Unicode controls before the parser is constructed: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/jsonConfig.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.json-string-literal-control-rejected",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/configWrite/jsonConfig.ts",
+      "meaning": "W154A model91 boundary for JSONC string parsing rejects literal control characters below space: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/jsonConfig.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.json-parse-depth-128",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/configWrite/jsonConfig.ts",
+      "meaning": "W154A model91 boundary for JSONC nesting deeper than one hundred twenty-eight fails closed: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/jsonConfig.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.json-duplicate-object-key-rejected",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/configWrite/jsonConfig.ts",
+      "meaning": "W154A model91 boundary for JSONC duplicate object keys fail closed during parsing: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/jsonConfig.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.json-root-object-and-eof-required",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/configWrite/jsonConfig.ts",
+      "meaning": "W154A model91 boundary for JSONC input must consume exactly one root object with no trailing data: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/jsonConfig.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.json-number-canonical-shape",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/configWrite/jsonConfig.ts",
+      "meaning": "W154A model91 boundary for JSONC numbers use the canonical no-leading-zero JSON number grammar: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/jsonConfig.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.json-nonobject-path-shape-rejected",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/configWrite/jsonConfig.ts",
+      "meaning": "W154A model91 boundary for JSON upsert and removal reject a non-object intermediate configuration path: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/jsonConfig.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.json-generated-output-revalidated",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/configWrite/jsonConfig.ts",
+      "meaning": "W154A model91 boundary for every generated JSON configuration write is parsed again before being returned: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/jsonConfig.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.toml-line-unicode-control-rejected",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/configWrite/tomlConfig.ts",
+      "meaning": "W154A model91 boundary for TOML lines reject both legacy control bytes and Unicode control or surrogate code points: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/tomlConfig.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.toml-field-unicode-control-rejected",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/configWrite/tomlConfig.ts",
+      "meaning": "W154A model91 boundary for TOML interpolated fields reject Unicode control or surrogate injection: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/tomlConfig.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.toml-final-newline-required",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/configWrite/tomlConfig.ts",
+      "meaning": "W154A model91 boundary for nonempty TOML input must end in a newline or carriage return before validation proceeds: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/tomlConfig.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.toml-managed-markers-balanced-by-name",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/configWrite/tomlConfig.ts",
+      "meaning": "W154A model91 boundary for TOML managed markers must nest and close with the same server name: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/tomlConfig.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.toml-header-close-shape-exact",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/configWrite/tomlConfig.ts",
+      "meaning": "W154A model91 boundary for TOML table headers must close with the exact matching single or double bracket shape: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/tomlConfig.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.toml-value-quote-brackets-balanced",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/configWrite/tomlConfig.ts",
+      "meaning": "W154A model91 boundary for TOML values reject unterminated quotes escapes or unbalanced arrays and inline tables: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/tomlConfig.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.toml-duplicate-table-rejected",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/configWrite/tomlConfig.ts",
+      "meaning": "W154A model91 boundary for duplicate non-array TOML tables and table-array kind conflicts are rejected: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/tomlConfig.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.toml-duplicate-key-rejected",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/configWrite/tomlConfig.ts",
+      "meaning": "W154A model91 boundary for duplicate keys within one TOML table are rejected: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/tomlConfig.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.toml-upsert-server-name-closed-shape",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/configWrite/tomlConfig.ts",
+      "meaning": "W154A model91 boundary for TOML upsert server names are closed to ASCII alphanumerics underscore and hyphen: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/tomlConfig.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.toml-remove-server-name-same-shape",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/configWrite/tomlConfig.ts",
+      "meaning": "W154A model91 boundary for TOML removal validates the same closed server name shape that upsert interpolates: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/tomlConfig.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.yaml-line-unicode-control-rejected",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/configWrite/yamlConfig.ts",
+      "meaning": "W154A model91 boundary for YAML lines reject both legacy control bytes and Unicode control or surrogate code points: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/yamlConfig.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.yaml-field-unicode-control-rejected",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/configWrite/yamlConfig.ts",
+      "meaning": "W154A model91 boundary for YAML interpolated fields reject Unicode control or surrogate injection: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/yamlConfig.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.yaml-final-newline-required",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/configWrite/yamlConfig.ts",
+      "meaning": "W154A model91 boundary for nonempty YAML input must end in a newline or carriage return before validation proceeds: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/yamlConfig.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.yaml-document-markers-rejected",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/configWrite/yamlConfig.ts",
+      "meaning": "W154A model91 boundary for YAML multi-document start and end markers are rejected as ambiguous input: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/yamlConfig.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.yaml-tab-indentation-rejected",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/configWrite/yamlConfig.ts",
+      "meaning": "W154A model91 boundary for YAML structural lines beginning with tab indentation are rejected: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/yamlConfig.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.yaml-ambiguous-constructs-rejected",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/configWrite/yamlConfig.ts",
+      "meaning": "W154A model91 boundary for YAML block scalars anchors aliases and tags are rejected as ambiguous configuration constructs: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/yamlConfig.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.yaml-duplicate-key-rejected",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/configWrite/yamlConfig.ts",
+      "meaning": "W154A model91 boundary for duplicate YAML keys within one mapping frame are rejected: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/yamlConfig.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.yaml-markers-balanced-family-and-name",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/configWrite/yamlConfig.ts",
+      "meaning": "W154A model91 boundary for YAML managed markers must close with the same family and name they opened with: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/yamlConfig.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.yaml-server-name-closed-shape",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/configWrite/yamlConfig.ts",
+      "meaning": "W154A model91 boundary for YAML upsert server names are closed to ASCII alphanumerics underscore and hyphen: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/yamlConfig.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.yaml-generated-output-revalidated",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/configWrite/yamlConfig.ts",
+      "meaning": "W154A model91 boundary for every generated YAML configuration write is validated again before being returned: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/yamlConfig.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.gmail-header-safe-visible-ascii",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailSend.ts",
+      "meaning": "W154A model91 boundary for Gmail request id headers use only one through one hundred twenty-eight visible ASCII characters: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/gmailSend.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.gmail-subject-rfc2047-base64",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailSend.ts",
+      "meaning": "W154A model91 boundary for Gmail subjects are always RFC2047 UTF-8 base64 encoded before entering the raw message: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/gmailSend.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.gmail-body-base64-crlf76",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailSend.ts",
+      "meaning": "W154A model91 boundary for Gmail bodies are base64 encoded and folded with CRLF at seventy-six character lines: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/gmailSend.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.gmail-unsafe-request-id-omitted",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailSend.ts",
+      "meaning": "W154A model91 boundary for an unsafe Gmail request id is omitted rather than interpolated into headers: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/gmailSend.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.gmail-credential-access-or-refresh-required",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailSend.ts",
+      "meaning": "W154A model91 boundary for Gmail credentials must contain at least one string access token or refresh token: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/gmailSend.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.gmail-refresh-requires-three-usable-fields",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailSend.ts",
+      "meaning": "W154A model91 boundary for Gmail token refresh requires usable refresh token client id and client secret values: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/gmailSend.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.gmail-token-expiry-thirty-second-skew",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailSend.ts",
+      "meaning": "W154A model91 boundary for Gmail access tokens are treated as expired thirty seconds before their stated expiry: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/gmailSend.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.gmail-refreshed-token-usable-before-use",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailSend.ts",
+      "meaning": "W154A model91 boundary for a refreshed Gmail access token must pass the usable token boundary before it can authorize sends: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/gmailSend.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.gmail-params-validated-before-account-credentials",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailSend.ts",
+      "meaning": "W154A model91 boundary for gmail.send validates action parameters before account selection credential loading or network use: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/gmailSend.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.gmail-account-mismatch-fail-closed",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailSend.ts",
+      "meaning": "W154A model91 boundary for gmail.send fails closed when the requested account does not match the connector account: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/gmailSend.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.gmail-401-one-refresh-retry",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailSend.ts",
+      "meaning": "W154A model91 boundary for a Gmail 401 causes at most one token refresh and one send retry before failing closed: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/gmailSend.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.gmail-message-id-visible-ascii-or-uncertain",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailSend.ts",
+      "meaning": "W154A model91 boundary for a successful Gmail response must contain a visible ASCII message id or the outcome is uncertain: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/gmailSend.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.redact-controls-before-secret-scan",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/connectors/redact.ts",
+      "meaning": "W154A model91 boundary for connector excerpts neutralize control characters before secret and phone redaction scanning: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/redact.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.redact-controls-replaced-with-space",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/connectors/redact.ts",
+      "meaning": "W154A model91 boundary for control characters are replaced with spaces so redaction spans cannot be rejoined by deletion: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/redact.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.redact-secret-assignment-preserves-key",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/connectors/redact.ts",
+      "meaning": "W154A model91 boundary for secret assignment redaction preserves the nonsecret key prefix while replacing only the value: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/redact.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.redact-excerpt-ellipsis-reserves-three",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/connectors/redact.ts",
+      "meaning": "W154A model91 boundary for excerpt truncation reserves three characters for the ellipsis within the caller maximum: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/redact.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.redact-excerpt-never-splits-surrogate-pair",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/connectors/redact.ts",
+      "meaning": "W154A model91 boundary for excerpt truncation backs off one UTF-16 unit rather than splitting a surrogate pair: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/redact.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.jsonl-append-value-plain-object-required",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/boundedJsonl.ts",
+      "meaning": "W154A model91 boundary for bounded JSONL append rejects null primitive and array records before serialization or file creation: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/boundedJsonl.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.jsonl-existing-lines-plain-objects-only",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/boundedJsonl.ts",
+      "meaning": "W154A model91 boundary for bounded JSONL preexisting lines count as valid only when they parse to non-array objects: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/boundedJsonl.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.jsonl-dirty-scan-repaired-before-append",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/boundedJsonl.ts",
+      "meaning": "W154A model91 boundary for a dirty bounded JSONL scan is rewritten to valid object lines before its cached state is reused: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/boundedJsonl.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.jsonl-line-byte-limits-positive-integers",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/boundedJsonl.ts",
+      "meaning": "W154A model91 boundary for bounded JSONL line and byte limits must both be positive integers: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/boundedJsonl.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.jsonl-directory-not-symlink-directory",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/boundedJsonl.ts",
+      "meaning": "W154A model91 boundary for bounded JSONL requires the parent to be a real directory and never a symlink: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/boundedJsonl.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.jsonl-private-dir-and-nofollow-append",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/boundedJsonl.ts",
+      "meaning": "W154A model91 boundary for bounded JSONL creates private zero-seven-hundred directories and appends through the nofollow state file helper: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/boundedJsonl.ts)",
+      "found": true
+    },
+    {
+      "id": "m91.member152d.jsonl-rollover-half-line-byte-targets",
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "path": "workers/xmtp-member/src/boundedJsonl.ts",
+      "meaning": "W154A model91 boundary for bounded JSONL rollover keeps at most half the configured line and byte budgets from the newest tail: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/boundedJsonl.ts)",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -76659,6 +77555,1158 @@
       "status": "proved",
       "states_explored": 120,
       "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for the shared JSON lexical depth ceiling is exactly 32: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for the lexical JSON depth counter never goes negative on unmatched closers: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for an escaped NUL in JSON text is rejected before parsing: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for only slash parity representing an unescaped unicode escape participates in surrogate or NUL detection: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for a UTF-16 surrogate pair is accepted only as adjacent high then low escape halves: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for a lone UTF-16 low surrogate escape is rejected before parsing: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for NaN and infinite float values are detected by an explicit finiteness test: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for nonfinite JSON tree scanning is iterative and remembers container identities so cycles terminate: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for the PostgreSQL BIGINT pagination ceiling is derived for a maximum page size of 200: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for canonical integer text is exactly zero or an optional minus followed by nonzero-leading ASCII digits: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for canonical integer validation requires a string and uses fullmatch rather than a prefix match: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for OTP values are exactly six ASCII digits with no whitespace or Unicode digit substitutions: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for OTP exactness is checked before any legacy strip normalization can occur: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for the post-canonical OTP regex uses fullmatch as a second exactness barrier: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for OTP digests are HMAC-SHA256 over purpose normalized email and code under the auth secret: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for OTP generation uses cryptographic randomness formatted as a zero-padded six digit code: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for OTP storage TTL is clamped to at least sixty seconds: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for Redis OTP replacement happens in one transaction that deletes stale state writes digest attempts and expires the key: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for the Redis Lua verifier deletes the OTP key in the same atomic operation as a digest match: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for the Redis Lua verifier deletes the OTP key when the mismatch counter reaches the attempt ceiling: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for the in-process OTP fallback consumes a matching digest by popping the stored entry before returning success: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for a non-string direct-call WebSocket query cursor is replaced by canonical zero before validation: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for the initial WebSocket message cursor must be canonical integer text: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for the parsed initial WebSocket cursor is bounded to nonnegative signed int64: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for a room WebSocket initial cursor may not exceed the current room message sequence: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for an invalid initial WebSocket cursor closes with 4003 and returns before connection acceptance: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for messages_resume cursors require an actual integer in signed int64 range: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for messages_resume reauthorizes and rejects cursors beyond the live room sequence before moving the cursor: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for WebSocket reliable delivery protocol version one requires the exact Python int value one: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for task control frames are accepted only on the agent channel with an exact v1 protocol marker: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for task_events requires exact v1 typing int32 cursor bounds and a one-to-one-hundred integer limit: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for an explicit malformed version on an agent finish frame is denied instead of downgraded: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for the legacy finish path is reachable only when no delivery exists and the frame carries no version key: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for routine ledger event ids are the first thirty-six hex characters of SHA256 over room routine and slot: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for routine slots are canonical UTC minute-precision labels: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for invalid stored routine definitions are converted to an empty runnable set: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for routine seat resolution is scoped to the room and to seats without removal timestamps: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for routine seat references are restricted to exact seat id agent key or agent user id forms: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for routine seat resolution fails closed unless exactly one live seat matches: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for dispatch-time seat and agent resolution uses one outer join query instead of separate resolution reads: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for routine dispatch skips unless the resolved seat has an active user of type agent: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for routine source senders must be active humans with owner or member permission in the room: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for routine sender priority is preferred actor then room creator then owner fallback in ascending id order: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for eligible routine senders are loaded by one joined ordered user permission query: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for XMTP routine dispatch creates the task with an empty Hub query so the routine body is not stored as plaintext: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for Hub routine dispatch persists the human source message creates the task then creates and offers the delivery: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for approval metadata must be absent or a JSON object at the root: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for approval metadata tree validation is iterative and rejects payloads over ten thousand nodes: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for approval metadata rejects nonfinite JSON numbers before serialization and database storage: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for serialized approval metadata is capped at four thousand ninety-six UTF-8 bytes: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for approval creation validates metadata before resolving or trusting its task linkage: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for action grant parameter hashing rejects nonfinite numbers before canonicalization: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for action grant parameters are hashed as SHA256 over sorted UTF-8 faithful JSON or the verbatim string input: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for grant consumption recomputes and compares the parameter hash before the conditional single-use consume update: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for A2A idempotency keys are limited to one through one hundred twenty-eight characters from the closed ASCII alphabet: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for the A2A exactness helper requires a string and a full regex match: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for explicit A2A client metadata keys that are empty or non-strings are marked invalid before storage: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for legacy messageId fallback may not change by strip normalization or it is rejected: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for A2A idempotency keys pass both the anchored regex barrier and the explicit exactness helper: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for existing idempotency rows are scoped by room sender and exact client message key: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for reusing an idempotency key with different payload text conflicts with 409: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for reusing an idempotency key for a different target agent conflicts with 409: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for A2A ListTasks page tokens are canonical integer text bounded to signed int64 before conversion: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-backend152b-exactness-routines-boundary",
+      "invariant": "W154A model91 boundary for A2A SSE cursors are canonical int32 text and converted before any global stream lease acquisition: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for CLI output overflow destroys both output pipes before entering the termination path: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for CLI output teardown uses one helper that destroys both child output pipes: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for CLI output overflow marks the result truncated before pipe destruction: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for CLI output overflow forcibly destroys the child stdout pipe: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for CLI output overflow forcibly destroys the child stderr pipe: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for CLI output overflow starts the termination path only when no kill timer already exists: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for stdout byte counts beyond the normalized cap trigger the output capping path: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for stderr byte counts beyond the normalized cap independently trigger the output capping path: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for configuration control validation iterates Unicode code points rather than UTF-16 fragments: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for configuration validation allows only tab LF and CR as structural whitespace: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for configuration control validation closes the Unicode control and surrogate categories: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for the first disallowed configuration control code point closes the boundary immediately: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for JSONC text is rejected for Unicode controls before the parser is constructed: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for JSONC string parsing rejects literal control characters below space: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for JSONC nesting deeper than one hundred twenty-eight fails closed: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for JSONC duplicate object keys fail closed during parsing: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for JSONC input must consume exactly one root object with no trailing data: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for JSONC numbers use the canonical no-leading-zero JSON number grammar: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for JSON upsert and removal reject a non-object intermediate configuration path: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for every generated JSON configuration write is parsed again before being returned: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for TOML lines reject both legacy control bytes and Unicode control or surrogate code points: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for TOML interpolated fields reject Unicode control or surrogate injection: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for nonempty TOML input must end in a newline or carriage return before validation proceeds: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for TOML managed markers must nest and close with the same server name: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for TOML table headers must close with the exact matching single or double bracket shape: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for TOML values reject unterminated quotes escapes or unbalanced arrays and inline tables: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for duplicate non-array TOML tables and table-array kind conflicts are rejected: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for duplicate keys within one TOML table are rejected: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for TOML upsert server names are closed to ASCII alphanumerics underscore and hyphen: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for TOML removal validates the same closed server name shape that upsert interpolates: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for YAML lines reject both legacy control bytes and Unicode control or surrogate code points: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for YAML interpolated fields reject Unicode control or surrogate injection: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for nonempty YAML input must end in a newline or carriage return before validation proceeds: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for YAML multi-document start and end markers are rejected as ambiguous input: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for YAML structural lines beginning with tab indentation are rejected: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for YAML block scalars anchors aliases and tags are rejected as ambiguous configuration constructs: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for duplicate YAML keys within one mapping frame are rejected: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for YAML managed markers must close with the same family and name they opened with: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for YAML upsert server names are closed to ASCII alphanumerics underscore and hyphen: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for every generated YAML configuration write is validated again before being returned: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for Gmail request id headers use only one through one hundred twenty-eight visible ASCII characters: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for Gmail subjects are always RFC2047 UTF-8 base64 encoded before entering the raw message: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for Gmail bodies are base64 encoded and folded with CRLF at seventy-six character lines: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for an unsafe Gmail request id is omitted rather than interpolated into headers: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for Gmail credentials must contain at least one string access token or refresh token: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for Gmail token refresh requires usable refresh token client id and client secret values: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for Gmail access tokens are treated as expired thirty seconds before their stated expiry: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for a refreshed Gmail access token must pass the usable token boundary before it can authorize sends: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for gmail.send validates action parameters before account selection credential loading or network use: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for gmail.send fails closed when the requested account does not match the connector account: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for a Gmail 401 causes at most one token refresh and one send retry before failing closed: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for a successful Gmail response must contain a visible ASCII message id or the outcome is uncertain: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for connector excerpts neutralize control characters before secret and phone redaction scanning: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for control characters are replaced with spaces so redaction spans cannot be rejoined by deletion: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for secret assignment redaction preserves the nonsecret key prefix while replacing only the value: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for excerpt truncation reserves three characters for the ellipsis within the caller maximum: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for excerpt truncation backs off one UTF-16 unit rather than splitting a surrogate pair: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for bounded JSONL append rejects null primitive and array records before serialization or file creation: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for bounded JSONL preexisting lines count as valid only when they parse to non-array objects: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for a dirty bounded JSONL scan is rewritten to valid object lines before its cached state is reused: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for bounded JSONL line and byte limits must both be positive integers: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for bounded JSONL requires the parent to be a real directory and never a symlink: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for bounded JSONL creates private zero-seven-hundred directories and appends through the nofollow state file helper: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave154a-member152d-stderr-config-connectors-boundary",
+      "invariant": "W154A model91 boundary for bounded JSONL rollover keeps at most half the configured line and byte budgets from the newest tail: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 128,
+      "transitions_explored": 64,
       "max_depth": 1,
       "expected": "proved"
     }
