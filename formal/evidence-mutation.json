@@ -31508,6 +31508,790 @@
       "path": "frontend/src/components/room/RoomInspector.tsx",
       "meaning": "W148A model85 boundary for assistant health prefers the latest activity timestamp and falls back only to the existing row update timestamp (frontend/src/components/room/RoomInspector.tsx)",
       "found": true
+    },
+    {
+      "id": "m86.backend.schema-max-routines-four",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W149A model86 boundary for a room routine list is capped at four entries before any settings write (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.schema-closed-routine-keys",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W149A model86 boundary for routine objects admit only the closed settings key set and unknown keys are rejected (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.schema-cadence-kind-closed",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W149A model86 boundary for cadence kind is constrained to daily, weekdays, weekly, or interval_hours before scheduling (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.schema-cadence-numeric-bounds",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W149A model86 boundary for cadence hour, weekday, and interval values are integers inside their exact bounded ranges (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.schema-id-clean-unpadded-control",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W149A model86 boundary for routine ids must be clean bounded strings without padding or forbidden control characters (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.schema-id-unique-per-room",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W149A model86 boundary for duplicate routine ids inside one room are rejected rather than shadowing each other (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.schema-seatref-clean-bounded",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W149A model86 boundary for routine seat references use the same unpadded bounded control-free identifier boundary (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.schema-preset-id-closed",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W149A model86 boundary for a preset routine can only name one of the backend constant preset prompts (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.schema-template-bounded-control",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W149A model86 boundary for custom routine templates stay short and reject NUL or forbidden controls apart from real line breaks (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.schema-mode-output-closed",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W149A model86 boundary for routine mode and output kind are closed enums rather than arbitrary stored strings (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.schema-enabled-maxruns-validated",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W149A model86 boundary for routine enabled is boolean and the daily run cap is an integer from one through twenty-four (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.schema-custom-template-wins-presets-constant",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "W149A model86 boundary for a custom template wins while preset rendering still reads only the backend constant table (backend/app/routines/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.engine-event-id-room-routine-slot",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W149A model86 boundary for routine ledger ids bind the room id, routine id, and canonical slot into one deterministic SHA-256 key (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.engine-cadence-parts-predictable-error",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W149A model86 boundary for malformed stored cadences raise one predictable ValueError instead of crashing on unhashable kinds (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.engine-parse-invalid-never-runs",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W149A model86 boundary for invalid stored routine definitions decode to an empty list and never reach dispatch (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.engine-grace-ten-minutes",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W149A model86 boundary for the routine scheduler uses exactly a ten-minute grace threshold before a missed slot expires (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.engine-slot-label-utc-minute",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W149A model86 boundary for routine idempotency slots are canonical UTC minute-precision labels with seconds and microseconds removed (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.engine-interval-nextslot-strictly-after",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W149A model86 boundary for interval cadences use epoch-aligned hour steps and always choose a slot strictly after the truncated reference minute (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.engine-weekday-slot-never-weekend",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W149A model86 boundary for weekday cadences accept only candidates whose UTC weekday is Monday through Friday (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.runner-grace-expired-no-backfill",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/routines/runner.py",
+      "meaning": "W149A model86 boundary for the runner imports the engine grace threshold and counts expired slots without dispatching or back-filling them (backend/app/routines/runner.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.runner-cache-version-before-use",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/routines/runner.py",
+      "meaning": "W149A model86 boundary for cached routine definitions are reused only while the room settings version still matches and are reparsed after any version change (backend/app/routines/runner.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.runner-commit-before-broadcast",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/routines/runner.py",
+      "meaning": "W149A model86 boundary for routine runner frames are broadcast only after the room transaction commits and the settings cache is updated (backend/app/routines/runner.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.engine-seat-room-live-exact-one",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W149A model86 boundary for routine dispatch resolves exactly one live seat in the same room for the supplied seat reference (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.engine-sender-human-owner-member-active",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W149A model86 boundary for hub routine source messages require an active human owner or member of the same room (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.engine-monitor-first-quiet",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W149A model86 boundary for the first monitor run only establishes its baseline and writes a quiet ledger row (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.engine-monitor-nochange-quiet",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W149A model86 boundary for a monitor run with unchanged metadata counts stays quiet instead of spamming the room (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.engine-cap-capped-ledger",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W149A model86 boundary for a scheduled routine at its daily cap is recorded as capped and does not dispatch work (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.engine-duplicate-no-redispatch",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W149A model86 boundary for an existing identical ledger payload short-circuits as duplicate before another task can be created (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.engine-xmtp-empty-query-no-hub-body",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W149A model86 boundary for XMTP routine tasks carry an empty hub query because the prompt body never lands on the Hub (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.routes-state-viewer-before-derive",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/routines/routes.py",
+      "meaning": "W149A model86 boundary for routine state derivation is gated by viewer membership before definitions are parsed or returned (backend/app/routines/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.routes-run-now-owner-lock-manual",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/routines/routes.py",
+      "meaning": "W149A model86 boundary for manual routine runs require owner authority, serialize on the room row, and use a nonscheduled manual label (backend/app/routines/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.routes-correction-approval-same-room",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/routines/routes.py",
+      "meaning": "W149A model86 boundary for a correction cannot cite an approval id from another room (backend/app/routines/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.approval-create-text-validators",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "W149A model86 boundary for approval create fields use separate single-line and multiline control-character validators (backend/app/approval/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.approval-metadata-tree-bounded",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "W149A model86 boundary for approval metadata is iteratively bounded at ten thousand nodes and four thousand ninety-six UTF-8 bytes (backend/app/approval/service.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.approval-create-room-lock-reverify",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "W149A model86 boundary for approval creation re-reads the room and caller membership inside the room write lock (backend/app/approval/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.approval-create-xmtp-refused",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "W149A model86 boundary for creating a plaintext hub approval in an XMTP room is refused with the body_not_on_hub conflict (backend/app/approval/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.approval-create-task-room-match",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "W149A model86 boundary for approval metadata cannot attach a task id belonging to a different room (backend/app/approval/service.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.approval-decision-room-permission-lock-order",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "W149A model86 boundary for decision loading locks the room row before the decider permission row so revocation cannot be consumed stale (backend/app/approval/service.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.approval-decision-active-human-member",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "W149A model86 boundary for approval decisions require an active room, active human decider, and fresh owner or member permission (backend/app/approval/service.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.approval-decision-cas-pending-once",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "W149A model86 boundary for the approval terminal write is a compare-and-set that can claim only a still-pending row exactly once (backend/app/approval/service.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.approval-batch-highrisk-zero-writes",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "W149A model86 boundary for any high-risk approval rejects the whole batch before the first decision write (backend/app/approval/service.py)",
+      "found": true
+    },
+    {
+      "id": "m86.backend.approval-batch-atomic-lockorder-rollback",
+      "model": "wave149a-backend143b-routines-approval-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "W149A model86 boundary for batch decisions process ids in global room order and roll back every item when any later decision fails (backend/app/approval/service.py)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.target-selection-state-closed",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/hooks/agents/useTargetRoom.ts",
+      "meaning": "W149A model86 boundary for target-room selection is a closed loading empty selected or needs-selection state machine (frontend/src/hooks/agents/useTargetRoom.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.target-fixed-manual-first",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/hooks/agents/useTargetRoom.ts",
+      "meaning": "W149A model86 boundary for an explicitly fixed target room wins immediately and is never treated as an automatic selection (frontend/src/hooks/agents/useTargetRoom.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.target-loading-before-empty",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/hooks/agents/useTargetRoom.ts",
+      "meaning": "W149A model86 boundary for target-room resolution stays in loading while rooms are unloaded so a user never sees a false empty room state (frontend/src/hooks/agents/useTargetRoom.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.target-empty-only-loaded-zero",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/hooks/agents/useTargetRoom.ts",
+      "meaning": "W149A model86 boundary for the empty target-room state is reachable only after loading completes with exactly zero rooms (frontend/src/hooks/agents/useTargetRoom.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.target-requested-must-exist",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/hooks/agents/useTargetRoom.ts",
+      "meaning": "W149A model86 boundary for a requested target room is honored only when that exact id exists in the loaded room list (frontend/src/hooks/agents/useTargetRoom.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.target-single-auto-multiple-explicit",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/hooks/agents/useTargetRoom.ts",
+      "meaning": "W149A model86 boundary for exactly one room may auto-select while multiple rooms fall through to an explicit needs-selection state (frontend/src/hooks/agents/useTargetRoom.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.target-legacy-malformed-only",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/hooks/agents/useTargetRoom.ts",
+      "meaning": "W149A model86 boundary for the legacy room-list fallback is enabled only after a successful malformed home-summary response (frontend/src/hooks/agents/useTargetRoom.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.xmtp-lock-event-terminal",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/lib/domain/xmtpSession.ts",
+      "meaning": "W149A model86 boundary for the XMTP session reducer always returns to the locked state on an explicit lock event (frontend/src/lib/domain/xmtpSession.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.xmtp-locked-ignores-late-events",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/lib/domain/xmtpSession.ts",
+      "meaning": "W149A model86 boundary for a locked XMTP session ignores late group ready or failure events while an explicit connect can still restart it (frontend/src/lib/domain/xmtpSession.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.xmtp-ready-carries-group",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/lib/domain/xmtpSession.ts",
+      "meaning": "W149A model86 boundary for the ready state carries the exact group id that became ready (frontend/src/lib/domain/xmtpSession.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.status-nogroup-role-split",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/lib/domain/roomStatusView.ts",
+      "meaning": "W149A model86 boundary for a missing XMTP group routes owners to enable it and non-owners to wait instead of exposing the wrong control (frontend/src/lib/domain/roomStatusView.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.room-plaintext-ready-key-only",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
+      "meaning": "W149A model86 boundary for XMTP plaintext becomes visible only for an encrypted ready session with a client and draft key material (frontend/src/hooks/room/useRoomWorkspace.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.room-encrypted-messages-hidden-until-plaintext",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
+      "meaning": "W149A model86 boundary for encrypted-room messages are an empty projection until plaintext visibility is fully established (frontend/src/hooks/room/useRoomWorkspace.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.approval-defer-only-metadata-room",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "W149A model86 boundary for home summary deferral is enabled only for metadata-only room-page usage that explicitly opts in (frontend/src/hooks/useApprovalCenter.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.approval-unreleased-query-disabled",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "W149A model86 boundary for the deferred home-summary query stays disabled until the release state becomes true (frontend/src/hooks/useApprovalCenter.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.approval-safety-twenty-seconds",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "W149A model86 boundary for the deferred room sidebar has a twenty-second safety release so it cannot remain empty forever (frontend/src/hooks/useApprovalCenter.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.defer-exactly-once-interaction-fallback",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/lib/deferNonCritical.ts",
+      "meaning": "W149A model86 boundary for noncritical room-entry work fires exactly once after first interaction or a nonnegative fallback timer and cancel cleans both paths (frontend/src/lib/deferNonCritical.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.approval-roomsready-no-empty-flash",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "W149A model86 boundary for roomsReady remains false until the selected feed succeeds so the sidebar cannot flash a false empty-room state (frontend/src/hooks/useApprovalCenter.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.routine-cadence-union-closed",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/lib/api/routines.ts",
+      "meaning": "W149A model86 boundary for frontend routine cadence is the same closed daily weekdays weekly or interval_hours union accepted by the backend (frontend/src/lib/api/routines.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.routine-max-four-template-240",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/lib/api/routines.ts",
+      "meaning": "W149A model86 boundary for the frontend routine builder shares the four-per-room and 240-character template ceilings (frontend/src/lib/api/routines.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.routine-preset-cards-four-closed",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/lib/api/routines.ts",
+      "meaning": "W149A model86 boundary for the routine panel exposes exactly the four mapped preset cards and the three backend preset ids plus the custom keyword card (frontend/src/lib/api/routines.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.routine-builder-input-bounds",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/lib/api/routines.ts",
+      "meaning": "W149A model86 boundary for routine construction rejects an unknown preset, missing seat, overlong seat reference, or overlong custom template before save (frontend/src/lib/api/routines.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.routine-builder-cadence-maxruns-clamped",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/lib/api/routines.ts",
+      "meaning": "W149A model86 boundary for routine construction clamps custom hours into zero through twenty-three and daily runs into one through twenty-four (frontend/src/lib/api/routines.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.routine-state-derived-fields-stripped",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/lib/api/routines.ts",
+      "meaning": "W149A model86 boundary for writing routine state back to settings projects only the closed definition fields and strips derived run metadata (frontend/src/lib/api/routines.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.routine-settings-merge-preserves",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/lib/api/routines.ts",
+      "meaning": "W149A model86 boundary for routine writes merge over the existing settings object and replace only the routines key (frontend/src/lib/api/routines.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.routine-status-label-default",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/lib/api/routines.ts",
+      "meaning": "W149A model86 boundary for routine run statuses have explicit plain-language labels and unknown or empty values fall back to no result rather than undefined (frontend/src/lib/api/routines.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.routine-fetch-state-shape-safe",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/lib/api/routines.ts",
+      "meaning": "W149A model86 boundary for a malformed routine state response degrades to an empty list instead of undefined data (frontend/src/lib/api/routines.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.panel-create-cap-duplicate-before-write",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/components/panels/RoutinesPanel.tsx",
+      "meaning": "W149A model86 boundary for the routine panel enforces the four-item cap and duplicate-id rejection locally before any settings write (frontend/src/components/panels/RoutinesPanel.tsx)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.panel-persist-merges-reloads",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/components/panels/RoutinesPanel.tsx",
+      "meaning": "W149A model86 boundary for routine panel writes use the settings merge helper, trust the returned settings snapshot, and reload derived state only after success (frontend/src/components/panels/RoutinesPanel.tsx)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.panel-owner-controls-readonly-nonowner",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/components/panels/RoutinesPanel.tsx",
+      "meaning": "W149A model86 boundary for routine mutation controls render only for owners while non-owners receive a read-only explanation (frontend/src/components/panels/RoutinesPanel.tsx)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.tour-input-caps-exact",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/lib/domain/attachmentReview.ts",
+      "meaning": "W149A model86 boundary for guided review input accepts at most 256 KiB or 4000 lines, 40 files, 80 hunks per file, and bounded image or document previews (frontend/src/lib/domain/attachmentReview.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.tour-preview-escapes-control",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/lib/domain/attachmentReview.ts",
+      "meaning": "W149A model86 boundary for guided review preview text escapes markup characters and replaces control or bidi-control characters before display (frontend/src/lib/domain/attachmentReview.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.tour-parser-file-hunk-preview-caps",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/lib/domain/attachmentReview.ts",
+      "meaning": "W149A model86 boundary for the guided review parser truncates at the exact file hunk and preview-line ceilings instead of rendering unbounded diff input (frontend/src/lib/domain/attachmentReview.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.tour-kind-labels-exhaustive",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/lib/domain/attachmentReview.ts",
+      "meaning": "W149A model86 boundary for the guided code-change tour has a plain-language label for every closed patch file kind (frontend/src/lib/domain/attachmentReview.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.frontend.attachment-status-labels-exhaustive",
+      "model": "wave149a-frontend141c-routines-tour-boundary",
+      "path": "frontend/src/lib/domain/attachmentReview.ts",
+      "meaning": "W149A model86 boundary for attachment preview status labels and reasons are indexed by the closed status union with no undefined fallback (frontend/src/lib/domain/attachmentReview.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.schema-unknown-keys",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/connectors/actionSchemas.ts",
+      "meaning": "W149A model86 boundary for gmail.send parameters use a whitelist and unknown keys are rejected before enqueueing execution (workers/xmtp-member/src/connectors/actionSchemas.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.schema-no-schema-normalized",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/connectors/actionSchemas.ts",
+      "meaning": "W149A model86 boundary for write actions without an explicit schema are refused after scope normalization so case tricks cannot bypass validation (workers/xmtp-member/src/connectors/actionSchemas.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.schema-email-list-bounded",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/connectors/actionSchemas.ts",
+      "meaning": "W149A model86 boundary for recipient lists are arrays bounded at twenty entries and every entry must pass the email shape validator (workers/xmtp-member/src/connectors/actionSchemas.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.schema-email-address-shape",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/connectors/actionSchemas.ts",
+      "meaning": "W149A model86 boundary for email addresses are bounded visible strings matching the closed RFC5322 subset (workers/xmtp-member/src/connectors/actionSchemas.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.schema-subject-bounded-control",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/connectors/actionSchemas.ts",
+      "meaning": "W149A model86 boundary for gmail subjects are one through two hundred characters and reject control characters (workers/xmtp-member/src/connectors/actionSchemas.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.schema-body-bounded-control",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/connectors/actionSchemas.ts",
+      "meaning": "W149A model86 boundary for gmail bodies are nonempty, capped at thirty-two kibibytes, and reject controls other than real whitespace (workers/xmtp-member/src/connectors/actionSchemas.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.schema-account-shape",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/connectors/actionSchemas.ts",
+      "meaning": "W149A model86 boundary for optional connector account ids match only the bounded alphanumeric dot underscore dash shape (workers/xmtp-member/src/connectors/actionSchemas.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.gmailsend-action-exact",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailSend.ts",
+      "meaning": "W149A model86 boundary for the Gmail send connector executes only the exact gmail.send action (workers/xmtp-member/src/connectors/gmailSend.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.gmailsend-params-revalidated",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailSend.ts",
+      "meaning": "W149A model86 boundary for execution revalidates the approved params against the schema immediately before any credential or network use (workers/xmtp-member/src/connectors/gmailSend.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.gmailsend-account-exact",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailSend.ts",
+      "meaning": "W149A model86 boundary for the connector refuses a requested account unless it exactly equals the credential-bound account id (workers/xmtp-member/src/connectors/gmailSend.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.gmailsend-credential-authrequired",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailSend.ts",
+      "meaning": "W149A model86 boundary for missing or malformed Gmail credentials fail closed as auth_required before any send request (workers/xmtp-member/src/connectors/gmailSend.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.gmailsend-header-requestid-safe",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailSend.ts",
+      "meaning": "W149A model86 boundary for the external request id header is emitted only when it is visible ASCII within one hundred twenty-eight characters (workers/xmtp-member/src/connectors/gmailSend.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.gmailsend-subject-rfc2047",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailSend.ts",
+      "meaning": "W149A model86 boundary for subjects are always RFC2047 base64 encoded so header injection cannot be smuggled through Unicode text (workers/xmtp-member/src/connectors/gmailSend.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.gmailsend-uncertain-no-retry",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailSend.ts",
+      "meaning": "W149A model86 boundary for network errors, timeouts, ambiguous responses, and non-deterministic statuses become uncertain rather than being retried (workers/xmtp-member/src/connectors/gmailSend.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.registry-unbound-no-account-credentials",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/connectors/registry.ts",
+      "meaning": "W149A model86 boundary for an unaccounted connector request never silently uses a connector bound to a concrete external account (workers/xmtp-member/src/connectors/registry.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.registry-exact-account-only",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/connectors/registry.ts",
+      "meaning": "W149A model86 boundary for an account-qualified connector request routes only to a connector whose account id is exactly equal (workers/xmtp-member/src/connectors/registry.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.receipt-attachment-integrity",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "W149A model86 boundary for receipt attachments require bounded declared size, canonical base64url, matching byte length, and a SHA-256 digest (workers/xmtp-member/src/connectors/gmailReceipt.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.calendar-busy-bounded-valid-sorted",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/connectors/googleCalendar.ts",
+      "meaning": "W149A model86 boundary for calendar free/busy responses are capped, malformed intervals are rejected, and surviving slots are canonicalized in sorted order (workers/xmtp-member/src/connectors/googleCalendar.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.config-lstat-rejects-link-hardlink-large",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "W149A model86 boundary for config targets are lstat-validated as regular single-link files within the one-mebibyte cap (workers/xmtp-member/src/configWrite/atomic.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.config-open-nofollow-fstat",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "W149A model86 boundary for config reads use O_NOFOLLOW and then revalidate the opened file type, link count, and size (workers/xmtp-member/src/configWrite/atomic.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.config-invalid-utf8-rejected",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "W149A model86 boundary for configuration bytes must decode as fatal UTF-8 or the write is refused (workers/xmtp-member/src/configWrite/atomic.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.config-temp-rename-fsync-private",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "W149A model86 boundary for config writes use a same-directory exclusive temporary file, mode 0600, file fsync, atomic rename, and directory fsync (workers/xmtp-member/src/configWrite/atomic.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.config-backup-rotation-private",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "W149A model86 boundary for config backups rotate through five safe regular files and are forced back to mode 0600 (workers/xmtp-member/src/configWrite/atomic.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.config-path-stays-in-root",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "W149A model86 boundary for a target whose resolved path escapes the whitelisted root is rejected before any ancestor is inspected (workers/xmtp-member/src/configWrite/atomic.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.config-ancestor-symlink-rejected",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "W149A model86 boundary for every existing ancestor inside the whitelisted root must be a real directory and never a symbolic link (workers/xmtp-member/src/configWrite/atomic.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.config-write-output-size-capped",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "W149A model86 boundary for even a valid editor result is rejected when its replacement text exceeds the config size cap (workers/xmtp-member/src/configWrite/atomic.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.config-per-path-serialized",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "W149A model86 boundary for atomic edits are serialized per resolved path so concurrent writers in this process cannot interleave rename sequences (workers/xmtp-member/src/configWrite/atomic.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.mcp-connection-private-localhost",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/configWrite/install.ts",
+      "meaning": "W149A model86 boundary for the MCP connection file must be a small private regular file with a hex token and a loopback /mcp URL (workers/xmtp-member/src/configWrite/install.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.writable-target-file-first-only",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/configWrite/install.ts",
+      "meaning": "W149A model86 boundary for copy-only or non-file-first personal agents are refused before any config path is written (workers/xmtp-member/src/configWrite/install.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.install-whitelisted-symlink-before-edit",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/configWrite/install.ts",
+      "meaning": "W149A model86 boundary for installation resolves the whitelisted target and checks symlinks before the atomic edit begins (workers/xmtp-member/src/configWrite/install.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.server-name-strict-prefix",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/configWrite/mcpTargets.ts",
+      "meaning": "W149A model86 boundary for managed MCP server names derive only from a strict seat id and always carry the parlor- prefix (workers/xmtp-member/src/configWrite/mcpTargets.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.json-parser-duplicate-depth-control",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/configWrite/jsonConfig.ts",
+      "meaning": "W149A model86 boundary for JSON config parsing rejects excessive depth, duplicate object keys, and raw control characters in strings (workers/xmtp-member/src/configWrite/jsonConfig.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.yaml-control-duplicate-marker-reject",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/configWrite/yamlConfig.ts",
+      "meaning": "W149A model86 boundary for YAML config parsing rejects control characters, duplicate keys, ambiguous documents, and malformed managed markers (workers/xmtp-member/src/configWrite/yamlConfig.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.toml-control-duplicate-marker-reject",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/configWrite/tomlConfig.ts",
+      "meaning": "W149A model86 boundary for TOML config parsing rejects control characters, duplicate tables or keys, and malformed managed markers (workers/xmtp-member/src/configWrite/tomlConfig.ts)",
+      "found": true
+    },
+    {
+      "id": "m86.member.snippet-redaction-home-token",
+      "model": "wave149a-member-connectors-configwrite-boundary",
+      "path": "workers/xmtp-member/src/configWrite/snippets.ts",
+      "meaning": "W149A model86 boundary for rendered integration snippets cannot contain a real sixty-four hex digit token or a concrete home-directory path (workers/xmtp-member/src/configWrite/snippets.ts)",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -106481,6 +107265,1462 @@
       "shortest_counterexample": "1. commit the modeled Wave 148A model85 boundary  →  model85[inspector-health-activity-fallback, facts=('guard-broken:inspector-health-activity-fallback', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model85[inspector-health-activity-fallback, facts=('guard-broken:inspector-health-activity-fallback', 'risk:boundary-broken'), outcome=mutation]",
       "counterexample_actions": [
         "commit the modeled Wave 148A model85 boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/schema-max-routines-four-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for a room routine list is capped at four entries before any settings write: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[schema-max-routines-four, facts=('guard-broken:schema-max-routines-four', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[schema-max-routines-four, facts=('guard-broken:schema-max-routines-four', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/schema-closed-routine-keys-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for routine objects admit only the closed settings key set and unknown keys are rejected: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[schema-closed-routine-keys, facts=('guard-broken:schema-closed-routine-keys', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[schema-closed-routine-keys, facts=('guard-broken:schema-closed-routine-keys', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/schema-cadence-kind-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for cadence kind is constrained to daily, weekdays, weekly, or interval_hours before scheduling: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[schema-cadence-kind-closed, facts=('guard-broken:schema-cadence-kind-closed', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[schema-cadence-kind-closed, facts=('guard-broken:schema-cadence-kind-closed', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/schema-cadence-numeric-bounds-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for cadence hour, weekday, and interval values are integers inside their exact bounded ranges: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[schema-cadence-numeric-bounds, facts=('guard-broken:schema-cadence-numeric-bounds', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[schema-cadence-numeric-bounds, facts=('guard-broken:schema-cadence-numeric-bounds', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/schema-id-clean-unpadded-control-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for routine ids must be clean bounded strings without padding or forbidden control characters: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[schema-id-clean-unpadded-control, facts=('guard-broken:schema-id-clean-unpadded-control', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[schema-id-clean-unpadded-control, facts=('guard-broken:schema-id-clean-unpadded-control', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/schema-id-unique-per-room-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for duplicate routine ids inside one room are rejected rather than shadowing each other: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[schema-id-unique-per-room, facts=('guard-broken:schema-id-unique-per-room', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[schema-id-unique-per-room, facts=('guard-broken:schema-id-unique-per-room', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/schema-seatref-clean-bounded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for routine seat references use the same unpadded bounded control-free identifier boundary: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[schema-seatref-clean-bounded, facts=('guard-broken:schema-seatref-clean-bounded', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[schema-seatref-clean-bounded, facts=('guard-broken:schema-seatref-clean-bounded', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/schema-preset-id-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for a preset routine can only name one of the backend constant preset prompts: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[schema-preset-id-closed, facts=('guard-broken:schema-preset-id-closed', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[schema-preset-id-closed, facts=('guard-broken:schema-preset-id-closed', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/schema-template-bounded-control-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for custom routine templates stay short and reject NUL or forbidden controls apart from real line breaks: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[schema-template-bounded-control, facts=('guard-broken:schema-template-bounded-control', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[schema-template-bounded-control, facts=('guard-broken:schema-template-bounded-control', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/schema-mode-output-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for routine mode and output kind are closed enums rather than arbitrary stored strings: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[schema-mode-output-closed, facts=('guard-broken:schema-mode-output-closed', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[schema-mode-output-closed, facts=('guard-broken:schema-mode-output-closed', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/schema-enabled-maxruns-validated-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for routine enabled is boolean and the daily run cap is an integer from one through twenty-four: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[schema-enabled-maxruns-validated, facts=('guard-broken:schema-enabled-maxruns-validated', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[schema-enabled-maxruns-validated, facts=('guard-broken:schema-enabled-maxruns-validated', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/schema-custom-template-wins-presets-constant-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for a custom template wins while preset rendering still reads only the backend constant table: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[schema-custom-template-wins-presets-constant, facts=('guard-broken:schema-custom-template-wins-presets-constant', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[schema-custom-template-wins-presets-constant, facts=('guard-broken:schema-custom-template-wins-presets-constant', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/engine-event-id-room-routine-slot-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for routine ledger ids bind the room id, routine id, and canonical slot into one deterministic SHA-256 key: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[engine-event-id-room-routine-slot, facts=('guard-broken:engine-event-id-room-routine-slot', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[engine-event-id-room-routine-slot, facts=('guard-broken:engine-event-id-room-routine-slot', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/engine-cadence-parts-predictable-error-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for malformed stored cadences raise one predictable ValueError instead of crashing on unhashable kinds: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[engine-cadence-parts-predictable-error, facts=('guard-broken:engine-cadence-parts-predictable-error', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[engine-cadence-parts-predictable-error, facts=('guard-broken:engine-cadence-parts-predictable-error', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/engine-parse-invalid-never-runs-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for invalid stored routine definitions decode to an empty list and never reach dispatch: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[engine-parse-invalid-never-runs, facts=('guard-broken:engine-parse-invalid-never-runs', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[engine-parse-invalid-never-runs, facts=('guard-broken:engine-parse-invalid-never-runs', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/engine-grace-ten-minutes-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for the routine scheduler uses exactly a ten-minute grace threshold before a missed slot expires: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[engine-grace-ten-minutes, facts=('guard-broken:engine-grace-ten-minutes', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[engine-grace-ten-minutes, facts=('guard-broken:engine-grace-ten-minutes', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/engine-slot-label-utc-minute-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for routine idempotency slots are canonical UTC minute-precision labels with seconds and microseconds removed: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[engine-slot-label-utc-minute, facts=('guard-broken:engine-slot-label-utc-minute', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[engine-slot-label-utc-minute, facts=('guard-broken:engine-slot-label-utc-minute', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/engine-interval-nextslot-strictly-after-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for interval cadences use epoch-aligned hour steps and always choose a slot strictly after the truncated reference minute: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[engine-interval-nextslot-strictly-after, facts=('guard-broken:engine-interval-nextslot-strictly-after', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[engine-interval-nextslot-strictly-after, facts=('guard-broken:engine-interval-nextslot-strictly-after', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/engine-weekday-slot-never-weekend-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for weekday cadences accept only candidates whose UTC weekday is Monday through Friday: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[engine-weekday-slot-never-weekend, facts=('guard-broken:engine-weekday-slot-never-weekend', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[engine-weekday-slot-never-weekend, facts=('guard-broken:engine-weekday-slot-never-weekend', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/runner-grace-expired-no-backfill-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for the runner imports the engine grace threshold and counts expired slots without dispatching or back-filling them: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[runner-grace-expired-no-backfill, facts=('guard-broken:runner-grace-expired-no-backfill', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[runner-grace-expired-no-backfill, facts=('guard-broken:runner-grace-expired-no-backfill', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/runner-cache-version-before-use-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for cached routine definitions are reused only while the room settings version still matches and are reparsed after any version change: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[runner-cache-version-before-use, facts=('guard-broken:runner-cache-version-before-use', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[runner-cache-version-before-use, facts=('guard-broken:runner-cache-version-before-use', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/runner-commit-before-broadcast-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for routine runner frames are broadcast only after the room transaction commits and the settings cache is updated: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[runner-commit-before-broadcast, facts=('guard-broken:runner-commit-before-broadcast', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[runner-commit-before-broadcast, facts=('guard-broken:runner-commit-before-broadcast', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/engine-seat-room-live-exact-one-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for routine dispatch resolves exactly one live seat in the same room for the supplied seat reference: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[engine-seat-room-live-exact-one, facts=('guard-broken:engine-seat-room-live-exact-one', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[engine-seat-room-live-exact-one, facts=('guard-broken:engine-seat-room-live-exact-one', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/engine-sender-human-owner-member-active-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for hub routine source messages require an active human owner or member of the same room: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[engine-sender-human-owner-member-active, facts=('guard-broken:engine-sender-human-owner-member-active', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[engine-sender-human-owner-member-active, facts=('guard-broken:engine-sender-human-owner-member-active', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/engine-monitor-first-quiet-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for the first monitor run only establishes its baseline and writes a quiet ledger row: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[engine-monitor-first-quiet, facts=('guard-broken:engine-monitor-first-quiet', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[engine-monitor-first-quiet, facts=('guard-broken:engine-monitor-first-quiet', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/engine-monitor-nochange-quiet-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for a monitor run with unchanged metadata counts stays quiet instead of spamming the room: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[engine-monitor-nochange-quiet, facts=('guard-broken:engine-monitor-nochange-quiet', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[engine-monitor-nochange-quiet, facts=('guard-broken:engine-monitor-nochange-quiet', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/engine-cap-capped-ledger-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for a scheduled routine at its daily cap is recorded as capped and does not dispatch work: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[engine-cap-capped-ledger, facts=('guard-broken:engine-cap-capped-ledger', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[engine-cap-capped-ledger, facts=('guard-broken:engine-cap-capped-ledger', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/engine-duplicate-no-redispatch-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for an existing identical ledger payload short-circuits as duplicate before another task can be created: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[engine-duplicate-no-redispatch, facts=('guard-broken:engine-duplicate-no-redispatch', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[engine-duplicate-no-redispatch, facts=('guard-broken:engine-duplicate-no-redispatch', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/engine-xmtp-empty-query-no-hub-body-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for XMTP routine tasks carry an empty hub query because the prompt body never lands on the Hub: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[engine-xmtp-empty-query-no-hub-body, facts=('guard-broken:engine-xmtp-empty-query-no-hub-body', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[engine-xmtp-empty-query-no-hub-body, facts=('guard-broken:engine-xmtp-empty-query-no-hub-body', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/routes-state-viewer-before-derive-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for routine state derivation is gated by viewer membership before definitions are parsed or returned: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[routes-state-viewer-before-derive, facts=('guard-broken:routes-state-viewer-before-derive', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[routes-state-viewer-before-derive, facts=('guard-broken:routes-state-viewer-before-derive', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/routes-run-now-owner-lock-manual-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for manual routine runs require owner authority, serialize on the room row, and use a nonscheduled manual label: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[routes-run-now-owner-lock-manual, facts=('guard-broken:routes-run-now-owner-lock-manual', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[routes-run-now-owner-lock-manual, facts=('guard-broken:routes-run-now-owner-lock-manual', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/routes-correction-approval-same-room-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for a correction cannot cite an approval id from another room: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[routes-correction-approval-same-room, facts=('guard-broken:routes-correction-approval-same-room', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[routes-correction-approval-same-room, facts=('guard-broken:routes-correction-approval-same-room', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/approval-create-text-validators-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for approval create fields use separate single-line and multiline control-character validators: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[approval-create-text-validators, facts=('guard-broken:approval-create-text-validators', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[approval-create-text-validators, facts=('guard-broken:approval-create-text-validators', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/approval-metadata-tree-bounded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for approval metadata is iteratively bounded at ten thousand nodes and four thousand ninety-six UTF-8 bytes: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[approval-metadata-tree-bounded, facts=('guard-broken:approval-metadata-tree-bounded', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[approval-metadata-tree-bounded, facts=('guard-broken:approval-metadata-tree-bounded', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/approval-create-room-lock-reverify-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for approval creation re-reads the room and caller membership inside the room write lock: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[approval-create-room-lock-reverify, facts=('guard-broken:approval-create-room-lock-reverify', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[approval-create-room-lock-reverify, facts=('guard-broken:approval-create-room-lock-reverify', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/approval-create-xmtp-refused-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for creating a plaintext hub approval in an XMTP room is refused with the body_not_on_hub conflict: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[approval-create-xmtp-refused, facts=('guard-broken:approval-create-xmtp-refused', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[approval-create-xmtp-refused, facts=('guard-broken:approval-create-xmtp-refused', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/approval-create-task-room-match-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for approval metadata cannot attach a task id belonging to a different room: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[approval-create-task-room-match, facts=('guard-broken:approval-create-task-room-match', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[approval-create-task-room-match, facts=('guard-broken:approval-create-task-room-match', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/approval-decision-room-permission-lock-order-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for decision loading locks the room row before the decider permission row so revocation cannot be consumed stale: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[approval-decision-room-permission-lock-order, facts=('guard-broken:approval-decision-room-permission-lock-order', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[approval-decision-room-permission-lock-order, facts=('guard-broken:approval-decision-room-permission-lock-order', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/approval-decision-active-human-member-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for approval decisions require an active room, active human decider, and fresh owner or member permission: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[approval-decision-active-human-member, facts=('guard-broken:approval-decision-active-human-member', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[approval-decision-active-human-member, facts=('guard-broken:approval-decision-active-human-member', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/approval-decision-cas-pending-once-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for the approval terminal write is a compare-and-set that can claim only a still-pending row exactly once: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[approval-decision-cas-pending-once, facts=('guard-broken:approval-decision-cas-pending-once', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[approval-decision-cas-pending-once, facts=('guard-broken:approval-decision-cas-pending-once', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/approval-batch-highrisk-zero-writes-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for any high-risk approval rejects the whole batch before the first decision write: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[approval-batch-highrisk-zero-writes, facts=('guard-broken:approval-batch-highrisk-zero-writes', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[approval-batch-highrisk-zero-writes, facts=('guard-broken:approval-batch-highrisk-zero-writes', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-backend143b-routines-approval-boundary/approval-batch-atomic-lockorder-rollback-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for batch decisions process ids in global room order and roll back every item when any later decision fails: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 42,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 backend boundary  →  model86[approval-batch-atomic-lockorder-rollback, facts=('guard-broken:approval-batch-atomic-lockorder-rollback', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[approval-batch-atomic-lockorder-rollback, facts=('guard-broken:approval-batch-atomic-lockorder-rollback', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 backend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/target-selection-state-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for target-room selection is a closed loading empty selected or needs-selection state machine: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[target-selection-state-closed, facts=('guard-broken:target-selection-state-closed', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[target-selection-state-closed, facts=('guard-broken:target-selection-state-closed', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/target-fixed-manual-first-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for an explicitly fixed target room wins immediately and is never treated as an automatic selection: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[target-fixed-manual-first, facts=('guard-broken:target-fixed-manual-first', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[target-fixed-manual-first, facts=('guard-broken:target-fixed-manual-first', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/target-loading-before-empty-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for target-room resolution stays in loading while rooms are unloaded so a user never sees a false empty room state: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[target-loading-before-empty, facts=('guard-broken:target-loading-before-empty', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[target-loading-before-empty, facts=('guard-broken:target-loading-before-empty', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/target-empty-only-loaded-zero-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for the empty target-room state is reachable only after loading completes with exactly zero rooms: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[target-empty-only-loaded-zero, facts=('guard-broken:target-empty-only-loaded-zero', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[target-empty-only-loaded-zero, facts=('guard-broken:target-empty-only-loaded-zero', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/target-requested-must-exist-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for a requested target room is honored only when that exact id exists in the loaded room list: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[target-requested-must-exist, facts=('guard-broken:target-requested-must-exist', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[target-requested-must-exist, facts=('guard-broken:target-requested-must-exist', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/target-single-auto-multiple-explicit-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for exactly one room may auto-select while multiple rooms fall through to an explicit needs-selection state: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[target-single-auto-multiple-explicit, facts=('guard-broken:target-single-auto-multiple-explicit', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[target-single-auto-multiple-explicit, facts=('guard-broken:target-single-auto-multiple-explicit', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/target-legacy-malformed-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for the legacy room-list fallback is enabled only after a successful malformed home-summary response: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[target-legacy-malformed-only, facts=('guard-broken:target-legacy-malformed-only', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[target-legacy-malformed-only, facts=('guard-broken:target-legacy-malformed-only', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/xmtp-lock-event-terminal-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for the XMTP session reducer always returns to the locked state on an explicit lock event: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[xmtp-lock-event-terminal, facts=('guard-broken:xmtp-lock-event-terminal', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[xmtp-lock-event-terminal, facts=('guard-broken:xmtp-lock-event-terminal', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/xmtp-locked-ignores-late-events-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for a locked XMTP session ignores late group ready or failure events while an explicit connect can still restart it: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[xmtp-locked-ignores-late-events, facts=('guard-broken:xmtp-locked-ignores-late-events', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[xmtp-locked-ignores-late-events, facts=('guard-broken:xmtp-locked-ignores-late-events', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/xmtp-ready-carries-group-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for the ready state carries the exact group id that became ready: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[xmtp-ready-carries-group, facts=('guard-broken:xmtp-ready-carries-group', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[xmtp-ready-carries-group, facts=('guard-broken:xmtp-ready-carries-group', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/status-nogroup-role-split-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for a missing XMTP group routes owners to enable it and non-owners to wait instead of exposing the wrong control: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[status-nogroup-role-split, facts=('guard-broken:status-nogroup-role-split', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[status-nogroup-role-split, facts=('guard-broken:status-nogroup-role-split', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/room-plaintext-ready-key-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for XMTP plaintext becomes visible only for an encrypted ready session with a client and draft key material: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[room-plaintext-ready-key-only, facts=('guard-broken:room-plaintext-ready-key-only', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[room-plaintext-ready-key-only, facts=('guard-broken:room-plaintext-ready-key-only', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/room-encrypted-messages-hidden-until-plaintext-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for encrypted-room messages are an empty projection until plaintext visibility is fully established: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[room-encrypted-messages-hidden-until-plaintext, facts=('guard-broken:room-encrypted-messages-hidden-until-plaintext', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[room-encrypted-messages-hidden-until-plaintext, facts=('guard-broken:room-encrypted-messages-hidden-until-plaintext', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/approval-defer-only-metadata-room-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for home summary deferral is enabled only for metadata-only room-page usage that explicitly opts in: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[approval-defer-only-metadata-room, facts=('guard-broken:approval-defer-only-metadata-room', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[approval-defer-only-metadata-room, facts=('guard-broken:approval-defer-only-metadata-room', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/approval-unreleased-query-disabled-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for the deferred home-summary query stays disabled until the release state becomes true: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[approval-unreleased-query-disabled, facts=('guard-broken:approval-unreleased-query-disabled', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[approval-unreleased-query-disabled, facts=('guard-broken:approval-unreleased-query-disabled', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/approval-safety-twenty-seconds-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for the deferred room sidebar has a twenty-second safety release so it cannot remain empty forever: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[approval-safety-twenty-seconds, facts=('guard-broken:approval-safety-twenty-seconds', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[approval-safety-twenty-seconds, facts=('guard-broken:approval-safety-twenty-seconds', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/defer-exactly-once-interaction-fallback-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for noncritical room-entry work fires exactly once after first interaction or a nonnegative fallback timer and cancel cleans both paths: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[defer-exactly-once-interaction-fallback, facts=('guard-broken:defer-exactly-once-interaction-fallback', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[defer-exactly-once-interaction-fallback, facts=('guard-broken:defer-exactly-once-interaction-fallback', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/approval-roomsready-no-empty-flash-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for roomsReady remains false until the selected feed succeeds so the sidebar cannot flash a false empty-room state: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[approval-roomsready-no-empty-flash, facts=('guard-broken:approval-roomsready-no-empty-flash', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[approval-roomsready-no-empty-flash, facts=('guard-broken:approval-roomsready-no-empty-flash', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/routine-cadence-union-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for frontend routine cadence is the same closed daily weekdays weekly or interval_hours union accepted by the backend: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[routine-cadence-union-closed, facts=('guard-broken:routine-cadence-union-closed', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[routine-cadence-union-closed, facts=('guard-broken:routine-cadence-union-closed', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/routine-max-four-template-240-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for the frontend routine builder shares the four-per-room and 240-character template ceilings: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[routine-max-four-template-240, facts=('guard-broken:routine-max-four-template-240', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[routine-max-four-template-240, facts=('guard-broken:routine-max-four-template-240', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/routine-preset-cards-four-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for the routine panel exposes exactly the four mapped preset cards and the three backend preset ids plus the custom keyword card: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[routine-preset-cards-four-closed, facts=('guard-broken:routine-preset-cards-four-closed', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[routine-preset-cards-four-closed, facts=('guard-broken:routine-preset-cards-four-closed', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/routine-builder-input-bounds-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for routine construction rejects an unknown preset, missing seat, overlong seat reference, or overlong custom template before save: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[routine-builder-input-bounds, facts=('guard-broken:routine-builder-input-bounds', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[routine-builder-input-bounds, facts=('guard-broken:routine-builder-input-bounds', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/routine-builder-cadence-maxruns-clamped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for routine construction clamps custom hours into zero through twenty-three and daily runs into one through twenty-four: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[routine-builder-cadence-maxruns-clamped, facts=('guard-broken:routine-builder-cadence-maxruns-clamped', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[routine-builder-cadence-maxruns-clamped, facts=('guard-broken:routine-builder-cadence-maxruns-clamped', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/routine-state-derived-fields-stripped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for writing routine state back to settings projects only the closed definition fields and strips derived run metadata: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[routine-state-derived-fields-stripped, facts=('guard-broken:routine-state-derived-fields-stripped', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[routine-state-derived-fields-stripped, facts=('guard-broken:routine-state-derived-fields-stripped', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/routine-settings-merge-preserves-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for routine writes merge over the existing settings object and replace only the routines key: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[routine-settings-merge-preserves, facts=('guard-broken:routine-settings-merge-preserves', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[routine-settings-merge-preserves, facts=('guard-broken:routine-settings-merge-preserves', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/routine-status-label-default-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for routine run statuses have explicit plain-language labels and unknown or empty values fall back to no result rather than undefined: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[routine-status-label-default, facts=('guard-broken:routine-status-label-default', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[routine-status-label-default, facts=('guard-broken:routine-status-label-default', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/routine-fetch-state-shape-safe-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for a malformed routine state response degrades to an empty list instead of undefined data: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[routine-fetch-state-shape-safe, facts=('guard-broken:routine-fetch-state-shape-safe', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[routine-fetch-state-shape-safe, facts=('guard-broken:routine-fetch-state-shape-safe', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/panel-create-cap-duplicate-before-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for the routine panel enforces the four-item cap and duplicate-id rejection locally before any settings write: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[panel-create-cap-duplicate-before-write, facts=('guard-broken:panel-create-cap-duplicate-before-write', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[panel-create-cap-duplicate-before-write, facts=('guard-broken:panel-create-cap-duplicate-before-write', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/panel-persist-merges-reloads-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for routine panel writes use the settings merge helper, trust the returned settings snapshot, and reload derived state only after success: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[panel-persist-merges-reloads, facts=('guard-broken:panel-persist-merges-reloads', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[panel-persist-merges-reloads, facts=('guard-broken:panel-persist-merges-reloads', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/panel-owner-controls-readonly-nonowner-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for routine mutation controls render only for owners while non-owners receive a read-only explanation: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[panel-owner-controls-readonly-nonowner, facts=('guard-broken:panel-owner-controls-readonly-nonowner', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[panel-owner-controls-readonly-nonowner, facts=('guard-broken:panel-owner-controls-readonly-nonowner', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/tour-input-caps-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for guided review input accepts at most 256 KiB or 4000 lines, 40 files, 80 hunks per file, and bounded image or document previews: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[tour-input-caps-exact, facts=('guard-broken:tour-input-caps-exact', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[tour-input-caps-exact, facts=('guard-broken:tour-input-caps-exact', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/tour-preview-escapes-control-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for guided review preview text escapes markup characters and replaces control or bidi-control characters before display: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[tour-preview-escapes-control, facts=('guard-broken:tour-preview-escapes-control', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[tour-preview-escapes-control, facts=('guard-broken:tour-preview-escapes-control', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/tour-parser-file-hunk-preview-caps-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for the guided review parser truncates at the exact file hunk and preview-line ceilings instead of rendering unbounded diff input: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[tour-parser-file-hunk-preview-caps, facts=('guard-broken:tour-parser-file-hunk-preview-caps', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[tour-parser-file-hunk-preview-caps, facts=('guard-broken:tour-parser-file-hunk-preview-caps', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/tour-kind-labels-exhaustive-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for the guided code-change tour has a plain-language label for every closed patch file kind: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[tour-kind-labels-exhaustive, facts=('guard-broken:tour-kind-labels-exhaustive', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[tour-kind-labels-exhaustive, facts=('guard-broken:tour-kind-labels-exhaustive', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-frontend141c-routines-tour-boundary/attachment-status-labels-exhaustive-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for attachment preview status labels and reasons are indexed by the closed status union with no undefined fallback: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 frontend boundary  →  model86[attachment-status-labels-exhaustive, facts=('guard-broken:attachment-status-labels-exhaustive', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[attachment-status-labels-exhaustive, facts=('guard-broken:attachment-status-labels-exhaustive', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 frontend boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/schema-unknown-keys-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for gmail.send parameters use a whitelist and unknown keys are rejected before enqueueing execution: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[schema-unknown-keys, facts=('guard-broken:schema-unknown-keys', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[schema-unknown-keys, facts=('guard-broken:schema-unknown-keys', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/schema-no-schema-normalized-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for write actions without an explicit schema are refused after scope normalization so case tricks cannot bypass validation: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[schema-no-schema-normalized, facts=('guard-broken:schema-no-schema-normalized', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[schema-no-schema-normalized, facts=('guard-broken:schema-no-schema-normalized', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/schema-email-list-bounded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for recipient lists are arrays bounded at twenty entries and every entry must pass the email shape validator: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[schema-email-list-bounded, facts=('guard-broken:schema-email-list-bounded', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[schema-email-list-bounded, facts=('guard-broken:schema-email-list-bounded', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/schema-email-address-shape-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for email addresses are bounded visible strings matching the closed RFC5322 subset: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[schema-email-address-shape, facts=('guard-broken:schema-email-address-shape', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[schema-email-address-shape, facts=('guard-broken:schema-email-address-shape', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/schema-subject-bounded-control-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for gmail subjects are one through two hundred characters and reject control characters: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[schema-subject-bounded-control, facts=('guard-broken:schema-subject-bounded-control', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[schema-subject-bounded-control, facts=('guard-broken:schema-subject-bounded-control', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/schema-body-bounded-control-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for gmail bodies are nonempty, capped at thirty-two kibibytes, and reject controls other than real whitespace: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[schema-body-bounded-control, facts=('guard-broken:schema-body-bounded-control', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[schema-body-bounded-control, facts=('guard-broken:schema-body-bounded-control', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/schema-account-shape-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for optional connector account ids match only the bounded alphanumeric dot underscore dash shape: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[schema-account-shape, facts=('guard-broken:schema-account-shape', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[schema-account-shape, facts=('guard-broken:schema-account-shape', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/gmailsend-action-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for the Gmail send connector executes only the exact gmail.send action: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[gmailsend-action-exact, facts=('guard-broken:gmailsend-action-exact', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[gmailsend-action-exact, facts=('guard-broken:gmailsend-action-exact', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/gmailsend-params-revalidated-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for execution revalidates the approved params against the schema immediately before any credential or network use: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[gmailsend-params-revalidated, facts=('guard-broken:gmailsend-params-revalidated', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[gmailsend-params-revalidated, facts=('guard-broken:gmailsend-params-revalidated', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/gmailsend-account-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for the connector refuses a requested account unless it exactly equals the credential-bound account id: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[gmailsend-account-exact, facts=('guard-broken:gmailsend-account-exact', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[gmailsend-account-exact, facts=('guard-broken:gmailsend-account-exact', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/gmailsend-credential-authrequired-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for missing or malformed Gmail credentials fail closed as auth_required before any send request: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[gmailsend-credential-authrequired, facts=('guard-broken:gmailsend-credential-authrequired', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[gmailsend-credential-authrequired, facts=('guard-broken:gmailsend-credential-authrequired', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/gmailsend-header-requestid-safe-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for the external request id header is emitted only when it is visible ASCII within one hundred twenty-eight characters: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[gmailsend-header-requestid-safe, facts=('guard-broken:gmailsend-header-requestid-safe', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[gmailsend-header-requestid-safe, facts=('guard-broken:gmailsend-header-requestid-safe', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/gmailsend-subject-rfc2047-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for subjects are always RFC2047 base64 encoded so header injection cannot be smuggled through Unicode text: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[gmailsend-subject-rfc2047, facts=('guard-broken:gmailsend-subject-rfc2047', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[gmailsend-subject-rfc2047, facts=('guard-broken:gmailsend-subject-rfc2047', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/gmailsend-uncertain-no-retry-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for network errors, timeouts, ambiguous responses, and non-deterministic statuses become uncertain rather than being retried: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[gmailsend-uncertain-no-retry, facts=('guard-broken:gmailsend-uncertain-no-retry', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[gmailsend-uncertain-no-retry, facts=('guard-broken:gmailsend-uncertain-no-retry', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/registry-unbound-no-account-credentials-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for an unaccounted connector request never silently uses a connector bound to a concrete external account: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[registry-unbound-no-account-credentials, facts=('guard-broken:registry-unbound-no-account-credentials', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[registry-unbound-no-account-credentials, facts=('guard-broken:registry-unbound-no-account-credentials', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/registry-exact-account-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for an account-qualified connector request routes only to a connector whose account id is exactly equal: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[registry-exact-account-only, facts=('guard-broken:registry-exact-account-only', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[registry-exact-account-only, facts=('guard-broken:registry-exact-account-only', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/receipt-attachment-integrity-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for receipt attachments require bounded declared size, canonical base64url, matching byte length, and a SHA-256 digest: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[receipt-attachment-integrity, facts=('guard-broken:receipt-attachment-integrity', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[receipt-attachment-integrity, facts=('guard-broken:receipt-attachment-integrity', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/calendar-busy-bounded-valid-sorted-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for calendar free/busy responses are capped, malformed intervals are rejected, and surviving slots are canonicalized in sorted order: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[calendar-busy-bounded-valid-sorted, facts=('guard-broken:calendar-busy-bounded-valid-sorted', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[calendar-busy-bounded-valid-sorted, facts=('guard-broken:calendar-busy-bounded-valid-sorted', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/config-lstat-rejects-link-hardlink-large-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for config targets are lstat-validated as regular single-link files within the one-mebibyte cap: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[config-lstat-rejects-link-hardlink-large, facts=('guard-broken:config-lstat-rejects-link-hardlink-large', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[config-lstat-rejects-link-hardlink-large, facts=('guard-broken:config-lstat-rejects-link-hardlink-large', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/config-open-nofollow-fstat-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for config reads use O_NOFOLLOW and then revalidate the opened file type, link count, and size: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[config-open-nofollow-fstat, facts=('guard-broken:config-open-nofollow-fstat', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[config-open-nofollow-fstat, facts=('guard-broken:config-open-nofollow-fstat', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/config-invalid-utf8-rejected-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for configuration bytes must decode as fatal UTF-8 or the write is refused: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[config-invalid-utf8-rejected, facts=('guard-broken:config-invalid-utf8-rejected', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[config-invalid-utf8-rejected, facts=('guard-broken:config-invalid-utf8-rejected', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/config-temp-rename-fsync-private-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for config writes use a same-directory exclusive temporary file, mode 0600, file fsync, atomic rename, and directory fsync: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[config-temp-rename-fsync-private, facts=('guard-broken:config-temp-rename-fsync-private', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[config-temp-rename-fsync-private, facts=('guard-broken:config-temp-rename-fsync-private', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/config-backup-rotation-private-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for config backups rotate through five safe regular files and are forced back to mode 0600: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[config-backup-rotation-private, facts=('guard-broken:config-backup-rotation-private', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[config-backup-rotation-private, facts=('guard-broken:config-backup-rotation-private', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/config-path-stays-in-root-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for a target whose resolved path escapes the whitelisted root is rejected before any ancestor is inspected: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[config-path-stays-in-root, facts=('guard-broken:config-path-stays-in-root', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[config-path-stays-in-root, facts=('guard-broken:config-path-stays-in-root', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/config-ancestor-symlink-rejected-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for every existing ancestor inside the whitelisted root must be a real directory and never a symbolic link: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[config-ancestor-symlink-rejected, facts=('guard-broken:config-ancestor-symlink-rejected', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[config-ancestor-symlink-rejected, facts=('guard-broken:config-ancestor-symlink-rejected', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/config-write-output-size-capped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for even a valid editor result is rejected when its replacement text exceeds the config size cap: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[config-write-output-size-capped, facts=('guard-broken:config-write-output-size-capped', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[config-write-output-size-capped, facts=('guard-broken:config-write-output-size-capped', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/config-per-path-serialized-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for atomic edits are serialized per resolved path so concurrent writers in this process cannot interleave rename sequences: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[config-per-path-serialized, facts=('guard-broken:config-per-path-serialized', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[config-per-path-serialized, facts=('guard-broken:config-per-path-serialized', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/mcp-connection-private-localhost-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for the MCP connection file must be a small private regular file with a hex token and a loopback /mcp URL: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[mcp-connection-private-localhost, facts=('guard-broken:mcp-connection-private-localhost', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[mcp-connection-private-localhost, facts=('guard-broken:mcp-connection-private-localhost', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/writable-target-file-first-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for copy-only or non-file-first personal agents are refused before any config path is written: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[writable-target-file-first-only, facts=('guard-broken:writable-target-file-first-only', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[writable-target-file-first-only, facts=('guard-broken:writable-target-file-first-only', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/install-whitelisted-symlink-before-edit-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for installation resolves the whitelisted target and checks symlinks before the atomic edit begins: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[install-whitelisted-symlink-before-edit, facts=('guard-broken:install-whitelisted-symlink-before-edit', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[install-whitelisted-symlink-before-edit, facts=('guard-broken:install-whitelisted-symlink-before-edit', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/server-name-strict-prefix-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for managed MCP server names derive only from a strict seat id and always carry the parlor- prefix: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[server-name-strict-prefix, facts=('guard-broken:server-name-strict-prefix', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[server-name-strict-prefix, facts=('guard-broken:server-name-strict-prefix', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/json-parser-duplicate-depth-control-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for JSON config parsing rejects excessive depth, duplicate object keys, and raw control characters in strings: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[json-parser-duplicate-depth-control, facts=('guard-broken:json-parser-duplicate-depth-control', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[json-parser-duplicate-depth-control, facts=('guard-broken:json-parser-duplicate-depth-control', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/yaml-control-duplicate-marker-reject-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for YAML config parsing rejects control characters, duplicate keys, ambiguous documents, and malformed managed markers: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[yaml-control-duplicate-marker-reject, facts=('guard-broken:yaml-control-duplicate-marker-reject', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[yaml-control-duplicate-marker-reject, facts=('guard-broken:yaml-control-duplicate-marker-reject', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/toml-control-duplicate-marker-reject-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for TOML config parsing rejects control characters, duplicate tables or keys, and malformed managed markers: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[toml-control-duplicate-marker-reject, facts=('guard-broken:toml-control-duplicate-marker-reject', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[toml-control-duplicate-marker-reject, facts=('guard-broken:toml-control-duplicate-marker-reject', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave149a-member-connectors-configwrite-boundary/snippet-redaction-home-token-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W149A model86 boundary for rendered integration snippets cannot contain a real sixty-four hex digit token or a concrete home-directory path: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 35,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 149A model86 member boundary  →  model86[snippet-redaction-home-token, facts=('guard-broken:snippet-redaction-home-token', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model86[snippet-redaction-home-token, facts=('guard-broken:snippet-redaction-home-token', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 149A model86 member boundary"
       ],
       "expected": "counterexample"
     }
