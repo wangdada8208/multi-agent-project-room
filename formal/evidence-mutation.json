@@ -33874,6 +33874,832 @@
       "path": "workers/xmtp-member/src/cliJoin.ts",
       "meaning": "W151A model88 boundary for new approved scopes enter policy only as ask suggestions before the secure policy.json write (workers/xmtp-member/src/cliJoin.ts)",
       "found": true
+    },
+    {
+      "id": "m89.files.room-files-table-name-exact",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/models.py",
+      "meaning": "W152A model89 boundary for room file metadata is stored in the exact room_files table rather than an ad hoc or per-room table (backend/app/files/models.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.stored-name-unique-constraint-named",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/models.py",
+      "meaning": "W152A model89 boundary for the stored filename uniqueness constraint is explicitly named uq_room_files_stored_name so ORM metadata matches the migrated database boundary (backend/app/files/models.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.file-id-string36-uuid-default",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/models.py",
+      "meaning": "W152A model89 boundary for file metadata ids are bounded thirty-six character strings generated as fresh UUID values by the database model default (backend/app/files/models.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.room-id-foreign-key-indexed-required",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/models.py",
+      "meaning": "W152A model89 boundary for every file row requires an indexed room_id foreign key to rooms.id so attachment metadata cannot be detached from room authorization (backend/app/files/models.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.filename-storage-nonnull-255",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/models.py",
+      "meaning": "W152A model89 boundary for the display filename column is non-null and bounded to two hundred fifty-five characters (backend/app/files/models.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.stored-name-storage-nonnull-255",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/models.py",
+      "meaning": "W152A model89 boundary for the server stored-name column is non-null and bounded to two hundred fifty-five characters (backend/app/files/models.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.file-size-integer-nonnull",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/models.py",
+      "meaning": "W152A model89 boundary for the committed attachment size is a non-null integer rather than client supplied optional text (backend/app/files/models.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.uploader-username-nonnull-64",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/models.py",
+      "meaning": "W152A model89 boundary for the uploader identity column is a non-null bounded sixty-four character username (backend/app/files/models.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.uploaded-at-timezoned-utc-default",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/models.py",
+      "meaning": "W152A model89 boundary for upload timestamps are timezone-aware database values defaulting to UTC creation time (backend/app/files/models.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.public-file-dict-safe-projection",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/models.py",
+      "meaning": "W152A model89 boundary for the public file metadata projection emits id room filename size uploader and upload time while omitting the server stored_name path secret (backend/app/files/models.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.file-list-query-scoped-exact-room",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W152A model89 boundary for file listing selects rows by exact RoomFile.room_id equality for the authorized room preventing cross-room attachment disclosure (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.list-stable-order-uploaded-id",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W152A model89 boundary for file listing uses a total deterministic order by descending upload time and then id before pagination (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.list-offset-before-limit-probe",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W152A model89 boundary for file listing applies the validated offset before the limit-plus-one probe so the extra row never shifts the requested window (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.list-response-echoes-bounded-window",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W152A model89 boundary for file list responses echo the validated limit and offset together with the computed has_more flag (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.upload-first-stream-end-converges-422",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W152A model89 boundary for a multipart stream that ends before even the filename sentinel converges to 422 No file provided (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.upload-generator-replays-first-chunk-before-tail",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W152A model89 boundary for the upload byte generator replays the already consumed first chunk before streaming later network chunks preserving byte order (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.upload-requires-member-not-viewer",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W152A model89 boundary for upload admission requires exactly the member role rather than the viewer role sufficient for list and download (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.recheck-requires-member-role-exact",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W152A model89 boundary for the post-write revocation recheck again requires exactly the member role before metadata commit (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.recheck-xmtp-closes-transport-race",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W152A model89 boundary for the post-write membership recheck repeats the XMTP body_not_on_hub refusal closing a transport-flip race before commit (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.upload-record-server-assigned-fields",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W152A model89 boundary for the committed file row is built from server-side room id cleaned filename stored name measured byte count and authenticated username (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.upload-log-room-id-truncated-eight",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W152A model89 boundary for the upload completion log truncates the room id to eight characters rather than writing the full room identifier into logs (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.multipart-media-validated-before-parser-construction",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/multipart.py",
+      "meaning": "W152A model89 boundary for multipart content type and boundary are validated before parser state or parser object construction so non-multipart content cannot reach the streaming parser (backend/app/files/multipart.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.multipart-header-decode-utf8-latin1-fallback",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/multipart.py",
+      "meaning": "W152A model89 boundary for multipart header bytes decode as UTF-8 first with Latin-1 fallback so malformed filenames cannot crash the parser boundary (backend/app/files/multipart.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.multipart-only-content-disposition-retained",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/multipart.py",
+      "meaning": "W152A model89 boundary for only the content-disposition multipart header is retained for parsing while other part headers are discarded (backend/app/files/multipart.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.multipart-header-partials-cleared-each-header",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/multipart.py",
+      "meaning": "W152A model89 boundary for partial multipart header name and value buffers are cleared after every header so bytes cannot bleed into the next header (backend/app/files/multipart.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.multipart-part-begin-resets-state",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/multipart.py",
+      "meaning": "W152A model89 boundary for each new multipart part resets content disposition partial headers and active-file state before headers arrive (backend/app/files/multipart.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.multipart-nonfile-data-counted-not-yielded",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/multipart.py",
+      "meaning": "W152A model89 boundary for bytes outside the selected file part are counted as metadata and never appended to the pending file-byte queue (backend/app/files/multipart.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.multipart-file-part-end-marks-done",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/multipart.py",
+      "meaning": "W152A model89 boundary for ending the active file part marks file_done and leaves file mode so later bytes cannot join that file stream (backend/app/files/multipart.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.multipart-end-marker-recorded",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/multipart.py",
+      "meaning": "W152A model89 boundary for the parser end callback records end_seen before terminal completeness validation (backend/app/files/multipart.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.multipart-empty-network-chunks-skipped-before-count",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/multipart.py",
+      "meaning": "W152A model89 boundary for empty network chunks are skipped before scan-byte accounting and parser writes (backend/app/files/multipart.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.multipart-pending-file-bytes-fifo",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/multipart.py",
+      "meaning": "W152A model89 boundary for pending file bytes are yielded in FIFO order with popleft rather than reordering or stacking chunks (backend/app/files/multipart.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.multipart-end-breaks-before-finalize",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/multipart.py",
+      "meaning": "W152A model89 boundary for seeing the multipart end marker stops network reads before parser finalization instead of consuming unbounded trailing input (backend/app/files/multipart.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.max-file-size-exact-fifty-mebibytes",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/storage.py",
+      "meaning": "W152A model89 boundary for the stored attachment byte ceiling is exactly fifty mebibytes at the shared storage constant (backend/app/files/storage.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.upload-root-derived-backend-uploads",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/storage.py",
+      "meaning": "W152A model89 boundary for the upload root is the repository backend sibling uploads directory derived from the storage module location rather than client input (backend/app/files/storage.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.temp-prefix-hidden-exact",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/storage.py",
+      "meaning": "W152A model89 boundary for temporary upload names use the exact hidden dot tmp prefix so crash remnants are not visible as final attachments (backend/app/files/storage.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.temp-name-format-fresh-token-stored-suffix",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/storage.py",
+      "meaning": "W152A model89 boundary for temporary upload names combine the hidden prefix a fresh UUID hex token and the stored-name suffix (backend/app/files/storage.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.temp-parse-nonprefix-fails-closed",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/storage.py",
+      "meaning": "W152A model89 boundary for temporary-name parsing returns no recoverable stored name for files without the hidden prefix (backend/app/files/storage.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.fsync-directory-opens-directory-readonly",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/storage.py",
+      "meaning": "W152A model89 boundary for directory durability fsync opens the containing directory read-only with the platform directory flag when available (backend/app/files/storage.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.fsync-directory-closes-finally",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/storage.py",
+      "meaning": "W152A model89 boundary for the directory file descriptor is closed in a finally block even when fsync raises (backend/app/files/storage.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.writer-default-max-uses-shared-constant",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/storage.py",
+      "meaning": "W152A model89 boundary for the temporary writer default byte ceiling is the shared MAX_FILE_SIZE constant rather than an independent literal (backend/app/files/storage.py)",
+      "found": true
+    },
+    {
+      "id": "m89.files.finalize-work-offloaded-to-thread",
+      "model": "wave152a-backend-files-attachments-boundary",
+      "path": "backend/app/files/storage.py",
+      "meaning": "W152A model89 boundary for final upload publication performs synchronous filesystem replacement and fsync work inside asyncio.to_thread rather than blocking the event loop (backend/app/files/storage.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.fallback-map-bounded-10k-evicts-oldest",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W152A model89 boundary for development OTP fallback maps are bounded to ten thousand keys and evict oldest entries before growing further (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.provider-config-closed-set",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W152A model89 boundary for email delivery configuration recognizes only cloudflare_worker resend smtp and console providers and treats every other provider as unconfigured (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.console-provider-devtest-only",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W152A model89 boundary for the console email provider is configured only in development test testing or dev environments (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.email-nonstring-rejected-422",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W152A model89 boundary for email normalization rejects a non-string input with 422 before any normalization or route logic (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.email-nfkc-strip-length-whitespace-boundary",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W152A model89 boundary for email input is NFKC normalized and stripped before the five-to-two-hundred-fifty-four length and whitespace gate (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.email-single-at-required",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W152A model89 boundary for email validation requires exactly one at-sign separating local and domain parts (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.email-local-shape-closed",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W152A model89 boundary for email local parts reject empty overlong dot edged consecutive-dot and outside-whitelist shapes (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.email-domain-label-and-tld-closed",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W152A model89 boundary for email domains require dotted valid DNS labels and a two-character alphabetic or punycode TLD (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.email-normalized-lowercase-returned",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W152A model89 boundary for the normalized email identity returned for storage and rate limiting is the cleaned lowercase form (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.otp-cooldown-min-one-second",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W152A model89 boundary for OTP resend cooldowns are coerced to at least one second before Redis or fallback reservation (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.otp-cooldown-redis-nx-reserve",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W152A model89 boundary for Redis OTP cooldown reservation uses expiring SET NX so concurrent send attempts cannot both reserve the window (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.otp-shared-unavailable-503-retry-after-five",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W152A model89 boundary for when shared OTP storage is required but unavailable the error is a bounded 503 with Retry-After five seconds (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.otp-redis-breaker-cooloff-sixty-seconds",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W152A model89 boundary for OTP Redis failure trips a sixty-second open circuit before shared clients are retried (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.otp-issue-ttl-min-sixty-seconds",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W152A model89 boundary for OTP storage TTL is coerced to at least sixty seconds independent of lower configuration text (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.otp-code-random-six-digit-zero-padded",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W152A model89 boundary for OTP codes are zero-padded six-digit values drawn with secrets.randbelow from the one-million code space (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.otp-redis-transaction-replace-expire",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W152A model89 boundary for Redis OTP issuance uses one transaction to delete the old key write digest and zero attempts then apply the TTL (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.otp-fallback-stores-monotonic-expiry",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W152A model89 boundary for the development OTP fallback stores zero attempts with a monotonic expiry timestamp beside the digest (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.otp-revoke-shared-and-fallback-both-keys",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W152A model89 boundary for OTP revocation after delivery failure removes both code and cooldown keys from shared storage and both fallback maps (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.otp-verify-strips-before-shape-and-digest",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W152A model89 boundary for OTP verification strips surrounding whitespace then enforces exact shape before digest calculation (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.otp-redis-result-errors-distinct",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W152A model89 boundary for Redis OTP missing lockout and mismatch results map to distinct stable error details rather than one reusable success path (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.otp-fallback-expired-pops-before-error",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W152A model89 boundary for an expired fallback OTP is removed before the expired-or-missing error is returned (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.otp-fallback-mismatch-preserves-expiry",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W152A model89 boundary for a fallback OTP mismatch increments attempts while preserving the original expiry until the maximum-attempt deletion boundary (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.otp-email-html-escapes-code-action",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W152A model89 boundary for verification email HTML escapes both the OTP code and action label before interpolation (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.provider-http-timeout-eight-no-env-proxy",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W152A model89 boundary for cloud email provider HTTP clients use an eight second timeout and disable environment proxy inheritance (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.auth-response-include-email-bearer-token",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W152A model89 boundary for successful auth responses include the email-bearing user projection a bearer token type and a freshly supplied or created access token (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.send-code-response-uniform-metadata-only",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W152A model89 boundary for email send-code responses return only sent expiry and cooldown metadata for both known and unknown login addresses (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.register-otp-key-normalized-recipient-cleaned",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W152A model89 boundary for register OTP issuance keys the digest by normalized email while delivery uses the cleaned recipient address (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.login-send-failure-revokes-otp",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W152A model89 boundary for a failed login email delivery revokes the just-issued login OTP before rethrowing just like the register path (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.email-login-inactive-stable-401",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W152A model89 boundary for an inactive email-login account converges to the stable inactive-account 401 after OTP consumption and user-type validation (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.email-login-verified-at-backfilled-on-success",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W152A model89 boundary for successful email login backfills a missing email_verified_at timestamp in the same committed session update (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.console-outbox-cap100-oldest-trimmed",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "W152A model89 boundary for the development console email outbox is capped at one hundred entries and trims oldest entries before returning success (backend/app/auth/email_otp.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.providers-email-google-flags-derived",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W152A model89 boundary for the providers endpoint derives email and Google availability from stripped configuration rather than always advertising both methods (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.change-password-extra-fields-forbidden",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W152A model89 boundary for password change request bodies forbid unexpected fields at the schema boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.token-b64url-no-padding",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "W152A model89 boundary for access-token base64url serialization strips padding so tokens have one canonical wire form (backend/app/core/security.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.token-unb64-restores-padding",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "W152A model89 boundary for access-token decoding restores only the padding required by the base64url length before decoding (backend/app/core/security.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.token-compact-json-hmac-sha256",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "W152A model89 boundary for access-token signatures cover the compact JSON body with the configured auth secret using HMAC-SHA256 (backend/app/core/security.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.token-decode-all-failures-converge-401",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "W152A model89 boundary for bad token shape signature decoding expiry missing claims or session validation all converge to the stable 401 Invalid token response (backend/app/core/security.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.agent-token-default-seven-days-when-unconfigured",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "W152A model89 boundary for agent access tokens default to seven days only when no agent or base token TTL was explicitly configured (backend/app/core/security.py)",
+      "found": true
+    },
+    {
+      "id": "m89.auth.revoked-session-ids-deduped-before-lookup",
+      "model": "wave152a-backend-auth-session-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "W152A model89 boundary for bulk session revocation checks deduplicate nonempty session ids before issuing Redis or fallback lookups (backend/app/core/security.py)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.restart-default-base-one-second-cap-thirty-seconds",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "W152A model89 boundary for stream restart backoff uses an exact one-second default base and thirty-second default upper cap (workers/xmtp-member/src/runtime/streamRestart.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.restart-jitter-band-half-to-under-full",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "W152A model89 boundary for stream restart jitter multiplies the capped exponential delay by at least one half and strictly less than one whole interval (workers/xmtp-member/src/runtime/streamRestart.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.restart-stable-reset-timer-unrefed",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "W152A model89 boundary for the stable-reset timer is unrefed so successful stream supervision cannot keep the member process alive by itself (workers/xmtp-member/src/runtime/streamRestart.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.restart-attempt-increments-before-stop",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "W152A model89 boundary for every restart attempt increments the failure count before stopping the old stream so even stop failures deepen backoff (workers/xmtp-member/src/runtime/streamRestart.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.restart-instart-false-in-finally",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "W152A model89 boundary for the inStart state is cleared in a finally path whether stream start resolves rejects or throws (workers/xmtp-member/src/runtime/streamRestart.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.restart-current-promise-cleared-finally",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "W152A model89 boundary for the current restart promise is cleared in finally after the serial run settles allowing a later error to start a new flight (workers/xmtp-member/src/runtime/streamRestart.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.restart-note-error-stopped-noop",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "W152A model89 boundary for a stream error arriving after local or lease shutdown returns an already resolved no-op instead of entering the restart state machine (workers/xmtp-member/src/runtime/streamRestart.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.restart-onstarted-exception-contained",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "W152A model89 boundary for an exception thrown by the successful-start observer is contained and cannot turn the completed restart into an unhandled rejection (workers/xmtp-member/src/runtime/streamRestart.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.lease-unmanaged-seat-uses-lifetime",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/lease.ts",
+      "meaning": "W152A model89 boundary for an unmanaged member seat uses the lifetime signal directly rather than a synthetic always-live poller lease (workers/xmtp-member/src/runtime/lease.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.lease-fetch-no-caller-signal-uses-operation-signal",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/lease.ts",
+      "meaning": "W152A model89 boundary for guarded connector fetch uses the operation lease signal directly when the caller did not provide one (workers/xmtp-member/src/runtime/lease.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.shutdown-closeallconnections-after-close",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/process.ts",
+      "meaning": "W152A model89 boundary for member shutdown closes the console server and then closes all keep-alive connections before waiting on agent and connector cleanup (workers/xmtp-member/src/runtime/process.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.shutdown-begin-cleanup-captures-sync-throw",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/process.ts",
+      "meaning": "W152A model89 boundary for every shutdown cleanup branch starts through Promise.resolve().then so synchronous throws become allSettled rejections rather than escaping the cleanup fanout (workers/xmtp-member/src/runtime/process.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.shutdown-invalid-configured-timeout-fallback-five-seconds",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/process.ts",
+      "meaning": "W152A model89 boundary for missing nonfinite or nonpositive configured shutdown timeouts fall back to the exact five-second default (workers/xmtp-member/src/runtime/process.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.shutdown-disconnect-after-bounded-wait",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/process.ts",
+      "meaning": "W152A model89 boundary for the parent IPC disconnect happens only after the bounded allSettled cleanup wait has finished (workers/xmtp-member/src/runtime/process.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.managed-online-requires-connected-active",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/process.ts",
+      "meaning": "W152A model89 boundary for the online lease state reconciles consent and refreshes triggers only when the runtime is both connected and in active mode (workers/xmtp-member/src/runtime/process.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.managed-nononline-stops-triggers-and-idles",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/process.ts",
+      "meaning": "W152A model89 boundary for every non-online lease state stops trigger execution and emits idle rather than carrying stale work forward (workers/xmtp-member/src/runtime/process.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.managed-removal-exits-after-shutdown-cleanup",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/process.ts",
+      "meaning": "W152A model89 boundary for managed seat removal reaches process exit only after the shared shutdown path and any confirmed credential cleanup have completed (workers/xmtp-member/src/runtime/process.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.startup-poller-check-before-agent-start",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "W152A model89 boundary for member startup performs the first lease poll check and re-tests stopping before starting the XMTP agent (workers/xmtp-member/src/runtime/startMember.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.hub-config-requires-url-room-token",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W152A model89 boundary for Hub-backed room connection is enabled only when base URL room id and token are all configured together (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.hub-group-fetched-only-without-env-group",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W152A model89 boundary for the Hub group id is fetched only when no explicit XMTP group id is already configured (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.initial-peer-refresh-awaited-before-timer",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W152A model89 boundary for the first seat peer roster refresh completes before the recurring peer timer is installed (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.peer-roster-address-lowercase-shape-exact",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W152A model89 boundary for seat peer roster entries must lower-case to exact forty-hex-character 0x Ethereum-style addresses (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.peer-roster-display-name-codepoints-capped-128",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W152A model89 boundary for seat peer display names are capped to one hundred twenty-eight Unicode code points before roster use (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.peer-roster-self-excluded-from-address-set",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W152A model89 boundary for the member own address is excluded from the peer address set while validated peer names remain available (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.peer-roster-empty-display-names-omitted",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W152A model89 boundary for blank or whitespace-only seat display names do not enter the user-facing display-name list (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.peer-roster-replacement-clear-then-refill-both",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W152A model89 boundary for seat peer roster replacement clears then synchronously refills both the address set and name map from the already validated roster (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.managed-seat-ignores-static-env-peers",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W152A model89 boundary for a managed seat does not use static XMTP peer addresses when building its group plan because Hub roster data owns membership (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.journal-id-sha256-context-truncated-24",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W152A model89 boundary for the room inbox journal id is a truncated SHA256 digest of self address XMTP environment and active group context (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.joined-room-id-prefers-hub-room-id",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W152A model89 boundary for joined room objects prefer the Hub room id over the XMTP conversation id so connector and inbox authorization remain room-scoped (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.mcp-created-only-with-capability",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W152A model89 boundary for the local MCP connector surface is created only when the member capability set contains mcp (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.google-credential-selects-google-calendar",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "W152A model89 boundary for presence of the Google credential file selects the Google Calendar connector for the runtime connector list (workers/xmtp-member/src/runtime/startMember.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.missing-google-credential-falls-back-local-calendar",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "W152A model89 boundary for absence of the Google credential file falls back to the local calendar connector rather than silently disabling calendar reads (workers/xmtp-member/src/runtime/startMember.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.gmail-credential-adds-receipt-connector",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "W152A model89 boundary for presence of the Gmail credential file adds the Gmail receipt connector using guarded lease-aware fetch (workers/xmtp-member/src/runtime/startMember.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.gmail-credential-adds-send-connector",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "W152A model89 boundary for presence of the Gmail credential file also adds the Gmail send connector using the same guarded credential boundary (workers/xmtp-member/src/runtime/startMember.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.account-credential-path-resolved-before-connector",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "W152A model89 boundary for account-specific connectors resolve their credential path inside the credential directory before any connector is constructed (workers/xmtp-member/src/runtime/startMember.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.invalid-account-credential-path-skips-connector",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "W152A model89 boundary for an invalid account credential path throws inside the guard and skips that account connector rather than falling back to another credential file (workers/xmtp-member/src/runtime/startMember.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.account-gmail-connectors-bind-exact-account-id",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "W152A model89 boundary for account-qualified Gmail receipt and send connectors both receive the exact account id being routed (workers/xmtp-member/src/runtime/startMember.ts)",
+      "found": true
+    },
+    {
+      "id": "m89.runtime.account-google-calendar-binds-exact-account-id",
+      "model": "wave152a-member-runtime-supervisor-boundary",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "W152A model89 boundary for account-qualified Google Calendar connectors receive the exact account id being routed (workers/xmtp-member/src/runtime/startMember.ts)",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -113241,6 +114067,1540 @@
       "shortest_counterexample": "1. commit the modeled Wave 151A model88 CLI join policy boundary  →  model88[join-new-scope-ask-then-secure-write, facts=('guard-broken:join-new-scope-ask-then-secure-write', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model88[join-new-scope-ask-then-secure-write, facts=('guard-broken:join-new-scope-ask-then-secure-write', 'risk:boundary-broken'), outcome=mutation]",
       "counterexample_actions": [
         "commit the modeled Wave 151A model88 CLI join policy boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/room-files-table-name-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for room file metadata is stored in the exact room_files table rather than an ad hoc or per-room table: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[room-files-table-name-exact, facts=('guard-broken:room-files-table-name-exact', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[room-files-table-name-exact, facts=('guard-broken:room-files-table-name-exact', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/stored-name-unique-constraint-named-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for the stored filename uniqueness constraint is explicitly named uq_room_files_stored_name so ORM metadata matches the migrated database boundary: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[stored-name-unique-constraint-named, facts=('guard-broken:stored-name-unique-constraint-named', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[stored-name-unique-constraint-named, facts=('guard-broken:stored-name-unique-constraint-named', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/file-id-string36-uuid-default-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for file metadata ids are bounded thirty-six character strings generated as fresh UUID values by the database model default: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[file-id-string36-uuid-default, facts=('guard-broken:file-id-string36-uuid-default', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[file-id-string36-uuid-default, facts=('guard-broken:file-id-string36-uuid-default', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/room-id-foreign-key-indexed-required-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for every file row requires an indexed room_id foreign key to rooms.id so attachment metadata cannot be detached from room authorization: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[room-id-foreign-key-indexed-required, facts=('guard-broken:room-id-foreign-key-indexed-required', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[room-id-foreign-key-indexed-required, facts=('guard-broken:room-id-foreign-key-indexed-required', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/filename-storage-nonnull-255-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for the display filename column is non-null and bounded to two hundred fifty-five characters: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[filename-storage-nonnull-255, facts=('guard-broken:filename-storage-nonnull-255', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[filename-storage-nonnull-255, facts=('guard-broken:filename-storage-nonnull-255', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/stored-name-storage-nonnull-255-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for the server stored-name column is non-null and bounded to two hundred fifty-five characters: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[stored-name-storage-nonnull-255, facts=('guard-broken:stored-name-storage-nonnull-255', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[stored-name-storage-nonnull-255, facts=('guard-broken:stored-name-storage-nonnull-255', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/file-size-integer-nonnull-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for the committed attachment size is a non-null integer rather than client supplied optional text: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[file-size-integer-nonnull, facts=('guard-broken:file-size-integer-nonnull', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[file-size-integer-nonnull, facts=('guard-broken:file-size-integer-nonnull', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/uploader-username-nonnull-64-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for the uploader identity column is a non-null bounded sixty-four character username: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[uploader-username-nonnull-64, facts=('guard-broken:uploader-username-nonnull-64', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[uploader-username-nonnull-64, facts=('guard-broken:uploader-username-nonnull-64', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/uploaded-at-timezoned-utc-default-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for upload timestamps are timezone-aware database values defaulting to UTC creation time: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[uploaded-at-timezoned-utc-default, facts=('guard-broken:uploaded-at-timezoned-utc-default', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[uploaded-at-timezoned-utc-default, facts=('guard-broken:uploaded-at-timezoned-utc-default', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/public-file-dict-safe-projection-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for the public file metadata projection emits id room filename size uploader and upload time while omitting the server stored_name path secret: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[public-file-dict-safe-projection, facts=('guard-broken:public-file-dict-safe-projection', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[public-file-dict-safe-projection, facts=('guard-broken:public-file-dict-safe-projection', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/file-list-query-scoped-exact-room-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for file listing selects rows by exact RoomFile.room_id equality for the authorized room preventing cross-room attachment disclosure: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[file-list-query-scoped-exact-room, facts=('guard-broken:file-list-query-scoped-exact-room', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[file-list-query-scoped-exact-room, facts=('guard-broken:file-list-query-scoped-exact-room', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/list-stable-order-uploaded-id-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for file listing uses a total deterministic order by descending upload time and then id before pagination: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[list-stable-order-uploaded-id, facts=('guard-broken:list-stable-order-uploaded-id', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[list-stable-order-uploaded-id, facts=('guard-broken:list-stable-order-uploaded-id', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/list-offset-before-limit-probe-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for file listing applies the validated offset before the limit-plus-one probe so the extra row never shifts the requested window: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[list-offset-before-limit-probe, facts=('guard-broken:list-offset-before-limit-probe', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[list-offset-before-limit-probe, facts=('guard-broken:list-offset-before-limit-probe', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/list-response-echoes-bounded-window-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for file list responses echo the validated limit and offset together with the computed has_more flag: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[list-response-echoes-bounded-window, facts=('guard-broken:list-response-echoes-bounded-window', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[list-response-echoes-bounded-window, facts=('guard-broken:list-response-echoes-bounded-window', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/upload-first-stream-end-converges-422-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for a multipart stream that ends before even the filename sentinel converges to 422 No file provided: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[upload-first-stream-end-converges-422, facts=('guard-broken:upload-first-stream-end-converges-422', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[upload-first-stream-end-converges-422, facts=('guard-broken:upload-first-stream-end-converges-422', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/upload-generator-replays-first-chunk-before-tail-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for the upload byte generator replays the already consumed first chunk before streaming later network chunks preserving byte order: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[upload-generator-replays-first-chunk-before-tail, facts=('guard-broken:upload-generator-replays-first-chunk-before-tail', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[upload-generator-replays-first-chunk-before-tail, facts=('guard-broken:upload-generator-replays-first-chunk-before-tail', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/upload-requires-member-not-viewer-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for upload admission requires exactly the member role rather than the viewer role sufficient for list and download: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[upload-requires-member-not-viewer, facts=('guard-broken:upload-requires-member-not-viewer', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[upload-requires-member-not-viewer, facts=('guard-broken:upload-requires-member-not-viewer', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/recheck-requires-member-role-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for the post-write revocation recheck again requires exactly the member role before metadata commit: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[recheck-requires-member-role-exact, facts=('guard-broken:recheck-requires-member-role-exact', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[recheck-requires-member-role-exact, facts=('guard-broken:recheck-requires-member-role-exact', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/recheck-xmtp-closes-transport-race-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for the post-write membership recheck repeats the XMTP body_not_on_hub refusal closing a transport-flip race before commit: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[recheck-xmtp-closes-transport-race, facts=('guard-broken:recheck-xmtp-closes-transport-race', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[recheck-xmtp-closes-transport-race, facts=('guard-broken:recheck-xmtp-closes-transport-race', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/upload-record-server-assigned-fields-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for the committed file row is built from server-side room id cleaned filename stored name measured byte count and authenticated username: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[upload-record-server-assigned-fields, facts=('guard-broken:upload-record-server-assigned-fields', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[upload-record-server-assigned-fields, facts=('guard-broken:upload-record-server-assigned-fields', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/upload-log-room-id-truncated-eight-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for the upload completion log truncates the room id to eight characters rather than writing the full room identifier into logs: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[upload-log-room-id-truncated-eight, facts=('guard-broken:upload-log-room-id-truncated-eight', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[upload-log-room-id-truncated-eight, facts=('guard-broken:upload-log-room-id-truncated-eight', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/multipart-media-validated-before-parser-construction-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for multipart content type and boundary are validated before parser state or parser object construction so non-multipart content cannot reach the streaming parser: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[multipart-media-validated-before-parser-construction, facts=('guard-broken:multipart-media-validated-before-parser-construction', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[multipart-media-validated-before-parser-construction, facts=('guard-broken:multipart-media-validated-before-parser-construction', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/multipart-header-decode-utf8-latin1-fallback-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for multipart header bytes decode as UTF-8 first with Latin-1 fallback so malformed filenames cannot crash the parser boundary: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[multipart-header-decode-utf8-latin1-fallback, facts=('guard-broken:multipart-header-decode-utf8-latin1-fallback', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[multipart-header-decode-utf8-latin1-fallback, facts=('guard-broken:multipart-header-decode-utf8-latin1-fallback', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/multipart-only-content-disposition-retained-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for only the content-disposition multipart header is retained for parsing while other part headers are discarded: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[multipart-only-content-disposition-retained, facts=('guard-broken:multipart-only-content-disposition-retained', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[multipart-only-content-disposition-retained, facts=('guard-broken:multipart-only-content-disposition-retained', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/multipart-header-partials-cleared-each-header-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for partial multipart header name and value buffers are cleared after every header so bytes cannot bleed into the next header: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[multipart-header-partials-cleared-each-header, facts=('guard-broken:multipart-header-partials-cleared-each-header', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[multipart-header-partials-cleared-each-header, facts=('guard-broken:multipart-header-partials-cleared-each-header', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/multipart-part-begin-resets-state-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for each new multipart part resets content disposition partial headers and active-file state before headers arrive: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[multipart-part-begin-resets-state, facts=('guard-broken:multipart-part-begin-resets-state', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[multipart-part-begin-resets-state, facts=('guard-broken:multipart-part-begin-resets-state', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/multipart-nonfile-data-counted-not-yielded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for bytes outside the selected file part are counted as metadata and never appended to the pending file-byte queue: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[multipart-nonfile-data-counted-not-yielded, facts=('guard-broken:multipart-nonfile-data-counted-not-yielded', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[multipart-nonfile-data-counted-not-yielded, facts=('guard-broken:multipart-nonfile-data-counted-not-yielded', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/multipart-file-part-end-marks-done-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for ending the active file part marks file_done and leaves file mode so later bytes cannot join that file stream: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[multipart-file-part-end-marks-done, facts=('guard-broken:multipart-file-part-end-marks-done', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[multipart-file-part-end-marks-done, facts=('guard-broken:multipart-file-part-end-marks-done', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/multipart-end-marker-recorded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for the parser end callback records end_seen before terminal completeness validation: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[multipart-end-marker-recorded, facts=('guard-broken:multipart-end-marker-recorded', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[multipart-end-marker-recorded, facts=('guard-broken:multipart-end-marker-recorded', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/multipart-empty-network-chunks-skipped-before-count-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for empty network chunks are skipped before scan-byte accounting and parser writes: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[multipart-empty-network-chunks-skipped-before-count, facts=('guard-broken:multipart-empty-network-chunks-skipped-before-count', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[multipart-empty-network-chunks-skipped-before-count, facts=('guard-broken:multipart-empty-network-chunks-skipped-before-count', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/multipart-pending-file-bytes-fifo-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for pending file bytes are yielded in FIFO order with popleft rather than reordering or stacking chunks: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[multipart-pending-file-bytes-fifo, facts=('guard-broken:multipart-pending-file-bytes-fifo', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[multipart-pending-file-bytes-fifo, facts=('guard-broken:multipart-pending-file-bytes-fifo', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/multipart-end-breaks-before-finalize-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for seeing the multipart end marker stops network reads before parser finalization instead of consuming unbounded trailing input: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[multipart-end-breaks-before-finalize, facts=('guard-broken:multipart-end-breaks-before-finalize', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[multipart-end-breaks-before-finalize, facts=('guard-broken:multipart-end-breaks-before-finalize', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/max-file-size-exact-fifty-mebibytes-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for the stored attachment byte ceiling is exactly fifty mebibytes at the shared storage constant: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[max-file-size-exact-fifty-mebibytes, facts=('guard-broken:max-file-size-exact-fifty-mebibytes', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[max-file-size-exact-fifty-mebibytes, facts=('guard-broken:max-file-size-exact-fifty-mebibytes', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/upload-root-derived-backend-uploads-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for the upload root is the repository backend sibling uploads directory derived from the storage module location rather than client input: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[upload-root-derived-backend-uploads, facts=('guard-broken:upload-root-derived-backend-uploads', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[upload-root-derived-backend-uploads, facts=('guard-broken:upload-root-derived-backend-uploads', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/temp-prefix-hidden-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for temporary upload names use the exact hidden dot tmp prefix so crash remnants are not visible as final attachments: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[temp-prefix-hidden-exact, facts=('guard-broken:temp-prefix-hidden-exact', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[temp-prefix-hidden-exact, facts=('guard-broken:temp-prefix-hidden-exact', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/temp-name-format-fresh-token-stored-suffix-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for temporary upload names combine the hidden prefix a fresh UUID hex token and the stored-name suffix: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[temp-name-format-fresh-token-stored-suffix, facts=('guard-broken:temp-name-format-fresh-token-stored-suffix', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[temp-name-format-fresh-token-stored-suffix, facts=('guard-broken:temp-name-format-fresh-token-stored-suffix', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/temp-parse-nonprefix-fails-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for temporary-name parsing returns no recoverable stored name for files without the hidden prefix: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[temp-parse-nonprefix-fails-closed, facts=('guard-broken:temp-parse-nonprefix-fails-closed', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[temp-parse-nonprefix-fails-closed, facts=('guard-broken:temp-parse-nonprefix-fails-closed', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/fsync-directory-opens-directory-readonly-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for directory durability fsync opens the containing directory read-only with the platform directory flag when available: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[fsync-directory-opens-directory-readonly, facts=('guard-broken:fsync-directory-opens-directory-readonly', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[fsync-directory-opens-directory-readonly, facts=('guard-broken:fsync-directory-opens-directory-readonly', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/fsync-directory-closes-finally-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for the directory file descriptor is closed in a finally block even when fsync raises: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[fsync-directory-closes-finally, facts=('guard-broken:fsync-directory-closes-finally', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[fsync-directory-closes-finally, facts=('guard-broken:fsync-directory-closes-finally', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/writer-default-max-uses-shared-constant-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for the temporary writer default byte ceiling is the shared MAX_FILE_SIZE constant rather than an independent literal: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[writer-default-max-uses-shared-constant, facts=('guard-broken:writer-default-max-uses-shared-constant', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[writer-default-max-uses-shared-constant, facts=('guard-broken:writer-default-max-uses-shared-constant', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-files-attachments-boundary/finalize-work-offloaded-to-thread-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for final upload publication performs synchronous filesystem replacement and fsync work inside asyncio.to_thread rather than blocking the event loop: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 82,
+      "transitions_explored": 41,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend file attachment boundary  →  model89[finalize-work-offloaded-to-thread, facts=('guard-broken:finalize-work-offloaded-to-thread', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[finalize-work-offloaded-to-thread, facts=('guard-broken:finalize-work-offloaded-to-thread', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend file attachment boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/fallback-map-bounded-10k-evicts-oldest-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for development OTP fallback maps are bounded to ten thousand keys and evict oldest entries before growing further: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[fallback-map-bounded-10k-evicts-oldest, facts=('guard-broken:fallback-map-bounded-10k-evicts-oldest', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[fallback-map-bounded-10k-evicts-oldest, facts=('guard-broken:fallback-map-bounded-10k-evicts-oldest', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/provider-config-closed-set-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for email delivery configuration recognizes only cloudflare_worker resend smtp and console providers and treats every other provider as unconfigured: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[provider-config-closed-set, facts=('guard-broken:provider-config-closed-set', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[provider-config-closed-set, facts=('guard-broken:provider-config-closed-set', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/console-provider-devtest-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for the console email provider is configured only in development test testing or dev environments: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[console-provider-devtest-only, facts=('guard-broken:console-provider-devtest-only', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[console-provider-devtest-only, facts=('guard-broken:console-provider-devtest-only', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/email-nonstring-rejected-422-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for email normalization rejects a non-string input with 422 before any normalization or route logic: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[email-nonstring-rejected-422, facts=('guard-broken:email-nonstring-rejected-422', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[email-nonstring-rejected-422, facts=('guard-broken:email-nonstring-rejected-422', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/email-nfkc-strip-length-whitespace-boundary-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for email input is NFKC normalized and stripped before the five-to-two-hundred-fifty-four length and whitespace gate: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[email-nfkc-strip-length-whitespace-boundary, facts=('guard-broken:email-nfkc-strip-length-whitespace-boundary', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[email-nfkc-strip-length-whitespace-boundary, facts=('guard-broken:email-nfkc-strip-length-whitespace-boundary', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/email-single-at-required-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for email validation requires exactly one at-sign separating local and domain parts: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[email-single-at-required, facts=('guard-broken:email-single-at-required', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[email-single-at-required, facts=('guard-broken:email-single-at-required', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/email-local-shape-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for email local parts reject empty overlong dot edged consecutive-dot and outside-whitelist shapes: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[email-local-shape-closed, facts=('guard-broken:email-local-shape-closed', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[email-local-shape-closed, facts=('guard-broken:email-local-shape-closed', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/email-domain-label-and-tld-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for email domains require dotted valid DNS labels and a two-character alphabetic or punycode TLD: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[email-domain-label-and-tld-closed, facts=('guard-broken:email-domain-label-and-tld-closed', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[email-domain-label-and-tld-closed, facts=('guard-broken:email-domain-label-and-tld-closed', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/email-normalized-lowercase-returned-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for the normalized email identity returned for storage and rate limiting is the cleaned lowercase form: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[email-normalized-lowercase-returned, facts=('guard-broken:email-normalized-lowercase-returned', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[email-normalized-lowercase-returned, facts=('guard-broken:email-normalized-lowercase-returned', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/otp-cooldown-min-one-second-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for OTP resend cooldowns are coerced to at least one second before Redis or fallback reservation: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[otp-cooldown-min-one-second, facts=('guard-broken:otp-cooldown-min-one-second', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[otp-cooldown-min-one-second, facts=('guard-broken:otp-cooldown-min-one-second', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/otp-cooldown-redis-nx-reserve-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for Redis OTP cooldown reservation uses expiring SET NX so concurrent send attempts cannot both reserve the window: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[otp-cooldown-redis-nx-reserve, facts=('guard-broken:otp-cooldown-redis-nx-reserve', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[otp-cooldown-redis-nx-reserve, facts=('guard-broken:otp-cooldown-redis-nx-reserve', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/otp-shared-unavailable-503-retry-after-five-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for when shared OTP storage is required but unavailable the error is a bounded 503 with Retry-After five seconds: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[otp-shared-unavailable-503-retry-after-five, facts=('guard-broken:otp-shared-unavailable-503-retry-after-five', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[otp-shared-unavailable-503-retry-after-five, facts=('guard-broken:otp-shared-unavailable-503-retry-after-five', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/otp-redis-breaker-cooloff-sixty-seconds-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for OTP Redis failure trips a sixty-second open circuit before shared clients are retried: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[otp-redis-breaker-cooloff-sixty-seconds, facts=('guard-broken:otp-redis-breaker-cooloff-sixty-seconds', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[otp-redis-breaker-cooloff-sixty-seconds, facts=('guard-broken:otp-redis-breaker-cooloff-sixty-seconds', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/otp-issue-ttl-min-sixty-seconds-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for OTP storage TTL is coerced to at least sixty seconds independent of lower configuration text: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[otp-issue-ttl-min-sixty-seconds, facts=('guard-broken:otp-issue-ttl-min-sixty-seconds', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[otp-issue-ttl-min-sixty-seconds, facts=('guard-broken:otp-issue-ttl-min-sixty-seconds', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/otp-code-random-six-digit-zero-padded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for OTP codes are zero-padded six-digit values drawn with secrets.randbelow from the one-million code space: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[otp-code-random-six-digit-zero-padded, facts=('guard-broken:otp-code-random-six-digit-zero-padded', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[otp-code-random-six-digit-zero-padded, facts=('guard-broken:otp-code-random-six-digit-zero-padded', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/otp-redis-transaction-replace-expire-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for Redis OTP issuance uses one transaction to delete the old key write digest and zero attempts then apply the TTL: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[otp-redis-transaction-replace-expire, facts=('guard-broken:otp-redis-transaction-replace-expire', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[otp-redis-transaction-replace-expire, facts=('guard-broken:otp-redis-transaction-replace-expire', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/otp-fallback-stores-monotonic-expiry-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for the development OTP fallback stores zero attempts with a monotonic expiry timestamp beside the digest: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[otp-fallback-stores-monotonic-expiry, facts=('guard-broken:otp-fallback-stores-monotonic-expiry', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[otp-fallback-stores-monotonic-expiry, facts=('guard-broken:otp-fallback-stores-monotonic-expiry', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/otp-revoke-shared-and-fallback-both-keys-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for OTP revocation after delivery failure removes both code and cooldown keys from shared storage and both fallback maps: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[otp-revoke-shared-and-fallback-both-keys, facts=('guard-broken:otp-revoke-shared-and-fallback-both-keys', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[otp-revoke-shared-and-fallback-both-keys, facts=('guard-broken:otp-revoke-shared-and-fallback-both-keys', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/otp-verify-strips-before-shape-and-digest-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for OTP verification strips surrounding whitespace then enforces exact shape before digest calculation: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[otp-verify-strips-before-shape-and-digest, facts=('guard-broken:otp-verify-strips-before-shape-and-digest', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[otp-verify-strips-before-shape-and-digest, facts=('guard-broken:otp-verify-strips-before-shape-and-digest', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/otp-redis-result-errors-distinct-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for Redis OTP missing lockout and mismatch results map to distinct stable error details rather than one reusable success path: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[otp-redis-result-errors-distinct, facts=('guard-broken:otp-redis-result-errors-distinct', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[otp-redis-result-errors-distinct, facts=('guard-broken:otp-redis-result-errors-distinct', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/otp-fallback-expired-pops-before-error-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for an expired fallback OTP is removed before the expired-or-missing error is returned: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[otp-fallback-expired-pops-before-error, facts=('guard-broken:otp-fallback-expired-pops-before-error', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[otp-fallback-expired-pops-before-error, facts=('guard-broken:otp-fallback-expired-pops-before-error', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/otp-fallback-mismatch-preserves-expiry-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for a fallback OTP mismatch increments attempts while preserving the original expiry until the maximum-attempt deletion boundary: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[otp-fallback-mismatch-preserves-expiry, facts=('guard-broken:otp-fallback-mismatch-preserves-expiry', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[otp-fallback-mismatch-preserves-expiry, facts=('guard-broken:otp-fallback-mismatch-preserves-expiry', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/otp-email-html-escapes-code-action-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for verification email HTML escapes both the OTP code and action label before interpolation: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[otp-email-html-escapes-code-action, facts=('guard-broken:otp-email-html-escapes-code-action', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[otp-email-html-escapes-code-action, facts=('guard-broken:otp-email-html-escapes-code-action', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/provider-http-timeout-eight-no-env-proxy-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for cloud email provider HTTP clients use an eight second timeout and disable environment proxy inheritance: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[provider-http-timeout-eight-no-env-proxy, facts=('guard-broken:provider-http-timeout-eight-no-env-proxy', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[provider-http-timeout-eight-no-env-proxy, facts=('guard-broken:provider-http-timeout-eight-no-env-proxy', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/auth-response-include-email-bearer-token-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for successful auth responses include the email-bearing user projection a bearer token type and a freshly supplied or created access token: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[auth-response-include-email-bearer-token, facts=('guard-broken:auth-response-include-email-bearer-token', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[auth-response-include-email-bearer-token, facts=('guard-broken:auth-response-include-email-bearer-token', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/send-code-response-uniform-metadata-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for email send-code responses return only sent expiry and cooldown metadata for both known and unknown login addresses: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[send-code-response-uniform-metadata-only, facts=('guard-broken:send-code-response-uniform-metadata-only', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[send-code-response-uniform-metadata-only, facts=('guard-broken:send-code-response-uniform-metadata-only', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/register-otp-key-normalized-recipient-cleaned-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for register OTP issuance keys the digest by normalized email while delivery uses the cleaned recipient address: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[register-otp-key-normalized-recipient-cleaned, facts=('guard-broken:register-otp-key-normalized-recipient-cleaned', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[register-otp-key-normalized-recipient-cleaned, facts=('guard-broken:register-otp-key-normalized-recipient-cleaned', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/login-send-failure-revokes-otp-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for a failed login email delivery revokes the just-issued login OTP before rethrowing just like the register path: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[login-send-failure-revokes-otp, facts=('guard-broken:login-send-failure-revokes-otp', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[login-send-failure-revokes-otp, facts=('guard-broken:login-send-failure-revokes-otp', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/email-login-inactive-stable-401-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for an inactive email-login account converges to the stable inactive-account 401 after OTP consumption and user-type validation: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[email-login-inactive-stable-401, facts=('guard-broken:email-login-inactive-stable-401', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[email-login-inactive-stable-401, facts=('guard-broken:email-login-inactive-stable-401', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/email-login-verified-at-backfilled-on-success-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for successful email login backfills a missing email_verified_at timestamp in the same committed session update: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[email-login-verified-at-backfilled-on-success, facts=('guard-broken:email-login-verified-at-backfilled-on-success', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[email-login-verified-at-backfilled-on-success, facts=('guard-broken:email-login-verified-at-backfilled-on-success', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/console-outbox-cap100-oldest-trimmed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for the development console email outbox is capped at one hundred entries and trims oldest entries before returning success: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[console-outbox-cap100-oldest-trimmed, facts=('guard-broken:console-outbox-cap100-oldest-trimmed', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[console-outbox-cap100-oldest-trimmed, facts=('guard-broken:console-outbox-cap100-oldest-trimmed', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/providers-email-google-flags-derived-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for the providers endpoint derives email and Google availability from stripped configuration rather than always advertising both methods: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[providers-email-google-flags-derived, facts=('guard-broken:providers-email-google-flags-derived', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[providers-email-google-flags-derived, facts=('guard-broken:providers-email-google-flags-derived', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/change-password-extra-fields-forbidden-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for password change request bodies forbid unexpected fields at the schema boundary: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[change-password-extra-fields-forbidden, facts=('guard-broken:change-password-extra-fields-forbidden', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[change-password-extra-fields-forbidden, facts=('guard-broken:change-password-extra-fields-forbidden', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/token-b64url-no-padding-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for access-token base64url serialization strips padding so tokens have one canonical wire form: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[token-b64url-no-padding, facts=('guard-broken:token-b64url-no-padding', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[token-b64url-no-padding, facts=('guard-broken:token-b64url-no-padding', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/token-unb64-restores-padding-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for access-token decoding restores only the padding required by the base64url length before decoding: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[token-unb64-restores-padding, facts=('guard-broken:token-unb64-restores-padding', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[token-unb64-restores-padding, facts=('guard-broken:token-unb64-restores-padding', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/token-compact-json-hmac-sha256-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for access-token signatures cover the compact JSON body with the configured auth secret using HMAC-SHA256: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[token-compact-json-hmac-sha256, facts=('guard-broken:token-compact-json-hmac-sha256', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[token-compact-json-hmac-sha256, facts=('guard-broken:token-compact-json-hmac-sha256', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/token-decode-all-failures-converge-401-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for bad token shape signature decoding expiry missing claims or session validation all converge to the stable 401 Invalid token response: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[token-decode-all-failures-converge-401, facts=('guard-broken:token-decode-all-failures-converge-401', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[token-decode-all-failures-converge-401, facts=('guard-broken:token-decode-all-failures-converge-401', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/agent-token-default-seven-days-when-unconfigured-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for agent access tokens default to seven days only when no agent or base token TTL was explicitly configured: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[agent-token-default-seven-days-when-unconfigured, facts=('guard-broken:agent-token-default-seven-days-when-unconfigured', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[agent-token-default-seven-days-when-unconfigured, facts=('guard-broken:agent-token-default-seven-days-when-unconfigured', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-backend-auth-session-boundary/revoked-session-ids-deduped-before-lookup-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for bulk session revocation checks deduplicate nonempty session ids before issuing Redis or fallback lookups: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 backend auth session boundary  →  model89[revoked-session-ids-deduped-before-lookup, facts=('guard-broken:revoked-session-ids-deduped-before-lookup', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[revoked-session-ids-deduped-before-lookup, facts=('guard-broken:revoked-session-ids-deduped-before-lookup', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 backend auth session boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/restart-default-base-one-second-cap-thirty-seconds-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for stream restart backoff uses an exact one-second default base and thirty-second default upper cap: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[restart-default-base-one-second-cap-thirty-seconds, facts=('guard-broken:restart-default-base-one-second-cap-thirty-seconds', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[restart-default-base-one-second-cap-thirty-seconds, facts=('guard-broken:restart-default-base-one-second-cap-thirty-seconds', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/restart-jitter-band-half-to-under-full-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for stream restart jitter multiplies the capped exponential delay by at least one half and strictly less than one whole interval: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[restart-jitter-band-half-to-under-full, facts=('guard-broken:restart-jitter-band-half-to-under-full', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[restart-jitter-band-half-to-under-full, facts=('guard-broken:restart-jitter-band-half-to-under-full', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/restart-stable-reset-timer-unrefed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for the stable-reset timer is unrefed so successful stream supervision cannot keep the member process alive by itself: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[restart-stable-reset-timer-unrefed, facts=('guard-broken:restart-stable-reset-timer-unrefed', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[restart-stable-reset-timer-unrefed, facts=('guard-broken:restart-stable-reset-timer-unrefed', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/restart-attempt-increments-before-stop-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for every restart attempt increments the failure count before stopping the old stream so even stop failures deepen backoff: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[restart-attempt-increments-before-stop, facts=('guard-broken:restart-attempt-increments-before-stop', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[restart-attempt-increments-before-stop, facts=('guard-broken:restart-attempt-increments-before-stop', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/restart-instart-false-in-finally-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for the inStart state is cleared in a finally path whether stream start resolves rejects or throws: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[restart-instart-false-in-finally, facts=('guard-broken:restart-instart-false-in-finally', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[restart-instart-false-in-finally, facts=('guard-broken:restart-instart-false-in-finally', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/restart-current-promise-cleared-finally-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for the current restart promise is cleared in finally after the serial run settles allowing a later error to start a new flight: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[restart-current-promise-cleared-finally, facts=('guard-broken:restart-current-promise-cleared-finally', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[restart-current-promise-cleared-finally, facts=('guard-broken:restart-current-promise-cleared-finally', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/restart-note-error-stopped-noop-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for a stream error arriving after local or lease shutdown returns an already resolved no-op instead of entering the restart state machine: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[restart-note-error-stopped-noop, facts=('guard-broken:restart-note-error-stopped-noop', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[restart-note-error-stopped-noop, facts=('guard-broken:restart-note-error-stopped-noop', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/restart-onstarted-exception-contained-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for an exception thrown by the successful-start observer is contained and cannot turn the completed restart into an unhandled rejection: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[restart-onstarted-exception-contained, facts=('guard-broken:restart-onstarted-exception-contained', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[restart-onstarted-exception-contained, facts=('guard-broken:restart-onstarted-exception-contained', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/lease-unmanaged-seat-uses-lifetime-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for an unmanaged member seat uses the lifetime signal directly rather than a synthetic always-live poller lease: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[lease-unmanaged-seat-uses-lifetime, facts=('guard-broken:lease-unmanaged-seat-uses-lifetime', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[lease-unmanaged-seat-uses-lifetime, facts=('guard-broken:lease-unmanaged-seat-uses-lifetime', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/lease-fetch-no-caller-signal-uses-operation-signal-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for guarded connector fetch uses the operation lease signal directly when the caller did not provide one: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[lease-fetch-no-caller-signal-uses-operation-signal, facts=('guard-broken:lease-fetch-no-caller-signal-uses-operation-signal', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[lease-fetch-no-caller-signal-uses-operation-signal, facts=('guard-broken:lease-fetch-no-caller-signal-uses-operation-signal', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/shutdown-closeallconnections-after-close-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for member shutdown closes the console server and then closes all keep-alive connections before waiting on agent and connector cleanup: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[shutdown-closeallconnections-after-close, facts=('guard-broken:shutdown-closeallconnections-after-close', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[shutdown-closeallconnections-after-close, facts=('guard-broken:shutdown-closeallconnections-after-close', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/shutdown-begin-cleanup-captures-sync-throw-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for every shutdown cleanup branch starts through Promise.resolve().then so synchronous throws become allSettled rejections rather than escaping the cleanup fanout: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[shutdown-begin-cleanup-captures-sync-throw, facts=('guard-broken:shutdown-begin-cleanup-captures-sync-throw', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[shutdown-begin-cleanup-captures-sync-throw, facts=('guard-broken:shutdown-begin-cleanup-captures-sync-throw', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/shutdown-invalid-configured-timeout-fallback-five-seconds-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for missing nonfinite or nonpositive configured shutdown timeouts fall back to the exact five-second default: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[shutdown-invalid-configured-timeout-fallback-five-seconds, facts=('guard-broken:shutdown-invalid-configured-timeout-fallback-five-seconds', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[shutdown-invalid-configured-timeout-fallback-five-seconds, facts=('guard-broken:shutdown-invalid-configured-timeout-fallback-five-seconds', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/shutdown-disconnect-after-bounded-wait-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for the parent IPC disconnect happens only after the bounded allSettled cleanup wait has finished: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[shutdown-disconnect-after-bounded-wait, facts=('guard-broken:shutdown-disconnect-after-bounded-wait', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[shutdown-disconnect-after-bounded-wait, facts=('guard-broken:shutdown-disconnect-after-bounded-wait', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/managed-online-requires-connected-active-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for the online lease state reconciles consent and refreshes triggers only when the runtime is both connected and in active mode: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[managed-online-requires-connected-active, facts=('guard-broken:managed-online-requires-connected-active', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[managed-online-requires-connected-active, facts=('guard-broken:managed-online-requires-connected-active', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/managed-nononline-stops-triggers-and-idles-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for every non-online lease state stops trigger execution and emits idle rather than carrying stale work forward: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[managed-nononline-stops-triggers-and-idles, facts=('guard-broken:managed-nononline-stops-triggers-and-idles', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[managed-nononline-stops-triggers-and-idles, facts=('guard-broken:managed-nononline-stops-triggers-and-idles', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/managed-removal-exits-after-shutdown-cleanup-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for managed seat removal reaches process exit only after the shared shutdown path and any confirmed credential cleanup have completed: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[managed-removal-exits-after-shutdown-cleanup, facts=('guard-broken:managed-removal-exits-after-shutdown-cleanup', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[managed-removal-exits-after-shutdown-cleanup, facts=('guard-broken:managed-removal-exits-after-shutdown-cleanup', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/startup-poller-check-before-agent-start-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for member startup performs the first lease poll check and re-tests stopping before starting the XMTP agent: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[startup-poller-check-before-agent-start, facts=('guard-broken:startup-poller-check-before-agent-start', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[startup-poller-check-before-agent-start, facts=('guard-broken:startup-poller-check-before-agent-start', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/hub-config-requires-url-room-token-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for Hub-backed room connection is enabled only when base URL room id and token are all configured together: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[hub-config-requires-url-room-token, facts=('guard-broken:hub-config-requires-url-room-token', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[hub-config-requires-url-room-token, facts=('guard-broken:hub-config-requires-url-room-token', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/hub-group-fetched-only-without-env-group-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for the Hub group id is fetched only when no explicit XMTP group id is already configured: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[hub-group-fetched-only-without-env-group, facts=('guard-broken:hub-group-fetched-only-without-env-group', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[hub-group-fetched-only-without-env-group, facts=('guard-broken:hub-group-fetched-only-without-env-group', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/initial-peer-refresh-awaited-before-timer-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for the first seat peer roster refresh completes before the recurring peer timer is installed: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[initial-peer-refresh-awaited-before-timer, facts=('guard-broken:initial-peer-refresh-awaited-before-timer', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[initial-peer-refresh-awaited-before-timer, facts=('guard-broken:initial-peer-refresh-awaited-before-timer', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/peer-roster-address-lowercase-shape-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for seat peer roster entries must lower-case to exact forty-hex-character 0x Ethereum-style addresses: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[peer-roster-address-lowercase-shape-exact, facts=('guard-broken:peer-roster-address-lowercase-shape-exact', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[peer-roster-address-lowercase-shape-exact, facts=('guard-broken:peer-roster-address-lowercase-shape-exact', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/peer-roster-display-name-codepoints-capped-128-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for seat peer display names are capped to one hundred twenty-eight Unicode code points before roster use: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[peer-roster-display-name-codepoints-capped-128, facts=('guard-broken:peer-roster-display-name-codepoints-capped-128', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[peer-roster-display-name-codepoints-capped-128, facts=('guard-broken:peer-roster-display-name-codepoints-capped-128', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/peer-roster-self-excluded-from-address-set-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for the member own address is excluded from the peer address set while validated peer names remain available: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[peer-roster-self-excluded-from-address-set, facts=('guard-broken:peer-roster-self-excluded-from-address-set', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[peer-roster-self-excluded-from-address-set, facts=('guard-broken:peer-roster-self-excluded-from-address-set', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/peer-roster-empty-display-names-omitted-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for blank or whitespace-only seat display names do not enter the user-facing display-name list: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[peer-roster-empty-display-names-omitted, facts=('guard-broken:peer-roster-empty-display-names-omitted', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[peer-roster-empty-display-names-omitted, facts=('guard-broken:peer-roster-empty-display-names-omitted', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/peer-roster-replacement-clear-then-refill-both-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for seat peer roster replacement clears then synchronously refills both the address set and name map from the already validated roster: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[peer-roster-replacement-clear-then-refill-both, facts=('guard-broken:peer-roster-replacement-clear-then-refill-both', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[peer-roster-replacement-clear-then-refill-both, facts=('guard-broken:peer-roster-replacement-clear-then-refill-both', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/managed-seat-ignores-static-env-peers-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for a managed seat does not use static XMTP peer addresses when building its group plan because Hub roster data owns membership: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[managed-seat-ignores-static-env-peers, facts=('guard-broken:managed-seat-ignores-static-env-peers', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[managed-seat-ignores-static-env-peers, facts=('guard-broken:managed-seat-ignores-static-env-peers', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/journal-id-sha256-context-truncated-24-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for the room inbox journal id is a truncated SHA256 digest of self address XMTP environment and active group context: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[journal-id-sha256-context-truncated-24, facts=('guard-broken:journal-id-sha256-context-truncated-24', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[journal-id-sha256-context-truncated-24, facts=('guard-broken:journal-id-sha256-context-truncated-24', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/joined-room-id-prefers-hub-room-id-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for joined room objects prefer the Hub room id over the XMTP conversation id so connector and inbox authorization remain room-scoped: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[joined-room-id-prefers-hub-room-id, facts=('guard-broken:joined-room-id-prefers-hub-room-id', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[joined-room-id-prefers-hub-room-id, facts=('guard-broken:joined-room-id-prefers-hub-room-id', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/mcp-created-only-with-capability-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for the local MCP connector surface is created only when the member capability set contains mcp: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[mcp-created-only-with-capability, facts=('guard-broken:mcp-created-only-with-capability', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[mcp-created-only-with-capability, facts=('guard-broken:mcp-created-only-with-capability', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/google-credential-selects-google-calendar-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for presence of the Google credential file selects the Google Calendar connector for the runtime connector list: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[google-credential-selects-google-calendar, facts=('guard-broken:google-credential-selects-google-calendar', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[google-credential-selects-google-calendar, facts=('guard-broken:google-credential-selects-google-calendar', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/missing-google-credential-falls-back-local-calendar-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for absence of the Google credential file falls back to the local calendar connector rather than silently disabling calendar reads: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[missing-google-credential-falls-back-local-calendar, facts=('guard-broken:missing-google-credential-falls-back-local-calendar', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[missing-google-credential-falls-back-local-calendar, facts=('guard-broken:missing-google-credential-falls-back-local-calendar', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/gmail-credential-adds-receipt-connector-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for presence of the Gmail credential file adds the Gmail receipt connector using guarded lease-aware fetch: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[gmail-credential-adds-receipt-connector, facts=('guard-broken:gmail-credential-adds-receipt-connector', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[gmail-credential-adds-receipt-connector, facts=('guard-broken:gmail-credential-adds-receipt-connector', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/gmail-credential-adds-send-connector-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for presence of the Gmail credential file also adds the Gmail send connector using the same guarded credential boundary: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[gmail-credential-adds-send-connector, facts=('guard-broken:gmail-credential-adds-send-connector', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[gmail-credential-adds-send-connector, facts=('guard-broken:gmail-credential-adds-send-connector', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/account-credential-path-resolved-before-connector-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for account-specific connectors resolve their credential path inside the credential directory before any connector is constructed: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[account-credential-path-resolved-before-connector, facts=('guard-broken:account-credential-path-resolved-before-connector', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[account-credential-path-resolved-before-connector, facts=('guard-broken:account-credential-path-resolved-before-connector', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/invalid-account-credential-path-skips-connector-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for an invalid account credential path throws inside the guard and skips that account connector rather than falling back to another credential file: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[invalid-account-credential-path-skips-connector, facts=('guard-broken:invalid-account-credential-path-skips-connector', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[invalid-account-credential-path-skips-connector, facts=('guard-broken:invalid-account-credential-path-skips-connector', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/account-gmail-connectors-bind-exact-account-id-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for account-qualified Gmail receipt and send connectors both receive the exact account id being routed: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[account-gmail-connectors-bind-exact-account-id, facts=('guard-broken:account-gmail-connectors-bind-exact-account-id', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[account-gmail-connectors-bind-exact-account-id, facts=('guard-broken:account-gmail-connectors-bind-exact-account-id', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave152a-member-runtime-supervisor-boundary/account-google-calendar-binds-exact-account-id-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: W152A model89 boundary for account-qualified Google Calendar connectors receive the exact account id being routed: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 152A model89 member runtime supervisor boundary  →  model89[account-google-calendar-binds-exact-account-id, facts=('guard-broken:account-google-calendar-binds-exact-account-id', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: model89[account-google-calendar-binds-exact-account-id, facts=('guard-broken:account-google-calendar-binds-exact-account-id', 'risk:boundary-broken'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 152A model89 member runtime supervisor boundary"
       ],
       "expected": "counterexample"
     }
