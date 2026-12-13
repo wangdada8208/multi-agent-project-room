@@ -4,7 +4,7 @@ from __future__ import annotations
 import hmac
 
 from fastapi import HTTPException
-from sqlalchemy import case, or_, select, update
+from sqlalchemy import and_, case, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -373,27 +373,42 @@ async def heartbeat(db: AsyncSession, helper: HelperDevice, req: HeartbeatReques
     seats_to_stop would trigger local cleanup. rooms carries the owner's room
     metadata versions so workers can re-pull settings_json on change.
     """
-    revoked = select(AgentSeat.id, AgentSeat.removed_at).where(
-        AgentSeat.helper_id == helper.id,
-        AgentSeat.removed_at.is_not(None),
-    )
     since = req.since_revocation_ts
+    removed_relevant = AgentSeat.removed_at.is_not(None)
     if since is not None:
         # Include revoked seats still reported by the client, including writes
         # that acquired an earlier timestamp but committed after the last heartbeat.
-        revoked = revoked.where(or_(
-            AgentSeat.removed_at > since,
-            AgentSeat.id.in_([seat.seat_id for seat in req.seats]),
+        removed_relevant = and_(
+            removed_relevant,
+            or_(
+                AgentSeat.removed_at > since,
+                AgentSeat.id.in_([seat.seat_id for seat in req.seats]),
+            ),
+        )
+    lifecycle_predicates = [removed_relevant]
+    if helper.revoked_at is None:
+        lifecycle_predicates.append(and_(
+            AgentSeat.paused_at.isnot(None),
+            AgentSeat.removed_at.is_(None),
         ))
-    rows = (await db.execute(revoked.order_by(AgentSeat.id))).all()
+    lifecycle_rows = (await db.execute(
+        select(AgentSeat.id, AgentSeat.removed_at, AgentSeat.paused_at)
+        .where(
+            AgentSeat.helper_id == helper.id,
+            or_(*lifecycle_predicates),
+        )
+        .order_by(AgentSeat.id)
+    )).all()
+    rows = [(seat_id, removed_at) for seat_id, removed_at, _paused_at in lifecycle_rows
+            if removed_at is not None]
     dates = [as_utc(removed_at) for _, removed_at in rows]
     if since is not None:
         dates.append(as_utc(since))
     cursor = max(dates, default=None)
-    paused = [] if helper.revoked_at is not None else (await db.execute(select(AgentSeat.id).where(
-        AgentSeat.helper_id == helper.id,
-        AgentSeat.paused_at.isnot(None),
-        AgentSeat.removed_at.is_(None)).order_by(AgentSeat.id))).scalars().all()
+    paused = [] if helper.revoked_at is not None else [
+        seat_id for seat_id, removed_at, paused_at in lifecycle_rows
+        if removed_at is None and paused_at is not None
+    ]
     room_query = (
         select(Room.id, Room.settings_version, Room.settings_json)
         .join(RoomPermission, (RoomPermission.room_id == Room.id)
