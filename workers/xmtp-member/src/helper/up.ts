@@ -169,33 +169,6 @@ export async function readRoomSettingsVersion(file: string): Promise<number> {
   return -1;
 }
 
-/**
- * helper 启动时恢复席位进程。显式暂停（pausedAt 非空）的席位保持停止：
- * 「暂停」语义是保留数据但进程不跑，重启机器或 helper 也不应把它拉起来。
- */
-export async function restoreSeats(
-  store: SeatStore,
-  supervisor: SeatSupervisor,
-  log: (msg: string) => void = (m) => console.error(m)
-): Promise<void> {
-  for (const seat of await store.list()) {
-    if (seat.pausedAt) {
-      log(`[helper] seat ${seat.seatId} is paused; leaving stopped`);
-      continue;
-    }
-    try {
-      await supervisor.start(seat.seatId);
-    } catch (err) {
-      // 单个席位起不来不阻塞其余席位；状态在 views() 里如实可见。
-      log(`[helper] seat ${seat.seatId} failed to start: ${scrubSecrets(messageOf(err), [
-        seat.agentToken,
-        seat.xmtpWalletKey,
-        seat.xmtpDbEncryptionKey,
-      ])}`);
-    }
-  }
-}
-
 function normalizeHubOrigin(raw: string, reason = "invalid_hub_origin"): string {
   const trimmed = raw.trim();
   if (!/^https?:\/\/[^\/?#\s]+\/?$/i.test(trimmed)) throw new Error(reason);
@@ -250,6 +223,40 @@ async function readJsonSecure(file: string, maxBytes = HELPER_JSON_MAX_BYTES): P
     return JSON.parse(text);
   } catch {
     throw new Error("helper_config_malformed");
+  }
+}
+
+/**
+ * helper 启动时恢复席位进程。显式暂停（pausedAt 非空）的席位保持停止：
+ * 「暂停」语义是保留数据但进程不跑，重启机器或 helper 也不应把它拉起来。
+ */
+export async function restoreSeats(
+  store: SeatStore,
+  supervisor: SeatSupervisor,
+  log: (msg: string) => void = (m) => console.error(m)
+): Promise<void> {
+  let seats: SeatRecord[];
+  try {
+    seats = await store.list();
+  } catch {
+    log("[helper] seat records are unreadable; leaving seats stopped");
+    return;
+  }
+  for (const seat of seats) {
+    if (seat.pausedAt) {
+      log(`[helper] seat ${seat.seatId} is paused; leaving stopped`);
+      continue;
+    }
+    try {
+      await supervisor.start(seat.seatId);
+    } catch (err) {
+      // 单个席位起不来不阻塞其余席位；状态在 views() 里如实可见。
+      log(`[helper] seat ${seat.seatId} failed to start: ${scrubSecrets(messageOf(err), [
+        seat.agentToken,
+        seat.xmtpWalletKey,
+        seat.xmtpDbEncryptionKey,
+      ])}`);
+    }
   }
 }
 
@@ -792,7 +799,10 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     console.warn("[helper] device pairing revoked; pair this device again");
     deviceLease.suspend("revoked");
     await supervisor.stopAll();
-    for (const seat of await store.list()) await serializedSeatLifecycle(() => removeSeatFully(seat.seatId));
+    const storedSeats = await store.list()
+      .then((seats) => seats.map((seat) => seat.seatId))
+      .catch(() => storedSeatIds(rootDir));
+    for (const seatId of storedSeats) await serializedSeatLifecycle(() => removeSeatFully(seatId));
     if (hub !== client || !config) return;
     await writeConfig({ ...config, helperId: "", helperToken: "" });
     hub = null;
@@ -811,7 +821,8 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
         storeListFailed = true;
         return [];
       });
-      const [agentList, views, records] = await Promise.all([agents(), supervisor.views(), recordsPromise]);
+      const viewsPromise = supervisor.views().catch(() => []);
+      const [agentList, views, records] = await Promise.all([agents(), viewsPromise, recordsPromise]);
       const settingsVersions: Record<string, number> = Object.create(null);
       const previous = heartbeatProtocol?.client === client ? heartbeatProtocol : undefined;
       if (previous?.mode === "incremental") {

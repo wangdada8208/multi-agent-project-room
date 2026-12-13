@@ -4,7 +4,7 @@ import { chmod, mkdir, readFile, stat, utimes, writeFile } from "node:fs/promise
 import path from "node:path";
 import test from "node:test";
 import * as fc from "fast-check";
-import { createHelperRuntime } from "../helper/up.ts";
+import { createHelperRuntime, restoreSeats } from "../helper/up.ts";
 import { createHubClient, type HubClient } from "../helper/hubClient.ts";
 import { createSeatStore, type SeatSupervisor } from "../helper/seats.ts";
 import type { DetectDeps } from "../helper/knownAgents.ts";
@@ -64,12 +64,15 @@ async function writePairedConfig(rootDir: string): Promise<void> {
   await chmod(file, 0o600);
 }
 
-function passiveSupervisor(): SeatSupervisor {
+function passiveSupervisor(viewDependency?: () => Promise<unknown>): SeatSupervisor {
   return {
     async start() {},
     async stop() {},
     async stopAll() {},
-    async views() { return []; },
+    async views() {
+      await viewDependency?.();
+      return [];
+    },
   };
 }
 
@@ -85,6 +88,22 @@ function fakeHub(heartbeat: HubClient["heartbeat"]): HubClient {
     async reportActivity() { return { accepted: 0, duplicates: 0 }; },
     async reportCheckpoints() { return { accepted: 0, duplicates: 0 }; },
   };
+}
+
+type CorruptSeatStateMutation = "consent_json" | "consent_shape" | "seat_record";
+
+async function corruptSeatState(rootDir: string, mutation: CorruptSeatStateMutation, noise: string): Promise<string> {
+  const seatDir = path.join(rootDir, "seats", "seat-1");
+  const stateDir = path.join(seatDir, "state");
+  await mkdir(stateDir, { recursive: true, mode: 0o700 });
+  await chmod(stateDir, 0o700);
+  if (mutation === "seat_record") {
+    await writeFile(path.join(seatDir, "seat.json"), `{${noise}`, { encoding: "utf8", mode: 0o600 });
+  } else {
+    const corrupt = mutation === "consent_json" ? `{${noise}` : JSON.stringify({ not: "an-array" });
+    await writeFile(path.join(stateDir, "consents.json"), corrupt, { encoding: "utf8", mode: 0o600 });
+  }
+  return seatDir;
 }
 
 function attachmentFrame(createdAt: string): string {
@@ -254,21 +273,12 @@ test("wave156d property: corrupt local seat or consent state cannot block revoca
           await writePairedConfig(rootDir);
           const store = createSeatStore(rootDir);
           await store.save(seatFixture("seat-1"));
-          const seatDir = path.join(rootDir, "seats", "seat-1");
-          const stateDir = path.join(seatDir, "state");
-          await mkdir(stateDir, { recursive: true, mode: 0o700 });
-          await chmod(stateDir, 0o700);
-          if (mutation === "seat_record") {
-            await writeFile(path.join(seatDir, "seat.json"), `{${noise}`, { encoding: "utf8", mode: 0o600 });
-          } else {
-            const corrupt = mutation === "consent_json" ? `{${noise}` : JSON.stringify({ not: "an-array" });
-            await writeFile(path.join(stateDir, "consents.json"), corrupt, { encoding: "utf8", mode: 0o600 });
-          }
+          const seatDir = await corruptSeatState(rootDir, mutation, noise);
           const rt = await createHelperRuntime({
             hubOrigin: "https://hub.example",
             rootDir,
             detectDeps: EMPTY_DETECT,
-            supervisor: passiveSupervisor(),
+            supervisor: passiveSupervisor(() => store.list()),
             hubClientFactory: () => fakeHub(async (body) => {
               const seats = Array.isArray(body.seats) ? body.seats : [];
               const reported = seats.some((seat) => typeof seat === "object" && seat !== null &&
@@ -293,6 +303,61 @@ test("wave156d property: corrupt local seat or consent state cannot block revoca
       },
     ),
     { seed: SEED + 5, numRuns: 9 },
+  );
+});
+
+test("wave156d property: corrupt local state cannot block device revocation cleanup", async () => {
+  await fc.assert(
+    fc.asyncProperty(
+      fc.constantFrom("consent_json", "consent_shape", "seat_record"),
+      binaryText(1, 12),
+      async (mutation, noise) => {
+        await withTmp("mapr-wave156d-device-revocation-", async (rootDir) => {
+          await writePairedConfig(rootDir);
+          const store = createSeatStore(rootDir);
+          await store.save(seatFixture("seat-1"));
+          const seatDir = await corruptSeatState(rootDir, mutation, noise);
+          const rt = await createHelperRuntime({
+            hubOrigin: "https://hub.example",
+            rootDir,
+            detectDeps: EMPTY_DETECT,
+            supervisor: passiveSupervisor(),
+            hubClientFactory: () => fakeHub(async () => ({ revoked: true, seats_to_stop: [] })),
+          });
+          await rt.heartbeat();
+          await assert.rejects(stat(seatDir), { code: "ENOENT" }, mutation);
+          const retired = JSON.parse(await readFile(path.join(rootDir, "helper.json"), "utf8"));
+          assert.equal(retired.helperToken, "", mutation);
+          if (mutation !== "seat_record") {
+            const report = JSON.parse(await readFile(path.join(rootDir, "uncertain-seat-1.json"), "utf8"));
+            assert.equal(report[0].request_id, "consent-queue-unreadable", mutation);
+          }
+        });
+      },
+    ),
+    { seed: SEED + 11, numRuns: 9 },
+  );
+});
+
+test("wave156d property: an unreadable seat catalog leaves startup restore stopped without throwing", async () => {
+  await fc.assert(
+    fc.asyncProperty(binaryText(1, 12), async (noise) => {
+      await withTmp("mapr-wave156d-restore-corrupt-", async (rootDir) => {
+        const store = createSeatStore(rootDir);
+        await store.save(seatFixture("seat-1"));
+        await corruptSeatState(rootDir, "seat_record", noise);
+        let starts = 0;
+        const supervisor = passiveSupervisor();
+        const originalStart = supervisor.start;
+        supervisor.start = async (seatId) => {
+          starts += 1;
+          await originalStart(seatId);
+        };
+        await assert.doesNotReject(restoreSeats(store, supervisor, () => {}));
+        assert.equal(starts, 0);
+      });
+    }),
+    { seed: SEED + 12, numRuns: 6 },
   );
 });
 
