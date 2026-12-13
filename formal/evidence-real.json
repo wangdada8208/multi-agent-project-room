@@ -34700,6 +34700,888 @@
       "path": "workers/xmtp-member/src/runtime/startMember.ts",
       "meaning": "W152A model89 boundary for account-qualified Google Calendar connectors receive the exact account id being routed (workers/xmtp-member/src/runtime/startMember.ts)",
       "found": true
+    },
+    {
+      "id": "m90.backend149b.timestamp-future-skew-five-minutes",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/core/timestamps.py",
+      "meaning": "W153A model90 boundary for client timestamp future skew is exactly five minutes (backend/app/core/timestamps.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.timestamp-aware-required",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/core/timestamps.py",
+      "meaning": "W153A model90 boundary for client timestamps without timezone or UTC offset are rejected before conversion (backend/app/core/timestamps.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.timestamp-utc-conversion-before-range-check",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/core/timestamps.py",
+      "meaning": "W153A model90 boundary for client timestamps are converted to UTC before the future ordering check (backend/app/core/timestamps.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.timestamp-overflow-fails-closed",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/core/timestamps.py",
+      "meaning": "W153A model90 boundary for overflow or invalid UTC conversion is fail closed as unsupported datetime range (backend/app/core/timestamps.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.timestamp-reference-aware-utc-now",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/core/timestamps.py",
+      "meaning": "W153A model90 boundary for the default comparison reference is the current aware UTC time (backend/app/core/timestamps.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.timestamp-far-future-rejected",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/core/timestamps.py",
+      "meaning": "W153A model90 boundary for timestamps beyond reference plus skew are rejected as too far future (backend/app/core/timestamps.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.timestamp-original-value-returned",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/core/timestamps.py",
+      "meaning": "W153A model90 boundary for validated client timestamps return the original input value unchanged (backend/app/core/timestamps.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.visible-blank-chars-space-normalized",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "W153A model90 boundary for visually blank characters are replaced with spaces before visibility normalization (backend/app/core/text.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.visible-meaningful-joiners-preserved",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "W153A model90 boundary for meaningful joiners survive printable text normalization (backend/app/core/text.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.visible-whitespace-collapsed-single-line",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "W153A model90 boundary for whitespace is collapsed and stripped so visible names are single-line (backend/app/core/text.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.visible-empty-after-normalization-none",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "W153A model90 boundary for names with no printable non-whitespace character normalize to None (backend/app/core/text.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.xmtp-group-id-ascii-fullmatch",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "W153A model90 boundary for xmtp group identifiers use the exact ASCII token shape with fullmatch (backend/app/core/text.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.activity-strict-extra-forbid",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "W153A model90 boundary for strict activity schema models forbid unexpected keys (backend/app/activity/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.activity-max-batch-exact-100",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "W153A model90 boundary for activity batches have an exact one hundred item ceiling constant (backend/app/activity/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.activity-postgres-int32-max",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "W153A model90 boundary for trust boundary integer fields use the exact Postgres signed int32 maximum (backend/app/activity/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.activity-iso-z-normalized",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "W153A model90 boundary for ISO parser normalizes terminal Z to an explicit UTC offset (backend/app/activity/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.activity-iso-malformed-fails-closed",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "W153A model90 boundary for malformed ISO timestamp input fails closed as a schema error (backend/app/activity/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.activity-iso-naive-treated-utc",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "W153A model90 boundary for naive ISO timestamps are treated as UTC before use (backend/app/activity/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.activity-control-categories-closed",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "W153A model90 boundary for activity metadata rejects Unicode Cc Cf Cs Zl and Zp control categories (backend/app/activity/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.activity-stream-seq-bounded-int32",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "W153A model90 boundary for activity stream sequence is bounded from zero to the Postgres int32 maximum (backend/app/activity/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.activity-stream-seq-strict-int",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "W153A model90 boundary for activity stream sequence requires exact int type before coercion (backend/app/activity/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.activity-created-at-naive-utc-before-validate",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "W153A model90 boundary for activity created_at naive values are UTC tagged before client timestamp validation (backend/app/activity/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.activity-metadata-control-validator-covers-fields",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "W153A model90 boundary for the activity metadata control validator covers every identifier and metadata field (backend/app/activity/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.activity-event-batch-capped",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "W153A model90 boundary for activity event batches are capped by the shared MAX_BATCH constant (backend/app/activity/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.checkpoint-version-literal-one",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "W153A model90 boundary for checkpoint version is exactly literal one (backend/app/activity/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.checkpoint-head-seq-bounded",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "W153A model90 boundary for checkpoint head sequence is bounded from zero to the Postgres int32 maximum (backend/app/activity/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.checkpoint-entry-count-bounded",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "W153A model90 boundary for checkpoint entry count is bounded from zero to the Postgres int32 maximum (backend/app/activity/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.checkpoint-strict-int-before-coercion",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "W153A model90 boundary for checkpoint integer fields require exact int type before coercion (backend/app/activity/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.checkpoint-hash-lowercase64-fullmatch",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "W153A model90 boundary for checkpoint head hash is exactly sixty-four lowercase hex chars under fullmatch (backend/app/activity/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.checkpoint-signer-address-fullmatch",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "W153A model90 boundary for checkpoint signer is exactly a 0x prefixed forty hex character address under fullmatch (backend/app/activity/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.checkpoint-signature-65byte-fullmatch",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "W153A model90 boundary for checkpoint signature is exactly a 0x prefixed one hundred thirty hex character value under fullmatch (backend/app/activity/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.checkpoint-created-at-validated-future-bound",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "W153A model90 boundary for checkpoint created_at is parsed and future bounded while returned verbatim for signature fidelity (backend/app/activity/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.helper-strict-extra-forbid",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/helper/schemas.py",
+      "meaning": "W153A model90 boundary for helper schema models forbid unexpected keys (backend/app/helper/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.helper-address-canonical-lowercase",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/helper/schemas.py",
+      "meaning": "W153A model90 boundary for helper addresses must fullmatch before being canonicalized lowercase (backend/app/helper/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.helper-agent-key-shape-closed",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/helper/schemas.py",
+      "meaning": "W153A model90 boundary for agent keys are closed to bare keys magpie keys or manual UUID-shaped keys (backend/app/helper/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.helper-agent-key-fullmatch",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/helper/schemas.py",
+      "meaning": "W153A model90 boundary for agent key validation uses fullmatch rather than prefix matching (backend/app/helper/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.helper-agent-key-max45",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/helper/schemas.py",
+      "meaning": "W153A model90 boundary for agent keys longer than forty-five characters are rejected for username fit (backend/app/helper/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.join-ticket-agent-key-validated",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/helper/schemas.py",
+      "meaning": "W153A model90 boundary for join ticket agent keys pass through the shared agent key validator (backend/app/helper/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.join-ticket-owner-address-validated",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/helper/schemas.py",
+      "meaning": "W153A model90 boundary for join ticket owner XMTP addresses pass through the shared address validator (backend/app/helper/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.heartbeat-agent-key-validated",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/helper/schemas.py",
+      "meaning": "W153A model90 boundary for heartbeat agent keys pass through the shared agent key validator (backend/app/helper/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.heartbeat-kind-token-fullmatch",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/helper/schemas.py",
+      "meaning": "W153A model90 boundary for heartbeat agent kind tokens use their closed token regex under fullmatch (backend/app/helper/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.heartbeat-version-invisible-rejected",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/helper/schemas.py",
+      "meaning": "W153A model90 boundary for heartbeat agent versions reject invisible identity characters (backend/app/helper/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.heartbeat-seat-id-shape-closed",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/helper/schemas.py",
+      "meaning": "W153A model90 boundary for heartbeat seat identifiers use the closed alphanumeric underscore hyphen shape (backend/app/helper/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.heartbeat-seat-id-fullmatch",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/helper/schemas.py",
+      "meaning": "W153A model90 boundary for heartbeat seat identifier validation uses fullmatch rather than prefix matching (backend/app/helper/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.heartbeat-agent-list-capped-32",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/helper/schemas.py",
+      "meaning": "W153A model90 boundary for heartbeat agent lists are capped at thirty-two entries (backend/app/helper/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.heartbeat-seat-list-capped-256",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/helper/schemas.py",
+      "meaning": "W153A model90 boundary for heartbeat seat lists are capped at two hundred fifty-six entries (backend/app/helper/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.heartbeat-since-aware-client-timestamp",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/helper/schemas.py",
+      "meaning": "W153A model90 boundary for heartbeat since revocation timestamps are aware datetimes checked as client timestamps (backend/app/helper/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.heartbeat-settings-version-strict-int32",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/helper/schemas.py",
+      "meaning": "W153A model90 boundary for heartbeat settings versions are strict integers bounded from minus one to int32 max (backend/app/helper/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.heartbeat-settings-version-map-capped",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/helper/schemas.py",
+      "meaning": "W153A model90 boundary for heartbeat settings version maps are capped at two hundred fifty-six rooms (backend/app/helper/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.heartbeat-settings-room-id-fullmatch",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/helper/schemas.py",
+      "meaning": "W153A model90 boundary for heartbeat settings version room ids are validated with fullmatch (backend/app/helper/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.heartbeat-duplicate-seat-ids-rejected",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/helper/schemas.py",
+      "meaning": "W153A model90 boundary for duplicate heartbeat seat ids are rejected (backend/app/helper/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.heartbeat-duplicate-agent-keys-rejected",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/helper/schemas.py",
+      "meaning": "W153A model90 boundary for duplicate heartbeat agent keys are rejected (backend/app/helper/schemas.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.room-cursor-aware-timestamp-required",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W153A model90 boundary for room cursors require aware ISO timestamps before ordering use (backend/app/api/rooms.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.room-cursor-overflow-converges-422",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W153A model90 boundary for room cursor type value and overflow failures converge to a stable 422 (backend/app/api/rooms.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.room-cursor-room-id-bounded-no-nul",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W153A model90 boundary for room cursor room ids are bounded strings without NUL injection (backend/app/api/rooms.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.invite-expires-hours-strict-int",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "W153A model90 boundary for invite expiry hours reject implicit bool float and string coercion through strict integer validation (backend/app/api/invites_support.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.invite-max-uses-strict-int",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "W153A model90 boundary for invite maximum uses reject implicit bool float and string coercion through strict integer validation (backend/app/api/invites_support.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.revocation-generation-strict-int",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "W153A model90 boundary for revocation confirmation generations reject implicit bool float and string coercion before database comparison (backend/app/api/permissions.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.checkpoint-prefix-exact",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "W153A model90 boundary for checkpoint EIP191 messages use the exact MAPR1 ledger checkpoint prefix (backend/app/activity/service.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.checkpoint-canonical-json-compact-sorted",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "W153A model90 boundary for checkpoint canonical JSON is sorted compact and UTF8 faithful (backend/app/activity/service.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.checkpoint-signer-mismatch-422",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "W153A model90 boundary for recovered signer mismatch converges to a 422 proof failure (backend/app/activity/service.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.same-head-metadata-entrycount-and-time",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "W153A model90 boundary for same ledger head metadata compares both entry count and UTC checkpoint time (backend/app/activity/service.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.same-sequence-identical-head-idempotent-duplicate",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "W153A model90 boundary for identical same-sequence checkpoint heads dedupe only after metadata comparison (backend/app/activity/service.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.same-sequence-different-hash-conflict",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "W153A model90 boundary for same-sequence checkpoints with different head hashes conflict with 409 (backend/app/activity/service.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.preloaded-state-row-update-same-batch",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "W153A model90 boundary for newly inserted checkpoint rows update preloaded same-batch state by sequence (backend/app/activity/service.py)",
+      "found": true
+    },
+    {
+      "id": "m90.backend149b.preload-one-query-room-stream-triples",
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "W153A model90 boundary for checkpoint preload uses one room-stream summary query joined to max or candidate triples (backend/app/activity/service.py)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.env-value-hard-cap-4096",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "W153A model90 boundary for engine environment values are hard capped at four thousand ninety-six characters (workers/xmtp-member/src/engines/index.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.env-control-chars-closed",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "W153A model90 boundary for engine environment values reject Unicode control and surrogate characters (workers/xmtp-member/src/engines/index.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.env-required-trimmed-through-bounded",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "W153A model90 boundary for required engine environment values are trimmed and passed through the bounded validator (workers/xmtp-member/src/engines/index.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.env-optional-trimmed-through-bounded",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "W153A model90 boundary for optional engine environment values are trimmed and passed through the bounded validator (workers/xmtp-member/src/engines/index.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.env-absolute-path-required",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "W153A model90 boundary for engine binary and sandbox path values must be absolute (workers/xmtp-member/src/engines/index.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.engine-timeout-default-two-minutes",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "W153A model90 boundary for engine timeout defaults to exactly one hundred twenty seconds (workers/xmtp-member/src/engines/index.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.engine-timeout-max-fifteen-minutes",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "W153A model90 boundary for engine timeout is capped at exactly fifteen minutes (workers/xmtp-member/src/engines/index.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.engine-timeout-strict-positive-integer",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "W153A model90 boundary for engine timeout requires a positive integer within the configured maximum (workers/xmtp-member/src/engines/index.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.legacy-http-model-credentials-paired",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "W153A model90 boundary for legacy HTTP model URL and API key must be configured together (workers/xmtp-member/src/engines/index.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.unknown-engine-kind-fails-startup",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "W153A model90 boundary for unknown engine kinds fail startup instead of silently disabling replies (workers/xmtp-member/src/engines/index.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.bwrap-dir-list-capped-32",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "W153A model90 boundary for bubblewrap directory lists are capped at thirty-two entries (workers/xmtp-member/src/engines/index.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.bwrap-dir-list-absolute-only",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "W153A model90 boundary for bubblewrap directory list entries must all be absolute paths (workers/xmtp-member/src/engines/index.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.cli-kind-bin-sandbox-absolute",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "W153A model90 boundary for CLI engine kinds require absolute binary and sandbox paths (workers/xmtp-member/src/engines/index.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.cli-output-copy-clamps-chunk",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "W153A model90 boundary for CLI output chunk copying clamps remaining room to the chunk and never negative (workers/xmtp-member/src/engines/cliEngines.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.cli-spawn-never-shell-detached",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "W153A model90 boundary for CLI child processes spawn without a shell and detached on non-Windows platforms (workers/xmtp-member/src/engines/cliEngines.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.cli-output-cap-normalized",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "W153A model90 boundary for CLI output byte caps are normalized before data handlers are attached (workers/xmtp-member/src/engines/cliEngines.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.cli-abort-sigterm-then-sigkill",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "W153A model90 boundary for CLI cancellation escalates from SIGTERM to a bounded SIGKILL timer (workers/xmtp-member/src/engines/cliEngines.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.gemini-sandbox-mkdir-private",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "W153A model90 boundary for Gemini CLI uses the configured sandbox or system temp and creates sandboxes with private permissions (workers/xmtp-member/src/engines/cliEngines.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.gemini-truncated-output-fails-closed",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "W153A model90 boundary for truncated Gemini CLI output fails closed as missing output (workers/xmtp-member/src/engines/cliEngines.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.device-label-max24-codepoints",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/helper/pairingInstall.ts",
+      "meaning": "W153A model90 boundary for device labels are capped at twenty-four Unicode code points (workers/xmtp-member/src/helper/pairingInstall.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.device-label-control-rejected",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/helper/pairingInstall.ts",
+      "meaning": "W153A model90 boundary for device labels containing control characters are rejected (workers/xmtp-member/src/helper/pairingInstall.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.artifact-default-max-512mib",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/helper/pairingInstall.ts",
+      "meaning": "W153A model90 boundary for install artifact hashing has a default five hundred twelve mebibyte ceiling (workers/xmtp-member/src/helper/pairingInstall.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.artifact-maxbytes-invalid-fallback-capped",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/helper/pairingInstall.ts",
+      "meaning": "W153A model90 boundary for invalid artifact byte limits fall back to the default and custom limits remain capped (workers/xmtp-member/src/helper/pairingInstall.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.artifact-open-readonly-nofollow",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/helper/pairingInstall.ts",
+      "meaning": "W153A model90 boundary for install artifacts open read-only with O_NOFOLLOW when the platform supports it (workers/xmtp-member/src/helper/pairingInstall.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.artifact-stat-file-nonempty-within-cap",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/helper/pairingInstall.ts",
+      "meaning": "W153A model90 boundary for artifact file stats require a nonempty regular file within the byte cap (workers/xmtp-member/src/helper/pairingInstall.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.artifact-hash-read-exact-size",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/helper/pairingInstall.ts",
+      "meaning": "W153A model90 boundary for artifact hashing requires exactly the statted size with no trailing byte (workers/xmtp-member/src/helper/pairingInstall.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.artifact-handle-closed-finally",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/helper/pairingInstall.ts",
+      "meaning": "W153A model90 boundary for artifact file handles close in a finally path (workers/xmtp-member/src/helper/pairingInstall.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.artifact-version-sort-numeric-desc",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/helper/pairingInstall.ts",
+      "meaning": "W153A model90 boundary for versioned install artifacts sort by numeric-aware descending version order (workers/xmtp-member/src/helper/pairingInstall.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.artifact-symlink-and-oversize-skipped",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/helper/pairingInstall.ts",
+      "meaning": "W153A model90 boundary for symlink and oversize install artifacts are skipped before hashing (workers/xmtp-member/src/helper/pairingInstall.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.personal-probe-error-isolated-fallback",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/personalAgents/detect.ts",
+      "meaning": "W153A model90 boundary for personal agent probe errors are isolated and converted to the probe fallback (workers/xmtp-member/src/personalAgents/detect.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.personal-binary-first-hit-stops",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/personalAgents/detect.ts",
+      "meaning": "W153A model90 boundary for personal agent binary probing keeps the first found binary and stops scanning (workers/xmtp-member/src/personalAgents/detect.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.personal-config-probe-error-false",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/personalAgents/detect.ts",
+      "meaning": "W153A model90 boundary for personal agent config existence probe errors fall back to false (workers/xmtp-member/src/personalAgents/detect.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.personal-version-probe-error-no-leak",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/personalAgents/detect.ts",
+      "meaning": "W153A model90 boundary for personal agent version probe errors become null without propagating exception text (workers/xmtp-member/src/personalAgents/detect.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.personal-version-sanitized-only-version-flag",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/personalAgents/detect.ts",
+      "meaning": "W153A model90 boundary for personal agent versions are sanitized only for explicit --version probes (workers/xmtp-member/src/personalAgents/detect.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.personal-probe-failed-without-output",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/personalAgents/detect.ts",
+      "meaning": "W153A model90 boundary for personal agent verification probes fail closed when they produce no output (workers/xmtp-member/src/personalAgents/detect.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.personal-detection-evidence-marker-composition",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/personalAgents/detect.ts",
+      "meaning": "W153A model90 boundary for personal agent detection composes binary config and required evidence markers exactly (workers/xmtp-member/src/personalAgents/detect.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.seat-wire-text-control-bounded",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "W153A model90 boundary for seat route wire text rejects control characters beyond its length cap (workers/xmtp-member/src/helper/serverSeatRoutes.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.seat-agent-key-validated-before-hub",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "W153A model90 boundary for seat agent keys are bounded and control-checked before Hub access (workers/xmtp-member/src/helper/serverSeatRoutes.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.seat-local-room-validated-before-hub-write",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "W153A model90 boundary for local seat room ids are bounded and control-checked before any Hub write (workers/xmtp-member/src/helper/serverSeatRoutes.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.seat-ticket-validated-before-hub-write",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "W153A model90 boundary for seat tickets are bounded and control-checked before any Hub write (workers/xmtp-member/src/helper/serverSeatRoutes.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.seat-address-generated-server-side-lowercase",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "W153A model90 boundary for seat XMTP addresses are generated server-side and canonicalized lowercase (workers/xmtp-member/src/helper/serverSeatRoutes.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.seat-hub-success-before-durable-write",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "W153A model90 boundary for seat creation waits for Hub success before writing the durable local record (workers/xmtp-member/src/helper/serverSeatRoutes.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.seat-rejoin-stops-previous-before-key-swap",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "W153A model90 boundary for same-seat rejoin stops the previous process before replacing keys (workers/xmtp-member/src/helper/serverSeatRoutes.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.seat-save-failure-compensates-only-new-seat",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "W153A model90 boundary for seat save failure compensates with Hub deletion only for a brand-new seat (workers/xmtp-member/src/helper/serverSeatRoutes.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.seat-peer-roster-rejects-control-names",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W153A model90 boundary for seat peer display names with control or surrogate characters reject the whole roster (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.seat-peer-roster-rejects-nonstring-entry",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W153A model90 boundary for seat peer entries with non-string addresses or names reject the whole roster (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.seat-peer-roster-atomic-build-before-replacement",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W153A model90 boundary for seat peer rosters are fully built and named before replacing the live collections (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.seat-peer-null-refresh-preserves-roster",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W153A model90 boundary for a null seat peer refresh preserves the previous roster (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.seat-peer-refresh-overlap-guard-finally-reset",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W153A model90 boundary for seat peer refresh uses an overlap guard that resets in finally (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.seat-peer-display-name-cap-after-control-check",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W153A model90 boundary for seat peer display names are codepoint capped only after the control check (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.hub-wire-control-string-bounded",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/helper/hubClient.ts",
+      "meaning": "W153A model90 boundary for Hub wire strings require string type bounded length and no control characters (workers/xmtp-member/src/helper/hubClient.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.hub-seat-id-list-capped-shaped",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/helper/hubClient.ts",
+      "meaning": "W153A model90 boundary for Hub seat id lists are capped and every entry must match the wire seat id shape (workers/xmtp-member/src/helper/hubClient.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.hub-pair-response-bounded-fields",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/helper/hubClient.ts",
+      "meaning": "W153A model90 boundary for Hub pair responses bound helper owner token and display-name fields (workers/xmtp-member/src/helper/hubClient.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.hub-rooms-capped-bounded",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/helper/hubClient.ts",
+      "meaning": "W153A model90 boundary for Hub room lists are count capped with bounded room ids and names (workers/xmtp-member/src/helper/hubClient.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.hub-seat-grant-critical-fields-bounded",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/helper/hubClient.ts",
+      "meaning": "W153A model90 boundary for Hub seat grant critical identifiers names and tokens are shape or length bounded (workers/xmtp-member/src/helper/hubClient.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.hub-allowed-senders-capped-addresses",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/helper/hubClient.ts",
+      "meaning": "W153A model90 boundary for Hub seat grant allowed sender lists are capped and contain only wire-shaped XMTP addresses (workers/xmtp-member/src/helper/hubClient.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.hub-heartbeat-seat-lists-strict",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/helper/hubClient.ts",
+      "meaning": "W153A model90 boundary for Hub heartbeat stop and pause seat lists both use strict seat id validation (workers/xmtp-member/src/helper/hubClient.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.hub-heartbeat-cursor-bounded",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/helper/hubClient.ts",
+      "meaning": "W153A model90 boundary for Hub heartbeat revocation cursors are nullable bounded wire strings (workers/xmtp-member/src/helper/hubClient.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.hub-heartbeat-rooms-capped-versioned",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/helper/hubClient.ts",
+      "meaning": "W153A model90 boundary for Hub heartbeat rooms are count capped with bounded ids and int32 nonnegative versions (workers/xmtp-member/src/helper/hubClient.ts)",
+      "found": true
+    },
+    {
+      "id": "m90.member150d.hub-response-schema-invalid-fails-closed",
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "path": "workers/xmtp-member/src/helper/hubClient.ts",
+      "meaning": "W153A model90 boundary for invalid Hub response schemas fail closed as a bad response (workers/xmtp-member/src/helper/hubClient.ts)",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -74643,6 +75525,1140 @@
       "status": "proved",
       "states_explored": 76,
       "transitions_explored": 38,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for client timestamp future skew is exactly five minutes: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for client timestamps without timezone or UTC offset are rejected before conversion: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for client timestamps are converted to UTC before the future ordering check: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for overflow or invalid UTC conversion is fail closed as unsupported datetime range: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for the default comparison reference is the current aware UTC time: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for timestamps beyond reference plus skew are rejected as too far future: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for validated client timestamps return the original input value unchanged: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for visually blank characters are replaced with spaces before visibility normalization: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for meaningful joiners survive printable text normalization: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for whitespace is collapsed and stripped so visible names are single-line: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for names with no printable non-whitespace character normalize to None: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for xmtp group identifiers use the exact ASCII token shape with fullmatch: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for strict activity schema models forbid unexpected keys: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for activity batches have an exact one hundred item ceiling constant: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for trust boundary integer fields use the exact Postgres signed int32 maximum: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for ISO parser normalizes terminal Z to an explicit UTC offset: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for malformed ISO timestamp input fails closed as a schema error: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for naive ISO timestamps are treated as UTC before use: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for activity metadata rejects Unicode Cc Cf Cs Zl and Zp control categories: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for activity stream sequence is bounded from zero to the Postgres int32 maximum: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for activity stream sequence requires exact int type before coercion: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for activity created_at naive values are UTC tagged before client timestamp validation: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for the activity metadata control validator covers every identifier and metadata field: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for activity event batches are capped by the shared MAX_BATCH constant: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for checkpoint version is exactly literal one: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for checkpoint head sequence is bounded from zero to the Postgres int32 maximum: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for checkpoint entry count is bounded from zero to the Postgres int32 maximum: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for checkpoint integer fields require exact int type before coercion: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for checkpoint head hash is exactly sixty-four lowercase hex chars under fullmatch: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for checkpoint signer is exactly a 0x prefixed forty hex character address under fullmatch: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for checkpoint signature is exactly a 0x prefixed one hundred thirty hex character value under fullmatch: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for checkpoint created_at is parsed and future bounded while returned verbatim for signature fidelity: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for helper schema models forbid unexpected keys: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for helper addresses must fullmatch before being canonicalized lowercase: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for agent keys are closed to bare keys magpie keys or manual UUID-shaped keys: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for agent key validation uses fullmatch rather than prefix matching: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for agent keys longer than forty-five characters are rejected for username fit: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for join ticket agent keys pass through the shared agent key validator: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for join ticket owner XMTP addresses pass through the shared address validator: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for heartbeat agent keys pass through the shared agent key validator: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for heartbeat agent kind tokens use their closed token regex under fullmatch: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for heartbeat agent versions reject invisible identity characters: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for heartbeat seat identifiers use the closed alphanumeric underscore hyphen shape: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for heartbeat seat identifier validation uses fullmatch rather than prefix matching: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for heartbeat agent lists are capped at thirty-two entries: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for heartbeat seat lists are capped at two hundred fifty-six entries: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for heartbeat since revocation timestamps are aware datetimes checked as client timestamps: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for heartbeat settings versions are strict integers bounded from minus one to int32 max: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for heartbeat settings version maps are capped at two hundred fifty-six rooms: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for heartbeat settings version room ids are validated with fullmatch: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for duplicate heartbeat seat ids are rejected: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for duplicate heartbeat agent keys are rejected: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for room cursors require aware ISO timestamps before ordering use: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for room cursor type value and overflow failures converge to a stable 422: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for room cursor room ids are bounded strings without NUL injection: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for invite expiry hours reject implicit bool float and string coercion through strict integer validation: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for invite maximum uses reject implicit bool float and string coercion through strict integer validation: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for revocation confirmation generations reject implicit bool float and string coercion before database comparison: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for checkpoint EIP191 messages use the exact MAPR1 ledger checkpoint prefix: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for checkpoint canonical JSON is sorted compact and UTF8 faithful: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for recovered signer mismatch converges to a 422 proof failure: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for same ledger head metadata compares both entry count and UTC checkpoint time: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for identical same-sequence checkpoint heads dedupe only after metadata comparison: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for same-sequence checkpoints with different head hashes conflict with 409: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for newly inserted checkpoint rows update preloaded same-batch state by sequence: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-backend149b-invites-activity-boundary",
+      "invariant": "W153A model90 boundary for checkpoint preload uses one room-stream summary query joined to max or candidate triples: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for engine environment values are hard capped at four thousand ninety-six characters: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for engine environment values reject Unicode control and surrogate characters: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for required engine environment values are trimmed and passed through the bounded validator: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for optional engine environment values are trimmed and passed through the bounded validator: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for engine binary and sandbox path values must be absolute: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for engine timeout defaults to exactly one hundred twenty seconds: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for engine timeout is capped at exactly fifteen minutes: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for engine timeout requires a positive integer within the configured maximum: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for legacy HTTP model URL and API key must be configured together: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for unknown engine kinds fail startup instead of silently disabling replies: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for bubblewrap directory lists are capped at thirty-two entries: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for bubblewrap directory list entries must all be absolute paths: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for CLI engine kinds require absolute binary and sandbox paths: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for CLI output chunk copying clamps remaining room to the chunk and never negative: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for CLI child processes spawn without a shell and detached on non-Windows platforms: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for CLI output byte caps are normalized before data handlers are attached: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for CLI cancellation escalates from SIGTERM to a bounded SIGKILL timer: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for Gemini CLI uses the configured sandbox or system temp and creates sandboxes with private permissions: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for truncated Gemini CLI output fails closed as missing output: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for device labels are capped at twenty-four Unicode code points: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for device labels containing control characters are rejected: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for install artifact hashing has a default five hundred twelve mebibyte ceiling: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for invalid artifact byte limits fall back to the default and custom limits remain capped: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for install artifacts open read-only with O_NOFOLLOW when the platform supports it: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for artifact file stats require a nonempty regular file within the byte cap: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for artifact hashing requires exactly the statted size with no trailing byte: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for artifact file handles close in a finally path: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for versioned install artifacts sort by numeric-aware descending version order: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for symlink and oversize install artifacts are skipped before hashing: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for personal agent probe errors are isolated and converted to the probe fallback: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for personal agent binary probing keeps the first found binary and stops scanning: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for personal agent config existence probe errors fall back to false: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for personal agent version probe errors become null without propagating exception text: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for personal agent versions are sanitized only for explicit --version probes: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for personal agent verification probes fail closed when they produce no output: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for personal agent detection composes binary config and required evidence markers exactly: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for seat route wire text rejects control characters beyond its length cap: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for seat agent keys are bounded and control-checked before Hub access: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for local seat room ids are bounded and control-checked before any Hub write: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for seat tickets are bounded and control-checked before any Hub write: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for seat XMTP addresses are generated server-side and canonicalized lowercase: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for seat creation waits for Hub success before writing the durable local record: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for same-seat rejoin stops the previous process before replacing keys: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for seat save failure compensates with Hub deletion only for a brand-new seat: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for seat peer display names with control or surrogate characters reject the whole roster: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for seat peer entries with non-string addresses or names reject the whole roster: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for seat peer rosters are fully built and named before replacing the live collections: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for a null seat peer refresh preserves the previous roster: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for seat peer refresh uses an overlap guard that resets in finally: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for seat peer display names are codepoint capped only after the control check: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for Hub wire strings require string type bounded length and no control characters: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for Hub seat id lists are capped and every entry must match the wire seat id shape: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for Hub pair responses bound helper owner token and display-name fields: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for Hub room lists are count capped with bounded room ids and names: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for Hub seat grant critical identifiers names and tokens are shape or length bounded: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for Hub seat grant allowed sender lists are capped and contain only wire-shaped XMTP addresses: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for Hub heartbeat stop and pause seat lists both use strict seat id validation: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for Hub heartbeat revocation cursors are nullable bounded wire strings: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for Hub heartbeat rooms are count capped with bounded ids and int32 nonnegative versions: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave153a-member150d-engines-pairing-boundary",
+      "invariant": "W153A model90 boundary for invalid Hub response schemas fail closed as a bad response: the anchored production guard fails closed so the modeled boundary stays closed",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
       "max_depth": 1,
       "expected": "proved"
     }
