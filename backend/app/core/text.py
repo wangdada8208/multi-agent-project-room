@@ -48,3 +48,18 @@ def has_invisible_identity_chars(value: str) -> bool:
         or (unicodedata.category(ch) in ("Cf", "Cc") and ch not in _MEANINGFUL_JOINERS)
         for ch in value
     )
+
+
+_XMTP_GROUP_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/+=_-]{0,127}$")
+
+
+def validate_xmtp_group_id(value: str) -> str:
+    """Return a canonical ASCII XMTP group identifier or raise ``ValueError``.
+
+    Group identifiers are protocol tokens, not display text.  Keeping them
+    ASCII prevents control characters and invisible Unicode from entering
+    signatures, revocation audit rows, and exact group-binding comparisons.
+    """
+    if not _XMTP_GROUP_ID_RE.fullmatch(value):
+        raise ValueError("invalid xmtp_group_id")
+    return value

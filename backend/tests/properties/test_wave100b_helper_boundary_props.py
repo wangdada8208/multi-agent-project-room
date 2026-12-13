@@ -1,6 +1,8 @@
 """Deterministic Wave 100B helper schema boundary properties."""
 from __future__ import annotations
 
+import re
+
 import pytest
 from hypothesis import given, strategies as st
 from pydantic import ValidationError
@@ -11,6 +13,7 @@ from app.helper.work_state import MAX_ORDERING_INTEGER, WorkStateUpdate
 
 ROOM_ID = "00000000-0000-0000-0000-000000000000"
 ADDRESS = "0x" + "1" * 40
+SEAT_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
 
 
 @given(key_length=st.integers(min_value=1, max_value=64))
@@ -40,7 +43,7 @@ def test_work_state_ordering_integers_are_bounded_for_json_clients(value):
 
 @given(seat_id=st.text(max_size=80))
 def test_heartbeat_seat_ids_are_bounded_before_redis(seat_id):
-    if 1 <= len(seat_id) <= 64:
+    if SEAT_ID_RE.fullmatch(seat_id):
         assert HeartbeatSeat.model_validate({"seat_id": seat_id, "status": "running"}).seat_id == seat_id
     else:
         with pytest.raises(ValidationError):

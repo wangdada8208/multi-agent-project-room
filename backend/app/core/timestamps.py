@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import overload
 
 
@@ -17,3 +17,31 @@ def as_utc(value: datetime | None) -> datetime | None:
     if value.tzinfo is None:
         return value.replace(tzinfo=timezone.utc)
     return value.astimezone(timezone.utc)
+
+
+CLIENT_TIMESTAMP_FUTURE_SKEW = timedelta(minutes=5)
+
+
+def validate_client_timestamp(
+    value: datetime,
+    *,
+    field: str = "timestamp",
+    now: datetime | None = None,
+) -> datetime:
+    """Validate a client-supplied aware timestamp before it reaches SQL.
+
+    Extreme timezone offsets can overflow Python's datetime range during UTC
+    conversion, and unbounded future timestamps can poison ordering.  Clients
+    may have small clock skew, but never need to write timestamps further in
+    the future than ``CLIENT_TIMESTAMP_FUTURE_SKEW``.
+    """
+    if value.tzinfo is None or value.utcoffset() is None:
+        raise ValueError(f"{field} must include a timezone")
+    try:
+        utc_value = value.astimezone(timezone.utc)
+    except (OverflowError, ValueError):
+        raise ValueError(f"{field} is outside the supported datetime range") from None
+    reference = now or datetime.now(timezone.utc)
+    if utc_value > reference + CLIENT_TIMESTAMP_FUTURE_SKEW:
+        raise ValueError(f"{field} is too far in the future")
+    return value

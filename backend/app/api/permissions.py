@@ -12,7 +12,7 @@ from app.agent.service import find_username_matches
 from app.core.database import get_db
 from app.core.eip191 import ACTION_BIND_ADDRESS, normalize_address, require_signed_nonce
 from app.core.security import get_current_user
-from app.core.text import has_invisible_identity_chars
+from app.core.text import has_invisible_identity_chars, validate_xmtp_group_id
 from app.helper.models import AgentSeat, RevocationIntent
 from app.helper.service import ensure_member_revocation, retire_seat_with_revocation
 from app.helper.service_revocation import active_revocation_for_room_user
@@ -77,6 +77,20 @@ class RevocationConfirmRequest(BaseModel):
     generation: int = Field(ge=1, le=2**31 - 1)
     xmtp_group_id: str | None = Field(default=None, max_length=128)
     target_xmtp_address: str | None = Field(default=None, max_length=42)
+
+    @field_validator("generation", mode="before")
+    @classmethod
+    def _check_generation_integer(cls, value):
+        if type(value) is not int:
+            raise ValueError("generation must be an integer")
+        return value
+
+    @field_validator("xmtp_group_id")
+    @classmethod
+    def _check_xmtp_group_id(cls, value: str | None) -> str | None:
+        if value is not None:
+            validate_xmtp_group_id(value)
+        return value
 
 
 def _revocation_view(row: RevocationIntent) -> dict:

@@ -309,7 +309,7 @@ class CreateFromTemplateRequest(BaseModel):
     # Optional owner overrides of the template's suggested defaults.
     house_rules: Optional[dict] = None
     team_config_markdown: Optional[str] = Field(default=None, max_length=_MAX_TEAM_CONFIG_CHARS)
-    default_max_rounds: Optional[int] = Field(default=None, ge=1, le=_MAX_DEFAULT_MAX_ROUNDS)
+    default_max_rounds: Optional[int] = Field(default=None, ge=1, le=_MAX_DEFAULT_MAX_ROUNDS, strict=True)
 
     @field_validator("name")
     @classmethod
