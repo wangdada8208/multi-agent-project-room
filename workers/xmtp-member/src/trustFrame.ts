@@ -23,8 +23,11 @@ function utf8Prefix(value: string, maxBytes: number): { text: string; truncated:
 }
 
 export function boundedUtf8(value: string, maxBytes: number): string {
-  const exact = utf8Prefix(value, maxBytes);
+  if (!Number.isFinite(maxBytes) || maxBytes < 0) throw new Error("invalid_utf8_byte_cap");
+  const cap = Math.floor(maxBytes);
+  const exact = utf8Prefix(value, cap);
   if (!exact.truncated) return exact.text;
+  if (cap < TRUNCATED_MARKER.length) return exact.text;
   const shortened = utf8Prefix(value, Math.max(0, maxBytes - TRUNCATED_MARKER.length)).text;
   return `${shortened}${TRUNCATED_MARKER}`;
 }
@@ -52,8 +55,9 @@ export function trustFrame(text: string, source: MessageSource, verifiedOwner?: 
     text: boundedUtf8(text, MAX_TEXT_BYTES),
   }).replace(/[<>\u0080-\u{10ffff}]/gu, (char) => {
     if (!/[\p{Cf}\p{Default_Ignorable_Code_Point}\u2028\u2029]/u.test(char) &&
+        !/\p{C}/u.test(char) &&
         !/[<>]/.test(char.normalize("NFKC"))) return char;
     return char.split("").map((unit) => "\\u" + unit.charCodeAt(0).toString(16).padStart(4, "0")).join("");
-  });
+  }).replace(/\u007f/g, "\\u007f");
   return `<<<${label}\n${payload}\n${label}>>>`;
 }

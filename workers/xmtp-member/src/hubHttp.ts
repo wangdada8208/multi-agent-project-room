@@ -9,13 +9,22 @@ export class HubResponseTooLargeError extends Error {
   }
 }
 
+export class HubResponseBadJsonError extends Error {
+  constructor() {
+    super("hub_response_bad_json");
+    this.name = "HubResponseBadJsonError";
+  }
+}
+
 function safeTimeoutMs(timeoutMs: number): number {
   if (typeof timeoutMs !== "number" || !Number.isFinite(timeoutMs) || timeoutMs <= 0) return HUB_REQUEST_TIMEOUT_MS;
+  timeoutMs = Math.max(1, Math.floor(timeoutMs));
   return Math.min(Math.floor(timeoutMs), HUB_REQUEST_TIMEOUT_MS);
 }
 
 function safeMaxBytes(maxBytes: number): number {
   if (typeof maxBytes !== "number" || !Number.isFinite(maxBytes) || maxBytes <= 0) return HUB_RESPONSE_MAX_BYTES;
+  maxBytes = Math.max(1, Math.floor(maxBytes));
   return Math.min(Math.floor(maxBytes), HUB_RESPONSE_MAX_BYTES);
 }
 
@@ -66,14 +75,19 @@ async function readTextBounded(response: Response, maxBytes: number): Promise<st
     bytes.set(chunk, offset);
     offset += chunk.byteLength;
   }
-  return new TextDecoder().decode(bytes);
+  return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
 }
 
 export async function readJsonResponseBounded(
   response: Response,
   maxBytes = HUB_RESPONSE_MAX_BYTES,
 ): Promise<unknown> {
-  return JSON.parse(await readTextBounded(response, maxBytes));
+  try {
+    return JSON.parse(await readTextBounded(response, maxBytes));
+  } catch (err) {
+    if (err instanceof SyntaxError) throw new HubResponseBadJsonError();
+    throw err;
+  }
 }
 
 /** Release keep-alive resources for responses whose body is intentionally unused. */

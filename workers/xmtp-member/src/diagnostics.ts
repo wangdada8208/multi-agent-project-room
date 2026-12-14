@@ -6,7 +6,7 @@ const URL_TEXT_RE = /\b(?:https?|wss?):\/\/[^\s"'<>]+/gi;
 function secretValues(env: NodeJS.ProcessEnv): string[] {
   const values: string[] = [];
   for (const [key, value] of Object.entries(env)) {
-    if (!value || value.length < 4 || !SENSITIVE_KEY_RE.test(key)) continue;
+    if (!value || !SENSITIVE_KEY_RE.test(key)) continue;
     values.push(value);
   }
   return values.sort((a, b) => b.length - a.length);
@@ -26,6 +26,9 @@ export function redactSensitiveText(input: string, env: NodeJS.ProcessEnv = proc
   out = out.replace(/\b(?:xox[a-z]|xapp)-[A-Za-z0-9-]{8,}/gi, "[redacted-slack-token]");
   out = out.replace(/\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g, "[redacted-aws-access-key]");
   out = out.replace(/\bya29\.[A-Za-z0-9_-]{8,}/g, "[redacted-google-token]");
+  out = out.replace(/\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{8,}\b/g, "[redacted-github-token]");
+  out = out.replace(/\bglpat-[A-Za-z0-9_-]{8,}\b/g, "[redacted-gitlab-token]");
+  out = out.replace(/\bnpm_[A-Za-z0-9]{20,}\b/g, "[redacted-npm-token]");
   out = out.replace(/\b(?:mhp|mpc|mjt)_[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/gi, "[redacted-helper-token]");
   out = out.replace(/\b[0-9a-fA-F]{64}\b/g, "[redacted-hex-token]");
   out = out.replace(/\b((?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|passwd|secret|credential|cookie|authorization|session|helper[_-]?token|agent[_-]?token|token|private[_-]?key)\s*[:=]\s*)([^\s,;&]+)/gi, "$1[redacted]");
@@ -43,7 +46,13 @@ export function redactSensitiveText(input: string, env: NodeJS.ProcessEnv = proc
   out = out.replace(/\bBasic\s+[A-Za-z0-9+/=_\-]{4,}/gi, "Basic [redacted]");
   // Authorization 行先被键值规则洗掉单词 Basic/Bearer，余下凭据串紧跟 [redacted] 之后——一并洗净。
   out = out.replace(/(\bauthorization\s*[:=]\s*\[redacted\]\s+)[A-Za-z0-9+/=_\-]{4,}/gi, "$1[redacted]");
-  return out;
+  return cleanDiagnosticControlText(out);
+}
+
+function cleanDiagnosticControlText(value: string): string {
+  return [...value].map((char) => (
+    char === "\t" || char === "\n" || char === "\r" || !/[\p{C}\p{Zl}\p{Zp}]/u.test(char) ? char : " "
+  )).join("");
 }
 
 const MAX_FIELD_CHARS = 1200;
