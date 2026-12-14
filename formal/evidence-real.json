@@ -48756,6 +48756,1007 @@
       "path": "frontend/src/pages/LoginPage.css",
       "meaning": "W166A model103 boundary for the Google fallback button remains full width and becomes at least a forty-four pixel touch target on coarse or narrow viewports: the anchored production guard preserves the modeled boundary (frontend/src/pages/LoginPage.css)",
       "found": true
+    },
+    {
+      "id": "m104.backend.client-constructor-url-auth-metadata-shape",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/client.py",
+      "meaning": "W167A model104 boundary for the A2A client constructor strips trailing slashes always sends the version header conditionally adds bearer authorization and omits absent room or target metadata: the anchored production guard preserves the modeled boundary (backend/app/a2a/client.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.client-rpc-suffix-three-way-closed",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/client.py",
+      "meaning": "W167A model104 boundary for the RPC suffix is exactly empty for /rpc bases /rpc for /a2a bases and /a2a/rpc otherwise: the anchored production guard preserves the modeled boundary (backend/app/a2a/client.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.client-legacy-message-fallback-completed-artifact",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/client.py",
+      "meaning": "W167A model104 boundary for legacy message responses become completed task-shaped artifacts using taskId or the caller task id as fallback: the anchored production guard preserves the modeled boundary (backend/app/a2a/client.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.client-proto-enum-normalized-lowercase",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/client.py",
+      "meaning": "W167A model104 boundary for legacy proto task status dictionaries lose the TASK_STATE prefix and become lowercase caller-facing statuses: the anchored production guard preserves the modeled boundary (backend/app/a2a/client.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.client-sendmessage-wire-shape",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/client.py",
+      "meaning": "W167A model104 boundary for send_task emits one JSON-RPC SendMessage request whose user message id role metadata returnImmediately flag and RPC id are bound to the same task: the anchored production guard preserves the modeled boundary (backend/app/a2a/client.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.client-egress-safe-post-timeouts-headers",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/client.py",
+      "meaning": "W167A model104 boundary for remote egress goes only through safe_agent_http_request as a POST with caller headers and fixed connect/read timeouts: the anchored production guard preserves the modeled boundary (backend/app/a2a/client.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.client-nonfinite-rejected-before-result-translation",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/client.py",
+      "meaning": "W167A model104 boundary for a nonfinite JSON number anywhere in the RPC response fails closed before result extraction or legacy status translation: the anchored production guard preserves the modeled boundary (backend/app/a2a/client.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.client-pool-lru-replacement-eviction",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/client.py",
+      "meaning": "W167A model104 boundary for the client pool enforces the one-to-1024 bound reuses only exact same-URL entries refreshes LRU position replaces changed URLs and evicts oldest entries: the anchored production guard preserves the modeled boundary (backend/app/a2a/client.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.common-registry-hard-caps",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "W167A model104 boundary for dialogue registries are hard capped at 128 dialogues 8 participants 5 running loops and 60 seconds of retention: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_common.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.common-room-id-closed-storage-grammar",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "W167A model104 boundary for dialogue room ids must exactly match the closed alphanumeric punctuation storage grammar before use: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_common.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.common-permission-row-before-room-read",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "W167A model104 boundary for dialogue authorization reads the explicit permission row before touching the room row so missing rooms do not become existence oracles: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_common.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.common-role-matrix-and-active-hub",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "W167A model104 boundary for dialogue authorization admits owner/member plus viewer only for reads and then requires an active hub-transport room: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_common.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.common-aware-datetime-naive-utc-non-datetime-null",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "W167A model104 boundary for dialogue datetime normalization rejects non-datetimes and treats naive datetimes as UTC without changing aware values: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_common.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.common-cleanup-deadline-priority-retention",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "W167A model104 boundary for cleanup deadlines prefer ended time then expiry then creation and add the fixed retention interval: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_common.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.common-sweep-preserves-running-and-capacity-rechecks",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "W167A model104 boundary for dialogue sweeping preserves running loops removes elapsed entries and capacity checks sweep before enforcing the registry cap: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_common.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.common-bounded-text-none-exact-strip-controls",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "W167A model104 boundary for bounded dialogue text maps None to empty rejects exact-mode outer whitespace strips only nonexact input caps length and enforces control cleanliness: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_common.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.common-state-lock-created-per-dialogue-and-hidden",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "W167A model104 boundary for each dialogue lazily gets one asyncio state lock and serialization hides that private lock from callers: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_common.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.common-save-success-parent-none-agent-text",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "W167A model104 boundary for successful dialogue persistence saves an agent text message with parent_id explicitly None rather than treating the dialogue id as a message parent: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_common.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.loop-target-discovery-case-insensitive",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "W167A model104 boundary for automatic dialogue target discovery matches registered agent names case-insensitively: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_loop.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.loop-local-or-missing-remote-no-egress-fixed-reply",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "W167A model104 boundary for missing local or URL-less automatic dialogue targets return a fixed unavailable reply without remote egress: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_loop.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.loop-nonfinal-statuses-no-artifact",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "W167A model104 boundary for failed canceled submitted queued and working remote statuses are classified before artifacts and never become final reply text: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_loop.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.loop-artifact-texts-joined-or-legacy-string",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "W167A model104 boundary for artifact replies join only string text parts with newlines and retain the legacy first-string artifact fallback: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_loop.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.loop-reserved-registration-deduped",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "W167A model104 boundary for automatic loop startup honors pre-reserved running entries and otherwise deduplicates before inserting into RUNNING_LOOPS: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_loop.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.loop-expiry-before-identity-terminates",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "W167A model104 boundary for an expired automatic dialogue becomes expired with duration_expired before identity lookup or remote execution: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_loop.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.loop-identity-slug-exactly-one-agent",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "W167A model104 boundary for execution identity resolution canonicalizes username slugs and requires exactly one agent user match: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_loop.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.loop-hub-control-no-egress",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "W167A model104 boundary for the hub control participant is skipped as an initiator rather than called as a remote executor: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_loop.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.loop-roles-checked-before-and-after-remote",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "W167A model104 boundary for automatic dialogue execution checks both executor and creator room roles before and after the remote call: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_loop.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.loop-context-recent-two-turns-truncated",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "W167A model104 boundary for each automatic turn rebuilds context from at most the two latest turns truncated to two hundred characters: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_loop.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.loop-remote-wait-capped-to-expiry",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "W167A model104 boundary for the remote call wait is capped by the dialogue expiry and timeout expiry terminates the dialogue: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_loop.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.loop-persistence-marker-ends-before-turn-append",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "W167A model104 boundary for a persistence marker ends the automatic dialogue before its turn is appended or broadcast: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_loop.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.rpc-create-room-id-validated-before-room-row",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "W167A model104 boundary for manual dialogue creation validates and requires a safe room id shape before room lookup or insertion: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_rpc.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.rpc-create-missing-room-hub-owner-commit",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "W167A model104 boundary for creating a missing manual dialogue room inserts a hub room and owner permission then commits that ownership boundary: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_rpc.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.rpc-create-existing-room-requires-caller-role",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "W167A model104 boundary for manual dialogue creation in an existing room requires the caller to pass the shared room-role check: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_rpc.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.rpc-create-inputs-bounded-exact",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "W167A model104 boundary for manual dialogue creation bounds initiator participants duration max turns and dialogue id with the declared exact limits: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_rpc.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.rpc-create-duplicate-id-before-mutation",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "W167A model104 boundary for an existing dialogue id is rejected before a replacement registry entry can be constructed or inserted: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_rpc.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.rpc-create-normalized-participant-count-before-capacity-insert",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "W167A model104 boundary for manual creation normalizes participants enforces the two-to-eight count then sweeps capacity before registry insertion: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_rpc.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.rpc-send-required-fields-after-bounding",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "W167A model104 boundary for manual send bounds dialogue id content sender id and sender name before requiring all four fields: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_rpc.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.rpc-send-lock-registry-recheck-before-authorization",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "W167A model104 boundary for manual send holds the per-dialogue state lock rechecks the registry object and only then authorizes or mutates: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_rpc.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.rpc-send-caller-identity-id-composite-username-only",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "W167A model104 boundary for manual send accepts only the caller user id or the composite agent id derived from the unique username: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_rpc.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.rpc-send-caller-displayname-not-identity",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "W167A model104 boundary for manual send binds sender_name casefold-exactly to the username and never to the non-unique display name: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_rpc.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.rpc-send-expiry-and-turn-terminal-before-persistence",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "W167A model104 boundary for expired or exhausted manual dialogues transition to their terminal reason before any message persistence attempt: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_rpc.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.rpc-send-participants-and-target-case-insensitive",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "W167A model104 boundary for manual send requires sender and resolved target to be dialogue participants using case-insensitive membership: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_rpc.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.rpc-send-persistence-refusal-or-failure-before-turn",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "W167A model104 boundary for encrypted-room refusal or persistence failure raises before turn advancement broadcast or caller success: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_rpc.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.rpc-send-turn-increment-ending-and-payload-annotations-in-lock",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "W167A model104 boundary for a successful manual send advances current_turn once inside the state lock marks ending at the cap and annotates dialogue/target metadata: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_rpc.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.rpc-send-ordered-broadcasts-and-return-current-state",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "W167A model104 boundary for manual send broadcasts the room message before the dialogue event and returns the persisted message target current turn and status: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_rpc.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.manager-submit-create-persist-commit-broadcast-before-remote",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/task_manager.py",
+      "meaning": "W167A model104 boundary for submit_task durably creates the submitted task commits refreshes and broadcasts it before remote discovery or delivery: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.manager-submit-remote-missing-target-fails-persisted",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/task_manager.py",
+      "meaning": "W167A model104 boundary for a missing or URL-less remote target transitions the persisted task to failure instead of leaving it active: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.manager-submit-remote-send-exception-fails-through-service",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/task_manager.py",
+      "meaning": "W167A model104 boundary for remote delivery exceptions are routed through the service failure transition for the persisted task: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.manager-submit-remote-status-closed-cas-only",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/task_manager.py",
+      "meaning": "W167A model104 boundary for only completed and failed remote statuses invoke CAS transitions while every other status leaves the stored task unchanged: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.manager-submit-local-start-working-broadcast",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/task_manager.py",
+      "meaning": "W167A model104 boundary for local submission uses the service start transition commits refreshes broadcasts and reports working: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.manager-complete-terminal-rejected-before-refresh-broadcast",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/task_manager.py",
+      "meaning": "W167A model104 boundary for late completion outcomes for finalized tasks return their persisted terminal state before refresh broadcast or overwrite: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.manager-cancel-control-after-commit-before-room-notify",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/task_manager.py",
+      "meaning": "W167A model104 boundary for task cancellation commits delivery control frames before emitting executor controls ahead of any room notification: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.manager-expiry-batched-transport-context-reset-metadata-fallback",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/task_manager.py",
+      "meaning": "W167A model104 boundary for task expiry batch-loads room transports with one IN query scopes that batch through a reset context variable and falls back to metadata-only broadcasts: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.service-status-sets-exact",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W167A model104 boundary for the task service status lattice is exactly submitted/working/input_required/queued active and completed/failed/canceled terminal: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.service-sensitive-keys-raw-compact",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W167A model104 boundary for sensitive audit keys match both raw lowercase substrings and separator-insensitive compact alphanumeric forms: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.service-sanitize-depth-container-key-redaction",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W167A model104 boundary for payload sanitization redacts sensitive keys truncates containers beyond depth thirty-two and rebuilds dictionaries and lists: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.service-scrub-order-credential-patterns",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W167A model104 boundary for text scrubbing applies private-key URL authorization bearer cookie assignment JWT API vendor-token and hex-key redaction in the anchored order: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.service-append-event-explicit-seq-validated-before-sanitize",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W167A model104 boundary for explicit task event sequences are type and range validated before payload sanitization or SQL execution: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.service-append-event-atomic-increment-int4-returning",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W167A model104 boundary for automatic event sequence allocation is one atomic parent-row increment bounded by signed integer max and read through RETURNING: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.service-create-valid-status-eventseq-one-explicit",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W167A model104 boundary for task creation rejects unknown initial statuses initializes event_seq at one and writes task_created with explicit sequence one: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.service-complete-nonfinite-before-cas-execute",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W167A model104 boundary for task completion rejects nonfinite JSON numbers before executing the atomic completion UPDATE: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.service-complete-late-terminal-audit-no-overwrite",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W167A model104 boundary for completion against canceled failed or completed tasks is audited or rejected without overwriting the terminal row: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.service-fail-sanitized-active-cas-capped-audit",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W167A model104 boundary for task failure sanitizes error text before the active-status CAS stores it in the result and caps the audit copy at five hundred characters: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.reconciler-constructor-bounds-and-wakeup-jitter",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "W167A model104 boundary for reconciliation construction rejects nonpositive intervals and out-of-range batches while wakeup timing remains bounded and jittered: the anchored production guard preserves the modeled boundary (backend/app/chat/task_reconciler.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.reconciler-scanlock-shared-by-hint-and-manual",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "W167A model104 boundary for wakeup-triggered and manual reconciliation passes share the same scan lock: the anchored production guard preserves the modeled boundary (backend/app/chat/task_reconciler.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.reconciler-agent-page-tasks-loaded-one-batch",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "W167A model104 boundary for agent reconciliation loads all tasks for one delivery page with one IN query instead of per-row reads: the anchored production guard preserves the modeled boundary (backend/app/chat/task_reconciler.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.reconciler-validation-batch-excludes-cancel-control",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "W167A model104 boundary for batch access validation excludes cancel control rows and validates the remaining task set once per page: the anchored production guard preserves the modeled boundary (backend/app/chat/task_reconciler.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.reconciler-cancel-frame-control-metadata-no-body",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "W167A model104 boundary for cancel control frames carry only version task delivery attempt and origin metadata and never message bodies: the anchored production guard preserves the modeled boundary (backend/app/chat/task_reconciler.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.reconciler-pending-lease-repair-or-deadline-content",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "W167A model104 boundary for pending deliveries are repaired only after lease expiry while live deliveries carry content plus the exact lease deadline: the anchored production guard preserves the modeled boundary (backend/app/chat/task_reconciler.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.reconciler-repair-lock-refresh-exact-attempt-before-offer",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "W167A model104 boundary for delivery repair locks the parent task refreshes the row and requires exact pending attempt and expired lease before offer and commit: the anchored production guard preserves the modeled boundary (backend/app/chat/task_reconciler.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.reconciler-room-progress-latest-rank-metadata-only",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "W167A model104 boundary for room reconciliation emits latest-per-task progress rows and projects only phase or percent payload fields beside metadata: the anchored production guard preserves the modeled boundary (backend/app/chat/task_reconciler.py)",
+      "found": true
+    },
+    {
+      "id": "m104.backend.reconciler-dedupe-control-retry-cap-lru",
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "W167A model104 boundary for exact frame dedupe retries pending control frames only after the time bound and evicts oldest entries beyond the 4096 cache cap: the anchored production guard preserves the modeled boundary (backend/app/chat/task_reconciler.py)",
+      "found": true
+    },
+    {
+      "id": "m104.member.bridge-name-cleaned-64-fallback",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W167A model104 boundary for bridge display names pass through cleanDisplayName with a sixty-four code point cap and fall back to bot: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.bridge-hub-origin-no-userinfo-query-fragment",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W167A model104 boundary for the bridge Hub address must reduce to an HTTP or HTTPS origin with no userinfo path query or fragment: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.bridge-wake-url-https-or-loopback-no-creds",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W167A model104 boundary for wake URLs allow HTTPS or loopback HTTP only and always reject embedded credentials: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.bridge-strict-decimal-range",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W167A model104 boundary for numeric bridge flags use strict decimal syntax safe integers and explicit min/max ranges: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.bridge-poll-floor-after-positive-parse",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W167A model104 boundary for poll milliseconds must parse as a positive safe integer and then clamp to the fifty millisecond floor: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.bridge-wake-key-requires-wake-url",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W167A model104 boundary for a wake key environment name is invalid unless a wake URL is configured: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.bridge-wake-key-env-nonempty-runtime",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W167A model104 boundary for the configured wake key environment variable must be nonempty before bridge startup: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.bridge-invite-token-origin-room-parsed",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W167A model104 boundary for invite input parsing binds the invite token and extracts the origin plus canonical room path when present: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.bridge-saved-hub-room-identity-mismatch",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W167A model104 boundary for saved seats cannot be reused across a different Hub room or XMTP identity: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.bridge-state-dir-private-no-symlink",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W167A model104 boundary for the bridge state directory is created private must remain a non-symlink directory and is chmodded 0700: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.bridge-readstate-nofollow-permissions-growth-bound",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W167A model104 boundary for bridge state reads use NOFOLLOW regular files reject any group/other permission bits and enforce a post-fstat 64KiB growth bound: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.bridge-identity-exclusive-create-eexist-retry",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W167A model104 boundary for identity creation is exclusive and an EEXIST race rereads the winning identity instead of overwriting it: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.bridge-dedupe-repeat-false-fifo-cap",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W167A model104 boundary for inbound dedupe accepts the first id rejects repeats and evicts the oldest id only beyond its configured capacity: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.bridge-prune-mtime-name-deterministic-cutoff",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W167A model104 boundary for sent and rejected artifact pruning uses deterministic mtime/name ordering and removes only entries before the retained cutoff: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.bridge-register-pending-reproof-poll-abortable",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W167A model104 boundary for pending invite registration repolls with a fresh signed proof at the configured interval under the bounded approval abort signal: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.bridge-register-only-consumed-approved-complete-seat",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W167A model104 boundary for invite registration accepts only consumed or approved Hub results with a complete validated seat credential: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.bridge-stream-error-intercepted-supervisor",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W167A model104 boundary for XMTP streaming errors are intercepted for the supervisor while unrelated agent errors continue down the SDK chain: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.bridge-utf8-prefix-byte-cap-codepoint-safe",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W167A model104 boundary for reply truncation counts UTF-8 bytes and never splits a Unicode code point: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.bridge-exec-env-allowlist-passthrough-cap-deny",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W167A model104 boundary for exec environments start parent passthrough from a small allowlist cap requested names at thirty-two and deny secret-like names plus the wake key: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.bridge-exec-wake-key-removed-spawn-stdio",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W167A model104 boundary for the exec child receives stdin/stdout but no stderr inheritance and the wake key is filtered again at spawn: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.bridge-exec-timeout-process-group-term-then-kill",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W167A model104 boundary for exec timeout terminates the process group with SIGTERM and escalates to SIGKILL after one hundred milliseconds: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.bridge-exec-stdout-cap-nonzero-null",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W167A model104 boundary for exec captures at most the reply byte cap decodes a codepoint-safe prefix and returns null for nonzero or empty output: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.bridge-xmtp-call-abort-timeout-single-settle",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W167A model104 boundary for bounded XMTP calls settle once with distinct abort and timeout errors: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.bridge-runtime-positive-timeouts-pending-cap",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W167A model104 boundary for bridge runtime requires positive XMTP timeouts and a one-to-1024 pending inbound event bound: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.bridge-inbound-room-dedupe-sender-text-gates",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W167A model104 boundary for inbound processing accepts only the bound room new message ids non-self senders and string-derived text: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.bridge-inbound-frame-cap-persist-before-wake-exec",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "W167A model104 boundary for oversized inbound trust frames are replaced before bounded persistence and the append precedes wake or exec side effects: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/bot-bridge.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.config-structural-whitespace-allowed",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/configWrite/controlChars.ts",
+      "meaning": "W167A model104 boundary for config control scanning explicitly permits tab LF and CR as structural whitespace: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/controlChars.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.config-cc-cs-rejected",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/configWrite/controlChars.ts",
+      "meaning": "W167A model104 boundary for config control scanning rejects Unicode control and surrogate code points outside structural whitespace: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/controlChars.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.config-invisible-format-separator-rejected",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/configWrite/controlChars.ts",
+      "meaning": "W167A model104 boundary for config control scanning rejects invisible format characters plus Unicode line and paragraph separators: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/controlChars.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.config-scan-iterates-codepoints",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/configWrite/controlChars.ts",
+      "meaning": "W167A model104 boundary for config scanning iterates Unicode code points rather than UTF-16 code units: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/controlChars.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.config-first-unsafe-true-otherwise-false",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/configWrite/controlChars.ts",
+      "meaning": "W167A model104 boundary for config scanning returns true on the first unsafe code point and false only after exhausting the input: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/controlChars.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.install-schema-url-token64",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/configWrite/install.ts",
+      "meaning": "W167A model104 boundary for the MCP connection schema requires a URL string and exactly sixty-four lowercase hexadecimal token characters: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/install.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.install-open-nofollow-close-finally",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/configWrite/install.ts",
+      "meaning": "W167A model104 boundary for mcp.json is opened read-only with NOFOLLOW and its handle closes in finally even when validation fails: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/install.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.install-stat-regular-mode-size",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/configWrite/install.ts",
+      "meaning": "W167A model104 boundary for mcp.json must remain a regular file with no group/other permission bits and at most 4096 bytes: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/install.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.install-parse-after-stat-zod",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/configWrite/install.ts",
+      "meaning": "W167A model104 boundary for mcp.json JSON parsing and zod validation happen only after file type mode and size validation: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/install.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.install-loopback-http-mcp-exact-hosts",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/configWrite/install.ts",
+      "meaning": "W167A model104 boundary for MCP connection URLs are restricted to exact loopback host spellings over HTTP with the /mcp path: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/install.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.install-port-canonical-no-leading-zero-range",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/configWrite/install.ts",
+      "meaning": "W167A model104 boundary for MCP ports reject leading zeroes non-safe integers zero and values above 65535: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/install.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.install-writable-copyonly-filefirst-targetpath",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/configWrite/install.ts",
+      "meaning": "W167A model104 boundary for writable targets reject copy-only agents require file-first registration and validate the platform target path: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/install.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.install-whitelist-symlink-atomic-noop-write",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/configWrite/install.ts",
+      "meaning": "W167A model104 boundary for installation resolves the whitelisted path rejects symlink ancestry and uses atomic edit semantics distinguishing noop from write: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/configWrite/install.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.schema-params-object-nonarray",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/connectors/actionSchemas.ts",
+      "meaning": "W167A model104 boundary for Gmail action parameters must be a non-array object before key validation: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/actionSchemas.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.schema-whitelist-unknown-keys",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/connectors/actionSchemas.ts",
+      "meaning": "W167A model104 boundary for Gmail send parameters use a closed whitelist and reject unknown keys: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/actionSchemas.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.schema-email-list-count-max20",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/connectors/actionSchemas.ts",
+      "meaning": "W167A model104 boundary for recipient fields must be arrays within their required minimum and the shared twenty-recipient cap: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/actionSchemas.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.schema-email-shape-len254-control-regex",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/connectors/actionSchemas.ts",
+      "meaning": "W167A model104 boundary for each recipient is a control-free email address at most 254 characters matching the closed RFC5322 subset: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/actionSchemas.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.schema-subject-1-200-control",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/connectors/actionSchemas.ts",
+      "meaning": "W167A model104 boundary for Gmail subjects must be strings of one through two hundred characters without invisible or unsafe controls: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/actionSchemas.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.schema-body-nonempty-utf8-32k-controls",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/connectors/actionSchemas.ts",
+      "meaning": "W167A model104 boundary for Gmail bodies must be nonempty strings within thirty-two UTF-8 KiB and may carry only allowed whitespace or joiner controls: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/actionSchemas.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.schema-account-regex-closed",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/connectors/actionSchemas.ts",
+      "meaning": "W167A model104 boundary for optional Gmail account identifiers use only the closed alphanumeric dot underscore hyphen shape up to sixty-four characters: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/actionSchemas.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.schema-no-schema-normalized-failclosed",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/connectors/actionSchemas.ts",
+      "meaning": "W167A model104 boundary for action validation normalizes the action once more and fails closed when no validator is registered: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/actionSchemas.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.gmail-base64-alphabet-padding-closed",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "W167A model104 boundary for Gmail base64url decoding rejects characters outside the closed alphabet and allows at most canonical trailing padding: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/gmailReceipt.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.gmail-base64-length-padding-roundtrip",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "W167A model104 boundary for Gmail base64url decoding rejects impossible lengths incorrect padding and noncanonical round trips: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/gmailReceipt.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.gmail-attachment-declared-size-safe-nonnegative-cap",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "W167A model104 boundary for attachment size metadata must be a safe nonnegative integer no larger than five MiB: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/gmailReceipt.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.gmail-scope-query-valid-before-credential-network",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "W167A model104 boundary for receipt scope query length control and date constraints are validated before credential loading or any network call: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/gmailReceipt.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.gmail-query-date-encoded-maxresults-one",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "W167A model104 boundary for receipt queries append after/before date clauses encode the combined query and request at most one message: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/gmailReceipt.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.gmail-list-message-nonok-close-bounded",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "W167A model104 boundary for Gmail list and message responses close error bodies and parse success bodies only within their separate byte caps: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/gmailReceipt.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.gmail-msgid-printable-128-encoded-path",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "W167A model104 boundary for Gmail message ids must be printable one-to-128 byte text and are percent-encoded in the message path: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/gmailReceipt.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.gmail-timestamp-safe-range-iso",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "W167A model104 boundary for Gmail internalDate must be a safe nonnegative integer within the JavaScript date range before ISO conversion: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/gmailReceipt.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.gmail-mime-depth16-count512-shape",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "W167A model104 boundary for Gmail MIME collection fails closed beyond depth sixteen or 512 parts and rejects non-array child parts: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/gmailReceipt.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.gmail-body-strict-decode-joined-newline",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "W167A model104 boundary for receipt body text decodes every non-attachment body part strictly and joins decoded UTF-8 text with newlines: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/gmailReceipt.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.gmail-attachment-id-printable-512-before-fetch",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "W167A model104 boundary for attachment ids are printable one-to-512 byte strings validated before any attachment fetch: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/gmailReceipt.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.gmail-attachment-response-close-bounded-size",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "W167A model104 boundary for attachment fetch errors close their bodies while success JSON stays within eight MiB and optional response sizes use the same validation: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/gmailReceipt.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.gmail-attachment-encoded-decoded-caps",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "W167A model104 boundary for attachment payloads cap encoded text at seven MiB and decoded bytes at five MiB: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/gmailReceipt.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.gmail-attachment-size-equality-hash-first-only",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "W167A model104 boundary for attachment bytes must match declared and response sizes before SHA-256 and only the first filename part is hashed: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/gmailReceipt.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.calendar-scope-before-constraints-token-network",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/connectors/googleCalendar.ts",
+      "meaning": "W167A model104 boundary for calendar scope and date constraints are validated before credential loading or network egress: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/googleCalendar.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.calendar-post-primary-bearer-json-daybounds-timeout",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/connectors/googleCalendar.ts",
+      "meaning": "W167A model104 boundary for freeBusy uses one bounded POST with bearer authorization JSON day-bound instants and the primary calendar: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/googleCalendar.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.calendar-nonok-close-response-bounded-1mib",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/connectors/googleCalendar.ts",
+      "meaning": "W167A model104 boundary for calendar error responses close their bodies and successful JSON is read within one MiB: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/googleCalendar.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.calendar-primary-errors-busy-array-cap",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/connectors/googleCalendar.ts",
+      "meaning": "W167A model104 boundary for calendar availability fails closed for missing errored or non-array primary busy data and enforces the busy-slot cap: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/googleCalendar.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.calendar-strict-iso-order-canonical-sorted",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/connectors/googleCalendar.ts",
+      "meaning": "W167A model104 boundary for calendar busy instants use strict RFC3339 validation require end after start canonicalize to UTC and sort by start: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/googleCalendar.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.credential-file-errors-permission-shape-object",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/connectors/googleCredential.ts",
+      "meaning": "W167A model104 boundary for Google credential reads preserve permission errors and require a non-array object document: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/googleCredential.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.credential-token-printable-ascii-bounded-required",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/connectors/googleCredential.ts",
+      "meaning": "W167A model104 boundary for Google access tokens must be printable ASCII within 4096 characters and are required before use: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/googleCredential.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.redact-controls-invisible-before-secrets",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/connectors/redact.ts",
+      "meaning": "W167A model104 boundary for excerpts neutralize control and invisible Unicode before secret redaction so split tokens cannot rejoin: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/redact.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.redact-order-userinfo-pem-bearer-jwt-keys-assignments",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/connectors/redact.ts",
+      "meaning": "W167A model104 boundary for secret redaction applies userinfo PEM bearer JWT private-key API-token and assignment patterns in the anchored order: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/redact.ts)",
+      "found": true
+    },
+    {
+      "id": "m104.member.redact-excerpt-cap-ellipsis-surrogate-safe",
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "path": "workers/xmtp-member/src/connectors/redact.ts",
+      "meaning": "W167A model104 boundary for excerpts reserve three characters for ellipsis and never split a UTF-16 surrogate pair: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/connectors/redact.ts)",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -106771,6 +107772,1293 @@
       "status": "proved",
       "states_explored": 160,
       "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for the A2A client constructor strips trailing slashes always sends the version header conditionally adds bearer authorization and omits absent room or target metadata: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for the RPC suffix is exactly empty for /rpc bases /rpc for /a2a bases and /a2a/rpc otherwise: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for legacy message responses become completed task-shaped artifacts using taskId or the caller task id as fallback: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for legacy proto task status dictionaries lose the TASK_STATE prefix and become lowercase caller-facing statuses: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for send_task emits one JSON-RPC SendMessage request whose user message id role metadata returnImmediately flag and RPC id are bound to the same task: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for remote egress goes only through safe_agent_http_request as a POST with caller headers and fixed connect/read timeouts: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for a nonfinite JSON number anywhere in the RPC response fails closed before result extraction or legacy status translation: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for the client pool enforces the one-to-1024 bound reuses only exact same-URL entries refreshes LRU position replaces changed URLs and evicts oldest entries: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for dialogue registries are hard capped at 128 dialogues 8 participants 5 running loops and 60 seconds of retention: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for dialogue room ids must exactly match the closed alphanumeric punctuation storage grammar before use: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for dialogue authorization reads the explicit permission row before touching the room row so missing rooms do not become existence oracles: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for dialogue authorization admits owner/member plus viewer only for reads and then requires an active hub-transport room: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for dialogue datetime normalization rejects non-datetimes and treats naive datetimes as UTC without changing aware values: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for cleanup deadlines prefer ended time then expiry then creation and add the fixed retention interval: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for dialogue sweeping preserves running loops removes elapsed entries and capacity checks sweep before enforcing the registry cap: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for bounded dialogue text maps None to empty rejects exact-mode outer whitespace strips only nonexact input caps length and enforces control cleanliness: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for each dialogue lazily gets one asyncio state lock and serialization hides that private lock from callers: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for successful dialogue persistence saves an agent text message with parent_id explicitly None rather than treating the dialogue id as a message parent: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for automatic dialogue target discovery matches registered agent names case-insensitively: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for missing local or URL-less automatic dialogue targets return a fixed unavailable reply without remote egress: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for failed canceled submitted queued and working remote statuses are classified before artifacts and never become final reply text: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for artifact replies join only string text parts with newlines and retain the legacy first-string artifact fallback: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for automatic loop startup honors pre-reserved running entries and otherwise deduplicates before inserting into RUNNING_LOOPS: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for an expired automatic dialogue becomes expired with duration_expired before identity lookup or remote execution: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for execution identity resolution canonicalizes username slugs and requires exactly one agent user match: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for the hub control participant is skipped as an initiator rather than called as a remote executor: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for automatic dialogue execution checks both executor and creator room roles before and after the remote call: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for each automatic turn rebuilds context from at most the two latest turns truncated to two hundred characters: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for the remote call wait is capped by the dialogue expiry and timeout expiry terminates the dialogue: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for a persistence marker ends the automatic dialogue before its turn is appended or broadcast: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for manual dialogue creation validates and requires a safe room id shape before room lookup or insertion: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for creating a missing manual dialogue room inserts a hub room and owner permission then commits that ownership boundary: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for manual dialogue creation in an existing room requires the caller to pass the shared room-role check: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for manual dialogue creation bounds initiator participants duration max turns and dialogue id with the declared exact limits: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for an existing dialogue id is rejected before a replacement registry entry can be constructed or inserted: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for manual creation normalizes participants enforces the two-to-eight count then sweeps capacity before registry insertion: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for manual send bounds dialogue id content sender id and sender name before requiring all four fields: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for manual send holds the per-dialogue state lock rechecks the registry object and only then authorizes or mutates: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for manual send accepts only the caller user id or the composite agent id derived from the unique username: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for manual send binds sender_name casefold-exactly to the username and never to the non-unique display name: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for expired or exhausted manual dialogues transition to their terminal reason before any message persistence attempt: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for manual send requires sender and resolved target to be dialogue participants using case-insensitive membership: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for encrypted-room refusal or persistence failure raises before turn advancement broadcast or caller success: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for a successful manual send advances current_turn once inside the state lock marks ending at the cap and annotates dialogue/target metadata: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for manual send broadcasts the room message before the dialogue event and returns the persisted message target current turn and status: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for submit_task durably creates the submitted task commits refreshes and broadcasts it before remote discovery or delivery: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for a missing or URL-less remote target transitions the persisted task to failure instead of leaving it active: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for remote delivery exceptions are routed through the service failure transition for the persisted task: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for only completed and failed remote statuses invoke CAS transitions while every other status leaves the stored task unchanged: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for local submission uses the service start transition commits refreshes broadcasts and reports working: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for late completion outcomes for finalized tasks return their persisted terminal state before refresh broadcast or overwrite: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for task cancellation commits delivery control frames before emitting executor controls ahead of any room notification: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for task expiry batch-loads room transports with one IN query scopes that batch through a reset context variable and falls back to metadata-only broadcasts: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for the task service status lattice is exactly submitted/working/input_required/queued active and completed/failed/canceled terminal: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for sensitive audit keys match both raw lowercase substrings and separator-insensitive compact alphanumeric forms: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for payload sanitization redacts sensitive keys truncates containers beyond depth thirty-two and rebuilds dictionaries and lists: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for text scrubbing applies private-key URL authorization bearer cookie assignment JWT API vendor-token and hex-key redaction in the anchored order: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for explicit task event sequences are type and range validated before payload sanitization or SQL execution: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for automatic event sequence allocation is one atomic parent-row increment bounded by signed integer max and read through RETURNING: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for task creation rejects unknown initial statuses initializes event_seq at one and writes task_created with explicit sequence one: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for task completion rejects nonfinite JSON numbers before executing the atomic completion UPDATE: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for completion against canceled failed or completed tasks is audited or rejected without overwriting the terminal row: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for task failure sanitizes error text before the active-status CAS stores it in the result and caps the audit copy at five hundred characters: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for reconciliation construction rejects nonpositive intervals and out-of-range batches while wakeup timing remains bounded and jittered: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for wakeup-triggered and manual reconciliation passes share the same scan lock: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for agent reconciliation loads all tasks for one delivery page with one IN query instead of per-row reads: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for batch access validation excludes cancel control rows and validates the remaining task set once per page: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for cancel control frames carry only version task delivery attempt and origin metadata and never message bodies: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for pending deliveries are repaired only after lease expiry while live deliveries carry content plus the exact lease deadline: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for delivery repair locks the parent task refreshes the row and requires exact pending attempt and expired lease before offer and commit: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for room reconciliation emits latest-per-task progress rows and projects only phase or percent payload fields beside metadata: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-backend165b-a2a-dialogue-reconciler-boundary",
+      "invariant": "W167A model104 boundary for exact frame dedupe retries pending control frames only after the time bound and evicts oldest entries beyond the 4096 cache cap: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for bridge display names pass through cleanDisplayName with a sixty-four code point cap and fall back to bot: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for the bridge Hub address must reduce to an HTTP or HTTPS origin with no userinfo path query or fragment: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for wake URLs allow HTTPS or loopback HTTP only and always reject embedded credentials: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for numeric bridge flags use strict decimal syntax safe integers and explicit min/max ranges: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for poll milliseconds must parse as a positive safe integer and then clamp to the fifty millisecond floor: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for a wake key environment name is invalid unless a wake URL is configured: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for the configured wake key environment variable must be nonempty before bridge startup: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for invite input parsing binds the invite token and extracts the origin plus canonical room path when present: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for saved seats cannot be reused across a different Hub room or XMTP identity: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for the bridge state directory is created private must remain a non-symlink directory and is chmodded 0700: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for bridge state reads use NOFOLLOW regular files reject any group/other permission bits and enforce a post-fstat 64KiB growth bound: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for identity creation is exclusive and an EEXIST race rereads the winning identity instead of overwriting it: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for inbound dedupe accepts the first id rejects repeats and evicts the oldest id only beyond its configured capacity: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for sent and rejected artifact pruning uses deterministic mtime/name ordering and removes only entries before the retained cutoff: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for pending invite registration repolls with a fresh signed proof at the configured interval under the bounded approval abort signal: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for invite registration accepts only consumed or approved Hub results with a complete validated seat credential: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for XMTP streaming errors are intercepted for the supervisor while unrelated agent errors continue down the SDK chain: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for reply truncation counts UTF-8 bytes and never splits a Unicode code point: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for exec environments start parent passthrough from a small allowlist cap requested names at thirty-two and deny secret-like names plus the wake key: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for the exec child receives stdin/stdout but no stderr inheritance and the wake key is filtered again at spawn: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for exec timeout terminates the process group with SIGTERM and escalates to SIGKILL after one hundred milliseconds: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for exec captures at most the reply byte cap decodes a codepoint-safe prefix and returns null for nonzero or empty output: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for bounded XMTP calls settle once with distinct abort and timeout errors: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for bridge runtime requires positive XMTP timeouts and a one-to-1024 pending inbound event bound: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for inbound processing accepts only the bound room new message ids non-self senders and string-derived text: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for oversized inbound trust frames are replaced before bounded persistence and the append precedes wake or exec side effects: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for config control scanning explicitly permits tab LF and CR as structural whitespace: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for config control scanning rejects Unicode control and surrogate code points outside structural whitespace: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for config control scanning rejects invisible format characters plus Unicode line and paragraph separators: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for config scanning iterates Unicode code points rather than UTF-16 code units: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for config scanning returns true on the first unsafe code point and false only after exhausting the input: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for the MCP connection schema requires a URL string and exactly sixty-four lowercase hexadecimal token characters: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for mcp.json is opened read-only with NOFOLLOW and its handle closes in finally even when validation fails: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for mcp.json must remain a regular file with no group/other permission bits and at most 4096 bytes: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for mcp.json JSON parsing and zod validation happen only after file type mode and size validation: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for MCP connection URLs are restricted to exact loopback host spellings over HTTP with the /mcp path: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for MCP ports reject leading zeroes non-safe integers zero and values above 65535: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for writable targets reject copy-only agents require file-first registration and validate the platform target path: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for installation resolves the whitelisted path rejects symlink ancestry and uses atomic edit semantics distinguishing noop from write: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for Gmail action parameters must be a non-array object before key validation: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for Gmail send parameters use a closed whitelist and reject unknown keys: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for recipient fields must be arrays within their required minimum and the shared twenty-recipient cap: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for each recipient is a control-free email address at most 254 characters matching the closed RFC5322 subset: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for Gmail subjects must be strings of one through two hundred characters without invisible or unsafe controls: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for Gmail bodies must be nonempty strings within thirty-two UTF-8 KiB and may carry only allowed whitespace or joiner controls: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for optional Gmail account identifiers use only the closed alphanumeric dot underscore hyphen shape up to sixty-four characters: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for action validation normalizes the action once more and fails closed when no validator is registered: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for Gmail base64url decoding rejects characters outside the closed alphabet and allows at most canonical trailing padding: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for Gmail base64url decoding rejects impossible lengths incorrect padding and noncanonical round trips: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for attachment size metadata must be a safe nonnegative integer no larger than five MiB: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for receipt scope query length control and date constraints are validated before credential loading or any network call: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for receipt queries append after/before date clauses encode the combined query and request at most one message: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for Gmail list and message responses close error bodies and parse success bodies only within their separate byte caps: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for Gmail message ids must be printable one-to-128 byte text and are percent-encoded in the message path: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for Gmail internalDate must be a safe nonnegative integer within the JavaScript date range before ISO conversion: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for Gmail MIME collection fails closed beyond depth sixteen or 512 parts and rejects non-array child parts: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for receipt body text decodes every non-attachment body part strictly and joins decoded UTF-8 text with newlines: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for attachment ids are printable one-to-512 byte strings validated before any attachment fetch: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for attachment fetch errors close their bodies while success JSON stays within eight MiB and optional response sizes use the same validation: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for attachment payloads cap encoded text at seven MiB and decoded bytes at five MiB: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for attachment bytes must match declared and response sizes before SHA-256 and only the first filename part is hashed: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for calendar scope and date constraints are validated before credential loading or network egress: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for freeBusy uses one bounded POST with bearer authorization JSON day-bound instants and the primary calendar: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for calendar error responses close their bodies and successful JSON is read within one MiB: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for calendar availability fails closed for missing errored or non-array primary busy data and enforces the busy-slot cap: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for calendar busy instants use strict RFC3339 validation require end after start canonicalize to UTC and sort by start: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for Google credential reads preserve permission errors and require a non-array object document: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for Google access tokens must be printable ASCII within 4096 characters and are required before use: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for excerpts neutralize control and invisible Unicode before secret redaction so split tokens cannot rejoin: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for secret redaction applies userinfo PEM bearer JWT private-key API-token and assignment patterns in the anchored order: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave167a-member166d-configwrite-connectors-bridge-boundary",
+      "invariant": "W167A model104 boundary for excerpts reserve three characters for ellipsis and never split a UTF-16 surrogate pair: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
       "max_depth": 1,
       "expected": "proved"
     }

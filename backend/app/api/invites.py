@@ -26,7 +26,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import and_, func, or_, select, true, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.permissions.service import ensure_room_role, require_role
+from app.permissions.service import PermissionDenied, ensure_room_role, require_role
 from app.core.database import get_db
 from app.core.security import get_current_user
 from app.core.timestamps import as_utc
@@ -208,19 +208,31 @@ async def list_redemptions(
     current_user: User = Depends(get_current_user),
 ) -> dict:
     """Owner views the redemption queue (default all; ?status=pending etc.)."""
-    await require_role(room_id, current_user, db, min_role="owner")
+    redemption_join = [RoomInviteRedemption.token == RoomInvite.token]
+    if status:
+        redemption_join.append(RoomInviteRedemption.status == status)
     stmt = (
-        select(RoomInviteRedemption, User.display_name, User.username)
-        .join(RoomInvite, RoomInviteRedemption.token == RoomInvite.token)
+        select(RoomPermission, Room, RoomInviteRedemption, User.display_name, User.username)
+        .select_from(RoomPermission)
+        .join(Room, RoomPermission.room_id == Room.id)
+        .outerjoin(RoomInvite, RoomInvite.room_id == Room.id)
+        .outerjoin(RoomInviteRedemption, and_(*redemption_join))
         .outerjoin(User, RoomInviteRedemption.redeemer_user_id == User.id)
-        .where(RoomInvite.room_id == room_id)
+        .where(
+            RoomPermission.room_id == room_id,
+            RoomPermission.user_id == current_user.id,
+        )
         .order_by(RoomInviteRedemption.created_at.desc(), RoomInviteRedemption.id)
     )
-    if status:
-        stmt = stmt.where(RoomInviteRedemption.status == status)
     rows = (await db.execute(stmt)).all()
+    if not rows:
+        raise PermissionDenied("No access to this room")
+    permission, room = rows[0][0], rows[0][1]
+    ensure_room_role(room, permission, min_role="owner")
     serialized = []
-    for redemption, display_name, username in rows:
+    for _permission, _room, redemption, display_name, username in rows:
+        if redemption is None:
+            continue
         item = redemption.to_dict()
         item["redeemer_display_name"] = display_name
         item["redeemer_username"] = username
