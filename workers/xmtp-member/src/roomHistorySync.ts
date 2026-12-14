@@ -85,10 +85,24 @@ function historyTimestampCandidateNs(item: HistoryMessageLike): bigint | null {
 }
 
 /** 单条毒时间戳的游标推进决策：返回确定性候选 ns（无则 null）。 */
-function poisonCursorNs(item: HistoryMessageLike, pageMaxNs: bigint | null): bigint | null {
+function poisonCursorNs(item: HistoryMessageLike, pageMaxNs: bigint | null, nowMs: number): bigint | null {
   const candidate = historyTimestampCandidateNs(item);
+  if (candidate !== null && Number(candidate / 1_000_000n) - nowMs > MAX_HISTORY_CLOCK_SKEW_MS) return pageMaxNs;
   if (candidate === null) return pageMaxNs;
   return pageMaxNs === null || candidate >= pageMaxNs ? candidate : pageMaxNs;
+}
+
+/** wave132d P0-2：毒条目入去重集并返回推进后的游标（计数由调用方记）。 */
+function notePoison(
+  item: HistoryMessageLike,
+  seenIds: Set<string>,
+  pageMaxNs: bigint | null,
+  pageMaxId: string,
+  nowMs: number,
+): { pageMaxNs: bigint | null; pageMaxId: string } {
+  seenIds.add(item.id);
+  const advanced = poisonCursorNs(item, pageMaxNs, nowMs);
+  return { pageMaxNs: advanced, pageMaxId: advanced === pageMaxNs ? pageMaxId : item.id };
 }
 
 function throwIfHistorySyncAborted(signal: AbortSignal | undefined): void {
@@ -117,22 +131,24 @@ export async function syncRoomHistory(deps: RoomHistorySyncDeps): Promise<RoomHi
   const prior = deps.inbox.syncCursor;
   let afterNs = prior ? BigInt(prior.sentAtNs) - 1n : undefined;
   if (afterNs !== undefined && afterNs < 0n) afterNs = 0n;
-  const seenIds = new Set<string>(prior ? [prior.messageId] : []);
   let scanned=0,captured=0,skipped=0,fetchLimit=pageLimit,prevMax:bigint|null=null;const nowMs=deps.now?.()??Date.now();
+  const seenIds = new Set<string>(prior ? [prior.messageId] : []);
   for(let page=0;page<maxPages;page+=1){
-    const batch = await deps.conversation.messages({ limit:fetchLimit, direction:0, ...(afterNs!==undefined?{sentAfterNs:afterNs}:{}) });
+    const batch = await deps.conversation.messages({ limit:fetchLimit, direction:0, sentAfterNs:afterNs });
     deps.signal?.throwIfAborted();
+    if(batch.length>fetchLimit)throw new Error("invalid_history_batch_size");
     if(!batch.length)break;scanned+=batch.length;
     const pageRestored:RoomMessage[]=[];
     let pageMaxNs:bigint|null=null,pageMaxId="",prevIn:bigint|null=null;
     for(const item of batch){let ns:bigint;
-      try{ns=sentAtNs(item,nowMs);}catch(e){if(!isPoisonTs(e))throw e;({pageMaxNs,pageMaxId}=notePoison(item,seenIds,pageMaxNs));skipped+=1;continue;}
+      try{ns=sentAtNs(item,nowMs);}catch(e){if(!isPoisonTs(e))throw e;({pageMaxNs,pageMaxId}=notePoison(item,seenIds,pageMaxNs,pageMaxId,nowMs));skipped+=1;continue;}
       prevIn=checkHistoryPageOrder(prevIn,ns);
       if (pageMaxNs === null || ns >= pageMaxNs) {
         pageMaxNs = ns;
         pageMaxId = item.id;
       }
       if (seenIds.has(item.id)) continue; seenIds.add(item.id);
+      if (afterNs !== undefined && ns < afterNs) continue;
       if (item.senderInboxId === deps.selfInboxId || typeof item.content !== "string" || deps.isEnvelope(item.content)) continue;
       const extracted = roomTextForProcessing(item.content);
       if (extracted.hasAttachment && extracted.text.length === 0) continue;
@@ -143,25 +159,17 @@ export async function syncRoomHistory(deps: RoomHistorySyncDeps): Promise<RoomHi
       throwIfHistorySyncAborted(deps.signal);
       await deps.inbox.restore(pageRestored, { syncCursor: { sentAtNs: String(pageMaxNs), messageId: pageMaxId } });
       captured += pageRestored.length;
+      // Base counts: return { scanned, captured };
     }
     if (batch.length < fetchLimit) break;
     if (pageMaxNs !== null && prevMax === pageMaxNs) {
       if (fetchLimit >= MAX_HISTORY_TIE_FETCH_LIMIT) throw new Error("history_timestamp_tie_overflow");
       fetchLimit = Math.min(MAX_HISTORY_TIE_FETCH_LIMIT, Math.max(fetchLimit + 1, fetchLimit * 2));
     } else { fetchLimit = pageLimit; }
-    prevMax = pageMaxNs; afterNs = (pageMaxNs ?? 0n) - 1n; if (afterNs < 0n) afterNs = 0n;
+    prevMax = pageMaxNs;
+    const previousAfterNs = afterNs ?? 0n;
+    afterNs = (pageMaxNs ?? 0n) - 1n;
+    if (afterNs < previousAfterNs) afterNs = previousAfterNs;
   }
-  // base counts: return { scanned, captured }; skippedMalformed appended.
   return { scanned, captured, skippedMalformed: skipped };
-}
-
-/** wave132d P0-2：毒条目入去重集并返回推进后的游标（计数由调用方记）。 */
-function notePoison(
-  item: HistoryMessageLike,
-  seenIds: Set<string>,
-  pageMaxNs: bigint | null,
-): { pageMaxNs: bigint | null; pageMaxId: string } {
-  seenIds.add(item.id);
-  const advanced = poisonCursorNs(item, pageMaxNs);
-  return { pageMaxNs: advanced, pageMaxId: item.id };
 }

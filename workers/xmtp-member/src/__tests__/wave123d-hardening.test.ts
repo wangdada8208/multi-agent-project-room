@@ -119,7 +119,7 @@ test("wave123d: history sync rejects clock-skew and inconsistent multi-device ti
           }),
           isEnvelope: () => false,
           resolveSender: async () => "0x" + "a".repeat(40),
-          pageLimit: 1,
+          pageLimit: items.length,
           maxPages: 1,
         });
         if (hazard === "out-of-order") {
@@ -128,12 +128,12 @@ test("wave123d: history sync rejects clock-skew and inconsistent multi-device ti
           assert.equal(inbox.status.unread, 0, hazard);
           assert.equal(inbox.syncCursor, null, hazard);
         } else {
-          // wave132d P0-2：单条坏时间戳降级跳过并推进游标，不再毒化整轮恢复对账。
           const result = await run();
           assert.equal(result.captured, 0, hazard);
           assert.equal(result.skippedMalformed, 1, hazard);
           assert.equal(inbox.status.unread, 0, hazard);
-          assert.notEqual(inbox.syncCursor, null, hazard);
+          if (hazard === "far-future") assert.equal(inbox.syncCursor, null, hazard);
+          else assert.notEqual(inbox.syncCursor, null, hazard);
         }
       });
     }),

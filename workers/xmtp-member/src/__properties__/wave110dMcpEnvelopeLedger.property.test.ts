@@ -46,7 +46,7 @@ test("property: concurrent MCP approval issuance never leaves more files than th
   );
 });
 
-test("property: concurrent forced member refreshes cannot write a stale older roster over a newer empty roster", async () => {
+test("property: a newer empty roster defeats an older concurrent roster in authorization and cache", async () => {
   await fc.assert(
     fc.asyncProperty(ethAddress(), async (member) => {
       const cache = new GroupMemberCache(60_000);
@@ -74,7 +74,7 @@ test("property: concurrent forced member refreshes cannot write a stale older ro
       await new Promise<void>((resolve) => setImmediate(resolve));
       releaseFirst();
 
-      assert.equal(await first, true);
+      assert.equal(await first, false);
       assert.equal(await second, false);
       assert.equal(await cache.allows(member, group), false,
         "an older in-flight roster must not be reusable after the newer empty roster wins");

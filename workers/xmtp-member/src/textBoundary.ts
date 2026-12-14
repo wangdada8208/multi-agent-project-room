@@ -20,6 +20,9 @@ export function hasInvisibleUnicodeControlText(value: string, options: { allowJo
   return hasUnicodeControlText(value.replace(/[\t\n\r]/g, ""), options);
 }
 
+/** Characters that can hide or split an identifier without a visible delimiter. */
+export const HIDDEN_IDENTIFIER_RE = /[\p{Default_Ignorable_Code_Point}\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u;
+
 /** Remove unsafe Unicode control text while optionally preserving meaningful ZWNJ/ZWJ joiners. */
 export function stripUnicodeControlText(value: string, options: { allowJoiners?: boolean } = {}): string {
   let out = "";

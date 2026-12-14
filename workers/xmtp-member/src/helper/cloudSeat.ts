@@ -248,7 +248,10 @@ export function startCloudSeatPolling(
     return checking;
   };
   void checkNow(options.renewToken).catch(() => {});
-  timer = setInterval(() => void checkNow(options.renewToken).catch(() => {}), options.intervalMs ?? SEAT_POLL_INTERVAL_MS);
+  const configuredInterval = options.intervalMs ?? SEAT_POLL_INTERVAL_MS;
+  const intervalMs = Number.isSafeInteger(configuredInterval) && configuredInterval >= 1 && configuredInterval <= 2_147_483_647
+    ? configuredInterval : SEAT_POLL_INTERVAL_MS;
+  timer = setInterval(() => void checkNow(options.renewToken).catch(() => {}), intervalMs);
   timer.unref();
   return {
     checkNow: () => checkNow(),

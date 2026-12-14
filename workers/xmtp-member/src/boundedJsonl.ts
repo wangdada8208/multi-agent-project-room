@@ -18,7 +18,7 @@ interface ScannedJsonlState extends RollingJsonlState {
 }
 
 function readStateFileNoFollow(file: string, label: string): Promise<string | null> {
-  return readStateFileNoFollowWithLimit(file, label, DEFAULT_STATE_FILE_MAX_BYTES);
+  return readStateFileNoFollowWithLimit(file, label, DEFAULT_STATE_FILE_MAX_BYTES, { recoverPartialLine: true });
 }
 
 const DEFAULT_MAX_LINES = 1_000;

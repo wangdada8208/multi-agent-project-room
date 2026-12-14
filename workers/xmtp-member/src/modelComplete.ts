@@ -1,6 +1,7 @@
 import { closeResponseBody, HubResponseTooLargeError, readJsonResponseBounded } from "./hubHttp.ts";
 import { isAllowedHttpsOrLoopbackHttpUrl } from "./engines/httpUrlPolicy.ts";
 import { truncateUtf8Bytes } from "./engines/types.ts";
+import { isPrintableAsciiText } from "./textBoundary.ts";
 
 export interface CompleteWithFetchInput {
   apiKey: string;
@@ -10,6 +11,7 @@ export interface CompleteWithFetchInput {
 }
 
 export async function completeWithFetch(input: CompleteWithFetchInput): Promise<string> {
+  if (!isPrintableAsciiText(input.apiKey, 4096)) throw new Error("invalid_model_api_key");
   if (!isAllowedHttpsOrLoopbackHttpUrl(input.url)) {
     throw new Error("model url must be https or loopback http");
   }

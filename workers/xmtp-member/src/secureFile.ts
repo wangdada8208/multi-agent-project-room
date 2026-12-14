@@ -181,16 +181,27 @@ async function readHandleFully(handle: Awaited<ReturnType<typeof open>>, bytes: 
   return total;
 }
 
-/**
- * Read a local state file without trusting path-level symlinks.
- * The file type is checked with fstat after opening, so a replaced directory entry
- * cannot turn the read into a symlink or device read after validation.
- */
+function decodeStateFileUtf8(bytes: Buffer, label: string, recoverPartialLine: boolean | undefined): string {
+  const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
+  try {
+    return decoder.decode(bytes);
+  } catch {
+    if (recoverPartialLine && bytes.at(-1) !== 0x0a) {
+      try {
+        // The invalid final record also needs to be removed on the next rewrite.
+        return decoder.decode(bytes.subarray(0, bytes.lastIndexOf(0x0a) + 1)) + "\ufffd";
+      } catch { /* The corruption is in a complete line. */ }
+    }
+    throw new Error(`${label} has invalid UTF-8; refusing to load`);
+  }
+}
+
+/** Read a local state file and validate the opened inode before reading its contents. */
 export async function readStateFileNoFollow(
   file: string,
   label: string,
   maxBytes?: number,
-  options: { requirePrivate?: boolean } = {},
+  options: { requirePrivate?: boolean; recoverPartialLine?: boolean } = {},
 ): Promise<string | null> {
   if (maxBytes !== undefined && (!Number.isInteger(maxBytes) || maxBytes < 1)) throw new Error("invalid_state_file_max_bytes");
   if (options.requirePrivate && maxBytes === undefined) throw new Error("invalid_state_file_max_bytes");
@@ -204,6 +215,7 @@ export async function readStateFileNoFollow(
     throw error;
   }
   try {
+    if ((await lstat(path.dirname(file))).isSymbolicLink()) throw new Error("state directory is a symlink");
     const st = await handle.stat();
     if (!st.isFile()) throw new Error(`${label} is not a regular file; refusing to load`);
     if (maxBytes === undefined) return await handle.readFile("utf8");
@@ -215,10 +227,10 @@ export async function readStateFileNoFollow(
       const grown = Buffer.alloc(maxBytes + 1);
       const grownTotal = await readHandleFully(handle, grown);
       if (grownTotal > maxBytes || (st.size > 0 && grownTotal > st.size) || grownTotal < st.size) throw new Error(`${label} is too large; refusing to load`);
-      return grown.toString("utf8", 0, grownTotal);
+      return decodeStateFileUtf8(grown.subarray(0, grownTotal), label, options.recoverPartialLine);
     }
     if (bytesRead < st.size) throw new Error(`${label} is too large; refusing to load`);
-    return bytes.toString("utf8", 0, bytesRead);
+    return decodeStateFileUtf8(bytes.subarray(0, bytesRead), label, options.recoverPartialLine);
   } finally {
     await handle.close();
   }
