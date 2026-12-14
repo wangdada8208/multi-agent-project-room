@@ -1,7 +1,7 @@
-import { lazy, Suspense, useState } from "react";
-const AtmosphereWallpaper = lazy(() => import("../components/ui/AtmosphereWallpaper").then((m) => ({ default: m.AtmosphereWallpaper })));
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertCircle, CheckCircle2, Infinity as InfinityIcon, Plane, Receipt, ShieldCheck } from "lucide-react";
+import { AlertCircle, CheckCircle2, Plane, Receipt, ShieldCheck } from "lucide-react";
+import { ParlorBadge } from "../components/BrandMark";
 import { AgentPromptSetupPicker } from "../components/AgentPromptSetupPicker";
 import { ConnectButton } from "../components/ConnectButton";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
@@ -15,10 +15,9 @@ export function ConnectDemoPage() {
 
   return (
     <div className="connect-demo-page">
-      <Suspense fallback={null}><AtmosphereWallpaper mode="quiet" seed="connect-demo" /></Suspense>
       <header className="topbar">
         <Link to="/" className="topbar__brand">
-          <InfinityIcon size={17} strokeWidth={2} />
+          <ParlorBadge size={22} />
           <span>Parlor</span>
         </Link>
         <span className="topbar__spacer" />

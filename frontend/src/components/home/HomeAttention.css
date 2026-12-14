@@ -461,3 +461,33 @@
     gap: 3px;
   }
 }
+
+/* Wave 162C 方案 C：态势总览合成一张平铺卡；待办列表是一条暖黄浅底条。 */
+.wb-attention-triage {
+  gap: 0;
+  overflow: hidden;
+  border-radius: var(--r-xl);
+  background: var(--bg-surface);
+  box-shadow: var(--sh-card);
+}
+.wb-attention-triage > .wb-attention-triage__lane.pd-card {
+  min-height: 0;
+  padding: 14px 16px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.wb-attention-triage > .wb-attention-triage__lane + .wb-attention-triage__lane { box-shadow: inset 1px 0 0 var(--border-1); }
+.wb-attention-triage > .wb-attention-triage__lane--waiting.pd-card { background: var(--attn-bg); }
+.wb-attention__list {
+  padding: 4px;
+  border-radius: var(--r-xl);
+  background: var(--attn-bg);
+  box-shadow: inset 0 0 0 1px var(--attn-border);
+}
+.wb-attention__row { border-radius: var(--r-lg); }
+.wb-attention__row:hover,
+.wb-attention__item--active:not(.wb-attention__item--expanded) .wb-attention__row { background: var(--bg-surface); }
+@media (max-width: 767px) {
+  .wb-attention-triage > .wb-attention-triage__lane + .wb-attention-triage__lane { box-shadow: inset 0 1px 0 var(--border-1); }
+}

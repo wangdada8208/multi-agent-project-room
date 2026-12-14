@@ -65,7 +65,7 @@ export function InlineDecisionCard({ request, canDecide, busy, encrypted, syncin
   const applicantKind = request.kind === "agent" ? "云端助手" : "协作者";
   const title = request.kind === "agent" ? `${request.displayName} 想使用助手席位` : `${request.displayName} 想加入房间`;
 
-  return <section className={`wb-decision-card${syncing ? " wb-decision-card--syncing" : ""} ${dock ? "wb-decision-card--dock pd-dock pd-dock--attention" : "wb-decision-card--timeline"}`}
+  return <section className={`wb-decision-card${syncing ? " wb-decision-card--syncing" : ""} ${dock ? "wb-decision-card--dock pd-dock pd-dock--attention" : "wb-decision-card--timeline strip"}`}
     role={dock ? "region" : undefined} data-beam={dock && canDecide && !syncing}
     data-glass-scope={dock ? "chrome" : undefined}
     aria-label={dock ? "等你拍板" : `${request.displayName}的加入申请`} data-stream-kind="decision" data-redemption-key={redemptionRequestKey(request)}>

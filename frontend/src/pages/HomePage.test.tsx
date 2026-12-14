@@ -409,7 +409,7 @@ it("summarizes what needs attention beside the room creation action", async () =
 
   expect(container.querySelector(".wb-rooms-head p")?.textContent).toContain("等你处理");
   expect(container.querySelector(".wb-rooms-head h1")?.textContent).toMatch(/(?:上|下)午好|晚上好/u);
-  expect(container.querySelector(".wb-rooms-head button")?.textContent).toBe("新建房间");
+  expect(container.querySelector(".wb-rooms-head button.wb-home-ask")?.textContent).toContain("新建房间");
   expect(container.querySelector('.app-rail__nav a[href="/approvals"]')).not.toBeNull();
   expect(container.querySelector('.app-rail__nav a[href="/agents"]')).not.toBeNull();
 });

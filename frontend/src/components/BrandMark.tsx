@@ -33,3 +33,14 @@ export function ParlorMark({ size = 20, strokeWidth = 1.75, className, ...props 
 }
 
 export const BrandMark = ParlorMark;
+
+/** 方案 C 品牌徽记：深墨圆底 + 白色 P 字，侧栏、落地页、登录页共用。 */
+export function ParlorBadge({ size = 24, className = "" }: { size?: number; className?: string }) {
+  return (
+    <span className={`pd-badge ${className}`.trim()} style={{ width: size, height: size }} aria-hidden="true">
+      <svg viewBox="0 0 16 16" width={Math.round(size * 0.58)} height={Math.round(size * 0.58)} focusable="false">
+        <path d="M5 12.5V3.5h3.6a2.8 2.8 0 0 1 0 5.6H5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
+      </svg>
+    </span>
+  );
+}

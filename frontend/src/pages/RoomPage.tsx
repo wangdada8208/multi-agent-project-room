@@ -1,6 +1,6 @@
 import { AppQueryProvider } from "../lib/appQueryClient";
 import { subscribeSessionInvalidation } from "../lib/xmtpUnlockSession";
-import { Suspense, lazy, useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { AlertCircle, Clock3, RefreshCw, X } from "lucide-react";
@@ -16,10 +16,9 @@ import {
   ROOM_QUIET_UNTIL_OPEN_SENTINEL,
   shouldClearRoomQuietOnOpen,
 } from "../lib/domain/roomQuiet";
-import { InlineDecisionCard } from "../components/room/InlineDecisionCard";
 import { PinnedBar } from "../components/room/PinnedBar";
 import "../components/room/PinnedBar.css";
-import { completeMobileCommandDeckAction, MobileCommandDeck, type MobileCommandDeckAction } from "../components/room/MobileCommandDeck";
+import { MobileCommandDeck, type MobileCommandDeckAction } from "../components/room/MobileCommandDeck";
 import { RoomHeader } from "../components/room/RoomHeader";
 import { inspectorTab, InspectorStatusPill, RoomInspector, type InspectorTab } from "../components/room/RoomInspector";
 import { openRoomChecklist } from "../components/room/roomChecklistFocus";
@@ -27,9 +26,6 @@ import { RoomChecklistCard, useRoomChecklistEditorState } from "../components/ro
 import { AssistantStatusStrip } from "../components/room/AssistantStatusStrip";
 import { RoomSearch } from "../components/room/RoomSearch";
 import { SeatGuardNotice } from "../components/room/SeatGuardNotice";
-const AtmosphereWallpaper = lazy(() =>
-  import("../components/ui/AtmosphereWallpaper").then((m) => ({ default: m.AtmosphereWallpaper })),
-);
 import { RoomShell } from "../components/room/RoomShell";
 import { RoomStatusCard } from "../components/room/RoomStatusCard";
 import { ActivityTab } from "../components/room/tabs/ActivityTab";
@@ -113,9 +109,7 @@ const waitingMainStyle: CSSProperties = {
   display: "grid",
   placeItems: "center",
   padding: "48px 20px 64px",
-  background:
-    "radial-gradient(760px 360px at 50% 0%, var(--info-bg), transparent 72%)," +
-    "linear-gradient(180deg, var(--bg-canvas), var(--bg-subtle))",
+  background: "var(--bg-canvas)",
 };
 
 const waitingIconStyle: CSSProperties = {
@@ -530,8 +524,6 @@ function RoomPageContent() {
     ...(requests.syncing ? { syncingName: requests.syncing } : {}),
     ...(syncingRequest ? { syncingRequest } : {}),
   });
-  const dockItem = streamItems.find((item) => item.type === "decision" && (item.canDecide || item.syncingName));
-  const dockPendingCount = streamItems.filter((item) => item.type === "decision" && item.canDecide).length;
   const assistantActivities = latestAssistantActivities(renderedMessages);
   const assistantRows = assistantRowsWithActivity(activeAssistantStatusRows(seats, workStates.states), assistantActivities);
   const assistantActivityLocked = isEncrypted && workspace.session.kind !== "ready";
@@ -593,7 +585,6 @@ function RoomPageContent() {
   }
 
   function decideRequest(request: PendingRequest, allow: boolean) {
-    completeMobileCommandDeckAction(`decide-${redemptionRequestKey(request)}`);
     window.setTimeout(() => {
       const key = [...redemptionsKey(roomId), "pending"];
       client.setQueryData<RedemptionView[]>(key, (current) => current?.filter((row) => row.id !== request.id) ?? current);
@@ -613,23 +604,6 @@ function RoomPageContent() {
       hint: "输入口令后才能阅读加密聊天",
       onPress: focusUnlock,
     });
-  }
-  if (isOwner) {
-    for (const request of pending) {
-      const key = redemptionRequestKey(request);
-      mobileCommands.push({
-        id: `decide-${key}`,
-        kind: "decide",
-        label: "拍板审批",
-        hint: request.kind === "agent" ? `${request.displayName} 想使用助手席位` : `${request.displayName} 想加入房间`,
-        onPress: () => focusDecision(request),
-        secondary: {
-          label: "成员页",
-          ariaLabel: "打开成员页，查看全部加入申请",
-          onPress: () => openFocus("members"),
-        },
-      });
-    }
   }
   for (const row of reviewRows) {
     const activityId = row.activity?.messageId;
@@ -667,8 +641,6 @@ function RoomPageContent() {
   }
   return (
     <RoomShell roomId={roomId} pendingCount={pending.length} shellReady={workspace.canSendNow} searchOpen={visibleSearch} mobileDeck={<MobileCommandDeck key={roomId} actions={mobileCommands} />}
-      atmosphere={<Suspense fallback={null}><AtmosphereWallpaper mode="stage" seed={roomId}
-        pulse={streamItems.at(-1)?.id} dormant={isEncrypted && !workspace.xmtpPlaintextVisible} /></Suspense>}
       header={<div className="wb-room-head-wrap">
         <RoomHeader name={room?.name ?? "加载中…"}
           checklist={checklistVisible ? { id: checklistId, open: checklistOpen,
@@ -760,12 +732,6 @@ function RoomPageContent() {
           {!isEncrypted && workspace.messagesQuery.isSuccess && !workspace.displayMessages.length && <p className="wb-status wb-welcome__plain">对话已就绪</p>}
         </>} />}
       status={<AssistantStatusStrip rows={assistantRows} onSelect={handleAssistantStatusSelect} onStalledAction={(lane, action) => { if (action === "later") toast("先放一放，30 分钟后我再提醒你。", "ok"); else if (action === "continue") onPrefill?.(`@${lane.seatName} 继续刚才那一步。`); else if (action === "retry") onPrefill?.(`@${lane.seatName} 重试这一步，刚才停在哪就从哪继续。`); else if (action === "answer") onPrefill?.(`@${lane.seatName} `); }} />}
-      decisionDock={dockItem?.type === "decision" && <div className="wb-permission-dock">
-        {dockPendingCount > 1 && <p className="wb-decision-dock__more" role="status">还有 {dockPendingCount} 件等你拍板</p>}
-        <InlineDecisionCard key={dockItem.id} variant="dock" request={dockItem.request} canDecide={dockItem.canDecide}
-          syncingName={dockItem.syncingName} busy={requestActions.busy} encrypted={isEncrypted}
-          error={requestActions.error} onDecide={requestActions.onDecide} />
-      </div>}
       composer={workspace.isObserver ? <div className="wb-composer-notice">当前为只读观察者模式，仅可旁听工作过程。</div>
         : <div className="wb-composer-slot">
           {!workspace.canSendNow && <div className="wb-composer-notice">

@@ -11,7 +11,6 @@ import { lazy, Suspense } from "react";
 const PairedDevices = lazy(() => import("../components/agents/PairedDevices").then((m) => ({ default: m.PairedDevices })));
 import { CreateTargetRoom, TargetRoomPicker } from "../components/agents/TargetRoomPicker";
 import { Button } from "../components/ui/Button";
-const AtmosphereWallpaper = lazy(() => import("../components/ui/AtmosphereWallpaper").then((m) => ({ default: m.AtmosphereWallpaper })));
 import { EmptyState } from "../components/ui/EmptyState";
 import { StatusDot, StatusHalo } from "../components/ui/StatusDot";
 import { Drawer } from "../components/ui/Drawer";
@@ -317,7 +316,6 @@ function AgentsPageContent() {
 
   return <AppShell>
     <div className="wb-agents-page">
-      <Suspense fallback={null}><AtmosphereWallpaper mode="quiet" seed="agents" /></Suspense>
       <div className="wb-agents-page__content">
       <header className="wb-agents-head">
         <div>
