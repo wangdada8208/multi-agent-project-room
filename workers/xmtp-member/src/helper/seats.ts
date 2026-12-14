@@ -20,6 +20,7 @@ import { appendDiagnosticEvent } from "../diagnostics.ts";
 import { redactSensitiveText } from "../diagnostics.ts";
 import { structuredErrorInfo, StructuredOperationError, type StructuredErrorCode, type StructuredErrorInfo } from "../structuredError.ts";
 import { readStateFileNoFollow, writeJsonSecure } from "../secureFile.ts";
+import { strictIsoTimestampMs } from "../textBoundary.ts";
 
 export const SEAT_PORT_BASE = 8791;
 const SEAT_RECORD_MAX_BYTES = 1024 * 1024;
@@ -32,7 +33,7 @@ function boundedPlainText(value: unknown, maxLength: number): value is string {
 }
 
 function validIsoDate(value: unknown): value is string {
-  return typeof value === "string" && value.length <= 64 && Number.isFinite(Date.parse(value));
+  return typeof value === "string" && value.length <= 64 && strictIsoTimestampMs(value) !== null;
 }
 
 function hasMagicSeatRecordKey(value: object): boolean {

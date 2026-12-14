@@ -5,6 +5,7 @@ import { appendJsonLineBounded } from "../boundedJsonl.ts";
 import type { OwnerNote } from "../ownerNote.ts";
 import { parseAllowedSenders } from "../senderPolicy.ts";
 import { HUB_REQUEST_TIMEOUT_MS, closeResponseBody, hubRequestInit } from "../hubHttp.ts";
+import { isPrintableAsciiText } from "../textBoundary.ts";
 
 export interface MemberConfig {
   selfName?: string;
@@ -41,10 +42,9 @@ function validHubRoomId(value: string): boolean {
 }
 
 const XMTP_GROUP_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:/+=_-]{0,127}$/;
-const PRINTABLE_ASCII_RE = /^[\x21-\x7E]+$/;
 
 function validHubBindingToken(value: string): boolean {
-  return value.length <= 2048 && PRINTABLE_ASCII_RE.test(value);
+  return isPrintableAsciiText(value);
 }
 
 function validHubBindingOrigin(value: string): boolean {

@@ -4,6 +4,7 @@ import { lstat, open, rename, unlink } from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { readStateFileNoFollow, writeJsonSecure } from "./secureFile.ts";
+import { isPrintableAsciiText } from "./textBoundary.ts";
 
 const ownershipFile = "pairing-keys.json";
 const MAX_PAIRING_OWNERSHIP_BYTES = 16 * 1024;
@@ -147,8 +148,8 @@ export async function acquirePairingEnvLock(envFile: string): Promise<() => Prom
         const current = await pairingEnvLockIdentity(lockFile);
         if (current && current.dev === before.dev && current.ino === before.ino && current.mtimeMs === before.mtimeMs) {
           if (samePairingEnvLock(current, before)) await unlink(lockFile).catch(() => {});
+          if (!(await pairingEnvLockIdentity(lockFile))) continue;
         }
-        continue;
       }
       if (performance.now() - started >= PAIRING_ENV_LOCK_WAIT_MS) throw new Error("pairing_rotation_locked");
       await sleep(5);
@@ -181,6 +182,7 @@ export async function rotatePairingToken(options: {
 }): Promise<PairingTokenRotation> {
   const { envFile, seatId, previousToken, nextToken } = options;
   if (!seatId || !previousToken || !nextToken || /[\r\n\0]/.test(nextToken)) throw new Error("invalid_pairing_token_rotation");
+  if (!isPrintableAsciiText(nextToken, 4096)) throw new Error("invalid_pairing_token_rotation");
   let release: () => Promise<void>;
   try {
     release = await acquirePairingEnvLock(envFile);

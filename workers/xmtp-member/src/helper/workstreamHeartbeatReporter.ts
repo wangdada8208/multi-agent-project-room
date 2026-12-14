@@ -29,6 +29,7 @@ export interface WorkstreamHeartbeatReporterOptions {
   credentials: () => WorkstreamHeartbeatHubCredentials | null;
   fetchImpl?: typeof fetch;
   now?: () => number;
+  monotonicNow?: () => number;
   samePhaseMs?: number;
   debounceMs?: number;
   refreshMs?: number;
@@ -91,7 +92,8 @@ function keyOf(target: WorkstreamHeartbeatTarget): string {
 
 export function createWorkstreamHeartbeatReporter(options: WorkstreamHeartbeatReporterOptions): WorkstreamHeartbeatReporter {
   const fetchImpl = options.fetchImpl ?? fetch;
-  const now = options.now ?? (() => Date.now());
+  const wallNow = options.now ?? (() => Date.now());
+  const now = options.monotonicNow ?? (options.now ? wallNow : () => performance.now());
   const samePhaseMs = options.samePhaseMs ?? DEFAULT_SAME_PHASE_MS;
   const debounceMs = options.debounceMs ?? DEFAULT_DEBOUNCE_MS;
   const refreshMs = options.refreshMs ?? DEFAULT_REFRESH_MS;
@@ -100,7 +102,7 @@ export function createWorkstreamHeartbeatReporter(options: WorkstreamHeartbeatRe
   const retryMaxMs = options.retryMaxMs ?? DEFAULT_RETRY_MAX_MS;
   const unsupportedCooldownMs = options.unsupportedCooldownMs ?? DEFAULT_UNSUPPORTED_COOLDOWN_MS;
   const scheduleTimer = options.scheduleTimer ?? defaultScheduleTimer;
-  const epoch = Math.max(1, Math.floor(now()));
+  const epoch = Math.max(1, Math.floor(wallNow()));
   const entries = new Map<string, Entry>();
   const unsupportedRooms = new Map<string, number>();
   let reporterStopped = false;

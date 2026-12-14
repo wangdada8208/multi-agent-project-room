@@ -2,6 +2,7 @@ import { projectHubActivityEvent, projectHubCheckpoint, type SignedLedgerCheckpo
 import type { HubActivityIngestResult, HubSafeActivityEvent } from "../hubContracts.generated.ts";
 import { explicitRevocation } from "../pairingCredentials.ts";
 import { closeResponseBody, hubRequestInit, readJsonResponseBounded } from "../hubHttp.ts";
+import { isPrintableAsciiText } from "../textBoundary.ts";
 import { HubError } from "./hubError.ts";
 import type {
   CreateSeatRequest,
@@ -143,6 +144,7 @@ function validPairResponse(value: unknown): PairResponse | null {
   const ownerDisplayName = value.owner_display_name;
   if (!isNonEmptyString(helperId) || !isNonEmptyString(helperToken) || !isNonEmptyString(ownerUserId) || !isNonEmptyString(ownerDisplayName)) return null;
   if (!boundedWireString(helperId, 256) || !boundedWireString(helperToken, 4096) ||
+      !isPrintableAsciiText(helperToken, 4096) ||
       !boundedWireString(ownerUserId, 256) || !boundedWireString(ownerDisplayName, 256)) return null;
   return {
     helper_id: helperId,
@@ -178,7 +180,7 @@ function validSeatGrant(value: unknown): SeatGrant | null {
   if (!boundedNullableWireString(value.xmtp_group_id, 512) || !isStringArray(value.allowed_senders)) return null;
   if (!SEAT_ID_WIRE_RE.test(seatId) || !boundedWireString(roomId, 128) || !boundedWireString(roomName, 4096) ||
       !boundedWireString(agentUserId, 256) || !boundedWireString(agentUsername, 256) ||
-      !boundedWireString(agentToken, 4096) ||
+      !boundedWireString(agentToken, 4096) || !isPrintableAsciiText(agentToken, 4096) ||
       value.allowed_senders.length > 1024 || !value.allowed_senders.every((sender) => XMTP_ADDRESS_WIRE_RE.test(sender))) return null;
   return {
     seat_id: seatId,
@@ -199,7 +201,8 @@ function validSeatGroup(value: unknown): { xmtp_group_id: string | null; group_s
 }
 
 function validAgentToken(value: unknown): { agent_token: string } | null {
-  if (!isRecord(value) || !isNonEmptyString(value.agent_token) || !boundedWireString(value.agent_token, 4096)) return null;
+  if (!isRecord(value) || !isNonEmptyString(value.agent_token) ||
+      !boundedWireString(value.agent_token, 4096) || !isPrintableAsciiText(value.agent_token, 4096)) return null;
   return { agent_token: value.agent_token };
 }
 
