@@ -1,6 +1,7 @@
 import type { ConsentQueue } from "./consentQueue.ts";
 import type { Policy } from "./policy.ts";
-import { readStateFileNoFollow, writeJsonSecure } from "./secureFile.ts";
+import { DEFAULT_STATE_FILE_MAX_BYTES, readStateFileNoFollow as readStateFileNoFollowWithLimit, writeJsonSecure } from "./secureFile.ts";
+import { hasUnicodeControlText } from "./textBoundary.ts";
 
 /**
  * member_revoked 是不可信输入：只能当「重新核实群成员」的提示。
@@ -26,6 +27,10 @@ export interface RevokedEntry {
   at: string;
   sender: string;
   conversation_id: string;
+}
+
+function readStateFileNoFollow(file: string, label: string): Promise<string | null> {
+  return readStateFileNoFollowWithLimit(file, label, DEFAULT_STATE_FILE_MAX_BYTES);
 }
 
 /** 群会话作用域的撤销名单；不会撤销同一地址在 DM 或其它会话里的授权。 */
@@ -155,6 +160,31 @@ export class RevocationStore {
   }
 }
 
+const MAX_REVOCATION_WINDOW_ENTRIES = 100_000;
+const MAX_RETRY_DELAY_MS = 7 * 24 * 60 * 60_000;
+const MAX_REVOCATION_CLOCK_MS = Number.MAX_SAFE_INTEGER - MAX_RETRY_DELAY_MS;
+const MAX_REVOCATION_ID_CHARS = 256;
+
+function validWindowCount(value: number): boolean {
+  return Number.isSafeInteger(value) && value > 0 && value <= MAX_REVOCATION_WINDOW_ENTRIES;
+}
+
+function validWindowMs(value: number): boolean {
+  return Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER;
+}
+
+function validRevocationClock(now: number): boolean {
+  return Number.isFinite(now) && now >= 0 && now <= MAX_REVOCATION_CLOCK_MS;
+}
+
+function requireRevocationClock(now: number): void {
+  if (!validRevocationClock(now)) throw new Error("invalid_revocation_clock");
+}
+
+function boundedRevocationIdText(value: unknown): value is string {
+  return typeof value === "string" && value.length > 0 && value.length <= MAX_REVOCATION_ID_CHARS && !hasUnicodeControlText(value);
+}
+
 /** 广播去重（request_id 有界集合）+ 每地址与全局核实限速。 */
 export class RevocationDedup {
   private readonly maxSeen: number;
@@ -171,7 +201,10 @@ export class RevocationDedup {
     this.verifyIntervalMs = opts.verifyIntervalMs ?? 15_000;
     this.globalVerifyIntervalMs = opts.globalVerifyIntervalMs ?? 1_000;
     this.maxVerifyAddresses = opts.maxVerifyAddresses ?? 1_000;
-    if (!Number.isInteger(this.maxVerifyAddresses) || this.maxVerifyAddresses <= 0) throw new Error("invalid_revocation_verify_window_limit");
+    if (!validWindowCount(this.maxSeen) || !validWindowMs(this.verifyIntervalMs)
+      || !validWindowMs(this.globalVerifyIntervalMs) || !validWindowCount(this.maxVerifyAddresses)) {
+      throw new Error("invalid_revocation_verify_window_limit");
+    }
   }
 
   /** 返回 false = 同 request_id 已见过。 */
@@ -187,6 +220,7 @@ export class RevocationDedup {
   }
 
   verifyAllowed(address: string, now: number, skipAddressWindow = false): boolean {
+    requireRevocationClock(now);
     if (this.lastGlobalVerifyAt !== null && now - this.lastGlobalVerifyAt < this.globalVerifyIntervalMs) {
       return false;
     }
@@ -196,6 +230,7 @@ export class RevocationDedup {
   }
 
   markVerify(address: string, now: number): void {
+    requireRevocationClock(now);
     if (this.lastVerifyAt.has(address)) this.lastVerifyAt.delete(address);
     while (this.lastVerifyAt.size >= this.maxVerifyAddresses) {
       this.lastVerifyAt.delete(this.lastVerifyAt.keys().next().value as string);
@@ -223,6 +258,19 @@ function lowerIfString(value: unknown): unknown {
   return typeof value === "string" ? value.toLowerCase() : value;
 }
 
+function revocationAddressText(value: unknown): value is string {
+  return typeof value === "string" && /^0x[0-9a-fA-F]{40}$/.test(value);
+}
+
+function validRetryEntryInput(value: unknown): value is Omit<PendingRevocation, "attempts" | "nextAttemptAt"> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const entry = value as Record<string, unknown>;
+  return revocationAddressText(entry.address)
+    && revocationAddressText(entry.sender)
+    && boundedRevocationIdText(entry.conversationId)
+    && boundedRevocationIdText(entry.requestId);
+}
+
 export class RevocationRetries {
   private readonly maxAttempts: number;
   private readonly baseDelayMs: number;
@@ -243,6 +291,12 @@ export class RevocationRetries {
     this.baseDelayMs = opts.baseDelayMs ?? 60_000;
     this.stalledDelayMs = opts.stalledDelayMs ?? 60 * 60_000;
     this.maxPending = opts.maxPending ?? 100;
+    if (!Number.isSafeInteger(this.maxAttempts) || this.maxAttempts < 1 || this.maxAttempts > 1_024
+      || !validWindowMs(this.baseDelayMs) || this.baseDelayMs > MAX_RETRY_DELAY_MS
+      || !validWindowMs(this.stalledDelayMs) || this.stalledDelayMs > MAX_RETRY_DELAY_MS
+      || !Number.isSafeInteger(this.maxPending) || this.maxPending < 1 || this.maxPending > 4_096) {
+      throw new Error("invalid_revocation_retry_options");
+    }
     this.file = opts.file;
   }
 
@@ -298,9 +352,9 @@ export class RevocationRetries {
     if (!("address" in value) || !("conversationId" in value) || !("sender" in value)
       || !("requestId" in value) || !("attempts" in value) || !("nextAttemptAt" in value)) return false;
     return typeof value.address === "string" && /^0x[0-9a-f]{40}$/.test(value.address)
-      && typeof value.conversationId === "string" && value.conversationId.length > 0
+      && boundedRevocationIdText(value.conversationId)
       && typeof value.sender === "string" && /^0x[0-9a-f]{40}$/.test(value.sender)
-      && typeof value.requestId === "string" && value.requestId.length > 0
+      && boundedRevocationIdText(value.requestId)
       && typeof value.attempts === "number" && Number.isInteger(value.attempts)
       && value.attempts >= 0 && value.attempts < this.maxAttempts
       && typeof value.nextAttemptAt === "number" && Number.isFinite(value.nextAttemptAt)
@@ -317,6 +371,8 @@ export class RevocationRetries {
 
   schedule(entry: Omit<PendingRevocation, "attempts" | "nextAttemptAt">, now: number): Promise<boolean> {
     return this.enqueue(async () => {
+      if (!validRetryEntryInput(entry)) throw new Error("invalid_revocation_retry_entry");
+      requireRevocationClock(now);
       const key = this.key(entry.address, entry.conversationId);
       if (this.pending.has(key)) return true;
       if (this.pending.size >= this.maxPending) return false;
@@ -333,12 +389,14 @@ export class RevocationRetries {
   }
 
   due(now: number): PendingRevocation[] {
+    requireRevocationClock(now);
     return this.list().filter((entry) => entry.nextAttemptAt <= now);
   }
 
   /** 每轮重试有界；耗尽后保留待核记录并降低频率，而不是永久失去复查机会。 */
   fail(entry: PendingRevocation, now: number): Promise<boolean> {
     return this.enqueue(async () => {
+      requireRevocationClock(now);
       const key = this.key(entry.address, entry.conversationId);
       const current = this.pending.get(key);
       if (!current) return false;
@@ -376,6 +434,8 @@ export class RevocationRetries {
 
   defer(entry: PendingRevocation, now: number, delayMs = 1_500): Promise<void> {
     return this.enqueue(async () => {
+      requireRevocationClock(now);
+      if (!validWindowMs(delayMs) || delayMs > MAX_RETRY_DELAY_MS) throw new Error("invalid_revocation_retry_delay");
       const key = this.key(entry.address, entry.conversationId);
       const current = this.pending.get(key);
       if (!current) return;
@@ -483,6 +543,7 @@ export async function applyMemberRevoked(
   const target = input.address.toLowerCase();
   const none = { deniedRequestIds: [] };
   const now = deps.now().getTime();
+  requireRevocationClock(now);
 
   // 只有本房 active group 的广播才可能触发核实；DM/其它群到此为止。
   if (!deps.activeGroupId() || input.conversationId !== deps.activeGroupId()) {

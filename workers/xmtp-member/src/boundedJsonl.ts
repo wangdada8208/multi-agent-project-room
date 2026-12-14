@@ -1,6 +1,6 @@
 import { chmod, mkdir, lstat } from "node:fs/promises";
 import path from "node:path";
-import { appendStateFileNoFollow, readStateFileNoFollow, writeTextSecure } from "./secureFile.ts";
+import { appendStateFileNoFollow, DEFAULT_STATE_FILE_MAX_BYTES, readStateFileNoFollow as readStateFileNoFollowWithLimit, writeTextSecure } from "./secureFile.ts";
 
 export interface BoundedJsonlOptions {
   maxLines?: number;
@@ -15,6 +15,10 @@ interface RollingJsonlState {
 interface ScannedJsonlState extends RollingJsonlState {
   text: string;
   dirty: boolean;
+}
+
+function readStateFileNoFollow(file: string, label: string): Promise<string | null> {
+  return readStateFileNoFollowWithLimit(file, label, DEFAULT_STATE_FILE_MAX_BYTES);
 }
 
 const DEFAULT_MAX_LINES = 1_000;

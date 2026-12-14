@@ -145,7 +145,8 @@ export async function loadLoopState(file: string): Promise<LocalLoopState> {
     typeof parsed.selfName !== "string" ||
     !Number.isSafeInteger(parsed.turnIndex) || parsed.turnIndex < 0 ||
     !Number.isSafeInteger(parsed.turnsSeen) || parsed.turnsSeen < 0 ||
-    parsed.status !== "active"
+    parsed.status !== "active" ||
+    (parsed.agentChain !== undefined && (!Number.isSafeInteger(parsed.agentChain) || parsed.agentChain < 0))
   ) {
     throw new Error(`Invalid loop state structure in ${file}`);
   }

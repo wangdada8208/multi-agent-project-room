@@ -5,6 +5,9 @@ import path from "node:path";
 
 const writeChains = new Map<string, Promise<void>>();
 
+/** Default ceiling for local JSON state reads when a caller does not need a tighter format-specific bound. */
+export const DEFAULT_STATE_FILE_MAX_BYTES = 32 * 1024 * 1024;
+
 function normalizedExclusiveWriteError(error: unknown): Error {
   const failure = new Error("command_failed") as Error & { code?: string };
   if (error && typeof error === "object" && Reflect.get(error, "code") === "EEXIST") failure.code = "EEXIST";
