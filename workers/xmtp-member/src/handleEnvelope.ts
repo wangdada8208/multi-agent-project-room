@@ -58,9 +58,14 @@ export interface HandleEnvelopeDeps {
   outgoing?: OutgoingRequests;
   /** 入站交办在执行前按 request_id 持久占位；重启重放同一交办时不得再次执行。 */
   claimInboundTask?: (task: TaskEnvelope) => Promise<boolean>;
+  claimInboundTaskRound?: (task: TaskEnvelope) => Promise<boolean>;
   /** Hub 下发的房间安全元数据（只作建议：allow 降格 ask、cannot 收紧、本机优先）。 */
   hubRoomSettings?: () => HubRoomSettings | null;
   now: () => Date;
+}
+
+export function inboundTaskRoundClaimKey(task: TaskEnvelope): string {
+  return `inbound-task-round:${JSON.stringify([task.request_id, task.round])}`;
 }
 
 export type HandleOutcome =
@@ -478,7 +483,10 @@ export async function handleEnvelope(
       return "denied";
     }
     if (deps.completeModel) {
-      if (deps.claimInboundTask && !await deps.claimInboundTask(env)) return "duplicate";
+      if (env.round !== 1 && deps.claimInboundTaskRound && !await deps.claimInboundTaskRound(env)) return "duplicate";
+      if (env.round === 1) {
+        if (deps.claimInboundTask && !await deps.claimInboundTask(env)) return "duplicate";
+      }
       const prompt = buildTaskPrompt(env, {
         teamConfigMarkdown: deps.hubRoomSettings?.()?.teamConfigMarkdown,
         source: input.source,

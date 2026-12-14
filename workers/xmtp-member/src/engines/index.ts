@@ -9,7 +9,7 @@ const DEFAULT_TIMEOUT_MS = 120_000;
 const MAX_TIMEOUT_MS = 15 * 60_000;
 const MAX_ENV_VALUE_CHARS = 4_096;
 const MAX_DIR_LIST_ENTRIES = 32;
-const CONTROL_CHARS = /[\p{Cc}\p{Cs}]/u;
+const CONTROL_CHARS = /[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u;
 
 function boundedEnvValue(name: string, value: string): string {
   if (value.length > MAX_ENV_VALUE_CHARS || CONTROL_CHARS.test(value)) throw new Error(`invalid ${name}`);
@@ -38,6 +38,7 @@ function requireAbsolutePath(env: NodeJS.ProcessEnv, name: string): string {
 function parseTimeoutMs(env: NodeJS.ProcessEnv): number {
   const raw = (env.MEMBER_AGENT_TIMEOUT_MS || "").trim();
   if (!raw) return DEFAULT_TIMEOUT_MS;
+  if (!/^\d+$/.test(raw)) throw new Error("invalid MEMBER_AGENT_TIMEOUT_MS");
   const value = Number(raw);
   if (!Number.isInteger(value) || value <= 0 || value > MAX_TIMEOUT_MS) {
     throw new Error("invalid MEMBER_AGENT_TIMEOUT_MS");

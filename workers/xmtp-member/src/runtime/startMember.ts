@@ -16,7 +16,7 @@ import {
 } from "../envelope.ts";
 import { hashPayload } from "../grant.ts";
 import { invalidateGroupMembershipCacheUpdate, isSelfRemovalUpdate } from "../groupUpdates.ts";
-import type { HandleEnvelopeDeps } from "../handleEnvelope.ts";
+import { inboundTaskRoundClaimKey, type HandleEnvelopeDeps } from "../handleEnvelope.ts";
 import { PointerBeaconReducer } from "../pointerBeacon.ts";
 import { appendInboxOnce, readInbox } from "../inbox.ts";
 import { appendLedger, buildLedgerEntry, readLedger, type LedgerEntry } from "../ledger.ts";
@@ -378,6 +378,7 @@ export async function startMember(): Promise<void> {
     },
     outgoing,
     claimInboundTask: (task) => roomInbox.claim(`inbound-task:${task.request_id}`),
+    claimInboundTaskRound: (task) => roomInbox.claim(inboundTaskRoundClaimKey(task)),
     hubRoomSettings: () => hubRoomSettings,
     now: () => new Date(),
   };

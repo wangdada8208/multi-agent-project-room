@@ -1,5 +1,6 @@
 import { normalizeScope } from "./canonical.ts";
 import { isAddress } from "./envelope.ts";
+import { hasUnicodeControlText, strictIsoTimestampMs } from "./textBoundary.ts";
 import { readStateFileNoFollow as readStateFileNoFollowWithLimit, writeJsonSecure } from "./secureFile.ts";
 
 /**
@@ -38,11 +39,11 @@ function readStateFileNoFollow(file: string, label: string): Promise<string | nu
 }
 
 function boundedText(value: unknown, maxChars: number): value is string {
-  return typeof value === "string" && value.length > 0 && value.length <= maxChars;
+  return typeof value === "string" && value.length > 0 && value.length <= maxChars && !hasUnicodeControlText(value);
 }
 
 function validTimestamp(value: unknown): value is string {
-  return typeof value === "string" && Number.isFinite(Date.parse(value));
+  return strictIsoTimestampMs(value) !== null;
 }
 
 function normalize(raw: any): OutgoingRequestRecord | null {
