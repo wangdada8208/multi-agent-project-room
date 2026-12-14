@@ -151,6 +151,14 @@ class TaskReconciler:
                             A2ATask.id.in_({row.task_id for row in rows})
                         ))).scalars()
                     } if rows else {}
+                    validation_candidates = {}
+                    for row in rows:
+                        task = row_tasks.get(row.task_id)
+                        if task and not (task.status == "canceled" and row.state != "cancel_ack"):
+                            validation_candidates[task.id] = task
+                    validated_tasks = await ds.validate_tasks_batch(
+                        db, list(validation_candidates.values()), user_id
+                    ) if validation_candidates else {}
                     for row in rows:
                         task = row_tasks.get(row.task_id)
                         base = {"v": 1, "task_id": row.task_id, "delivery_id": row.delivery_id,
@@ -160,10 +168,10 @@ class TaskReconciler:
                         if task and task.status == "canceled" and row.state != "cancel_ack":
                             frames.append({**base, "type": "task_cancel"})
                             continue
-                        try:
-                            _, source = await ds.validate_task(db, task, user_id)
-                        except ds.DeliveryDenied:
+                        validated = validated_tasks.get(task.id) if task else None
+                        if validated is None:
                             continue
+                        _, source = validated
                         if row.state == "uncertain":
                             frames.append({**base, "type": "task_uncertain"})
                         elif row.state == "pending" and task.status in ACTIVE_STATUSES:

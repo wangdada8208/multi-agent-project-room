@@ -6,6 +6,7 @@ Delegates all transaction boundaries, CAS atomic updates, and audit logging to T
 
 import logging
 import uuid
+from contextvars import ContextVar
 from typing import Any, Optional
 
 from sqlalchemy import select
@@ -261,8 +262,22 @@ async def expire_stale_tasks(timeout_seconds: int | None = None, room_id: str | 
     async with async_session() as db:
         expired = await TaskService.expire_stale_tasks(db, timeout, room_id=room_id)
         await db.commit()
+
+    room_ids = {task.room_id for task in expired if task.room_id}
+    transports = {}
+    if room_ids:
+        try:
+            async with async_session() as db:
+                rows = await db.execute(select(Room.id, Room.transport).where(Room.id.in_(room_ids)))
+                transports = dict(rows.all())
+        except Exception:
+            logger.exception("batched task update transport lookup failed")
+    token = _TASK_UPDATE_TRANSPORT_BATCH.set(transports)
+    try:
         for db_task in expired:
             await _broadcast_task_update(db_task)
+    finally:
+        _TASK_UPDATE_TRANSPORT_BATCH.reset(token)
 
     return {"count": len(expired), "task_ids": [task.id for task in expired]}
 
@@ -274,15 +289,24 @@ def _metadata_only_task_dict(task: A2ATask) -> dict:
     return payload
 
 
+_TASK_UPDATE_TRANSPORT_BATCH: ContextVar[dict[str, str] | None] = ContextVar(
+    "task_update_transport_batch", default=None
+)
+
+
 async def _broadcast_task_update(task: A2ATask) -> None:
     if not task.room_id:
         return
-    transport = None
-    try:
-        async with async_session() as db:
-            transport = await db.scalar(select(Room.transport).where(Room.id == task.room_id))
-    except Exception:
-        logger.exception("task update transport lookup failed id=%s", task.id)
+    transport_batch = _TASK_UPDATE_TRANSPORT_BATCH.get()
+    if transport_batch is not None:
+        transport = transport_batch.get(task.room_id)
+    else:
+        transport = None
+        try:
+            async with async_session() as db:
+                transport = await db.scalar(select(Room.transport).where(Room.id == task.room_id))
+        except Exception:
+            logger.exception("task update transport lookup failed id=%s", task.id)
     payload = task.to_dict() if transport == "hub" else _metadata_only_task_dict(task)
     await connection_manager.broadcast(
         task.room_id,

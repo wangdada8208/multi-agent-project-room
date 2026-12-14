@@ -11,6 +11,7 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.a2a.models import A2ATask, TaskEvent
+from app.core.json_boundary import json_tree_has_nonfinite_number
 from app.core.observability import metrics
 
 logger = logging.getLogger(__name__)
@@ -383,6 +384,8 @@ class TaskService:
                 completed_at=now,
             )
         )
+        if json_tree_has_nonfinite_number(result_data):
+            raise ValueError("Task result must contain only finite JSON numbers")
         res = await session.execute(stmt)
         if res.rowcount == 1:
             await session.flush()
