@@ -44064,28 +44064,28 @@
       "id": "m99.backend.repository-status-role-before-threaded-service-error",
       "model": "wave162a-backend160b-knowledge-repo-gateway-boundary",
       "path": "backend/app/repository/routes.py",
-      "meaning": "W162A model99 boundary for git status enforces room role before constructing the service in a worker thread and maps service runtime failure to a 500 without exposing internals: the anchored production guard preserves the modeled boundary (backend/app/repository/routes.py)",
+      "meaning": "W162A model99 boundary for git status enforces room role before resolving the service and running its operation in a worker thread and maps service runtime failure to a 500 without exposing internals: the anchored production guard preserves the modeled boundary (backend/app/repository/routes.py)",
       "found": true
     },
     {
       "id": "m99.backend.repository-branch-role-before-threaded-service-error",
       "model": "wave162a-backend160b-knowledge-repo-gateway-boundary",
       "path": "backend/app/repository/routes.py",
-      "meaning": "W162A model99 boundary for git branch enforces room role before constructing the service in a worker thread and maps service runtime failure to a 500 without exposing internals: the anchored production guard preserves the modeled boundary (backend/app/repository/routes.py)",
+      "meaning": "W162A model99 boundary for git branch enforces room role before resolving the service and running its operation in a worker thread and maps service runtime failure to a 500 without exposing internals: the anchored production guard preserves the modeled boundary (backend/app/repository/routes.py)",
       "found": true
     },
     {
       "id": "m99.backend.repository-log-limit-role-commits-shape-error",
       "model": "wave162a-backend160b-knowledge-repo-gateway-boundary",
       "path": "backend/app/repository/routes.py",
-      "meaning": "W162A model99 boundary for git log accepts only the schema-bounded one-to-fifty limit enforces role before the threaded service and returns only a commits envelope or the fixed 500: the anchored production guard preserves the modeled boundary (backend/app/repository/routes.py)",
+      "meaning": "W162A model99 boundary for git log accepts only the schema-bounded one-to-fifty limit enforces role before resolving the service and running the log operation in a worker thread and returns only a commits envelope or the fixed 500: the anchored production guard preserves the modeled boundary (backend/app/repository/routes.py)",
       "found": true
     },
     {
       "id": "m99.backend.repository-diff-role-before-threaded-service-error",
       "model": "wave162a-backend160b-knowledge-repo-gateway-boundary",
       "path": "backend/app/repository/routes.py",
-      "meaning": "W162A model99 boundary for git diff enforces room role before constructing the service in a worker thread and maps service runtime failure to a 500 without exposing internals: the anchored production guard preserves the modeled boundary (backend/app/repository/routes.py)",
+      "meaning": "W162A model99 boundary for git diff enforces room role before resolving the service and running its operation in a worker thread and maps service runtime failure to a 500 without exposing internals: the anchored production guard preserves the modeled boundary (backend/app/repository/routes.py)",
       "found": true
     },
     {
@@ -96432,7 +96432,7 @@
     },
     {
       "model": "wave162a-backend160b-knowledge-repo-gateway-boundary",
-      "invariant": "W162A model99 boundary for git status enforces room role before constructing the service in a worker thread and maps service runtime failure to a 500 without exposing internals: the anchored production guard preserves the modeled boundary",
+      "invariant": "W162A model99 boundary for git status enforces room role before resolving the service and running its operation in a worker thread and maps service runtime failure to a 500 without exposing internals: the anchored production guard preserves the modeled boundary",
       "status": "proved",
       "states_explored": 140,
       "transitions_explored": 70,
@@ -96441,7 +96441,7 @@
     },
     {
       "model": "wave162a-backend160b-knowledge-repo-gateway-boundary",
-      "invariant": "W162A model99 boundary for git branch enforces room role before constructing the service in a worker thread and maps service runtime failure to a 500 without exposing internals: the anchored production guard preserves the modeled boundary",
+      "invariant": "W162A model99 boundary for git branch enforces room role before resolving the service and running its operation in a worker thread and maps service runtime failure to a 500 without exposing internals: the anchored production guard preserves the modeled boundary",
       "status": "proved",
       "states_explored": 140,
       "transitions_explored": 70,
@@ -96450,7 +96450,7 @@
     },
     {
       "model": "wave162a-backend160b-knowledge-repo-gateway-boundary",
-      "invariant": "W162A model99 boundary for git log accepts only the schema-bounded one-to-fifty limit enforces role before the threaded service and returns only a commits envelope or the fixed 500: the anchored production guard preserves the modeled boundary",
+      "invariant": "W162A model99 boundary for git log accepts only the schema-bounded one-to-fifty limit enforces role before resolving the service and running the log operation in a worker thread and returns only a commits envelope or the fixed 500: the anchored production guard preserves the modeled boundary",
       "status": "proved",
       "states_explored": 140,
       "transitions_explored": 70,
@@ -96459,7 +96459,7 @@
     },
     {
       "model": "wave162a-backend160b-knowledge-repo-gateway-boundary",
-      "invariant": "W162A model99 boundary for git diff enforces room role before constructing the service in a worker thread and maps service runtime failure to a 500 without exposing internals: the anchored production guard preserves the modeled boundary",
+      "invariant": "W162A model99 boundary for git diff enforces room role before resolving the service and running its operation in a worker thread and maps service runtime failure to a 500 without exposing internals: the anchored production guard preserves the modeled boundary",
       "status": "proved",
       "states_explored": 140,
       "transitions_explored": 70,
