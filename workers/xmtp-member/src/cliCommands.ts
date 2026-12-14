@@ -8,6 +8,7 @@ import { isAddress, isBoundedText, isDateRange, KNOWN_SCOPES } from "./envelope.
 import { HUB_RESPONSE_MAX_BYTES, hubRequestInit, readJsonResponseBounded } from "./hubHttp.ts";
 import type { AssistantDiscoveryReport } from "./helper/discoverAssistants.ts";
 import { writeTextSecureExclusive } from "./secureFile.ts";
+import { hasUnicodeControlText } from "./textBoundary.ts";
 
 const OWNER_API_TIMEOUT_MS = 2_000;
 
@@ -84,6 +85,8 @@ function validTaskFields(flags: Record<string, string>): { to: string; goal: str
 
 export async function runCliCommand(input: CliCommandInput): Promise<number> {
   const { command, subCommand, flags, positional, mode, io, port } = input;
+    const consentId = positional[0] || flags.id || "";
+    if ((command === "approve" || command === "deny") && hasUnicodeControlText(consentId)) throw new Error("invalid_consent_id");
 
     if (command === "discover" || command === "detect") {
       const discoveryModule = await import("./helper/discoverAssistants.ts");
