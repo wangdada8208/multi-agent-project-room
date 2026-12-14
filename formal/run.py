@@ -279,6 +279,8 @@ import model94_member154d_activity_calendar_bounds as m94_1  # noqa: E402
 import model94_member154d_coordinator_console_bounds as m94_2  # noqa: E402
 import model95_backend153b_chat_ws_json_bounds as m95_chat  # noqa: E402
 import model95_backend153b_auth_agent_files_bounds as m95_auth  # noqa: E402
+import model96_backend_knowledge_repository_gateway_bounds as m96_backend  # noqa: E402
+import model96_member_runtime_ingress_rules_bounds as m96_member  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -563,6 +565,8 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m94_2.run_checks(mutate=mutate))
     checks.extend(m95_chat.run_checks(mutate=mutate))
     checks.extend(m95_auth.run_checks(mutate=mutate))
+    checks.extend(m96_backend.run_checks(mutate=mutate))
+    checks.extend(m96_member.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:

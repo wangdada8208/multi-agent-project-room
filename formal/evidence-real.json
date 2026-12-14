@@ -40545,6 +40545,993 @@
       "path": "backend/app/permissions/service.py",
       "meaning": "W158A model95 boundary for permission enforcement uses the exact viewer member owner hierarchy denies inactive or unknown rows and keeps the already loaded room transiently attached: the anchored production guard preserves the modeled boundary (backend/app/permissions/service.py)",
       "found": true
+    },
+    {
+      "id": "m96.backend.knowledge-create-schema-title-content-author-bounds",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "W159A model96 boundary for document creation transport schema bounds titles to one through two hundred fifty-six characters content to one through sixty-five thousand five hundred thirty-six characters and optional author ids to thirty-six characters: the anchored production guard preserves the modeled boundary (backend/app/knowledge/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.knowledge-create-role-transport-impersonation-author-order",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "W159A model96 boundary for document creation checks member role then encrypted transport then impersonation and finally passes only the authenticated user id as author: the anchored production guard preserves the modeled boundary (backend/app/knowledge/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.knowledge-encrypted-room-409-body-off-hub",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "W159A model96 boundary for the encrypted-room document guard loads the exact room and rejects XMTP transport with the body_not_on_hub conflict: the anchored production guard preserves the modeled boundary (backend/app/knowledge/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.knowledge-list-pagination-schema-bounds",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "W159A model96 boundary for document listing pagination is bounded to one through one hundred rows and offsets from zero through one million: the anchored production guard preserves the modeled boundary (backend/app/knowledge/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.knowledge-list-omits-content-and-reports-has-more",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "W159A model96 boundary for document listing authorizes before the transport gate and returns content-free projections together with the service has_more marker: the anchored production guard preserves the modeled boundary (backend/app/knowledge/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.knowledge-search-query-role-transport-order",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "W159A model96 boundary for document search bounds the query to one through two hundred fifty-six characters and checks role then encrypted transport before querying: the anchored production guard preserves the modeled boundary (backend/app/knowledge/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.knowledge-get-missing-doc-404",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "W159A model96 boundary for document detail collapses an absent room-scoped row to a four hundred four without exposing existence outside the room: the anchored production guard preserves the modeled boundary (backend/app/knowledge/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.knowledge-service-list-room-order-limit-probe",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/knowledge/service.py",
+      "meaning": "W159A model96 boundary for document listing is room scoped ordered by update time and id uses a limit-plus-one probe and never returns the probe row: the anchored production guard preserves the modeled boundary (backend/app/knowledge/service.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.knowledge-service-get-room-and-id-exact",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/knowledge/service.py",
+      "meaning": "W159A model96 boundary for document detail lookup requires both the exact room id and exact document id: the anchored production guard preserves the modeled boundary (backend/app/knowledge/service.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.knowledge-service-search-escape-room-title-content",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/knowledge/service.py",
+      "meaning": "W159A model96 boundary for document search escapes backslash percent and underscore before room-scoped title or content ILIKE matching with an explicit escape character: the anchored production guard preserves the modeled boundary (backend/app/knowledge/service.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.knowledge-service-search-order-limit-projection",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/knowledge/service.py",
+      "meaning": "W159A model96 boundary for document search returns at most twenty updated-time ordered rows projected to id title snippet and ISO update time: the anchored production guard preserves the modeled boundary (backend/app/knowledge/service.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.knowledge-service-create-author-member-before-write",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/knowledge/service.py",
+      "meaning": "W159A model96 boundary for document service rejects missing or unknown authors and revalidates member permission for update before adding and committing the row: the anchored production guard preserves the modeled boundary (backend/app/knowledge/service.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.repository-root-resolved-before-room-target",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/repository/routes.py",
+      "meaning": "W159A model96 boundary for repository routing resolves the configured root before forming the room target so later child checks use one canonical base: the anchored production guard preserves the modeled boundary (backend/app/repository/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.repository-room-symlink-rejected-before-resolve",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/repository/routes.py",
+      "meaning": "W159A model96 boundary for a symlinked room repository path is rejected before canonical resolution: the anchored production guard preserves the modeled boundary (backend/app/repository/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.repository-direct-child-name-dir-required",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/repository/routes.py",
+      "meaning": "W159A model96 boundary for a repository must resolve to a direct child of the configured root whose final name exactly equals the room id and is a directory: the anchored production guard preserves the modeled boundary (backend/app/repository/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.repository-git-metadata-nonsymlink-dir",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/repository/routes.py",
+      "meaning": "W159A model96 boundary for repository metadata must be a real non-symlink .git directory before any GitService is constructed: the anchored production guard preserves the modeled boundary (backend/app/repository/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.repository-every-read-endpoint-role-before-service",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/repository/routes.py",
+      "meaning": "W159A model96 boundary for every repository read endpoint checks room role before entering the Git service: the anchored production guard preserves the modeled boundary (backend/app/repository/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.repository-log-route-limit-one-to-fifty",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/repository/routes.py",
+      "meaning": "W159A model96 boundary for the repository log route bounds the requested commit count to one through fifty: the anchored production guard preserves the modeled boundary (backend/app/repository/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.git-environment-prompt-and-config-isolated",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/repository/service.py",
+      "meaning": "W159A model96 boundary for Git child processes disable interactive prompts use cat pagers ignore system config and replace global config with the null device: the anchored production guard preserves the modeled boundary (backend/app/repository/service.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.git-fixed-argv-pipes-and-new-session",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/repository/service.py",
+      "meaning": "W159A model96 boundary for Git queries execute through fixed argv in the repository with piped output and a new process session rather than a shell: the anchored production guard preserves the modeled boundary (backend/app/repository/service.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.git-time-output-list-and-field-constants-exact",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/repository/service.py",
+      "meaning": "W159A model96 boundary for Git query ceilings are exactly ten seconds sixty-four KiB stdout eight KiB stderr one thousand list entries and bounded author email subject fields: the anchored production guard preserves the modeled boundary (backend/app/repository/service.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.git-kill-process-group-with-direct-fallback",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/repository/service.py",
+      "meaning": "W159A model96 boundary for Git cleanup first SIGKILLs the process group and falls back to killing the direct child only when group signaling is unavailable: the anchored production guard preserves the modeled boundary (backend/app/repository/service.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.git-stdout-cap-truncates-and-kills",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/repository/service.py",
+      "meaning": "W159A model96 boundary for stdout bytes beyond the sixty-four KiB cap are not retained and crossing the cap marks truncation and kills the Git process: the anchored production guard preserves the modeled boundary (backend/app/repository/service.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.git-nonzero-exit-runtime-error-unless-truncated",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/repository/service.py",
+      "meaning": "W159A model96 boundary for a non-zero Git exit raises a bounded RuntimeError unless output truncation already explains the termination: the anchored production guard preserves the modeled boundary (backend/app/repository/service.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.git-output-preserves-leading-status-whitespace",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/repository/service.py",
+      "meaning": "W159A model96 boundary for Git text output strips only line endings so leading status columns used by the parser survive intact: the anchored production guard preserves the modeled boundary (backend/app/repository/service.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.git-log-limit-coerced-and-clamped",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/repository/service.py",
+      "meaning": "W159A model96 boundary for Git log input is integer-coerced with a ten-row fallback and clamped to one through fifty before reaching the command line: the anchored production guard preserves the modeled boundary (backend/app/repository/service.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.git-log-five-fields-terminator-and-stride",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/repository/service.py",
+      "meaning": "W159A model96 boundary for Git log parsing requires five populated fields plus the NUL terminator and advances exactly six fields per commit: the anchored production guard preserves the modeled boundary (backend/app/repository/service.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.git-diff-name-status-stat-and-truncation-flags",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/repository/service.py",
+      "meaning": "W159A model96 boundary for Git diff parses only two-column name-status rows and returns stat output with separate file and patch truncation flags: the anchored production guard preserves the modeled boundary (backend/app/repository/service.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.gateway-public-url-http-host-required",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/gateway/routes.py",
+      "meaning": "W159A model96 boundary for public gateway metadata accepts only HTTP or HTTPS URLs with a parsed hostname and otherwise collapses to empty metadata: the anchored production guard preserves the modeled boundary (backend/app/gateway/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.gateway-public-url-type-port-errors-empty",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/gateway/routes.py",
+      "meaning": "W159A model96 boundary for type and port parsing failures in public gateway metadata fail closed to the empty URL: the anchored production guard preserves the modeled boundary (backend/app/gateway/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.gateway-ipv6-host-bracketed-port-preserved",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/gateway/routes.py",
+      "meaning": "W159A model96 boundary for public gateway metadata brackets bare IPv6 hosts and preserves only the validated optional port in netloc: the anchored production guard preserves the modeled boundary (backend/app/gateway/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.gateway-credentials-query-fragment-stripped-path-preserved",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/gateway/routes.py",
+      "meaning": "W159A model96 boundary for public gateway metadata strips credentials query and fragment material while preserving scheme netloc and path: the anchored production guard preserves the modeled boundary (backend/app/gateway/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.gateway-health-static-success-no-database",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/gateway/routes.py",
+      "meaning": "W159A model96 boundary for the shallow health endpoint returns the static ok Parlor payload without depending on database state: the anchored production guard preserves the modeled boundary (backend/app/gateway/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.gateway-readiness-200-or-503-shape",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/gateway/routes.py",
+      "meaning": "W159A model96 boundary for readiness returns two hundred only for the exact ready database status and otherwise a five hundred three unavailable payload with code and reason metadata: the anchored production guard preserves the modeled boundary (backend/app/gateway/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.gateway-details-version-protocol-safe-url-database",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/gateway/routes.py",
+      "meaning": "W159A model96 boundary for detailed health exposes fixed service version protocol version sanitized public URL and database status: the anchored production guard preserves the modeled boundary (backend/app/gateway/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.retention-detail-lists-capped-500",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/retention.py",
+      "meaning": "W159A model96 boundary for every reconciliation detail list exposed to operators is capped at five hundred entries while counts remain exact: the anchored production guard preserves the modeled boundary (backend/app/core/retention.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.retention-negative-grace-rejected",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/retention.py",
+      "meaning": "W159A model96 boundary for retention reconciliation rejects a negative grace period before scanning or writing: the anchored production guard preserves the modeled boundary (backend/app/core/retention.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.retention-cutoff-utc-now-minus-grace",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/retention.py",
+      "meaning": "W159A model96 boundary for retention uses the explicit UTC clock or current UTC time and computes the cutoff as exactly now minus grace seconds: the anchored production guard preserves the modeled boundary (backend/app/core/retention.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.retention-active-index-room-name-size-exact",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/retention.py",
+      "meaning": "W159A model96 boundary for active file state is indexed by exact room id and stored name with the database size as the recovery oracle: the anchored production guard preserves the modeled boundary (backend/app/core/retention.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.retention-malformed-temp-stale-delete-or-grace",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/retention.py",
+      "meaning": "W159A model96 boundary for an unrecoverable temporary upload is deleted only at or beyond the grace cutoff and otherwise remains in kept_within_grace: the anchored production guard preserves the modeled boundary (backend/app/core/retention.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.retention-temp-with-final-deleted-not-completed",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/retention.py",
+      "meaning": "W159A model96 boundary for when the final object already exists the duplicate temporary object is removed rather than finalized again: the anchored production guard preserves the modeled boundary (backend/app/core/retention.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.retention-exact-size-temp-finalizes-completed",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/retention.py",
+      "meaning": "W159A model96 boundary for only a temporary upload whose byte size exactly equals the committed database size is finalized and recorded complete: the anchored production guard preserves the modeled boundary (backend/app/core/retention.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.retention-active-regular-file-kept-before-orphan-decision",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/retention.py",
+      "meaning": "W159A model96 boundary for a regular file matching an active database key is kept before any orphan deletion decision: the anchored production guard preserves the modeled boundary (backend/app/core/retention.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.retention-unsafe-active-path-error-not-dangling",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/retention.py",
+      "meaning": "W159A model96 boundary for an active record whose storage path fails the safe child check is reported as an error and never as a dangling record: the anchored production guard preserves the modeled boundary (backend/app/core/retention.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.retention-dry-run-guards-every-write",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/retention.py",
+      "meaning": "W159A model96 boundary for dry-run reconciliation reaches no unlink or finalize operation because every destructive branch is behind an explicit not-dry-run guard: the anchored production guard preserves the modeled boundary (backend/app/core/retention.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.eip191-address-exact-hex-and-lowercase",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "W159A model96 boundary for Ethereum XMTP addresses must exactly match forty hexadecimal digits after 0x and normalize to lowercase with invalid input rejected as four hundred twenty-two: the anchored production guard preserves the modeled boundary (backend/app/core/eip191.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.eip191-signature-exact-130-hex-before-recovery",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "W159A model96 boundary for EIP-191 signatures must exactly match one hundred thirty hexadecimal digits after 0x before recovery is attempted: the anchored production guard preserves the modeled boundary (backend/app/core/eip191.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.eip191-recovery-errors-collapsed-lowercase",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "W159A model96 boundary for signature recovery exceptions collapse to one four hundred twenty-two without detail leakage and a valid recovery is lowercased: the anchored production guard preserves the modeled boundary (backend/app/core/eip191.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.eip191-nonce-identifier-urlsafe-fullmatch-1-128",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "W159A model96 boundary for nonce resources and identifiers use a full-match URL-safe alphabet of one through one hundred twenty-eight characters: the anchored production guard preserves the modeled boundary (backend/app/core/eip191.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.eip191-issue-action-resource-validated-before-address",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "W159A model96 boundary for nonce issuance rejects an unknown action then a noncanonical resource before normalizing the claimed address: the anchored production guard preserves the modeled boundary (backend/app/core/eip191.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.eip191-postgres-advisory-lock-action-address-digest",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "W159A model96 boundary for PostgreSQL nonce issuance serializes same action and address attempts through a transaction advisory lock derived from the first eight bytes of their SHA-256 digest: the anchored production guard preserves the modeled boundary (backend/app/core/eip191.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.eip191-expired-cleanup-before-live-count",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "W159A model96 boundary for expired nonce rows for the normalized address are deleted before counting live challenges: the anchored production guard preserves the modeled boundary (backend/app/core/eip191.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.eip191-live-count-exact-unconsumed-unexpired-cap32",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "W159A model96 boundary for live challenge counting requires exact action and address unconsumed state and future expiry and rejects a new challenge once thirty-two live challenges already exist with four hundred twenty-nine: the anchored production guard preserves the modeled boundary (backend/app/core/eip191.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.eip191-token32-ttl600-flush-before-message",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "W159A model96 boundary for nonce issuance uses thirty-two bytes of URL-safe randomness a six hundred second expiry and flushes the row before building the exact signable message: the anchored production guard preserves the modeled boundary (backend/app/core/eip191.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.eip191-canonical-message-domain-fields-utc",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "W159A model96 boundary for the signed nonce message is domain separated and binds action resource lowercase address nonce and second-precision UTC expiry in fixed order: the anchored production guard preserves the modeled boundary (backend/app/core/eip191.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.eip191-require-identifiers-and-stored-binding-exact",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "W159A model96 boundary for signed nonce verification canonicalizes identifiers then requires the stored row action resource and normalized address to match exactly: the anchored production guard preserves the modeled boundary (backend/app/core/eip191.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.eip191-atomic-consume-rowcount-reread-409-410",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "W159A model96 boundary for nonce consumption is one conditional update constrained to the nonce unconsumed state and future expiry with rowcount failure re-read into replay or expiry truth: the anchored production guard preserves the modeled boundary (backend/app/core/eip191.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.security-password-pbkdf2-sha256-120k-format",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "W159A model96 boundary for password hashing uses PBKDF2-HMAC-SHA256 with sixteen random salt bytes one hundred twenty thousand rounds and URL-safe segmented encoding: the anchored production guard preserves the modeled boundary (backend/app/core/security.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.security-password-verify-malformed-false-constant-time",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "W159A model96 boundary for password verification returns false for absent malformed or wrong-scheme hashes and compares decoded digests with constant-time equality: the anchored production guard preserves the modeled boundary (backend/app/core/security.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.security-redis-bounded-timeouts-and-key-prefixes",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "W159A model96 boundary for shared authentication state uses quarter-second Redis timeouts a two-second retry window and distinct revoked session index and ticket prefixes: the anchored production guard preserves the modeled boundary (backend/app/core/security.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.security-revoke-lua-monotone-cutoff-and-keep-sid",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "W159A model96 boundary for the revoke-other-sessions Lua program monotonically advances an existing cutoff by one microsecond and revokes only non-kept live sessions issued at or before it: the anchored production guard preserves the modeled boundary (backend/app/core/security.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.security-revoked-before-malformed-fails-closed",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "W159A model96 boundary for malformed revoked-before bytes JSON non-objects missing finite cutoff or empty keep_sid are represented as malformed and later fail closed: the anchored production guard preserves the modeled boundary (backend/app/core/security.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.security-register-session-rejects-invalid-or-expired-without-write",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "W159A model96 boundary for session registration rejects blank ids and nonfinite times and treats an already expired session as complete without writing an index entry: the anchored production guard preserves the modeled boundary (backend/app/core/security.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.security-session-claims-failclosed-store-cutoff-keep",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "W159A model96 boundary for human session revocation fails closed for missing subject unavailable stores malformed cutoffs or missing issue time while only the exact kept sid bypasses an otherwise inclusive cutoff: the anchored production guard preserves the modeled boundary (backend/app/core/security.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.security-session-id-required-shape-16-64-alnum",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "W159A model96 boundary for human tokens outside legacy environments require a session id and any supplied id must be sixteen through sixty-four alphanumeric characters: the anchored production guard preserves the modeled boundary (backend/app/core/security.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.security-memory-revoke-monotone-expiry-and-matching-sessions",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "W159A model96 boundary for memory revoke-other keeps cutoff monotone by one microsecond extends expiry across existing sessions and revokes only non-kept live sessions issued at or before cutoff: the anchored production guard preserves the modeled boundary (backend/app/core/security.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.security-ws-ticket-requires-valid-session-registration",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "W159A model96 boundary for WebSocket ticket issuance uses a thirty-two-byte URL-safe ticket requires finite unexpired session times successful session indexing and stores compact session-bound JSON under a SHA-256 key: the anchored production guard preserves the modeled boundary (backend/app/core/security.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.security-ws-ticket-payload-human-exp-session-unrevoked",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "W159A model96 boundary for a stored WebSocket ticket is valid only for a human subject with session id finite issue and expiry times future ticket and session expiry and no revoked session claim: the anchored production guard preserves the modeled boundary (backend/app/core/security.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.security-human-token-indexing-unavailable-503",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "W159A model96 boundary for human access-token creation refuses to return a token when shared or fallback session indexing is unavailable and instead raises five hundred three: the anchored production guard preserves the modeled boundary (backend/app/core/security.py)",
+      "found": true
+    },
+    {
+      "id": "m96.backend.security-token-decode-strict-signature-exp-claims-401",
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "W159A model96 boundary for access-token decoding requires exact HMAC-SHA256 equality future expiry subject and type claims plus session validation and collapses failures to four hundred one: the anchored production guard preserves the modeled boundary (backend/app/core/security.py)",
+      "found": true
+    },
+    {
+      "id": "m96.member.lease-unverified-seat-starts-aborted-stale",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/lease.ts",
+      "meaning": "W159A model96 boundary for an unverified managed seat begins with an already aborted stale_lease AbortError signal: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/lease.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.lease-seat-signal-stopping-poller-or-lifetime",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/lease.ts",
+      "meaning": "W159A model96 boundary for seatSignal selects lifetime while stopping otherwise the current poller signal then unverified for managed seats and lifetime for unmanaged seats: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/lease.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.lease-operation-signal-local-override-then-seat",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/lease.ts",
+      "meaning": "W159A model96 boundary for operationSignal prefers the AsyncLocalStorage operation scope and falls back to the current seat signal: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/lease.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.lease-seat-unavailable-mirrors-current-signal",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/lease.ts",
+      "meaning": "W159A model96 boundary for seat unavailability is exactly the aborted state of the currently selected seat signal: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/lease.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.lease-guarded-fetch-throws-before-network-and-links-signals",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/lease.ts",
+      "meaning": "W159A model96 boundary for guarded fetch throws before any network call when the operation is aborted and otherwise links the caller signal with the lease signal: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/lease.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.lease-mark-stopping-latches-and-aborts-lifetime",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/lease.ts",
+      "meaning": "W159A model96 boundary for markStopping latches the stopping flag and aborts the lease lifetime signal: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/lease.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.maintenance-consent-reconciler-single-flight-finally-reset",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "W159A model96 boundary for consent reconciliation is single-flighted on one promise and clears that promise only in finally: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/maintenance.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.maintenance-expiry-failure-logged-receipt-still-runs",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "W159A model96 boundary for a consent expiry failure is logged with the fixed consent_expiry_failed marker and does not prevent receipt resend from running: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/maintenance.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.maintenance-settled-state-emitted-only-change-and-transition",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "W159A model96 boundary for the settled consent work state is emitted only when at least one item changed and the observed work state object changed during reconciliation: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/maintenance.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.maintenance-invalid-ledger-no-checkpoint-write",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "W159A model96 boundary for checkpoint writing stops before selecting a room or signing when ledger verification fails or has no head: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/maintenance.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.maintenance-checkpoint-signed-and-secure-before-upload",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "W159A model96 boundary for the ledger checkpoint is projected signed and written through the secure JSON file boundary before any Hub upload is attempted: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/maintenance.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.maintenance-upload-requires-config-token-and-newer-seq",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "W159A model96 boundary for checkpoint upload requires seat id Hub origin room id current token and a head sequence newer than the last acknowledged upload: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/maintenance.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.maintenance-upload-signal-endpoint-close-and-ack-ok-only",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "W159A model96 boundary for checkpoint upload combines lifetime with current authorization posts only projected checkpoints to the exact room endpoint closes the response body and advances the acknowledged sequence only for an OK response: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/maintenance.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.maintenance-timer-lane-gates-thirty-seconds-unrefed",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "W159A model96 boundary for the thirty-second unrefed maintenance timer runs consent only for an active available seat while ledger and room settings run every tick and revocation remains readiness-gated: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/maintenance.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.roomconn-ensure-peers-syncall-before-context-member-diff-add",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W159A model96 boundary for peer repair syncs all conversations before reading the exact group context members and adds only the computed missing peer addresses: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.roomconn-roster-nonstring-self-address-or-name-rejected",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W159A model96 boundary for seat roster construction rejects a non-string self address or any non-string peer address or display name before mutating existing state: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.roomconn-roster-address-lowercase-exact-hex",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W159A model96 boundary for seat roster addresses are lowercased and must exactly match forty lowercase hexadecimal digits after 0x: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.roomconn-roster-control-name-rejected-before-128-cap",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W159A model96 boundary for seat roster display names reject Unicode control or surrogate code points before truncation to one hundred twenty-eight code points: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.roomconn-replace-roster-sync-clear-refill-stable-identities",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W159A model96 boundary for seat roster replacement synchronously clears and refills the existing Set and Map so observers keep stable collection identities: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.roomconn-peer-refresh-single-flight-finally-reset",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W159A model96 boundary for seat peer refresh is single-flighted with refreshingPeers and always resets that flag in finally: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.roomconn-null-peer-response-preserves-roster",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W159A model96 boundary for a null Hub peer response returns before roster construction or replacement so the prior roster is preserved: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.roomconn-validated-roster-before-names-and-replacement",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W159A model96 boundary for peer refresh fully builds and validates the replacement roster before deriving display names or touching live collections: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.roomconn-restore-singleflight-seat-signal-around-syncs",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W159A model96 boundary for encrypted room restoration is single-flighted captures the current seat signal once and checks it before and after conversation synchronization: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.roomconn-missing-group-terminal-after-observed-or-grace",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W159A model96 boundary for a missing active group becomes terminal only after it was once observed or the bounded join grace has elapsed: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.roomconn-mcp-send-exact-room-active-filter-before-send",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "W159A model96 boundary for the MCP send path requires the exact active room and rejects blocked transformed blank or envelope-prefixed outbound text before sendText: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.streamrestart-jitter-unit-finite-clamped-or-half",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "W159A model96 boundary for restart jitter input is finite-clamped into zero through point nine nine nine nine nine nine and invalid input becomes one half: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/streamRestart.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.streamrestart-random-throw-falls-back-half",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "W159A model96 boundary for a throwing random source cannot escape restart delay calculation and falls back to one half: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/streamRestart.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.streamrestart-exponential-capped-jitter-floor-one",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "W159A model96 boundary for restart delay is exponential up to the configured cap multiplied by half-to-one jitter and returned as an integer of at least one millisecond: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/streamRestart.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.streamrestart-stable-input-positive-int32-or-60s",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "W159A model96 boundary for stable reset delay accepts only positive finite input capped at the timer int32 maximum and otherwise defaults to sixty seconds: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/streamRestart.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.streamrestart-failure-increments-and-stop-errors-contained",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "W159A model96 boundary for each restart increments the failure count before stopping and both asynchronous and synchronous stop failures are contained and observed: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/streamRestart.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.streamrestart-sleep-rejection-contained-and-stop-rechecked",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "W159A model96 boundary for injected sleep failures are contained recheck the stopped state and otherwise wait the same backoff before continuing: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/streamRestart.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.streamrestart-stop-failure-queues-without-start",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "W159A model96 boundary for a failed stop never reaches start and instead queues another supervised restart while the stream is not stopped: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/streamRestart.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.streamrestart-start-failure-self-queues-retry",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "W159A model96 boundary for a failed start queues another supervised retry because no later stream error can be relied on: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/streamRestart.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.streamrestart-stable-reset-after-success-unrefed-replaced",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "W159A model96 boundary for the stable failure reset is armed only after successful start and replaces the prior unrefed timer: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/streamRestart.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.streamrestart-stop-aborts-cancels-and-clears",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "W159A model96 boundary for supervisor stop latches stopped aborts backoff cancellation clears the stable timer and resolves any cancellable sleep: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/streamRestart.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.ingress-seat-unavailable-first-drop",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "W159A model96 boundary for seat unavailability is the first ingress check and drops before conversation type routing: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/roomIngress.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.ingress-unknown-type-before-room-routing",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "W159A model96 boundary for a non-boolean conversation type is dropped before standalone room or DM routing: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/roomIngress.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.ingress-nonroom-admits-standalone-exact-type",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "W159A model96 boundary for non-room seats admit conversations only as the exact standalone group or standalone DM channel implied by the boolean type: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/roomIngress.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.ingress-dm-handoff-explicit-or-default-drop",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "W159A model96 boundary for a room-seat DM enters the handoff channel only when explicitly enabled and otherwise drops by default: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/roomIngress.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.ingress-bound-group-exact-id-and-active-true",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "W159A model96 boundary for bound group admission requires a configured active id exact conversation equality and conversationActive exactly true: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/roomIngress.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.ingress-dm-handoff-separate-whitelist-no-group-policy",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "W159A model96 boundary for DM handoff authorization uses only its separate sender whitelist and returns before any group member policy can widen it: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/roomIngress.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.ingress-skip-log-fixed-fields-kind-no-content-ids",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "W159A model96 boundary for ingress skip logs expose only event reason coarse conversation kind and timestamp with no content sender or conversation identifier fields: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/roomIngress.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.rules-hard-forbidden-prefixes-and-scopes-exact",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "W159A model96 boundary for the hard forbidden boundary is exactly the payment banking credentials password card and wallet prefixes plus data.export_all: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/rulesEngine.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.rules-normalization-bounded-valid-decisions-magic-safe",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "W159A model96 boundary for rule normalization bounds entry counts actor and scope lengths validates exact decisions normalizes keys and excludes object magic keys: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/rulesEngine.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.rules-default-star-ask-under-local-overrides",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "W159A model96 boundary for the factory default star ask rule is placed underneath configured house rules rather than replacing them: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/rulesEngine.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.rules-magic-key-cannot-before-hard-check",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "W159A model96 boundary for object magic scope or actor keys return cannot before any hard forbidden or configurable rule lookup: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/rulesEngine.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.rules-hard-cannot-beats-actor-and-house",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "W159A model96 boundary for hard forbidden scopes return cannot before actor-specific or house rules can allow them: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/rulesEngine.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.rules-actor-before-house-own-property-only",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "W159A model96 boundary for rule lookup gives exact own-property actor scope rules priority over exact own-property house rules: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/rulesEngine.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.rules-legacy-data-allow-means-ask-never-allow",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "W159A model96 boundary for legacy data allow entries map only to ask and never become automatic allow: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/rulesEngine.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.rules-hub-normalization-capped-versioned-and-downgraded",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "W159A model96 boundary for Hub room settings require a nonnegative integer version reject malformed roots cap scopes notes and markdown normalize scope shape and downgrade remote allow or ask to ask while preserving only cannot tightening: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/rulesEngine.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.rules-hub-merge-never-widens-local-floor-or-scope",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "W159A model96 boundary for Hub house rule merge never replaces local wildcard or scope rules and never inserts a suggestion less strict than the local floor: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/rulesEngine.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.rules-team-prompt-bounded-and-nonauthoritative",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "W159A model96 boundary for team configuration prompt text is trimmed to the four thousand ninety-six character cap and wrapped as non-authoritative background that cannot widen permissions or bypass approval: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/rulesEngine.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.sender-parse-list-trim-lowercase-exact-addresses",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "W159A model96 boundary for configured allowed senders are comma-split trimmed lowercased and filtered to exact forty-hex 0x addresses: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/senderPolicy.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.sender-roster-nonarray-empty-or-over4096-empty",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "W159A model96 boundary for group roster parsing returns an empty fail-closed set for non-array empty or over-four-thousand-ninety-six-member input: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/senderPolicy.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.sender-roster-malformed-member-or-address-whole-empty",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "W159A model96 boundary for any malformed member account identifiers or non-exact address makes the whole roster empty rather than partially trusted: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/senderPolicy.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.sender-cache-constructor-validates-ttl-and-limit",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "W159A model96 boundary for group member cache construction rejects nonfinite negative TTLs and non-integer or nonpositive group limits: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/senderPolicy.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.sender-expired-entry-deleted-synchronously-before-refresh",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "W159A model96 boundary for an expired cache entry is deleted in the synchronous pre-refresh section so it cannot be resurrected as fresh authorization: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/senderPolicy.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.sender-stale-grace-half-ttl-same-version-not-force",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "W159A model96 boundary for fetch failure may restore only a same-epoch same-version unexpired stale snapshot with at most half a TTL of grace and never for forced revocation refresh: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/senderPolicy.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.sender-latest-nonempty-same-epoch-write-bounded",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "W159A model96 boundary for only a latest-version nonempty same-epoch roster is written and cache growth evicts oldest groups down to the configured bound: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/senderPolicy.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.sender-authorization-type-and-address-shape-failclosed",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "W159A model96 boundary for sender authorization fails closed for non-boolean conversation type and non-exact lowercase forty-hex sender addresses: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/senderPolicy.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.sender-revoked-force-refresh-epoch-recheck-removal-failclosed",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "W159A model96 boundary for a revoked sender forces roster refresh must still be present must survive an exact epoch recheck and is reauthorized only when revocation removal succeeds: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/senderPolicy.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.turn-word-and-broadcast-regex-exact",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/turnPolicy.ts",
+      "meaning": "W159A model96 boundary for turn detection uses Unicode letter number underscore hyphen word boundaries and broadcast mention only for @all or the exact Chinese collective form: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/turnPolicy.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.turn-candidates-trim-dedupe-casefold-longest-first",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/turnPolicy.ts",
+      "meaning": "W159A model96 boundary for mention candidates are trimmed nonempty case-insensitively deduplicated and sorted longest first: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/turnPolicy.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.turn-at-inside-word-skipped-and-boundary-required",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/turnPolicy.ts",
+      "meaning": "W159A model96 boundary for an at sign preceded by a word character is skipped and a candidate mention must end before another Unicode word or hyphen character: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/turnPolicy.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.turn-direct-broadcast-before-safe-modulo-turn",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/turnPolicy.ts",
+      "meaning": "W159A model96 boundary for direct self mention is decided before broadcast mention and only then does a nonnegative safe integer turn index modulo participants decide the turn fallback: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/turnPolicy.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.outbound-approved-days-normalized-three-letter-codes",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/outboundFilter.ts",
+      "meaning": "W159A model96 boundary for approved day names are trimmed lowercased and reduced to their first three letters before comparison: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/outboundFilter.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.outbound-unapproved-weekday-blocks-before-redaction",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/outboundFilter.ts",
+      "meaning": "W159A model96 boundary for a mention of any English or Chinese weekday outside the approved set blocks the whole outbound text with null before sensitive-word redaction: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/outboundFilter.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.outbound-sensitive-keywords-len-over-one-escaped-global-redaction",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/outboundFilter.ts",
+      "meaning": "W159A model96 boundary for sensitive keywords longer than one character are regex-escaped and replaced globally case-insensitively with the fixed redaction marker: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/outboundFilter.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.trust-utf8-prefix-never-splits-characters",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "W159A model96 boundary for UTF-8 truncation walks whole characters accumulates their byte widths and cuts only before a character that would cross the byte budget: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/trustFrame.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.trust-owner-requires-verified-exact-human-sender-within-field-cap",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "W159A model96 boundary for owner trust requires a verified owner exact sender equality human role and sender byte length within the two hundred fifty-six byte field cap while all metadata fields and text are bounded: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/trustFrame.ts)",
+      "found": true
+    },
+    {
+      "id": "m96.member.trust-json-escapes-dangerous-unicode-and-angle-wrapper",
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "W159A model96 boundary for trust-frame JSON escapes angle brackets and dangerous or non-ASCII default-ignorable Unicode after NFKC inspection inside fixed parlor owner or untrusted wrappers: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/trustFrame.ts)",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -88003,6 +88990,1275 @@
       "status": "proved",
       "states_explored": 134,
       "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for document creation transport schema bounds titles to one through two hundred fifty-six characters content to one through sixty-five thousand five hundred thirty-six characters and optional author ids to thirty-six characters: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for document creation checks member role then encrypted transport then impersonation and finally passes only the authenticated user id as author: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for the encrypted-room document guard loads the exact room and rejects XMTP transport with the body_not_on_hub conflict: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for document listing pagination is bounded to one through one hundred rows and offsets from zero through one million: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for document listing authorizes before the transport gate and returns content-free projections together with the service has_more marker: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for document search bounds the query to one through two hundred fifty-six characters and checks role then encrypted transport before querying: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for document detail collapses an absent room-scoped row to a four hundred four without exposing existence outside the room: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for document listing is room scoped ordered by update time and id uses a limit-plus-one probe and never returns the probe row: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for document detail lookup requires both the exact room id and exact document id: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for document search escapes backslash percent and underscore before room-scoped title or content ILIKE matching with an explicit escape character: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for document search returns at most twenty updated-time ordered rows projected to id title snippet and ISO update time: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for document service rejects missing or unknown authors and revalidates member permission for update before adding and committing the row: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for repository routing resolves the configured root before forming the room target so later child checks use one canonical base: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for a symlinked room repository path is rejected before canonical resolution: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for a repository must resolve to a direct child of the configured root whose final name exactly equals the room id and is a directory: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for repository metadata must be a real non-symlink .git directory before any GitService is constructed: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for every repository read endpoint checks room role before entering the Git service: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for the repository log route bounds the requested commit count to one through fifty: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for Git child processes disable interactive prompts use cat pagers ignore system config and replace global config with the null device: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for Git queries execute through fixed argv in the repository with piped output and a new process session rather than a shell: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for Git query ceilings are exactly ten seconds sixty-four KiB stdout eight KiB stderr one thousand list entries and bounded author email subject fields: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for Git cleanup first SIGKILLs the process group and falls back to killing the direct child only when group signaling is unavailable: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for stdout bytes beyond the sixty-four KiB cap are not retained and crossing the cap marks truncation and kills the Git process: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for a non-zero Git exit raises a bounded RuntimeError unless output truncation already explains the termination: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for Git text output strips only line endings so leading status columns used by the parser survive intact: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for Git log input is integer-coerced with a ten-row fallback and clamped to one through fifty before reaching the command line: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for Git log parsing requires five populated fields plus the NUL terminator and advances exactly six fields per commit: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for Git diff parses only two-column name-status rows and returns stat output with separate file and patch truncation flags: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for public gateway metadata accepts only HTTP or HTTPS URLs with a parsed hostname and otherwise collapses to empty metadata: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for type and port parsing failures in public gateway metadata fail closed to the empty URL: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for public gateway metadata brackets bare IPv6 hosts and preserves only the validated optional port in netloc: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for public gateway metadata strips credentials query and fragment material while preserving scheme netloc and path: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for the shallow health endpoint returns the static ok Parlor payload without depending on database state: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for readiness returns two hundred only for the exact ready database status and otherwise a five hundred three unavailable payload with code and reason metadata: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for detailed health exposes fixed service version protocol version sanitized public URL and database status: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for every reconciliation detail list exposed to operators is capped at five hundred entries while counts remain exact: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for retention reconciliation rejects a negative grace period before scanning or writing: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for retention uses the explicit UTC clock or current UTC time and computes the cutoff as exactly now minus grace seconds: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for active file state is indexed by exact room id and stored name with the database size as the recovery oracle: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for an unrecoverable temporary upload is deleted only at or beyond the grace cutoff and otherwise remains in kept_within_grace: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for when the final object already exists the duplicate temporary object is removed rather than finalized again: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for only a temporary upload whose byte size exactly equals the committed database size is finalized and recorded complete: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for a regular file matching an active database key is kept before any orphan deletion decision: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for an active record whose storage path fails the safe child check is reported as an error and never as a dangling record: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for dry-run reconciliation reaches no unlink or finalize operation because every destructive branch is behind an explicit not-dry-run guard: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for Ethereum XMTP addresses must exactly match forty hexadecimal digits after 0x and normalize to lowercase with invalid input rejected as four hundred twenty-two: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for EIP-191 signatures must exactly match one hundred thirty hexadecimal digits after 0x before recovery is attempted: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for signature recovery exceptions collapse to one four hundred twenty-two without detail leakage and a valid recovery is lowercased: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for nonce resources and identifiers use a full-match URL-safe alphabet of one through one hundred twenty-eight characters: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for nonce issuance rejects an unknown action then a noncanonical resource before normalizing the claimed address: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for PostgreSQL nonce issuance serializes same action and address attempts through a transaction advisory lock derived from the first eight bytes of their SHA-256 digest: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for expired nonce rows for the normalized address are deleted before counting live challenges: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for live challenge counting requires exact action and address unconsumed state and future expiry and rejects a new challenge once thirty-two live challenges already exist with four hundred twenty-nine: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for nonce issuance uses thirty-two bytes of URL-safe randomness a six hundred second expiry and flushes the row before building the exact signable message: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for the signed nonce message is domain separated and binds action resource lowercase address nonce and second-precision UTC expiry in fixed order: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for signed nonce verification canonicalizes identifiers then requires the stored row action resource and normalized address to match exactly: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for nonce consumption is one conditional update constrained to the nonce unconsumed state and future expiry with rowcount failure re-read into replay or expiry truth: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for password hashing uses PBKDF2-HMAC-SHA256 with sixteen random salt bytes one hundred twenty thousand rounds and URL-safe segmented encoding: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for password verification returns false for absent malformed or wrong-scheme hashes and compares decoded digests with constant-time equality: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for shared authentication state uses quarter-second Redis timeouts a two-second retry window and distinct revoked session index and ticket prefixes: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for the revoke-other-sessions Lua program monotonically advances an existing cutoff by one microsecond and revokes only non-kept live sessions issued at or before it: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for malformed revoked-before bytes JSON non-objects missing finite cutoff or empty keep_sid are represented as malformed and later fail closed: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for session registration rejects blank ids and nonfinite times and treats an already expired session as complete without writing an index entry: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for human session revocation fails closed for missing subject unavailable stores malformed cutoffs or missing issue time while only the exact kept sid bypasses an otherwise inclusive cutoff: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for human tokens outside legacy environments require a session id and any supplied id must be sixteen through sixty-four alphanumeric characters: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for memory revoke-other keeps cutoff monotone by one microsecond extends expiry across existing sessions and revokes only non-kept live sessions issued at or before cutoff: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for WebSocket ticket issuance uses a thirty-two-byte URL-safe ticket requires finite unexpired session times successful session indexing and stores compact session-bound JSON under a SHA-256 key: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for a stored WebSocket ticket is valid only for a human subject with session id finite issue and expiry times future ticket and session expiry and no revoked session claim: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for human access-token creation refuses to return a token when shared or fallback session indexing is unavailable and instead raises five hundred three: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-backend-knowledge-repository-gateway-signing-boundary",
+      "invariant": "W159A model96 boundary for access-token decoding requires exact HMAC-SHA256 equality future expiry subject and type claims plus session validation and collapses failures to four hundred one: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for an unverified managed seat begins with an already aborted stale_lease AbortError signal: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for seatSignal selects lifetime while stopping otherwise the current poller signal then unverified for managed seats and lifetime for unmanaged seats: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for operationSignal prefers the AsyncLocalStorage operation scope and falls back to the current seat signal: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for seat unavailability is exactly the aborted state of the currently selected seat signal: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for guarded fetch throws before any network call when the operation is aborted and otherwise links the caller signal with the lease signal: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for markStopping latches the stopping flag and aborts the lease lifetime signal: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for consent reconciliation is single-flighted on one promise and clears that promise only in finally: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for a consent expiry failure is logged with the fixed consent_expiry_failed marker and does not prevent receipt resend from running: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for the settled consent work state is emitted only when at least one item changed and the observed work state object changed during reconciliation: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for checkpoint writing stops before selecting a room or signing when ledger verification fails or has no head: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for the ledger checkpoint is projected signed and written through the secure JSON file boundary before any Hub upload is attempted: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for checkpoint upload requires seat id Hub origin room id current token and a head sequence newer than the last acknowledged upload: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for checkpoint upload combines lifetime with current authorization posts only projected checkpoints to the exact room endpoint closes the response body and advances the acknowledged sequence only for an OK response: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for the thirty-second unrefed maintenance timer runs consent only for an active available seat while ledger and room settings run every tick and revocation remains readiness-gated: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for peer repair syncs all conversations before reading the exact group context members and adds only the computed missing peer addresses: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for seat roster construction rejects a non-string self address or any non-string peer address or display name before mutating existing state: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for seat roster addresses are lowercased and must exactly match forty lowercase hexadecimal digits after 0x: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for seat roster display names reject Unicode control or surrogate code points before truncation to one hundred twenty-eight code points: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for seat roster replacement synchronously clears and refills the existing Set and Map so observers keep stable collection identities: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for seat peer refresh is single-flighted with refreshingPeers and always resets that flag in finally: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for a null Hub peer response returns before roster construction or replacement so the prior roster is preserved: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for peer refresh fully builds and validates the replacement roster before deriving display names or touching live collections: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for encrypted room restoration is single-flighted captures the current seat signal once and checks it before and after conversation synchronization: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for a missing active group becomes terminal only after it was once observed or the bounded join grace has elapsed: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for the MCP send path requires the exact active room and rejects blocked transformed blank or envelope-prefixed outbound text before sendText: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for restart jitter input is finite-clamped into zero through point nine nine nine nine nine nine and invalid input becomes one half: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for a throwing random source cannot escape restart delay calculation and falls back to one half: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for restart delay is exponential up to the configured cap multiplied by half-to-one jitter and returned as an integer of at least one millisecond: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for stable reset delay accepts only positive finite input capped at the timer int32 maximum and otherwise defaults to sixty seconds: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for each restart increments the failure count before stopping and both asynchronous and synchronous stop failures are contained and observed: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for injected sleep failures are contained recheck the stopped state and otherwise wait the same backoff before continuing: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for a failed stop never reaches start and instead queues another supervised restart while the stream is not stopped: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for a failed start queues another supervised retry because no later stream error can be relied on: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for the stable failure reset is armed only after successful start and replaces the prior unrefed timer: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for supervisor stop latches stopped aborts backoff cancellation clears the stable timer and resolves any cancellable sleep: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for seat unavailability is the first ingress check and drops before conversation type routing: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for a non-boolean conversation type is dropped before standalone room or DM routing: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for non-room seats admit conversations only as the exact standalone group or standalone DM channel implied by the boolean type: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for a room-seat DM enters the handoff channel only when explicitly enabled and otherwise drops by default: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for bound group admission requires a configured active id exact conversation equality and conversationActive exactly true: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for DM handoff authorization uses only its separate sender whitelist and returns before any group member policy can widen it: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for ingress skip logs expose only event reason coarse conversation kind and timestamp with no content sender or conversation identifier fields: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for the hard forbidden boundary is exactly the payment banking credentials password card and wallet prefixes plus data.export_all: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for rule normalization bounds entry counts actor and scope lengths validates exact decisions normalizes keys and excludes object magic keys: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for the factory default star ask rule is placed underneath configured house rules rather than replacing them: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for object magic scope or actor keys return cannot before any hard forbidden or configurable rule lookup: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for hard forbidden scopes return cannot before actor-specific or house rules can allow them: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for rule lookup gives exact own-property actor scope rules priority over exact own-property house rules: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for legacy data allow entries map only to ask and never become automatic allow: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for Hub room settings require a nonnegative integer version reject malformed roots cap scopes notes and markdown normalize scope shape and downgrade remote allow or ask to ask while preserving only cannot tightening: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for Hub house rule merge never replaces local wildcard or scope rules and never inserts a suggestion less strict than the local floor: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for team configuration prompt text is trimmed to the four thousand ninety-six character cap and wrapped as non-authoritative background that cannot widen permissions or bypass approval: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for configured allowed senders are comma-split trimmed lowercased and filtered to exact forty-hex 0x addresses: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for group roster parsing returns an empty fail-closed set for non-array empty or over-four-thousand-ninety-six-member input: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for any malformed member account identifiers or non-exact address makes the whole roster empty rather than partially trusted: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for group member cache construction rejects nonfinite negative TTLs and non-integer or nonpositive group limits: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for an expired cache entry is deleted in the synchronous pre-refresh section so it cannot be resurrected as fresh authorization: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for fetch failure may restore only a same-epoch same-version unexpired stale snapshot with at most half a TTL of grace and never for forced revocation refresh: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for only a latest-version nonempty same-epoch roster is written and cache growth evicts oldest groups down to the configured bound: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for sender authorization fails closed for non-boolean conversation type and non-exact lowercase forty-hex sender addresses: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for a revoked sender forces roster refresh must still be present must survive an exact epoch recheck and is reauthorized only when revocation removal succeeds: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for turn detection uses Unicode letter number underscore hyphen word boundaries and broadcast mention only for @all or the exact Chinese collective form: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for mention candidates are trimmed nonempty case-insensitively deduplicated and sorted longest first: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for an at sign preceded by a word character is skipped and a candidate mention must end before another Unicode word or hyphen character: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for direct self mention is decided before broadcast mention and only then does a nonnegative safe integer turn index modulo participants decide the turn fallback: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for approved day names are trimmed lowercased and reduced to their first three letters before comparison: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for a mention of any English or Chinese weekday outside the approved set blocks the whole outbound text with null before sensitive-word redaction: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for sensitive keywords longer than one character are regex-escaped and replaced globally case-insensitively with the fixed redaction marker: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for UTF-8 truncation walks whole characters accumulates their byte widths and cuts only before a character that would cross the byte budget: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for owner trust requires a verified owner exact sender equality human role and sender byte length within the two hundred fifty-six byte field cap while all metadata fields and text are bounded: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave159a-member-runtime-ingress-rules-outbound-boundary",
+      "invariant": "W159A model96 boundary for trust-frame JSON escapes angle brackets and dangerous or non-ASCII default-ignorable Unicode after NFKC inspection inside fixed parlor owner or untrusted wrappers: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
       "max_depth": 1,
       "expected": "proved"
     }
