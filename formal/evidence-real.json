@@ -41532,6 +41532,965 @@
       "path": "workers/xmtp-member/src/trustFrame.ts",
       "meaning": "W159A model96 boundary for trust-frame JSON escapes angle brackets and dangerous or non-ASCII default-ignorable Unicode after NFKC inspection inside fixed parlor owner or untrusted wrappers: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/trustFrame.ts)",
       "found": true
+    },
+    {
+      "id": "m97.member.text-control-classes-scan",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/textBoundary.ts",
+      "meaning": "W160A model97 boundary for the Unicode control detector walks whole code points and treats control, format, surrogate, line-separator, and paragraph-separator classes as unsafe: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/textBoundary.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.text-joiners-meaningful-only-when-allowed",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/textBoundary.ts",
+      "meaning": "W160A model97 boundary for only ZWNJ and ZWJ are meaningful joiners, and they survive detection solely when allowJoiners is explicitly enabled: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/textBoundary.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.text-truncate-limit-and-surrogate-boundary",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/textBoundary.ts",
+      "meaning": "W160A model97 boundary for UTF-16 truncation rejects a negative or non-integer limit returns the original string within budget and never leaves a leading surrogate half at the cut: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/textBoundary.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.text-ascii-bearer-nonempty-no-whitespace",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/textBoundary.ts",
+      "meaning": "W160A model97 boundary for bearer-token text must be a nonempty ASCII string containing no whitespace or Unicode and is length-capped at the caller boundary: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/textBoundary.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.text-iso-shape-time-and-zone-bounds",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/textBoundary.ts",
+      "meaning": "W160A model97 boundary for strict ISO timestamps have the exact RFC3339 shape a sixty-four character cap bounded time fields and bounded numeric timezone offsets: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/textBoundary.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.text-iso-calendar-roundtrip-finite",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/textBoundary.ts",
+      "meaning": "W160A model97 boundary for strict ISO timestamps reject impossible calendar dates by comparing the UTC round trip before accepting only a finite Date.parse result: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/textBoundary.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.hub-lease-monotonic-verify-window-expiry",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/hubClient.ts",
+      "meaning": "W160A model97 boundary for seat lease verification uses the monotonic clock rejects nonfinite future or forty-five-second-stale verification stamps and installs an unrefed expiry at the exact monotone deadline: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/hubClient.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.hub-lease-revoked-terminal-suspend-aborts",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/hubClient.ts",
+      "meaning": "W160A model97 boundary for a revoked lease is terminal while every other suspension clears the deadline and aborts the current lease signal exactly once per state transition: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/hubClient.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.hub-pair-helper-token-printable-ascii",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/hubClient.ts",
+      "meaning": "W160A model97 boundary for pair responses accept helper tokens only when they are bounded wire strings and printable ASCII at the four thousand ninety-six character bearer boundary: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/hubClient.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.hub-grant-agent-token-printable-ascii",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/hubClient.ts",
+      "meaning": "W160A model97 boundary for seat grant responses accept agent tokens only when they are bounded wire strings and printable ASCII before the seat can be persisted: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/hubClient.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.hub-refresh-agent-token-printable-ascii",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/hubClient.ts",
+      "meaning": "W160A model97 boundary for refreshed agent tokens are rejected unless they are nonempty bounded wire strings and printable ASCII: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/hubClient.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.hub-wire-control-seatid-list-bounded",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/hubClient.ts",
+      "meaning": "W160A model97 boundary for Hub wire strings reject Unicode control and surrogate text while seat id lists are capped at one thousand twenty-four entries of the exact wire shape: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/hubClient.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.hub-heartbeat-cursor-and-room-settings-validated",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/hubClient.ts",
+      "meaning": "W160A model97 boundary for heartbeat responses validate revocation cursor shape as a bounded nullable wire string and validate every room settings row id and nonnegative int32 version before use: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/hubClient.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.hub-errors-sanitized-and-revocation-explicit",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/hubClient.ts",
+      "meaning": "W160A model97 boundary for Hub client failures expose only method path and status, network failures become status zero, response bodies are closed or bounded, and revocation is set only by the explicit revocation classifier: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/hubClient.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.seats-created-and-paused-use-strict-iso",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "W160A model97 boundary for persisted seat createdAt and pausedAt timestamps must pass the strict ISO calendar parser rather than permissive Date.parse rollover: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/seats.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.seats-paused-source-closed-hub-local",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "W160A model97 boundary for a persisted pause source may only be absent null hub or local, so reconciliation cannot inherit an arbitrary authority label: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/seats.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.seats-magic-object-keys-rejected",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "W160A model97 boundary for seat record validation rejects own __proto__, constructor, and prototype keys before trusting any parsed field: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/seats.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.seats-read-nofollow-private-and-dir-identity",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "W160A model97 boundary for seat record reads reject symlinks and permissive files or directories use a no-follow bounded private read and recheck the directory identity before parsing: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/seats.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.seats-save-validates-before-serialized-secure-write",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "W160A model97 boundary for seat saves validate the exact record shape before entering the per-file serialized write chain that ends in secure JSON replacement: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/seats.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.up-restore-corrupt-catalog-stopped-no-throw",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "W160A model97 boundary for startup restoration catches an unreadable seat catalog logs one bounded message and leaves all seats stopped instead of throwing: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/up.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.up-restore-pause-skip-and-failure-scrubbed",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "W160A model97 boundary for startup restoration leaves explicitly paused seats stopped and contains each start failure after scrubbing the seat token and both XMTP keys: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/up.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.up-stored-seat-fallback-shaped-sorted-failclosed",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "W160A model97 boundary for the raw seat-directory fallback yields sorted directory names that satisfy the seat id grammar and collapses read failures to an empty fallback: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/up.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.up-remove-corrupt-seat-record-still-stops",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "W160A model97 boundary for seat removal converts a corrupt or unreadable seat record to null and still reaches the supervisor stop boundary: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/up.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.up-remove-consent-unreadable-fixed-report",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "W160A model97 boundary for an unreadable consent queue becomes one fixed uncertain external-action report row rather than blocking seat removal: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/up.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.up-remove-uncertain-actions-projected-before-delete",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "W160A model97 boundary for only action items executing uncertain or with uncertain results are projected into the bounded uncertainty report before the seat store is deleted: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/up.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.up-remove-forgets-lanes-progress-and-sandbox",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "W160A model97 boundary for successful seat removal forgets both reporter lanes and activity cursors then asks the supervisor to forget the seat before deleting its sandbox tree: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/up.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.up-retire-stopall-failure-continues-cleanup",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "W160A model97 boundary for device revocation logs a stopAll failure and continues seat cleanup instead of letting process shutdown block revocation: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/up.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.up-retire-catalog-fallback-attempts-every-seat",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "W160A model97 boundary for device revocation falls back to shaped seat directory names when the catalog is corrupt and attempts serialized cleanup for every seat even after earlier failures: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/up.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.up-retire-incomplete-cleanup-preserves-retry",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "W160A model97 boundary for device revocation throws the incomplete-cleanup error before clearing the helper token so a later heartbeat can retry revocation cleanup: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/up.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.up-retire-complete-clears-token-and-hub",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "W160A model97 boundary for only complete device revocation clears helper id and token in the config and detaches the Hub client: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/up.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.up-heartbeat-corrupt-catalog-adds-stopped-fallback",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "W160A model97 boundary for heartbeat reconciliation catches catalog and view failures and reports fallback stored seats as stopped without duplicating live seat rows: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/up.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.up-heartbeat-cursor-strict-iso-or-omitted",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "W160A model97 boundary for incremental revocation cursors are echoed only when the strict ISO parser accepts them and malformed or opaque cursors become an omitted cursor: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/up.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.up-heartbeat-legacy-cooldown-and-422-fallback",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "W160A model97 boundary for a response without a revocation cursor enters a five-minute legacy cooldown while an incremental four hundred twenty-two retries once with the legacy heartbeat shape: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/up.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.up-heartbeat-removal-beats-pause-stops-start-first",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "W160A model97 boundary for seat removal wins over pause, every pause stop and removal task is initiated before awaiting them, and disk serialization happens inside each removal: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/up.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.workstate-monotonic-throttle-wall-only-epoch",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "W160A model97 boundary for work-state throttling uses monotonicNow or performance.now while the wall clock is used only to mint the nonnegative report epoch: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/workStateReporter.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.workstate-dedupe-nonnegative-window-force-bypass",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "W160A model97 boundary for work-state dedupe suppresses only the same state inside a nonnegative monotonic window and a forced refresh bypasses that suppression: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/workStateReporter.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.workstate-newest-supersedes-pending-and-aborts-stale",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "W160A model97 boundary for a newer work state resolves superseded pending work and aborts an in-flight request whose state no longer represents the newest fact: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/workStateReporter.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.workstate-post-shape-url-body-bearer-timeout",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "W160A model97 boundary for work-state posts encode room and seat ids only in the URL send exactly work_state seq and epoch as JSON use a bearer header timeout and no redirects: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/workStateReporter.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.workstate-response-close-and-retry-classification",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "W160A model97 boundary for work-state network failures are retryable response bodies are always closed and only status four hundred twenty-nine or five hundred series responses classify as retryable while other fixed failures are permanent: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/workStateReporter.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.workstate-retry-exponential-bounded-latest-only",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "W160A model97 boundary for work-state retry delay doubles from the configured base up to the maximum and fires only for the same latest sequence with no newer pending state: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/workStateReporter.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.workstate-refresh-nonidle-latest-confirmed-only",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "W160A model97 boundary for work-state refresh is scheduled only for non-idle states and re-enqueues solely when the sequence and last confirmed state still match: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/workStateReporter.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.workstate-stop-forget-abort-clear-and-delete",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "W160A model97 boundary for work-state stop and forget resolve pending work clear retry and refresh timers abort in-flight posts wake waiters and delete forgotten lane state: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/workStateReporter.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.workstream-monotonic-throttle-wall-only-epoch",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts",
+      "meaning": "W160A model97 boundary for workstream heartbeat throttling uses monotonicNow or performance.now while the wall clock only mints the nonnegative heartbeat epoch: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.workstream-payload-built-sequenced-invalid-dropped",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts",
+      "meaning": "W160A model97 boundary for workstream events are converted to a seat-scoped payload with the fixed epoch and next sequence before dedupe, and unrepresentable events are dropped: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.workstream-same-fingerprint-window-force-bypass",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts",
+      "meaning": "W160A model97 boundary for workstream dedupe suppresses only the same heartbeat fingerprint inside the monotonic same-phase window and a forced refresh bypasses it: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.workstream-post-shape-network-retryable",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts",
+      "meaning": "W160A model97 boundary for workstream heartbeat posts encode the room id in the URL send the built payload with bearer authentication timeout and no redirects while network failures are retryable: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.workstream-status-success-unsupported-retry-permanent",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts",
+      "meaning": "W160A model97 boundary for workstream status handling maps success to success, 404, 405, and 501 to unsupported, 429 and 5xx to retryable, and every other failure to permanent: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.workstream-unsupported-check-monotonic-lazy-evict",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts",
+      "meaning": "W160A model97 boundary for the unsupported-room cooldown check reads the monotonic clock and lazily evicts expired entries before reporting a room as supported again: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.workstream-unsupported-cooldown-set-cap512-success-clears",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts",
+      "meaning": "W160A model97 boundary for a successful heartbeat clears the room cooldown while an unsupported response sets a monotonic ten-minute deadline and the cooldown map evicts oldest keys beyond five hundred twelve entries: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.workstream-retry-refresh-stop-cleanup",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts",
+      "meaning": "W160A model97 boundary for workstream retry stays bounded to the latest sequence, refresh is forced only for the latest confirmed non-idle fingerprint, and stop or forget clears timers aborts in-flight work and deletes lane state: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.pairing-lock-identity-nofollow-exact-token",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "W160A model97 boundary for pairing lock identity is read through a no-follow handle only when device inode size and mtime still match and accepts only the exact UUID token shape: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/pairingCredentials.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.pairing-lock-token-ownership-precedes-inode",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "W160A model97 boundary for pairing lock ownership compares token equality whenever either side has a token and falls back to device plus inode only for legacy tokenless locks: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/pairingCredentials.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.pairing-stale-lock-removal-recheck-or-bounded-error",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "W160A model97 boundary for stale pairing lock removal rechecks the exact identity continues only when unlink really removed it and otherwise reaches the bounded five-second pairing_rotation_locked error: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/pairingCredentials.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.pairing-lock-create-exclusive-private-owner-validated",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "W160A model97 boundary for pairing lock creation uses exclusive zero six hundred mode writes a fresh UUID owner token closes the file and validates that the stored owner token matches before use: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/pairingCredentials.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.pairing-lock-release-only-same-owner",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "W160A model97 boundary for pairing lock release rereads the current lock and unlinks it only when token-aware identity still matches the owned lock: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/pairingCredentials.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.pairing-rotation-printable-ascii-before-lock",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "W160A model97 boundary for pairing token rotation rejects empty control nonprintable non-ASCII whitespace-bearing or overlong replacement tokens before acquiring the env-file lock: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/pairingCredentials.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.pairing-rotation-exact-seat-token-lines-atomic",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "W160A model97 boundary for pairing rotation applies only to the matching seat replaces exact prior MAPR_AGENT_TOKEN or HUB_TOKEN values in place recognizes already-rotated tokens and commits through compare-checked atomic rename: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/pairingCredentials.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.history-timestamp-input-shapes-nonnegative",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "W160A model97 boundary for history timestamps accept only nonnegative bigints safe integers one-to-thirty-two-digit strings or finite nonnegative Date millisecond projections: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/roomHistorySync.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.history-sentat-must-match-ns-whole-ms",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "W160A model97 boundary for a history message is valid only when its sentAt millisecond projection exactly equals the whole-millisecond value of sentAtNs under a finite local clock: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/roomHistorySync.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.history-future-skew-five-minutes-failclosed",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "W160A model97 boundary for a device-supplied history timestamp more than five minutes in the future is rejected so the cursor cannot jump beyond later real history: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/roomHistorySync.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.history-poison-candidate-deterministic-no-content",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "W160A model97 boundary for poisoned history timestamp handling never throws or exposes content and deterministically advances the cursor to the highest parseable candidate: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/roomHistorySync.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.history-pagemax-independent-of-seen-duplicates",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "W160A model97 boundary for the Wave 156D page maximum advances for every nondecreasing valid timestamp before duplicate filtering so a seen id cannot freeze cursor progress: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/roomHistorySync.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.history-cursor-overlap-order-and-tie-bounded",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "W160A model97 boundary for history pagination rejects regressing page order rewinds one nanosecond with a zero floor and expands repeated timestamp ties only up to the one thousand fetch cap: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/roomHistorySync.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.config-hub-token-printable-ascii",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/runtime/config.ts",
+      "meaning": "W160A model97 boundary for Hub binding tokens must satisfy the shared nonempty printable ASCII bearer boundary: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/config.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.config-hub-origin-strict-http-root-no-secrets",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/runtime/config.ts",
+      "meaning": "W160A model97 boundary for Hub binding origins must be untrimmed finite HTTP or HTTPS roots without whitespace Unicode separators credentials query or fragment: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/config.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.config-bind-validates-before-exact-post-close",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/runtime/config.ts",
+      "meaning": "W160A model97 boundary for group binding validates room id group id bearer token and origin before posting exactly the group id to the encoded room endpoint and closing the response: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/config.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.mcp-roomid-invisible-unicode-rejected",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "W160A model97 boundary for MCP room ids keep the one-to-one-hundred-twenty-eight character ASCII-control schema and additionally reject every invisible Unicode control or separator: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/mcp.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.mcp-text-multiline-joiner-invisible-boundary",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "W160A model97 boundary for MCP reply text remains bounded multiline text but removes tab LF and CR solely for the invisibility scan while preserving meaningful joiners and rejecting other invisible Unicode: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/mcp.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.mcp-approval-expiry-positive-safe-near-future",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "W160A model97 boundary for MCP approval expiry is a positive safe integer and is plausible only in the future within the five-minute TTL plus a one-second clock margin: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/mcp.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.mcp-authorize-serialized-prune-secure-write-chain",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "W160A model97 boundary for MCP approval issuance serializes writes per resolved directory prunes to sixty-three retained files before writing securely and removes only its own promise chain tail: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/mcp.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.member.mcp-consume-hardlink-private-exact-unlink-cleanup",
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "W160A model97 boundary for MCP approval consumption claims by hardlink requires a private regular file exact room and text match unlinks successful or expired approvals and always removes the claim: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/mcp.ts)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-cap-constants-exact",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for the websocket manager declares exactly five hundred twelve connections per room sixteen per user per room and a one-hundred-twenty-eight frame fanout cache: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-connect-accept-before-cap-close-raise-no-insert",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for connect accepts the socket first and an over-cap socket is closed and raised as ConnectionLimitExceeded before any insertion: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-user-cap-counted-only-with-user-id",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for the per-user cap is evaluated only when a user id is present on the connecting socket: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-close-limit-4029-reason-timeout-swallowed",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for connection-limit closes use code four thousand twenty-nine with the fixed reason inside a one-second timeout and swallow every close error: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-user-count-excludes-self-matches-identity-or-online",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for per-user counting walks the room sockets skips the excluded socket and counts a match through either the recorded identity tuple or the online tuple for the same room and user: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-connect-identity-recorded-only-with-user",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for a successful connect records the room-user identity tuple only when a user id was supplied: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-register-rechecks-cap-excluding-self-before-mutation",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for registering a channel re-counts the user's connections excluding the registering socket and raises before mutating any state: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-register-online-identity-change-and-sync-wake",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for registration stores the three-field online tuple and identity then fires on_change and wakes room synchronization: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-cacheable-frame-types-exact-five",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for only the exact five-member set of message presence_snapshot user_online user_offline and room_updated frame types is eligible for fanout caching: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-message-cache-exact-envelope-keys",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for a cacheable message frame must have exactly the type and message envelope keys with the message itself carrying exactly the declared message keys: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-message-field-types-checked-and-nonempty-id",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for every cached message field is type-checked against the declared field types and an empty message id makes the frame uncacheable: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-presence-cache-exact-envelope-scalar-types",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for a cacheable presence frame must have exactly the type participants online_count and truncated keys with integer online count and boolean truncation: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-presence-participant-fields-exact-six",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for presence participant entries use exactly the six declared sender and timing fields in fixed order: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-presence-participant-exact-keys-typed-values",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for every cached participant must carry exactly the participant field set with integer connection count and string values elsewhere: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-generic-frame-freeze-or-uncacheable",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for other cacheable frames are frozen into a hashable representation and any unfreezable payload becomes uncacheable instead of raising: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-freeze-type-tagged-recursive-unknown-raises",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for JSON freezing tags every scalar array and object recursively by exact type and raises TypeError for any other type: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-encode-once-hit-moves-end-returns-cached",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for a fanout cache hit moves the key to the newest end and returns the cached encoding without re-encoding: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-encode-once-miss-stores-evicts-oldest",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for a fanout cache miss stores the encoding and evicts oldest entries until the one-hundred-twenty-eight entry limit holds: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-encode-payload-compact-unicode-json",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for fanout payloads are encoded once as compact JSON with unicode preserved: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-send-checked-no-online-entry-false",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for a checked send returns false without encoding or writing when the socket has no online registration: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-send-checked-missing-or-failed-auth-permission",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for inside a checked send a missing authorization callback or a false verdict raises PermissionError before any write: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-send-timeout-min-of-configured-three",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for checked sends are bounded by the smaller of the configured send timeout and three seconds: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-send-checked-failure-disconnect-close1011-false",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for a failed checked send disconnects the socket from its registered room attempts a bounded 1011 close and returns false: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-disconnect-pops-every-per-socket-entry",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for disconnect removes the online tuple room membership authorization check credential context identity and participant entry for the exact socket: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-disconnect-empty-room-pops-batch-context",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for when the last socket leaves a room its connection set participant map and batch authorization context are all removed: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-disconnect-crossroom-sweep-wake-returns-participant",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for disconnect sweeps the socket from every other room registration cleans empties wakes room synchronization and returns the participant record: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-identify-normalizes-preserves-first-joined-refreshes-seen",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for identify normalizes sender fields with fixed fallbacks preserves the original joined_at for a known participant and always refreshes last_seen_at: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-presence-snapshot-copies-dedupes-by-sender",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for presence snapshots hand out per-participant copies deduplicated by sender id so callers cannot mutate live presence state: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-broadcast-sync-types-wake-and-return-nonagent",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for message presence and online-status broadcasts to non-agent rooms wake room synchronization and return without socket fanout: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-broadcast-no-targets-before-encoding",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for broadcast copies the target set and returns before payload encoding or authorization when nobody is connected: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-broadcast-encoding-failure-closes-every-target",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for a payload encoding failure closes every target socket through close_failed and skips delivery: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-batch-authorize-once-per-broadcast-error-failclosed",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for batch authorization runs once per broadcast outside per-socket send timeouts and any error maps every target to denied: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-per-socket-fallback-batch-default-denies",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for per-socket authorization runs only when no batch result exists and a missing batch verdict defaults to denied: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.ws-send-one-failure-isolated-gather-all",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W160A model97 boundary for each target send is timeout bounded and its failure is isolated to close_failed while every other target is still attempted: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.obs-redacted-marker-and-sensitive-key-tuple",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "W160A model97 boundary for the redaction marker is fixed and the sensitive key tuple is the exact seventeen-part sequence ending in content body and artifact: the anchored production guard preserves the modeled boundary (backend/app/core/observability.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.obs-sensitive-key-casefold-substring",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "W160A model97 boundary for sensitive key detection casefolds the key and matches any sensitive part as a substring: the anchored production guard preserves the modeled boundary (backend/app/core/observability.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.obs-scrub-seven-stages-fixed-order",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "W160A model97 boundary for text scrubbing applies private key DSN bearer path query inline and bare capability masking in the fixed implemented order: the anchored production guard preserves the modeled boundary (backend/app/core/observability.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.obs-bare-capability-shape-mixed-classes",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "W160A model97 boundary for bare capability detection requires a forty-to-one-hundred-twenty-eight character URL-safe run with at least two of uppercase lowercase and digit classes: the anchored production guard preserves the modeled boundary (backend/app/core/observability.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.obs-scrub-bare-conditional-and-changed-flag",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "W160A model97 boundary for bare token masking applies only when the candidate looks like a capability token and scrubbing reports whether anything changed: the anchored production guard preserves the modeled boundary (backend/app/core/observability.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.obs-deep-scrub-depth-containers-redacted-scalars-pass",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "W160A model97 boundary for at the maximum depth containers collapse to the redaction marker while scalar values pass through unchanged: the anchored production guard preserves the modeled boundary (backend/app/core/observability.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.obs-deep-scrub-strings-and-bytes-decoded",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "W160A model97 boundary for deep scrubbing scrubs strings directly and decodes bytes as UTF-8 with replacement before scrubbing: the anchored production guard preserves the modeled boundary (backend/app/core/observability.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.obs-deep-scrub-dict-sensitive-before-recursion-bounded",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "W160A model97 boundary for mapping values under sensitive keys are replaced before recursion and only the first sixty-four items are walked: the anchored production guard preserves the modeled boundary (backend/app/core/observability.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.obs-deep-scrub-sequences-recursed-bounded",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "W160A model97 boundary for tuple list and set elements are recursively scrubbed with the same sixty-four item bound: the anchored production guard preserves the modeled boundary (backend/app/core/observability.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.obs-container-data-attrs-exact-six",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "W160A model97 boundary for opaque container payload extraction uses exactly the six declared data attribute names: the anchored production guard preserves the modeled boundary (backend/app/core/observability.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.obs-opaque-scalars-skipped-nonempty-payloads-scrubbed",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "W160A model97 boundary for opaque rendering skips plain scalars collects only nonempty tuple list or dict payload attributes and rebuilds the repr from scrubbed payloads: the anchored production guard preserves the modeled boundary (backend/app/core/observability.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.obs-partial-rendered-with-scrubbed-bounded-args",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "W160A model97 boundary for functools partials are the only callables rebuilt and every bound positional or keyword argument is deep-scrubbed inside a two-hundred character repr budget: the anchored production guard preserves the modeled boundary (backend/app/core/observability.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.obs-record-args-dict-masked-emptied-else-scrubbed",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "W160A model97 boundary for mapping log arguments are deep-scrubbed in place unless the template itself was masked in which case the args are emptied entirely: the anchored production guard preserves the modeled boundary (backend/app/core/observability.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.obs-record-args-unmasked-per-arg-scrubbed",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "W160A model97 boundary for when the template survives intact each tuple argument is deep-scrubbed and the record still renders with route and status visible: the anchored production guard preserves the modeled boundary (backend/app/core/observability.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.obs-record-args-masked-collapses-from-first-slot",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "W160A model97 boundary for a masked template with positional slots collapses from the first slot onward into one redaction marker and empties the args: the anchored production guard preserves the modeled boundary (backend/app/core/observability.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.obs-record-extras-standard-skipped-sensitive-redacted",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "W160A model97 boundary for nonstandard record extras skip private and standard fields then redact sensitive keys outright and deep-redact everything else: the anchored production guard preserves the modeled boundary (backend/app/core/observability.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.obs-record-exception-formatted-scrubbed-cleared",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "W160A model97 boundary for exception information is formatted scrubbed into exc_text and cleared from exc_info before the record can be emitted: the anchored production guard preserves the modeled boundary (backend/app/core/observability.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.obs-record-idempotent-redacted-flag",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "W160A model97 boundary for record redaction is idempotent through an internal flag that is checked on entry and set before returning: the anchored production guard preserves the modeled boundary (backend/app/core/observability.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.obs-install-eager-logger-names-cover-transports",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "W160A model97 boundary for installation eagerly covers the fastapi uvicorn sqlalchemy httpx websockets and aiohttp logger names that see URLs or credentials: the anchored production guard preserves the modeled boundary (backend/app/core/observability.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.obs-install-stale-filter-replaced-not-stacked",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "W160A model97 boundary for attachment removes every stale RedactingFilter instance before adding the current one so filters never stack: the anchored production guard preserves the modeled boundary (backend/app/core/observability.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.obs-install-addhandler-hook-filters-new-handlers",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "W160A model97 boundary for the patched Logger.addHandler equips every later-added handler with a redacting filter before delegating to the original: the anchored production guard preserves the modeled boundary (backend/app/core/observability.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.obs-install-record-factory-backstop-never-breaks-logging",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "W160A model97 boundary for the record factory backstop redacts every record at creation swallows redaction errors and is installed exactly once: the anchored production guard preserves the modeled boundary (backend/app/core/observability.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.obs-install-all-existing-loggers-and-handlers",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "W160A model97 boundary for installation walks every existing logger in the manager plus their handlers and attaches the filter to each: the anchored production guard preserves the modeled boundary (backend/app/core/observability.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.obs-metrics-timed-uses-perf-counter-in-finally",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "W160A model97 boundary for the timed context manager measures with the monotonic performance counter and observes the elapsed value in a finally block: the anchored production guard preserves the modeled boundary (backend/app/core/observability.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.obs-metrics-series-key-bounded-dedupe-sorted-capped",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/core/observability.py",
+      "meaning": "W160A model97 boundary for metric series keys bound names to sixty-four label keys to sixteen and label values to thirty-two printable characters dedupe repeated keys first-wins and keep at most three sorted labels: the anchored production guard preserves the modeled boundary (backend/app/core/observability.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.pagination-max-page-exact-bigint-ceiling",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/core/pagination.py",
+      "meaning": "W160A model97 boundary for the maximum page at limit two hundred is the exact signed-bigint ceiling division constant: the anchored production guard preserves the modeled boundary (backend/app/core/pagination.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.pagination-canonical-integer-regex-fullmatch",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/core/pagination.py",
+      "meaning": "W160A model97 boundary for canonical integer text requires a string that fullmatches zero or an optional minus with a nonzero leading digit: the anchored production guard preserves the modeled boundary (backend/app/core/pagination.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.timestamps-asutc-none-naive-aware-threeway",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/core/timestamps.py",
+      "meaning": "W160A model97 boundary for as_utc passes None through replaces naive values with the UTC timezone and converts aware values with astimezone: the anchored production guard preserves the modeled boundary (backend/app/core/timestamps.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.taggedunion-unknown-columns-sorted-error",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/core/tagged_union.py",
+      "meaning": "W160A model97 boundary for tagged union compilation rejects expression keys outside the declared columns with a deterministically sorted error: the anchored production guard preserves the modeled boundary (backend/app/core/tagged_union.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.taggedunion-section-literal-missing-typed-null-labelled",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/core/tagged_union.py",
+      "meaning": "W160A model97 boundary for each branch selects the section as a typed literal replaces missing expressions with typed nulls and labels every column with its declared name: the anchored production guard preserves the modeled boundary (backend/app/core/tagged_union.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.taggedunion-column-types-section-first-string16",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/core/tagged_union.py",
+      "meaning": "W160A model97 boundary for union column type declarations always prepend the sixteen-character section discriminator column: the anchored production guard preserves the modeled boundary (backend/app/core/tagged_union.py)",
+      "found": true
+    },
+    {
+      "id": "m97.backend.multipart-callback-registry-eight-hooks-exact",
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "path": "backend/app/files/multipart.py",
+      "meaning": "W160A model97 boundary for the streaming multipart parser is constructed with exactly the eight lifecycle and header callbacks that drive the bounded state machine: the anchored production guard preserves the modeled boundary (backend/app/files/multipart.py)",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -90259,6 +91218,1239 @@
       "status": "proved",
       "states_explored": 142,
       "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for the Unicode control detector walks whole code points and treats control, format, surrogate, line-separator, and paragraph-separator classes as unsafe: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for only ZWNJ and ZWJ are meaningful joiners, and they survive detection solely when allowJoiners is explicitly enabled: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for UTF-16 truncation rejects a negative or non-integer limit returns the original string within budget and never leaves a leading surrogate half at the cut: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for bearer-token text must be a nonempty ASCII string containing no whitespace or Unicode and is length-capped at the caller boundary: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for strict ISO timestamps have the exact RFC3339 shape a sixty-four character cap bounded time fields and bounded numeric timezone offsets: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for strict ISO timestamps reject impossible calendar dates by comparing the UTC round trip before accepting only a finite Date.parse result: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for seat lease verification uses the monotonic clock rejects nonfinite future or forty-five-second-stale verification stamps and installs an unrefed expiry at the exact monotone deadline: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for a revoked lease is terminal while every other suspension clears the deadline and aborts the current lease signal exactly once per state transition: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for pair responses accept helper tokens only when they are bounded wire strings and printable ASCII at the four thousand ninety-six character bearer boundary: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for seat grant responses accept agent tokens only when they are bounded wire strings and printable ASCII before the seat can be persisted: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for refreshed agent tokens are rejected unless they are nonempty bounded wire strings and printable ASCII: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for Hub wire strings reject Unicode control and surrogate text while seat id lists are capped at one thousand twenty-four entries of the exact wire shape: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for heartbeat responses validate revocation cursor shape as a bounded nullable wire string and validate every room settings row id and nonnegative int32 version before use: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for Hub client failures expose only method path and status, network failures become status zero, response bodies are closed or bounded, and revocation is set only by the explicit revocation classifier: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for persisted seat createdAt and pausedAt timestamps must pass the strict ISO calendar parser rather than permissive Date.parse rollover: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for a persisted pause source may only be absent null hub or local, so reconciliation cannot inherit an arbitrary authority label: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for seat record validation rejects own __proto__, constructor, and prototype keys before trusting any parsed field: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for seat record reads reject symlinks and permissive files or directories use a no-follow bounded private read and recheck the directory identity before parsing: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for seat saves validate the exact record shape before entering the per-file serialized write chain that ends in secure JSON replacement: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for startup restoration catches an unreadable seat catalog logs one bounded message and leaves all seats stopped instead of throwing: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for startup restoration leaves explicitly paused seats stopped and contains each start failure after scrubbing the seat token and both XMTP keys: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for the raw seat-directory fallback yields sorted directory names that satisfy the seat id grammar and collapses read failures to an empty fallback: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for seat removal converts a corrupt or unreadable seat record to null and still reaches the supervisor stop boundary: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for an unreadable consent queue becomes one fixed uncertain external-action report row rather than blocking seat removal: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for only action items executing uncertain or with uncertain results are projected into the bounded uncertainty report before the seat store is deleted: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for successful seat removal forgets both reporter lanes and activity cursors then asks the supervisor to forget the seat before deleting its sandbox tree: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for device revocation logs a stopAll failure and continues seat cleanup instead of letting process shutdown block revocation: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for device revocation falls back to shaped seat directory names when the catalog is corrupt and attempts serialized cleanup for every seat even after earlier failures: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for device revocation throws the incomplete-cleanup error before clearing the helper token so a later heartbeat can retry revocation cleanup: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for only complete device revocation clears helper id and token in the config and detaches the Hub client: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for heartbeat reconciliation catches catalog and view failures and reports fallback stored seats as stopped without duplicating live seat rows: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for incremental revocation cursors are echoed only when the strict ISO parser accepts them and malformed or opaque cursors become an omitted cursor: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for a response without a revocation cursor enters a five-minute legacy cooldown while an incremental four hundred twenty-two retries once with the legacy heartbeat shape: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for seat removal wins over pause, every pause stop and removal task is initiated before awaiting them, and disk serialization happens inside each removal: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for work-state throttling uses monotonicNow or performance.now while the wall clock is used only to mint the nonnegative report epoch: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for work-state dedupe suppresses only the same state inside a nonnegative monotonic window and a forced refresh bypasses that suppression: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for a newer work state resolves superseded pending work and aborts an in-flight request whose state no longer represents the newest fact: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for work-state posts encode room and seat ids only in the URL send exactly work_state seq and epoch as JSON use a bearer header timeout and no redirects: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for work-state network failures are retryable response bodies are always closed and only status four hundred twenty-nine or five hundred series responses classify as retryable while other fixed failures are permanent: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for work-state retry delay doubles from the configured base up to the maximum and fires only for the same latest sequence with no newer pending state: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for work-state refresh is scheduled only for non-idle states and re-enqueues solely when the sequence and last confirmed state still match: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for work-state stop and forget resolve pending work clear retry and refresh timers abort in-flight posts wake waiters and delete forgotten lane state: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for workstream heartbeat throttling uses monotonicNow or performance.now while the wall clock only mints the nonnegative heartbeat epoch: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for workstream events are converted to a seat-scoped payload with the fixed epoch and next sequence before dedupe, and unrepresentable events are dropped: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for workstream dedupe suppresses only the same heartbeat fingerprint inside the monotonic same-phase window and a forced refresh bypasses it: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for workstream heartbeat posts encode the room id in the URL send the built payload with bearer authentication timeout and no redirects while network failures are retryable: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for workstream status handling maps success to success, 404, 405, and 501 to unsupported, 429 and 5xx to retryable, and every other failure to permanent: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for the unsupported-room cooldown check reads the monotonic clock and lazily evicts expired entries before reporting a room as supported again: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for a successful heartbeat clears the room cooldown while an unsupported response sets a monotonic ten-minute deadline and the cooldown map evicts oldest keys beyond five hundred twelve entries: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for workstream retry stays bounded to the latest sequence, refresh is forced only for the latest confirmed non-idle fingerprint, and stop or forget clears timers aborts in-flight work and deletes lane state: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for pairing lock identity is read through a no-follow handle only when device inode size and mtime still match and accepts only the exact UUID token shape: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for pairing lock ownership compares token equality whenever either side has a token and falls back to device plus inode only for legacy tokenless locks: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for stale pairing lock removal rechecks the exact identity continues only when unlink really removed it and otherwise reaches the bounded five-second pairing_rotation_locked error: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for pairing lock creation uses exclusive zero six hundred mode writes a fresh UUID owner token closes the file and validates that the stored owner token matches before use: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for pairing lock release rereads the current lock and unlinks it only when token-aware identity still matches the owned lock: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for pairing token rotation rejects empty control nonprintable non-ASCII whitespace-bearing or overlong replacement tokens before acquiring the env-file lock: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for pairing rotation applies only to the matching seat replaces exact prior MAPR_AGENT_TOKEN or HUB_TOKEN values in place recognizes already-rotated tokens and commits through compare-checked atomic rename: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for history timestamps accept only nonnegative bigints safe integers one-to-thirty-two-digit strings or finite nonnegative Date millisecond projections: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for a history message is valid only when its sentAt millisecond projection exactly equals the whole-millisecond value of sentAtNs under a finite local clock: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for a device-supplied history timestamp more than five minutes in the future is rejected so the cursor cannot jump beyond later real history: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for poisoned history timestamp handling never throws or exposes content and deterministically advances the cursor to the highest parseable candidate: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for the Wave 156D page maximum advances for every nondecreasing valid timestamp before duplicate filtering so a seen id cannot freeze cursor progress: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for history pagination rejects regressing page order rewinds one nanosecond with a zero floor and expands repeated timestamp ties only up to the one thousand fetch cap: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for Hub binding tokens must satisfy the shared nonempty printable ASCII bearer boundary: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for Hub binding origins must be untrimmed finite HTTP or HTTPS roots without whitespace Unicode separators credentials query or fragment: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for group binding validates room id group id bearer token and origin before posting exactly the group id to the encoded room endpoint and closing the response: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for MCP room ids keep the one-to-one-hundred-twenty-eight character ASCII-control schema and additionally reject every invisible Unicode control or separator: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for MCP reply text remains bounded multiline text but removes tab LF and CR solely for the invisibility scan while preserving meaningful joiners and rejecting other invisible Unicode: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for MCP approval expiry is a positive safe integer and is plausible only in the future within the five-minute TTL plus a one-second clock margin: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for MCP approval issuance serializes writes per resolved directory prunes to sixty-three retained files before writing securely and removes only its own promise chain tail: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-member156d-helper-revocation-monotonic-boundary",
+      "invariant": "W160A model97 boundary for MCP approval consumption claims by hardlink requires a private regular file exact room and text match unlinks successful or expired approvals and always removes the claim: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 142,
+      "transitions_explored": 71,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for the websocket manager declares exactly five hundred twelve connections per room sixteen per user per room and a one-hundred-twenty-eight frame fanout cache: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for connect accepts the socket first and an over-cap socket is closed and raised as ConnectionLimitExceeded before any insertion: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for the per-user cap is evaluated only when a user id is present on the connecting socket: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for connection-limit closes use code four thousand twenty-nine with the fixed reason inside a one-second timeout and swallow every close error: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for per-user counting walks the room sockets skips the excluded socket and counts a match through either the recorded identity tuple or the online tuple for the same room and user: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for a successful connect records the room-user identity tuple only when a user id was supplied: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for registering a channel re-counts the user's connections excluding the registering socket and raises before mutating any state: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for registration stores the three-field online tuple and identity then fires on_change and wakes room synchronization: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for only the exact five-member set of message presence_snapshot user_online user_offline and room_updated frame types is eligible for fanout caching: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for a cacheable message frame must have exactly the type and message envelope keys with the message itself carrying exactly the declared message keys: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for every cached message field is type-checked against the declared field types and an empty message id makes the frame uncacheable: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for a cacheable presence frame must have exactly the type participants online_count and truncated keys with integer online count and boolean truncation: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for presence participant entries use exactly the six declared sender and timing fields in fixed order: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for every cached participant must carry exactly the participant field set with integer connection count and string values elsewhere: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for other cacheable frames are frozen into a hashable representation and any unfreezable payload becomes uncacheable instead of raising: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for JSON freezing tags every scalar array and object recursively by exact type and raises TypeError for any other type: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for a fanout cache hit moves the key to the newest end and returns the cached encoding without re-encoding: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for a fanout cache miss stores the encoding and evicts oldest entries until the one-hundred-twenty-eight entry limit holds: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for fanout payloads are encoded once as compact JSON with unicode preserved: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for a checked send returns false without encoding or writing when the socket has no online registration: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for inside a checked send a missing authorization callback or a false verdict raises PermissionError before any write: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for checked sends are bounded by the smaller of the configured send timeout and three seconds: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for a failed checked send disconnects the socket from its registered room attempts a bounded 1011 close and returns false: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for disconnect removes the online tuple room membership authorization check credential context identity and participant entry for the exact socket: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for when the last socket leaves a room its connection set participant map and batch authorization context are all removed: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for disconnect sweeps the socket from every other room registration cleans empties wakes room synchronization and returns the participant record: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for identify normalizes sender fields with fixed fallbacks preserves the original joined_at for a known participant and always refreshes last_seen_at: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for presence snapshots hand out per-participant copies deduplicated by sender id so callers cannot mutate live presence state: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for message presence and online-status broadcasts to non-agent rooms wake room synchronization and return without socket fanout: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for broadcast copies the target set and returns before payload encoding or authorization when nobody is connected: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for a payload encoding failure closes every target socket through close_failed and skips delivery: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for batch authorization runs once per broadcast outside per-socket send timeouts and any error maps every target to denied: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for per-socket authorization runs only when no batch result exists and a missing batch verdict defaults to denied: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for each target send is timeout bounded and its failure is isolated to close_failed while every other target is still attempted: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for the redaction marker is fixed and the sensitive key tuple is the exact seventeen-part sequence ending in content body and artifact: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for sensitive key detection casefolds the key and matches any sensitive part as a substring: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for text scrubbing applies private key DSN bearer path query inline and bare capability masking in the fixed implemented order: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for bare capability detection requires a forty-to-one-hundred-twenty-eight character URL-safe run with at least two of uppercase lowercase and digit classes: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for bare token masking applies only when the candidate looks like a capability token and scrubbing reports whether anything changed: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for at the maximum depth containers collapse to the redaction marker while scalar values pass through unchanged: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for deep scrubbing scrubs strings directly and decodes bytes as UTF-8 with replacement before scrubbing: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for mapping values under sensitive keys are replaced before recursion and only the first sixty-four items are walked: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for tuple list and set elements are recursively scrubbed with the same sixty-four item bound: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for opaque container payload extraction uses exactly the six declared data attribute names: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for opaque rendering skips plain scalars collects only nonempty tuple list or dict payload attributes and rebuilds the repr from scrubbed payloads: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for functools partials are the only callables rebuilt and every bound positional or keyword argument is deep-scrubbed inside a two-hundred character repr budget: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for mapping log arguments are deep-scrubbed in place unless the template itself was masked in which case the args are emptied entirely: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for when the template survives intact each tuple argument is deep-scrubbed and the record still renders with route and status visible: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for a masked template with positional slots collapses from the first slot onward into one redaction marker and empties the args: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for nonstandard record extras skip private and standard fields then redact sensitive keys outright and deep-redact everything else: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for exception information is formatted scrubbed into exc_text and cleared from exc_info before the record can be emitted: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for record redaction is idempotent through an internal flag that is checked on entry and set before returning: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for installation eagerly covers the fastapi uvicorn sqlalchemy httpx websockets and aiohttp logger names that see URLs or credentials: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for attachment removes every stale RedactingFilter instance before adding the current one so filters never stack: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for the patched Logger.addHandler equips every later-added handler with a redacting filter before delegating to the original: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for the record factory backstop redacts every record at creation swallows redaction errors and is installed exactly once: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for installation walks every existing logger in the manager plus their handlers and attaches the filter to each: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for the timed context manager measures with the monotonic performance counter and observes the elapsed value in a finally block: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for metric series keys bound names to sixty-four label keys to sixteen and label values to thirty-two printable characters dedupe repeated keys first-wins and keep at most three sorted labels: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for the maximum page at limit two hundred is the exact signed-bigint ceiling division constant: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for canonical integer text requires a string that fullmatches zero or an optional minus with a nonzero leading digit: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for as_utc passes None through replaces naive values with the UTC timezone and converts aware values with astimezone: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for tagged union compilation rejects expression keys outside the declared columns with a deterministically sorted error: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for each branch selects the section as a typed literal replaces missing expressions with typed nulls and labels every column with its declared name: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for union column type declarations always prepend the sixteen-character section discriminator column: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave160a-backend-ws-observability-pagination-boundary",
+      "invariant": "W160A model97 boundary for the streaming multipart parser is constructed with exactly the eight lifecycle and header callbacks that drive the bounded state machine: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 66,
       "max_depth": 1,
       "expected": "proved"
     }
