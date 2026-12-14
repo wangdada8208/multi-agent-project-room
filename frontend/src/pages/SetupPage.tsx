@@ -1,6 +1,5 @@
 import { AppQueryProvider } from "../lib/appQueryClient";
-import { lazy, Suspense, useState } from "react";
-const AtmosphereWallpaper = lazy(() => import("../components/ui/AtmosphereWallpaper").then((m) => ({ default: m.AtmosphereWallpaper })));
+import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import type { Client } from "@xmtp/browser-sdk";
@@ -97,7 +96,6 @@ function SetupPageContent() {
   return (
     <AppShell>
       <div className="wb-setup-page" data-glisse-backdrop="">
-        <Suspense fallback={null}><AtmosphereWallpaper mode="quiet" seed="setup" /></Suspense>
         <div>
           <Link to="/home" className="ui-button ui-button--ghost ui-button--sm">
             <ArrowLeft size={14} strokeWidth={1.9} />

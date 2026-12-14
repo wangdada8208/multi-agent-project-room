@@ -840,7 +840,7 @@ describe("XmtpUnlock", { timeout: 20_000 }, () => {
 
     const wrap = host.querySelector(".unlock-wrap");
     expect(wrap?.getAttribute("data-unlock-revealed")).toBe("false");
-    expect(wrap?.querySelectorAll(".pd-atmo ellipse")).toHaveLength(0);
+    expect(wrap?.querySelector(".pd-atmo")?.hasAttribute("data-atmo-phase")).toBe(false);
 
     await act(async () => {
       setNativeValue(inputByLabel(host, "设置口令"), goodPassword);
@@ -849,7 +849,7 @@ describe("XmtpUnlock", { timeout: 20_000 }, () => {
     await act(async () => buttonByText(host, "保存并进入").click());
 
     expect(wrap?.getAttribute("data-unlock-revealed")).toBe("true");
-    expect(wrap?.querySelectorAll(".pd-atmo ellipse")).toHaveLength(4);
+    expect(wrap?.querySelector(".pd-atmo")?.hasAttribute("data-atmo-phase")).toBe(true);
     expect(host.querySelector('[role="progressbar"]')?.getAttribute("aria-valuenow")).toBe("1");
     expect(onUnlock).not.toHaveBeenCalled();
   });

@@ -3,9 +3,7 @@
   display: grid;
   place-items: center;
   padding: var(--s-6);
-  background:
-    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--bg-raised) 72%, transparent), transparent 42%),
-    var(--bg-canvas);
+  background: var(--bg-canvas);
   color: var(--text-1);
   font: var(--fs-body)/var(--lh-body) var(--font-sans);
 }

@@ -1,7 +1,7 @@
-import { lazy, Suspense, useEffect, useState } from "react";
-const AtmosphereWallpaper = lazy(() => import("../components/ui/AtmosphereWallpaper").then((m) => ({ default: m.AtmosphereWallpaper })));
+import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { Bot, Eye, Infinity as InfinityIcon, User } from "lucide-react";
+import { Bot, Eye, User } from "lucide-react";
+import { ParlorBadge } from "../components/BrandMark";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { SharedLinkError, fetchSharedRoomMessages } from "../lib/api";
 import type { ChatMessage } from "../types/chat";
@@ -42,10 +42,9 @@ export function SharedRoomPage() {
 
   return (
     <div className="shared-page">
-      <Suspense fallback={null}><AtmosphereWallpaper mode="quiet" seed="shared" /></Suspense>
       <header className="topbar">
         <Link to="/" className="topbar__brand">
-          <InfinityIcon size={17} strokeWidth={2} />
+          <ParlorBadge size={22} />
           <span>Parlor</span>
         </Link>
         <span className="topbar__spacer" />

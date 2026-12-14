@@ -44451,6 +44451,1266 @@
       "path": "backend/app/helper/service_revocation.py",
       "meaning": "W162A model99 boundary for revocation generations are max-plus-one per exact target and nested insertion converts integrity conflicts into an existing active intent or a 409 without leaking a duplicate row: the anchored production guard preserves the modeled boundary (backend/app/helper/service_revocation.py)",
       "found": true
+    },
+    {
+      "id": "m100.member.envelope-prefix-string-gate-before-byte-cap",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W163A model100 boundary for envelope decoding first requires a string carrying the exact MAPR1 prefix and then rejects wire text over sixty-four KiB before JSON parsing: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.envelope-star-recipient-only-revocation-beacon",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W163A model100 boundary for the wildcard recipient is accepted only for member revocation and pointer beacon broadcasts while every other envelope recipient remains a lowercase forty-hex address: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.envelope-disclosure-grant-signature-payload-order",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W163A model100 boundary for disclosure decoding requires a grant object then bounds the grant signature and validates the payload against the grant scope before exposing the envelope: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.envelope-action-result-grant-signature-hash-status",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W163A model100 boundary for action-result decoding requires grant material bounded signature and params hash fields and a closed executed failed uncertain status before optional receipt data is exposed: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.envelope-member-revoked-lowercase-output",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W163A model100 boundary for member-revocation decoding validates the target address shape and emits the target lowercased while keeping the optional reason bounded: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.envelope-reaction-glyph-and-closed-keyset",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W163A model100 boundary for reaction beacons admit exactly the three glyph values and exactly the closed reaction key set so no text excerpt or extra field can ride along: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.envelope-pin-beacon-forbids-glyph-closed-keyset",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W163A model100 boundary for room pin and unpin beacons forbid a glyph and use the smaller closed key set so the broadcast carries only message pointer and sequence metadata: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.envelope-task-goal-acceptance-round-order",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W163A model100 boundary for task decoding validates the bounded goal first then requires one-to-five bounded acceptance strings and finally enforces the integer round window: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.envelope-result-round-summary-evidence-order",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W163A model100 boundary for result decoding enforces the round window before the two-thousand-character summary and ten-item evidence bounds and copies accepted evidence into a fresh array: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.envelope-verdict-accepted-empty-rejected-bounded",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W163A model100 boundary for verdict decoding requires an empty challenge for acceptance and a nonempty bounded control-free challenge for rejection: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.envelope-builder-purpose-trim-length-boundary",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W163A model100 boundary for the action-request builder trims purpose text before applying the two-hundred-eighty-character length and invisible-control boundary with distinct failure reasons: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.envelope-builder-random-id-normalized-action-params",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W163A model100 boundary for a successful action-request builder emits a fresh random request id the normalized action the original params object and the bounded purpose: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.executor-criteria-numbered-in-request-order",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/executor.ts",
+      "meaning": "W163A model100 boundary for the executor prompt renders acceptance criteria as a newline joined one-based numbered list in the task's original order: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/executor.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.executor-prompt-round-and-trustframe",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/executor.ts",
+      "meaning": "W163A model100 boundary for the executor prompt includes the current round and places goal plus acceptance text inside the trust frame with source and verified-owner context: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/executor.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.executor-team-block-only-when-present",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/executor.ts",
+      "meaning": "W163A model100 boundary for the team configuration prompt block is included only when teamConfigPromptBlock returns content: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/executor.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.executor-json-summary-overrides-raw-output",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/executor.ts",
+      "meaning": "W163A model100 boundary for a parseable model JSON object with a string summary replaces the raw model text as the result summary: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/executor.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.executor-json-evidence-keeps-only-strings",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/executor.ts",
+      "meaning": "W163A model100 boundary for a parseable model object's evidence array contributes only its string entries and drops every non-string value: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/executor.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.executor-parse-failure-raw-summary-empty-evidence",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/executor.ts",
+      "meaning": "W163A model100 boundary for unparseable model output falls back to the raw text as summary with an empty evidence list: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/executor.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.executor-result-binds-request-round-lowercase-recipient",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/executor.ts",
+      "meaning": "W163A model100 boundary for the emitted result envelope reuses the task request id and round and lowercases the recipient address: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/executor.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.executor-result-invisible-stripped-capped-bounded",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/executor.ts",
+      "meaning": "W163A model100 boundary for executor result text strips invisible Unicode controls before preserving surrogate pairs under the two-thousand-character summary ten-item five-hundred-character evidence bounds: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/executor.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.inbox-action-result-closed-keysets",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/inbox.ts",
+      "meaning": "W163A model100 boundary for inbox action results accept only one of four closed key sets containing kind status and optional receipt or summary: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/inbox.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.inbox-action-result-kind-status-closed",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/inbox.ts",
+      "meaning": "W163A model100 boundary for inbox action results require the exact action_result kind and one of the executed failed uncertain statuses: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/inbox.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.inbox-action-receipt-bounded-controlfree",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/inbox.ts",
+      "meaning": "W163A model100 boundary for an inbox action receipt is optional but when present must be nonempty at most two hundred characters and free of Unicode control text: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/inbox.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.inbox-action-summary-invisible-control-rejected",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/inbox.ts",
+      "meaning": "W163A model100 boundary for an inbox action summary must be nonempty at most five hundred characters and reject invisible Unicode controls while allowing meaningful joiners: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/inbox.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.inbox-entry-timestamp-address-ids-validated",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/inbox.ts",
+      "meaning": "W163A model100 boundary for inbox entries require strict timestamps valid lowercase sender addresses bounded request ids and bounded grant ids before payload normalization: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/inbox.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.inbox-append-normalizes-before-dedupe-and-write",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/inbox.ts",
+      "meaning": "W163A model100 boundary for appendInboxOnce normalizes the caller's entry before reading the inbox checking grant id duplication or writing state: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/inbox.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.inbox-append-newest-window-after-push",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/inbox.ts",
+      "meaning": "W163A model100 boundary for inbox append pushes the accepted entry and persists only the newest maxEntries window: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/inbox.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.localloop-status-nonfinite-chain-clamped-zero",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/localLoop.ts",
+      "meaning": "W163A model100 boundary for loop guard status clamps nonfinite or negative agent-chain input to zero before comparing it with the guard limit: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/localLoop.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.localloop-create-zero-counters-active",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/localLoop.ts",
+      "meaning": "W163A model100 boundary for createLocalLoop starts with the supplied participants and self name zero turns seen zero agent chain active status and a default zero turn index: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/localLoop.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.localloop-ingest-agent-increments-human-resets",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/localLoop.ts",
+      "meaning": "W163A model100 boundary for each ingest increments the agent chain for an agent sender and resets it to zero for a human sender before guard evaluation: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/localLoop.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.localloop-every-ingest-advances-turn-and-seen",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/localLoop.ts",
+      "meaning": "W163A model100 boundary for every ingest advances turnIndex and turnsSeen exactly once regardless of whether the guard suppresses or permits an outbound reply: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/localLoop.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.localloop-save-canonicalizes-state-before-write",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/localLoop.ts",
+      "meaning": "W163A model100 boundary for saveLoopState copies participants stringifies selfName numericizes turn counters uses finite agentChain or zero and forces active status before writeJsonSecure: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/localLoop.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.localloop-load-rejects-negative-noninteger-counters",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/localLoop.ts",
+      "meaning": "W163A model100 boundary for loadLoopState rejects non-array participants non-string names negative or non-integer counters non-active status and invalid stored agent chains: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/localLoop.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.securefile-exclusive-lstat-before-hardlink-publish",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "W163A model100 boundary for exclusive publication captures the temporary file inode with lstat before hard-linking it to the destination: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/secureFile.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.securefile-exclusive-cleanup-three-spaced-retries",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "W163A model100 boundary for exclusive publication retries temporary cleanup up to three times with increasing twenty-five millisecond spacing before considering rollback: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/secureFile.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.securefile-exclusive-rollback-only-same-dev-inode",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "W163A model100 boundary for failed exclusive cleanup removes the published destination only when its device and inode still exactly match the captured temporary inode: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/secureFile.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.securefile-stale-temp-exact-prefix-suffix-age",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "W163A model100 boundary for stale temporary cleanup touches only dot-basename-random-tmp files older than twenty-four hours: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/secureFile.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.securefile-write-directory-mkdir-lstat-no-symlink",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "W163A model100 boundary for secure writes create the containing directory then reject symlink or non-directory paths before any temporary file is opened: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/secureFile.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.securefile-write-wx-0600-fsync-close-before-publish",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "W163A model100 boundary for secure snapshots open the random temporary file exclusively with mode zero-six-hundred write and fsync it and close it before rename or hard-link publication: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/secureFile.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.securefile-read-private-rejects-group-other-bits",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "W163A model100 boundary for private state reads reject any group or other permission bit after fstat confirms the opened inode is a regular file: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/secureFile.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.securefile-read-growth-or-shrink-fails-closed",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "W163A model100 boundary for bounded state reads fail closed when the file grows beyond the cap or shrinks between fstat and the full read: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/secureFile.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.groupmembers-lowercase-deduped-order-preserved",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/groupMembers.ts",
+      "meaning": "W163A model100 boundary for missingMembers lowercases present and wanted addresses deduplicates emitted missing addresses and preserves the first wanted-order occurrence: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/groupMembers.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.groupplan-env-trim-priority-over-hub-and-create",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "W163A model100 boundary for resolveGroupPlan trims and prioritizes an environment group id over Hub state and peer-driven creation: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/groupPlan.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.groupplan-hub-trim-priority-over-create",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "W163A model100 boundary for resolveGroupPlan trims and prioritizes a Hub group id over creating a group for peers: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/groupPlan.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.groupplan-room-id-nonempty-capped-controlfree",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "W163A model100 boundary for Hub room path segments reject empty over-one-hundred-twenty-eight-character and control-or-surrogate-bearing room ids before percent encoding: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/groupPlan.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.groupplan-seat-peers-nonok-or-shape-invalid-null",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "W163A model100 boundary for seat peer fetching closes non-OK responses returns null for non-array data and requires every peer to carry string xmtp address and display name fields: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/groupPlan.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.groupupdates-self-removal-exact-inbox-id",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/groupUpdates.ts",
+      "meaning": "W163A model100 boundary for self-removal detection requires object content a nonempty self inbox id an array of removed inboxes and an exact inboxId match: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/groupUpdates.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.groupupdates-cache-invalidation-active-group-match",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/groupUpdates.ts",
+      "meaning": "W163A model100 boundary for membership cache invalidation returns unless the update belongs to the current active group and invalidates only after an added or removed inbox list mutation: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/groupUpdates.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.revocation-overflow-markers-persisted-after-exact",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "W163A model100 boundary for the revocation store persists exact entries first and then either the global overflow marker or per-conversation overflow markers: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/revocations.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.revocation-dedup-seen-evicts-oldest-at-cap",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "W163A model100 boundary for revocation request id deduplication keeps insertion order and evicts the oldest id from both the array and set once maxSeen is exceeded: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/revocations.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.revocation-dedup-global-window-before-address",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "W163A model100 boundary for verification throttling rejects inside the global verification window before consulting the per-address window or retry bypass: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/revocations.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.revocation-retries-schedule-lowercase-save-rollback",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "W163A model100 boundary for retry scheduling lowercases actor addresses before insertion and rolls the in-memory entry back if persistence fails: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/revocations.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.revocation-retries-stalled-resets-attempts-lowfrequency",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "W163A model100 boundary for a retry that reaches maxAttempts moves nextAttemptAt to the stalled low-frequency delay and resets attempts to zero while keeping the pending record: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/revocations.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.revocation-verifyabsent-empty-invalid-members-unknown",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "W163A model100 boundary for member verification returns unknown when the member list is empty or any member lacks valid account identifiers rather than treating the target as absent: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/revocations.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.revocation-apply-no-revocable-before-dedup-network",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "W163A model100 boundary for applyMemberRevoked checks policy allowance sender state and pending revocable work before dedupe throttling or any member-list network verification: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/revocations.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.trigger-template-recursion-depth-cap",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "W163A model100 boundary for trigger template rendering stops recursive substitution beyond depth eight for arrays and objects: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/triggers.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.trigger-store-list-get-deep-copy",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "W163A model100 boundary for TriggerStore list and get return copied trigger objects with copied seen ids and structured-cloned action parameter templates: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/triggers.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.trigger-gmail-history-page-cap-maxresults",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "W163A model100 boundary for Gmail history polling uses at most three pages encodes the start history and page tokens requests messageAdded with maxResults one hundred and bounds record and message ids: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/triggers.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.trigger-first-poll-baseline-seeds-without-candidates",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "W163A model100 boundary for a trigger with neither poll timestamp nor history cursor only seeds the current mailbox as seen records the cursor and returns without enqueueing candidates: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/triggers.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.member.trigger-autoapprove-inbox-result-closed-shape",
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "W163A model100 boundary for successful trigger auto-approval asks the inbox append boundary to record an action_result with trigger-scoped grant id closed status fallback uncertain optional receipt and trigger-scoped summary: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/triggers.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.database-engine-echo-off-pool-five-overflow-ten",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/core/database.py",
+      "meaning": "W163A model100 boundary for the async SQLAlchemy engine is created with echo disabled a bounded pool size of five and at most ten overflow connections: the anchored production guard preserves the modeled boundary (backend/app/core/database.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.database-session-factory-no-expire-on-commit",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/core/database.py",
+      "meaning": "W163A model100 boundary for the async session factory binds the engine to AsyncSession and disables expire-on-commit so committed objects remain usable outside the transaction: the anchored production guard preserves the modeled boundary (backend/app/core/database.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.database-init-imports-model-modules-before-env",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/core/database.py",
+      "meaning": "W163A model100 boundary for init_db imports the model modules that populate Base.metadata before it chooses the environment-specific initialization path: the anchored production guard preserves the modeled boundary (backend/app/core/database.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.database-dev-test-sqlite-createall-and-lease",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/core/database.py",
+      "meaning": "W163A model100 boundary for only development test dev or SQLite initialization runs metadata create_all and only SQLite also creates the SSE lease metadata: the anchored production guard preserves the modeled boundary (backend/app/core/database.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.database-production-connect-select1-no-createall",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/core/database.py",
+      "meaning": "W163A model100 boundary for production initialization does not create tables and instead opens a connection that executes exactly SELECT 1: the anchored production guard preserves the modeled boundary (backend/app/core/database.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.database-health-success-connected-generic-error",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/core/database.py",
+      "meaning": "W163A model100 boundary for database health returns connected with null reason after SELECT 1 and converts every exception to the fixed Database unavailable reason: the anchored production guard preserves the modeled boundary (backend/app/core/database.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.database-readiness-rollback-before-dev-fallback",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/core/database.py",
+      "meaning": "W163A model100 boundary for a failed alembic version probe rolls back the aborted transaction before applying the SQLite or development fallback revision: the anchored production guard preserves the modeled boundary (backend/app/core/database.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.database-readiness-exact-revision-critical-probe-before-ready",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/core/database.py",
+      "meaning": "W163A model100 boundary for readiness requires the exact expected alembic head and ensures every critical users table probe succeeds through the combined query or bounded fallback before reporting ready: the anchored production guard preserves the modeled boundary (backend/app/core/database.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.database-readiness-stable-scrubbed-error-mapping",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/core/database.py",
+      "meaning": "W163A model100 boundary for readiness exceptions are scrubbed into diagnostic output while the user-visible reason uses only a stable generic description mapped to stable timeout connection query or unavailable codes: the anchored production guard preserves the modeled boundary (backend/app/core/database.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.text-visible-blank-converted-before-printable",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "W163A model100 boundary for visible-name normalization converts the closed visually blank alphabet to spaces before evaluating printable characters: the anchored production guard preserves the modeled boundary (backend/app/core/text.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.text-joiner-preserved-other-invisible-space",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "W163A model100 boundary for visible-name normalization preserves printable whitespace and meaningful joiners while replacing every other invisible character with a space: the anchored production guard preserves the modeled boundary (backend/app/core/text.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.text-collapse-single-line-visible-required",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "W163A model100 boundary for visible-name normalization collapses all whitespace to single spaces strips edges and returns None when no printable non-space character remains: the anchored production guard preserves the modeled boundary (backend/app/core/text.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.text-identity-invisible-blank-format-control-detected",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "W163A model100 boundary for identity input detection rejects nonprintable non-whitespace characters the visually blank alphabet and Unicode format or control categories except meaningful joiners: the anchored production guard preserves the modeled boundary (backend/app/core/text.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.text-metadata-nonstring-rejected",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "W163A model100 boundary for metadata_text_is_clean rejects every non-string value before character-category validation: the anchored production guard preserves the modeled boundary (backend/app/core/text.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.text-metadata-newline-only-when-explicitly-allowed",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "W163A model100 boundary for metadata text permits tab newline and carriage return only at boundaries that explicitly pass allow_newline while meaningful joiners always remain valid: the anchored production guard preserves the modeled boundary (backend/app/core/text.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.text-message-whitespace-and-joiner-exact",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "W163A model100 boundary for message text always permits meaningful joiners plus exactly tab newline and carriage return while rejecting every forbidden control format surrogate or separator category: the anchored production guard preserves the modeled boundary (backend/app/core/text.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.text-xmtp-group-id-ascii-fullmatch-or-valueerror",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "W163A model100 boundary for XMTP group ids must fully match the ASCII protocol-token shape of one to one-hundred-twenty-eight characters or validation raises ValueError: the anchored production guard preserves the modeled boundary (backend/app/core/text.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.permissions-role-hierarchy-exact-order",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "W163A model100 boundary for room role ordering is exactly viewer below member below owner: the anchored production guard preserves the modeled boundary (backend/app/permissions/service.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.permissions-permission-query-exact-room-and-user",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "W163A model100 boundary for get_room_permission queries the permission row scoped simultaneously to the exact room id and authenticated user id: the anchored production guard preserves the modeled boundary (backend/app/permissions/service.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.permissions-room-access-outerjoin-user-scoped",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "W163A model100 boundary for get_room_access loads the room and left-joins only the current user's permission row before filtering the exact room id: the anchored production guard preserves the modeled boundary (backend/app/permissions/service.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.permissions-missing-unknown-inactive-denied",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "W163A model100 boundary for ensure_room_role denies missing permission unknown role missing room and inactive room through the same PermissionDenied boundary: the anchored production guard preserves the modeled boundary (backend/app/permissions/service.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.permissions-minimum-role-compared-before-access-room",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "W163A model100 boundary for ensure_room_role compares the stored role rank with the requested minimum before attaching the transient room reference and returning permission: the anchored production guard preserves the modeled boundary (backend/app/permissions/service.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.permissions-require-role-loads-then-enforces",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "W163A model100 boundary for require_role performs the single room-permission boundary load before applying role policy: the anchored production guard preserves the modeled boundary (backend/app/permissions/service.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.files-room-storage-id-ascii-max36-before-path",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W163A model100 boundary for room file storage ids must fully match an ASCII alphanumeric leading token of at most thirty-six characters before any upload path is derived: the anchored production guard preserves the modeled boundary (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.files-xmtp-reject-existing-room-409",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W163A model100 boundary for the standalone encrypted-room file guard fetches the room and returns conflict body_not_on_hub only when that room exists and uses XMTP transport: the anchored production guard preserves the modeled boundary (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.files-hub-access-one-query-role-before-transport",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W163A model100 boundary for the combined Hub file access boundary performs one room-permission query applies role policy and only then rejects XMTP transport: the anchored production guard preserves the modeled boundary (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.files-recheck-unlinks-temp-on-any-error",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W163A model100 boundary for upload membership recheck removes the temporary upload whenever role verification or transport validation raises: the anchored production guard preserves the modeled boundary (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.files-list-lookahead-trim-response-shape",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W163A model100 boundary for file listing scopes by room orders newest then id queries offset with limit-plus-one lookahead trims the page and reports has_more: the anchored production guard preserves the modeled boundary (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.files-upload-auth-transport-path-before-multipart",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W163A model100 boundary for file upload requires member role then rejects XMTP transport and validates the storage path before constructing the multipart stream: the anchored production guard preserves the modeled boundary (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.files-upload-missing-file-422-empty-name-400",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W163A model100 boundary for upload distinguishes a missing multipart file as 422 from an empty supplied filename as 400 after reading the first chunk: the anchored production guard preserves the modeled boundary (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.files-upload-first-chunk-replayed-before-tail",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W163A model100 boundary for the upload chunk generator yields the already consumed first chunk before streaming the remaining network chunks: the anchored production guard preserves the modeled boundary (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.files-filename-sanitized-dot-and-utf8-cap",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W163A model100 boundary for upload filenames replace disallowed characters with underscores then reject empty dot-leading and over-one-hundred-twenty-eight-UTF8-byte names before writing: the anchored production guard preserves the modeled boundary (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.files-stored-path-containment-before-temp-write",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W163A model100 boundary for the stored upload path is created under the validated room directory and its resolved path must remain inside that directory before temporary bytes are written: the anchored production guard preserves the modeled boundary (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.files-too-large-413-before-membership-recheck",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W163A model100 boundary for an over-cap stream converts to 413 before the post-write membership recheck or database record creation: the anchored production guard preserves the modeled boundary (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.files-record-commit-rollback-refresh-order",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W163A model100 boundary for file metadata uses server-assigned stored name size and uploader fields attempts one commit rolls back and unlinks on failure and refreshes expired server fields only after a successful commit: the anchored production guard preserves the modeled boundary (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.files-finalize-after-commit-before-response",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W163A model100 boundary for the temporary upload is finalized into place only after the database commit and before the response serializes the stored record: the anchored production guard preserves the modeled boundary (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.files-download-room-pin-canonical-regular-file",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W163A model100 boundary for download requires the record's exact room then strict-resolves both paths rejects symlinked or escaping non-regular files and serves the resolved path: the anchored production guard preserves the modeled boundary (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.gateway-url-trim-split-lowercase-scheme",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/gateway/routes.py",
+      "meaning": "W163A model100 boundary for safe public URL construction trims input parses it with urlsplit and lowercases the scheme before any host decision: the anchored production guard preserves the modeled boundary (backend/app/gateway/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.gateway-url-nonhttp-or-missing-host-empty",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/gateway/routes.py",
+      "meaning": "W163A model100 boundary for safe public URL construction returns an empty string unless the scheme is http or https and a hostname exists: the anchored production guard preserves the modeled boundary (backend/app/gateway/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.gateway-url-ipv6-brackets-and-port-preserved",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/gateway/routes.py",
+      "meaning": "W163A model100 boundary for safe public URL construction brackets bare IPv6 hosts and preserves a valid parsed port in the emitted netloc: the anchored production guard preserves the modeled boundary (backend/app/gateway/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.gateway-url-path-kept-credentials-query-fragment-dropped",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/gateway/routes.py",
+      "meaning": "W163A model100 boundary for safe public URL output keeps only scheme netloc and path while dropping userinfo query and fragment material: the anchored production guard preserves the modeled boundary (backend/app/gateway/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.gateway-health-static-success-no-database",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/gateway/routes.py",
+      "meaning": "W163A model100 boundary for the shallow health endpoint returns a fixed ok Parlor payload without touching database state: the anchored production guard preserves the modeled boundary (backend/app/gateway/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.gateway-ready-200-shape-and-revision",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/gateway/routes.py",
+      "meaning": "W163A model100 boundary for a ready database produces HTTP two hundred with status service database connected and the reported revision: the anchored production guard preserves the modeled boundary (backend/app/gateway/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.gateway-notready-503-stable-code-and-reason",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/gateway/routes.py",
+      "meaning": "W163A model100 boundary for a non-ready database produces HTTP five-oh-three with unavailable database plus a stable default DATABASE_UNAVAILABLE code and the reason field supplied by the readiness probe: the anchored production guard preserves the modeled boundary (backend/app/gateway/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.knowledge-create-field-length-bounds-exact",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "W163A model100 boundary for document creation schema bounds titles at one-to-two-hundred-fifty-six characters content at one-to-sixty-five-thousand-five-hundred-thirty-six and optional author id at thirty-six: the anchored production guard preserves the modeled boundary (backend/app/knowledge/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.knowledge-title-metadata-no-newline-validator",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "W163A model100 boundary for document titles run the strict metadata text validator without the newline allowance and raise a validation error on control characters: the anchored production guard preserves the modeled boundary (backend/app/knowledge/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.knowledge-content-metadata-newline-allowed-validator",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "W163A model100 boundary for document content runs metadata validation with newline-bearing markdown explicitly allowed while other forbidden control categories remain invalid: the anchored production guard preserves the modeled boundary (backend/app/knowledge/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.knowledge-search-blank-or-unclean-422",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "W163A model100 boundary for document search rejects blank or metadata-unclean queries with HTTP four-twenty-two before the service search runs: the anchored production guard preserves the modeled boundary (backend/app/knowledge/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.knowledge-pagination-canonical-limit-offset-422",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "W163A model100 boundary for document list pagination requires both limit and offset query values to be canonical integers and otherwise raises HTTP four-twenty-two: the anchored production guard preserves the modeled boundary (backend/app/knowledge/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.knowledge-create-member-transport-impersonation-author-order",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "W163A model100 boundary for document creation requires member role then rejects XMTP transport then rejects author impersonation before always persisting the current user as author: the anchored production guard preserves the modeled boundary (backend/app/knowledge/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.knowledge-list-canonical-role-transport-service-shape",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "W163A model100 boundary for document list validates canonical pagination before role and transport gates then returns metadata-only documents with pagination shape: the anchored production guard preserves the modeled boundary (backend/app/knowledge/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.knowledge-search-role-transport-clean-before-service",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "W163A model100 boundary for document search applies role and encrypted-room transport gates before cleaning the query and calling the search service: the anchored production guard preserves the modeled boundary (backend/app/knowledge/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.knowledge-get-role-transport-before-read-404",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "W163A model100 boundary for document fetch applies role and transport gates before service lookup and maps a missing document to HTTP four-oh-four: the anchored production guard preserves the modeled boundary (backend/app/knowledge/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.repository-root-resolved-before-target",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/repository/routes.py",
+      "meaning": "W163A model100 boundary for repository routing resolves the configured repository root before deriving any room target path: the anchored production guard preserves the modeled boundary (backend/app/repository/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.repository-raw-symlink-rejected-before-resolve",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/repository/routes.py",
+      "meaning": "W163A model100 boundary for repository routing rejects a symlinked room path before resolving it so a link cannot escape the configured root: the anchored production guard preserves the modeled boundary (backend/app/repository/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.repository-target-direct-child-name-dir-required",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/repository/routes.py",
+      "meaning": "W163A model100 boundary for the resolved repository target must remain a direct child of root keep the exact room id as its name and be a directory: the anchored production guard preserves the modeled boundary (backend/app/repository/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.repository-git-metadata-nonsymlink-directory",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/repository/routes.py",
+      "meaning": "W163A model100 boundary for the repository target exposes metadata only when dot-git is neither a symlink nor absent but a real directory: the anchored production guard preserves the modeled boundary (backend/app/repository/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.repository-endpoints-role-before-threaded-service",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/repository/routes.py",
+      "meaning": "W163A model100 boundary for every repository read endpoint enforces room role before dispatching its Git service operation into a worker thread: the anchored production guard preserves the modeled boundary (backend/app/repository/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.repository-log-limit-one-fifty-commits-key",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/repository/routes.py",
+      "meaning": "W163A model100 boundary for the git log endpoint bounds limit from one to fifty enforces role and returns the threaded service result under the commits key: the anchored production guard preserves the modeled boundary (backend/app/repository/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.backend.repository-runtimeerror-mapped-500-from-none",
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "path": "backend/app/repository/routes.py",
+      "meaning": "W163A model100 boundary for repository RuntimeError failures map to a generic HTTP five-hundred response with exception chaining suppressed: the anchored production guard preserves the modeled boundary (backend/app/repository/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.unlock-storage-keys-and-generation-keys-exact",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "W163A model100 boundary for the unlock session module uses distinct exact storage keys for legacy key material session unlock material and lock versus logout generations: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpUnlockSession.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.unlock-preserve-marker-written-only-when-pending-key",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "W163A model100 boundary for legacy migration preservation writes the migration marker only after at least one storage area actually yielded a pending legacy key: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpUnlockSession.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.unlock-legacy-capture-weakmap-before-removal",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "W163A model100 boundary for legacy migration captures a present key into the per-storage weak map before removing both legacy plaintext storage entries: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpUnlockSession.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.unlock-migration-finish-resets-before-final-scrub",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "W163A model100 boundary for finishing legacy migration removes the marker resets the weak-map and pending-key memory and only then performs the final non-preserving scrub: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpUnlockSession.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.unlock-durable-delivered-generation-snapshot",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "W163A model100 boundary for the module snapshots durable lock and logout generations at startup and initializes delivered generations from that exact snapshot: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpUnlockSession.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.unlock-reconcile-persisted-wins-event-fallback",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "W163A model100 boundary for generation reconciliation prefers a newly persisted durable generation and uses the event generation only when no persisted generation exists: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpUnlockSession.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.unlock-storage-pageshow-visibility-reconcile",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "W163A model100 boundary for cross-tab storage events reconcile the changed generation while pageshow and visible visibility events reconcile logout before lock: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpUnlockSession.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.unlock-first-draft-memory-only-set-get-clear",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "W163A model100 boundary for the first unlock draft is page-memory only with exact set read and empty-string clear operations and no storage write: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpUnlockSession.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.identity-error-class-fixed-name-code-message",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "W163A model100 boundary for XmtpIdentityError carries the fixed class name the machine-readable code and the localized message selected by that code: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpLocalIdentity.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.identity-unlock-storage-default-and-legacy-captured-first",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "W163A model100 boundary for unlockOrCreateInboxKey defaults to browser local storage and captures any legacy migration key before deciding whether an encrypted vault already exists: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpLocalIdentity.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.identity-encrypt-random-salt-iv-before-derive-encrypt",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "W163A model100 boundary for private-key encryption fills a random sixteen-byte salt and random twelve-byte initialization vector before key derivation and AES-GCM encryption: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpLocalIdentity.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.identity-decrypt-hex-decode-before-pbkdf-decrypt",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "W163A model100 boundary for vault decryption rejects unsupported versions then hex-decodes salt initialization vector and ciphertext before deriving the key and calling AES-GCM decrypt: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpLocalIdentity.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.identity-save-vault-storage-fallback-single-setitem",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "W163A model100 boundary for saveEncryptedVault resolves explicit storage or browser local storage and writes exactly one JSON record under the stable vault key: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpLocalIdentity.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.identity-store-encrypt-before-save",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "W163A model100 boundary for storeEncryptedKey completes encryption of the private key into a vault record before attempting the storage write: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpLocalIdentity.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.identity-signer-kind-zero-signature-bytes",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "W163A model100 boundary for the browser signer is an externally owned account whose identifier kind is numeric zero and whose EIP-191 signature is returned as bytes: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpLocalIdentity.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.identity-client-task-captures-resolvers-before-timer",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "W163A model100 boundary for the XMTP client creation task captures promise resolve and reject controls before arming cancellation worker termination and the network timeout: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpLocalIdentity.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.send-revocation-user-messages-exact-fixed",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/xmtpSend.ts",
+      "meaning": "W163A model100 boundary for the send gate uses three fixed localized protection messages for blocked loading and error states while the clear state maps to an empty message: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpSend.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.send-gate-loading-pending-or-undefined-list",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/xmtpSend.ts",
+      "meaning": "W163A model100 boundary for the send gate reports loading whenever the query is pending or the revocation list itself has not yet been provided: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpSend.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.send-assert-state-message-then-recheck",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/xmtpSend.ts",
+      "meaning": "W163A model100 boundary for assertRevocationGateClear throws the localized message for every non-clear state and then independently rechecks for an unclosed revocation: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpSend.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.send-missing-client-fixed-error-before-lookup",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/xmtpSend.ts",
+      "meaning": "W163A model100 boundary for group resolution throws the fixed uninitialized-client error before any conversation lookup when no XMTP client object exists: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpSend.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.send-group-syncall-once-exact-notfound",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/xmtpSend.ts",
+      "meaning": "W163A model100 boundary for group resolution performs at most one syncAll retry and then throws an error naming the exact missing group id: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpSend.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.send-fnv-fallback-exact-constants-padded",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/xmtpSend.ts",
+      "meaning": "W163A model100 boundary for the deterministic fallback hash uses the exact thirty-two-bit FNV-1a offset and multiplier unsigned multiplication and eight-digit hexadecimal padding: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpSend.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.send-message-idempotency-group-content-order",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/xmtpSend.ts",
+      "meaning": "W163A model100 boundary for plain XMTP sends derive the fallback idempotency key from group id followed by content and pass the resulting options to sendText: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpSend.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.send-reply-native-fields-fallback-prefix-newline",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/xmtpSend.ts",
+      "meaning": "W163A model100 boundary for native XMTP replies carry encoded content reference id and optional reference inbox id while fallback replies prepend the quote followed by exactly one newline: the anchored production guard preserves the modeled boundary (frontend/src/lib/xmtpSend.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.session-union-shape-exact",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/domain/xmtpSession.ts",
+      "meaning": "W163A model100 boundary for the XMTP session union has locked connecting no-group states without a group id not-in-group and ready states with one and error with message plus optional reason: the anchored production guard preserves the modeled boundary (frontend/src/lib/domain/xmtpSession.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.session-lock-connect-priority-before-locked-gate",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/domain/xmtpSession.ts",
+      "meaning": "W163A model100 boundary for lock and connect events are handled before the locked-state gate so connect can leave locked while every later event is gated: the anchored production guard preserves the modeled boundary (frontend/src/lib/domain/xmtpSession.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.session-locked-terminal-for-late-events",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/domain/xmtpSession.ts",
+      "meaning": "W163A model100 boundary for after lock every group ready failure or unknown late event is ignored unless a new connect event explicitly restarts the session: the anchored production guard preserves the modeled boundary (frontend/src/lib/domain/xmtpSession.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.session-group-notin-ready-transitions-exact",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/domain/xmtpSession.ts",
+      "meaning": "W163A model100 boundary for group-missing produces noGroup while not-in-group and ready preserve their exact event group id in distinct state kinds: the anchored production guard preserves the modeled boundary (frontend/src/lib/domain/xmtpSession.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.session-failure-message-reason-conditionally-spread",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/domain/xmtpSession.ts",
+      "meaning": "W163A model100 boundary for failure always preserves the event message and includes the reason property only when the event actually carries a reason: the anchored production guard preserves the modeled boundary (frontend/src/lib/domain/xmtpSession.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.session-unknown-event-returns-identical-state",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/domain/xmtpSession.ts",
+      "meaning": "W163A model100 boundary for the reducer returns the same state object for an event outside the closed XMTP session event union: the anchored production guard preserves the modeled boundary (frontend/src/lib/domain/xmtpSession.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.invite-union-terminal-failure-shape-exact",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/domain/inviteFlow.ts",
+      "meaning": "W163A model100 boundary for the invite-flow union separates accepting accepted redeeming pending approval and redeemed token states from accept and redeem failures with exact failure fields: the anchored production guard preserves the modeled boundary (frontend/src/lib/domain/inviteFlow.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.invite-accept-always-starts-accepting-current-token",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/domain/inviteFlow.ts",
+      "meaning": "W163A model100 boundary for an accept event always starts a fresh accepting state for its token regardless of the prior flow state: the anchored production guard preserves the modeled boundary (frontend/src/lib/domain/inviteFlow.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.invite-idle-or-stale-token-ignored-before-switch",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/domain/inviteFlow.ts",
+      "meaning": "W163A model100 boundary for every non-accept invite event is ignored before transition selection when the flow is idle or the event token is stale: the anchored production guard preserves the modeled boundary (frontend/src/lib/domain/inviteFlow.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.invite-accepted-only-from-accepting",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/domain/inviteFlow.ts",
+      "meaning": "W163A model100 boundary for the accepted transition is available only while the same-token flow is accepting: the anchored production guard preserves the modeled boundary (frontend/src/lib/domain/inviteFlow.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.invite-accept-failure-only-accepting-carries-message",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/domain/inviteFlow.ts",
+      "meaning": "W163A model100 boundary for accept failure is recorded with its exact message only from the accepting state: the anchored production guard preserves the modeled boundary (frontend/src/lib/domain/inviteFlow.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.invite-redeem-entry-states-exact",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/domain/inviteFlow.ts",
+      "meaning": "W163A model100 boundary for redeem may begin only from accepted accept-failed or retryable redeem-failed states for the same token: the anchored production guard preserves the modeled boundary (frontend/src/lib/domain/inviteFlow.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.invite-approval-and-redeemed-only-from-redeeming",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/domain/inviteFlow.ts",
+      "meaning": "W163A model100 boundary for pending approval and redeemed terminal outcomes are accepted only while the same-token invite is redeeming: the anchored production guard preserves the modeled boundary (frontend/src/lib/domain/inviteFlow.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.invite-redeem-failure-carries-retryable-only-redeeming",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/domain/inviteFlow.ts",
+      "meaning": "W163A model100 boundary for redeem failure preserves both message and retryability only when it arrives from the redeeming state: the anchored production guard preserves the modeled boundary (frontend/src/lib/domain/inviteFlow.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.authstore-corrupt-stored-user-scrubs-both-keys",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/stores/authStore.ts",
+      "meaning": "W163A model100 boundary for a malformed stored user removes both stored auth keys and nulls the in-memory startup token before the store is created: the anchored production guard preserves the modeled boundary (frontend/src/stores/authStore.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.authstore-raw-revocation-fetch-post-bearer-omit-keepalive",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/stores/authStore.ts",
+      "meaning": "W163A model100 boundary for session revocation intentionally uses raw fetch with POST bearer authorization omitted credentials and keepalive to avoid the circular API module dependency: the anchored production guard preserves the modeled boundary (frontend/src/stores/authStore.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.authstore-set-session-increments-generation-persists-exact-keys",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/stores/authStore.ts",
+      "meaning": "W163A model100 boundary for setSession increments the session generation before persisting the exact token and serialized-user keys and then storing the authenticated state: the anchored production guard preserves the modeled boundary (frontend/src/stores/authStore.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.authstore-logout-removes-storage-and-locks-xmtp-first",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/stores/authStore.ts",
+      "meaning": "W163A model100 boundary for logout removes both auth storage keys inside a best-effort guard and locks the XMTP identity before any remote revocation attempt: the anchored production guard preserves the modeled boundary (frontend/src/stores/authStore.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.authstore-remote-logout-only-human-token",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/stores/authStore.ts",
+      "meaning": "W163A model100 boundary for only a human session with a token posts remote logout revocation; agent or tokenless logout never calls the endpoint: the anchored production guard preserves the modeled boundary (frontend/src/stores/authStore.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.authstore-stale-generation-suppresses-logout-notice",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/stores/authStore.ts",
+      "meaning": "W163A model100 boundary for a remote logout failure does not show the warning when the local session generation changed while the request was in flight: the anchored production guard preserves the modeled boundary (frontend/src/stores/authStore.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.authstore-revoke-other-sessions-human-token-endpoint",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/stores/authStore.ts",
+      "meaning": "W163A model100 boundary for revoking other sessions returns false without a token or for an agent and otherwise posts to the exact revoke-other-sessions endpoint: the anchored production guard preserves the modeled boundary (frontend/src/stores/authStore.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.authstore-invalidation-logout-resets-exact-defaults",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/stores/authStore.ts",
+      "meaning": "W163A model100 boundary for the session-invalidation subscriber reacts only to logout and resets user token display name user type and authentication to exact defaults: the anchored production guard preserves the modeled boundary (frontend/src/stores/authStore.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.authapi-error-map-exact-three-translations",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/api/auth.ts",
+      "meaning": "W163A model100 boundary for the authentication error map translates exactly invalid credentials inactive account and duplicate username server details into fixed localized messages: the anchored production guard preserves the modeled boundary (frontend/src/lib/api/auth.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.authapi-blank-error-body-uses-fallback",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/api/auth.ts",
+      "meaning": "W163A model100 boundary for authentication error parsing returns the caller-provided fallback immediately when the response body is empty or whitespace: the anchored production guard preserves the modeled boundary (frontend/src/lib/api/auth.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.authapi-validation-loc-mappings-exact",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/api/auth.ts",
+      "meaning": "W163A model100 boundary for validation errors map password username email and code locations to four exact localized input messages: the anchored production guard preserves the modeled boundary (frontend/src/lib/api/auth.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.authapi-validation-msgs-joined-chinese-semicolon",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/api/auth.ts",
+      "meaning": "W163A model100 boundary for multiple authentication validation messages are joined with the exact Chinese semicolon separator: the anchored production guard preserves the modeled boundary (frontend/src/lib/api/auth.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.authapi-string-detail-map-before-error-field",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/api/auth.ts",
+      "meaning": "W163A model100 boundary for a nonempty string detail is translated or passed through before the parser considers the alternate top-level error string field: the anchored production guard preserves the modeled boundary (frontend/src/lib/api/auth.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.authapi-providers-failure-all-disabled",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/api/auth.ts",
+      "meaning": "W163A model100 boundary for failure to load authentication providers disables both email and Google login and returns an empty Google client id: the anchored production guard preserves the modeled boundary (frontend/src/lib/api/auth.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.authapi-register-emailcode-endpoints-post-fallbacks",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/api/auth.ts",
+      "meaning": "W163A model100 boundary for username registration and email-code sending use their exact POST endpoints serialize the input and throw distinct fixed fallback errors: the anchored production guard preserves the modeled boundary (frontend/src/lib/api/auth.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.authapi-password-login-endpoints-post-fallbacks",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/api/auth.ts",
+      "meaning": "W163A model100 boundary for password change and password login use their exact POST endpoints and distinct fixed fallback errors: the anchored production guard preserves the modeled boundary (frontend/src/lib/api/auth.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.authapi-email-google-login-endpoints-post-fallbacks",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/api/auth.ts",
+      "meaning": "W163A model100 boundary for email-code login and Google login use their exact POST endpoints and distinct fixed fallback errors while Google sends only the credential wrapper: the anchored production guard preserves the modeled boundary (frontend/src/lib/api/auth.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.permissions-forbidden-scope-lists-exact",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/api/permissions.ts",
+      "meaning": "W163A model100 boundary for the frontend permission precheck carries the exact six forbidden sensitive scope prefixes and the exact forbidden export-all scope: the anchored production guard preserves the modeled boundary (frontend/src/lib/api/permissions.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.permissions-scope-pattern-lower-token-max64",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/api/permissions.ts",
+      "meaning": "W163A model100 boundary for allowed scopes must match the exact lowercase leading-letter pattern with at most sixty-four total characters: the anchored production guard preserves the modeled boundary (frontend/src/lib/api/permissions.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.permissions-scope-normalized-empty-exact-before-prefix",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/api/permissions.ts",
+      "meaning": "W163A model100 boundary for scope prechecking trims and lowercases input ignores empty input then tests exact forbidden scopes before forbidden prefixes: the anchored production guard preserves the modeled boundary (frontend/src/lib/api/permissions.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.permissions-sanitize-normalized-dedupe-dropped-raw",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/api/permissions.ts",
+      "meaning": "W163A model100 boundary for scope sanitization skips empty normalized scopes drops forbidden or invalid entries in trimmed raw form and deduplicates kept normalized scopes: the anchored production guard preserves the modeled boundary (frontend/src/lib/api/permissions.ts)",
+      "found": true
+    },
+    {
+      "id": "m100.frontend.permissions-room-settings-patch-error-detail-cap",
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "path": "frontend/src/lib/api/permissions.ts",
+      "meaning": "W163A model100 boundary for room settings updates PATCH the encoded room endpoint with a settings wrapper map exact owner and missing-room errors and cap server detail text at two hundred characters: the anchored production guard preserves the modeled boundary (frontend/src/lib/api/permissions.ts)",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -96931,6 +98191,1626 @@
       "status": "proved",
       "states_explored": 140,
       "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for envelope decoding first requires a string carrying the exact MAPR1 prefix and then rejects wire text over sixty-four KiB before JSON parsing: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for the wildcard recipient is accepted only for member revocation and pointer beacon broadcasts while every other envelope recipient remains a lowercase forty-hex address: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for disclosure decoding requires a grant object then bounds the grant signature and validates the payload against the grant scope before exposing the envelope: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for action-result decoding requires grant material bounded signature and params hash fields and a closed executed failed uncertain status before optional receipt data is exposed: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for member-revocation decoding validates the target address shape and emits the target lowercased while keeping the optional reason bounded: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for reaction beacons admit exactly the three glyph values and exactly the closed reaction key set so no text excerpt or extra field can ride along: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for room pin and unpin beacons forbid a glyph and use the smaller closed key set so the broadcast carries only message pointer and sequence metadata: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for task decoding validates the bounded goal first then requires one-to-five bounded acceptance strings and finally enforces the integer round window: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for result decoding enforces the round window before the two-thousand-character summary and ten-item evidence bounds and copies accepted evidence into a fresh array: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for verdict decoding requires an empty challenge for acceptance and a nonempty bounded control-free challenge for rejection: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for the action-request builder trims purpose text before applying the two-hundred-eighty-character length and invisible-control boundary with distinct failure reasons: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for a successful action-request builder emits a fresh random request id the normalized action the original params object and the bounded purpose: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for the executor prompt renders acceptance criteria as a newline joined one-based numbered list in the task's original order: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for the executor prompt includes the current round and places goal plus acceptance text inside the trust frame with source and verified-owner context: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for the team configuration prompt block is included only when teamConfigPromptBlock returns content: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for a parseable model JSON object with a string summary replaces the raw model text as the result summary: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for a parseable model object's evidence array contributes only its string entries and drops every non-string value: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for unparseable model output falls back to the raw text as summary with an empty evidence list: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for the emitted result envelope reuses the task request id and round and lowercases the recipient address: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for executor result text strips invisible Unicode controls before preserving surrogate pairs under the two-thousand-character summary ten-item five-hundred-character evidence bounds: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for inbox action results accept only one of four closed key sets containing kind status and optional receipt or summary: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for inbox action results require the exact action_result kind and one of the executed failed uncertain statuses: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for an inbox action receipt is optional but when present must be nonempty at most two hundred characters and free of Unicode control text: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for an inbox action summary must be nonempty at most five hundred characters and reject invisible Unicode controls while allowing meaningful joiners: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for inbox entries require strict timestamps valid lowercase sender addresses bounded request ids and bounded grant ids before payload normalization: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for appendInboxOnce normalizes the caller's entry before reading the inbox checking grant id duplication or writing state: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for inbox append pushes the accepted entry and persists only the newest maxEntries window: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for loop guard status clamps nonfinite or negative agent-chain input to zero before comparing it with the guard limit: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for createLocalLoop starts with the supplied participants and self name zero turns seen zero agent chain active status and a default zero turn index: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for each ingest increments the agent chain for an agent sender and resets it to zero for a human sender before guard evaluation: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for every ingest advances turnIndex and turnsSeen exactly once regardless of whether the guard suppresses or permits an outbound reply: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for saveLoopState copies participants stringifies selfName numericizes turn counters uses finite agentChain or zero and forces active status before writeJsonSecure: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for loadLoopState rejects non-array participants non-string names negative or non-integer counters non-active status and invalid stored agent chains: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for exclusive publication captures the temporary file inode with lstat before hard-linking it to the destination: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for exclusive publication retries temporary cleanup up to three times with increasing twenty-five millisecond spacing before considering rollback: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for failed exclusive cleanup removes the published destination only when its device and inode still exactly match the captured temporary inode: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for stale temporary cleanup touches only dot-basename-random-tmp files older than twenty-four hours: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for secure writes create the containing directory then reject symlink or non-directory paths before any temporary file is opened: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for secure snapshots open the random temporary file exclusively with mode zero-six-hundred write and fsync it and close it before rename or hard-link publication: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for private state reads reject any group or other permission bit after fstat confirms the opened inode is a regular file: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for bounded state reads fail closed when the file grows beyond the cap or shrinks between fstat and the full read: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for missingMembers lowercases present and wanted addresses deduplicates emitted missing addresses and preserves the first wanted-order occurrence: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for resolveGroupPlan trims and prioritizes an environment group id over Hub state and peer-driven creation: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for resolveGroupPlan trims and prioritizes a Hub group id over creating a group for peers: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for Hub room path segments reject empty over-one-hundred-twenty-eight-character and control-or-surrogate-bearing room ids before percent encoding: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for seat peer fetching closes non-OK responses returns null for non-array data and requires every peer to carry string xmtp address and display name fields: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for self-removal detection requires object content a nonempty self inbox id an array of removed inboxes and an exact inboxId match: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for membership cache invalidation returns unless the update belongs to the current active group and invalidates only after an added or removed inbox list mutation: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for the revocation store persists exact entries first and then either the global overflow marker or per-conversation overflow markers: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for revocation request id deduplication keeps insertion order and evicts the oldest id from both the array and set once maxSeen is exceeded: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for verification throttling rejects inside the global verification window before consulting the per-address window or retry bypass: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for retry scheduling lowercases actor addresses before insertion and rolls the in-memory entry back if persistence fails: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for a retry that reaches maxAttempts moves nextAttemptAt to the stalled low-frequency delay and resets attempts to zero while keeping the pending record: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for member verification returns unknown when the member list is empty or any member lacks valid account identifiers rather than treating the target as absent: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for applyMemberRevoked checks policy allowance sender state and pending revocable work before dedupe throttling or any member-list network verification: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for trigger template rendering stops recursive substitution beyond depth eight for arrays and objects: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for TriggerStore list and get return copied trigger objects with copied seen ids and structured-cloned action parameter templates: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for Gmail history polling uses at most three pages encodes the start history and page tokens requests messageAdded with maxResults one hundred and bounds record and message ids: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for a trigger with neither poll timestamp nor history cursor only seeds the current mailbox as seen records the cursor and returns without enqueueing candidates: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-member161d-envelope-guard-revocations-boundary",
+      "invariant": "W163A model100 boundary for successful trigger auto-approval asks the inbox append boundary to record an action_result with trigger-scoped grant id closed status fallback uncertain optional receipt and trigger-scoped summary: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for the async SQLAlchemy engine is created with echo disabled a bounded pool size of five and at most ten overflow connections: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for the async session factory binds the engine to AsyncSession and disables expire-on-commit so committed objects remain usable outside the transaction: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for init_db imports the model modules that populate Base.metadata before it chooses the environment-specific initialization path: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for only development test dev or SQLite initialization runs metadata create_all and only SQLite also creates the SSE lease metadata: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for production initialization does not create tables and instead opens a connection that executes exactly SELECT 1: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for database health returns connected with null reason after SELECT 1 and converts every exception to the fixed Database unavailable reason: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for a failed alembic version probe rolls back the aborted transaction before applying the SQLite or development fallback revision: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for readiness requires the exact expected alembic head and ensures every critical users table probe succeeds through the combined query or bounded fallback before reporting ready: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for readiness exceptions are scrubbed into diagnostic output while the user-visible reason uses only a stable generic description mapped to stable timeout connection query or unavailable codes: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for visible-name normalization converts the closed visually blank alphabet to spaces before evaluating printable characters: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for visible-name normalization preserves printable whitespace and meaningful joiners while replacing every other invisible character with a space: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for visible-name normalization collapses all whitespace to single spaces strips edges and returns None when no printable non-space character remains: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for identity input detection rejects nonprintable non-whitespace characters the visually blank alphabet and Unicode format or control categories except meaningful joiners: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for metadata_text_is_clean rejects every non-string value before character-category validation: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for metadata text permits tab newline and carriage return only at boundaries that explicitly pass allow_newline while meaningful joiners always remain valid: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for message text always permits meaningful joiners plus exactly tab newline and carriage return while rejecting every forbidden control format surrogate or separator category: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for XMTP group ids must fully match the ASCII protocol-token shape of one to one-hundred-twenty-eight characters or validation raises ValueError: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for room role ordering is exactly viewer below member below owner: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for get_room_permission queries the permission row scoped simultaneously to the exact room id and authenticated user id: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for get_room_access loads the room and left-joins only the current user's permission row before filtering the exact room id: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for ensure_room_role denies missing permission unknown role missing room and inactive room through the same PermissionDenied boundary: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for ensure_room_role compares the stored role rank with the requested minimum before attaching the transient room reference and returning permission: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for require_role performs the single room-permission boundary load before applying role policy: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for room file storage ids must fully match an ASCII alphanumeric leading token of at most thirty-six characters before any upload path is derived: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for the standalone encrypted-room file guard fetches the room and returns conflict body_not_on_hub only when that room exists and uses XMTP transport: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for the combined Hub file access boundary performs one room-permission query applies role policy and only then rejects XMTP transport: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for upload membership recheck removes the temporary upload whenever role verification or transport validation raises: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for file listing scopes by room orders newest then id queries offset with limit-plus-one lookahead trims the page and reports has_more: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for file upload requires member role then rejects XMTP transport and validates the storage path before constructing the multipart stream: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for upload distinguishes a missing multipart file as 422 from an empty supplied filename as 400 after reading the first chunk: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for the upload chunk generator yields the already consumed first chunk before streaming the remaining network chunks: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for upload filenames replace disallowed characters with underscores then reject empty dot-leading and over-one-hundred-twenty-eight-UTF8-byte names before writing: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for the stored upload path is created under the validated room directory and its resolved path must remain inside that directory before temporary bytes are written: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for an over-cap stream converts to 413 before the post-write membership recheck or database record creation: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for file metadata uses server-assigned stored name size and uploader fields attempts one commit rolls back and unlinks on failure and refreshes expired server fields only after a successful commit: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for the temporary upload is finalized into place only after the database commit and before the response serializes the stored record: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for download requires the record's exact room then strict-resolves both paths rejects symlinked or escaping non-regular files and serves the resolved path: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for safe public URL construction trims input parses it with urlsplit and lowercases the scheme before any host decision: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for safe public URL construction returns an empty string unless the scheme is http or https and a hostname exists: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for safe public URL construction brackets bare IPv6 hosts and preserves a valid parsed port in the emitted netloc: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for safe public URL output keeps only scheme netloc and path while dropping userinfo query and fragment material: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for the shallow health endpoint returns a fixed ok Parlor payload without touching database state: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for a ready database produces HTTP two hundred with status service database connected and the reported revision: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for a non-ready database produces HTTP five-oh-three with unavailable database plus a stable default DATABASE_UNAVAILABLE code and the reason field supplied by the readiness probe: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for document creation schema bounds titles at one-to-two-hundred-fifty-six characters content at one-to-sixty-five-thousand-five-hundred-thirty-six and optional author id at thirty-six: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for document titles run the strict metadata text validator without the newline allowance and raise a validation error on control characters: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for document content runs metadata validation with newline-bearing markdown explicitly allowed while other forbidden control categories remain invalid: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for document search rejects blank or metadata-unclean queries with HTTP four-twenty-two before the service search runs: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for document list pagination requires both limit and offset query values to be canonical integers and otherwise raises HTTP four-twenty-two: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for document creation requires member role then rejects XMTP transport then rejects author impersonation before always persisting the current user as author: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for document list validates canonical pagination before role and transport gates then returns metadata-only documents with pagination shape: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for document search applies role and encrypted-room transport gates before cleaning the query and calling the search service: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for document fetch applies role and transport gates before service lookup and maps a missing document to HTTP four-oh-four: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for repository routing resolves the configured repository root before deriving any room target path: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for repository routing rejects a symlinked room path before resolving it so a link cannot escape the configured root: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for the resolved repository target must remain a direct child of root keep the exact room id as its name and be a directory: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for the repository target exposes metadata only when dot-git is neither a symlink nor absent but a real directory: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for every repository read endpoint enforces room role before dispatching its Git service operation into a worker thread: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for the git log endpoint bounds limit from one to fifty enforces role and returns the threaded service result under the commits key: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-backend-collab-permissions-files-boundary",
+      "invariant": "W163A model100 boundary for repository RuntimeError failures map to a generic HTTP five-hundred response with exception chaining suppressed: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for the unlock session module uses distinct exact storage keys for legacy key material session unlock material and lock versus logout generations: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for legacy migration preservation writes the migration marker only after at least one storage area actually yielded a pending legacy key: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for legacy migration captures a present key into the per-storage weak map before removing both legacy plaintext storage entries: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for finishing legacy migration removes the marker resets the weak-map and pending-key memory and only then performs the final non-preserving scrub: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for the module snapshots durable lock and logout generations at startup and initializes delivered generations from that exact snapshot: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for generation reconciliation prefers a newly persisted durable generation and uses the event generation only when no persisted generation exists: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for cross-tab storage events reconcile the changed generation while pageshow and visible visibility events reconcile logout before lock: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for the first unlock draft is page-memory only with exact set read and empty-string clear operations and no storage write: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for XmtpIdentityError carries the fixed class name the machine-readable code and the localized message selected by that code: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for unlockOrCreateInboxKey defaults to browser local storage and captures any legacy migration key before deciding whether an encrypted vault already exists: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for private-key encryption fills a random sixteen-byte salt and random twelve-byte initialization vector before key derivation and AES-GCM encryption: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for vault decryption rejects unsupported versions then hex-decodes salt initialization vector and ciphertext before deriving the key and calling AES-GCM decrypt: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for saveEncryptedVault resolves explicit storage or browser local storage and writes exactly one JSON record under the stable vault key: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for storeEncryptedKey completes encryption of the private key into a vault record before attempting the storage write: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for the browser signer is an externally owned account whose identifier kind is numeric zero and whose EIP-191 signature is returned as bytes: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for the XMTP client creation task captures promise resolve and reject controls before arming cancellation worker termination and the network timeout: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for the send gate uses three fixed localized protection messages for blocked loading and error states while the clear state maps to an empty message: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for the send gate reports loading whenever the query is pending or the revocation list itself has not yet been provided: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for assertRevocationGateClear throws the localized message for every non-clear state and then independently rechecks for an unclosed revocation: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for group resolution throws the fixed uninitialized-client error before any conversation lookup when no XMTP client object exists: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for group resolution performs at most one syncAll retry and then throws an error naming the exact missing group id: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for the deterministic fallback hash uses the exact thirty-two-bit FNV-1a offset and multiplier unsigned multiplication and eight-digit hexadecimal padding: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for plain XMTP sends derive the fallback idempotency key from group id followed by content and pass the resulting options to sendText: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for native XMTP replies carry encoded content reference id and optional reference inbox id while fallback replies prepend the quote followed by exactly one newline: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for the XMTP session union has locked connecting no-group states without a group id not-in-group and ready states with one and error with message plus optional reason: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for lock and connect events are handled before the locked-state gate so connect can leave locked while every later event is gated: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for after lock every group ready failure or unknown late event is ignored unless a new connect event explicitly restarts the session: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for group-missing produces noGroup while not-in-group and ready preserve their exact event group id in distinct state kinds: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for failure always preserves the event message and includes the reason property only when the event actually carries a reason: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for the reducer returns the same state object for an event outside the closed XMTP session event union: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for the invite-flow union separates accepting accepted redeeming pending approval and redeemed token states from accept and redeem failures with exact failure fields: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for an accept event always starts a fresh accepting state for its token regardless of the prior flow state: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for every non-accept invite event is ignored before transition selection when the flow is idle or the event token is stale: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for the accepted transition is available only while the same-token flow is accepting: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for accept failure is recorded with its exact message only from the accepting state: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for redeem may begin only from accepted accept-failed or retryable redeem-failed states for the same token: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for pending approval and redeemed terminal outcomes are accepted only while the same-token invite is redeeming: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for redeem failure preserves both message and retryability only when it arrives from the redeeming state: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for a malformed stored user removes both stored auth keys and nulls the in-memory startup token before the store is created: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for session revocation intentionally uses raw fetch with POST bearer authorization omitted credentials and keepalive to avoid the circular API module dependency: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for setSession increments the session generation before persisting the exact token and serialized-user keys and then storing the authenticated state: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for logout removes both auth storage keys inside a best-effort guard and locks the XMTP identity before any remote revocation attempt: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for only a human session with a token posts remote logout revocation; agent or tokenless logout never calls the endpoint: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for a remote logout failure does not show the warning when the local session generation changed while the request was in flight: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for revoking other sessions returns false without a token or for an agent and otherwise posts to the exact revoke-other-sessions endpoint: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for the session-invalidation subscriber reacts only to logout and resets user token display name user type and authentication to exact defaults: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for the authentication error map translates exactly invalid credentials inactive account and duplicate username server details into fixed localized messages: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for authentication error parsing returns the caller-provided fallback immediately when the response body is empty or whitespace: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for validation errors map password username email and code locations to four exact localized input messages: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for multiple authentication validation messages are joined with the exact Chinese semicolon separator: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for a nonempty string detail is translated or passed through before the parser considers the alternate top-level error string field: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for failure to load authentication providers disables both email and Google login and returns an empty Google client id: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for username registration and email-code sending use their exact POST endpoints serialize the input and throw distinct fixed fallback errors: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for password change and password login use their exact POST endpoints and distinct fixed fallback errors: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for email-code login and Google login use their exact POST endpoints and distinct fixed fallback errors while Google sends only the credential wrapper: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for the frontend permission precheck carries the exact six forbidden sensitive scope prefixes and the exact forbidden export-all scope: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for allowed scopes must match the exact lowercase leading-letter pattern with at most sixty-four total characters: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for scope prechecking trims and lowercases input ignores empty input then tests exact forbidden scopes before forbidden prefixes: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for scope sanitization skips empty normalized scopes drops forbidden or invalid entries in trimmed raw form and deduplicates kept normalized scopes: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave163a-frontend-room-invite-auth-boundary",
+      "invariant": "W163A model100 boundary for room settings updates PATCH the encoded room endpoint with a settings wrapper map exact owner and missing-room errors and cap server detail text at two hundred characters: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 60,
       "max_depth": 1,
       "expected": "proved"
     }

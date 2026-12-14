@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { currentUnlockedXmtpIdentity, currentUnlockedXmtpKey, subscribeSessionInvalidation } from "../../lib/xmtpUnlockSession";
 import type { Room } from "../../types/chat";
 import type { HomePlainStatusKind } from "../home/plainStatus";
+import { ParlorBadge } from "../BrandMark";
 import { EmptyState } from "../ui/EmptyState";
 import { PaperIcon } from "../ui/PaperIcon";
 import { StatusDot } from "../ui/StatusDot";
@@ -18,12 +19,12 @@ interface ShellSidebarProps {
   rooms: ShellRoom[]; paletteOpen: boolean; usesCommandKey: boolean;
   /** 房间列表是否已真正加载完成；未就绪（延后/加载中）时绝不显示「还没有房间」空状态。 */
   roomsReady?: boolean;
-  onOpenPalette: (button: HTMLButtonElement) => void; onNavigate?: () => void;
+  onOpenPalette: (button: HTMLButtonElement) => void; onNavigate?: () => void; onCreateRoom?: () => void;
   navigation: ReactNode; renderRoomLink: (room: Room, children: ReactNode) => ReactNode; account: ReactNode;
 }
 
 export function ShellSidebar({
-  rooms, paletteOpen, usesCommandKey, onOpenPalette, onNavigate, navigation, renderRoomLink, account, roomsReady = true,
+  rooms, paletteOpen, usesCommandKey, onOpenPalette, onNavigate, onCreateRoom, navigation, renderRoomLink, account, roomsReady = true,
 }: ShellSidebarProps) {
   function closeOnLink(event: MouseEvent<HTMLElement>) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return;
@@ -33,8 +34,15 @@ export function ShellSidebar({
   return (
     <aside className="app-rail" data-section="nav" onClickCapture={closeOnLink}>
       <Link to="/home" className="app-rail__brand" title="Parlor 首页">
-        <PaperIcon name="mark" size={20} /><strong>Parlor</strong>
+        <ParlorBadge size={24} /><strong>Parlor</strong>
       </Link>
+      {onCreateRoom && (
+        <button type="button" className="app-rail__new" aria-keyshortcuts="N" onClick={onCreateRoom}>
+          <PaperIcon name="plus" size={15} />
+          <span>新房间</span>
+          <kbd className="pd-kbd" aria-hidden="true">N</kbd>
+        </button>
+      )}
       <nav className="app-rail__nav" aria-label="主导航">
         <button
           type="button"

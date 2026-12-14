@@ -67,134 +67,54 @@ describe("LandingPage", () => {
     };
   }
 
-  it("renders hero, both Agent kinds, safety grid, templates, and keeps agents.txt in footer", async () => {
+  it("renders the plan C landing: flat stage, left copy, right product dialog, and agents.txt in the footer", async () => {
     const { host, unmount } = mountLanding();
     try {
       await act(async () => {
         await import("../components/ui/AtmosphereWallpaper");
       });
-      expect(host.textContent).toContain("一个人带多个助手，在端到端加密房间里协作；同事随时加入。");
-      expect(host.textContent).toContain("5 个窗口来回切，");
-      expect(host.textContent).toContain("不如一个房间看清。");
-      expect(host.textContent).toContain("1 位房主");
-      expect(host.textContent).toContain("多个助手");
-      expect(host.textContent).toContain("端到端加密");
-      expect(host.querySelector(".lp-stage-glass")).not.toBeNull();
       expect(host.querySelector(".lp")?.getAttribute("data-glisse-backdrop")).toBe("");
       const wallpaper = host.querySelector(".lp")?.firstElementChild;
       expect(wallpaper?.matches('.pd-atmo[data-atmo-mode="landing"]')).toBe(true);
-      expect(wallpaper?.querySelectorAll("ellipse")).toHaveLength(4);
-      expect(host.querySelector(".lp-hero h1 .lp-hero__aurora")?.textContent).toBe("不如一个房间看清。");
-      expect(host.querySelector(".lp-hero-stage.lp-stage-glass .lp-product-window")).not.toBeNull();
-      expect(host.querySelector(".lp-stage-glow")).toBeNull();
-      expect(host.textContent).toContain("Claude Code、Codex、Gemini CLI 和 Grok Bot 在同一间房里干活");
-      expect(host.textContent).toContain("发一条链接，同事和他们的助手也能加入");
-      expect(host.textContent).toContain("不再逐个窗口问进度");
-      expect(host.textContent).toContain("发条链接，邀同事加入");
-      expect([...host.querySelectorAll(".lp-progress-lane__state")].map((state) => state.textContent))
-        .toEqual(["等你拍板", "刚刚完成", "正在干活", "空闲待命"]);
-      expect(host.textContent).toContain("代码前后对照已发来");
-      expect(host.textContent).toContain("电脑里装好的助手，点一下就能进房");
-      expect(host.textContent).toContain("已经装好的 Claude Code、Codex、Gemini CLI 和 Devin");
-      expect(host.textContent).toContain("改动按左右两栏对照");
-      expect(host.textContent).toContain("一键放进核对清单");
-      expect(host.textContent).toContain("谁能进房，你说了算");
-      expect(host.textContent).toContain("常用场景模板");
-      const review = host.querySelector(".lp-template-row--active");
-      expect(review?.textContent).toContain("由代码评审助手检查改动");
-      expect(review?.textContent).toContain("1 个角色");
-      expect(host.querySelector(".lp-template-detail a")?.getAttribute("href")).toBe("/home?create=1");
-      expect(host.textContent).not.toContain("1 分钟开干");
-      expect(host.textContent).not.toContain("一分钟建好房间");
-
-      const ecosystem = host.querySelector(".lp-ecosystem")!;
-      expect(ecosystem.textContent).toContain("Claude Code");
-      expect(ecosystem.textContent).toContain("Codex");
-      expect(ecosystem.textContent).toContain("Gemini CLI");
-      expect(ecosystem.textContent).toContain("Grok Bot");
-      expect(ecosystem.textContent).toContain("Devin");
-      // Brand icons carry an SVG <title> inside an aria-hidden wrapper; the
-      // visible tile name is the tile's last element child.
-      expect([...ecosystem.querySelectorAll(".lp-ecosystem__tile")].map((tile) => tile.lastElementChild?.textContent)).toEqual([
-        "Claude Code", "Codex", "Gemini CLI", "Grok Bot", "Devin", "GitHub",
-      ]);
-      expect(ecosystem.querySelector(".lp-ecosystem__wires")?.getAttribute("aria-hidden")).toBe("true");
-
-      expect(host.textContent).toContain("先给助手一张岗位名片。");
-      const roleCards = [...host.querySelectorAll(".lp-role-card")];
-      expect(roleCards).toHaveLength(4);
-      expect(roleCards[0]?.textContent).toContain("前端 / 后端开发");
-      expect(roleCards[0]?.textContent).toContain("常派给 Claude Code");
-      expect(roleCards[0]?.textContent).toContain("写页面、改后台功能、修缺陷、补检查");
-      expect(roleCards[0]?.textContent).toContain("改完交代码前后对照");
-      expect(roleCards[1]?.textContent).toContain("代码复查");
-      expect(roleCards[1]?.textContent).toContain("常派给 Codex");
-      expect(roleCards[1]?.textContent).toContain("看改动有没有漏、有没有风险");
-      expect(roleCards[1]?.textContent).toContain("把问题和建议写成清单");
-      expect(roleCards[2]?.textContent).toContain("测试验收");
-      expect(roleCards[2]?.textContent).toContain("常派给 Gemini CLI");
-      expect(roleCards[2]?.textContent).toContain("跑检查、看截图、核对验收标准");
-      expect(roleCards[2]?.textContent).toContain("通过、失败、待你确认，逐条写清");
-      expect(roleCards[3]?.textContent).toContain("资料整理");
-      expect(roleCards[3]?.textContent).toContain("常派给 Grok Bot");
-      expect(roleCards[3]?.textContent).toContain("查资料、比方案、整理结论");
-      expect(roleCards[3]?.textContent).toContain("来源、能确定和不能确定的地方分开写");
-
-      const hero = host.querySelector(".lp-hero")!;
-      expect(hero.querySelector('a[href="/agents.txt"]')).toBeNull();
-      const guide = host.querySelector<HTMLAnchorElement>(".lp-nav__guide");
-      expect(guide?.textContent).toBe("接入指南");
-      expect(host.querySelector(guide!.hash)?.textContent).toContain("选择扫描找到的助手");
-      const footer = host.querySelector(".lp-foot")!;
-      const agentsLink = footer.querySelector('a[href="/agents.txt"]');
-      expect(agentsLink).not.toBeNull();
-      expect(agentsLink?.textContent).toContain("给助手的接入指南");
-      expect(footer.textContent).toContain("端到端加密保护");
-      expect(footer.textContent).not.toContain("hub.");
-      expect(footer.textContent).not.toContain(window.location.host);
-      expect(footer.textContent).not.toMatch(/\b[Hh]ub\b/);
-      expect(host.textContent).not.toContain("mapr up --pair");
-      expect(host.textContent).not.toContain("node mapr bridge");
-      expect(host.textContent).not.toContain("mapr agents pair");
-      expect(host.textContent).not.toContain("输入指令，按 Enter 继续");
-      expect(host.textContent).not.toContain("Parlor CLI");
-      expect(host.textContent).not.toMatch(FORBIDDEN_VISIBLE_JARGON);
-      expect(host.textContent).toContain("这台电脑上有 4 个助手");
-      expect(host.textContent).toContain("Grok Bot 已连接云端");
-      expect(host.querySelectorAll(".lp-feature-art img, .lp-hero-stage img")).toHaveLength(0);
-      expect(host.querySelector(".lp-brand__mark svg")).not.toBeNull();
+      expect(wallpaper?.querySelector("svg, ellipse")).toBeNull();
+      expect(host.querySelector(".lp-hero h1")?.textContent).toBe("说一句话，几位助手一起动手。");
+      expect(host.querySelector(".lp-hero h1 span")).toBeNull();
+      expect(host.textContent).toContain("端到端加密，只有房间里的人能看到");
+      expect(host.querySelector(".lp-hero-stage .lp-product-window")).not.toBeNull();
+      expect(host.querySelectorAll(".lp-product-window .lp-strip")).toHaveLength(1);
+      expect([...host.querySelectorAll(".lp-steps b")].map((node) => node.textContent))
+        .toEqual(["开一个房间", "请助手进来", "等它们来问你"]);
+      expect([...host.querySelectorAll(".lp-ecosystem__tile")].map((node) => node.textContent))
+        .toEqual(["Claude Code", "Codex", "Gemini CLI", "Grok Bot", "Devin", "GitHub"]);
+      const footerLink = host.querySelector<HTMLAnchorElement>('.lp-foot a[href="/agents.txt"]');
+      expect(footerLink?.textContent).toBe("给助手的接入指南");
+      expect(footerLink?.rel).toBe("noreferrer");
+      expect(host.querySelector(".lp-final .ui-button--primary")?.getAttribute("href")).toBe("/login?mode=register");
     } finally {
       unmount();
     }
   });
 
-  it("switches between solo multi-agent and team room previews", () => {
+  it("lets visitors decide the demo approval inline and undo it", () => {
     const { host, unmount } = mountLanding();
+    const strip = () => host.querySelector(".lp-strip")!;
+    const button = (label: string) => [...strip().querySelectorAll("button")].find((node) => node.textContent === label)!;
     try {
-      expect(host.textContent).toContain("个人发布冲刺");
-      expect(host.textContent).toContain("随时变成团队房");
-      expect(host.textContent).not.toContain("支付回调评审");
-
-      const teamTab = Array.from(host.querySelectorAll("button")).find((button) => button.textContent?.includes("团队项目房"))!;
-      act(() => {
-        teamTab.click();
-      });
-
-      expect(host.textContent).toContain("支付回调评审");
-      expect(host.textContent).toContain("平台看不到聊天内容");
-      expect(host.textContent).toContain("Muse 申请加入房间");
-
-      const soloTab = Array.from(host.querySelectorAll("button")).find((button) => button.textContent?.includes("单人工作台"))!;
-      act(() => {
-        soloTab.click();
-      });
-      expect(host.textContent).toContain("个人发布冲刺");
+      expect(strip().className).toContain("lp-strip--pending");
+      expect(strip().textContent).toContain("等你拍板");
+      act(() => button("同意").click());
+      expect(strip().className).toContain("lp-strip--allowed");
+      expect(strip().textContent).toContain("Gemini CLI 已进房");
+      act(() => button("再看一次").click());
+      act(() => button("拒绝").click());
+      expect(strip().className).toContain("lp-strip--denied");
+      expect(strip().textContent).toContain("它不会进入这个房间");
     } finally {
       unmount();
     }
   });
 
-  it("keeps visible copy and control labels free of engineering terms across preview switches", () => {
+  it("keeps visible copy and control labels free of engineering terms across demo decisions", () => {
     const { host, unmount } = mountLanding();
     function checkCopy() {
       const labels = [...host.querySelectorAll("[aria-label], [title], [placeholder]")]
@@ -204,10 +124,10 @@ describe("LandingPage", () => {
 
     try {
       checkCopy();
-      fc.assert(fc.property(fc.array(fc.constantFrom("solo", "team"), { minLength: 1, maxLength: 4 }), (choices) => {
-        act(() => host.querySelector<HTMLButtonElement>("#lp-scenario-tab-solo")?.click());
+      fc.assert(fc.property(fc.array(fc.constantFrom("同意", "拒绝", "再看一次"), { minLength: 1, maxLength: 4 }), (choices) => {
         for (const choice of choices) {
-          act(() => host.querySelector<HTMLButtonElement>(`#lp-scenario-tab-${choice}`)?.click());
+          const target = [...host.querySelectorAll<HTMLButtonElement>(".lp-strip button")].find((node) => node.textContent === choice);
+          act(() => target?.click());
           checkCopy();
         }
       }), { numRuns: 12 });
@@ -215,58 +135,6 @@ describe("LandingPage", () => {
       unmount();
     }
   }, 20_000);
-
-  it("exposes scenario switching as keyboard-operable tabs", () => {
-    const { host, unmount } = mountLanding();
-    try {
-      const tablist = host.querySelector<HTMLElement>('[role="tablist"]')!;
-      expect(tablist).not.toBeNull();
-      const soloTab = host.querySelector<HTMLButtonElement>("#lp-scenario-tab-solo")!;
-      const teamTab = host.querySelector<HTMLButtonElement>("#lp-scenario-tab-team")!;
-      const panel = host.querySelector<HTMLElement>("#lp-scenario-panel")!;
-      expect(soloTab.getAttribute("aria-selected")).toBe("true");
-      expect(teamTab.getAttribute("aria-selected")).toBe("false");
-      expect(panel.getAttribute("aria-labelledby")).toBe("lp-scenario-tab-solo");
-
-      soloTab.focus();
-      act(() => {
-        soloTab.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
-      });
-
-      expect(teamTab.getAttribute("aria-selected")).toBe("true");
-      expect(panel.getAttribute("aria-labelledby")).toBe("lp-scenario-tab-team");
-      expect(document.activeElement).toBe(teamTab);
-      expect(host.textContent).toContain("支付回调评审");
-    } finally {
-      unmount();
-    }
-  });
-
-  it("approves Muse interactively inside ScenePreview and updates sidebar status", () => {
-    const { host, unmount } = mountLanding();
-    try {
-      const teamTab = Array.from(host.querySelectorAll("button")).find((button) => button.textContent?.includes("团队项目房"))!;
-      act(() => {
-        teamTab.click();
-      });
-      const museRow = host.querySelector('[data-testid="preview-member-muse"]')!;
-      expect(museRow.textContent).toContain("等你拍板");
-      expect(host.textContent).toContain("Muse 申请加入房间");
-
-      const approveBtn = Array.from(host.querySelectorAll("button")).find(
-        (b) => b.textContent?.trim() === "批准入房",
-      )!;
-      act(() => {
-        approveBtn.click();
-      });
-
-      expect(host.textContent).toContain("Muse 已加入房间");
-      expect(museRow.textContent).not.toContain("等你拍板");
-      expect(museRow.querySelector(".lp-dot--online")).not.toBeNull();
-    } finally {
-      unmount();
-    }
-  });
 
   it("offers separate registration and login links to visitors and an app link to members", () => {
     const first = mountLanding();
