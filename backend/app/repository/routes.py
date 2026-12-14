@@ -5,17 +5,23 @@ from __future__ import annotations
 import asyncio
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.permissions.service import require_role
 from app.core.database import get_db
+from app.core.pagination import canonical_integer_query_value
 from app.core.security import get_current_user
 from app.config import get_settings
 from app.models.user import User
 from app.repository.service import GitService
 
 router = APIRouter(prefix="/api/v1/rooms/{room_id}/git", tags=["repository"])
+
+
+def _reject_noncanonical_log_limit(request: Request, limit: int) -> None:
+    if not canonical_integer_query_value(request.query_params.getlist("limit"), limit):
+        raise HTTPException(status_code=422, detail="Invalid pagination")
 
 
 def _service(room_id: str) -> GitService:
@@ -64,10 +70,12 @@ async def git_branch(
 @router.get("/log")
 async def git_log(
     room_id: str,
+    request: Request,
     limit: int = Query(10, ge=1, le=50),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict:
+    _reject_noncanonical_log_limit(request, limit)
     await require_role(room_id, current_user, db)
     try:
         return {"commits": await asyncio.to_thread(_service(room_id).log, limit=limit)}

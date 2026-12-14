@@ -599,10 +599,9 @@ class TestDatabaseReadinessProbe:
     async def test_ready_preserves_alembic_head_and_schema_validation(self):
         """Schema check must still detect version mismatches and missing tables."""
         session_mock = AsyncMock()
-        # SELECT 1 succeeds
-        # Alembic version returns wrong head
+        # Combined probe succeeds and returns the wrong alembic head.
         rev_mock = MagicMock()
-        rev_mock.scalar_one_or_none.return_value = "outdated_rev_001"
+        rev_mock.first.return_value = ("outdated_rev_001", None)
         session_mock.execute.return_value = rev_mock
 
         result = await check_database_readiness(session=session_mock)

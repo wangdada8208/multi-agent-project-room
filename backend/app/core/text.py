@@ -12,6 +12,31 @@ _MEANINGFUL_JOINERS = {"‌", "‍"}
 _VISUALLY_BLANK_CHARS = {"\u115f", "\u1160", "\u2800", "\u3164", "\uffa0"}
 
 
+def is_invisible_unicode_modifier(ch: str) -> bool:
+    cp = ord(ch)
+    return (
+        cp == 0x034F
+        or 0x17B4 <= cp <= 0x17B5
+        or 0x180B <= cp <= 0x180D
+        or cp == 0x180F
+        or 0xFE00 <= cp <= 0xFE0F
+        or 0xE0100 <= cp <= 0xE01EF
+    )
+
+
+def char_has_visible_ink(ch: str) -> bool:
+    return (
+        ch.isprintable()
+        and not ch.isspace()
+        and ch not in _VISUALLY_BLANK_CHARS
+        and not is_invisible_unicode_modifier(ch)
+    )
+
+
+def has_visible_text(value: str) -> bool:
+    return any(char_has_visible_ink(ch) for ch in value)
+
+
 def normalize_visible_name(value: Optional[str]) -> Optional[str]:
     """Return a single-line visible name, or ``None`` when nothing visible remains.
 
@@ -29,6 +54,8 @@ def normalize_visible_name(value: Optional[str]) -> Optional[str]:
     )
     cleaned = re.sub(r"\s+", " ", printable).strip()
     if not any(ch.isprintable() and not ch.isspace() for ch in cleaned):
+        return None
+    if not has_visible_text(cleaned):
         return None
     return cleaned
 
