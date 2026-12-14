@@ -39586,6 +39586,965 @@
       "path": "workers/xmtp-member/src/runtime/config.ts",
       "meaning": "W157A model94 boundary for Hub group binding validates room id group id printable token and origin before constructing the exact POST request: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/config.ts)",
       "found": true
+    },
+    {
+      "id": "m95.chat.json-depth-ceiling-32",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "W158A model95 boundary for the shared lexical JSON depth ceiling is exactly thirty-two: the anchored production guard preserves the modeled boundary (backend/app/core/json_boundary.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.http-body-ceiling-one-mib",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "W158A model95 boundary for the shared HTTP JSON body ceiling is exactly one MiB: the anchored production guard preserves the modeled boundary (backend/app/core/json_boundary.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.depth-input-byte-normalization",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "W158A model95 boundary for depth scanning normalizes text and byte inputs to bytes before inspection without parsing JSON: the anchored production guard preserves the modeled boundary (backend/app/core/json_boundary.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.depth-scanner-string-escape-state",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "W158A model95 boundary for the depth scanner carries explicit in-string and escape state while scanning every byte: the anchored production guard preserves the modeled boundary (backend/app/core/json_boundary.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.depth-openers-increment-limit",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "W158A model95 boundary for array and object open bytes increment depth and reject immediately above the configured ceiling: the anchored production guard preserves the modeled boundary (backend/app/core/json_boundary.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.depth-closers-never-negative",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "W158A model95 boundary for array and object close bytes decrease depth without letting malformed input drive it negative: the anchored production guard preserves the modeled boundary (backend/app/core/json_boundary.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.forbidden-escape-input-lowercased",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "W158A model95 boundary for forbidden Unicode escape scanning byte-normalizes input and lowercases it so hexadecimal escapes are case insensitive: the anchored production guard preserves the modeled boundary (backend/app/core/json_boundary.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.forbidden-even-slash-escapes-only",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "W158A model95 boundary for only Unicode escape tokens preceded by an even number of backslashes are treated as real JSON escapes: the anchored production guard preserves the modeled boundary (backend/app/core/json_boundary.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.forbidden-nul-rejected",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "W158A model95 boundary for an escaped NUL code point is rejected before JSON parsing: the anchored production guard preserves the modeled boundary (backend/app/core/json_boundary.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.forbidden-paired-surrogates-accepted",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "W158A model95 boundary for a high surrogate immediately paired with an adjacent low surrogate is consumed as one valid scalar: the anchored production guard preserves the modeled boundary (backend/app/core/json_boundary.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.forbidden-high-surrogate-rejected",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "W158A model95 boundary for a high surrogate without an adjacent valid low surrogate is rejected: the anchored production guard preserves the modeled boundary (backend/app/core/json_boundary.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.forbidden-low-surrogate-rejected",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "W158A model95 boundary for an unpaired low surrogate escape is rejected: the anchored production guard preserves the modeled boundary (backend/app/core/json_boundary.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.nondecimal-token-regex-exact",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "W158A model95 boundary for the Python-only nondecimal constants NaN Infinity and negative Infinity have an exact byte-token pattern: the anchored production guard preserves the modeled boundary (backend/app/core/json_boundary.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.json-number-grammar-exact",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "W158A model95 boundary for decimal and exponent JSON numbers are recognized with the strict JSON number grammar: the anchored production guard preserves the modeled boundary (backend/app/core/json_boundary.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.outside-strings-excludes-string-content",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "W158A model95 boundary for nonfinite-number scanning drops bytes inside JSON strings while retaining only outside-string bytes: the anchored production guard preserves the modeled boundary (backend/app/core/json_boundary.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.outside-strings-tracks-escapes",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "W158A model95 boundary for the outside-string scanner tracks backslash escapes so escaped quotes do not end a string early: the anchored production guard preserves the modeled boundary (backend/app/core/json_boundary.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.nonfinite-input-normalized-outside-strings",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "W158A model95 boundary for nonfinite JSON text validation byte-normalizes input and scans only outside-string content before parsing: the anchored production guard preserves the modeled boundary (backend/app/core/json_boundary.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.nonfinite-python-constants-rejected",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "W158A model95 boundary for Python-only NaN and Infinity tokens outside strings reject the JSON body: the anchored production guard preserves the modeled boundary (backend/app/core/json_boundary.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.nonfinite-pure-integers-skipped",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "W158A model95 boundary for pure integer tokens are not sent through floating-point overflow validation because JSON integers remain exact: the anchored production guard preserves the modeled boundary (backend/app/core/json_boundary.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.nonfinite-decimal-overflow-float-check",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "W158A model95 boundary for decimal or exponent tokens whose floating-point value overflows are rejected as non-finite JSON: the anchored production guard preserves the modeled boundary (backend/app/core/json_boundary.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.tree-float-nonfinite-rejected",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "W158A model95 boundary for parsed JSON-tree validation rejects every NaN or infinite floating-point value: the anchored production guard preserves the modeled boundary (backend/app/core/json_boundary.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.tree-cycles-keys-values-traversed",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "W158A model95 boundary for parsed JSON-tree validation traverses dictionary keys values and nested container types with cycle-safe identity tracking: the anchored production guard preserves the modeled boundary (backend/app/core/json_boundary.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.message-forbidden-categories-exact",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "W158A model95 boundary for message text forbids exactly the Unicode control format surrogate and line-or-paragraph separator categories: the anchored production guard preserves the modeled boundary (backend/app/core/text.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.message-whitespace-exact",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "W158A model95 boundary for message text permits exactly tab line feed and carriage return as whitespace exceptions: the anchored production guard preserves the modeled boundary (backend/app/core/text.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.message-joiners-and-whitespace-continue",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "W158A model95 boundary for meaningful joiners and the closed whitespace set bypass the forbidden-category rejection: the anchored production guard preserves the modeled boundary (backend/app/core/text.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.message-nonstring-rejected",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "W158A model95 boundary for the message-text predicate rejects every non-string input rather than coercing it: the anchored production guard preserves the modeled boundary (backend/app/core/text.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.message-forbidden-char-rejected",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "W158A model95 boundary for any character in a forbidden Unicode category rejects the whole message body: the anchored production guard preserves the modeled boundary (backend/app/core/text.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.message-clean-string-accepted",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "W158A model95 boundary for a string is accepted only after every character has passed the Unicode category scan: the anchored production guard preserves the modeled boundary (backend/app/core/text.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.xmtp-group-id-shape-exact",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "W158A model95 boundary for XMTP group identifiers use the exact ASCII alphanumeric first character and bounded punctuation alphabet: the anchored production guard preserves the modeled boundary (backend/app/core/text.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.xmtp-group-id-invalid-raises",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "W158A model95 boundary for invalid XMTP group identifiers raise before the validated value is returned: the anchored production guard preserves the modeled boundary (backend/app/core/text.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.save-xmtp-before-content-write",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "W158A model95 boundary for chat persistence rejects an XMTP room before content validation idempotency work or message insertion: the anchored production guard preserves the modeled boundary (backend/app/chat/service.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.save-content-clean-before-idempotency",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "W158A model95 boundary for chat persistence applies the Unicode control-text predicate before any idempotency lookup or write: the anchored production guard preserves the modeled boundary (backend/app/chat/service.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.invalid-content-value-error-exact",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "W158A model95 boundary for unclean chat content fails as the exact invalid-message ValueError rather than reaching PostgreSQL or fanout: the anchored production guard preserves the modeled boundary (backend/app/chat/service.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.client-key-regex-exact",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "W158A model95 boundary for chat idempotency keys must exactly match the one-to-one-hundred-twenty-eight-character safe ASCII alphabet: the anchored production guard preserves the modeled boundary (backend/app/chat/service.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.postgres-lock-when-keyed-write",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "W158A model95 boundary for a PostgreSQL keyed chat write takes the room row lock unless the caller already holds it: the anchored production guard preserves the modeled boundary (backend/app/chat/service.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.sqlite-family-lock-touch-seq",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "W158A model95 boundary for non-PostgreSQL keyed chat writes perform the no-op room-row update used as the serialization fallback before replay lookup: the anchored production guard preserves the modeled boundary (backend/app/chat/service.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.replay-exact-content-type-parent-sender",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "W158A model95 boundary for an idempotency replay must match content type parent and sender type exactly or it conflicts: the anchored production guard preserves the modeled boundary (backend/app/chat/service.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.replay-marks-and-commits-previous",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "W158A model95 boundary for an exact idempotency replay marks the prior row replayed commits that marker and returns the prior message without a duplicate insert: the anchored production guard preserves the modeled boundary (backend/app/chat/service.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.frame-byte-ceiling-65536",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W158A model95 boundary for raw WebSocket frames are capped at exactly sixty-five thousand five hundred thirty-six bytes: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.frame-depth-ceiling-32",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W158A model95 boundary for WebSocket JSON frames use the exact thirty-two-level lexical depth ceiling: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.frame-rate-10-burst-240",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W158A model95 boundary for WebSocket frame admission is rate limited to ten frames per second with a two-hundred-forty-frame burst: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.raw-disconnect-before-parse",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W158A model95 boundary for a raw WebSocket disconnect frame exits before body sizing or JSON parsing: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.body-size-utf8-or-bytes",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W158A model95 boundary for WebSocket frame size is measured in UTF-8 bytes for text and exact byte length for binary input: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.unicode-size-error-invalid-frame",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W158A model95 boundary for a Unicode encoding failure while sizing a raw frame is collapsed to invalid_frame: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.small-invalid-json-before-parse-rejected",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W158A model95 boundary for an in-size-limit WebSocket frame with excessive depth forbidden Unicode escapes or a non-finite number is rejected before JSON parsing: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.oversized-frame-too-large",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W158A model95 boundary for an oversized WebSocket frame receives the distinct frame_too_large rejection: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.parse-errors-invalid-frame",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W158A model95 boundary for JSON parse and decode failures after the lexical gates are collapsed to invalid_frame: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.inbound-content-type-nul-rejected",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W158A model95 boundary for a non-string or NUL-bearing WebSocket message body is rejected before trimming validation storage or broadcast: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.stripped-content-cleaned-before-empty-check",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W158A model95 boundary for WebSocket chat strips outer whitespace then applies the Unicode control-text predicate before the empty-content check: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.control-content-invalid-before-write",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W158A model95 boundary for Unicode control-contaminated WebSocket chat content receives invalid_content and never reaches persistence: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.xmtp-none-body-not-on-hub",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W158A model95 boundary for when the persistence boundary refuses an encrypted-room body the socket returns body_not_on_hub and does not broadcast it: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.broadcast-only-after-persisted-message",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W158A model95 boundary for ordinary WebSocket chat is broadcast only after the guarded persistence call returns a concrete message object: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.a2a-send-text-sanitized-then-cleaned",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "W158A model95 boundary for A2A message parts are joined and sanitized before the Unicode control-text predicate runs: the anchored production guard preserves the modeled boundary (backend/app/a2a/http_protocol.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.a2a-control-text-400-before-storage",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "W158A model95 boundary for A2A control-contaminated message text fails with HTTP 400 before task or chat storage: the anchored production guard preserves the modeled boundary (backend/app/a2a/http_protocol.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.a2a-metadata-key-nonstring-invalid",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "W158A model95 boundary for A2A client-message metadata must be a nonempty exact string or the request is rejected: the anchored production guard preserves the modeled boundary (backend/app/a2a/http_protocol.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.a2a-standard-id-padding-rejected",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "W158A model95 boundary for an A2A protocol message id with leading or trailing whitespace is rejected rather than canonicalized: the anchored production guard preserves the modeled boundary (backend/app/a2a/http_protocol.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.a2a-idempotency-alphabet-exact",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "W158A model95 boundary for A2A idempotency keys use a full-match exact safe ASCII alphabet of one through one hundred twenty-eight characters: the anchored production guard preserves the modeled boundary (backend/app/a2a/http_protocol.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.a2a-guard-body-ceiling-65536",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "W158A model95 boundary for the guarded A2A HTTP endpoint rejects streaming bodies above sixty-five thousand five hundred thirty-six bytes: the anchored production guard preserves the modeled boundary (backend/app/a2a/http_protocol.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.a2a-guard-nonfinite-before-depth",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "W158A model95 boundary for the guarded A2A endpoint checks non-finite numbers before lexical depth: the anchored production guard preserves the modeled boundary (backend/app/a2a/http_protocol.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.a2a-guard-depth-before-unicode",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "W158A model95 boundary for the guarded A2A endpoint checks lexical depth before forbidden Unicode escapes: the anchored production guard preserves the modeled boundary (backend/app/a2a/http_protocol.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.a2a-guard-unicode-before-parse",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "W158A model95 boundary for the guarded A2A endpoint rejects forbidden Unicode escapes before materializing JSON: the anchored production guard preserves the modeled boundary (backend/app/a2a/http_protocol.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.a2a-guard-parse-errors-jsonparse",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "W158A model95 boundary for guarded A2A JSON parse value decode and recursion failures collapse to the protocol JSONParseError: the anchored production guard preserves the modeled boundary (backend/app/a2a/http_protocol.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.dialogue-body-ceiling-65536-depth32",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/a2a/server.py",
+      "meaning": "W158A model95 boundary for dialogue JSON-RPC bodies are incrementally capped at sixty-five thousand five hundred thirty-six bytes with a thirty-two-level depth ceiling: the anchored production guard preserves the modeled boundary (backend/app/a2a/server.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.dialogue-nonfinite-before-depth",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/a2a/server.py",
+      "meaning": "W158A model95 boundary for dialogue JSON-RPC checks non-finite numbers before lexical depth: the anchored production guard preserves the modeled boundary (backend/app/a2a/server.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.dialogue-depth-before-unicode",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/a2a/server.py",
+      "meaning": "W158A model95 boundary for dialogue JSON-RPC checks lexical depth before forbidden Unicode escapes: the anchored production guard preserves the modeled boundary (backend/app/a2a/server.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.dialogue-parse-pydantic-validation-order",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/a2a/server.py",
+      "meaning": "W158A model95 boundary for dialogue JSON-RPC parses bounded bytes first and then validates the exact request model with malformed input mapped to protocol errors: the anchored production guard preserves the modeled boundary (backend/app/a2a/server.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.middleware-declared-content-length-cap-early",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "W158A model95 boundary for the HTTP JSON middleware rejects an over-limit declared content length before buffering the body: the anchored production guard preserves the modeled boundary (backend/app/main.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.middleware-buffered-body-cap-413",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "W158A model95 boundary for the HTTP JSON middleware accumulates exact chunk lengths and stops with a too-large result once the one MiB cap is crossed: the anchored production guard preserves the modeled boundary (backend/app/main.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.middleware-depth-before-unicode",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "W158A model95 boundary for the HTTP JSON middleware checks lexical depth before forbidden Unicode escapes: the anchored production guard preserves the modeled boundary (backend/app/main.py)",
+      "found": true
+    },
+    {
+      "id": "m95.chat.middleware-nonfinite-after-nul-before-replay",
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "W158A model95 boundary for the HTTP JSON middleware preserves NUL precedence then rejects non-finite JSON before replaying the buffered request downstream: the anchored production guard preserves the modeled boundary (backend/app/main.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.google-issuers-exact",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W158A model95 boundary for Google identity verification accepts exactly the two issuer spellings accounts.google.com with and without the HTTPS scheme: the anchored production guard preserves the modeled boundary (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.jwks-cache-ttl-6h",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W158A model95 boundary for the Google JWKS cache lifetime is exactly six hours: the anchored production guard preserves the modeled boundary (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.jwks-forced-refresh-cooldown-60",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W158A model95 boundary for forced Google JWKS refreshes are cooled down for exactly sixty seconds: the anchored production guard preserves the modeled boundary (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.jwks-bytes-256k-keys64",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W158A model95 boundary for the Google trust-anchor document is bounded to two hundred fifty-six KiB and sixty-four keys: the anchored production guard preserves the modeled boundary (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.claim-categories-exact",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W158A model95 boundary for Google machine claims forbid exactly the Unicode control format surrogate and line-or-paragraph separator categories: the anchored production guard preserves the modeled boundary (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.picture-forbidden-chars-exact",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W158A model95 boundary for Google picture URLs forbid quotes angle brackets backslash and backtick characters: the anchored production guard preserves the modeled boundary (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.claim-text-no-whitespace-or-forbidden",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W158A model95 boundary for clean Google claims contain no whitespace or forbidden Unicode category characters: the anchored production guard preserves the modeled boundary (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.machine-claim-exact-no-strip",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W158A model95 boundary for a Google machine claim must already be nonempty bounded exact text and is never stripped into equality: the anchored production guard preserves the modeled boundary (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.transport-credential-exact-no-strip",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W158A model95 boundary for a Google credential must already be nonempty bounded exact transport text and padding is rejected rather than trimmed: the anchored production guard preserves the modeled boundary (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.jwks-client-timeout-proxy-no-trustenv",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W158A model95 boundary for Google JWKS retrieval uses a five-second timeout explicit proxy selection and disables environment trust: the anchored production guard preserves the modeled boundary (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.jwks-fetch-and-http-errors-503",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W158A model95 boundary for Google JWKS network and non-200 failures collapse to a safe 503 without leaking transport details: the anchored production guard preserves the modeled boundary (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.jwks-declared-and-body-caps",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W158A model95 boundary for real Google JWKS responses enforce both declared and actual byte ceilings before JSON materialization: the anchored production guard preserves the modeled boundary (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.jwks-test-double-estimated-cap",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W158A model95 boundary for non-httpx JWKS test doubles are accepted only after their serialized JSON payload is size-estimated under the same ceiling: the anchored production guard preserves the modeled boundary (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.jwks-keys-list-max64-nonempty-kid",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W158A model95 boundary for the Google JWKS payload must be an object with a bounded key list and only nonempty string key ids are cached: the anchored production guard preserves the modeled boundary (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.jwks-cache-url-keys-expiry",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W158A model95 boundary for successful Google JWKS retrieval writes the cached URL key map and expiry from the same fetched document: the anchored production guard preserves the modeled boundary (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.jwks-cache-mismatch-expiry-refetch",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W158A model95 boundary for a Google JWKS cache URL mismatch malformed cache or expired entry forces a fetch before key lookup: the anchored production guard preserves the modeled boundary (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.jwks-kid-hit-before-forced-refresh",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W158A model95 boundary for a cached Google key id hit returns before any forced refresh work: the anchored production guard preserves the modeled boundary (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.forced-refresh-once-per-cooldown",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W158A model95 boundary for an unknown Google key id causes at most one forced JWKS refresh inside the cooldown window: the anchored production guard preserves the modeled boundary (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.unknown-kid-401",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W158A model95 boundary for a Google token signed by an unrecognized key id fails authentication with 401: the anchored production guard preserves the modeled boundary (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.client-id-required-first",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W158A model95 boundary for Google token verification fails closed as unconfigured before credential validation when no client id exists: the anchored production guard preserves the modeled boundary (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.credential-exact-8192-no-strip",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W158A model95 boundary for the Google credential is bounded to eight thousand one hundred ninety-two exact characters and the untrimmed token is verified: the anchored production guard preserves the modeled boundary (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.alg-rs256-kid-required",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W158A model95 boundary for Google verification requires the exact RS256 algorithm and a nonempty string key id: the anchored production guard preserves the modeled boundary (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.jwt-verify-audience-issuer-leeway-required",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W158A model95 boundary for Google ID token verification binds the configured audience exact issuer set thirty-second leeway and required expiry subject audience issuer claims: the anchored production guard preserves the modeled boundary (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.jwt-errors-collapsed-401",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W158A model95 boundary for expired or invalid Google tokens collapse to authentication failure without accepting the claims: the anchored production guard preserves the modeled boundary (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.subject-exact-255-no-strip",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W158A model95 boundary for the verified Google subject must be nonempty exact untrimmed machine text within two hundred fifty-five characters: the anchored production guard preserves the modeled boundary (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.subject-clean-no-space-control",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W158A model95 boundary for a Google subject containing whitespace control format surrogate or separator characters is refused outright: the anchored production guard preserves the modeled boundary (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.email-verified-true-normalized",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W158A model95 boundary for Google login requires a literally true verified-email claim and then normalizes the email through the exact email validator: the anchored production guard preserves the modeled boundary (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.display-name-picture-safe-bounds",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "W158A model95 boundary for Google display names are visibility-normalized and capped while pictures are optional HTTPS bounded clean URLs: the anchored production guard preserves the modeled boundary (backend/app/auth/google_oauth.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.google-credential-wire-10-8192",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W158A model95 boundary for the Google login wire schema bounds credentials to ten through eight thousand one hundred ninety-two characters: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.google-rate-limit-before-verify",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W158A model95 boundary for Google login reserves rate-limit capacity before verifying the credential: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.google-unconfigured-503-before-verify",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W158A model95 boundary for an unconfigured Google client id returns 503 before token verification: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.google-link-query-exact-provider-subject",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W158A model95 boundary for Google account lookup matches the exact provider and verified subject with no normalization or wildcarding: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.google-linked-user-human-active",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W158A model95 boundary for an existing Google link may log in only a present active human user: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.google-existing-email-type-active-verified",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W158A model95 boundary for automatic Google binding to an email-matched local account requires a human active locally verified account: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.google-no-second-provider-binding",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W158A model95 boundary for a local account that already has a Google binding cannot be bound to another Google subject: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.google-binding-row-exact-subject-email",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W158A model95 boundary for the Google binding row stores the exact verified subject and provider email for the target local user: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.google-new-user-human-verified-passwordless",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W158A model95 boundary for a first-time Google login creates a human email-verified passwordless local user: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.google-flush-user-before-link",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W158A model95 boundary for a first-time Google user is flushed to allocate its id before the OAuth link row is written: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.google-concurrent-winner-exact-subject",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W158A model95 boundary for after a concurrent creation conflict the winner path re-queries the exact Google subject rather than trusting local state: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.google-success-releases-reservation",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "W158A model95 boundary for a successful linked Google login commits first then releases the rate-limit reservation before returning the auth response: the anchored production guard preserves the modeled boundary (backend/app/auth/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.agent-register-schema-list-caps",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/agent/routes.py",
+      "meaning": "W158A model95 boundary for agent registration accepts at most thirty-two capability strings and thirty-two skill objects: the anchored production guard preserves the modeled boundary (backend/app/agent/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.agent-capability-entry-1-128",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/agent/routes.py",
+      "meaning": "W158A model95 boundary for each agent capability entry must contain one through one hundred twenty-eight characters: the anchored production guard preserves the modeled boundary (backend/app/agent/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.agent-skill-validator-delegates-service",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/agent/routes.py",
+      "meaning": "W158A model95 boundary for the agent route delegates skill validation to the service predicate rather than relying on transport parsing alone: the anchored production guard preserves the modeled boundary (backend/app/agent/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.agent-skill-json-finite-compact-1024",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/agent/routes.py",
+      "meaning": "W158A model95 boundary for agent skill metadata must serialize as finite compact JSON whose UTF-8 form is at most one thousand twenty-four bytes: the anchored production guard preserves the modeled boundary (backend/app/agent/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.agent-route-default-local-url",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/agent/routes.py",
+      "meaning": "W158A model95 boundary for an omitted agent URL defaults exactly to the authenticated local marker for the validated name: the anchored production guard preserves the modeled boundary (backend/app/agent/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.agent-route-preauthorized-once",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/agent/routes.py",
+      "meaning": "W158A model95 boundary for the agent REST route performs locked identity authorization before passing the explicit preauthorized marker into registration: the anchored production guard preserves the modeled boundary (backend/app/agent/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.registration-url-local-or-policy-safe-error",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/agent/service.py",
+      "meaning": "W158A model95 boundary for agent registration accepts only the exact local marker or a policy-validated URL and reflects no URL or exception detail on rejection: the anchored production guard preserves the modeled boundary (backend/app/agent/service.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.skill-nonfinite-rejected-before-serialization",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/agent/service.py",
+      "meaning": "W158A model95 boundary for agent skill entries are rejected before serialization when any nested number is non-finite: the anchored production guard preserves the modeled boundary (backend/app/agent/service.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.skill-unserializable-rejected-valueerror",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/agent/service.py",
+      "meaning": "W158A model95 boundary for unserializable or recursive agent skill entries collapse to a validation error before database insertion: the anchored production guard preserves the modeled boundary (backend/app/agent/service.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.register-revalidates-skills-before-select",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/agent/service.py",
+      "meaning": "W158A model95 boundary for the agent service validates supplied skill metadata before querying or writing the registry row: the anchored production guard preserves the modeled boundary (backend/app/agent/service.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.agent-authorize-postgres-rowlock-populate",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/agent/service.py",
+      "meaning": "W158A model95 boundary for agent registration authorization re-reads the exact user under a PostgreSQL row lock with fresh state: the anchored production guard preserves the modeled boundary (backend/app/agent/service.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.agent-name-comparison-exact-and-unique",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/agent/service.py",
+      "meaning": "W158A model95 boundary for the claimed agent name must compare exactly to the authenticated username and resolve to one unambiguous account row: the anchored production guard preserves the modeled boundary (backend/app/agent/service.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.discovered-card-nonobject-skills-empty",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/a2a/discovery.py",
+      "meaning": "W158A model95 boundary for a probed agent card that is not an object or whose skills field is not a list stores no skills: the anchored production guard preserves the modeled boundary (backend/app/a2a/discovery.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.discovered-nonfinite-skills-empty",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/a2a/discovery.py",
+      "meaning": "W158A model95 boundary for a probed agent card containing any non-finite nested skill number stores an empty skills list rather than failing the database write: the anchored production guard preserves the modeled boundary (backend/app/a2a/discovery.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.discovery-probe-paths-order",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/a2a/discovery.py",
+      "meaning": "W158A model95 boundary for agent discovery probes the well-known card path first and the A2A-prefixed fallback second: the anchored production guard preserves the modeled boundary (backend/app/a2a/discovery.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.discovery-upsert-exact-name-url",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/a2a/discovery.py",
+      "meaning": "W158A model95 boundary for agent discovery updates only the registry row whose name and card URL both match exactly: the anchored production guard preserves the modeled boundary (backend/app/a2a/discovery.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.discovery-old-name-urls-deactivated",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/a2a/discovery.py",
+      "meaning": "W158A model95 boundary for registering a new URL for a discovered agent deactivates older active rows for the same exact name: the anchored production guard preserves the modeled boundary (backend/app/a2a/discovery.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.room-storage-id-shape",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W158A model95 boundary for room storage path identifiers use the exact bounded ASCII alphanumeric dot underscore hyphen shape: the anchored production guard preserves the modeled boundary (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.hub-access-role-before-transport",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W158A model95 boundary for file list and download authorization evaluates room role before the encrypted-transport gate using the merged access row: the anchored production guard preserves the modeled boundary (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.list-files-page-limit-plus-one-hasmore",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W158A model95 boundary for file listing uses bounded pagination fetches limit plus one and exposes has_more without returning the extra row: the anchored production guard preserves the modeled boundary (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.upload-member-role-before-transport",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W158A model95 boundary for file upload requires member permission before applying the encrypted-room transport rejection: the anchored production guard preserves the modeled boundary (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.filename-sanitized-and-bounded",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W158A model95 boundary for upload filenames are restricted to the safe alphabet and must be nonempty non-hidden and at most one hundred twenty-eight UTF-8 bytes: the anchored production guard preserves the modeled boundary (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.upload-temp-write-bounded-recheck",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W158A model95 boundary for file bytes are written to the bounded temporary object before membership and transport are rechecked: the anchored production guard preserves the modeled boundary (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.upload-commit-failure-unlinks-temp",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W158A model95 boundary for a database failure while creating the file row rolls back and deletes the temporary upload object: the anchored production guard preserves the modeled boundary (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.download-room-pin-and-symlink-canonical",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "W158A model95 boundary for file download pins the row to the requested room and serves only a canonical non-symlink file directly inside the room directory: the anchored production guard preserves the modeled boundary (backend/app/files/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.room-access-single-outerjoin-user-scoped",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "W158A model95 boundary for the merged permission boundary loads the requested room and exactly the current user permission in one outer join: the anchored production guard preserves the modeled boundary (backend/app/permissions/service.py)",
+      "found": true
+    },
+    {
+      "id": "m95.auth.permission-role-hierarchy-and-transient-room",
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "W158A model95 boundary for permission enforcement uses the exact viewer member owner hierarchy denies inactive or unknown rows and keeps the already loaded room transiently attached: the anchored production guard preserves the modeled boundary (backend/app/permissions/service.py)",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -85811,6 +86770,1239 @@
       "status": "proved",
       "states_explored": 124,
       "transitions_explored": 62,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for the shared lexical JSON depth ceiling is exactly thirty-two: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for the shared HTTP JSON body ceiling is exactly one MiB: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for depth scanning normalizes text and byte inputs to bytes before inspection without parsing JSON: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for the depth scanner carries explicit in-string and escape state while scanning every byte: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for array and object open bytes increment depth and reject immediately above the configured ceiling: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for array and object close bytes decrease depth without letting malformed input drive it negative: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for forbidden Unicode escape scanning byte-normalizes input and lowercases it so hexadecimal escapes are case insensitive: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for only Unicode escape tokens preceded by an even number of backslashes are treated as real JSON escapes: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for an escaped NUL code point is rejected before JSON parsing: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for a high surrogate immediately paired with an adjacent low surrogate is consumed as one valid scalar: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for a high surrogate without an adjacent valid low surrogate is rejected: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for an unpaired low surrogate escape is rejected: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for the Python-only nondecimal constants NaN Infinity and negative Infinity have an exact byte-token pattern: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for decimal and exponent JSON numbers are recognized with the strict JSON number grammar: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for nonfinite-number scanning drops bytes inside JSON strings while retaining only outside-string bytes: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for the outside-string scanner tracks backslash escapes so escaped quotes do not end a string early: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for nonfinite JSON text validation byte-normalizes input and scans only outside-string content before parsing: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for Python-only NaN and Infinity tokens outside strings reject the JSON body: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for pure integer tokens are not sent through floating-point overflow validation because JSON integers remain exact: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for decimal or exponent tokens whose floating-point value overflows are rejected as non-finite JSON: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for parsed JSON-tree validation rejects every NaN or infinite floating-point value: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for parsed JSON-tree validation traverses dictionary keys values and nested container types with cycle-safe identity tracking: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for message text forbids exactly the Unicode control format surrogate and line-or-paragraph separator categories: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for message text permits exactly tab line feed and carriage return as whitespace exceptions: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for meaningful joiners and the closed whitespace set bypass the forbidden-category rejection: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for the message-text predicate rejects every non-string input rather than coercing it: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for any character in a forbidden Unicode category rejects the whole message body: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for a string is accepted only after every character has passed the Unicode category scan: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for XMTP group identifiers use the exact ASCII alphanumeric first character and bounded punctuation alphabet: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for invalid XMTP group identifiers raise before the validated value is returned: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for chat persistence rejects an XMTP room before content validation idempotency work or message insertion: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for chat persistence applies the Unicode control-text predicate before any idempotency lookup or write: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for unclean chat content fails as the exact invalid-message ValueError rather than reaching PostgreSQL or fanout: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for chat idempotency keys must exactly match the one-to-one-hundred-twenty-eight-character safe ASCII alphabet: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for a PostgreSQL keyed chat write takes the room row lock unless the caller already holds it: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for non-PostgreSQL keyed chat writes perform the no-op room-row update used as the serialization fallback before replay lookup: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for an idempotency replay must match content type parent and sender type exactly or it conflicts: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for an exact idempotency replay marks the prior row replayed commits that marker and returns the prior message without a duplicate insert: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for raw WebSocket frames are capped at exactly sixty-five thousand five hundred thirty-six bytes: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for WebSocket JSON frames use the exact thirty-two-level lexical depth ceiling: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for WebSocket frame admission is rate limited to ten frames per second with a two-hundred-forty-frame burst: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for a raw WebSocket disconnect frame exits before body sizing or JSON parsing: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for WebSocket frame size is measured in UTF-8 bytes for text and exact byte length for binary input: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for a Unicode encoding failure while sizing a raw frame is collapsed to invalid_frame: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for an in-size-limit WebSocket frame with excessive depth forbidden Unicode escapes or a non-finite number is rejected before JSON parsing: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for an oversized WebSocket frame receives the distinct frame_too_large rejection: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for JSON parse and decode failures after the lexical gates are collapsed to invalid_frame: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for a non-string or NUL-bearing WebSocket message body is rejected before trimming validation storage or broadcast: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for WebSocket chat strips outer whitespace then applies the Unicode control-text predicate before the empty-content check: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for Unicode control-contaminated WebSocket chat content receives invalid_content and never reaches persistence: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for when the persistence boundary refuses an encrypted-room body the socket returns body_not_on_hub and does not broadcast it: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for ordinary WebSocket chat is broadcast only after the guarded persistence call returns a concrete message object: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for A2A message parts are joined and sanitized before the Unicode control-text predicate runs: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for A2A control-contaminated message text fails with HTTP 400 before task or chat storage: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for A2A client-message metadata must be a nonempty exact string or the request is rejected: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for an A2A protocol message id with leading or trailing whitespace is rejected rather than canonicalized: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for A2A idempotency keys use a full-match exact safe ASCII alphabet of one through one hundred twenty-eight characters: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for the guarded A2A HTTP endpoint rejects streaming bodies above sixty-five thousand five hundred thirty-six bytes: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for the guarded A2A endpoint checks non-finite numbers before lexical depth: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for the guarded A2A endpoint checks lexical depth before forbidden Unicode escapes: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for the guarded A2A endpoint rejects forbidden Unicode escapes before materializing JSON: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for guarded A2A JSON parse value decode and recursion failures collapse to the protocol JSONParseError: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for dialogue JSON-RPC bodies are incrementally capped at sixty-five thousand five hundred thirty-six bytes with a thirty-two-level depth ceiling: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for dialogue JSON-RPC checks non-finite numbers before lexical depth: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for dialogue JSON-RPC checks lexical depth before forbidden Unicode escapes: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for dialogue JSON-RPC parses bounded bytes first and then validates the exact request model with malformed input mapped to protocol errors: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for the HTTP JSON middleware rejects an over-limit declared content length before buffering the body: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for the HTTP JSON middleware accumulates exact chunk lengths and stops with a too-large result once the one MiB cap is crossed: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for the HTTP JSON middleware checks lexical depth before forbidden Unicode escapes: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-chat-ws-json-boundary",
+      "invariant": "W158A model95 boundary for the HTTP JSON middleware preserves NUL precedence then rejects non-finite JSON before replaying the buffered request downstream: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for Google identity verification accepts exactly the two issuer spellings accounts.google.com with and without the HTTPS scheme: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for the Google JWKS cache lifetime is exactly six hours: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for forced Google JWKS refreshes are cooled down for exactly sixty seconds: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for the Google trust-anchor document is bounded to two hundred fifty-six KiB and sixty-four keys: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for Google machine claims forbid exactly the Unicode control format surrogate and line-or-paragraph separator categories: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for Google picture URLs forbid quotes angle brackets backslash and backtick characters: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for clean Google claims contain no whitespace or forbidden Unicode category characters: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for a Google machine claim must already be nonempty bounded exact text and is never stripped into equality: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for a Google credential must already be nonempty bounded exact transport text and padding is rejected rather than trimmed: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for Google JWKS retrieval uses a five-second timeout explicit proxy selection and disables environment trust: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for Google JWKS network and non-200 failures collapse to a safe 503 without leaking transport details: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for real Google JWKS responses enforce both declared and actual byte ceilings before JSON materialization: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for non-httpx JWKS test doubles are accepted only after their serialized JSON payload is size-estimated under the same ceiling: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for the Google JWKS payload must be an object with a bounded key list and only nonempty string key ids are cached: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for successful Google JWKS retrieval writes the cached URL key map and expiry from the same fetched document: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for a Google JWKS cache URL mismatch malformed cache or expired entry forces a fetch before key lookup: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for a cached Google key id hit returns before any forced refresh work: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for an unknown Google key id causes at most one forced JWKS refresh inside the cooldown window: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for a Google token signed by an unrecognized key id fails authentication with 401: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for Google token verification fails closed as unconfigured before credential validation when no client id exists: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for the Google credential is bounded to eight thousand one hundred ninety-two exact characters and the untrimmed token is verified: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for Google verification requires the exact RS256 algorithm and a nonempty string key id: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for Google ID token verification binds the configured audience exact issuer set thirty-second leeway and required expiry subject audience issuer claims: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for expired or invalid Google tokens collapse to authentication failure without accepting the claims: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for the verified Google subject must be nonempty exact untrimmed machine text within two hundred fifty-five characters: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for a Google subject containing whitespace control format surrogate or separator characters is refused outright: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for Google login requires a literally true verified-email claim and then normalizes the email through the exact email validator: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for Google display names are visibility-normalized and capped while pictures are optional HTTPS bounded clean URLs: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for the Google login wire schema bounds credentials to ten through eight thousand one hundred ninety-two characters: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for Google login reserves rate-limit capacity before verifying the credential: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for an unconfigured Google client id returns 503 before token verification: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for Google account lookup matches the exact provider and verified subject with no normalization or wildcarding: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for an existing Google link may log in only a present active human user: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for automatic Google binding to an email-matched local account requires a human active locally verified account: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for a local account that already has a Google binding cannot be bound to another Google subject: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for the Google binding row stores the exact verified subject and provider email for the target local user: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for a first-time Google login creates a human email-verified passwordless local user: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for a first-time Google user is flushed to allocate its id before the OAuth link row is written: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for after a concurrent creation conflict the winner path re-queries the exact Google subject rather than trusting local state: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for a successful linked Google login commits first then releases the rate-limit reservation before returning the auth response: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for agent registration accepts at most thirty-two capability strings and thirty-two skill objects: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for each agent capability entry must contain one through one hundred twenty-eight characters: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for the agent route delegates skill validation to the service predicate rather than relying on transport parsing alone: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for agent skill metadata must serialize as finite compact JSON whose UTF-8 form is at most one thousand twenty-four bytes: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for an omitted agent URL defaults exactly to the authenticated local marker for the validated name: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for the agent REST route performs locked identity authorization before passing the explicit preauthorized marker into registration: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for agent registration accepts only the exact local marker or a policy-validated URL and reflects no URL or exception detail on rejection: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for agent skill entries are rejected before serialization when any nested number is non-finite: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for unserializable or recursive agent skill entries collapse to a validation error before database insertion: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for the agent service validates supplied skill metadata before querying or writing the registry row: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for agent registration authorization re-reads the exact user under a PostgreSQL row lock with fresh state: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for the claimed agent name must compare exactly to the authenticated username and resolve to one unambiguous account row: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for a probed agent card that is not an object or whose skills field is not a list stores no skills: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for a probed agent card containing any non-finite nested skill number stores an empty skills list rather than failing the database write: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for agent discovery probes the well-known card path first and the A2A-prefixed fallback second: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for agent discovery updates only the registry row whose name and card URL both match exactly: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for registering a new URL for a discovered agent deactivates older active rows for the same exact name: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for room storage path identifiers use the exact bounded ASCII alphanumeric dot underscore hyphen shape: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for file list and download authorization evaluates room role before the encrypted-transport gate using the merged access row: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for file listing uses bounded pagination fetches limit plus one and exposes has_more without returning the extra row: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for file upload requires member permission before applying the encrypted-room transport rejection: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for upload filenames are restricted to the safe alphabet and must be nonempty non-hidden and at most one hundred twenty-eight UTF-8 bytes: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for file bytes are written to the bounded temporary object before membership and transport are rechecked: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for a database failure while creating the file row rolls back and deletes the temporary upload object: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for file download pins the row to the requested room and serves only a canonical non-symlink file directly inside the room directory: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for the merged permission boundary loads the requested room and exactly the current user permission in one outer join: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave158a-backend153b-auth-agent-files-boundary",
+      "invariant": "W158A model95 boundary for permission enforcement uses the exact viewer member owner hierarchy denies inactive or unknown rows and keeps the already loaded room transiently attached: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 134,
+      "transitions_explored": 67,
       "max_depth": 1,
       "expected": "proved"
     }
