@@ -43630,7 +43630,7 @@
       "id": "m99.member.console-security-headers-exact-single-or-ambiguous",
       "model": "wave162a-member159d-runtime-ingress-console-boundary",
       "path": "workers/xmtp-member/src/ownerConsole.ts",
-      "meaning": "W162A model99 boundary for host origin and owner headers are counted case-insensitively in raw header order and missing-or-duplicate security-critical multiplicity fails closed before routing: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/ownerConsole.ts)",
+      "meaning": "W162A model99 boundary for host origin and owner headers are counted case-insensitively in raw header order duplicate security-critical multiplicity fails closed before routing and a missing host cannot pass the later loopback or owner-notes host checks: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/ownerConsole.ts)",
       "found": true
     },
     {
@@ -43700,7 +43700,7 @@
       "id": "m99.member.console-activity-limit-time-actor-anchor-sanitized",
       "model": "wave162a-member159d-runtime-ingress-console-boundary",
       "path": "workers/xmtp-member/src/ownerConsole.ts",
-      "meaning": "W162A model99 boundary for activity queries require canonical bounded limit timestamps range and actor input then use only a verified checkpoint before returning sanitized ledger entries: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/ownerConsole.ts)",
+      "meaning": "W162A model99 boundary for activity queries require a bounded digit limit strict ordered timestamps and bounded clean actor input then use only a verified checkpoint before returning sanitized ledger entries: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/ownerConsole.ts)",
       "found": true
     },
     {
@@ -43763,7 +43763,7 @@
       "id": "m99.member.ownernotes-success-projection-null-default",
       "model": "wave162a-member159d-runtime-ingress-console-boundary",
       "path": "workers/xmtp-member/src/ownerNotesHttp.ts",
-      "meaning": "W162A model99 boundary for successful owner-notes responses project only self name turns seen action and block reason while defaulting a missing blocked reason representation to null: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/ownerNotesHttp.ts)",
+      "meaning": "W162A model99 boundary for successful owner-notes responses project only self name turns seen action and block reason while carrying block reason as null or bounded text: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/ownerNotesHttp.ts)",
       "found": true
     },
     {
@@ -43910,7 +43910,7 @@
       "id": "m99.member.roomconn-restore-singleflight-signal-active-reset",
       "model": "wave162a-member159d-runtime-ingress-console-boundary",
       "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
-      "meaning": "W162A model99 boundary for room history restore is single-flight checks the seat abort signal around sync operations records observed active rooms resets missing time and stops when the conversation is inactive: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/roomConnection.ts)",
+      "meaning": "W162A model99 boundary for room history restore is single-flight checks the seat abort signal around sync operations records observed active rooms resets missing time and marks terminal then returns when the conversation is inactive: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/roomConnection.ts)",
       "found": true
     },
     {
@@ -44001,7 +44001,7 @@
       "id": "m99.backend.knowledge-pagination-canonical-limit-offset-422",
       "model": "wave162a-backend160b-knowledge-repo-gateway-boundary",
       "path": "backend/app/knowledge/routes.py",
-      "meaning": "W162A model99 boundary for knowledge document listing requires canonical limit and offset query values together and rejects any noncanonical duplicate or lossy value with 422: the anchored production guard preserves the modeled boundary (backend/app/knowledge/routes.py)",
+      "meaning": "W162A model99 boundary for knowledge document listing accepts absent default pagination while any supplied limit or offset must be one canonical non-lossy spelling and duplicates or invalid values receive 422: the anchored production guard preserves the modeled boundary (backend/app/knowledge/routes.py)",
       "found": true
     },
     {
@@ -44148,7 +44148,7 @@
       "id": "m99.backend.files-room-storage-id-shape-before-path",
       "model": "wave162a-backend160b-knowledge-repo-gateway-boundary",
       "path": "backend/app/files/routes.py",
-      "meaning": "W162A model99 boundary for room file storage rejects any room id outside the thirty-six-character alphanumeric dot underscore dash shape before deriving an upload path: the anchored production guard preserves the modeled boundary (backend/app/files/routes.py)",
+      "meaning": "W162A model99 boundary for room file storage rejects any room id longer than thirty-six characters or outside the alphanumeric-first alphanumeric dot underscore dash shape before deriving an upload path: the anchored production guard preserves the modeled boundary (backend/app/files/routes.py)",
       "found": true
     },
     {
@@ -44211,7 +44211,7 @@
       "id": "m99.backend.files-record-commit-rollback-refresh-finalize-order",
       "model": "wave162a-backend160b-knowledge-repo-gateway-boundary",
       "path": "backend/app/files/routes.py",
-      "meaning": "W162A model99 boundary for file upload records server-controlled fields commits before finalizing bytes rolls back and removes the temporary file on commit failure refreshes only stale fields and finalizes after commit: the anchored production guard preserves the modeled boundary (backend/app/files/routes.py)",
+      "meaning": "W162A model99 boundary for file upload records server-controlled fields commits before finalizing bytes rolls back and removes the temporary file on commit failure refreshes the record only when expiration or server-generated fields require it and finalizes after commit: the anchored production guard preserves the modeled boundary (backend/app/files/routes.py)",
       "found": true
     },
     {
@@ -44274,7 +44274,7 @@
       "id": "m99.backend.database-readiness-timeout-revision-critical-users",
       "model": "wave162a-backend160b-knowledge-repo-gateway-boundary",
       "path": "backend/app/core/database.py",
-      "meaning": "W162A model99 boundary for database readiness bounds SELECT 1 at two seconds requires the exact expected alembic head and proves the critical users table before reporting ready: the anchored production guard preserves the modeled boundary (backend/app/core/database.py)",
+      "meaning": "W162A model99 boundary for database readiness bounds SELECT 1 at two seconds requires the exact expected alembic head and queries the critical users table before reporting ready: the anchored production guard preserves the modeled boundary (backend/app/core/database.py)",
       "found": true
     },
     {
@@ -44302,7 +44302,7 @@
       "id": "m99.backend.pairing-row-hash-salt-commit-install-quoted",
       "model": "wave162a-backend160b-knowledge-repo-gateway-boundary",
       "path": "backend/app/helper/service_pairing.py",
-      "meaning": "W162A model99 boundary for pairing issuance stores only hash and salt with expiry commits before returning the plaintext code once and shell-quotes the install code and hub origin: the anchored production guard preserves the modeled boundary (backend/app/helper/service_pairing.py)",
+      "meaning": "W162A model99 boundary for pairing issuance stores only hash and salt with expiry commits before exposing the plaintext code only in the issuance response and shell-quotes the install code and hub origin: the anchored production guard preserves the modeled boundary (backend/app/helper/service_pairing.py)",
       "found": true
     },
     {
@@ -95874,7 +95874,7 @@
     },
     {
       "model": "wave162a-member159d-runtime-ingress-console-boundary",
-      "invariant": "W162A model99 boundary for host origin and owner headers are counted case-insensitively in raw header order and missing-or-duplicate security-critical multiplicity fails closed before routing: the anchored production guard preserves the modeled boundary",
+      "invariant": "W162A model99 boundary for host origin and owner headers are counted case-insensitively in raw header order duplicate security-critical multiplicity fails closed before routing and a missing host cannot pass the later loopback or owner-notes host checks: the anchored production guard preserves the modeled boundary",
       "status": "proved",
       "states_explored": 140,
       "transitions_explored": 70,
@@ -95964,7 +95964,7 @@
     },
     {
       "model": "wave162a-member159d-runtime-ingress-console-boundary",
-      "invariant": "W162A model99 boundary for activity queries require canonical bounded limit timestamps range and actor input then use only a verified checkpoint before returning sanitized ledger entries: the anchored production guard preserves the modeled boundary",
+      "invariant": "W162A model99 boundary for activity queries require a bounded digit limit strict ordered timestamps and bounded clean actor input then use only a verified checkpoint before returning sanitized ledger entries: the anchored production guard preserves the modeled boundary",
       "status": "proved",
       "states_explored": 140,
       "transitions_explored": 70,
@@ -96045,7 +96045,7 @@
     },
     {
       "model": "wave162a-member159d-runtime-ingress-console-boundary",
-      "invariant": "W162A model99 boundary for successful owner-notes responses project only self name turns seen action and block reason while defaulting a missing blocked reason representation to null: the anchored production guard preserves the modeled boundary",
+      "invariant": "W162A model99 boundary for successful owner-notes responses project only self name turns seen action and block reason while carrying block reason as null or bounded text: the anchored production guard preserves the modeled boundary",
       "status": "proved",
       "states_explored": 140,
       "transitions_explored": 70,
@@ -96234,7 +96234,7 @@
     },
     {
       "model": "wave162a-member159d-runtime-ingress-console-boundary",
-      "invariant": "W162A model99 boundary for room history restore is single-flight checks the seat abort signal around sync operations records observed active rooms resets missing time and stops when the conversation is inactive: the anchored production guard preserves the modeled boundary",
+      "invariant": "W162A model99 boundary for room history restore is single-flight checks the seat abort signal around sync operations records observed active rooms resets missing time and marks terminal then returns when the conversation is inactive: the anchored production guard preserves the modeled boundary",
       "status": "proved",
       "states_explored": 140,
       "transitions_explored": 70,
@@ -96351,7 +96351,7 @@
     },
     {
       "model": "wave162a-backend160b-knowledge-repo-gateway-boundary",
-      "invariant": "W162A model99 boundary for knowledge document listing requires canonical limit and offset query values together and rejects any noncanonical duplicate or lossy value with 422: the anchored production guard preserves the modeled boundary",
+      "invariant": "W162A model99 boundary for knowledge document listing accepts absent default pagination while any supplied limit or offset must be one canonical non-lossy spelling and duplicates or invalid values receive 422: the anchored production guard preserves the modeled boundary",
       "status": "proved",
       "states_explored": 140,
       "transitions_explored": 70,
@@ -96540,7 +96540,7 @@
     },
     {
       "model": "wave162a-backend160b-knowledge-repo-gateway-boundary",
-      "invariant": "W162A model99 boundary for room file storage rejects any room id outside the thirty-six-character alphanumeric dot underscore dash shape before deriving an upload path: the anchored production guard preserves the modeled boundary",
+      "invariant": "W162A model99 boundary for room file storage rejects any room id longer than thirty-six characters or outside the alphanumeric-first alphanumeric dot underscore dash shape before deriving an upload path: the anchored production guard preserves the modeled boundary",
       "status": "proved",
       "states_explored": 140,
       "transitions_explored": 70,
@@ -96621,7 +96621,7 @@
     },
     {
       "model": "wave162a-backend160b-knowledge-repo-gateway-boundary",
-      "invariant": "W162A model99 boundary for file upload records server-controlled fields commits before finalizing bytes rolls back and removes the temporary file on commit failure refreshes only stale fields and finalizes after commit: the anchored production guard preserves the modeled boundary",
+      "invariant": "W162A model99 boundary for file upload records server-controlled fields commits before finalizing bytes rolls back and removes the temporary file on commit failure refreshes the record only when expiration or server-generated fields require it and finalizes after commit: the anchored production guard preserves the modeled boundary",
       "status": "proved",
       "states_explored": 140,
       "transitions_explored": 70,
@@ -96702,7 +96702,7 @@
     },
     {
       "model": "wave162a-backend160b-knowledge-repo-gateway-boundary",
-      "invariant": "W162A model99 boundary for database readiness bounds SELECT 1 at two seconds requires the exact expected alembic head and proves the critical users table before reporting ready: the anchored production guard preserves the modeled boundary",
+      "invariant": "W162A model99 boundary for database readiness bounds SELECT 1 at two seconds requires the exact expected alembic head and queries the critical users table before reporting ready: the anchored production guard preserves the modeled boundary",
       "status": "proved",
       "states_explored": 140,
       "transitions_explored": 70,
@@ -96738,7 +96738,7 @@
     },
     {
       "model": "wave162a-backend160b-knowledge-repo-gateway-boundary",
-      "invariant": "W162A model99 boundary for pairing issuance stores only hash and salt with expiry commits before returning the plaintext code once and shell-quotes the install code and hub origin: the anchored production guard preserves the modeled boundary",
+      "invariant": "W162A model99 boundary for pairing issuance stores only hash and salt with expiry commits before exposing the plaintext code only in the issuance response and shell-quotes the install code and hub origin: the anchored production guard preserves the modeled boundary",
       "status": "proved",
       "states_explored": 140,
       "transitions_explored": 70,
