@@ -586,7 +586,7 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
       const url = typeof b.url === "string" ? b.url.trim() : "";
       const secret = typeof b.secret === "string" ? b.secret.trim() : "";
       // Webhook 允许回环 http（本机自建的接入端），公网仍要求 https。
-      if (!isAllowedOpenAiBaseUrl(url)) {
+      if (!isAllowedHttpsOrLoopbackHttpUrl(url)) {
         throw new HelperHttpError(400, "url_must_be_https_or_loopback");
       }
       if (!secret) throw new HelperHttpError(400, "secret_required");
