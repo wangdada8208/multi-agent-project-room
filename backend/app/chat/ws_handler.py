@@ -24,7 +24,7 @@ from app.models.agent_task_delivery import AgentTaskDelivery
 from app.a2a.task_service import TaskService
 
 from fastapi import WebSocket, WebSocketDisconnect, Query
-from sqlalchemy import select, func
+from sqlalchemy import and_, select, func
 
 from app.core.database import async_session
 from app.core.json_boundary import (
@@ -532,15 +532,16 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
                             and room_id == "_agent_" + requested_slug
                         )
                     return result
-                rows = (await db.execute(
-                    select(User, Room)
+                permissions = (await db.execute(select(RoomPermission)
+                    .add_columns(User, Room)
                     .select_from(User)
                     .join(Room, Room.id == room_id)
+                    .outerjoin(RoomPermission, and_(RoomPermission.room_id == room_id, RoomPermission.user_id == User.id))
                     .where(User.id.in_(user_ids))
                     .execution_options(populate_existing=True)
                 )).all()
-                actors = {actor.id: actor for actor, _room_row in rows}
-                room = rows[0][1] if rows else None
+                actors = {actor.id: actor for permission, actor, _room in permissions}
+                room = permissions[0][2] if permissions else None
                 if not (room and room.is_active and room.transport == authenticated_transport):
                     return result
                 active_ws = {}
@@ -549,11 +550,7 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
                     if (actor and getattr(actor, "is_active", True)
                             and actor.user_type == claims.get("typ")):
                         active_ws[ws] = actor
-                permissions = (await db.execute(select(RoomPermission).where(
-                    RoomPermission.room_id == room_id,
-                    RoomPermission.user_id.in_([actor.id for actor in active_ws.values()] or [""]),
-                ))).scalars().all()
-                roles = {permission.user_id: permission.role for permission in permissions}
+                roles = {p.user_id: p.role for p, _actor, _room in permissions if p is not None}
                 for ws, actor in active_ws.items():
                     result[ws] = roles.get(actor.id) in {"viewer", "member", "owner"}
                 return result
