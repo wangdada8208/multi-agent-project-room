@@ -10,25 +10,67 @@
 .wb-rooms-page > :not(.pd-atmo) {
   position: relative;
   z-index: 1;
-  width: min(960px, 100%);
+  width: min(var(--lane-w), 100%);
   margin-inline: auto;
 }
 
+/* Wave 162C 方案 C：居中问候 + 大输入胶囊（点开即新建房间）。 */
 .wb-rooms-head {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 34px;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  margin-bottom: 40px;
+  padding-top: 40px;
+  text-align: center;
 }
 
 .wb-rooms-head__copy { min-width: 0; }
+.wb-home-ask {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  padding: 18px 14px 12px 22px;
+  border: 0;
+  border-radius: 28px;
+  background: var(--bg-surface);
+  box-shadow: inset 0 0 0 1px var(--border-1), var(--sh-pill);
+  color: var(--text-3);
+  font: inherit;
+  text-align: start;
+  cursor: text;
+  transition: box-shadow var(--dur-2) var(--ease-standard);
+}
+.wb-home-ask:hover { box-shadow: inset 0 0 0 1px var(--border-2), var(--sh-pill); }
+.wb-home-ask:focus-visible { outline: none; box-shadow: var(--focus-ring), var(--sh-pill); }
+.wb-home-ask__hint { font-size: var(--fs-lg); line-height: 24px; overflow-wrap: anywhere; }
+.wb-home-ask__bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.wb-home-ask__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px 0 11px;
+  border-radius: var(--r-full);
+  box-shadow: inset 0 0 0 1px var(--border-2);
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+}
+.wb-home-ask__send {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-full);
+  background: var(--key-bg);
+  color: var(--accent-fg);
+}
 .wb-rooms-head__date { color: var(--text-3); font-size: var(--fs-sm); line-height: var(--lh-sm); }
 .wb-rooms-head h1 {
-  margin: 8px 0 0;
-  font-size: var(--fs-h1);
+  margin: 6px 0 0;
+  font-size: 34px;
   font-weight: var(--fw-semibold);
-  line-height: var(--lh-h1);
+  line-height: 1.25;
   letter-spacing: var(--tracking-display);
   overflow-wrap: anywhere;
 }
@@ -245,7 +287,22 @@
 .wb-rooms-page .wb-rooms-skeleton__line--foot { display: none; }
 
 @media (min-width: 1024px) {
-  .wb-rooms-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wb-rooms-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  /* 两列房间卡：标题与最近一句在上，成员与时间在下，操作收在卡片底部右侧。 */
+  .wb-rooms-grid .wb-room-card { height: 100%; padding: 4px; border-radius: var(--r-xl); }
+  .wb-rooms-grid .wb-room-card__main { grid-template-columns: minmax(0, 1fr); height: 100%; align-content: space-between; }
+  .wb-rooms-grid .wb-room-card__row {
+    grid-template-columns: 8px minmax(0, 1fr) auto;
+    grid-template-areas: "dot copy copy" ". faces time";
+    row-gap: 12px;
+    padding: 14px 14px 6px 12px;
+  }
+  .wb-rooms-grid .wb-room-card__dot { grid-area: dot; align-self: start; margin-top: 8px; }
+  .wb-rooms-grid .wb-room-card__copy { grid-area: copy; min-width: 0; }
+  .wb-rooms-grid .wb-room-card__row > .ui-avatar-stack { grid-area: faces; justify-self: start; }
+  .wb-rooms-grid .wb-room-card__time { grid-area: time; }
+  .wb-rooms-grid .wb-room-card__title { font-size: var(--fs-body); font-weight: var(--fw-semibold); }
+  .wb-rooms-grid .wb-room-card__actions { justify-content: flex-end; padding: 0 4px 2px; }
 }
 
 @media (max-width: 767px) {

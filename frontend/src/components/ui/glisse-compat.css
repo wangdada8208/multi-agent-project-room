@@ -176,7 +176,7 @@
 
 .lg-progress-fill {
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--jade), var(--jade-glow));
+  background: var(--jade);
 }
 
 .ui-toast.ui-toast {
@@ -274,3 +274,10 @@
     height: 44px;
   }
 }
+
+/* Wave 162C 方案 C：按钮一律纯色，去掉玻璃折射贴图和高光，只保留细边。 */
+.ui-glisse-button.ui-button { background-image: none; }
+.ui-glisse-button.ui-button--primary:not(:focus-visible) { box-shadow: none; }
+.ui-glisse-button.ui-button::before,
+.ui-glisse-button.ui-button > .lg-drawn { display: none; }
+.lg-glass.lg-button { -webkit-backdrop-filter: none; backdrop-filter: none; }

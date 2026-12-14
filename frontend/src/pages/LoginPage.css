@@ -2,7 +2,7 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: var(--bg-window);
+  background: var(--bg-canvas);
   color: var(--text-1);
   font-family: var(--font-sans);
 }
@@ -652,3 +652,35 @@
     transform: translateY(-50%);
   }
 }
+
+/* ---- Wave 162C 方案 C：更安静的登录页 ----
+   标题收小；三张说明卡改成一行轻文字，不再叠卡片；登录卡纯白细边。 */
+@media (min-width: 641px) {
+  .wb-auth-intro h1 { font-size: 36px; line-height: 1.25; }
+  .wb-auth-intro__lead { margin-top: 12px; }
+  .wb-auth-intro__facts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 18px;
+    margin-top: 18px;
+  }
+  .wb-auth-intro__facts li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .wb-auth-intro__facts li::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: var(--r-full);
+    background: var(--jade);
+  }
+  .wb-auth-intro__facts strong { color: var(--text-2); font-weight: var(--fw-medium); }
+  .wb-auth-intro__facts span { display: none; }
+}
+.wb-auth-card { box-shadow: inset 0 0 0 1px var(--border-1), var(--sh-card); }

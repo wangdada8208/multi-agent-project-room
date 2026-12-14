@@ -1,7 +1,7 @@
 import { AppQueryProvider } from "../lib/appQueryClient";
 import { Check, Clock3, Hand, LoaderCircle } from "lucide-react";
 import { SegmentedControl } from "glisse";
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AppShell } from "../components/layout/AppShell";
 import { formatRelativeTime } from "../components/rooms/templateMeta";
@@ -29,7 +29,6 @@ import {
 } from "../lib/domain/pendingRequests";
 import "./ApprovalsPage.css";
 
-const AtmosphereWallpaper = lazy(() => import("../components/ui/AtmosphereWallpaper").then((m) => ({ default: m.AtmosphereWallpaper })));
 
 type ApprovalFilter = "all" | "human" | "agent";
 
@@ -649,7 +648,6 @@ function ApprovalsPageContent() {
   return (
     <AppShell>
       <div className="approvals-page">
-        <Suspense fallback={null}><AtmosphereWallpaper mode="quiet" seed="approvals" /></Suspense>
         <header className="approvals-head">
           <div>
             <h1>待你拍板</h1>

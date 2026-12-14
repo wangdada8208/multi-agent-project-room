@@ -1,9 +1,9 @@
 import { AppQueryProvider } from "../lib/appQueryClient";
 import "../components/ui/glisseCompat";
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronDown } from "lucide-react";
+import { ArrowUp, ChevronDown } from "lucide-react";
 import { PaperIcon } from "../components/ui/PaperIcon";
 import { AppShell } from "../components/layout/AppShell";
 import { HomeAttention, HomeTriagePulse } from "../components/home/HomeAttention";
@@ -91,7 +91,6 @@ import {
 import "../components/rooms/Rooms.css";
 import "./HomePage.css";
 
-const AtmosphereWallpaper = lazy(() => import("../components/ui/AtmosphereWallpaper").then((m) => ({ default: m.AtmosphereWallpaper })));
 
 type RoomFilter = "all" | "mine" | "pending" | "new" | "mentions";
 
@@ -1132,7 +1131,6 @@ function HomePageContent() {
     <AppShell>
       <WorkspaceMotion>
       <div className="wb-rooms-page">
-        <Suspense fallback={null}><AtmosphereWallpaper mode="quiet" seed="home" /></Suspense>
         <header className="wb-rooms-head">
           <div className="wb-rooms-head__copy">
             <time className="wb-rooms-head__date">{new Intl.DateTimeFormat("zh-CN", {
@@ -1144,8 +1142,12 @@ function HomePageContent() {
               : roomsLoading ? "正在查看房间动态…" : "目前没有等你处理的事。"}
             </p>
           </div>
-          {!showFirstTimeOnboarding && <button type="button" className="wb-paper-primary" onClick={openCreateRoom}>
-            <PaperIcon name="plus" size={14} />新建房间
+          {!showFirstTimeOnboarding && <button type="button" className="wb-home-ask" onClick={openCreateRoom}>
+            <span className="wb-home-ask__hint">说说你想做的事，Parlor 会帮你开一个房间…</span>
+            <span className="wb-home-ask__bar">
+              <span className="wb-home-ask__chip"><PaperIcon name="plus" size={14} />新建房间</span>
+              <span className="wb-home-ask__send" aria-hidden="true"><ArrowUp size={16} strokeWidth={2.2} /></span>
+            </span>
           </button>}
         </header>
 

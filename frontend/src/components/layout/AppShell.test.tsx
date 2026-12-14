@@ -240,15 +240,15 @@ describe("AppShell approvals navigation", () => {
     localStorage.setItem("parlor-rail-w", "bad width");
     await renderShell();
     const handle = host.querySelector<HTMLElement>('[role="separator"]')!;
-    expect(handle.getAttribute("aria-valuenow")).toBe("256");
+    expect(handle.getAttribute("aria-valuenow")).toBe("272");
     press("ArrowRight", {}, handle);
-    expect(localStorage.getItem("parlor-rail-w")).toBe("264");
+    expect(localStorage.getItem("parlor-rail-w")).toBe("280");
     press("ArrowLeft", { altKey: true }, handle);
-    expect(handle.getAttribute("aria-valuenow")).toBe("263");
+    expect(handle.getAttribute("aria-valuenow")).toBe("279");
     for (let i = 0; i < 20; i += 1) press("ArrowRight", {}, handle);
     expect(handle.getAttribute("aria-valuenow")).toBe("360");
     press("Home", {}, handle);
-    expect(handle.getAttribute("aria-valuenow")).toBe("256");
+    expect(handle.getAttribute("aria-valuenow")).toBe("272");
     expect(localStorage.getItem("parlor-rail-w")).toBeNull();
   });
 
@@ -266,18 +266,18 @@ describe("AppShell approvals navigation", () => {
     pointer("pointerdown", 100);
     expect(shell.hasAttribute("data-rail-dragging")).toBe(true);
     pointer("pointermove", 132);
-    expect(shell.style.getPropertyValue("--pd-rail-w")).toBe("288px");
+    expect(shell.style.getPropertyValue("--pd-rail-w")).toBe("304px");
     expect(localStorage.getItem("parlor-rail-w")).toBeNull();
     pointer("pointerup", 132);
     expect(shell.hasAttribute("data-rail-dragging")).toBe(false);
-    expect(localStorage.getItem("parlor-rail-w")).toBe("288");
+    expect(localStorage.getItem("parlor-rail-w")).toBe("304");
 
     pointer("pointerdown", 132);
     pointer("pointermove", 92);
-    expect(shell.style.getPropertyValue("--pd-rail-w")).toBe("248px");
+    expect(shell.style.getPropertyValue("--pd-rail-w")).toBe("264px");
     pointer("pointercancel", 92);
-    expect(shell.style.getPropertyValue("--pd-rail-w")).toBe("288px");
-    expect(localStorage.getItem("parlor-rail-w")).toBe("288");
+    expect(shell.style.getPropertyValue("--pd-rail-w")).toBe("304px");
+    expect(localStorage.getItem("parlor-rail-w")).toBe("304");
   });
 
   it.each([
@@ -845,10 +845,10 @@ describe("visual accessibility CSS guards", () => {
     const roomShell = await cssSource("../room/RoomShell.css");
     expect(appShell).toContain("@media (min-width: 768px) and (max-width: 1023px)");
     expect(appShell).toContain("width: 184px");
-    expect(appShell).toContain("width: var(--pd-rail-w, 256px)");
+    expect(appShell).toContain("width: var(--pd-rail-w, var(--rail-w))");
     expect(appShell).toContain("min-height: 44px");
     expect(appShell).toContain('.app-rail__nav > a[aria-current="page"]:not(:focus-visible)');
-    expect(appShell).toMatch(/\.app-rail__nav > a\[aria-current="page"\]:not\(:focus-visible\)[^{]*\{[^}]*background: var\(--bg-pressed\)/);
+    expect(appShell).toMatch(/\.app-rail__nav > a\[aria-current="page"\]:not\(:focus-visible\)[^{]*\{[^}]*background: var\(--bg-surface\)/);
     expect(roomShell).toContain("@media (min-width: 768px) and (max-width: 1023px)");
     expect(roomShell).toContain(".wb-room-head__actions .ui-icon-button { width: 44px; min-height: 44px; }");
   });

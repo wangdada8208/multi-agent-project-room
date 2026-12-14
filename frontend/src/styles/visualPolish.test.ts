@@ -68,8 +68,8 @@ describe("Wave 14C visual polish contracts", () => {
 describe("Wave 30B focus and calm interaction contracts", () => {
   it("keeps focus rings monochrome and crisp in explicit light, explicit dark, and system dark themes", async () => {
     const tokens = await cssSource("./tokens.css");
-    expect(tokens).toContain("--focus-ring: 0 0 0 2px var(--bg-surface), 0 0 0 4px rgba(17, 17, 19, 0.56);");
-    expect(tokens.match(/rgba\(237, 237, 239, 0\.62\)/gu)?.length).toBeGreaterThanOrEqual(2);
+    expect(tokens).toContain("--focus-ring: 0 0 0 2px var(--bg-surface), 0 0 0 4px rgb(31 30 28 / 0.5);");
+    expect(tokens.match(/--focus-ring: 0 0 0 2px var\(--bg-surface\), 0 0 0 4px rgb\(236 233 227 \/ 0\.6\);/gu)?.length).toBe(2);
     expect(tokens).toContain("--focus-field:");
     expect(tokens).toContain("--selection:");
     expect(tokens).not.toContain("outline-color: highlight");
@@ -123,9 +123,9 @@ describe("Wave 88C touch and layout contracts", () => {
     expect(home).not.toContain("wb-room-card__time { visibility: hidden; }");
   });
 
-  it("keeps landing template descriptions naturally wrapped instead of single-line truncated", async () => {
+  it("keeps landing step descriptions naturally wrapped instead of single-line truncated", async () => {
     const landing = await cssSource("../components/landing/Landing.css");
-    const small = landing.match(/\.lp-template-row__copy small\s*\{([^}]*)\}/u)?.[1] ?? "";
+    const small = landing.match(/\.lp-steps p,\s*\.lp-safety p\s*\{([^}]*)\}/u)?.[1] ?? "";
     expect(small).toContain("display: block;");
     expect(small).toContain("overflow: visible;");
     expect(small).toContain("text-overflow: clip;");

@@ -29,7 +29,7 @@ function contrastRgb(a: [number, number, number], b: [number, number, number]): 
   return (high + 0.05) / (low + 0.05);
 }
 
-describe("Wave 140A design tokens", () => {
+describe("Wave 162C design tokens", () => {
   it("keeps the two dark blocks declaration-identical", async () => {
     const tokens = await readSource("./tokens.css");
     const darkStart = tokens.indexOf('[data-theme="dark"] {');
@@ -51,25 +51,21 @@ describe("Wave 140A design tokens", () => {
     expect(allMatches(tokens, /--bg-canvas:\s*(#[0-9a-f]{6})/giu)).toHaveLength(3);
   });
 
-  it("keeps text-3 readable over every atmosphere composite at peak opacity", async () => {
+  it("keeps text-3 at WCAG AA on the stage, sidebar and card surfaces in both themes", async () => {
     const tokens = await readSource("./tokens.css");
     const text3 = allMatches(tokens, /--text-3:\s*(#[0-9a-f]{6})/giu).map(hexToRgb);
-    const windows = allMatches(tokens, /--bg-window:\s*(#[0-9a-f]{6})/giu).map(hexToRgb);
-    const peaks = allMatches(tokens, /--atmo-peak:\s*([0-9.]+)/gu).map(Number);
-    expect(peaks[0]).toBeLessThanOrEqual(0.3);
-    expect(peaks[1]).toBeLessThanOrEqual(0.28);
-    for (const theme of [0, 1]) {
-      const atmo = [1, 2, 3, 4].map((slot) => {
-        const values = allMatches(tokens, new RegExp(`--atmo-${slot}:\\s*(#[0-9a-f]{6})`, "giu"));
-        return hexToRgb(values[theme]);
-      });
-      const peak = peaks[theme];
-      const windowRgb = windows[theme];
-      for (const color of atmo) {
-        const composite = color.map((channel, index) => Math.round(channel * peak + windowRgb[index] * (1 - peak))) as [number, number, number];
-        expect(contrastRgb(text3[theme], composite)).toBeGreaterThanOrEqual(4.5);
-      }
+    for (const name of ["--bg-window", "--bg-side", "--bg-surface"]) {
+      const surfaces = allMatches(tokens, new RegExp(`${name}:\\s*(#[0-9a-f]{6})`, "giu")).map(hexToRgb);
+      expect(surfaces).toHaveLength(3);
+      for (const theme of [0, 1]) expect(contrastRgb(text3[theme], surfaces[theme])).toBeGreaterThanOrEqual(4.5);
     }
+  });
+
+  it("paints flat surfaces: no gradients and no atmosphere palette", async () => {
+    const tokens = await readSource("./tokens.css");
+    expect(tokens).not.toMatch(/gradient\(/u);
+    expect(tokens).not.toMatch(/--atmo-/u);
+    expect(allMatches(tokens, /--bg-canvas:\s*(#[0-9a-f]{6})/giu)[0]).toBe("#faf9f6");
   });
 
   it("matches motion curves to the token easing literals", async () => {

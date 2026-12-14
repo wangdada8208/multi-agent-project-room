@@ -32,7 +32,7 @@
 }
 
 .approvals-head h1 {
-  font: 500 30px/38px var(--font-display);
+  font: var(--fw-semibold) 30px/38px var(--font-display);
   letter-spacing: var(--tracking-display);
 }
 
@@ -1217,3 +1217,24 @@
     min-height: 44px;
   }
 }
+
+/* ---- Wave 162C 方案 C：暖白审批列表 ----
+   标题加粗；选中卡用浅琥珀描边代替深色粗框；拒绝 / 同意统一成胶囊按钮；速览提示与链接同字号。 */
+.approval-item { border-radius: var(--r-xl); box-shadow: inset 0 0 0 1px var(--border-1), var(--sh-card); }
+.approval-item--keyboard-active { box-shadow: inset 0 0 0 1px var(--attn-border), 0 0 0 3px var(--attn-bg), var(--sh-card); }
+.approval-item--keyboard-active:focus { box-shadow: inset 0 0 0 1px var(--attn-border), var(--focus-ring), var(--sh-card); }
+.approval-item__peek-hint {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--text-3);
+  font-size: var(--fs-caption);
+}
+.approvals-page .approval-item .ui-button { border-radius: var(--r-full); }
+.approvals-page .approval-item .ui-glisse-button.ui-button--ghost.approval-item__reject {
+  background: var(--bg-surface);
+  box-shadow: inset 0 0 0 1px var(--border-2);
+  color: var(--text-1);
+}
+.approvals-page .approval-item .ui-glisse-button.ui-button--ghost.approval-item__reject:hover:not(:disabled) { background: var(--bg-subtle); }
+.approvals-page .approval-item .ui-glisse-button.ui-button--ghost.approval-item__reject:focus-visible { box-shadow: var(--focus-ring); }

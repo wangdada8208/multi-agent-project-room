@@ -201,7 +201,7 @@
   width: min(100%, 440px);
   margin: var(--s-12) auto 24px;
   border-radius: var(--r-xl);
-  background: var(--grain-image), var(--bg-window);
+  background: var(--grain-image), var(--bg-canvas);
 }
 
 .unlock-wrap > .pd-atmo {

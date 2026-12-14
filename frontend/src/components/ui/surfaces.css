@@ -10,7 +10,7 @@
 .pd-row:hover { background: var(--bg-hover); color: var(--text-1); }
 .pd-row[aria-current="page"], .pd-row[aria-selected="true"] { background: var(--bg-pressed); color: var(--text-1); font-weight: var(--fw-medium); }
 .pd-row__actions { position: absolute; inset-block: 0; inset-inline-end: 4px; display: flex; align-items: center; opacity: 0; pointer-events: none;
-  background: linear-gradient(to right, transparent, var(--pd-row-fill, var(--bg-window)) 16px); transition: opacity var(--dur-1) var(--ease-pop); }
+  background: var(--pd-row-fill, var(--bg-canvas)); transition: opacity var(--dur-1) var(--ease-pop); }
 .pd-row:is(:hover, :focus-within) .pd-row__actions { opacity: 1; pointer-events: auto; }
 @media (hover: none) { .pd-row__actions { opacity: 1; pointer-events: auto; } }
 @media (max-width: 1023px) { .pd-row { min-height: 44px; } }

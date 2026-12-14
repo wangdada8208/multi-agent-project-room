@@ -292,6 +292,7 @@ export function AppShell({ children, roomId, pending, topbar, summaryReady }: {
       paletteOpen={paletteOpen}
       usesCommandKey={usesCommandKey}
       onNavigate={() => setNavOpen(false)}
+      onCreateRoom={() => { setNavOpen(false); openCreateRoom(); }}
       onOpenPalette={(button) => {
         if (!navOpen) button.focus({ preventScroll: true });
         paletteTrigger.current = { button: navOpen ? navTrigger.current ?? button : button, locationKey: location.key };
