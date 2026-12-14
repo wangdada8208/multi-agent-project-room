@@ -61,6 +61,8 @@ export interface SeatPeerRoster {
   displayNames: string[];
 }
 
+const SEAT_PEER_NAME_INVISIBLE_CHARS = /[\p{Cf}\p{Zl}\p{Zp}]/u;
+const MAX_GROUP_JOIN_GRACE_MS = 24 * 60 * 60_000;
 const SEAT_PEER_NAME_CONTROL_CHARS = /[\p{Cc}\p{Cs}]/u;
 
 /**
@@ -88,6 +90,9 @@ export function buildSeatPeerRoster(
       throw new Error("invalid_seat_peer_entry");
     }
     if (SEAT_PEER_NAME_CONTROL_CHARS.test(rawName)) {
+      throw new Error("invalid_seat_peer_entry");
+    }
+    if (SEAT_PEER_NAME_INVISIBLE_CHARS.test(rawName)) {
       throw new Error("invalid_seat_peer_entry");
     }
     const name = [...rawName].slice(0, 128).join("");
@@ -197,6 +202,31 @@ export async function connectRoomRuntime(deps: RoomConnectionDeps) {
   let syncing = false;
   let activeObserved = false;
   let firstMissingAt: number | null = null;
+  let lastMonotonicNow: number | undefined;
+  const monotonicNow = () => {
+    const raw = deps.now?.() ?? performance.now();
+    const finite = Number.isFinite(raw) ? raw : performance.now();
+    if (lastMonotonicNow !== undefined && finite < lastMonotonicNow) return lastMonotonicNow;
+    lastMonotonicNow = finite;
+    return finite;
+  };
+  const noteMissingRoom = () => {
+    // 从未进群可能是房主尚未拉人，给有界宽限；宽限耗尽或曾进群后消失都按移除终态处理。
+    const now = monotonicNow();
+    firstMissingAt ??= now;
+    const grace = deps.groupJoinGraceMs ?? 10 * 60_000;
+    // 非有限、负值或超大宽限都先归一（10 分钟回退、0 下限、24 小时封顶），等待判断一律走 boundedGrace。
+    const boundedGrace = Number.isFinite(grace) ? Math.min(Math.max(0, grace), MAX_GROUP_JOIN_GRACE_MS) : 10 * 60_000;
+    if (!activeObserved && now - firstMissingAt < boundedGrace) return;
+    if (deps.activeGroupId() && (activeObserved || now - firstMissingAt >= grace)) {
+      deps.markActiveGroupTerminal?.();
+      return;
+    }
+    if (deps.activeGroupId() && !activeObserved) {
+      // raw grace 超过封顶或不可比较（Infinity/NaN）时，按 boundedGrace 耗尽同样收口终态。
+      deps.markActiveGroupTerminal?.();
+    }
+  };
   const senderIdentities = new BoundedIdentityCache(512);
   const restoreInbox = async () => {
     if (syncing || deps.seatUnavailable() || deps.activeGroupTerminal?.()) return;
@@ -208,13 +238,7 @@ export async function connectRoomRuntime(deps: RoomConnectionDeps) {
       syncSignal.throwIfAborted();
       const room = await joinedRoom();
       if (!room) {
-        // 从未进群可能是房主尚未拉人，给有界宽限；宽限耗尽或曾进群后消失都按移除终态处理。
-        const now = deps.now?.() ?? Date.now();
-        firstMissingAt ??= now;
-        const grace = deps.groupJoinGraceMs ?? 10 * 60_000;
-        if (deps.activeGroupId() && (activeObserved || now - firstMissingAt >= grace)) {
-          deps.markActiveGroupTerminal?.();
-        }
+        noteMissingRoom();
         return;
       }
       activeObserved = true;

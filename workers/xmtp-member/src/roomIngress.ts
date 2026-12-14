@@ -32,6 +32,7 @@ export function admitConversation(input: ConversationBindingInput): IngressAdmis
   if (typeof input.isGroup !== "boolean") return { kind: "drop", reason: "unknown_conversation_type" };
 
   if (!input.roomSeat) {
+    if (input.isGroup && input.conversationActive === false) return { kind: "drop", reason: "inactive_group" };
     return { kind: "admit", channel: input.isGroup ? "standalone-group" : "standalone-dm" };
   }
 

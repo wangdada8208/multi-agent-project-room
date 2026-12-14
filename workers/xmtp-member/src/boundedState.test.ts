@@ -96,7 +96,7 @@ test("stress: task store and nested round histories remain bounded", async () =>
     request_id: `task-${i}`,
     task: { kind: "task", request_id: `task-${i}`, to: address(1), goal: "x", acceptance: ["x"], round: 1 },
     results: i === STRESS_EVENTS - 1
-      ? Array.from({ length: STRESS_EVENTS }, (_, j) => ({ kind: "result", request_id: `task-${i}`, to: address(1), round: j + 1, summary: "x", evidence: [] }))
+      ? Array.from({ length: STRESS_EVENTS }, (_, j) => ({ kind: "result", request_id: `task-${i}`, to: address(1), round: (j % MAX_TASK_ROUND_HISTORY) + 1, summary: "x", evidence: [] }))
       : [],
     verdicts: [],
     status: i % 2 === 0 ? "completed" : "pending",

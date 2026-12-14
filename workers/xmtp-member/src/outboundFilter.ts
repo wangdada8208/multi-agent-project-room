@@ -1,3 +1,5 @@
+import { hasInvisibleUnicodeControlText } from "./textBoundary.ts";
+
 export interface OutboundFilterInput {
   content: string;
   approvedDays?: string[];
@@ -26,6 +28,10 @@ const WEEKDAYS: Record<string, string> = {
 };
 
 export function filterOutbound(input: OutboundFilterInput): OutboundFilterResult {
+  if (hasInvisibleUnicodeControlText(input.content, { allowJoiners: true })) {
+    return { blocked: true, text: null };
+  }
+
   if (input.approvedDays !== undefined) {
     const approvedSet = new Set(
       input.approvedDays.map((d) => d.trim().toLowerCase().slice(0, 3))
