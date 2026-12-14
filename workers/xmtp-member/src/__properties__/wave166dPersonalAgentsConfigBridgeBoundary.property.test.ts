@@ -270,6 +270,14 @@ test("property: MCP connection URLs require a usable loopback TCP port", async (
     }),
     { seed: propertySeed(166014), numRuns: 16 }
   );
+  for (const paddedPort of ["00080", "080", "000001"]) {
+    await withTmp("wave166d-mcp-padded-", async (dir) => {
+      const file = path.join(dir, "mcp.json");
+      await writeFile(file, JSON.stringify({ url: `http://127.0.0.1:${paddedPort}/mcp`, token: "a".repeat(64) }), { mode: 0o600 });
+      await chmod(file, 0o600);
+      await assert.rejects(readMcpConnection(dir, "seat-a"), /mcp_connection_unavailable/);
+    });
+  }
 });
 
 test("property: Google Calendar malformed instants fail closed instead of being normalized", async () => {
@@ -414,5 +422,39 @@ test("property: identity cache evicts cold entries when total retained bytes ove
       assert.equal(lookups.get("inbox-0"), 1);
     }),
     { seed: propertySeed(166020), numRuns: 8 }
+  );
+});
+
+test("property: Gmail receipt attachment ids are bounded printable text before any attachment fetch", async () => {
+  const badId = fc.oneof(invisibleUnicode.map((ch) => `att-${ch}`), fc.constant(`a${"x".repeat(512)}`));
+  await fc.assert(
+    fc.asyncProperty(badId, async (attachmentId) => {
+      await withConnectorCredential(async (credentialPath) => {
+        let attachmentCalls = 0;
+        const connector = new GmailReceiptConnector({
+          credentialPath,
+          fetchImpl: async (input) => {
+            const url = String(input);
+            if (url.includes("/attachments/")) {
+              attachmentCalls += 1;
+              return jsonResponse({ data: "YQ", size: 1 });
+            }
+            if (url.includes("/messages?")) return jsonResponse({ messages: [{ id: "msg-1" }] });
+            if (url.includes("/messages/msg-1")) return jsonResponse({
+              id: "msg-1",
+              internalDate: "1790851200000",
+              payload: { headers: [], body: {}, parts: [{ filename: "receipt.pdf", body: { attachmentId, size: 1 } }] },
+            });
+            throw new Error(`unexpected url ${url}`);
+          },
+        });
+        await assert.rejects(
+          connector.fetch("email.receipt", { query: "from:12306", date_from: "2026-10-01", date_to: "2026-10-10" }),
+          /attachment id is malformed/
+        );
+        assert.equal(attachmentCalls, 0);
+      });
+    }),
+    { seed: propertySeed(166021), numRuns: PROPERTY_RUNS }
   );
 });

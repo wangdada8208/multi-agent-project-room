@@ -24,7 +24,7 @@ export async function readMcpConnection(stateDir: string, seatId: string): Promi
     if (!parsed.success || !/^http:\/\/(?:127\.0\.0\.1|localhost|\[::1\]):\d+\/mcp$/.test(parsed.data.url)) throw new Error("bad");
     const portText = /:(\d+)\/mcp$/.exec(parsed.data.url)?.[1] ?? "";
     const port = Number(portText);
-    if (!Number.isSafeInteger(port) || port < 1 || port > 65_535) throw new Error("bad");
+    if ((portText.length > 1 && portText.startsWith("0")) || !Number.isSafeInteger(port) || port < 1 || port > 65_535) throw new Error("bad");
     return { ...parsed.data, serverName: serverNameForSeat(seatId) };
   } catch {
     throw new ConfigWriteError("mcp_connection_unavailable");

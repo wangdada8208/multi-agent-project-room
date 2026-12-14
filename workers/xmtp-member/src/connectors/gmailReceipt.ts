@@ -11,6 +11,7 @@ const GMAIL_LIST_RESPONSE_MAX_BYTES = 1024 * 1024;
 const GMAIL_MESSAGE_RESPONSE_MAX_BYTES = 8 * 1024 * 1024;
 const GMAIL_ATTACHMENT_RESPONSE_MAX_BYTES = 8 * 1024 * 1024;
 const GMAIL_ATTACHMENT_MAX_BYTES = 5 * 1024 * 1024;
+const GMAIL_ATTACHMENT_ID_RE = /^[\x21-\x7E]{1,512}$/;
 
 function requiredAttachmentSize(value: unknown): number {
   if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) {
@@ -145,8 +146,12 @@ export class GmailReceiptConnector implements Connector {
           let encoded = part.body?.data;
           let responseSize: number | null = null;
           if (!encoded && part.body?.attachmentId) {
+            const attachmentId = part.body.attachmentId;
+            if (typeof attachmentId !== "string" || !GMAIL_ATTACHMENT_ID_RE.test(attachmentId)) {
+              throw new Error("Receipt attachment id is malformed");
+            }
             const attachmentResponse = await this.fetchImpl(
-              `https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(msgId)}/attachments/${encodeURIComponent(part.body.attachmentId)}`,
+              `https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(msgId)}/attachments/${encodeURIComponent(attachmentId)}`,
               connectorFetchInit({ headers: { Authorization: `Bearer ${token}` } }, this.timeoutMs),
             );
             if (!attachmentResponse.ok) {
