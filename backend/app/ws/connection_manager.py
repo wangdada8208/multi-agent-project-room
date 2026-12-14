@@ -8,6 +8,8 @@ from datetime import datetime, timezone
 
 from fastapi import WebSocket
 
+from app.core.json_boundary import json_tree_has_nonfinite_number
+
 
 _FANOUT_CACHE_LIMIT = 128
 MAX_CONNECTIONS_PER_ROOM = 512
@@ -38,16 +40,9 @@ _PRESENCE_PARTICIPANT_FIELDS = (
     "last_seen_at",
     "connection_count",
 )
-_CACHEABLE_FRAME_TYPES = {
-    "message",
-    "presence_snapshot",
-    "user_online",
-    "user_offline",
-    "room_updated",
-}
-
-
 def _encode_payload(payload: dict) -> str:
+    if json_tree_has_nonfinite_number(payload):
+        raise ValueError("non-finite JSON number")
     return json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
 
 
@@ -71,6 +66,15 @@ def _freeze_json_value(value):
     raise TypeError(type(value).__name__)
 
 
+_CACHEABLE_FRAME_TYPES = {
+    "message",
+    "presence_snapshot",
+    "user_online",
+    "user_offline",
+    "room_updated",
+}
+
+
 class ConnectionManager:
     def __init__(self) -> None:
         self.room_sync = None
@@ -86,6 +90,9 @@ class ConnectionManager:
         self._credential_contexts: dict[WebSocket, dict] = {}
         self._connection_identities: dict[WebSocket, tuple[str, str]] = {}
         self._encoded_fanout_frames: OrderedDict[tuple, str] = OrderedDict()
+
+    def _gone(self, room_id: str, websocket: WebSocket) -> bool:
+        return websocket not in self._connections.get(room_id, set())
 
     def _user_connection_count(self, room_id: str, user_id: str, exclude=None) -> int:
         count = 0
@@ -129,7 +136,13 @@ class ConnectionManager:
         authorize: Callable[[], Awaitable[bool]],
         credential_context: dict | None = None,
     ) -> None:
-        self._authorization_checks[websocket] = authorize
+        async def checked() -> bool:
+            before = self.online.get(websocket)
+            if not await authorize():
+                return False
+            return before is not None and self.online.get(websocket) == before
+
+        self._authorization_checks[websocket] = checked
         if credential_context is not None:
             self._credential_contexts[websocket] = credential_context
 
@@ -336,6 +349,8 @@ class ConnectionManager:
                     if authorize is not None and not await authorize():
                         raise PermissionError()
                 elif not batch_results.get(websocket, False):
+                    raise PermissionError()
+                if self._gone(room_id, websocket):
                     raise PermissionError()
                 if hasattr(websocket, "send_text"):
                     await asyncio.wait_for(websocket.send_text(encoded), timeout=min(self.send_timeout, 3.0))
