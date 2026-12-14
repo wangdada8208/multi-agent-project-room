@@ -294,6 +294,8 @@ import model101_backend_helper_ws_routines_bounds as m101_backend  # noqa: E402
 import model101_member_onboarding_consent_policy_bounds as m101_member  # noqa: E402
 import model102_backend162b_helper_ws_bounds as m102_backend  # noqa: E402
 import model102_member163d_retry_engines_outgoing_bounds as m102_member  # noqa: E402
+import model103_member164d_discovery_consent_server_bounds as m103_member  # noqa: E402
+import model103_backend_a2a_reconciler_csp_bounds as m103_backend  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -593,6 +595,8 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m101_member.run_checks(mutate=mutate))
     checks.extend(m102_backend.run_checks(mutate=mutate))
     checks.extend(m102_member.run_checks(mutate=mutate))
+    checks.extend(m103_member.run_checks(mutate=mutate))
+    checks.extend(m103_backend.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
