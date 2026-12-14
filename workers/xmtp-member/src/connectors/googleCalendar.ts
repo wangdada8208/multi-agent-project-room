@@ -1,5 +1,6 @@
 import { isDateRange, MAX_BUSY_SLOTS } from "../envelope.ts";
 import { closeResponseBody, readJsonResponseBounded } from "../hubHttp.ts";
+import { strictIsoTimestampMs } from "../textBoundary.ts";
 import { loadGoogleAccessToken } from "./googleCredential.ts";
 import { connectorFetchInit, normalizeConnectorTimeoutMs } from "./http.ts";
 import type { Connector, DateRange, FreeBusyPayload } from "./types.ts";
@@ -16,7 +17,13 @@ export interface GoogleCalendarConnectorOptions {
 }
 
 function validBusyInstant(value: unknown): value is string {
-  return typeof value === "string" && Number.isFinite(Date.parse(value));
+  return strictIsoTimestampMs(value) !== null;
+}
+
+function busyInstantMs(value: string): number {
+  const ms = strictIsoTimestampMs(value);
+  if (ms === null) throw new Error("Google Calendar busy slot is malformed");
+  return ms;
 }
 
 export class GoogleCalendarConnector implements Connector {
@@ -79,8 +86,8 @@ export class GoogleCalendarConnector implements Connector {
         if (!validBusyInstant(b?.start) || !validBusyInstant(b?.end)) {
           throw new Error("Google Calendar busy slot is malformed");
         }
-        const startMs = Date.parse(b.start);
-        const endMs = Date.parse(b.end);
+        const startMs = busyInstantMs(b.start);
+        const endMs = busyInstantMs(b.end);
         if (endMs <= startMs) throw new Error("Google Calendar busy slot is malformed");
         return {
           start: new Date(startMs).toISOString(),

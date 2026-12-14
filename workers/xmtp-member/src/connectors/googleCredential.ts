@@ -1,4 +1,5 @@
 import { readCredentialFileNoFollow } from "../accounts.ts";
+import { isPrintableAsciiText } from "../textBoundary.ts";
 
 export async function readGoogleCredentials(credentialPath: string): Promise<Record<string, unknown>> {
   let text: string;
@@ -16,7 +17,7 @@ export async function readGoogleCredentials(credentialPath: string): Promise<Rec
 }
 
 export function usableToken(value: unknown): value is string {
-  return typeof value === "string" && value.length > 0 && value.length <= 4096 && !/[\s\p{Cc}\p{Cs}]/u.test(value);
+  return isPrintableAsciiText(value, 4096);
 }
 
 export async function loadGoogleAccessToken(credentialPath: string): Promise<string> {

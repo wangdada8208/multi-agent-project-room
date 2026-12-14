@@ -442,14 +442,15 @@ export async function detectLocalAgents(
  * - readVersion：spawn 直接执行（无 shell，注入扩展 PATH 保证 #!/usr/bin/env node 可用），3 秒超时杀进程。
  * - exists：相对家目录拼接，只 stat 不读内容。
  */
-/** spawn 直接执行（无 shell，注入扩展 PATH），超时杀进程，返回 stdout 全文或 null。 */
+/** spawn 直接执行（无 shell，注入扩展 PATH），超时杀进程；退出码为 0 才返回 stdout。 */
 function runAndCapture(
   binaryPath: string,
   args: string[],
   searchPath: string,
   timeoutMs: number
 ): Promise<string | null> {
-  return new Promise((resolve) => {
+  let closeCode: number | null = null;
+  const completed = new Promise<string | null>((resolve) => {
     let out = "";
     let done = false;
     const finish = (value: string | null) => {
@@ -485,9 +486,11 @@ function runAndCapture(
       if (out.length < 64 * 1024) out += chunk.toString("utf8", 0, Math.min(chunk.length, 64 * 1024 - out.length));
       if (out.length >= 64 * 1024) killTree();
     });
+    child.on("close", (code) => { closeCode = code; });
     child.on("error", () => { clearTimeout(timer); finish(null); });
     child.on("close", () => { clearTimeout(timer); finish(out); });
   });
+  return completed.then((out) => closeCode === 0 ? out : null);
 }
 
 export function defaultDetectDeps(homeDir?: string): DetectDeps {
