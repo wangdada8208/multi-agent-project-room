@@ -71,6 +71,11 @@ def ensure_room_role(
     return permission
 
 
+def roles_at_least(min_role: str) -> tuple[str, ...]:
+    minimum = _ROLE_HIERARCHY.get(min_role, 0)
+    return tuple(role for role, rank in _ROLE_HIERARCHY.items() if rank >= minimum)
+
+
 async def require_role(room_id: str, user: User, db: AsyncSession, min_role: str = "viewer") -> RoomPermission:
     """Require at least the specified role in a room. Raises PermissionDenied if insufficient."""
     room, permission = await get_room_access(room_id, user, db)

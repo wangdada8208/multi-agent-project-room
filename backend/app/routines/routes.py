@@ -20,7 +20,7 @@ from app.api.rooms import validate_room_settings_payload
 from app.approval.models import Approval
 from app.core.database import get_db
 from app.core.security import get_current_user
-from app.core.text import metadata_text_is_clean
+from app.core.text import metadata_text_is_clean, normalize_visible_name
 from app.core.timestamps import as_utc
 from app.knowledge import service as knowledge_service
 from app.models.room import Room
@@ -170,6 +170,8 @@ class FromCorrectionRequest(BaseModel):
         cleaned = value.strip()
         if not cleaned or not metadata_text_is_clean(cleaned, allow_newline=info.field_name == "rule_text"):
             raise ValueError("text must be non-empty and free of control characters")
+        if normalize_visible_name(cleaned) is None:
+            raise ValueError("text must contain visible text")
         return cleaned
 
 
