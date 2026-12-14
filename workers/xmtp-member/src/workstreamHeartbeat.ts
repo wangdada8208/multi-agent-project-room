@@ -158,7 +158,7 @@ const CAPABILITY_TOKEN_RE = /[A-Za-z0-9_-]{40,128}/g;
 const COMMON_TOKEN_RE = /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{8,}\b|\bxox[baprs]-[A-Za-z0-9-]{8,}\b|\bAIza[A-Za-z0-9_-]{8,}\b|\bAKIA[0-9A-Z]{16}\b/;
 const ETH_HEX_RE = /\b0x[a-fA-F0-9]{40}(?:[a-fA-F0-9]{24})?\b/;
 const SECRET_ASSIGNMENT_RE = /["']?(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|passwd|secret|credential|cookie|authorization|session|token|private[_-]?key)["']?\s*[:=]/i;
-const URL_USERINFO_RE = /\b[a-z][a-z0-9+.-]{1,20}:\/\/[^\s/@:]+:[^\s/@]+@/i;
+const URL_USERINFO_RE = /\b[a-z][a-z0-9+.-]{0,20}:\/\/[^\s/@:]+:[^\s/@]+@/i;
 
 function looksLikeCapabilityToken(candidate: string): boolean {
   if (candidate.length < 40 || candidate.length > 128) return false;
@@ -198,6 +198,7 @@ function truncateCodePoints(value: string, maxLength: number): string {
 
 export function normalizeHeartbeatText(value: unknown, maxLength = 120): string | null {
   if (typeof value !== "string") return null;
+  maxLength = Number.isFinite(maxLength) && maxLength > 0 ? Math.max(1, Math.floor(maxLength)) : 120;
   const printable = [...value]
     .map((char) => (MEANINGFUL_JOINERS.has(char) || !CATEGORY_OTHER_RE.test(char) ? char : " "))
     .join("");
