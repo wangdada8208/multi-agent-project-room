@@ -38,11 +38,13 @@ from sqlalchemy import Engine, event
 from app.api.search import _search_query_is_clean
 from app.auth import google_oauth as google_module
 from app.auth.google_oauth import _claim_text_is_clean, _picture_url_is_clean, verify_google_id_token
+from app.agent.identity import comparison_identity, normalize_unicode_casefold
 from app.auth.routes import EmailRegisterRequest, RegisterRequest, _validate_storable_username
 from app.chat import service as chat_service
 from app.chat.ws_handler import _frame_type_is_valid, handle_chat
 from app.config import get_settings
 from app.core.security import create_access_token
+from app.core.text import char_has_visible_ink, has_invisible_identity_chars
 from app.files.models import RoomFile
 from app.models.room import Room
 from app.models.room_permission import RoomPermission
@@ -430,13 +432,22 @@ async def test_google_unsafe_picture_dropped_not_stored(monkeypatch, bad_picture
     )
 )
 def test_storable_username_property(value):
+    canonical = normalize_unicode_casefold(value)
+    visible_alnum = any(ch.isalnum() and char_has_visible_ink(ch) for ch in canonical)
+    invalid = (
+        has_invisible_identity_chars(value)
+        or has_invisible_identity_chars(canonical)
+        or not visible_alnum
+        or len(canonical) > 64
+        or len(comparison_identity(value)) > 64
+    )
     try:
         result = _validate_storable_username(value)
     except ValueError:
-        assert not any(ch.isalnum() for ch in value) or len(value) > 64
+        assert invalid
         return
+    assert not invalid
     assert result == value
-    assert any(ch.isalnum() for ch in value)
 
 
 @pytest.mark.parametrize("punct_only", ["...", "---", "___", "._-", ".._--.."])

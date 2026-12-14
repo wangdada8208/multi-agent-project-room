@@ -174,6 +174,7 @@ async def test_pending_application_rechecks_invite_revocation_after_room_lock_pr
 )
 async def test_concurrent_nonce_issue_cannot_exceed_live_cap_property(client, db, action):
     await reset_database(db)
+    fixture = await _seed_invite_fixture(db, f"nonce-cap-{action}")
     real_max_live = eip191.MAX_LIVE_NONCES_PER_ADDRESS
     real_scalar = AsyncSession.scalar
     count_gate = asyncio.Barrier(2)
@@ -191,7 +192,8 @@ async def test_concurrent_nonce_issue_cannot_exceed_live_cap_property(client, db
     eip191.MAX_LIVE_NONCES_PER_ADDRESS = 1
     AsyncSession.scalar = controlled_scalar
     address = "0x" + "a" * 40
-    payload = {"action": action, "resource": f"wave123-resource-{action}", "address": address}
+    resource = fixture.room.id if action == "bind-address" else fixture.invite.token
+    payload = {"action": action, "resource": resource, "address": address}
 
     try:
         first, second = await asyncio.gather(

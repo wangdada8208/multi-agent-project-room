@@ -96,7 +96,8 @@ async def test_redeem_requires_valid_signature_and_burns_nonce(client, auth_head
     assert forged.status_code == 422
 
     # A nonce issued for a DIFFERENT token cannot be spent here → 422
-    other_proof = await signed_proof(client, "invite-redeem", "other-token", victim)
+    other_token = await _make_invite(client, auth_headers, room_id)
+    other_proof = await signed_proof(client, "invite-redeem", other_token, victim)
     wrong_resource = await client.post(
         f"/api/v1/invites/{token}/redeem",
         json={"xmtp_address": victim.address, **other_proof},
@@ -752,10 +753,12 @@ async def test_consumed_registration_nonces_allow_polling_beyond_open_limit(clie
 
 
 @pytest.mark.asyncio
-async def test_thirty_third_open_registration_nonce_is_rejected(client):
+async def test_thirty_third_open_registration_nonce_is_rejected(client, auth_headers):
+    room_id = await _create_room(client, auth_headers)
+    invite_token = await _make_invite(client, auth_headers, room_id, requires_approval=True)
     payload = {
         "action": ACTION_AGENT_REGISTER,
-        "resource": "invite-token",
+        "resource": invite_token,
         "address": new_wallet().address,
     }
     for _ in range(MAX_LIVE_NONCES_PER_ADDRESS):
