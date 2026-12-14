@@ -30,6 +30,20 @@ export function stripUnicodeControlText(value: string, options: { allowJoiners?:
   return out;
 }
 
+/** Remove hidden Unicode control text while preserving ordinary tab/newline whitespace. */
+export function stripInvisibleUnicodeControlText(value: string, options: { allowJoiners?: boolean } = {}): string {
+  let out = "";
+  for (const char of value) {
+    if (
+      CONTROL_OR_SEPARATOR_RE.test(char) &&
+      char !== "\t" && char !== "\n" && char !== "\r" &&
+      !(options.allowJoiners && MEANINGFUL_JOINERS.has(char))
+    ) continue;
+    out += char;
+  }
+  return out;
+}
+
 /** UTF-16 length cap that never leaves half of a surrogate pair behind. */
 export function truncateUtf16PreserveSurrogate(value: string, maxLength: number): string {
   if (!Number.isInteger(maxLength) || maxLength < 0) throw new Error("invalid_text_truncation_limit");

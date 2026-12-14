@@ -13,7 +13,8 @@ import type { InboxEntry } from "./inbox.ts";
 import { buildLedgerEntry, type LedgerEntry } from "./ledger.ts";
 import type { Policy } from "./policy.ts";
 import { decide, effectiveRules } from "./rulesEngine.ts";
-import { readStateFileNoFollow, writeJsonSecure } from "./secureFile.ts";
+import { DEFAULT_STATE_FILE_MAX_BYTES, readStateFileNoFollow as readStateFileNoFollowWithLimit, writeJsonSecure } from "./secureFile.ts";
+import { strictIsoTimestampMs } from "./textBoundary.ts";
 
 /**
  * Gmail 增量事件触发器（WP7）：
@@ -68,6 +69,10 @@ const MAX_BACKOFF_MS = 3_600_000;
 const HOUR_MS = 3_600_000;
 const MAX_STORED_TRIGGER_FIELD_CHARS = 256;
 const MAX_STORED_TIMESTAMP_CHARS = 64;
+
+function readStateFileNoFollow(file: string, label: string): Promise<string | null> {
+  return readStateFileNoFollowWithLimit(file, label, DEFAULT_STATE_FILE_MAX_BYTES);
+}
 const GMAIL_BASE = "https://gmail.googleapis.com/gmail/v1/users/me";
 const FETCH_TIMEOUT_MS = 15_000;
 
@@ -205,6 +210,11 @@ function boundedStoredTimestamp(value: unknown): string | undefined {
   return text && !Number.isNaN(Date.parse(text)) ? text : undefined;
 }
 
+function isRolloverStoredTimestamp(value: unknown): boolean {
+  const text = boundedStoredTimestamp(value);
+  return text !== undefined && strictIsoTimestampMs(text) === null;
+}
+
 function boundedStoredCount(value: unknown, max: number): number {
   return Number.isInteger(value) ? Math.min(Math.max(value as number, 0), max) : 0;
 }
@@ -215,6 +225,9 @@ function normalizeState(raw: any): TriggerState | null {
   const seen = Array.isArray(raw.seen_ids)
     ? raw.seen_ids.filter((s: any) => typeof s === "string" && s.length <= MAX_STORED_TRIGGER_FIELD_CHARS).slice(-MAX_SEEN_IDS)
     : [];
+  if (isRolloverStoredTimestamp(raw.last_poll_at)
+    || isRolloverStoredTimestamp(raw.window_start)
+    || isRolloverStoredTimestamp(raw.next_poll_at)) return null;
   return {
     ...v.config,
     seen_ids: seen,
