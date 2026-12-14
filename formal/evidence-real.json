@@ -44922,10 +44922,10 @@
       "found": true
     },
     {
-      "id": "m100.backend.database-readiness-exact-revision-before-critical-users",
+      "id": "m100.backend.database-readiness-exact-revision-critical-probe-before-ready",
       "model": "wave163a-backend-collab-permissions-files-boundary",
       "path": "backend/app/core/database.py",
-      "meaning": "W163A model100 boundary for readiness compares the current revision with the exact expected alembic head before probing each critical users table and returning ready: the anchored production guard preserves the modeled boundary (backend/app/core/database.py)",
+      "meaning": "W163A model100 boundary for readiness requires the exact expected alembic head and ensures every critical users table probe succeeds through the combined query or bounded fallback before reporting ready: the anchored production guard preserves the modeled boundary (backend/app/core/database.py)",
       "found": true
     },
     {
@@ -98799,7 +98799,7 @@
     },
     {
       "model": "wave163a-backend-collab-permissions-files-boundary",
-      "invariant": "W163A model100 boundary for readiness compares the current revision with the exact expected alembic head before probing each critical users table and returning ready: the anchored production guard preserves the modeled boundary",
+      "invariant": "W163A model100 boundary for readiness requires the exact expected alembic head and ensures every critical users table probe succeeds through the combined query or bounded fallback before reporting ready: the anchored production guard preserves the modeled boundary",
       "status": "proved",
       "states_explored": 120,
       "transitions_explored": 60,
