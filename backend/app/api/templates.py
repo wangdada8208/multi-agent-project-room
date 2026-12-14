@@ -18,7 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.core.security import get_current_user
-from app.core.text import normalize_visible_name
+from app.core.text import metadata_text_is_clean, normalize_visible_name
 from app.models.room import Room
 from app.models.room_template import RoomTemplate
 from app.models.user import User
@@ -202,6 +202,8 @@ def _validate_house_rules(value) -> dict:
     for note in notes:
         if not isinstance(note, str) or len(note) > _MAX_HOUSE_RULE_NOTE_CHARS:
             raise HTTPException(status_code=422, detail="house_rules note is too long")
+        if not metadata_text_is_clean(note, allow_newline=True):
+            raise HTTPException(status_code=422, detail="house_rules note is too long")
 
     from app.api.invites import validate_scope_list
 
@@ -233,18 +235,34 @@ def _validate_house_rules(value) -> dict:
             title = entry.get("title")
             rule_text = entry.get("rule_text")
             author_id = entry.get("author_id")
-            if not isinstance(title, str) or not title.strip() or len(title) > _MAX_CORRECTION_TITLE_CHARS:
+            if (
+                not isinstance(title, str)
+                or not title.strip()
+                or len(title) > _MAX_CORRECTION_TITLE_CHARS
+                or not metadata_text_is_clean(title)
+            ):
                 raise HTTPException(status_code=422, detail="correction title is too long")
-            if not isinstance(rule_text, str) or not rule_text.strip() or len(rule_text) > _MAX_CORRECTION_TEXT_CHARS:
+            if (
+                not isinstance(rule_text, str)
+                or not rule_text.strip()
+                or len(rule_text) > _MAX_CORRECTION_TEXT_CHARS
+                or not metadata_text_is_clean(rule_text, allow_newline=True)
+            ):
                 raise HTTPException(status_code=422, detail="correction rule_text is too long")
             if not isinstance(author_id, str) or not author_id.strip() or len(author_id) > 36:
+                raise HTTPException(status_code=422, detail="correction author_id is invalid")
+            if author_id != author_id.strip() or not metadata_text_is_clean(author_id):
                 raise HTTPException(status_code=422, detail="correction author_id is invalid")
             for optional in ("source_approval_id", "doc_id"):
                 opt = entry.get(optional)
                 if opt is not None and (not isinstance(opt, str) or len(opt) > 36):
                     raise HTTPException(status_code=422, detail=f"correction {optional} is invalid")
+                if isinstance(opt, str) and (opt != opt.strip() or not metadata_text_is_clean(opt)):
+                    raise HTTPException(status_code=422, detail=f"correction {optional} is invalid")
             created = entry.get("created_at")
             if created is not None and (not isinstance(created, str) or len(created) > 40):
+                raise HTTPException(status_code=422, detail="correction created_at is invalid")
+            if isinstance(created, str) and (created != created.strip() or not metadata_text_is_clean(created)):
                 raise HTTPException(status_code=422, detail="correction created_at is invalid")
             cleaned_corrections.append({k: entry[k] for k in entry if entry[k] is not None} | {
                 k: entry.get(k) for k in ("source_approval_id", "doc_id") if k in entry

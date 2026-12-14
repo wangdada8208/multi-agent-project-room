@@ -10,7 +10,7 @@ import copy
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -20,6 +20,7 @@ from app.api.rooms import validate_room_settings_payload
 from app.approval.models import Approval
 from app.core.database import get_db
 from app.core.security import get_current_user
+from app.core.text import metadata_text_is_clean
 from app.core.timestamps import as_utc
 from app.knowledge import service as knowledge_service
 from app.models.room import Room
@@ -165,10 +166,10 @@ class FromCorrectionRequest(BaseModel):
 
     @field_validator("title", "rule_text")
     @classmethod
-    def _clean_short_text(cls, value: str) -> str:
+    def _clean_short_text(cls, value: str, info: ValidationInfo) -> str:
         cleaned = value.strip()
-        if not cleaned or "\0" in cleaned:
-            raise ValueError("text must be non-empty")
+        if not cleaned or not metadata_text_is_clean(cleaned, allow_newline=info.field_name == "rule_text"):
+            raise ValueError("text must be non-empty and free of control characters")
         return cleaned
 
 
@@ -219,18 +220,9 @@ async def rule_from_correction(
     if room.transport != "xmtp":
         doc = await knowledge_service.create_doc(
             db=db, room_id=room_id, title=payload.title,
-            content=payload.rule_text, author_id=current_user.id,
+            content=payload.rule_text, author_id=current_user.id, commit=False,
         )
         doc_id = doc.id
-        # create_doc commits; re-lock and re-read the authoritative settings.
-        room, _perm = await _require_role_for_update(db, room_id, current_user, min_role="member")
-        settings = copy.deepcopy(room.settings_json or {})
-        if payload.source_approval_id is not None:
-            for entry in _correctionsOf(settings):
-                if isinstance(entry, dict) and entry.get("source_approval_id") == payload.source_approval_id:
-                    return {"entry": entry, "doc_id": entry.get("doc_id"), "reused": True}
-        if (room.settings_version or 0) >= 2**31 - 1:
-            raise HTTPException(status_code=409, detail="房间设置版本已达上限，无法继续修改")
 
     house = settings.get("house_rules")
     if isinstance(house, dict):

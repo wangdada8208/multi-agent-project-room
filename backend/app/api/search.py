@@ -2,13 +2,14 @@
 from __future__ import annotations
 import unicodedata
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy import func, select, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.permissions.service import require_role
 from app.chat import service as chat_service
 from app.core.database import get_db
+from app.core.pagination import canonical_integer_query_value
 from app.core.security import get_current_user
 from app.chat.models import Message
 from app.models.user import User
@@ -31,9 +32,14 @@ def _search_query_is_clean(q: str) -> bool:
     )
 
 
+def _query_integer_is_canonical(request: Request, name: str, value: int) -> bool:
+    return canonical_integer_query_value(request.query_params.getlist(name), value)
+
+
 @router.get("/{room_id}/messages/search")
 async def search_messages(
     room_id: str,
+    request: Request,
     q: str = Query(min_length=1, max_length=256),
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0, le=1000000),
@@ -41,6 +47,11 @@ async def search_messages(
     current_user: User = Depends(get_current_user),
 ) -> dict:
     """Full-text search messages in a room."""
+    if not (
+        _query_integer_is_canonical(request, "limit", limit)
+        and _query_integer_is_canonical(request, "offset", offset)
+    ):
+        raise HTTPException(status_code=422, detail="Invalid pagination")
     room = await chat_service.resolve_room(db, room_id)
     if room is None:
         await require_role(room_id, current_user, db, min_role="viewer")
