@@ -3,6 +3,9 @@ export interface StreamRestartOptions {
   capDelayMs?: number;
 }
 
+const MAX_TIMER_DELAY_MS = 2_147_483_647;
+export const MAX_STREAM_RESTART_FAILURES = 1_024;
+
 function restartJitterUnit(raw: number): number {
   return Number.isFinite(raw) ? Math.min(0.999999, Math.max(0, raw)) : 0.5;
 }
@@ -26,7 +29,10 @@ export function streamRestartDelayMs(
   }
   const exponential = Math.min(cap, base * 2 ** Math.max(0, failure - 1));
   const jitter = 0.5 + restartJitterUnit(rawRandom) * 0.5;
-  return Math.max(1, Math.floor(exponential * jitter));
+  if (exponential <= MAX_TIMER_DELAY_MS) {
+    return Math.max(1, Math.floor(exponential * jitter));
+  }
+  return Math.max(1, Math.floor(MAX_TIMER_DELAY_MS * jitter));
 }
 
 interface StreamRestartSupervisorDeps extends StreamRestartOptions {
@@ -84,6 +90,7 @@ export function createStreamRestartSupervisor(deps: StreamRestartSupervisorDeps)
 
   const restartOnce = async () => {
     failures += 1;
+    failures = Math.min(failures, MAX_STREAM_RESTART_FAILURES);
     inStart = false;
     let stopFailed = false;
     try {

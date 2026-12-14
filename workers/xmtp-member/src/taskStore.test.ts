@@ -69,11 +69,33 @@ test("recordVerdict appends verdict and transitions status", async () => {
     challenge: "缺少具体推荐理由",
   };
 
+  assert.equal(
+    await store.recordResult("t-101", {
+      kind: "result",
+      request_id: "t-101",
+      to: "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+      round: 1,
+      summary: "第一轮结果",
+      evidence: [],
+    }),
+    true
+  );
   assert.equal(await store.recordVerdict("t-101", verdict, "retrying"), true);
   let item = store.get("t-101");
   assert.equal(item?.status, "retrying");
   assert.equal(item?.verdicts.length, 1);
 
+  assert.equal(
+    await store.recordResult("t-101", {
+      kind: "result",
+      request_id: "t-101",
+      to: "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+      round: 2,
+      summary: "第二轮结果",
+      evidence: [],
+    }),
+    true
+  );
   const finalVerdict: VerdictEnvelope = {
     kind: "verdict",
     request_id: "t-101",

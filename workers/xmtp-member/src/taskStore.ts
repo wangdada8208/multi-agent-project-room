@@ -1,5 +1,6 @@
-import type { ResultEnvelope, TaskEnvelope, VerdictEnvelope } from "./envelope.ts";
-import { readStateFileNoFollow, writeJsonSecure } from "./secureFile.ts";
+import { decodeEnvelope, ENVELOPE_PREFIX, type ResultEnvelope, type TaskEnvelope, type VerdictEnvelope } from "./envelope.ts";
+import { readStateFileNoFollow as readStateFileNoFollowWithLimit, writeJsonSecure } from "./secureFile.ts";
+import { strictIsoTimestampMs } from "./textBoundary.ts";
 
 export type TaskStatus = "pending" | "retrying" | "completed" | "escalated";
 
@@ -24,6 +25,11 @@ function copyRecord(rec: TaskRecord): TaskRecord {
 
 const DEFAULT_MAX_TASK_RECORDS = 1_000;
 export const MAX_TASK_ROUND_HISTORY = 64;
+export const MAX_TASK_STORE_BYTES = 8 * 1024 * 1024;
+
+function readStateFileNoFollow(file: string, label: string): Promise<string | null> {
+  return readStateFileNoFollowWithLimit(file, label, MAX_TASK_STORE_BYTES);
+}
 
 function isTaskRecord(value: unknown): value is TaskRecord {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
@@ -37,6 +43,62 @@ function isTaskRecord(value: unknown): value is TaskRecord {
     && ["pending", "retrying", "completed", "escalated"].includes(String(record.status))
     && typeof record.created_at === "string"
     && typeof record.updated_at === "string";
+}
+
+function decodeDurableEnvelope(value: unknown) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  try {
+    return decodeEnvelope(ENVELOPE_PREFIX + JSON.stringify(value));
+  } catch {
+    return null;
+  }
+}
+
+function durableTask(value: unknown, requestId: string): TaskEnvelope | null {
+  const decoded = decodeDurableEnvelope(value);
+  return decoded?.kind === "task" && decoded.request_id === requestId ? decoded : null;
+}
+
+function durableResult(value: unknown, requestId: string): ResultEnvelope | null {
+  const decoded = decodeDurableEnvelope(value);
+  return decoded?.kind === "result" && decoded.request_id === requestId ? decoded : null;
+}
+
+function durableVerdict(value: unknown, requestId: string): VerdictEnvelope | null {
+  const decoded = decodeDurableEnvelope(value);
+  return decoded?.kind === "verdict" && decoded.request_id === requestId ? decoded : null;
+}
+
+function validDurableTimestamp(value: string): boolean {
+  return strictIsoTimestampMs(value) !== null;
+}
+
+function normalizeTaskRecord(value: unknown): TaskRecord | null {
+  if (!isTaskRecord(value)) return null;
+  if (!validDurableTimestamp(value.created_at) || !validDurableTimestamp(value.updated_at)) return null;
+  const task = durableTask(value.task, value.request_id);
+  if (!task) return null;
+  const results: ResultEnvelope[] = [];
+  for (const item of value.results) {
+    const result = durableResult(item, value.request_id);
+    if (!result) return null;
+    results.push(result);
+  }
+  const verdicts: VerdictEnvelope[] = [];
+  for (const item of value.verdicts) {
+    const verdict = durableVerdict(item, value.request_id);
+    if (!verdict) return null;
+    verdicts.push(verdict);
+  }
+  return {
+    request_id: value.request_id,
+    task,
+    results,
+    verdicts,
+    status: value.status,
+    created_at: value.created_at,
+    updated_at: value.updated_at,
+  };
 }
 
 export class TaskStore {
@@ -61,6 +123,15 @@ export class TaskStore {
     }
     if (!Array.isArray(raw) || raw.some((item) => !isTaskRecord(item))) {
       throw new Error("Task store is corrupt; refusing to load");
+    }
+    const requestIds = new Set<string>();
+    for (let index = 0; index < raw.length; index += 1) {
+      const normalized = normalizeTaskRecord(raw[index]);
+      if (!normalized || requestIds.has(normalized.request_id)) {
+        throw new Error("Task store is corrupt; refusing to load");
+      }
+      requestIds.add(normalized.request_id);
+      raw[index] = normalized;
     }
     this.items = raw.slice(-this.maxTasks);
     let trimmed = raw.length > this.maxTasks;
@@ -87,13 +158,15 @@ export class TaskStore {
   }
 
   async add(task: TaskEnvelope): Promise<boolean> {
+    const durable = durableTask(task, task.request_id);
+    if (!durable) return false;
     if (this.items.some((item) => item.request_id === task.request_id)) {
       return false;
     }
     const now = new Date().toISOString();
     const record: TaskRecord = {
-      request_id: task.request_id,
-      task: { ...task, acceptance: [...task.acceptance] },
+      request_id: durable.request_id,
+      task: { ...durable, acceptance: [...durable.acceptance] },
       results: [],
       verdicts: [],
       status: "pending",
@@ -111,9 +184,12 @@ export class TaskStore {
   }
 
   async recordResult(requestId: string, result: ResultEnvelope): Promise<boolean> {
+    const durable = durableResult(result, requestId);
     const found = this.items.find((item) => item.request_id === requestId);
-    if (!found) return false;
-    found.results.push({ ...result, evidence: [...result.evidence] });
+    if (!durable || !found) return false;
+    if (found.status === "completed" || found.status === "escalated") return false;
+    if (durable.round !== found.task.round + found.results.length) return false;
+    found.results.push({ ...durable, evidence: [...durable.evidence] });
     found.results = found.results.slice(-MAX_TASK_ROUND_HISTORY);
     found.updated_at = new Date().toISOString();
     await this.save();
@@ -125,9 +201,14 @@ export class TaskStore {
     verdict: VerdictEnvelope,
     status: TaskStatus
   ): Promise<boolean> {
+    const durable = durableVerdict(verdict, requestId);
     const found = this.items.find((item) => item.request_id === requestId);
-    if (!found) return false;
-    found.verdicts.push({ ...verdict });
+    if (!durable || !found) return false;
+    if (!["pending", "retrying", "completed", "escalated"].includes(status)) return false;
+    if (found.status === "completed" || found.status === "escalated") return false;
+    const latestResult = found.results.at(-1);
+    if (!latestResult || latestResult.round !== durable.round || durable.to !== found.task.to) return false;
+    found.verdicts.push({ ...durable });
     found.verdicts = found.verdicts.slice(-MAX_TASK_ROUND_HISTORY);
     found.status = status;
     found.updated_at = new Date().toISOString();

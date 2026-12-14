@@ -16,6 +16,10 @@ export function hasUnicodeControlText(value: string, options: { allowJoiners?: b
   return false;
 }
 
+export function hasInvisibleUnicodeControlText(value: string, options: { allowJoiners?: boolean } = {}): boolean {
+  return hasUnicodeControlText(value.replace(/[\t\n\r]/g, ""), options);
+}
+
 /** Remove unsafe Unicode control text while optionally preserving meaningful ZWNJ/ZWJ joiners. */
 export function stripUnicodeControlText(value: string, options: { allowJoiners?: boolean } = {}): string {
   let out = "";

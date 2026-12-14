@@ -2,8 +2,6 @@ import { validConnectRedirect } from "./connectSdk.ts";
 import http from "node:http";
 import type { Socket } from "node:net";
 import { createHash, randomUUID } from "node:crypto";
-import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
 import {
   AccountStore,
   CRED_FILE_RE,
@@ -26,7 +24,7 @@ import { allowOwnerNotesOrigin, handleOwnerNotes } from "./ownerNotesHttp.ts";
 import type { Policy } from "./policy.ts";
 import { consentCardView } from "./consentCardView.ts";
 import { scoreboard, type ScoreboardItem } from "./scoreboard.ts";
-import { writeJsonSecure } from "./secureFile.ts";
+import { readStateFileNoFollow, writeJsonSecure } from "./secureFile.ts";
 import type { TaskRecord } from "./taskStore.ts";
 import { TriggerStore, validateAndCheckTrigger, type TriggerState } from "./triggers.ts";
 import { hasUnicodeControlText, strictIsoTimestampMs } from "./textBoundary.ts";
@@ -258,8 +256,9 @@ async function readVerifiedLedgerAnchor(
   expectedSigner: string
 ): Promise<LedgerAnchor | null> {
   try {
-    if (!existsSync(file)) return null;
-    const raw = JSON.parse(await readFile(file, "utf8"));
+    const text = await readStateFileNoFollow(file, "ledger checkpoint", 64 * 1024);
+    if (text === null) return null;
+    const raw = JSON.parse(text);
     const check = await verifyLedgerCheckpoint(raw, expectedSigner);
     if (!check.ok) return null;
     return { head_seq: raw.head_seq, head_hash: raw.head_hash };
