@@ -1,11 +1,10 @@
 """Seat work-state permissioning and fan-in reads."""
 from __future__ import annotations
 
-from collections import defaultdict
 from datetime import datetime, timezone
 
 from fastapi import HTTPException
-from sqlalchemy import select
+from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.helper import work_state as work_state_store
@@ -107,30 +106,24 @@ async def list_seat_work_states(db: AsyncSession, user: User, room_id: str) -> l
 
 async def seat_work_state_summary(db: AsyncSession, user: User) -> work_state_store.WorkStateSummary:
     """Cross-room counts over rooms where this user is member/owner (never viewer)."""
-    room_ids = list((await db.execute(
-        select(RoomPermission.room_id)
+    seat_rows = (await db.execute(
+        select(RoomPermission.room_id, AgentSeat.id)
         .join(Room, Room.id == RoomPermission.room_id)
+        .outerjoin(AgentSeat, and_(
+            AgentSeat.room_id == RoomPermission.room_id,
+            AgentSeat.removed_at.is_(None),
+        ))
         .where(
             RoomPermission.user_id == user.id,
             RoomPermission.role.in_(("owner", "member")),
             Room.is_active == True,  # noqa: E712
         )
-        .order_by(RoomPermission.room_id))).scalars().all())
-    if not room_ids:
-        return work_state_store.WorkStateSummary(working=0, blocked=0, needs_review=0)
-
-    seat_rows = (await db.execute(
-        select(AgentSeat.room_id, AgentSeat.id)
-        .where(AgentSeat.room_id.in_(room_ids), AgentSeat.removed_at.is_(None))
+        .order_by(RoomPermission.room_id, AgentSeat.created_at, AgentSeat.id)
     )).all()
-    seat_ids_by_room: dict[str, list[str]] = defaultdict(list)
-    for seat_room_id, seat_id in seat_rows:
-        seat_ids_by_room[seat_room_id].append(seat_id)
-
     seat_refs = [
         (seat_room_id, seat_id)
-        for seat_room_id in room_ids
-        for seat_id in seat_ids_by_room.get(seat_room_id, [])
+        for seat_room_id, seat_id in seat_rows
+        if seat_id is not None
     ]
     records = await get_seat_work_states_batch(seat_refs)
     return work_state_store.WorkStateSummary(**count_seat_work_state_records(records.values()))

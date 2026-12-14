@@ -55,6 +55,20 @@ function mockProviders(fetcher: ReturnType<typeof vi.fn<typeof fetch>>) {
   });
 }
 
+function expectCssRuleDeclarations(css: string, selector: string, declarations: string[]) {
+  const ruleStart = css.indexOf(selector);
+  expect(ruleStart, `missing CSS rule for ${selector}`).toBeGreaterThanOrEqual(0);
+  const bodyStart = css.indexOf("{", ruleStart);
+  const bodyEnd = css.indexOf("}", bodyStart);
+  expect(bodyStart, `missing CSS body for ${selector}`).toBeGreaterThanOrEqual(0);
+  expect(bodyEnd, `unterminated CSS rule for ${selector}`).toBeGreaterThan(bodyStart);
+  const body = css.slice(bodyStart + 1, bodyEnd).replace(/\s+/gu, " ");
+  for (const declaration of declarations) {
+    expect(body, `missing ${declaration} in ${selector}`).toContain(declaration);
+  }
+  return body;
+}
+
 describe("LoginPage", () => {
   const fetcher = vi.fn<typeof fetch>();
 
@@ -195,6 +209,87 @@ describe("LoginPage", () => {
     } finally {
       unmount();
     }
+  });
+
+  it("locks the CSP-stripped Google GIS button inside the 44px warm-white slot", async () => {
+    const loginCss = await readLoginSource("./LoginPage.css");
+
+    expectCssRuleDeclarations(loginCss, ".wb-auth-google__slot", [
+      "width: 100%",
+      "height: 44px",
+      "max-height: 44px",
+      "overflow: hidden",
+      "position: relative",
+      "display: flex",
+      "align-items: center",
+      "justify-content: center",
+    ]);
+    expectCssRuleDeclarations(loginCss, ".wb-auth-google__slot .S9gUrf-YoZ4jf", [
+      "width: 100%",
+      "height: 44px",
+      "max-height: 44px",
+      "position: relative",
+      "overflow: hidden",
+    ]);
+    expectCssRuleDeclarations(loginCss, ".wb-auth-google__slot .nsm7Bb-HzV7m-LgbsSe", [
+      "width: 100% !important",
+      "max-width: 100% !important",
+      "height: 44px",
+      "min-height: 44px",
+      "max-height: 44px",
+      "border-radius: 11px",
+      "background: var(--bg-surface)",
+      "color: var(--text-1)",
+      "display: flex",
+      "align-items: center",
+      "justify-content: center",
+      "overflow: hidden",
+    ]);
+    expectCssRuleDeclarations(loginCss, ".wb-auth-google__slot .nsm7Bb-HzV7m-LgbsSe-bN97Pc-sM5MNb", [
+      "display: inline-flex",
+      "align-items: center",
+      "justify-content: center",
+      "gap: 10px",
+      "height: 100%",
+    ]);
+    expectCssRuleDeclarations(loginCss, ".wb-auth-google__slot svg.LgbsSe-Bz112c", [
+      "width: 18px",
+      "height: 18px",
+      "min-width: 18px",
+      "max-width: 18px",
+      "max-height: 18px",
+      "flex: none",
+      "overflow: hidden",
+    ]);
+
+    const iconOverlay = expectCssRuleDeclarations(loginCss, ".wb-auth-google__slot .nsm7Bb-HzV7m-LgbsSe-Bz112c::before", [
+      "content: \"\"",
+      "position: absolute",
+      "inset: 0",
+      "pointer-events: none",
+      "background:",
+      "data:image/svg+xml",
+    ]);
+    for (const googleColor of ["%234285f4", "%23ea4335", "%23fbbc05", "%2334a853"]) {
+      expect(iconOverlay.toLowerCase()).toContain(googleColor);
+    }
+    expectCssRuleDeclarations(loginCss, ".wb-auth-google__slot svg.LgbsSe-Bz112c image", ["opacity: 0"]);
+    expectCssRuleDeclarations(loginCss, ".wb-auth-google__slot .L6cTce", [
+      "position: absolute",
+      "width: 1px",
+      "height: 1px",
+      "margin: -1px",
+      "overflow: hidden",
+      "clip: rect(0, 0, 0, 0)",
+      "white-space: nowrap",
+    ]);
+    expectCssRuleDeclarations(loginCss, ".wb-auth-google__slot iframe.L5Fo6c-PQbLGe", [
+      "position: absolute",
+      "inset: 0",
+      "width: 100%",
+      "height: 44px",
+      "border: 0",
+    ]);
   });
 
   it("keeps the Google sign-in button within the form when the viewport narrows", async () => {

@@ -333,10 +333,16 @@ async def create_seat(db: AsyncSession, helper: HelperDevice, req: CreateSeatReq
 
 
 async def get_seat(db: AsyncSession, helper: HelperDevice, seat_id: str) -> SeatStatusResponse:
-    seat = await db.get(AgentSeat, seat_id)
-    if seat is None or seat.helper_id != helper.id:
+    row = (await db.execute(
+        select(AgentSeat, Room)
+        .outerjoin(Room, Room.id == AgentSeat.room_id)
+        .where(AgentSeat.id == seat_id)
+    )).first()
+    if row is None:
         raise HTTPException(404, "Seat not found")
-    room = await db.get(Room, seat.room_id)
+    seat, room = row
+    if seat.helper_id != helper.id:
+        raise HTTPException(404, "Seat not found")
     return SeatStatusResponse(
         xmtp_group_id=room.xmtp_group_id if room is not None else None,
         group_status="removed" if seat.removed_at is not None else seat.group_status)
@@ -373,6 +379,10 @@ async def heartbeat(db: AsyncSession, helper: HelperDevice, req: HeartbeatReques
     seats_to_stop would trigger local cleanup. rooms carries the owner's room
     metadata versions so workers can re-pull settings_json on change.
     """
+    locked_helper = await _lock_helper_for_seat_lifecycle(db, helper.id)
+    if locked_helper is None:
+        _reject_helper()
+    helper = locked_helper
     since = req.since_revocation_ts
     removed_relevant = AgentSeat.removed_at.is_not(None)
     if since is not None:
