@@ -18,7 +18,7 @@ from app.agent.identity import (
     expand_casefold_candidates,
 )
 from app.auth.routes import RegisterRequest
-from app.core.text import normalize_visible_name
+from app.core.text import char_has_visible_ink, has_invisible_identity_chars, normalize_visible_name
 from app.helper.schemas import CreateSeatViaLocal
 
 
@@ -100,9 +100,16 @@ def test_helper_display_name_schema_accepts_only_visible_bounded_names(name):
 )
 @settings(max_examples=35)
 def test_register_username_never_expands_past_storage_key_limit(username):
+    canonical = canonical_identity(username)
     keys = (
         unicodedata.normalize("NFKC", username.strip()).casefold(),
         comparison_identity(username),
+    )
+    invalid_identity = (
+        has_invisible_identity_chars(username)
+        or has_invisible_identity_chars(canonical)
+        or not any(ch.isalnum() for ch in username)
+        or not any(ch.isalnum() and char_has_visible_ink(ch) for ch in canonical)
     )
     try:
         parsed = RegisterRequest(
@@ -111,8 +118,9 @@ def test_register_username_never_expands_past_storage_key_limit(username):
             display_name="Visible User",
         )
     except ValidationError:
-        assert any(len(key) > 64 for key in keys)
+        assert invalid_identity or any(len(key) > 64 for key in keys)
     else:
+        assert not invalid_identity
         assert all(len(key) <= 64 for key in keys)
         assert parsed.username == username
 

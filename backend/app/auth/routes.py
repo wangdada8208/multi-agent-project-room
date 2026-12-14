@@ -39,7 +39,7 @@ from app.core.security import (
     revoke_session,
     verify_password,
 )
-from app.core.text import normalize_visible_name
+from app.core.text import char_has_visible_ink, has_invisible_identity_chars, normalize_visible_name
 from app.models.oauth_account import UserOAuthAccount
 from app.models.user import User
 from .rate_limit import check_rate_limit, clear_attempts
@@ -58,7 +58,12 @@ _SAFE_USERNAME_CHAR_RE = re.compile(r"[^a-z0-9_.-]+")
 
 
 def _validate_storable_username(value: str) -> str:
+    canonical = normalize_unicode_casefold(value)
+    if has_invisible_identity_chars(value) or has_invisible_identity_chars(canonical):
+        raise ValueError("username must not contain invisible characters")
     if not any(ch.isalnum() for ch in value):
+        raise ValueError("username must contain at least one letter or digit")
+    if not any(ch.isalnum() and char_has_visible_ink(ch) for ch in canonical):
         # Punctuation-only names ("...", "---", "___") all fold to the same
         # comparison key, so the first junk account would block the whole
         # equivalence class while identifying nobody.
