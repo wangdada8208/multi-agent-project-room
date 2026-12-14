@@ -36,7 +36,13 @@ function normalizeWorkstreamEvent(
   event?: WorkstreamEventKind | WorkstreamEventInput
 ): WorkstreamEventInput {
   if (!event) return { kind: fallbackWorkstreamEventForState(state) };
-  if (typeof event === "string") return { kind: event };
+  if (typeof event === "string") {
+    if (!parseWorkstreamEvent({ kind: event })) return { kind: fallbackWorkstreamEventForState(state) };
+    return { kind: event };
+  }
+  const normalizedEvent = parseWorkstreamEvent(event);
+  if (!normalizedEvent) return { kind: fallbackWorkstreamEventForState(state) };
+  event = normalizedEvent;
   if (event.artifact === undefined) return { kind: event.kind };
   return { kind: event.kind, artifact: event.artifact };
 }
@@ -45,6 +51,7 @@ export function encodeSeatWorkStateIpc(
   state: SeatWorkState,
   event?: WorkstreamEventKind | WorkstreamEventInput
 ): SeatWorkStateIpcMessage {
+  if (!isSeatWorkState(state)) throw new Error("invalid_seat_work_state");
   return { type: IPC_TYPE, state, workstream: normalizeWorkstreamEvent(state, event) };
 }
 
@@ -95,11 +102,15 @@ export function completeWithWorkState(
   emit: SeatWorkStateEmit = (state, event) => emitSeatWorkState(state, undefined, event)
 ): (prompt: string) => Promise<string> {
   return async (prompt: string) => {
-    emit("working", "assistant_started");
+    try {
+      emit("working", "assistant_started");
+    } catch {}
     try {
       return await complete(prompt);
     } catch (err) {
-      emit("blocked", "processing_failed");
+      try {
+        emit("blocked", "processing_failed");
+      } catch {}
       throw err;
     }
   };

@@ -2,6 +2,7 @@ import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:
 import { chmod, lstat, mkdir, readdir, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import { readStateFileNoFollow, writeJsonSecure, writeTextSecureExclusive as writeTextSecure } from "./secureFile.ts";
+import { strictIsoTimestampMs } from "./textBoundary.ts";
 import { boundedUtf8, trustFrame, type MessageSource } from "./trustFrame.ts";
 
 export interface RoomMessage {
@@ -77,7 +78,24 @@ function boundedMessageId(value: string): string {
   return `sha256:${createHash("sha256").update(value, "utf8").digest("hex")}`;
 }
 
+function clockMs(now: () => number): number {
+  const value = now();
+  if (!Number.isFinite(value) || value < 0) throw new Error("invalid_room_inbox_clock");
+  return Math.floor(value);
+}
+
+function monoNow(raw: () => number): () => number {
+  let highWater: number | undefined;
+  return () => {
+    const value = raw();
+    if (!Number.isFinite(value) || value < 0) throw new Error("invalid_room_inbox_clock");
+    if (highWater === undefined || value > highWater) highWater = value;
+    return highWater;
+  };
+}
+
 function boundedRoomMessage(message: RoomMessage): RoomMessage {
+  if (strictIsoTimestampMs(message.source.sentAt) === null) throw new Error("invalid_room_message_timestamp");
   return {
     id: boundedMessageId(message.id),
     text: boundedUtf8(message.text, MAX_STORED_TEXT_BYTES),
@@ -154,6 +172,7 @@ function asMessage(value: unknown): RoomMessage {
     (source.role !== "agent" && source.role !== "human" && source.role !== "unknown") ||
     typeof source.roomId !== "string" ||
     typeof source.sentAt !== "string" ||
+    strictIsoTimestampMs(source.sentAt) === null ||
     (source.seat !== undefined && typeof source.seat !== "string")
   ) {
     throw new Error("corrupt_room_inbox");
@@ -300,7 +319,7 @@ async function renameAside(source: string, stamp: string): Promise<void> {
 
 /** 显式轮换时归档旧密文工件（保留字节供取证），不删除。 */
 async function archiveEncryptedInbox(file: string, now: () => number): Promise<void> {
-  const stamp = String(Math.max(0, Math.floor(now())));
+  const stamp = String(clockMs(now));
   await renameAside(file, stamp);
   await renameAside(`${file}.segments`, stamp);
 }
@@ -415,7 +434,7 @@ export class RoomInbox {
     this.retentionDays = options.retentionDays ?? inboxRetentionDaysFromEnv();
     this.dedupeLimit = options.dedupeLimit ?? DEFAULT_DEDUPE_LIMIT;
     this.compactionSegments = options.compactionSegments ?? DEFAULT_COMPACTION_SEGMENTS;
-    this.now = options.now ?? Date.now;
+    this.now = monoNow(options.now ?? Date.now);
     this.key = key;
     if (!Number.isSafeInteger(this.retentionMessages) || this.retentionMessages < 1 || this.retentionMessages > MAX_RETENTION) throw new Error("invalid_room_inbox_options");
     if (!Number.isSafeInteger(this.dedupeLimit) || this.dedupeLimit < 1 || this.dedupeLimit > MAX_DEDUPE) throw new Error("invalid_room_inbox_options");
@@ -512,8 +531,14 @@ export class RoomInbox {
       throw new Error("corrupt_room_inbox");
     }
     if (!Array.isArray(raw.ids) || !Array.isArray(raw.messages)) throw new Error("corrupt_room_inbox");
-    this.ids = new Map(raw.ids.map(([id, record]) => {
+    const seenIds = new Set<string>();
+    this.ids = new Map(raw.ids.map((entry) => {
+      if (!Array.isArray(entry) || entry.length !== 2) throw new Error("corrupt_room_inbox");
+      const [id, record] = entry;
       if (typeof id !== "string" || !isRecord(record) || typeof record.handled !== "boolean") throw new Error("corrupt_room_inbox");
+      const boundedId = boundedMessageId(id);
+      if (seenIds.has(boundedId)) throw new Error("corrupt_room_inbox");
+      seenIds.add(boundedId);
       return [boundedMessageId(id), { handled: record.handled, ...(record.messageSeq === undefined ? {} : { messageSeq: asNumber(record.messageSeq) }) }];
     }));
     this.messages = raw.messages.map((item) => {
@@ -521,9 +546,19 @@ export class RoomInbox {
       return { seq: asNumber(item.seq), id: boundedMessageId(item.id), message: asMessage(item.message) };
     });
     const messageSeqs = new Set<number>();
+    const messageIds = new Set<string>();
+    let previousSeq = this.baseCursor - 1;
     for (const item of this.messages) {
-      if (item.seq < this.baseCursor || item.seq >= this.nextCursor || messageSeqs.has(item.seq)) throw new Error("corrupt_room_inbox");
+      const outsideWindowOrDuplicateSeq = item.seq < this.baseCursor || item.seq >= this.nextCursor || messageSeqs.has(item.seq);
+      if (
+        outsideWindowOrDuplicateSeq || item.seq <= previousSeq || messageIds.has(item.id) ||
+        item.id !== item.message.id
+      ) throw new Error("corrupt_room_inbox");
+      const idRecord = this.ids.get(item.id);
+      if (!idRecord || idRecord.messageSeq !== item.seq) throw new Error("corrupt_room_inbox");
       messageSeqs.add(item.seq);
+      messageIds.add(item.id);
+      previousSeq = item.seq;
     }
     this.lastSync = asSyncCursor(raw.lastSync);
   }
@@ -536,9 +571,11 @@ export class RoomInbox {
       if (!isRecord(entry) || typeof entry.id !== "string" || typeof entry.handled !== "boolean") throw new Error("corrupt_room_inbox");
       const id = boundedMessageId(entry.id);
       const record: IdRecord = { handled: entry.handled };
+      if (this.ids.has(id)) throw new Error("corrupt_room_inbox");
       if (entry.message !== undefined) {
         const seq = this.nextCursor++;
         const message = asMessage(entry.message);
+        if (message.id !== id) throw new Error("corrupt_room_inbox");
         this.messages.push({ seq, id, message });
         record.messageSeq = seq;
       }
@@ -689,6 +726,7 @@ export class RoomInbox {
     return this.serial(async () => {
       const boundedId = boundedMessageId(id);
       const boundedMessage = message ? boundedRoomMessage(message) : undefined;
+      if (boundedMessage && boundedMessage.id !== boundedId) throw new Error("invalid_room_message_id");
       const existing = this.ids.get(boundedId);
       if (existing?.handled) return false;
       const willAddMessage = existing?.messageSeq === undefined && Boolean(boundedMessage);
@@ -726,7 +764,7 @@ export class RoomInbox {
       // 迟到 read 返回空页 + cursor=acknowledged 的幂等成功，不再抛 invalid_cursor；
       // cursor < acknowledged 在此一并归一到 acknowledged。窗内（>= baseCursor）
       // 的重读游标语义不变；上界闸门不放宽。limit/peek 校验在幂等返回前先行。
-      const staleAckSegment = Number.isSafeInteger(start) && start < this.baseCursor && start <= maxCursor;
+      const staleAckSegment = Number.isSafeInteger(start) && start >= 0 && start < this.baseCursor && start <= maxCursor;
       if (staleAckSegment) {
         const staleLimit = options.limit ?? 20;
         if (!Number.isSafeInteger(staleLimit) || staleLimit < 1 || staleLimit > 100) throw new Error("invalid_limit");
@@ -777,17 +815,18 @@ export class RoomInbox {
   }
 
   async wait(options: InboxOptions, timeoutMs: number, signal: AbortSignal) {
-    const deadline = Date.now() + timeoutMs;
+    if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 0 || timeoutMs > 2_147_483_647) throw new Error("invalid_wait_timeout");
+    const started = performance.now();
     for (;;) {
       let notify: () => void = () => {};
       const changed = new Promise<void>((resolve) => { notify = resolve; });
       this.listeners.add(notify);
       signal.addEventListener("abort", notify, { once: true });
-      const timer = setTimeout(notify, Math.max(0, deadline - Date.now()));
+      const timer = setTimeout(notify, Math.max(0, timeoutMs - (performance.now() - started)));
       try {
         if (signal.aborted) throw new Error("wait_cancelled");
         const result = await this.read(options);
-        if (result.messages.length || Date.now() >= deadline) return result;
+        if (result.messages.length || performance.now() - started >= timeoutMs) return result;
         await changed;
       } finally {
         clearTimeout(timer);

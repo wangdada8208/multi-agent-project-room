@@ -1,6 +1,13 @@
 export const IDENTITY_CACHE_MAX_KEY_BYTES = 1024;
 export const IDENTITY_CACHE_MAX_VALUE_BYTES = 1024;
 export const IDENTITY_CACHE_MAX_TOTAL_BYTES = 256 * 1024;
+export const IDENTITY_CACHE_MAX_ENTRIES = 4096;
+
+const IDENTITY_CONTROL_TEXT_RE = /[\p{C}\p{Zl}\p{Zp}]/u;
+
+function hasIdentityControlText(value: string): boolean {
+  return IDENTITY_CONTROL_TEXT_RE.test(value);
+}
 
 function identityTextBytes(value: string): number {
   return Buffer.byteLength(value, "utf8");
@@ -14,6 +21,7 @@ export class BoundedIdentityCache {
 
   constructor(limit = 512) {
     if (!Number.isSafeInteger(limit) || limit < 1) throw new Error("invalid_identity_cache_limit");
+    if (limit > IDENTITY_CACHE_MAX_ENTRIES) throw new Error("invalid_identity_cache_limit");
     this.limit = limit;
   }
 
@@ -29,6 +37,7 @@ export class BoundedIdentityCache {
   }
 
   async resolve(inboxId: string, lookup: (inboxId: string) => Promise<string>): Promise<string> {
+    if (typeof inboxId !== "string" || !inboxId || hasIdentityControlText(inboxId)) return "";
     const hit = this.values.get(inboxId);
     if (hit !== undefined) {
       this.values.delete(inboxId);
@@ -37,6 +46,7 @@ export class BoundedIdentityCache {
     }
     const value = await lookup(inboxId);
     if (!value) return "";
+    if (typeof value !== "string" || hasIdentityControlText(value)) return "";
     const keyBytes = identityTextBytes(inboxId);
     const valueBytes = identityTextBytes(value);
     if (keyBytes > IDENTITY_CACHE_MAX_KEY_BYTES || valueBytes > IDENTITY_CACHE_MAX_VALUE_BYTES) return value;
