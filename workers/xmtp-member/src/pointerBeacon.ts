@@ -113,6 +113,10 @@ export function beaconFromEnvelope(env: EnvelopePointerBeacon): PointerBeacon {
 
 export type PointerApplyOutcome = "applied" | "duplicate" | "conflict" | "stale" | "not_member" | "invalid";
 
+export const POINTER_MAX_TRACKED_SENDERS = 1024;
+export const POINTER_MAX_REACTION_MESSAGES = 512;
+export const POINTER_MAX_REACTION_ENTRIES = 2048;
+
 export interface PointerBeaconSnapshot {
   reactions: { message_id: string; sender: string; glyph: PointerGlyph }[];
   pinned_message_id: string | null;
@@ -140,11 +144,10 @@ export class PointerBeaconReducer {
    * 出现即冲突（同 seq 异 payload 丢弃），同 seq 同 payload 为重放短路。
    */
   private readonly seqTable = new Map<string, SeqRecord>();
-  /** message_id → (sender → glyph)。 */
+  /** message_id → (sender → glyph)；Map 插入序兼作最近更新序，溢出时逐出最久未更新消息。 */
   private readonly reactions = new Map<string, Map<string, PointerGlyph>>();
+  private reactionEntryCount = 0;
   private pinned: string | null = null;
-  /** 钉状态的全局序号（单槽位后写胜只认严格更大的 conv_seq）。 */
-  private pinSeq = 0;
 
   constructor(opts: { isMember?: (sender: string) => boolean } = {}) {
     this.isMember = opts.isMember;
@@ -167,26 +170,39 @@ export class PointerBeaconReducer {
       }
       if (beacon.conv_seq < prev.conv_seq) return "stale";
     }
+    if (!prev && this.seqTable.size >= POINTER_MAX_TRACKED_SENDERS) return "invalid";
     this.seqTable.set(sender, { conv_seq: beacon.conv_seq, signature: sig });
     if (beacon.kind === "reaction" && beacon.glyph) {
-      const bySender = this.reactions.get(beacon.message_id) ?? new Map<string, PointerGlyph>();
-      if (bySender.get(sender) === beacon.glyph) bySender.delete(sender);
-      else bySender.set(sender, beacon.glyph);
-      if (bySender.size === 0) this.reactions.delete(beacon.message_id);
-      else this.reactions.set(beacon.message_id, bySender);
+      let bySender = this.reactions.get(beacon.message_id);
+      if (!bySender) bySender = new Map<string, PointerGlyph>();
+      const hadSender = bySender.has(sender);
+      if (bySender.get(sender) === beacon.glyph) {
+        bySender.delete(sender);
+        this.reactionEntryCount -= 1;
+      } else {
+        if (!hadSender) this.reactionEntryCount += 1;
+        bySender.set(sender, beacon.glyph);
+      }
+      this.reactions.delete(beacon.message_id);
+      if (bySender.size > 0) this.reactions.set(beacon.message_id, bySender);
+      this.evictReactionOverflow();
     } else if (beacon.kind === "room_pin") {
-      // 单槽位后写胜：只认序号严格更大的钉（同 seq 冲突已在上面按发送者单流拦截）。
-      if (beacon.conv_seq > this.pinSeq) {
-        this.pinned = beacon.message_id;
-        this.pinSeq = beacon.conv_seq;
-      }
+      // conv_seq 只在同一发送者流内可比；跨发送者的可见全房顺序只能按 stream 到达序归约。
+      this.pinned = beacon.message_id;
     } else if (beacon.kind === "room_unpin") {
-      if (beacon.conv_seq > this.pinSeq && this.pinned === beacon.message_id) {
-        this.pinned = null;
-        this.pinSeq = beacon.conv_seq;
-      }
+      if (this.pinned === beacon.message_id) this.pinned = null;
     }
     return "applied";
+  }
+
+  private evictReactionOverflow(): void {
+    while (this.reactions.size > POINTER_MAX_REACTION_MESSAGES || this.reactionEntryCount > POINTER_MAX_REACTION_ENTRIES) {
+      const oldest = this.reactions.keys().next();
+      if (oldest.done) break;
+      const entries = this.reactions.get(oldest.value);
+      if (entries) this.reactionEntryCount -= entries.size;
+      this.reactions.delete(oldest.value);
+    }
   }
 
   reactionsFor(messageId: string): { sender: string; glyph: PointerGlyph }[] {

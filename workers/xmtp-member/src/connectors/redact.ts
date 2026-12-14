@@ -24,6 +24,10 @@ function neutralizeControls(text: string): string {
   return text.replace(/[\p{Cc}\p{Cs}]/gu, " ");
 }
 
+function neutralizeInvisibleUnicode(text: string): string {
+  return text.replace(/[\p{Cf}\p{Zl}\p{Zp}]/gu, " ");
+}
+
 function safeUtf16End(text: string, end: number): number {
   if (end > 0 && end < text.length) {
     const last = text.charCodeAt(end - 1);
@@ -36,6 +40,7 @@ function safeUtf16End(text: string, end: number): number {
 export function excerpt(text: string, max: number): string {
   if (!text) return "";
   text = neutralizeControls(text);
+  text = neutralizeInvisibleUnicode(text);
   let sanitized = redactSecrets(text)
     .replace(EMAIL_REGEX, "[EMAIL]")
     .replace(PHONE_REGEX, "[PHONE]");

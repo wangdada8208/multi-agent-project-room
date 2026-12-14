@@ -1,6 +1,15 @@
-/** 有界 LRU 身份缓存：只缓存成功解析结果，失败不毒化缓存。 */
+export const IDENTITY_CACHE_MAX_KEY_BYTES = 1024;
+export const IDENTITY_CACHE_MAX_VALUE_BYTES = 1024;
+export const IDENTITY_CACHE_MAX_TOTAL_BYTES = 256 * 1024;
+
+function identityTextBytes(value: string): number {
+  return Buffer.byteLength(value, "utf8");
+}
+
+/** 有界 LRU 身份缓存：只缓存成功解析结果，失败不毒化缓存；条目数与字节总量双封顶。 */
 export class BoundedIdentityCache {
   private values = new Map<string, string>();
+  private byteSize = 0;
   private readonly limit: number;
 
   constructor(limit = 512) {
@@ -12,6 +21,13 @@ export class BoundedIdentityCache {
     return this.values.size;
   }
 
+  private remove(inboxId: string): void {
+    const value = this.values.get(inboxId);
+    if (value === undefined) return;
+    this.values.delete(inboxId);
+    this.byteSize -= identityTextBytes(inboxId) + identityTextBytes(value);
+  }
+
   async resolve(inboxId: string, lookup: (inboxId: string) => Promise<string>): Promise<string> {
     const hit = this.values.get(inboxId);
     if (hit !== undefined) {
@@ -21,12 +37,25 @@ export class BoundedIdentityCache {
     }
     const value = await lookup(inboxId);
     if (!value) return "";
+    const keyBytes = identityTextBytes(inboxId);
+    const valueBytes = identityTextBytes(value);
+    if (keyBytes > IDENTITY_CACHE_MAX_KEY_BYTES || valueBytes > IDENTITY_CACHE_MAX_VALUE_BYTES) return value;
+    const previousValue = this.values.get(inboxId);
     if (this.values.has(inboxId)) this.values.delete(inboxId);
+    if (previousValue !== undefined) this.byteSize -= keyBytes + identityTextBytes(previousValue);
     this.values.set(inboxId, value);
+    this.byteSize += keyBytes + valueBytes;
     while (this.values.size > this.limit) {
       const oldest = this.values.keys().next();
       if (oldest.done) break;
+      const oldestValue = this.values.get(oldest.value);
       this.values.delete(oldest.value);
+      if (oldestValue !== undefined) this.byteSize -= identityTextBytes(oldest.value) + identityTextBytes(oldestValue);
+    }
+    while (this.byteSize > IDENTITY_CACHE_MAX_TOTAL_BYTES) {
+      const oldest = this.values.keys().next();
+      if (oldest.done) break;
+      this.remove(oldest.value);
     }
     return value;
   }

@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { closeResponseBody, readJsonResponseBounded } from "../hubHttp.ts";
 import { isDateRange } from "../envelope.ts";
+import { hasUnicodeControlText } from "../textBoundary.ts";
 import { loadGoogleAccessToken } from "./googleCredential.ts";
 import { connectorFetchInit, normalizeConnectorTimeoutMs } from "./http.ts";
 import { excerpt } from "./redact.ts";
@@ -23,17 +24,21 @@ function optionalAttachmentSize(value: unknown): number | null {
   return value === undefined ? null : requiredAttachmentSize(value);
 }
 
-function decodeAttachmentBase64Url(encoded: string): Buffer {
-  if (!/^[A-Za-z0-9_-]*={0,2}$/.test(encoded)) throw new Error("Receipt attachment encoding is invalid");
+function decodeStrictBase64Url(encoded: string, invalidMessage: string): Buffer {
+  if (!/^[A-Za-z0-9_-]*={0,2}$/.test(encoded)) throw new Error(invalidMessage);
   const unpadded = encoded.replace(/=+$/, "");
   const paddingLength = encoded.length - unpadded.length;
   const expectedPadding = (4 - (unpadded.length % 4)) % 4;
   if (unpadded.length % 4 === 1 || (paddingLength > 0 && paddingLength !== expectedPadding)) {
-    throw new Error("Receipt attachment encoding is invalid");
+    throw new Error(invalidMessage);
   }
   const bytes = Buffer.from(encoded, "base64url");
-  if (bytes.toString("base64url") !== unpadded) throw new Error("Receipt attachment encoding is invalid");
+  if (bytes.toString("base64url") !== unpadded) throw new Error(invalidMessage);
   return bytes;
+}
+
+function decodeAttachmentBase64Url(encoded: string): Buffer {
+  return decodeStrictBase64Url(encoded, "Receipt attachment encoding is invalid");
 }
 
 export interface GmailReceiptConnectorOptions {
@@ -67,7 +72,7 @@ export class GmailReceiptConnector implements Connector {
     }
     const { query, date_from, date_to } = (constraints || {}) as EmailReceiptConstraints;
     if (typeof query !== "string" || !query.trim() || query.length > 200 || /[\x00-\x1F\x7F]/.test(query) ||
-        !isDateRange({ date_from, date_to })) {
+        hasUnicodeControlText(query) || !isDateRange({ date_from, date_to })) {
       throw new Error("Invalid receipt query constraints");
     }
     const token = await loadGoogleAccessToken(this.credentialPath);
@@ -128,7 +133,7 @@ export class GmailReceiptConnector implements Connector {
     }
     collect(msgData?.payload);
     const rawBody = parts.filter(p => !p.filename && p.body?.data)
-      .map(p => Buffer.from(p.body.data, "base64url").toString("utf8")).join("\n");
+      .map(p => decodeStrictBase64Url(p.body.data, "Gmail message body encoding is invalid").toString("utf8")).join("\n");
 
     let attachmentName: string | null = null;
     let attachmentSha256: string | null = null;
