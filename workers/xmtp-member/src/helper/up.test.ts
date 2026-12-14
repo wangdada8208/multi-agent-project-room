@@ -271,6 +271,14 @@ test("addManualAgent：允许 HTTPS 与本机回环 HTTP（Ollama/Muse），拒�
     });
     assert.match(grok.key, /^manual:/);
 
+    const queryWebhook = await rt.deps.addManualAgent({
+      kind: "webhook",
+      displayName: "Query Webhook",
+      url: "https://hooks.example/endpoint?token=query-token",
+      secret: "webhook-secret",
+    });
+    assert.match(queryWebhook.key, /^manual:/);
+
     await assert.rejects(
       () =>
         rt.deps.addManualAgent!({

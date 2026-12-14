@@ -9,7 +9,9 @@ type HttpConfig<K extends "openai-compatible" | "webhook" | "http-model"> = Extr
 
 /** 校验 OpenAI 兼容接口的基础地址。 */
 export function isAllowedOpenAiBaseUrl(rawUrl: string): boolean {
-  return isAllowedHttpsOrLoopbackHttpUrl(rawUrl);
+  const trimmed = rawUrl.trim();
+  if (trimmed.includes("?") || trimmed.includes("#")) return false;
+  return isAllowedHttpsOrLoopbackHttpUrl(trimmed);
 }
 
 /**
