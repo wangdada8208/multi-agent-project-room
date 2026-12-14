@@ -270,6 +270,7 @@
 
 .wb-auth-google {
   margin-top: 20px;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -277,9 +278,112 @@
 
 .wb-auth-google__slot {
   width: 100%;
-  min-height: 42px;
+  height: 44px;
+  max-height: 44px;
+  overflow: hidden;
+  position: relative;
   display: flex;
+  align-items: center;
   justify-content: center;
+}
+
+.wb-auth-google__slot .S9gUrf-YoZ4jf {
+  width: 100%;
+  height: 44px;
+  max-height: 44px;
+  position: relative;
+  overflow: hidden;
+}
+
+.wb-auth-google__slot .nsm7Bb-HzV7m-LgbsSe {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  height: 44px;
+  min-height: 44px;
+  max-height: 44px;
+  padding: 0 14px;
+  border-radius: 11px;
+  border: 1px solid var(--border-2);
+  background: var(--bg-surface);
+  color: var(--text-1);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.wb-auth-google__slot .nsm7Bb-HzV7m-LgbsSe-bN97Pc-sM5MNb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 100%;
+  min-width: 0;
+}
+
+.wb-auth-google__slot .nsm7Bb-HzV7m-LgbsSe-Bz112c,
+.wb-auth-google__slot svg.LgbsSe-Bz112c {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  max-width: 18px;
+  max-height: 18px;
+  flex: none;
+  display: block;
+  overflow: hidden;
+}
+
+.wb-auth-google__slot .nsm7Bb-HzV7m-LgbsSe-Bz112c {
+  position: relative;
+}
+
+.wb-auth-google__slot .nsm7Bb-HzV7m-LgbsSe-Bz112c::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cpath%20fill%3D%22%23EA4335%22%20d%3D%22M24%209.5c3.54%200%206.71%201.22%209.21%203.6l6.85-6.85C35.9%202.38%2030.47%200%2024%200%2014.62%200%206.51%205.38%202.56%2013.22l7.98%206.19C12.43%2013.72%2017.74%209.5%2024%209.5z%22%2F%3E%3Cpath%20fill%3D%22%234285F4%22%20d%3D%22M46.98%2024.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58%202.96-2.26%205.48-4.78%207.18l7.73%206c4.51-4.18%207.09-10.36%207.09-17.65z%22%2F%3E%3Cpath%20fill%3D%22%23FBBC05%22%20d%3D%22M10.53%2028.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92%2016.46%200%2020.12%200%2024c0%203.88.92%207.54%202.56%2010.78l7.97-6.19z%22%2F%3E%3Cpath%20fill%3D%22%2334A853%22%20d%3D%22M24%2048c6.48%200%2011.93-2.13%2015.89-5.81l-7.73-6c-2.15%201.45-4.92%202.3-8.16%202.3-6.26%200-11.57-4.22-13.47-9.91l-7.98%206.19C6.51%2042.62%2014.62%2048%2024%2048z%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
+}
+
+.wb-auth-google__slot svg.LgbsSe-Bz112c image {
+  opacity: 0;
+}
+
+.wb-auth-google__slot .nsm7Bb-HzV7m-LgbsSe-BPrWId {
+  min-width: 0;
+  overflow: hidden;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wb-auth-google__slot .L6cTce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.wb-auth-google__slot iframe.L5Fo6c-PQbLGe {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 44px !important;
+  border: 0 !important;
 }
 
 .wb-auth-google__fallback {
