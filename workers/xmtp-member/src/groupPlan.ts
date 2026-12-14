@@ -6,14 +6,22 @@ export type GroupPlan =
   | { action: "create" }
   | { action: "none" };
 
+const XMTP_GROUP_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:/+=_-]{0,127}$/;
+
+export function isXmtpGroupId(value: string): boolean {
+  return XMTP_GROUP_ID_RE.test(value);
+}
+
 export function resolveGroupPlan(input: {
   envGroupId?: string;
   hubGroupId?: string | null;
   peerAddresses: string[];
 }): GroupPlan {
   const envId = (input.envGroupId || "").trim();
+  if (envId && !isXmtpGroupId(envId)) throw new Error("invalid_xmtp_group_id");
   if (envId) return { action: "use", groupId: envId, source: "env" };
   const hubId = (input.hubGroupId || "").trim();
+  if (hubId && !isXmtpGroupId(hubId)) throw new Error("invalid_xmtp_group_id");
   if (hubId) return { action: "use", groupId: hubId, source: "hub" };
   if (input.peerAddresses.length > 0) return { action: "create" };
   return { action: "none" };
@@ -24,9 +32,10 @@ export type SeatPeer = Pick<HubSeatPeer, "agent_display_name" | "xmtp_address">
 
 const HUB_ROOM_ID_MAX_CHARS = 128;
 const HUB_ROOM_ID_CONTROL_CHARS = /[\p{Cc}\p{Cs}]/u;
+const HUB_ROOM_ID_INVISIBLE_CHARS = /[\p{Cf}\p{Zl}\p{Zp}]/u;
 
 function hubRoomIdPathSegment(hubRoomId: string): string {
-  if (typeof hubRoomId !== "string" || hubRoomId.length === 0 ||
+  if (typeof hubRoomId !== "string" || hubRoomId.length === 0 || HUB_ROOM_ID_INVISIBLE_CHARS.test(hubRoomId) ||
       hubRoomId.length > HUB_ROOM_ID_MAX_CHARS || HUB_ROOM_ID_CONTROL_CHARS.test(hubRoomId)) {
     throw new Error("invalid_hub_room_id");
   }
@@ -83,5 +92,9 @@ export async function fetchHubGroupId(input: {
   }
   const data: any = await readJsonResponseBounded(resp);
   const id = data?.room?.xmtp_group_id;
+  const room = data?.room;
+  if (!room || typeof room !== "object" || Array.isArray(room)) throw new Error("invalid_hub_room_response");
+  if (id === null) return null;
+  if (typeof id !== "string" || !isXmtpGroupId(id)) throw new Error("invalid_xmtp_group_id");
   return typeof id === "string" && id.length > 0 ? id : null;
 }

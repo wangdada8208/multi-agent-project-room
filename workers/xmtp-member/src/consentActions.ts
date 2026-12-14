@@ -512,9 +512,9 @@ export async function expireDue(deps: ConsentActionDeps): Promise<number> {
         await deps.appendLedger(
           buildLedgerEntry({ now: deps.now(), kind: "consent_expired", requestId: item.request_id, peer: item.requester, scope: item.scope, reason: "expired" })
         );
-        continue;
+      } else {
+        await denyConsent(item.request_id, "expired", deps);
       }
-      await denyConsent(item.request_id, "expired", deps);
     } catch {
       itemFailures += 1;
     }

@@ -2,6 +2,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import os from "node:os";
 import { assistantSearchDirs, dedupeSearchDirs, executableNames, isExecutableFile, joinForPlatform } from "./detectedAssistants.ts";
 import { probeChildEnv } from "./probeChildEnv.ts";
+import { strictIsoTimestampMs } from "../textBoundary.ts";
 
 export const DISCOVERY_PROBE_TIMEOUT_MS = 1500;
 export const DISCOVERY_TOTAL_TIMEOUT_MS = 2500;
@@ -131,7 +132,7 @@ export function extractSemanticVersion(rawOutput: unknown): string | undefined {
 
 function validCheckedAt(value: unknown): string | null {
   if (typeof value !== "string" || value.length > 32 || !CHECKED_AT_RE.test(value)) return null;
-  return Number.isNaN(Date.parse(value)) ? null : value;
+  return strictIsoTimestampMs(value) === null ? null : value;
 }
 
 function sanitizeDiscoveredAssistant(input: unknown): DiscoveredAssistant | null {

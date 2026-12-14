@@ -12,6 +12,7 @@ import { createHash } from "node:crypto";
 import { constants } from "node:fs";
 import { lstat, open, readdir } from "node:fs/promises";
 import path from "node:path";
+import { hasUnicodeControlText, stripUnicodeControlText } from "../textBoundary.ts";
 
 export interface InstallArtifactMeta {
   version: string;
@@ -33,6 +34,9 @@ export function validateDeviceLabel(raw: unknown): string | undefined {
   if (trimmed.length === 0) return undefined;
   if ([...trimmed].length > MAX_DEVICE_LABEL_CHARS) return undefined;
   if (CONTROL_CHARS.test(trimmed)) return undefined;
+  if (hasUnicodeControlText(trimmed, { allowJoiners: true })) return undefined;
+  const visible = stripUnicodeControlText(trimmed, { allowJoiners: true }).replace(/[\s\u200c\u200d]/gu, "");
+  if (visible.length === 0) return undefined;
   return trimmed;
 }
 
@@ -98,7 +102,7 @@ export async function resolveInstallArtifact(installDir: string, options: Instal
   }
   const versioned = entries
     .map((name) => ARTIFACT_RE.exec(name))
-    .filter((m): m is RegExpExecArray => m !== null)
+    .filter((m): m is RegExpExecArray => m !== null && m[1] !== "latest")
     .sort((a, b) => b[1].localeCompare(a[1], undefined, { numeric: true }));
   const ordered: { fileName: string; version: string }[] = [
     ...versioned.map((m) => ({ fileName: m[0], version: m[1] })),

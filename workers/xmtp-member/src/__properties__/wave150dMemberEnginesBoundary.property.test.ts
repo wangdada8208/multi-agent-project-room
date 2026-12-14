@@ -18,6 +18,7 @@ import { PROPERTY_RUNS, binaryText, propertySeed, unicodeText, withTmp } from ".
 
 const SEED = propertySeed(150);
 const CONTROL_RE = /[\p{Cc}\p{Cs}]/u;
+const INVISIBLE_RE = /[\p{Cf}\p{Zl}\p{Zp}]/u;
 const NAME_CONTROL_RE = /[\p{Cc}\p{Cs}]/u;
 const OWNER_ADDRESS = `0x${"1".repeat(40)}`;
 const PEER_ADDRESS = `0x${"2".repeat(40)}`;
@@ -218,7 +219,7 @@ function roomFetch(seen: string[]): typeof fetch {
     const url = String(input);
     seen.push(url);
     if (url.endsWith("/seat-peers")) return Response.json([]);
-    return Response.json({ room: { xmtp_group_id: "group-1" } });
+    return Response.json({ room: { id: "room-1", xmtp_group_id: "group-1" } });
   }) as typeof fetch;
 }
 
@@ -248,7 +249,7 @@ test("wave150d property: 非法房间号先失败且不发起请求，合法房�
       async (roomId) => {
         const seen: string[] = [];
         const input = { hubBaseUrl: "http://hub.test", hubRoomId: roomId, hubToken: "token", fetchImpl: roomFetch(seen) };
-        const valid = roomId.length > 0 && roomId.length <= 128 && !CONTROL_RE.test(roomId);
+        const valid = roomId.length > 0 && roomId.length <= 128 && !CONTROL_RE.test(roomId) && !INVISIBLE_RE.test(roomId);
         if (!valid) {
           await assert.rejects(fetchHubGroupId(input), /invalid_hub_room_id/);
           await assert.rejects(fetchHubSeatPeers(input), /invalid_hub_room_id/);
