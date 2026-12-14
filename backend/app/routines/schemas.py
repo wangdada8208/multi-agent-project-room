@@ -12,6 +12,8 @@ import unicodedata
 
 from fastapi import HTTPException
 
+from app.core.text import has_visually_blank_chars
+
 MAX_ROUTINES_PER_ROOM = 4
 MAX_ROUTINE_ID_CHARS = 36
 MAX_ROUTINE_NAME_CHARS = 40
@@ -59,7 +61,7 @@ _FORBIDDEN_CATEGORIES = frozenset({"Cc", "Cf", "Cs", "Zl", "Zp"})
 
 
 def _has_forbidden_control(value: str, *, allow_newline: bool = False) -> bool:
-    """True for NUL/controls/format chars PostgreSQL JSON/text cannot store.
+    """True for controls, format chars, or blank glyphs invalid in metadata.
 
     ``\\t\\n\\r`` stay allowed when ``allow_newline`` (multi-line templates);
     ZWJ/ZWNJ joiners stay allowed everywhere (legitimate emoji/script text).
@@ -69,7 +71,7 @@ def _has_forbidden_control(value: str, *, allow_newline: bool = False) -> bool:
             continue
         if unicodedata.category(char) in _FORBIDDEN_CATEGORIES:
             return True
-    return False
+    return has_visually_blank_chars(value)
 
 
 def _is_clean_identifier(value, max_chars: int) -> bool:

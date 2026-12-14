@@ -91,6 +91,7 @@ async def _seed(db, *, transport="hub", name="w128 room"):
         xmtp_address="0x" + "ab" * 20, group_status="added", source="invite",
     )
     db.add(seat)
+    db.add(RoomPermission(room_id=room.id, user_id=agent.id, role="member", invited_by=owner.id))
     await db.commit()
     await db.refresh(room)
     await db.refresh(seat)

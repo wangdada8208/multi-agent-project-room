@@ -8,6 +8,7 @@ and can never widen a member's local authority.
 """
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -18,7 +19,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.core.security import get_current_user
-from app.core.text import metadata_text_is_clean, normalize_visible_name
+from app.core.text import has_visually_blank_chars, metadata_text_is_clean, normalize_visible_name
+from app.core.timestamps import validate_client_timestamp
 from app.models.room import Room
 from app.models.room_template import RoomTemplate
 from app.models.user import User
@@ -204,6 +206,8 @@ def _validate_house_rules(value) -> dict:
             raise HTTPException(status_code=422, detail="house_rules note is too long")
         if not metadata_text_is_clean(note, allow_newline=True):
             raise HTTPException(status_code=422, detail="house_rules note is too long")
+        if not note.strip() or has_visually_blank_chars(note):
+            raise HTTPException(status_code=422, detail="house_rules note is invalid")
 
     from app.api.invites import validate_scope_list
 
@@ -240,6 +244,7 @@ def _validate_house_rules(value) -> dict:
                 or not title.strip()
                 or len(title) > _MAX_CORRECTION_TITLE_CHARS
                 or not metadata_text_is_clean(title)
+                or has_visually_blank_chars(title)
             ):
                 raise HTTPException(status_code=422, detail="correction title is too long")
             if (
@@ -247,23 +252,40 @@ def _validate_house_rules(value) -> dict:
                 or not rule_text.strip()
                 or len(rule_text) > _MAX_CORRECTION_TEXT_CHARS
                 or not metadata_text_is_clean(rule_text, allow_newline=True)
+                or has_visually_blank_chars(rule_text)
             ):
                 raise HTTPException(status_code=422, detail="correction rule_text is too long")
             if not isinstance(author_id, str) or not author_id.strip() or len(author_id) > 36:
                 raise HTTPException(status_code=422, detail="correction author_id is invalid")
-            if author_id != author_id.strip() or not metadata_text_is_clean(author_id):
+            if (
+                author_id != author_id.strip()
+                or not metadata_text_is_clean(author_id)
+                or has_visually_blank_chars(author_id)
+            ):
                 raise HTTPException(status_code=422, detail="correction author_id is invalid")
             for optional in ("source_approval_id", "doc_id"):
                 opt = entry.get(optional)
                 if opt is not None and (not isinstance(opt, str) or len(opt) > 36):
                     raise HTTPException(status_code=422, detail=f"correction {optional} is invalid")
-                if isinstance(opt, str) and (opt != opt.strip() or not metadata_text_is_clean(opt)):
+                if isinstance(opt, str) and (
+                    opt != opt.strip()
+                    or not metadata_text_is_clean(opt)
+                    or has_visually_blank_chars(opt)
+                ):
                     raise HTTPException(status_code=422, detail=f"correction {optional} is invalid")
             created = entry.get("created_at")
             if created is not None and (not isinstance(created, str) or len(created) > 40):
                 raise HTTPException(status_code=422, detail="correction created_at is invalid")
             if isinstance(created, str) and (created != created.strip() or not metadata_text_is_clean(created)):
                 raise HTTPException(status_code=422, detail="correction created_at is invalid")
+            if isinstance(created, str):
+                try:
+                    validate_client_timestamp(
+                        datetime.fromisoformat(created.replace("Z", "+00:00")),
+                        field="correction created_at",
+                    )
+                except (OverflowError, ValueError):
+                    raise HTTPException(status_code=422, detail="correction created_at is invalid") from None
             cleaned_corrections.append({k: entry[k] for k in entry if entry[k] is not None} | {
                 k: entry.get(k) for k in ("source_approval_id", "doc_id") if k in entry
             })
@@ -333,7 +355,7 @@ class CreateFromTemplateRequest(BaseModel):
     @classmethod
     def _clean_name(cls, value: str) -> str:
         cleaned = normalize_visible_name(value)
-        if cleaned is None:
+        if cleaned is None or not metadata_text_is_clean(value) or has_visually_blank_chars(value):
             raise ValueError("房间名称不能为空白或不可见字符")
         return cleaned
 

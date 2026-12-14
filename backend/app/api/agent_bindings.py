@@ -19,6 +19,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.agent.service import authorize_agent_registration, find_username_matches
 from app.core.database import get_db
 from app.core.security import get_current_user
+from app.core.text import has_invisible_metadata_chars
 from app.models.agent_binding import AgentBindingInvite
 from app.models.user import User
 
@@ -36,6 +37,8 @@ class InvitationRequest(BaseModel):
     def no_control_characters(cls, value: str | None) -> str | None:
         if value is not None and any(not ch.isprintable() for ch in value):
             raise ValueError("Control characters are not accepted")
+        if value is not None and (not value or value != value.strip() or has_invisible_metadata_chars(value)):
+            raise ValueError("Target must be exact visible text")
         return value
 
     @model_validator(mode="after")
@@ -99,11 +102,14 @@ def _database_errors(handler):
 @_database_errors
 async def issue_invitation(payload: InvitationRequest, response: Response, db: AsyncSession = Depends(get_db),
                            user: User = Depends(get_current_user)):
-    owner = await _human(db, user)
+    postgres = db.get_bind().dialect.name == "postgresql"
+    owner = user if postgres else await _human(db, user)
+    if owner.user_type != "human":
+        raise HTTPException(403, "Human account required")
     _limit_attempt(owner.id, "issue", 10, 600)
     now = datetime.now(timezone.utc)
     # PostgreSQL row locks serialize issuance counts across workers without a dead-tuple write.
-    if db.get_bind().dialect.name == "postgresql":
+    if postgres:
         lock_statement = select(User.id).where(User.id == owner.id, User.user_type == "human").with_for_update()
         if (await db.execute(lock_statement)).scalar_one_or_none() is None:
             raise HTTPException(403, "Owner unavailable")
@@ -118,6 +124,7 @@ async def issue_invitation(payload: InvitationRequest, response: Response, db: A
         raise HTTPException(429, "Too many invitations")
     target = None
     if payload.target_agent_user_id is not None or payload.target_agent_username is not None:
+        matches = None
         if payload.target_agent_user_id is not None:
             target = await db.get(User, payload.target_agent_user_id)
         else:
@@ -126,8 +133,9 @@ async def issue_invitation(payload: InvitationRequest, response: Response, db: A
         if target is None or target.user_type != "agent":
             await db.rollback()
             raise HTTPException(403, "Target unavailable")
-        matches = await find_username_matches(db, target.username)
-        if len(matches) != 1:
+        if matches is None:
+            matches = await find_username_matches(db, target.username)
+        if len(matches) != 1 or matches[0].id != target.id:
             await db.rollback()
             raise HTTPException(403, "Target unavailable")
     invite_id = str(uuid.uuid4())
