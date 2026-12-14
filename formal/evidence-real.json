@@ -46691,6 +46691,986 @@
       "path": "workers/xmtp-member/src/cli.ts",
       "meaning": "W164A model101 boundary for CLI failure output emits only a safe machine reason or the classified join message instead of raw exception text: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/cli.ts)",
       "found": true
+    },
+    {
+      "id": "m102.backend.heartbeat-helper-row-lock-before-fresh-read",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "W165A model102 boundary for helper heartbeat takes the helper lifecycle row lock before reading revocation state so a revocation committed after token authentication shapes this response: the anchored production guard preserves the modeled boundary (backend/app/helper/service_seats.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.heartbeat-missing-locked-helper-fails-closed",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "W165A model102 boundary for helper heartbeat rejects through the helper failure path when the locked helper row cannot be re-read: the anchored production guard preserves the modeled boundary (backend/app/helper/service_seats.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.heartbeat-locked-row-replaces-authenticated-copy",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "W165A model102 boundary for helper heartbeat replaces the authenticated helper object with the freshly locked row before computing revocation pause or room metadata: the anchored production guard preserves the modeled boundary (backend/app/helper/service_seats.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.heartbeat-revoked-flag-from-locked-row",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "W165A model102 boundary for helper heartbeat reports the revoked flag from the freshly locked helper row rather than the stale authentication-time copy: the anchored production guard preserves the modeled boundary (backend/app/helper/service_seats.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.heartbeat-since-includes-newer-removals",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "W165A model102 boundary for heartbeat revocation freshness includes removed seats whose removal timestamp is strictly newer than the client supplied since cursor: the anchored production guard preserves the modeled boundary (backend/app/helper/service_seats.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.heartbeat-since-includes-reported-seats",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "W165A model102 boundary for heartbeat revocation freshness also includes removed seats still reported by the client even when their timestamps are not after the since cursor: the anchored production guard preserves the modeled boundary (backend/app/helper/service_seats.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.heartbeat-unrevoked-only-adds-paused-predicate",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "W165A model102 boundary for heartbeat adds the paused-seat lifecycle predicate only while the freshly locked helper is not revoked: the anchored production guard preserves the modeled boundary (backend/app/helper/service_seats.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.heartbeat-paused-predicate-excludes-removed",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "W165A model102 boundary for heartbeat paused-seat selection requires paused-at set and removed-at empty so pause instructions never become cleanup instructions: the anchored production guard preserves the modeled boundary (backend/app/helper/service_seats.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.heartbeat-lifecycle-projection-exact",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "W165A model102 boundary for heartbeat lifecycle reads project exactly seat id removed-at and paused-at fields needed for stop and pause separation: the anchored production guard preserves the modeled boundary (backend/app/helper/service_seats.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.heartbeat-lifecycle-scoped-helper-or-predicates",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "W165A model102 boundary for heartbeat lifecycle reads are scoped to the current helper and combine removal or pause predicates with an explicit SQL OR: the anchored production guard preserves the modeled boundary (backend/app/helper/service_seats.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.heartbeat-lifecycle-order-deterministic",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "W165A model102 boundary for heartbeat lifecycle rows are ordered by seat id so stop and pause instructions are deterministic across equivalent database states: the anchored production guard preserves the modeled boundary (backend/app/helper/service_seats.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.heartbeat-stop-list-only-removed",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "W165A model102 boundary for heartbeat seats-to-stop contains only rows whose removed-at timestamp is present: the anchored production guard preserves the modeled boundary (backend/app/helper/service_seats.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.heartbeat-cursor-max-removal-and-since",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "W165A model102 boundary for heartbeat revocation cursor arithmetic normalizes removal timestamps and the client since value then emits their maximum or null: the anchored production guard preserves the modeled boundary (backend/app/helper/service_seats.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.heartbeat-revoked-suppresses-pause-list",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "W165A model102 boundary for a revoked helper heartbeat emits an empty pause list instead of room settings or pause work that a revoked worker must no longer act on: the anchored production guard preserves the modeled boundary (backend/app/helper/service_seats.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.heartbeat-revoked-suppresses-room-metadata",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "W165A model102 boundary for a revoked helper heartbeat suppresses room metadata rows entirely even when the client supplied settings versions: the anchored production guard preserves the modeled boundary (backend/app/helper/service_seats.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.heartbeat-cursor-only-for-versioned-request",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "W165A model102 boundary for heartbeat returns a revocation cursor only when the request explicitly included since-revocation or settings-version fields: the anchored production guard preserves the modeled boundary (backend/app/helper/service_seats.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.seat-status-one-select-seat-room",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "W165A model102 boundary for helper seat status uses one merged seat-room SELECT instead of a seat read followed by a separate room read: the anchored production guard preserves the modeled boundary (backend/app/helper/service_seats.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.seat-status-outerjoin-preserves-missing-room",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "W165A model102 boundary for helper seat status uses an outer join so a seat row remains visible for ownership validation even if its room row is missing: the anchored production guard preserves the modeled boundary (backend/app/helper/service_seats.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.seat-status-filter-exact-seat-id",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "W165A model102 boundary for helper seat status filters the merged read by the exact requested seat id before any ownership or group-status projection: the anchored production guard preserves the modeled boundary (backend/app/helper/service_seats.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.seat-status-missing-row-is-404",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "W165A model102 boundary for helper seat status returns four-oh-four when the exact merged seat row is absent: the anchored production guard preserves the modeled boundary (backend/app/helper/service_seats.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.seat-status-helper-mismatch-is-404",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "W165A model102 boundary for helper seat status returns the same four-oh-four when the merged seat belongs to another helper so ownership cannot be inferred: the anchored production guard preserves the modeled boundary (backend/app/helper/service_seats.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.seat-status-missing-room-group-id-none",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "W165A model102 boundary for helper seat status emits a null XMTP group id when the outer-joined room is missing rather than dereferencing or fabricating room state: the anchored production guard preserves the modeled boundary (backend/app/helper/service_seats.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.seat-status-removed-overrides-stored-group-status",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "W165A model102 boundary for helper seat status reports a removed seat as removed regardless of the stale stored group status while a live seat keeps its stored status: the anchored production guard preserves the modeled boundary (backend/app/helper/service_seats.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.summary-single-permission-room-seat-select",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "W165A model102 boundary for work-state summary uses one merged permission room seat SELECT rather than a room-id query followed by a second seat query: the anchored production guard preserves the modeled boundary (backend/app/helper/service_work_states.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.summary-join-room-on-permission-room",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "W165A model102 boundary for work-state summary joins rooms through the permission room id in the same merged read: the anchored production guard preserves the modeled boundary (backend/app/helper/service_work_states.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.summary-outerjoin-preserves-empty-rooms",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "W165A model102 boundary for work-state summary outer joins seats so rooms with no live seat still participate in the merged row shape without fabricating work states: the anchored production guard preserves the modeled boundary (backend/app/helper/service_work_states.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.summary-seat-join-excludes-removed",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "W165A model102 boundary for work-state summary constrains the outer seat join to the permission room and to seats whose removed-at is empty: the anchored production guard preserves the modeled boundary (backend/app/helper/service_work_states.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.summary-owner-member-active-room-filter",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "W165A model102 boundary for work-state summary includes only active rooms where the exact user is owner or member and never counts viewer rooms: the anchored production guard preserves the modeled boundary (backend/app/helper/service_work_states.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.summary-deterministic-room-seat-order",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "W165A model102 boundary for work-state summary orders merged rows by room id seat creation and seat id before fan-in: the anchored production guard preserves the modeled boundary (backend/app/helper/service_work_states.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.summary-null-seat-no-ref",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "W165A model102 boundary for work-state summary drops outer-joined null seat ids when constructing Redis fan-in references: the anchored production guard preserves the modeled boundary (backend/app/helper/service_work_states.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.summary-batch-dedupe-input-order",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "W165A model102 boundary for batch work-state fan-in deduplicates seat references while preserving first input order before constructing keys: the anchored production guard preserves the modeled boundary (backend/app/helper/service_work_states.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.summary-empty-refs-no-redis-work",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "W165A model102 boundary for batch work-state fan-in returns an empty result before touching Redis when every merged row had a null outer-joined seat: the anchored production guard preserves the modeled boundary (backend/app/helper/service_work_states.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.summary-one-mget-after-mirror-sync",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "W165A model102 boundary for batch work-state fan-in synchronizes mirrored keys then performs exactly one Redis MGET over the deduplicated key list: the anchored production guard preserves the modeled boundary (backend/app/helper/service_work_states.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.summary-redis-failure-breaker-remote-empty",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "W165A model102 boundary for batch work-state fan-in trips the Redis breaker and drops remote data on failure so fallback selection cannot treat a partial read as authoritative: the anchored production guard preserves the modeled boundary (backend/app/helper/service_work_states.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.summary-counts-only-three-public-states",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "W165A model102 boundary for work-state summary counts only working blocked and needs-review records and never exposes idle or payload text in aggregate counts: the anchored production guard preserves the modeled boundary (backend/app/helper/service_work_states.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.ws-batch-default-deny-map",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W165A model102 boundary for websocket batch authorization starts every target socket in a false result map so missing evidence cannot become permission: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.ws-batch-credential-context-required",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W165A model102 boundary for websocket batch authorization skips any socket without a stored credential context before token or database evidence is considered: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.ws-batch-live-claims-without-revocation-then-match-context",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W165A model102 boundary for websocket batch authorization parses live claims without early revocation rejection then requires subject and type to match the registered credential context: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.ws-batch-human-sid-required-and-collected",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W165A model102 boundary for websocket batch authorization requires a human session id and collects it for one shared revocation lookup: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.ws-batch-revoked-sids-filtered-before-db",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W165A model102 boundary for websocket batch authorization removes sockets whose session id appears in the shared revoked set before any room database authorization: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.ws-batch-no-userids-no-db-read",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W165A model102 boundary for websocket batch authorization returns the all-false map without opening a database session when no live unrevoked user ids remain: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.ws-batch-merged-select-permission-user-room",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W165A model102 boundary for websocket batch authorization performs one merged SELECT carrying permission user and room columns instead of separate user room and permission reads: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.ws-batch-outerjoin-permission-exact-room-user",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W165A model102 boundary for websocket batch authorization outer joins permissions on both the exact room and the candidate user id in the same merged read: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.ws-batch-populate-existing-merged-read",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W165A model102 boundary for websocket batch authorization populates existing ORM rows during the merged read so stale cached user or room state cannot authorize a fanout: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.ws-batch-room-active-and-original-transport-required",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W165A model102 boundary for websocket batch authorization requires the merged room row to exist remain active and match the transport captured at connection authentication: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.ws-batch-active-user-type-claim-required",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W165A model102 boundary for websocket batch authorization activates only sockets whose database user is active and whose stored user type still equals the token claim type: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.ws-batch-roles-viewer-member-owner-only",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W165A model102 boundary for websocket batch authorization grants outbound delivery only when the merged permission role is viewer member or owner: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.ws-batch-exception-returns-all-false",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "W165A model102 boundary for websocket batch authorization catches unexpected failures after the default-deny map was created logs a room-prefix-only diagnostic and returns that same all-false result: the anchored production guard preserves the modeled boundary (backend/app/chat/ws_handler.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.outbound-encode-tree-nonfinite-check-before-dumps",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W165A model102 boundary for outbound websocket encoding traverses the payload tree for non-finite numbers before calling JSON dumps: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.outbound-encode-nonfinite-valueerror",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W165A model102 boundary for outbound websocket encoding raises ValueError for NaN or infinite numbers instead of emitting Python-specific nonstandard JSON tokens: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.outbound-json-compact-unicode",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W165A model102 boundary for outbound websocket encoding uses compact separators and preserves Unicode literally after the finite-number boundary passes: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.freeze-scalars-type-tagged",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W165A model102 boundary for fanout cache freezing type-tags null boolean string integer and float scalar values separately so equality cannot confuse unlike JSON values: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.freeze-containers-recursive-keys-values",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W165A model102 boundary for fanout cache freezing recursively freezes arrays objects object keys and object values before a payload may share encoded output: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.freeze-unknown-type-rejected",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W165A model102 boundary for fanout cache freezing raises TypeError for unsupported Python values so they cannot share a cache key with valid JSON: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.cacheable-frame-type-set-closed",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W165A model102 boundary for fanout caching admits only the closed frame set message presence-snapshot user-online user-offline and room-updated: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.message-cache-key-exact-shape-types-id",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W165A model102 boundary for message fanout caching requires an exact payload keyset exact message keyset declared field types and a nonempty message id: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.presence-cache-key-exact-shape-participants",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W165A model102 boundary for presence fanout caching requires exact payload keys integer online count boolean truncation and participants with exact fields of strings plus integer connection count: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.cache-key-unfreezable-shape-uncached",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W165A model102 boundary for fanout cache key construction catches unsupported or invalid frozen shapes and returns no key so those frames are encoded without sharing: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.cache-hit-reuses-and-refreshes-lru",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W165A model102 boundary for fanout cache hits reuse the encoded text and move the key to the newest LRU position without encoding again: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.cache-insert-evicts-oldest-over-128",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W165A model102 boundary for fanout cache insertion stores encoded output moves it newest and evicts oldest entries whenever the cache exceeds one hundred twenty-eight frames: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.auth-check-captures-online-before-await",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W165A model102 boundary for per-socket authorization captures the online registry entry before awaiting the caller authorization closure: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.auth-check-requires-same-online-entry-after",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W165A model102 boundary for per-socket authorization succeeds only when the same online entry is still registered after the asynchronous authorization completes: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.send-checked-no-online-entry-false",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W165A model102 boundary for checked sends return false before payload encoding or socket writes when the websocket has no online registry entry: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.send-checked-authorizes-before-write",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W165A model102 boundary for checked sends invoke the authorization check immediately before selecting send-text or send-json and writing bytes: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.send-checked-error-disconnects-closes-1011",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W165A model102 boundary for checked-send failure disconnects the socket then attempts a bounded one-zero-one-one close and reports false: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.broadcast-target-snapshot-empty-skips-encoding",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W165A model102 boundary for broadcast copies the room target set once and returns before payload encoding or authorization when that snapshot is empty: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.broadcast-batch-error-fails-closed",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W165A model102 boundary for broadcast treats a batch authorization exception as false for every target rather than falling back to individual or unauthenticated delivery: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.broadcast-rechecks-membership-after-authorization",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W165A model102 boundary for broadcast re-checks that the websocket is still in the room connection set after authorization and before writing bytes: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.broadcast-send-failure-isolated-close-failed",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W165A model102 boundary for broadcast isolates each target send inside gather and closes only the failed websocket so one stalled client cannot delay or stop delivery to the others: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m102.backend.disconnect-pops-all-auth-state-and-wrong-room",
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "W165A model102 boundary for disconnect removes online connection authorization credential identity and participant state then also reaps the same socket from a wrongly named or actual other room before waking room sync: the anchored production guard preserves the modeled boundary (backend/app/ws/connection_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m102.member.retry-key-json-canonical-request-round-tuple",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "W165A model102 boundary for retry-round dedupe keys use the exact inbound-task-round prefix over a JSON encoded two-item request-id round tuple: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/handleEnvelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.retry-handler-declares-separate-first-and-round-claims",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "W165A model102 boundary for task handling declares separate injected claim hooks for first-round request ids and later retry rounds: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/handleEnvelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.retry-task-policy-evaluated-before-execution",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "W165A model102 boundary for inbound tasks merge hub house rules and decide task.run authority before any retry claim prompt construction or model execution: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/handleEnvelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.retry-task-denial-sends-ledgers-before-return",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "W165A model102 boundary for an impermissible inbound task sends the cannot or out-of-scope denial and appends the request-denied ledger entry before returning denied: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/handleEnvelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.retry-claim-after-permission-before-prompt",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "W165A model102 boundary for retry claims run only after the permission branch and before task prompt construction so unauthorized redeliveries cannot consume dedupe state: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/handleEnvelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.retry-nonfirst-round-uses-round-claim",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "W165A model102 boundary for every inbound task round other than one delegates dedupe to the round-scoped claim hook before execution: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/handleEnvelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.retry-first-round-uses-request-id-claim",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "W165A model102 boundary for inbound task round one keeps the legacy request-id claim hook so old first-round dedupe state remains effective: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/handleEnvelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.retry-round-duplicate-before-model",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "W165A model102 boundary for a duplicate nonfirst retry round returns duplicate before prompt construction model execution or result sending: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/handleEnvelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.retry-first-duplicate-before-model",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "W165A model102 boundary for a duplicate first-round task returns duplicate before prompt construction model execution or result sending: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/handleEnvelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.retry-prompt-carries-room-source-owner-context",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "W165A model102 boundary for an accepted nonduplicate task builds its prompt with team configuration source and verified-owner context rather than a bare goal: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/handleEnvelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.retry-result-built-after-model-text",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "W165A model102 boundary for task execution awaits model completion before constructing the result envelope bound to that task and sender: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/handleEnvelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.retry-result-encoded-sent-before-executed-outcome",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "W165A model102 boundary for task execution encodes and sends the result envelope before returning the task-executed outcome: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/handleEnvelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.retry-start-first-claim-durable-request-key",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "W165A model102 boundary for runtime first-round dedupe writes the exact inbound-task request-id key into the durable room inbox claim store: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/startMember.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.retry-start-round-claim-shared-key-durable",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "W165A model102 boundary for runtime retry-round dedupe writes the shared inboundTaskRoundClaimKey into the same durable room inbox claim store: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/startMember.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.retry-start-envelope-deps-wire-both-claims",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "W165A model102 boundary for runtime envelope dependencies wire both first-round and retry-round claim hooks into the production handler rather than leaving optional dedupe absent: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/startMember.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.outgoing-registry-read-nofollow-bounded-1mb",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "W165A model102 boundary for outgoing request registry loading reads the state file through the no-follow helper with the exact one MiB cap and registry label: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/outgoingRequests.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.outgoing-load-json-parse-corrupt-refusal",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "W165A model102 boundary for outgoing request registry load treats JSON parse failure as corruption and refuses to load rather than starting empty: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/outgoingRequests.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.outgoing-load-nonarray-corrupt-refusal",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "W165A model102 boundary for outgoing request registry load requires the top-level persisted value to be an array and otherwise refuses as corrupt: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/outgoingRequests.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.outgoing-load-any-dropped-row-corrupt-refusal",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "W165A model102 boundary for outgoing request registry load normalizes every row and refuses the entire registry if any row was dropped as invalid: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/outgoingRequests.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.outgoing-load-duplicate-request-id-corrupt-refusal",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "W165A model102 boundary for outgoing request registry load rejects duplicate request ids as corruption before exposing any persisted row to response matching: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/outgoingRequests.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.outgoing-request-id-bounded-visible",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "W165A model102 boundary for outgoing request records require a nonempty request id of at most sixty-four characters with no hidden or control Unicode text: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/outgoingRequests.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.outgoing-kind-closed-data-action-task",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "W165A model102 boundary for outgoing request records accept exactly the data action and task kinds and reject every other persisted kind: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/outgoingRequests.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.outgoing-recipient-lowercase-valid-address",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "W165A model102 boundary for outgoing request records lowercase the expected responder and require it to be a valid address before normalization can succeed: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/outgoingRequests.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.outgoing-scope-normalized-bounded-visible",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "W165A model102 boundary for outgoing request records normalize scope text then require the normalized scope to be nonempty bounded and free of hidden or control Unicode: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/outgoingRequests.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.outgoing-created-expiry-strict-iso-required",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "W165A model102 boundary for outgoing request records require created-at and expires-at to pass strict ISO timestamp validation rather than loose Date.parse acceptance: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/outgoingRequests.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.outgoing-responded-at-strict-iso-when-present",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "W165A model102 boundary for outgoing request records validate optional responded-at with the same strict ISO timestamp rule whenever the field is present: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/outgoingRequests.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.outgoing-params-hash-bounded-visible-when-present",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "W165A model102 boundary for outgoing request records validate optional params-hash as bounded visible text no longer than one hundred twenty-eight characters: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/outgoingRequests.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.outgoing-grant-id-bounded-visible-when-present",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "W165A model102 boundary for outgoing request records validate optional response grant ids as bounded visible text no longer than one hundred twenty-eight characters: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/outgoingRequests.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.outgoing-hidden-control-text-rejected",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "W165A model102 boundary for outgoing request registry bounded text rejects zero-width formatting control surrogate and line or paragraph separator Unicode before persisted identifiers can match live traffic: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/outgoingRequests.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.outgoing-visible-ordinary-unicode-preserved",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "W165A model102 boundary for outgoing request registry keeps ordinary visible Unicode request identifiers unchanged while rejecting only hidden control or boundary-invalid text: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/outgoingRequests.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.outgoing-register-normalizes-before-cap-or-duplicate",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "W165A model102 boundary for outgoing registration normalizes and validates the input before duplicate or capacity decisions so invalid records never consume registry state: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/outgoingRequests.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.outgoing-register-duplicate-false-no-append",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "W165A model102 boundary for outgoing registration returns false for an existing request id before appending or saving so duplicate registration cannot overwrite responder binding: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/outgoingRequests.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.outgoing-register-save-failure-restores-items",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "W165A model102 boundary for outgoing registration restores the previous item array when the secure save fails so memory does not claim durable state that was never written: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/outgoingRequests.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.outgoing-claim-response-only-live-unclaimed-unresponded",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "W165A model102 boundary for outgoing response claims succeed only for a registered request that has neither a terminal response nor an active in-memory claim: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/outgoingRequests.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.outgoing-mark-responded-first-terminal-only",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "W165A model102 boundary for outgoing mark-responded returns false once a request is missing or already responded so duplicate terminal responses cannot overwrite the first response binding: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/outgoingRequests.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.outgoing-mark-responded-save-failure-restores-response-fields",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "W165A model102 boundary for outgoing mark-responded rolls back responded-at and response-grant-id in memory when the secure save fails: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/outgoingRequests.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.outgoing-makeroom-evicts-only-responded-or-expired",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "W165A model102 boundary for outgoing registry capacity eviction removes only rows already responded or expired and fails registration when no such row exists: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/outgoingRequests.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.engine-env-control-set-includes-format-surrogate-separators",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "W165A model102 boundary for engine environment validation uses a Unicode control set covering control format surrogate and line or paragraph separator characters: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/engines/index.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.engine-env-values-length-capped-control-rejected",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "W165A model102 boundary for engine environment values are capped at four-thousand-ninety-six characters and rejected when the Unicode control set matches: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/engines/index.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.engine-required-env-trimmed-missing-fails",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "W165A model102 boundary for required engine environment values are trimmed and missing or empty values throw a named configuration error instead of being passed to a child process or network client: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/engines/index.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.engine-optional-env-empty-becomes-undefined",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "W165A model102 boundary for optional engine environment values are trimmed and empty input becomes undefined rather than a meaningful empty string: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/engines/index.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.engine-cli-binary-and-sandbox-must-be-absolute",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "W165A model102 boundary for command-line agent engines require both the binary path and sandbox directory to be absolute before spawning is configured: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/engines/index.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.engine-timeout-default-120000-when-empty",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "W165A model102 boundary for engine timeout parsing returns the exact one-hundred-twenty-second default when the environment value is empty: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/engines/index.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.engine-timeout-decimal-digits-only",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "W165A model102 boundary for engine timeout parsing accepts only decimal digit text and rejects hex exponent signed or fractional forms before numeric conversion: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/engines/index.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.engine-timeout-positive-max-900000",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "W165A model102 boundary for engine timeout parsing requires a positive integer no greater than nine hundred thousand milliseconds: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/engines/index.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.engine-timeout-parsed-before-kind-dispatch",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "W165A model102 boundary for engine configuration parses the shared timeout before kind-specific dispatch so malformed timeout input cannot be hidden by an otherwise valid engine kind: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/engines/index.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.engine-unknown-agent-kind-fails-closed",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "W165A model102 boundary for engine configuration rejects an unknown MEMBER_AGENT_KIND rather than silently disabling or substituting another execution engine: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/engines/index.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.engine-openai-env-requires-base-key-model",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "W165A model102 boundary for OpenAI-compatible engine configuration requires base URL API key and model fields before the engine can exist: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/engines/index.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.engine-webhook-env-requires-url-secret",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "W165A model102 boundary for webhook engine configuration requires both webhook URL and secret before the engine can exist: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/engines/index.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.engine-complete-composes-timeout-and-parent-signals",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "W165A model102 boundary for engine completion wraps each prompt in a fresh timeout signal composed with the optional parent cancellation signal: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/engines/index.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.openai-base-rejects-query-and-fragment",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/engines/httpEngines.ts",
+      "meaning": "W165A model102 boundary for OpenAI-compatible base URL validation rejects any query string or fragment before endpoint concatenation: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/engines/httpEngines.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.openai-base-requires-https-or-loopback-policy",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/engines/httpEngines.ts",
+      "meaning": "W165A model102 boundary for OpenAI-compatible base URL validation delegates the remaining origin decision to the HTTPS-or-loopback HTTP policy: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/engines/httpEngines.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.openai-base-trims-and-strips-trailing-slashes",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/engines/httpEngines.ts",
+      "meaning": "W165A model102 boundary for OpenAI-compatible replies trim the configured base URL and remove trailing slashes before policy validation and endpoint construction: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/engines/httpEngines.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.openai-endpoint-single-chat-completions-suffix",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/engines/httpEngines.ts",
+      "meaning": "W165A model102 boundary for OpenAI-compatible replies concatenate exactly one slash-delimited chat-completions suffix after the normalized base URL: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/engines/httpEngines.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.openai-invalid-base-throws-before-fetch",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/engines/httpEngines.ts",
+      "meaning": "W165A model102 boundary for OpenAI-compatible replies throw the baseUrl error before any fetch call when policy validation fails: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/engines/httpEngines.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.openai-post-json-bearer-redirect-error-signal",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/engines/httpEngines.ts",
+      "meaning": "W165A model102 boundary for OpenAI-compatible replies use POST JSON bearer authorization redirect-error and the caller abort signal for the single endpoint request: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/engines/httpEngines.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.openai-nonok-closes-body-status-only-error",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/engines/httpEngines.ts",
+      "meaning": "W165A model102 boundary for OpenAI-compatible replies close non-OK response bodies and throw a status-only error without response text or API key material: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/engines/httpEngines.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.openai-response-bounded-content-required-truncated",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/engines/httpEngines.ts",
+      "meaning": "W165A model102 boundary for OpenAI-compatible replies parse bounded JSON require string choices-zero message content and truncate it by UTF-8 byte budget: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/engines/httpEngines.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.webhook-url-policy-hmac-body-json-redirect-error",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/engines/httpEngines.ts",
+      "meaning": "W165A model102 boundary for webhook replies require the HTTPS-or-loopback URL policy sign the exact JSON prompt body with hex HMAC-SHA256 and POST it with redirect-error plus the caller signal: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/engines/httpEngines.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.cli-consent-id-hidden-unicode-rejected-before-dispatch",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "W165A model102 boundary for CLI approval commands reject hidden Unicode in the consent id before any owner API request or command dispatch branch can act on it: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/cliCommands.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.cli-hidden-check-covers-approve-and-deny",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "W165A model102 boundary for the CLI hidden-Unicode consent-id guard explicitly covers both approve and deny commands: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/cliCommands.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.cli-approve-conflict-length-control-empty-rejected",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "W165A model102 boundary for CLI approve rejects conflicting positional and flag ids over-sixty-four-character ids ASCII control text and empty input before contacting the owner API: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/cliCommands.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.cli-approve-visible-id-encoded-owner-post",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "W165A model102 boundary for CLI approve percent-encodes a visible consent id in the exact owner API approve path and uses a POST with the owner header: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/cliCommands.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.cli-deny-visible-id-encoded-owner-post",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "W165A model102 boundary for CLI deny percent-encodes a visible consent id in the exact owner API deny path and uses a POST with the owner header: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/cliCommands.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.helper-manual-openai-url-uses-strict-openai-policy",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "W165A model102 boundary for helper manual OpenAI-compatible agents trim trailing slashes and validate the base URL with the stricter OpenAI policy that also forbids query and fragment text: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/up.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.helper-manual-webhook-url-uses-general-https-loopback-policy",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "W165A model102 boundary for helper manual webhook agents validate webhook URLs with the general HTTPS-or-loopback HTTP policy rather than the stricter OpenAI base-url rule: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/up.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.helper-manual-secret-written-before-config-rollback",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "W165A model102 boundary for helper manual agent creation writes the secret file before config publication and removes that secret when config writing fails: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/up.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.runtime-loads-outgoing-registry-before-start",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "W165A model102 boundary for member runtime constructs the outgoing request registry at the state path and awaits its fail-closed load before wiring envelope handling: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/startMember.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.runtime-engine-config-create-and-wire",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "W165A model102 boundary for member runtime reads engine configuration from the environment creates the matching reply engine and only then wires a completion callback: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/startMember.ts)",
+      "found": true
+    },
+    {
+      "id": "m102.member.runtime-complete-enforces-operation-signal-and-timeout",
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "W165A model102 boundary for member runtime completion checks the seat operation signal then composes that parent signal with the configured engine timeout for every prompt: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/startMember.ts)",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -102048,6 +103028,1266 @@
     {
       "model": "wave164a-member-onboarding-consent-policy-boundary",
       "invariant": "W164A model101 boundary for CLI failure output emits only a safe machine reason or the classified join message instead of raw exception text: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for helper heartbeat takes the helper lifecycle row lock before reading revocation state so a revocation committed after token authentication shapes this response: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for helper heartbeat rejects through the helper failure path when the locked helper row cannot be re-read: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for helper heartbeat replaces the authenticated helper object with the freshly locked row before computing revocation pause or room metadata: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for helper heartbeat reports the revoked flag from the freshly locked helper row rather than the stale authentication-time copy: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for heartbeat revocation freshness includes removed seats whose removal timestamp is strictly newer than the client supplied since cursor: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for heartbeat revocation freshness also includes removed seats still reported by the client even when their timestamps are not after the since cursor: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for heartbeat adds the paused-seat lifecycle predicate only while the freshly locked helper is not revoked: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for heartbeat paused-seat selection requires paused-at set and removed-at empty so pause instructions never become cleanup instructions: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for heartbeat lifecycle reads project exactly seat id removed-at and paused-at fields needed for stop and pause separation: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for heartbeat lifecycle reads are scoped to the current helper and combine removal or pause predicates with an explicit SQL OR: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for heartbeat lifecycle rows are ordered by seat id so stop and pause instructions are deterministic across equivalent database states: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for heartbeat seats-to-stop contains only rows whose removed-at timestamp is present: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for heartbeat revocation cursor arithmetic normalizes removal timestamps and the client since value then emits their maximum or null: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for a revoked helper heartbeat emits an empty pause list instead of room settings or pause work that a revoked worker must no longer act on: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for a revoked helper heartbeat suppresses room metadata rows entirely even when the client supplied settings versions: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for heartbeat returns a revocation cursor only when the request explicitly included since-revocation or settings-version fields: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for helper seat status uses one merged seat-room SELECT instead of a seat read followed by a separate room read: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for helper seat status uses an outer join so a seat row remains visible for ownership validation even if its room row is missing: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for helper seat status filters the merged read by the exact requested seat id before any ownership or group-status projection: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for helper seat status returns four-oh-four when the exact merged seat row is absent: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for helper seat status returns the same four-oh-four when the merged seat belongs to another helper so ownership cannot be inferred: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for helper seat status emits a null XMTP group id when the outer-joined room is missing rather than dereferencing or fabricating room state: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for helper seat status reports a removed seat as removed regardless of the stale stored group status while a live seat keeps its stored status: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for work-state summary uses one merged permission room seat SELECT rather than a room-id query followed by a second seat query: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for work-state summary joins rooms through the permission room id in the same merged read: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for work-state summary outer joins seats so rooms with no live seat still participate in the merged row shape without fabricating work states: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for work-state summary constrains the outer seat join to the permission room and to seats whose removed-at is empty: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for work-state summary includes only active rooms where the exact user is owner or member and never counts viewer rooms: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for work-state summary orders merged rows by room id seat creation and seat id before fan-in: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for work-state summary drops outer-joined null seat ids when constructing Redis fan-in references: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for batch work-state fan-in deduplicates seat references while preserving first input order before constructing keys: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for batch work-state fan-in returns an empty result before touching Redis when every merged row had a null outer-joined seat: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for batch work-state fan-in synchronizes mirrored keys then performs exactly one Redis MGET over the deduplicated key list: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for batch work-state fan-in trips the Redis breaker and drops remote data on failure so fallback selection cannot treat a partial read as authoritative: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for work-state summary counts only working blocked and needs-review records and never exposes idle or payload text in aggregate counts: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for websocket batch authorization starts every target socket in a false result map so missing evidence cannot become permission: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for websocket batch authorization skips any socket without a stored credential context before token or database evidence is considered: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for websocket batch authorization parses live claims without early revocation rejection then requires subject and type to match the registered credential context: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for websocket batch authorization requires a human session id and collects it for one shared revocation lookup: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for websocket batch authorization removes sockets whose session id appears in the shared revoked set before any room database authorization: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for websocket batch authorization returns the all-false map without opening a database session when no live unrevoked user ids remain: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for websocket batch authorization performs one merged SELECT carrying permission user and room columns instead of separate user room and permission reads: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for websocket batch authorization outer joins permissions on both the exact room and the candidate user id in the same merged read: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for websocket batch authorization populates existing ORM rows during the merged read so stale cached user or room state cannot authorize a fanout: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for websocket batch authorization requires the merged room row to exist remain active and match the transport captured at connection authentication: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for websocket batch authorization activates only sockets whose database user is active and whose stored user type still equals the token claim type: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for websocket batch authorization grants outbound delivery only when the merged permission role is viewer member or owner: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for websocket batch authorization catches unexpected failures after the default-deny map was created logs a room-prefix-only diagnostic and returns that same all-false result: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for outbound websocket encoding traverses the payload tree for non-finite numbers before calling JSON dumps: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for outbound websocket encoding raises ValueError for NaN or infinite numbers instead of emitting Python-specific nonstandard JSON tokens: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for outbound websocket encoding uses compact separators and preserves Unicode literally after the finite-number boundary passes: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for fanout cache freezing type-tags null boolean string integer and float scalar values separately so equality cannot confuse unlike JSON values: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for fanout cache freezing recursively freezes arrays objects object keys and object values before a payload may share encoded output: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for fanout cache freezing raises TypeError for unsupported Python values so they cannot share a cache key with valid JSON: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for fanout caching admits only the closed frame set message presence-snapshot user-online user-offline and room-updated: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for message fanout caching requires an exact payload keyset exact message keyset declared field types and a nonempty message id: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for presence fanout caching requires exact payload keys integer online count boolean truncation and participants with exact fields of strings plus integer connection count: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for fanout cache key construction catches unsupported or invalid frozen shapes and returns no key so those frames are encoded without sharing: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for fanout cache hits reuse the encoded text and move the key to the newest LRU position without encoding again: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for fanout cache insertion stores encoded output moves it newest and evicts oldest entries whenever the cache exceeds one hundred twenty-eight frames: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for per-socket authorization captures the online registry entry before awaiting the caller authorization closure: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for per-socket authorization succeeds only when the same online entry is still registered after the asynchronous authorization completes: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for checked sends return false before payload encoding or socket writes when the websocket has no online registry entry: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for checked sends invoke the authorization check immediately before selecting send-text or send-json and writing bytes: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for checked-send failure disconnects the socket then attempts a bounded one-zero-one-one close and reports false: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for broadcast copies the room target set once and returns before payload encoding or authorization when that snapshot is empty: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for broadcast treats a batch authorization exception as false for every target rather than falling back to individual or unauthenticated delivery: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for broadcast re-checks that the websocket is still in the room connection set after authorization and before writing bytes: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for broadcast isolates each target send inside gather and closes only the failed websocket so one stalled client cannot delay or stop delivery to the others: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-backend162b-helper-ws-boundary",
+      "invariant": "W165A model102 boundary for disconnect removes online connection authorization credential identity and participant state then also reaps the same socket from a wrongly named or actual other room before waking room sync: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for retry-round dedupe keys use the exact inbound-task-round prefix over a JSON encoded two-item request-id round tuple: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for task handling declares separate injected claim hooks for first-round request ids and later retry rounds: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for inbound tasks merge hub house rules and decide task.run authority before any retry claim prompt construction or model execution: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for an impermissible inbound task sends the cannot or out-of-scope denial and appends the request-denied ledger entry before returning denied: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for retry claims run only after the permission branch and before task prompt construction so unauthorized redeliveries cannot consume dedupe state: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for every inbound task round other than one delegates dedupe to the round-scoped claim hook before execution: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for inbound task round one keeps the legacy request-id claim hook so old first-round dedupe state remains effective: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for a duplicate nonfirst retry round returns duplicate before prompt construction model execution or result sending: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for a duplicate first-round task returns duplicate before prompt construction model execution or result sending: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for an accepted nonduplicate task builds its prompt with team configuration source and verified-owner context rather than a bare goal: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for task execution awaits model completion before constructing the result envelope bound to that task and sender: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for task execution encodes and sends the result envelope before returning the task-executed outcome: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for runtime first-round dedupe writes the exact inbound-task request-id key into the durable room inbox claim store: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for runtime retry-round dedupe writes the shared inboundTaskRoundClaimKey into the same durable room inbox claim store: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for runtime envelope dependencies wire both first-round and retry-round claim hooks into the production handler rather than leaving optional dedupe absent: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for outgoing request registry loading reads the state file through the no-follow helper with the exact one MiB cap and registry label: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for outgoing request registry load treats JSON parse failure as corruption and refuses to load rather than starting empty: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for outgoing request registry load requires the top-level persisted value to be an array and otherwise refuses as corrupt: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for outgoing request registry load normalizes every row and refuses the entire registry if any row was dropped as invalid: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for outgoing request registry load rejects duplicate request ids as corruption before exposing any persisted row to response matching: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for outgoing request records require a nonempty request id of at most sixty-four characters with no hidden or control Unicode text: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for outgoing request records accept exactly the data action and task kinds and reject every other persisted kind: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for outgoing request records lowercase the expected responder and require it to be a valid address before normalization can succeed: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for outgoing request records normalize scope text then require the normalized scope to be nonempty bounded and free of hidden or control Unicode: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for outgoing request records require created-at and expires-at to pass strict ISO timestamp validation rather than loose Date.parse acceptance: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for outgoing request records validate optional responded-at with the same strict ISO timestamp rule whenever the field is present: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for outgoing request records validate optional params-hash as bounded visible text no longer than one hundred twenty-eight characters: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for outgoing request records validate optional response grant ids as bounded visible text no longer than one hundred twenty-eight characters: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for outgoing request registry bounded text rejects zero-width formatting control surrogate and line or paragraph separator Unicode before persisted identifiers can match live traffic: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for outgoing request registry keeps ordinary visible Unicode request identifiers unchanged while rejecting only hidden control or boundary-invalid text: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for outgoing registration normalizes and validates the input before duplicate or capacity decisions so invalid records never consume registry state: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for outgoing registration returns false for an existing request id before appending or saving so duplicate registration cannot overwrite responder binding: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for outgoing registration restores the previous item array when the secure save fails so memory does not claim durable state that was never written: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for outgoing response claims succeed only for a registered request that has neither a terminal response nor an active in-memory claim: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for outgoing mark-responded returns false once a request is missing or already responded so duplicate terminal responses cannot overwrite the first response binding: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for outgoing mark-responded rolls back responded-at and response-grant-id in memory when the secure save fails: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for outgoing registry capacity eviction removes only rows already responded or expired and fails registration when no such row exists: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for engine environment validation uses a Unicode control set covering control format surrogate and line or paragraph separator characters: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for engine environment values are capped at four-thousand-ninety-six characters and rejected when the Unicode control set matches: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for required engine environment values are trimmed and missing or empty values throw a named configuration error instead of being passed to a child process or network client: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for optional engine environment values are trimmed and empty input becomes undefined rather than a meaningful empty string: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for command-line agent engines require both the binary path and sandbox directory to be absolute before spawning is configured: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for engine timeout parsing returns the exact one-hundred-twenty-second default when the environment value is empty: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for engine timeout parsing accepts only decimal digit text and rejects hex exponent signed or fractional forms before numeric conversion: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for engine timeout parsing requires a positive integer no greater than nine hundred thousand milliseconds: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for engine configuration parses the shared timeout before kind-specific dispatch so malformed timeout input cannot be hidden by an otherwise valid engine kind: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for engine configuration rejects an unknown MEMBER_AGENT_KIND rather than silently disabling or substituting another execution engine: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for OpenAI-compatible engine configuration requires base URL API key and model fields before the engine can exist: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for webhook engine configuration requires both webhook URL and secret before the engine can exist: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for engine completion wraps each prompt in a fresh timeout signal composed with the optional parent cancellation signal: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for OpenAI-compatible base URL validation rejects any query string or fragment before endpoint concatenation: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for OpenAI-compatible base URL validation delegates the remaining origin decision to the HTTPS-or-loopback HTTP policy: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for OpenAI-compatible replies trim the configured base URL and remove trailing slashes before policy validation and endpoint construction: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for OpenAI-compatible replies concatenate exactly one slash-delimited chat-completions suffix after the normalized base URL: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for OpenAI-compatible replies throw the baseUrl error before any fetch call when policy validation fails: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for OpenAI-compatible replies use POST JSON bearer authorization redirect-error and the caller abort signal for the single endpoint request: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for OpenAI-compatible replies close non-OK response bodies and throw a status-only error without response text or API key material: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for OpenAI-compatible replies parse bounded JSON require string choices-zero message content and truncate it by UTF-8 byte budget: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for webhook replies require the HTTPS-or-loopback URL policy sign the exact JSON prompt body with hex HMAC-SHA256 and POST it with redirect-error plus the caller signal: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for CLI approval commands reject hidden Unicode in the consent id before any owner API request or command dispatch branch can act on it: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for the CLI hidden-Unicode consent-id guard explicitly covers both approve and deny commands: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for CLI approve rejects conflicting positional and flag ids over-sixty-four-character ids ASCII control text and empty input before contacting the owner API: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for CLI approve percent-encodes a visible consent id in the exact owner API approve path and uses a POST with the owner header: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for CLI deny percent-encodes a visible consent id in the exact owner API deny path and uses a POST with the owner header: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for helper manual OpenAI-compatible agents trim trailing slashes and validate the base URL with the stricter OpenAI policy that also forbids query and fragment text: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for helper manual webhook agents validate webhook URLs with the general HTTPS-or-loopback HTTP policy rather than the stricter OpenAI base-url rule: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for helper manual agent creation writes the secret file before config publication and removes that secret when config writing fails: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for member runtime constructs the outgoing request registry at the state path and awaits its fail-closed load before wiring envelope handling: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for member runtime reads engine configuration from the environment creates the matching reply engine and only then wires a completion callback: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave165a-member163d-retry-engines-outgoing-boundary",
+      "invariant": "W165A model102 boundary for member runtime completion checks the seat operation signal then composes that parent signal with the configured engine timeout for every prompt: the anchored production guard preserves the modeled boundary",
       "status": "proved",
       "states_explored": 140,
       "transitions_explored": 70,
