@@ -47671,6 +47671,1091 @@
       "path": "workers/xmtp-member/src/runtime/startMember.ts",
       "meaning": "W165A model102 boundary for member runtime completion checks the seat operation signal then composes that parent signal with the configured engine timeout for every prompt: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/runtime/startMember.ts)",
       "found": true
+    },
+    {
+      "id": "m103.member.pairing-device-label-nonstring-rejected",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/pairingInstall.ts",
+      "meaning": "W166A model103 boundary for device label validation rejects non-string input before trimming or measuring it: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/pairingInstall.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.pairing-device-label-empty-after-trim-rejected",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/pairingInstall.ts",
+      "meaning": "W166A model103 boundary for device label validation rejects whitespace-only input after trimming: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/pairingInstall.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.pairing-device-label-codepoint-cap",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/pairingInstall.ts",
+      "meaning": "W166A model103 boundary for device labels are limited to twenty-four Unicode code points rather than UTF-16 units: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/pairingInstall.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.pairing-device-label-control-and-hidden-unicode-rejected",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/pairingInstall.ts",
+      "meaning": "W166A model103 boundary for device labels reject ASCII controls and invisible Unicode while still allowing meaningful joiners: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/pairingInstall.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.pairing-device-label-visible-text-required",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/pairingInstall.ts",
+      "meaning": "W166A model103 boundary for device labels made only of joiners whitespace or invisible text are rejected and valid labels return the trimmed original: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/pairingInstall.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.pairing-artifact-versioned-before-latest-numeric",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/pairingInstall.ts",
+      "meaning": "W166A model103 boundary for versioned install artifacts sort in numeric-aware descending order and are considered before the latest alias: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/pairingInstall.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.pairing-artifact-unsafe-file-skipped-before-hash",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/pairingInstall.ts",
+      "meaning": "W166A model103 boundary for empty non-file symlinked and oversize install artifacts are skipped before hashing or publication: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/pairingInstall.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.pairing-artifact-hash-exact-size-eof-closed",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/pairingInstall.ts",
+      "meaning": "W166A model103 boundary for artifact hashing uses no-follow open when the platform supports it validates the opened handle as a bounded regular file requires exact size plus EOF and closes the handle: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/pairingInstall.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.group-id-closed-grammar",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "W166A model103 boundary for XMTP group ids use the closed alphanumeric-first transport grammar with a one-hundred-twenty-eight-character bound: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/groupPlan.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.group-env-invalid-fails-before-use",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "W166A model103 boundary for malformed environment XMTP group ids fail closed before any group selection: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/groupPlan.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.group-env-priority-over-hub-and-create",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "W166A model103 boundary for a valid environment group id is selected before Hub state or peer-driven creation: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/groupPlan.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.group-hub-invalid-fails-before-use",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "W166A model103 boundary for malformed Hub XMTP group ids fail closed instead of falling through to group creation: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/groupPlan.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.group-hub-priority-over-peer-create-and-none",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "W166A model103 boundary for a valid Hub group id wins over peer-driven creation while peers alone create and empty input yields none: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/groupPlan.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.group-room-id-invisible-control-length-rejected-before-encoding",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "W166A model103 boundary for Hub room ids reject invisible format characters line or paragraph separators controls surrogates empty text and overlong text before percent encoding: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/groupPlan.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.group-seat-peers-nonok-close-null-and-shape",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "W166A model103 boundary for seat peer fetching closes non-OK bodies and returns null unless every row carries string XMTP address and display name fields: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/groupPlan.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.group-hub-response-validated-before-id-use",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "W166A model103 boundary for Hub group lookup throws for transport failure or malformed room JSON and accepts only null or a grammar-valid group id: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/groupPlan.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.scan-cache-default-ttl-five-minutes",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/agentScanCache.ts",
+      "meaning": "W166A model103 boundary for agent scan snapshots default to the five-minute cache lifetime: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/agentScanCache.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.scan-cache-invalid-ttl-fails-closed",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/agentScanCache.ts",
+      "meaning": "W166A model103 boundary for non-finite or negative agent scan TTL values fail closed at cache construction: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/agentScanCache.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.scan-cache-clones-items-across-boundary",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/agentScanCache.ts",
+      "meaning": "W166A model103 boundary for agent scan cache shallow-clones every row across input and output boundaries so top-level caller edits do not write back: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/agentScanCache.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.scan-cache-same-generation-shares-inflight",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/agentScanCache.ts",
+      "meaning": "W166A model103 boundary for reads in the same scan generation share the existing in-flight scan and receive cloned results: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/agentScanCache.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.scan-cache-stale-generation-restarts-after-settle",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/agentScanCache.ts",
+      "meaning": "W166A model103 boundary for a scan from a stale generation waits for settlement then starts a fresh scan rather than publishing old work: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/agentScanCache.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.scan-cache-current-generation-publishes-snapshot",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/agentScanCache.ts",
+      "meaning": "W166A model103 boundary for only a scan still in the current generation publishes its snapshot completion time and agent count: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/agentScanCache.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.scan-cache-fresh-hit-skips-new-scan",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/agentScanCache.ts",
+      "meaning": "W166A model103 boundary for a fresh cached snapshot is returned without starting another scan: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/agentScanCache.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.scan-cache-stale-read-returns-old-and-refreshes",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/agentScanCache.ts",
+      "meaning": "W166A model103 boundary for stale reads refresh in the background while returning the prior cloned snapshot: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/agentScanCache.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.scan-cache-invalidate-generation-clears-snapshot",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/agentScanCache.ts",
+      "meaning": "W166A model103 boundary for invalidation advances the scan generation and clears the snapshot while publication remains guarded by the current generation: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/agentScanCache.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.detected-catalog-closed-assistant-set",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/detectedAssistants.ts",
+      "meaning": "W166A model103 boundary for assistant detection is limited to the closed catalog of Claude Codex Gemini Cursor Devin OpenCode and Goose: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/detectedAssistants.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.detected-windows-dir-key-normalized",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/detectedAssistants.ts",
+      "meaning": "W166A model103 boundary for Windows search-directory dedupe normalizes separators trims trailing separators and compares case-insensitively: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/detectedAssistants.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.detected-dedupe-requires-absolute-preserves-first",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/detectedAssistants.ts",
+      "meaning": "W166A model103 boundary for search-directory dedupe drops empty and relative paths and preserves only the first absolute occurrence: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/detectedAssistants.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.detected-windows-search-semicolon-and-install-dirs",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/detectedAssistants.ts",
+      "meaning": "W166A model103 boundary for Windows assistant search keeps semicolon PATH semantics and adds bounded user and system install locations: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/detectedAssistants.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.detected-posix-search-expanded-path-system-bins",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/detectedAssistants.ts",
+      "meaning": "W166A model103 boundary for POSIX assistant search starts from the expanded PATH and appends only fixed system binary directories: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/detectedAssistants.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.detected-executable-regular-file-xok-posix",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/detectedAssistants.ts",
+      "meaning": "W166A model103 boundary for executable detection requires a regular file and checks the execute bit on POSIX without running the file: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/detectedAssistants.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.detected-windows-executable-names-fallback-lowercase",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/detectedAssistants.ts",
+      "meaning": "W166A model103 boundary for Windows executable probing includes the bare command plus lowercase PATHEXT fallbacks while POSIX keeps the exact command: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/detectedAssistants.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.detected-results-no-path-fixed-public-shape",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/detectedAssistants.ts",
+      "meaning": "W166A model103 boundary for assistant detection results expose only catalog identity detection state command name engine and summary rather than filesystem paths: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/detectedAssistants.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.discover-version-semver-strict-bounded",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/discoverAssistants.ts",
+      "meaning": "W166A model103 boundary for assistant versions are extracted only as strict bounded semantic versions from capped probe output: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/discoverAssistants.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.discover-checked-at-calendar-validated-fallback",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/discoverAssistants.ts",
+      "meaning": "W166A model103 boundary for discovery checkedAt text must be strict calendar-valid UTC ISO input with a validated fallback and epoch last resort: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/discoverAssistants.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.discover-report-fixed-order-first-duplicate",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/discoverAssistants.ts",
+      "meaning": "W166A model103 boundary for assistant discovery reports rebuild rows in fixed catalog order and keep only the first valid duplicate id: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/discoverAssistants.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.discover-positive-timeout-fallback-floor",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/discoverAssistants.ts",
+      "meaning": "W166A model103 boundary for discovery timeout overrides must be positive finite numbers and are floored before use: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/discoverAssistants.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.discover-unresolved-slots-fail-closed",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/discoverAssistants.ts",
+      "meaning": "W166A model103 boundary for assistant slots unresolved after the total discovery deadline are reported as not installed: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/discoverAssistants.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.discover-scan-version-share-probe-budget",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/discoverAssistants.ts",
+      "meaning": "W166A model103 boundary for each assistant scan and version probe shares one monotonic probe budget: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/discoverAssistants.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.discover-probe-spawn-filtered-env-no-shell",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/discoverAssistants.ts",
+      "meaning": "W166A model103 boundary for version probes spawn directly with the filtered child environment no shell POSIX detached process control and no stdin or stderr pipe: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/discoverAssistants.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.discover-output-cap-terminates-close-settles",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/discoverAssistants.ts",
+      "meaning": "W166A model103 boundary for oversized version output terminates the probe while close settles with the bounded captured text or null: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/discoverAssistants.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.known-magpie-rows-capped-shaped",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "W166A model103 boundary for Magpie row parsing caps rows and line length and requires the closed name model config-path shape: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/knownAgents.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.known-magpie-model-normalized-provider-null",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "W166A model103 boundary for Magpie model text strips source and context decorations and normalizes provider empty dash or overlong values to unmanaged null: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/knownAgents.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.known-magpie-key-normalized-closed-length",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "W166A model103 boundary for Magpie generated keys are lowercase hyphen-normalized nonempty and length-closed: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/knownAgents.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.known-magpie-gateway-loopback-shape-only",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "W166A model103 boundary for Magpie gateway text is accepted only in closed localhost bare or bracketed IPv6 loopback or 127 IPv4 forms without whitespace or URL delimiters: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/knownAgents.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.known-magpie-gateway-octet-port-bounded",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "W166A model103 boundary for Magpie gateway IPv4 octets and TCP ports are range checked before constructing the loopback /v1 URL: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/knownAgents.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.known-magpie-managed-cli-promoted-no-duplicate",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "W166A model103 boundary for a Magpie-managed detected CLI agent is promoted to likely-ready and suppresses a duplicate gateway row: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/knownAgents.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.known-magpie-duplicate-keys-filtered-before-return",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "W166A model103 boundary for duplicate generated Magpie keys are filtered before the local-agent list returns: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/knownAgents.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.known-discovered-text-redacted-before-path-drop",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "W166A model103 boundary for discovered text is secret-redacted before display cleaning and values still carrying absolute POSIX tilde Windows or UNC paths are dropped whole: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/knownAgents.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.server-json-strict-utf8-before-parse",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "W166A model103 boundary for helper JSON bodies are decoded with fatal UTF-8 before parsing so malformed bytes become bad_json instead of replacement text: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/server.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.server-body-entry-bounds-before-routing",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "W166A model103 boundary for oversize bodies bodies on bodyless methods and transfer encoding are rejected before route dispatch: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/server.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.server-owner-write-exact-loopback-owner",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "W166A model103 boundary for owner-write requests require the explicit owner header and either no browser origin or an exactly same-origin loopback origin: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/server.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.server-discover-cache-fresh-inflight-sanitized",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "W166A model103 boundary for discovery responses use a strict short cache share in-flight probes and sanitize cross-boundary results before publication: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/server.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.server-pair-label-validated-before-pair",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "W166A model103 boundary for pairing validates an optional device label before pairing state or the pair callback can use it: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/server.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.server-pair-success-summary-no-paths-capability",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "W166A model103 boundary for successful pairing clears bootstrap state emits assistant summaries without filesystem paths and issues a fresh local capability: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/server.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.server-install-metadata-no-path-structured-404",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "W166A model103 boundary for the install endpoint emits pathless version digest size and platform metadata and returns a structured 404 when no artifact exists: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/server.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.server-page-csp-hashed-script-no-framing",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "W166A model103 boundary for the helper page CSP pins the exact inline script hash forbids framing and removes base-uri authority: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/server.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.seat-create-via-closed-before-input-use",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "W166A model103 boundary for seat creation accepts exactly ticket or local issuance before trusting any other request field: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/serverSeatRoutes.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.seat-create-agent-key-bounded-before-hub",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "W166A model103 boundary for seat agent keys are trimmed required bounded and control-free before Hub state is consulted: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/serverSeatRoutes.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.seat-create-hub-before-agent-lookup",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "W166A model103 boundary for seat creation requires a paired Hub before local agent lookup or key generation: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/serverSeatRoutes.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.seat-create-local-existing-late-group-durable",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "W166A model103 boundary for local idempotent seat creation matches the exact agent-room pair and durably writes back a late Hub group id: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/serverSeatRoutes.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.seat-create-fresh-keys-before-hub-grant",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "W166A model103 boundary for every new seat generates fresh wallet and database keys and canonicalizes the address before requesting the Hub grant: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/serverSeatRoutes.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.seat-create-save-failure-compensates-only-new",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "W166A model103 boundary for a failed durable seat save compensates by deleting the Hub grant only when no prior seat row existed: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/serverSeatRoutes.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.seat-mode-durable-before-restart-paused-no-restart",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "W166A model103 boundary for response-mode changes are durable before restart and never restart paused or stopped seats: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/serverSeatRoutes.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.seat-pause-persists-before-stop",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "W166A model103 boundary for the initial pause transition writes the paused timestamp and source durably before stopping the member process: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/serverSeatRoutes.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.seat-resume-clears-before-start",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "W166A model103 boundary for when pause fields are present resume clears both fields durably before starting the member process: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/serverSeatRoutes.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.seat-delete-hub-failure-keeps-local",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "W166A model103 boundary for a non-missing Hub delete failure throws before local removal so the seat record remains retryable: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/helper/serverSeatRoutes.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.consent-expiry-invalid-timestamp-fallsback-created-ttl",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "W166A model103 boundary for an unparsable consent expiry uses created time plus the kind TTL as its fallback clock: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/consentActions.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.consent-approve-revoked-expired-before-claim",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "W166A model103 boundary for approval checks requester revocation and expiry while the row is still pending before claiming approval: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/consentActions.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.consent-action-tamper-hash-account-before-execute",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "W166A model103 boundary for approved action execution refuses altered parameter hashes or account bindings before connector execution: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/consentActions.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.consent-action-attempt-durable-exception-uncertain",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "W166A model103 boundary for action execution first persists its attempt and connector exceptions become uncertain rather than replayable failure: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/consentActions.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.consent-receipt-persisted-before-revocation-send",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "W166A model103 boundary for action receipts are durable in outbox before the post-write revocation check and before any network send: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/consentActions.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.consent-refresh-preserves-result-persist-before-send",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "W166A model103 boundary for outbox grant refresh preserves the immutable result fields and persists the refreshed receipt before sending it: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/consentActions.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.consent-crash-recovery-original-hash-single-receipt",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "W166A model103 boundary for crash recovery skips rows that already have receipts and signs at most one uncertain receipt bound to the approved parameter hash: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/consentActions.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.member.consent-expire-approved-transition-before-notify-count",
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "W166A model103 boundary for approved consent expiry persists the terminal transition before optional notification and counts only rows observed expired: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/consentActions.ts)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.client-constructor-normalizes-url-headers-metadata",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/client.py",
+      "meaning": "W166A model103 boundary for A2A clients strip trailing slashes send the version header conditionally add bearer authorization and omit empty metadata values: the anchored production guard preserves the modeled boundary (backend/app/a2a/client.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.client-rpc-suffix-closed",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/client.py",
+      "meaning": "W166A model103 boundary for the RPC path suffix is the closed empty /rpc or /a2a/rpc choice derived from the normalized base URL: the anchored production guard preserves the modeled boundary (backend/app/a2a/client.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.client-legacy-message-completed-artifact",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/client.py",
+      "meaning": "W166A model103 boundary for legacy message responses are converted into completed task-shaped artifacts while preserving the task id fallback: the anchored production guard preserves the modeled boundary (backend/app/a2a/client.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.client-legacy-proto-status-normalized",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/client.py",
+      "meaning": "W166A model103 boundary for proto enum task states lose the TASK_STATE prefix and become lowercase caller-facing statuses: the anchored production guard preserves the modeled boundary (backend/app/a2a/client.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.client-send-payload-binds-id-metadata",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/client.py",
+      "meaning": "W166A model103 boundary for SendMessage payloads bind the same task id to message and JSON-RPC id and carry metadata plus returnImmediately: the anchored production guard preserves the modeled boundary (backend/app/a2a/client.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.client-safe-egress-post-timeouts",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/client.py",
+      "meaning": "W166A model103 boundary for remote task egress uses the pinned safe HTTP policy with POST JSON headers and bounded connect and read timeouts: the anchored production guard preserves the modeled boundary (backend/app/a2a/client.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.client-nonfinite-json-response-fails-closed",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/client.py",
+      "meaning": "W166A model103 boundary for decoded endpoint JSON containing a nonfinite number fails closed before legacy task normalization: the anchored production guard preserves the modeled boundary (backend/app/a2a/client.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.client-failure-fixed-generic-result",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/client.py",
+      "meaning": "W166A model103 boundary for client egress exceptions return a fixed failed result without raw endpoint or exception details: the anchored production guard preserves the modeled boundary (backend/app/a2a/client.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.client-pool-bounded-and-same-url-reuse",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/client.py",
+      "meaning": "W166A model103 boundary for the client pool accepts only one through one thousand twenty-four entries and reuses a same-URL client after refreshing LRU position: the anchored production guard preserves the modeled boundary (backend/app/a2a/client.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.client-pool-replacement-lru-eviction",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/client.py",
+      "meaning": "W166A model103 boundary for changed URLs replace pooled clients and insertion evicts least-recently-used entries until the configured bound: the anchored production guard preserves the modeled boundary (backend/app/a2a/client.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.dialogue-permission-before-room-row",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "W166A model103 boundary for dialogue authorization reads the explicit permission row before touching the room row: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_common.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.dialogue-role-matrix-exact-failclosed",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "W166A model103 boundary for dialogue permissions allow owner and member and add viewer only for status reads with fail-closed 403 otherwise: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_common.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.dialogue-active-hub-room-required",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "W166A model103 boundary for dialogues require an existing active hub-transport room after permission validation: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_common.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.dialogue-sweep-skips-running-entries",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "W166A model103 boundary for retention sweeping skips still-running dialogues even when their cleanup deadline has passed: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_common.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.dialogue-cleanup-deadline-ended-expiry-created",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "W166A model103 boundary for dialogue cleanup deadlines prefer end time then expiry then creation plus the fixed retention interval: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_common.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.dialogue-bounded-text-exact-whitespace-control-max",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "W166A model103 boundary for default dialogue text validation requires strings rejects outer whitespace enforces the field length bound and rejects forbidden controls: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_common.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.dialogue-bounded-int-exact-int-clamped",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "W166A model103 boundary for dialogue integer controls reject booleans and non-integers then clamp true integers into the declared interval: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_common.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.dialogue-normalize-participants-case-deduped",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "W166A model103 boundary for dialogue participant normalization strips empty names deduplicates case-insensitively and gives a nonempty initiator first position: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_common.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.dialogue-persistence-failure-null-content-marker",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "W166A model103 boundary for encrypted refusal and generic persistence failure both return null content with an explicit persistence marker: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_common.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.dialogue-persistence-parent-id-not-dialogue-id",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "W166A model103 boundary for successful dialogue room-message persistence never uses the dialogue id as a message parent and carries it only in the separate dialogue_id field: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_common.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.dialogue-agent-missing-local-no-egress",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "W166A model103 boundary for missing or local-only dialogue targets return a fixed unavailable response without constructing remote egress: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_loop.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.dialogue-remote-status-classified-before-artifact",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "W166A model103 boundary for dialogue remote responses classify failed canceled and still-active statuses before reading artifacts: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_loop.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.dialogue-artifact-text-parts-joined",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "W166A model103 boundary for first-object artifact extraction joins only string text parts and preserves the legacy first-string fallback: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_loop.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.dialogue-target-identity-exactly-one-agent",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "W166A model103 boundary for a non-hub dialogue executor must resolve to exactly one agent account through the canonical slug or the turn ends: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_loop.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.dialogue-hub-control-skips-remote-egress",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "W166A model103 boundary for an unresolved hub control slug is skipped as a dialogue executor rather than called as a remote agent: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_loop.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.dialogue-pre-post-role-checks",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "W166A model103 boundary for dialogue execution checks executor and creator room roles before remote egress and again before persistence: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_loop.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.dialogue-remote-wait-capped-by-expiry",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "W166A model103 boundary for remote dialogue calls use their expiry create a five-minute fallback for legacy entries and are wait-for capped by the remaining time: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_loop.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.dialogue-persistence-marker-ends-before-turn",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "W166A model103 boundary for automatic dialogue persistence markers end the loop before a turn is appended or broadcast: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_loop.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.dialogue-finally-broadcast-discard-schedule",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "W166A model103 boundary for automatic dialogue exit attempts the terminal broadcast then always discards the running slot and schedules cleanup: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_loop.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.dialogue-create-room-shape-before-db",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "W166A model103 boundary for manual dialogue creation validates the bounded storage-safe room id before any database lookup or insertion: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_rpc.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.dialogue-create-missing-room-hub-owner-permission",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "W166A model103 boundary for manual dialogue creation creates missing rooms only as hub transport and commits an owner permission for the creator: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_rpc.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.dialogue-create-duplicate-id-rejected-before-insert",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "W166A model103 boundary for manual dialogue creation rejects duplicate ids before inserting a registry entry: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_rpc.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.dialogue-create-participant-bounds-before-capacity-insert",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "W166A model103 boundary for manual dialogue creation enforces participant count bounds and registry capacity before insertion: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_rpc.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.dialogue-send-required-bounded-fields",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "W166A model103 boundary for manual dialogue send bounds required dialogue content and sender fields before enforcing presence: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_rpc.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.dialogue-send-state-lock-rechecks-registry",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "W166A model103 boundary for manual dialogue send holds the per-dialogue state lock and revalidates registry identity before authorization or turn mutation: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_rpc.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.dialogue-send-caller-identity-bound-before-mutation",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "W166A model103 boundary for manual dialogue send binds sender id and sender name to the authenticated username before mutating dialogue state: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_rpc.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.dialogue-send-expiry-turn-close-before-persistence",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "W166A model103 boundary for manual dialogue expiry and max-turn gates close the dialogue before persistence can occur: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_rpc.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.dialogue-send-participant-target-gates",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "W166A model103 boundary for manual dialogue sender and resolved target must both remain members of the participant set: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_rpc.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.dialogue-send-persistence-before-turn-and-broadcast",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "W166A model103 boundary for manual dialogue persistence refusal or failure raises before turn increment and before either broadcast: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_rpc.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.dialogue-end-state-lock-rechecks-registry",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "W166A model103 boundary for manual dialogue end holds the per-dialogue state lock revalidates registry identity and authorizes before terminal mutation broadcast and cleanup: the anchored production guard preserves the modeled boundary (backend/app/a2a/dialogue_rpc.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.manager-submit-persist-commit-broadcast-before-remote",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/task_manager.py",
+      "meaning": "W166A model103 boundary for task submission persists commits and broadcasts initial state before remote routing begins: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.manager-missing-target-fails-persisted-task",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/task_manager.py",
+      "meaning": "W166A model103 boundary for a missing remote target marks the already persisted task failed rather than dropping it: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.manager-delivery-exception-fails-task",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/task_manager.py",
+      "meaning": "W166A model103 boundary for remote delivery exceptions are routed through fail_task for the persisted row: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.manager-remote-completed-failed-only-cas",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/task_manager.py",
+      "meaning": "W166A model103 boundary for remote completed and failed statuses enter CAS transitions while every other status only rereads the task: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.manager-local-start-working-broadcast",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/task_manager.py",
+      "meaning": "W166A model103 boundary for local task processing attempts the service start CAS commits and refreshes or broadcasts only when a task row is returned: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.manager-complete-terminal-persisted-no-overwrite",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/task_manager.py",
+      "meaning": "W166A model103 boundary for late completion of a canceled task returns the persisted terminal state instead of broadcasting an overwrite: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.manager-cancel-control-before-room-notify",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/task_manager.py",
+      "meaning": "W166A model103 boundary for cancellation control frames are committed and sent to executor channels before room task notifications: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.manager-expiry-commit-before-broadcast-count",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/task_manager.py",
+      "meaning": "W166A model103 boundary for task expiry commits failed rows batches transport lookup before broadcasting them resets the batch context and reports the exact count and task ids: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.manager-nonhub-broadcast-metadata-only",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/task_manager.py",
+      "meaning": "W166A model103 boundary for non-hub task broadcasts blank query and result while only hub transport receives the full payload: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_manager.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.service-sensitive-key-separator-insensitive",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W166A model103 boundary for sensitive audit keys match raw lowercased forms and separator-insensitive compact forms: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.service-sanitize-depth-container-shape",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W166A model103 boundary for audit sanitization truncates containers beyond depth thirty-two and returns fresh dictionary and list shapes: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.service-scrub-order-credential-shapes",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W166A model103 boundary for credential scrubbing applies private-key URL authorization bearer cookie assignment JWT API vendor and hex-key redaction in the anchored order: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.service-append-explicit-validation-before-sanitize",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W166A model103 boundary for explicit event sequence validation runs before payload sanitization or SQL: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.service-append-cas-int4-returning-scalar",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W166A model103 boundary for automatic event sequence allocation is an atomic parent-row increment bounded by signed integer max with exactly one returned sequence: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.service-create-valid-status-explicit-seq-one",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W166A model103 boundary for task creation rejects unknown initial statuses starts event_seq at one and writes task_created with explicit sequence one: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.service-complete-active-cas-atomic",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W166A model103 boundary for completion compares against the active-status set inside one atomic UPDATE before writing the result: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.service-complete-nonfinite-json-rejected-before-write",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W166A model103 boundary for completion rejects nonfinite JSON numbers in the result before executing the atomic status write: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.service-cancel-active-cas-atomic",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W166A model103 boundary for cancellation compares against the active-status set inside one atomic UPDATE before writing completion time: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.service-late-completion-terminal-audited-no-overwrite",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W166A model103 boundary for late completion against canceled failed or completed tasks is audited or rejected without overwriting the terminal row: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.service-failure-active-cas-sanitized-stored-capped",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "W166A model103 boundary for failure uses the active-status CAS and sanitizes error text before durable storage and the audit event carries at most five hundred sanitized characters: the anchored production guard preserves the modeled boundary (backend/app/a2a/task_service.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.reconciler-stop-cancels-workers-clears-state",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "W166A model103 boundary for stopping reconciliation detaches change wakeups cancels both workers stops the wakeup listener and clears cursor bound and sent state: the anchored production guard preserves the modeled boundary (backend/app/chat/task_reconciler.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.reconciler-hint-wakes-without-authority",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "W166A model103 boundary for wakeup hints carry no authority or task bodies and only coalesce into a database reread: the anchored production guard preserves the modeled boundary (backend/app/chat/task_reconciler.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.reconciler-scanlock-serializes-runs",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "W166A model103 boundary for manual wakeup and periodic reconciliation scans are serialized by one scan lock: the anchored production guard preserves the modeled boundary (backend/app/chat/task_reconciler.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.reconciler-scan-failure-bounded-backoff-jitter",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "W166A model103 boundary for scan failures increment bounded backoff retain polling and add bounded jitter instead of stopping reconciliation: the anchored production guard preserves the modeled boundary (backend/app/chat/task_reconciler.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.reconciler-offline-state-pruned-before-scan",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "W166A model103 boundary for offline websocket cursor bound and sent-cache state is pruned before each scan: the anchored production guard preserves the modeled boundary (backend/app/chat/task_reconciler.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.reconciler-rotation-at-most-sixteen-live",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "W166A model103 boundary for each reconciliation pass rotates through at most sixteen live sockets: the anchored production guard preserves the modeled boundary (backend/app/chat/task_reconciler.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.reconciler-agent-scope-exact-state-lease",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "W166A model103 boundary for agent reconciliation reads only the connected agent user rows in pending canceled uncertain or same-connection completed lease states: the anchored production guard preserves the modeled boundary (backend/app/chat/task_reconciler.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.reconciler-cancel-frame-metadata-before-validation",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "W166A model103 boundary for task cancellation control frames contain only control metadata and non-ack cancellation rows are excluded from access validation before emission: the anchored production guard preserves the modeled boundary (backend/app/chat/task_reconciler.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.reconciler-repair-rechecks-exact-row-before-offer",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "W166A model103 boundary for delivery repair locks the parent task refreshes the row and requires exact pending attempt and expired lease before offering: the anchored production guard preserves the modeled boundary (backend/app/chat/task_reconciler.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.reconciler-room-progress-metadata-only",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "W166A model103 boundary for room reconciliation projects only task metadata and progress phase or percent fields: the anchored production guard preserves the modeled boundary (backend/app/chat/task_reconciler.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.reconciler-control-retry-dedupe-cache-capped",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "W166A model103 boundary for exact frame dedupe repeats pending control frames only after the time bound and evicts oldest entries beyond the 4096 cache cap: the anchored production guard preserves the modeled boundary (backend/app/chat/task_reconciler.py)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.login-google-container-column-fullwidth",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "frontend/src/pages/LoginPage.css",
+      "meaning": "W166A model103 boundary for the Google login section is a full-width column container inside the authentication form: the anchored production guard preserves the modeled boundary (frontend/src/pages/LoginPage.css)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.login-google-slot-44px-clipped-centered",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "frontend/src/pages/LoginPage.css",
+      "meaning": "W166A model103 boundary for the Google button slot is full width exactly forty-four pixels tall clipped and flex-centered: the anchored production guard preserves the modeled boundary (frontend/src/pages/LoginPage.css)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.login-google-gis-wrapper-44px-clipped",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "frontend/src/pages/LoginPage.css",
+      "meaning": "W166A model103 boundary for the Google GIS wrapper is constrained to the same full-width forty-four pixel clipped box: the anchored production guard preserves the modeled boundary (frontend/src/pages/LoginPage.css)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.login-google-button-width-height-locked",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "frontend/src/pages/LoginPage.css",
+      "meaning": "W166A model103 boundary for the CSP-stripped Google button is width-locked and exactly forty-four pixels high with zero minimum width: the anchored production guard preserves the modeled boundary (frontend/src/pages/LoginPage.css)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.login-google-button-warm-flex-clipped",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "frontend/src/pages/LoginPage.css",
+      "meaning": "W166A model103 boundary for the Google button uses the warm surface border flex centering and clipping needed to replace stripped inline styles: the anchored production guard preserves the modeled boundary (frontend/src/pages/LoginPage.css)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.login-google-content-centered-gap",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "frontend/src/pages/LoginPage.css",
+      "meaning": "W166A model103 boundary for the Google button content stays centered with a fixed ten-pixel icon-text gap and no minimum width: the anchored production guard preserves the modeled boundary (frontend/src/pages/LoginPage.css)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.login-google-icon-fixed-overlay-colors",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "frontend/src/pages/LoginPage.css",
+      "meaning": "W166A model103 boundary for the Google icon overlay is a non-interactive exact-fit data SVG carrying the four brand colors: the anchored production guard preserves the modeled boundary (frontend/src/pages/LoginPage.css)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.login-google-text-hidden-iframe-locked",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "frontend/src/pages/LoginPage.css",
+      "meaning": "W166A model103 boundary for Google button text ellipsizes while the click iframe fills the same full-width forty-four pixel borderless slot: the anchored production guard preserves the modeled boundary (frontend/src/pages/LoginPage.css)",
+      "found": true
+    },
+    {
+      "id": "m103.backend.login-google-fallback-fullwidth-touch-target",
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "path": "frontend/src/pages/LoginPage.css",
+      "meaning": "W166A model103 boundary for the Google fallback button remains full width and becomes at least a forty-four pixel touch target on coarse or narrow viewports: the anchored production guard preserves the modeled boundary (frontend/src/pages/LoginPage.css)",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -104291,6 +105376,1401 @@
       "status": "proved",
       "states_explored": 140,
       "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for device label validation rejects non-string input before trimming or measuring it: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for device label validation rejects whitespace-only input after trimming: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for device labels are limited to twenty-four Unicode code points rather than UTF-16 units: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for device labels reject ASCII controls and invisible Unicode while still allowing meaningful joiners: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for device labels made only of joiners whitespace or invisible text are rejected and valid labels return the trimmed original: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for versioned install artifacts sort in numeric-aware descending order and are considered before the latest alias: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for empty non-file symlinked and oversize install artifacts are skipped before hashing or publication: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for artifact hashing uses no-follow open when the platform supports it validates the opened handle as a bounded regular file requires exact size plus EOF and closes the handle: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for XMTP group ids use the closed alphanumeric-first transport grammar with a one-hundred-twenty-eight-character bound: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for malformed environment XMTP group ids fail closed before any group selection: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for a valid environment group id is selected before Hub state or peer-driven creation: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for malformed Hub XMTP group ids fail closed instead of falling through to group creation: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for a valid Hub group id wins over peer-driven creation while peers alone create and empty input yields none: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for Hub room ids reject invisible format characters line or paragraph separators controls surrogates empty text and overlong text before percent encoding: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for seat peer fetching closes non-OK bodies and returns null unless every row carries string XMTP address and display name fields: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for Hub group lookup throws for transport failure or malformed room JSON and accepts only null or a grammar-valid group id: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for agent scan snapshots default to the five-minute cache lifetime: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for non-finite or negative agent scan TTL values fail closed at cache construction: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for agent scan cache shallow-clones every row across input and output boundaries so top-level caller edits do not write back: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for reads in the same scan generation share the existing in-flight scan and receive cloned results: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for a scan from a stale generation waits for settlement then starts a fresh scan rather than publishing old work: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for only a scan still in the current generation publishes its snapshot completion time and agent count: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for a fresh cached snapshot is returned without starting another scan: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for stale reads refresh in the background while returning the prior cloned snapshot: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for invalidation advances the scan generation and clears the snapshot while publication remains guarded by the current generation: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for assistant detection is limited to the closed catalog of Claude Codex Gemini Cursor Devin OpenCode and Goose: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for Windows search-directory dedupe normalizes separators trims trailing separators and compares case-insensitively: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for search-directory dedupe drops empty and relative paths and preserves only the first absolute occurrence: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for Windows assistant search keeps semicolon PATH semantics and adds bounded user and system install locations: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for POSIX assistant search starts from the expanded PATH and appends only fixed system binary directories: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for executable detection requires a regular file and checks the execute bit on POSIX without running the file: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for Windows executable probing includes the bare command plus lowercase PATHEXT fallbacks while POSIX keeps the exact command: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for assistant detection results expose only catalog identity detection state command name engine and summary rather than filesystem paths: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for assistant versions are extracted only as strict bounded semantic versions from capped probe output: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for discovery checkedAt text must be strict calendar-valid UTC ISO input with a validated fallback and epoch last resort: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for assistant discovery reports rebuild rows in fixed catalog order and keep only the first valid duplicate id: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for discovery timeout overrides must be positive finite numbers and are floored before use: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for assistant slots unresolved after the total discovery deadline are reported as not installed: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for each assistant scan and version probe shares one monotonic probe budget: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for version probes spawn directly with the filtered child environment no shell POSIX detached process control and no stdin or stderr pipe: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for oversized version output terminates the probe while close settles with the bounded captured text or null: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for Magpie row parsing caps rows and line length and requires the closed name model config-path shape: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for Magpie model text strips source and context decorations and normalizes provider empty dash or overlong values to unmanaged null: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for Magpie generated keys are lowercase hyphen-normalized nonempty and length-closed: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for Magpie gateway text is accepted only in closed localhost bare or bracketed IPv6 loopback or 127 IPv4 forms without whitespace or URL delimiters: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for Magpie gateway IPv4 octets and TCP ports are range checked before constructing the loopback /v1 URL: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for a Magpie-managed detected CLI agent is promoted to likely-ready and suppresses a duplicate gateway row: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for duplicate generated Magpie keys are filtered before the local-agent list returns: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for discovered text is secret-redacted before display cleaning and values still carrying absolute POSIX tilde Windows or UNC paths are dropped whole: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for helper JSON bodies are decoded with fatal UTF-8 before parsing so malformed bytes become bad_json instead of replacement text: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for oversize bodies bodies on bodyless methods and transfer encoding are rejected before route dispatch: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for owner-write requests require the explicit owner header and either no browser origin or an exactly same-origin loopback origin: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for discovery responses use a strict short cache share in-flight probes and sanitize cross-boundary results before publication: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for pairing validates an optional device label before pairing state or the pair callback can use it: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for successful pairing clears bootstrap state emits assistant summaries without filesystem paths and issues a fresh local capability: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for the install endpoint emits pathless version digest size and platform metadata and returns a structured 404 when no artifact exists: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for the helper page CSP pins the exact inline script hash forbids framing and removes base-uri authority: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for seat creation accepts exactly ticket or local issuance before trusting any other request field: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for seat agent keys are trimmed required bounded and control-free before Hub state is consulted: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for seat creation requires a paired Hub before local agent lookup or key generation: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for local idempotent seat creation matches the exact agent-room pair and durably writes back a late Hub group id: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for every new seat generates fresh wallet and database keys and canonicalizes the address before requesting the Hub grant: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for a failed durable seat save compensates by deleting the Hub grant only when no prior seat row existed: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for response-mode changes are durable before restart and never restart paused or stopped seats: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for the initial pause transition writes the paused timestamp and source durably before stopping the member process: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for when pause fields are present resume clears both fields durably before starting the member process: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for a non-missing Hub delete failure throws before local removal so the seat record remains retryable: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for an unparsable consent expiry uses created time plus the kind TTL as its fallback clock: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for approval checks requester revocation and expiry while the row is still pending before claiming approval: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for approved action execution refuses altered parameter hashes or account bindings before connector execution: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for action execution first persists its attempt and connector exceptions become uncertain rather than replayable failure: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for action receipts are durable in outbox before the post-write revocation check and before any network send: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for outbox grant refresh preserves the immutable result fields and persists the refreshed receipt before sending it: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for crash recovery skips rows that already have receipts and signs at most one uncertain receipt bound to the approved parameter hash: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-member164d-discovery-consent-server-boundary",
+      "invariant": "W166A model103 boundary for approved consent expiry persists the terminal transition before optional notification and counts only rows observed expired: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 150,
+      "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for A2A clients strip trailing slashes send the version header conditionally add bearer authorization and omit empty metadata values: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for the RPC path suffix is the closed empty /rpc or /a2a/rpc choice derived from the normalized base URL: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for legacy message responses are converted into completed task-shaped artifacts while preserving the task id fallback: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for proto enum task states lose the TASK_STATE prefix and become lowercase caller-facing statuses: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for SendMessage payloads bind the same task id to message and JSON-RPC id and carry metadata plus returnImmediately: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for remote task egress uses the pinned safe HTTP policy with POST JSON headers and bounded connect and read timeouts: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for decoded endpoint JSON containing a nonfinite number fails closed before legacy task normalization: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for client egress exceptions return a fixed failed result without raw endpoint or exception details: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for the client pool accepts only one through one thousand twenty-four entries and reuses a same-URL client after refreshing LRU position: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for changed URLs replace pooled clients and insertion evicts least-recently-used entries until the configured bound: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for dialogue authorization reads the explicit permission row before touching the room row: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for dialogue permissions allow owner and member and add viewer only for status reads with fail-closed 403 otherwise: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for dialogues require an existing active hub-transport room after permission validation: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for retention sweeping skips still-running dialogues even when their cleanup deadline has passed: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for dialogue cleanup deadlines prefer end time then expiry then creation plus the fixed retention interval: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for default dialogue text validation requires strings rejects outer whitespace enforces the field length bound and rejects forbidden controls: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for dialogue integer controls reject booleans and non-integers then clamp true integers into the declared interval: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for dialogue participant normalization strips empty names deduplicates case-insensitively and gives a nonempty initiator first position: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for encrypted refusal and generic persistence failure both return null content with an explicit persistence marker: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for successful dialogue room-message persistence never uses the dialogue id as a message parent and carries it only in the separate dialogue_id field: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for missing or local-only dialogue targets return a fixed unavailable response without constructing remote egress: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for dialogue remote responses classify failed canceled and still-active statuses before reading artifacts: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for first-object artifact extraction joins only string text parts and preserves the legacy first-string fallback: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for a non-hub dialogue executor must resolve to exactly one agent account through the canonical slug or the turn ends: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for an unresolved hub control slug is skipped as a dialogue executor rather than called as a remote agent: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for dialogue execution checks executor and creator room roles before remote egress and again before persistence: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for remote dialogue calls use their expiry create a five-minute fallback for legacy entries and are wait-for capped by the remaining time: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for automatic dialogue persistence markers end the loop before a turn is appended or broadcast: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for automatic dialogue exit attempts the terminal broadcast then always discards the running slot and schedules cleanup: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for manual dialogue creation validates the bounded storage-safe room id before any database lookup or insertion: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for manual dialogue creation creates missing rooms only as hub transport and commits an owner permission for the creator: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for manual dialogue creation rejects duplicate ids before inserting a registry entry: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for manual dialogue creation enforces participant count bounds and registry capacity before insertion: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for manual dialogue send bounds required dialogue content and sender fields before enforcing presence: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for manual dialogue send holds the per-dialogue state lock and revalidates registry identity before authorization or turn mutation: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for manual dialogue send binds sender id and sender name to the authenticated username before mutating dialogue state: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for manual dialogue expiry and max-turn gates close the dialogue before persistence can occur: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for manual dialogue sender and resolved target must both remain members of the participant set: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for manual dialogue persistence refusal or failure raises before turn increment and before either broadcast: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for manual dialogue end holds the per-dialogue state lock revalidates registry identity and authorizes before terminal mutation broadcast and cleanup: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for task submission persists commits and broadcasts initial state before remote routing begins: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for a missing remote target marks the already persisted task failed rather than dropping it: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for remote delivery exceptions are routed through fail_task for the persisted row: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for remote completed and failed statuses enter CAS transitions while every other status only rereads the task: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for local task processing attempts the service start CAS commits and refreshes or broadcasts only when a task row is returned: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for late completion of a canceled task returns the persisted terminal state instead of broadcasting an overwrite: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for cancellation control frames are committed and sent to executor channels before room task notifications: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for task expiry commits failed rows batches transport lookup before broadcasting them resets the batch context and reports the exact count and task ids: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for non-hub task broadcasts blank query and result while only hub transport receives the full payload: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for sensitive audit keys match raw lowercased forms and separator-insensitive compact forms: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for audit sanitization truncates containers beyond depth thirty-two and returns fresh dictionary and list shapes: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for credential scrubbing applies private-key URL authorization bearer cookie assignment JWT API vendor and hex-key redaction in the anchored order: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for explicit event sequence validation runs before payload sanitization or SQL: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for automatic event sequence allocation is an atomic parent-row increment bounded by signed integer max with exactly one returned sequence: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for task creation rejects unknown initial statuses starts event_seq at one and writes task_created with explicit sequence one: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for completion compares against the active-status set inside one atomic UPDATE before writing the result: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for completion rejects nonfinite JSON numbers in the result before executing the atomic status write: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for cancellation compares against the active-status set inside one atomic UPDATE before writing completion time: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for late completion against canceled failed or completed tasks is audited or rejected without overwriting the terminal row: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for failure uses the active-status CAS and sanitizes error text before durable storage and the audit event carries at most five hundred sanitized characters: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for stopping reconciliation detaches change wakeups cancels both workers stops the wakeup listener and clears cursor bound and sent state: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for wakeup hints carry no authority or task bodies and only coalesce into a database reread: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for manual wakeup and periodic reconciliation scans are serialized by one scan lock: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for scan failures increment bounded backoff retain polling and add bounded jitter instead of stopping reconciliation: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for offline websocket cursor bound and sent-cache state is pruned before each scan: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for each reconciliation pass rotates through at most sixteen live sockets: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for agent reconciliation reads only the connected agent user rows in pending canceled uncertain or same-connection completed lease states: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for task cancellation control frames contain only control metadata and non-ack cancellation rows are excluded from access validation before emission: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for delivery repair locks the parent task refreshes the row and requires exact pending attempt and expired lease before offering: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for room reconciliation projects only task metadata and progress phase or percent fields: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for exact frame dedupe repeats pending control frames only after the time bound and evicts oldest entries beyond the 4096 cache cap: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for the Google login section is a full-width column container inside the authentication form: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for the Google button slot is full width exactly forty-four pixels tall clipped and flex-centered: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for the Google GIS wrapper is constrained to the same full-width forty-four pixel clipped box: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for the CSP-stripped Google button is width-locked and exactly forty-four pixels high with zero minimum width: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for the Google button uses the warm surface border flex centering and clipping needed to replace stripped inline styles: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for the Google button content stays centered with a fixed ten-pixel icon-text gap and no minimum width: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for the Google icon overlay is a non-interactive exact-fit data SVG carrying the four brand colors: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for Google button text ellipsizes while the click iframe fills the same full-width forty-four pixel borderless slot: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave166a-backend-a2a-reconciler-csp-boundary",
+      "invariant": "W166A model103 boundary for the Google fallback button remains full width and becomes at least a forty-four pixel touch target on coarse or narrow viewports: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 160,
+      "transitions_explored": 80,
       "max_depth": 1,
       "expected": "proved"
     }
