@@ -239,7 +239,7 @@ async def rpc_dialogues_run(params: dict, user: User) -> dict:
         _bounded_text(p, MAX_DIALOGUE_AGENT_NAME_CHARS, "participant")
         for p in _bounded_participants(params.get("participants", []))
     ]
-    topic = _bounded_text(params.get("topic", ""), MAX_DIALOGUE_TOPIC_CHARS, "topic") or "请讨论以下话题并达成共识"
+    topic = _bounded_text(params.get("topic", ""), MAX_DIALOGUE_TOPIC_CHARS, "topic", exact=False, multiline=True) or "请讨论以下话题并达成共识"
     max_turns = _bounded_int(params.get("max_turns"), 6, 2, 20, "max_turns")
 
     if not room_id:

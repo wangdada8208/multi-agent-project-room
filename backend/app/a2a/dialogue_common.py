@@ -10,7 +10,7 @@ from functools import wraps
 
 from fastapi import HTTPException
 
-from app.chat.models import Message as ChatMessage
+from app.core.text import metadata_text_is_clean
 
 logger = logging.getLogger("app.a2a.server")
 
@@ -114,14 +114,25 @@ def _require_dialogue_capacity() -> None:
         raise HTTPException(status_code=429, detail="Too many dialogues; retry after retention cleanup")
 
 
-def _bounded_text(value, max_chars: int, field: str) -> str:
+def _bounded_text(
+    value,
+    max_chars: int,
+    field: str,
+    *,
+    exact: bool = True,
+    multiline: bool = False,
+) -> str:
     if value is None:
         return ""
     if not isinstance(value, str):
         raise HTTPException(status_code=400, detail=f"{field} must be a string")
-    clean = value.strip()
+    if exact and value != value.strip():
+        raise HTTPException(status_code=400, detail=f"{field} must not have leading or trailing whitespace")
+    clean = value if exact else value.strip()
     if len(clean) > max_chars:
         raise HTTPException(status_code=400, detail=f"{field} is too long")
+    if not metadata_text_is_clean(clean, allow_newline=multiline):
+        raise HTTPException(status_code=400, detail=f"{field} contains forbidden control characters")
     return clean
 
 
@@ -152,8 +163,17 @@ def _bounded_participants(value) -> list:
 
 
 
+def _dialogue_state_lock(dialogue: dict) -> asyncio.Lock:
+    lock = dialogue.get("_state_lock")
+    if not isinstance(lock, asyncio.Lock):
+        lock = asyncio.Lock()
+        dialogue["_state_lock"] = lock
+    return lock
+
+
 def _serialize_dialogue(dialogue: dict) -> dict:
     data = dialogue.copy()
+    data.pop("_state_lock", None)
     for key in ("created_at", "expires_at", "ended_at"):
         value = data.get(key)
         if isinstance(value, datetime):
@@ -205,7 +225,7 @@ async def _save_room_message(
                 content=content,
                 msg_type="text",
                 # Dialogue IDs are not message foreign keys.
-                parent_id=dialogue_id if await db.get(ChatMessage, dialogue_id) else None,
+                parent_id=None,
             )
             payload = message.to_dict()
             payload["dialogue_id"] = dialogue_id

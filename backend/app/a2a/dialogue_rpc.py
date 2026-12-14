@@ -22,6 +22,7 @@ from app.a2a.dialogue_common import (
     _normalize_participants,
     _require_dialogue_capacity,
     _dialogue_peer,
+    _dialogue_state_lock,
     _now,
     _require_dialogue_room_role,
     _validate_dialogue_room_id,
@@ -96,7 +97,7 @@ async def rpc_dialogues_start(params: dict, user: User) -> dict:
 @rpc_method("dialogues/send")
 async def rpc_dialogues_send(params: dict, user: User) -> dict:
     dialogue_id = _bounded_text(params.get("dialogue_id", ""), MAX_DIALOGUE_ID_CHARS, "dialogue_id")
-    content = _bounded_text(params.get("content", ""), MAX_DIALOGUE_CONTENT_CHARS, "content")
+    content = _bounded_text(params.get("content", ""), MAX_DIALOGUE_CONTENT_CHARS, "content", exact=False, multiline=True)
     sender_id = _bounded_text(params.get("sender_id", ""), MAX_DIALOGUE_SENDER_CHARS, "sender_id")
     sender_name = _bounded_text(params.get("sender_name", ""), MAX_DIALOGUE_SENDER_CHARS, "sender_name")
     if not dialogue_id or not content or not sender_id or not sender_name:
@@ -105,80 +106,83 @@ async def rpc_dialogues_send(params: dict, user: User) -> dict:
     dialogue = DIALOGUES.get(dialogue_id)
     if not dialogue:
         raise HTTPException(status_code=404, detail="Dialogue not found")
+    async with _dialogue_state_lock(dialogue):
+        if DIALOGUES.get(dialogue_id) is not dialogue:
+            raise HTTPException(status_code=404, detail="Dialogue not found")
 
-    async with _session() as db:
-        await _require_dialogue_room_role(db, dialogue["room_id"], user.id)
+        async with _session() as db:
+            await _require_dialogue_room_role(db, dialogue["room_id"], user.id)
 
-    # Sender identity is bound to the authenticated caller. The composite id
-    # (agent_<slug>) derives only from the unique account username; display_name
-    # is a non-unique free-text label and must never grant an identity.
-    caller_name = user.username.casefold()
-    composite_id = f"agent_{caller_name.replace(' ', '_')}"
-    if sender_id != user.id and sender_id.casefold() != composite_id:
-        raise HTTPException(status_code=403, detail="Impersonation of another user is prohibited")
-    if sender_name.casefold() != caller_name:
-        raise HTTPException(status_code=403, detail="Impersonation of another user is prohibited")
-    if not dialogue or dialogue["status"] != "active":
-        raise DialogueError("Dialogue is not active")
-    if _now() >= dialogue["expires_at"]:
-        dialogue["status"] = "ended"
-        dialogue["ended_at"] = _now()
-        dialogue["reason"] = "expired"
-        raise DialogueError("Dialogue is not active")
-    if dialogue["current_turn"] >= dialogue["max_turns"]:
-        dialogue["status"] = "ended"
-        dialogue["ended_at"] = _now()
-        dialogue["reason"] = "max_turns_reached"
-        raise DialogueError("Dialogue is not active")
-    if sender_name.lower() not in {p.lower() for p in dialogue["participants"]}:
-        raise DialogueError("Sender is not a dialogue participant")
+        # Sender identity is bound to the authenticated caller. The composite id
+        # (agent_<slug>) derives only from the unique account username; display_name
+        # is a non-unique free-text label and must never grant an identity.
+        caller_name = user.username.casefold()
+        composite_id = f"agent_{caller_name.replace(' ', '_')}"
+        if sender_id != user.id and sender_id.casefold() != composite_id:
+            raise HTTPException(status_code=403, detail="Impersonation of another user is prohibited")
+        if sender_name.casefold() != caller_name:
+            raise HTTPException(status_code=403, detail="Impersonation of another user is prohibited")
+        if not dialogue or dialogue["status"] != "active":
+            raise DialogueError("Dialogue is not active")
+        if _now() >= dialogue["expires_at"]:
+            dialogue["status"] = "ended"
+            dialogue["ended_at"] = _now()
+            dialogue["reason"] = "expired"
+            raise DialogueError("Dialogue is not active")
+        if dialogue["current_turn"] >= dialogue["max_turns"]:
+            dialogue["status"] = "ended"
+            dialogue["ended_at"] = _now()
+            dialogue["reason"] = "max_turns_reached"
+            raise DialogueError("Dialogue is not active")
+        if sender_name.lower() not in {p.lower() for p in dialogue["participants"]}:
+            raise DialogueError("Sender is not a dialogue participant")
 
-    target_agent_raw = params.get("target_agent")
-    if target_agent_raw is not None:
-        target_agent_raw = _bounded_text(target_agent_raw, MAX_DIALOGUE_AGENT_NAME_CHARS, "target_agent")
-    target_agent = _dialogue_peer(dialogue, sender_name, target_agent_raw)
-    if target_agent.lower() not in {p.lower() for p in dialogue["participants"]}:
-        raise DialogueError("target_agent is not a dialogue participant")
+        target_agent_raw = params.get("target_agent")
+        if target_agent_raw is not None:
+            target_agent_raw = _bounded_text(target_agent_raw, MAX_DIALOGUE_AGENT_NAME_CHARS, "target_agent")
+        target_agent = _dialogue_peer(dialogue, sender_name, target_agent_raw)
+        if target_agent.lower() not in {p.lower() for p in dialogue["participants"]}:
+            raise DialogueError("target_agent is not a dialogue participant")
 
-    message_payload = await _save_room_message(
-        room_id=dialogue["room_id"],
-        sender_id=sender_id,
-        sender_name=sender_name,
-        content=content,
-        dialogue_id=dialogue_id,
-    )
-    persistence = message_payload.get("persistence")
-    if persistence == "refused_encrypted":
-        raise DialogueError("加密房间的对话消息不经过 Hub")
-    if persistence:
-        raise DialogueError("对话消息未能持久化，未广播正文")
+        message_payload = await _save_room_message(
+            room_id=dialogue["room_id"],
+            sender_id=sender_id,
+            sender_name=sender_name,
+            content=content,
+            dialogue_id=dialogue_id,
+        )
+        persistence = message_payload.get("persistence")
+        if persistence == "refused_encrypted":
+            raise DialogueError("加密房间的对话消息不经过 Hub")
+        if persistence:
+            raise DialogueError("对话消息未能持久化，未广播正文")
 
-    dialogue["current_turn"] += 1
-    if dialogue["current_turn"] >= dialogue["max_turns"]:
-        dialogue["status"] = "ending"
-    message_payload["dialogue_id"] = dialogue_id
-    message_payload["target_agent"] = target_agent
+        dialogue["current_turn"] += 1
+        if dialogue["current_turn"] >= dialogue["max_turns"]:
+            dialogue["status"] = "ending"
+        message_payload["dialogue_id"] = dialogue_id
+        message_payload["target_agent"] = target_agent
 
-    await _server_module().connection_manager.broadcast(
-        dialogue["room_id"],
-        {"type": "message", "message": message_payload},
-    )
-    await _server_module().connection_manager.broadcast(
-        dialogue["room_id"],
-        {
-            "type": "agent_dialogue_message",
-            "dialogue": _serialize_dialogue(dialogue),
-            "message": message_payload,
-        },
-    )
-    return {
-        "status": "sent",
-        "dialogue_id": dialogue_id,
-        "message_id": message_payload["id"],
-        "target_agent": target_agent,
-        "current_turn": dialogue["current_turn"],
-        "dialogue_status": dialogue["status"],
-    }
+        await _server_module().connection_manager.broadcast(
+            dialogue["room_id"],
+            {"type": "message", "message": message_payload},
+        )
+        await _server_module().connection_manager.broadcast(
+            dialogue["room_id"],
+            {
+                "type": "agent_dialogue_message",
+                "dialogue": _serialize_dialogue(dialogue),
+                "message": message_payload,
+            },
+        )
+        return {
+            "status": "sent",
+            "dialogue_id": dialogue_id,
+            "message_id": message_payload["id"],
+            "target_agent": target_agent,
+            "current_turn": dialogue["current_turn"],
+            "dialogue_status": dialogue["status"],
+        }
 
 @rpc_method("dialogues/end")
 async def rpc_dialogues_end(params: dict, user: User) -> dict:
@@ -188,20 +192,23 @@ async def rpc_dialogues_end(params: dict, user: User) -> dict:
     dialogue = DIALOGUES.get(dialogue_id)
     if not dialogue:
         raise DialogueError("Dialogue not found")
+    async with _dialogue_state_lock(dialogue):
+        if DIALOGUES.get(dialogue_id) is not dialogue:
+            raise DialogueError("Dialogue not found")
 
-    async with _session() as db:
-        await _require_dialogue_room_role(db, dialogue["room_id"], user.id)
-    reason = _bounded_text(params.get("reason") or "ended", MAX_DIALOGUE_REASON_CHARS, "reason") or "ended"
-    dialogue["status"] = "ended"
-    dialogue["ended_at"] = _now()
-    dialogue["reason"] = reason
-    await _server_module().connection_manager.broadcast(
-        dialogue["room_id"],
-        {"type": "agent_dialogue_ended", "dialogue": _serialize_dialogue(dialogue)},
-    )
-    # Cleanup: remove ended dialogue after 60 seconds to prevent memory leak
-    _schedule_dialogue_cleanup(dialogue_id)
-    return _serialize_dialogue(dialogue)
+        async with _session() as db:
+            await _require_dialogue_room_role(db, dialogue["room_id"], user.id)
+        reason = _bounded_text(params.get("reason") or "ended", MAX_DIALOGUE_REASON_CHARS, "reason", exact=False) or "ended"
+        dialogue["status"] = "ended"
+        dialogue["ended_at"] = _now()
+        dialogue["reason"] = reason
+        await _server_module().connection_manager.broadcast(
+            dialogue["room_id"],
+            {"type": "agent_dialogue_ended", "dialogue": _serialize_dialogue(dialogue)},
+        )
+        # Cleanup: remove ended dialogue after 60 seconds to prevent memory leak
+        _schedule_dialogue_cleanup(dialogue_id)
+        return _serialize_dialogue(dialogue)
 
 @rpc_method("dialogues/status")
 async def rpc_dialogues_status(params: dict, user: User) -> dict:

@@ -4,6 +4,7 @@ from __future__ import annotations
 import uuid
 from collections import OrderedDict
 from app.a2a.url_policy import safe_agent_http_request
+from app.core.json_boundary import json_tree_has_nonfinite_number
 
 
 class A2AClient:
@@ -52,6 +53,8 @@ class A2AClient:
             )
             resp.raise_for_status()
             result = resp.json()
+            if json_tree_has_nonfinite_number(result):
+                return {"id": tid, "status": "failed", "error": "Agent endpoint returned invalid JSON numbers"}
             value = result.get("result", {"id": tid, "status": "failed"})
             return self._legacy_task(value, tid)
         except Exception:
