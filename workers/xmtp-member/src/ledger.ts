@@ -3,9 +3,13 @@ import { constants } from "node:fs";
 import { chmod, lstat, mkdir, open, readdir, rename, rm, unlink, type FileHandle } from "node:fs/promises";
 import path from "node:path";
 import { canonicalStringify } from "./canonical.ts";
-import { appendStateFileNoFollow, readStateFileNoFollow, writeTextSecure } from "./secureFile.ts";
+import { appendStateFileNoFollow, DEFAULT_STATE_FILE_MAX_BYTES, readStateFileNoFollow as readStateFileNoFollowWithLimit, writeTextSecure } from "./secureFile.ts";
 
 type LedgerAppendLockIdentity = { dev: number; ino: number; mtimeMs: number; token: string | null };
+
+function readStateFileNoFollow(file: string, label: string): Promise<string | null> {
+  return readStateFileNoFollowWithLimit(file, label, DEFAULT_STATE_FILE_MAX_BYTES);
+}
 
 const LEDGER_APPEND_LOCK_TOKEN_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const LEDGER_APPEND_LOCK_STALE_MS = 30_000;
@@ -364,9 +368,12 @@ async function discardUncommittedJsonlTail(file: string): Promise<void> {
   }
 }
 
-async function appendChainedLocked(file: string, entry: LedgerEntry, options: ResolvedAppendLedgerOptions): Promise<void> {
-  await discardUncommittedJsonlTail(file);
-  let prev = await lastChainedEntry(file);
+async function appendChainedLocked(
+  file: string,
+  entry: LedgerEntry,
+  options: ResolvedAppendLedgerOptions,
+  prev: Awaited<ReturnType<typeof lastChainedEntry>>,
+): Promise<void> {
   if (prev.chainedEntries + 1 > options.maxEntries) {
     if (!options.baseSignerKey) throw new Error("ledger_base_signer_required");
     await compactLedgerIfNeeded(file, options);
@@ -392,9 +399,11 @@ async function appendChainedLocked(file: string, entry: LedgerEntry, options: Re
 
 async function appendChained(file: string, entry: LedgerEntry, options: ResolvedAppendLedgerOptions): Promise<void> {
   await cleanupLedgerCompactionArtifacts(file);
-  let prev = await lastChainedEntry(file);
-  void prev;
-  await withLedgerAppendLock(file, () => appendChainedLocked(file, entry, options));
+  await withLedgerAppendLock(file, async () => {
+    await discardUncommittedJsonlTail(file);
+    let prev = await lastChainedEntry(file);
+    await appendChainedLocked(file, entry, options, prev);
+  });
 }
 
 

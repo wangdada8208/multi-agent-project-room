@@ -1,5 +1,6 @@
 import type { ResultEnvelope, TaskEnvelope } from "./envelope.ts";
 import { teamConfigPromptBlock } from "./rulesEngine.ts";
+import { stripInvisibleUnicodeControlText, truncateUtf16PreserveSurrogate } from "./textBoundary.ts";
 import { trustFrame, type MessageSource } from "./trustFrame.ts";
 
 export function buildTaskPrompt(task: TaskEnvelope, options?: {
@@ -15,6 +16,13 @@ export function buildTaskPrompt(task: TaskEnvelope, options?: {
       options?.source ?? { sender: "", role: "unknown", roomId: "", sentAt: "" }, options?.verifiedOwner),
     `请提供清晰的总结与具体事实或论据支撑。输出格式可以直接为结果说明，或者形如 {"summary": "...", "evidence": ["..."]} 的 JSON。`,
   ].join("\n");
+}
+
+function boundedModelText(value: string, maxLength: number): string {
+  return truncateUtf16PreserveSurrogate(
+    stripInvisibleUnicodeControlText(value, { allowJoiners: true }),
+    maxLength
+  );
 }
 
 export function buildResult(
@@ -45,7 +53,7 @@ export function buildResult(
     request_id: task.request_id,
     to: toAddress.toLowerCase(),
     round: task.round,
-    summary: summary.slice(0, 2000),
-    evidence: evidence.slice(0, 10).map((e) => e.slice(0, 500)),
+    summary: boundedModelText(summary, 2000),
+    evidence: evidence.slice(0, 10).map((e) => boundedModelText(e, 500)),
   };
 }
