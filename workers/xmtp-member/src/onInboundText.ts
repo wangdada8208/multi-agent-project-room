@@ -33,6 +33,7 @@ export async function onInboundText(input: OnInboundTextInput): Promise<LocalLoo
     peerNames: input.peerNames,
     guardLimit: input.guardLimit,
   });
+  await input.saveState(result.state);
 
   let action: OwnerNoteAction = "silent";
   let blockReason: string | null = null;
@@ -81,8 +82,6 @@ export async function onInboundText(input: OnInboundTextInput): Promise<LocalLoo
       input.onWorkState?.("idle", "idle");
     }
   }
-
-  await input.saveState(result.state);
 
   if (input.recordOwner) {
     const note = buildOwnerNote({

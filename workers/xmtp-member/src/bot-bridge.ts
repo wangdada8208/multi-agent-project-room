@@ -11,6 +11,7 @@ import { Agent, AgentStreamingError, createSigner, createUser } from "@xmtp/agen
 import { generatePrivateKey, privateKeyToAccount, type LocalAccount } from "viem/accounts";
 import { appendJsonLineBounded } from "./boundedJsonl.ts";
 import { startCloudSeatPolling, type CloudSeatPoller } from "./helper/cloudSeat.ts";
+import { cleanDisplayName } from "./helper/displayName.ts";
 import { xmtpDbDirectory } from "./helper/seats.ts";
 import { joinHubCall, parseInviteInput, signedProof } from "./inviteRegistration.ts";
 import { writeJsonSecure, writeTextSecureExclusive } from "./secureFile.ts";
@@ -168,7 +169,7 @@ export function parseBridgeArgs(argv: string[], env: NodeJS.ProcessEnv = process
         args.group = next().trim();
         if (!args.group) throw new BridgeUsageError("群 ID 不能为空");
         break;
-      case "--name": args.name = next().trim().slice(0, 64) || "bot"; break;
+      case "--name": args.name = cleanDisplayName(next(), 64) ?? "bot"; break;
       case "--state-dir": args.stateDir = next(); break;
       case "--exec": args.exec = next(); break;
       case "--env": {

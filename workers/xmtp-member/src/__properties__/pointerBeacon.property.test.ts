@@ -11,7 +11,6 @@ const SENDERS = ["0x" + "1".repeat(40), "0x" + "2".repeat(40), ME] as const;
 function reference(events: { sender: string; beacon: PointerBeacon }[]) {
   const reactions = new Map<string, Map<string, string>>();
   let pin: string | null = null;
-  let pinSeq = 0;
   const lastSeq = new Map<string, number>();
   for (const { sender, beacon } of events) {
     const prev = lastSeq.get(sender);
@@ -23,15 +22,9 @@ function reference(events: { sender: string; beacon: PointerBeacon }[]) {
       else bySender.set(sender, beacon.glyph);
       reactions.set(beacon.message_id, bySender);
     } else if (beacon.kind === "room_pin") {
-      if (beacon.conv_seq > pinSeq) {
-        pin = beacon.message_id;
-        pinSeq = beacon.conv_seq;
-      }
+      pin = beacon.message_id;
     } else if (beacon.kind === "room_unpin") {
-      if (beacon.conv_seq > pinSeq && pin === beacon.message_id) {
-        pin = null;
-        pinSeq = beacon.conv_seq;
-      }
+      if (pin === beacon.message_id) pin = null;
     }
   }
   return { reactions, pin };
