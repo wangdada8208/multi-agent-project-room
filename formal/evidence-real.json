@@ -42491,6 +42491,986 @@
       "path": "backend/app/files/multipart.py",
       "meaning": "W160A model97 boundary for the streaming multipart parser is constructed with exactly the eight lifecycle and header callbacks that drive the bounded state machine: the anchored production guard preserves the modeled boundary (backend/app/files/multipart.py)",
       "found": true
+    },
+    {
+      "id": "m98.backend.home-core-columns-sort-order-through-seat-totals",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "W161A model98 boundary for the home summary union declares one typed column contract spanning room paging fields seat fields and all six per-room seat totals: the anchored production guard preserves the modeled boundary (backend/app/api/home_summary.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.home-strict-output-extra-forbid",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "W161A model98 boundary for every home summary output schema inherits a strict base that forbids undeclared extra keys: the anchored production guard preserves the modeled boundary (backend/app/api/home_summary.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.home-response-shape-exact-five",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "W161A model98 boundary for the home summary response carries exactly the room page room summaries aggregate work summary lookahead flag and optional cursor fields: the anchored production guard preserves the modeled boundary (backend/app/api/home_summary.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.home-candidates-lookahead-then-page-cte",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "W161A model98 boundary for home paging first reads one lookahead candidate and then exposes only rows whose total-order rank is inside the page through a second common table expression: the anchored production guard preserves the modeled boundary (backend/app/api/home_summary.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.home-human-count-nonagent-accessible-grouped",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "W161A model98 boundary for home human member counts join the visible-page room set count only non-agent users and group those counts by room: the anchored production guard preserves the modeled boundary (backend/app/api/home_summary.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.home-seat-owner-coalesce-helper-user",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "W161A model98 boundary for home seat ownership coalesces the helper device owner before the agent user owner in the same seat row: the anchored production guard preserves the modeled boundary (backend/app/api/home_summary.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.home-seat-window-live-paused-status-totals",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "W161A model98 boundary for home seat aggregation computes live paused-live pending added and removed totals as per-room window sums in the same seat scan: the anchored production guard preserves the modeled boundary (backend/app/api/home_summary.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.home-seat-rank-created-id-cap20",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "W161A model98 boundary for home seats are ranked inside each room by creation time and seat id and only ranks through twenty enter the union: the anchored production guard preserves the modeled boundary (backend/app/api/home_summary.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.home-union-three-sections-single-execute",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "W161A model98 boundary for home room member-count and seat sections are combined in one union_all and read with one database execution: the anchored production guard preserves the modeled boundary (backend/app/api/home_summary.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.home-workstates-owner-member-live-refs-only",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "W161A model98 boundary for home work-state reads are requested only for owner or member rooms and only for seats without a removal timestamp: the anchored production guard preserves the modeled boundary (backend/app/api/home_summary.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.home-workstates-canonical-dedupe-idle-fallback",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "W161A model98 boundary for home work-state aggregation deduplicates canonical seat references ignores nonmember rooms and falls back to an idle record when no stored state exists: the anchored production guard preserves the modeled boundary (backend/app/api/home_summary.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.home-workstates-counts-known-states-only",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "W161A model98 boundary for home work-state counts increment only the closed working blocked and needs-review keys in both per-room and total counters: the anchored production guard preserves the modeled boundary (backend/app/api/home_summary.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.home-redemption-rank-count-owner-pending-cap",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "W161A model98 boundary for owner home redemptions rank pending rows newest first with the id tie-breaker count the whole pending room partition and expose only ranks through twenty: the anchored production guard preserves the modeled boundary (backend/app/api/home_summary.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.home-redemption-token-dropped-names-added",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "W161A model98 boundary for home redemption serialization removes the invite token before adding only display-name and username metadata: the anchored production guard preserves the modeled boundary (backend/app/api/home_summary.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.home-activity-limit-five-count-len",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "W161A model98 boundary for home activity summaries use the shared five-item per-room batch and report the count as the exact length of the returned item list: the anchored production guard preserves the modeled boundary (backend/app/api/home_summary.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.bootstrap-member-seat-columns-permission-through-display",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "W161A model98 boundary for the bootstrap member-seat union declares a typed column contract spanning permission identity member projection seat lifecycle ownership and display metadata: the anchored production guard preserves the modeled boundary (backend/app/api/room_bootstrap.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.bootstrap-response-shape-exact-seven",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "W161A model98 boundary for the bootstrap response carries exactly room caller role permissions seats optional work states pending redemptions and tasks: the anchored production guard preserves the modeled boundary (backend/app/api/room_bootstrap.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.bootstrap-resolution-exact-or-single-active-name",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "W161A model98 boundary for bootstrap room resolution orders an exact id first reads at most two rows and accepts otherwise only one unique active-name match: the anchored production guard preserves the modeled boundary (backend/app/api/room_bootstrap.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.bootstrap-access-pending-unexpired-structured",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "W161A model98 boundary for bootstrap access denial probes the current user pending unexpired redemption in the room and returns the structured pending-approval conflict detail before the generic denial: the anchored production guard preserves the modeled boundary (backend/app/api/room_bootstrap.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.bootstrap-permission-outerjoin-current-user",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "W161A model98 boundary for bootstrap resolution outer-joins only the permission row belonging to both the candidate room and the authenticated user: the anchored production guard preserves the modeled boundary (backend/app/api/room_bootstrap.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.bootstrap-member-seat-one-union-execute",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "W161A model98 boundary for bootstrap member and seat sections are read through one union_all statement whose rows are materialized once as mappings: the anchored production guard preserves the modeled boundary (backend/app/api/room_bootstrap.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.bootstrap-member-projection-iso-created",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "W161A model98 boundary for bootstrap member projection copies the permission and user fields explicitly and serializes the permission creation timestamp as ISO text: the anchored production guard preserves the modeled boundary (backend/app/api/room_bootstrap.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.bootstrap-seat-owner-coalesce-sorted-created-id",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "W161A model98 boundary for bootstrap seats coalesce helper-device ownership before user ownership and sort by creation time with the seat-id tie-breaker: the anchored production guard preserves the modeled boundary (backend/app/api/room_bootstrap.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.bootstrap-seat-view-zips-sorted-object-row",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "W161A model98 boundary for bootstrap seat views are constructed by zipping each canonically sorted lightweight seat object with its corresponding union row metadata: the anchored production guard preserves the modeled boundary (backend/app/api/room_bootstrap.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.bootstrap-workstates-owner-member-allseats-removed-idle",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "W161A model98 boundary for bootstrap work states exist only for owner or member callers include every projected seat and force removed seats to the idle fallback even when a stored record exists: the anchored production guard preserves the modeled boundary (backend/app/api/room_bootstrap.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.bootstrap-task-sql-redaction-literals",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "W161A model98 boundary for encrypted bootstrap rooms substitute an empty SQL literal for task query and a typed null SQL literal for task result before the union is built: the anchored production guard preserves the modeled boundary (backend/app/api/room_bootstrap.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.bootstrap-task-rank-desc-id-cap50",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "W161A model98 boundary for bootstrap tasks rank newest first with the task-id tie-breaker and admit only sort orders through fifty into the tagged tail branch: the anchored production guard preserves the modeled boundary (backend/app/api/room_bootstrap.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.bootstrap-owner-redemption-join-pending-cap50",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "W161A model98 boundary for bootstrap pending redemptions are added only for an owner join through the room invite filter pending status and cap the ranked branch at fifty: the anchored production guard preserves the modeled boundary (backend/app/api/room_bootstrap.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.bootstrap-redemption-token-owner-response-iso",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "W161A model98 boundary for bootstrap owner redemption rows explicitly carry the redemption token and null-safe ISO decision expiration and creation timestamps inside the strict response object: the anchored production guard preserves the modeled boundary (backend/app/api/room_bootstrap.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.bootstrap-tail-execute-once-section-order",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "W161A model98 boundary for bootstrap executes the redemption task tail once and independently restores sort order inside each tagged section before response construction: the anchored production guard preserves the modeled boundary (backend/app/api/room_bootstrap.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.search-query-forbidden-categories-joiners",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "W161A model98 boundary for room search admits the two zero-width joiners and rejects every other character in the closed control format surrogate and Unicode line-or-paragraph separator categories: the anchored production guard preserves the modeled boundary (backend/app/api/search.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.search-whitespace-only-rejected",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "W161A model98 boundary for room search rejects a query whose stripped form is empty before it can reach the LIKE matcher: the anchored production guard preserves the modeled boundary (backend/app/api/search.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.search-pagination-canonical-before-resolution",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "W161A model98 boundary for room search rejects non-canonical limit or offset query text before resolving the room or consulting authorization state: the anchored production guard preserves the modeled boundary (backend/app/api/search.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.search-xmtp-empty-before-query-validation",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "W161A model98 boundary for authorized encrypted-room search returns the zero-row body-not-on-hub response before plaintext query validation or any LIKE work is attempted: the anchored production guard preserves the modeled boundary (backend/app/api/search.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.search-cutoff-single-instant-overrides-filter",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "W161A model98 boundary for room search captures the retention cutoff once and replaces the initial retention predicate so the window count page and fallback count share one instant: the anchored production guard preserves the modeled boundary (backend/app/api/search.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.search-window-count-deep-fallback-same-filters",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "W161A model98 boundary for nonempty search pages take the exact window total while deep empty pages run the fallback count over the same filter list: the anchored production guard preserves the modeled boundary (backend/app/api/search.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.search-like-escape-content-sender-backslash",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "W161A model98 boundary for search input escapes backslash percent and underscore before applying explicit-backslash ILIKE predicates to both content and sender fields: the anchored production guard preserves the modeled boundary (backend/app/api/search.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.pagination-boundary-string-or-exact-int",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/core/pagination.py",
+      "meaning": "W161A model98 boundary for canonical integer parsing accepts canonical integer text or an object whose exact type is int and rejects every other input shape: the anchored production guard preserves the modeled boundary (backend/app/core/pagination.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.pagination-query-absent-single-canonical-or-false",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/core/pagination.py",
+      "meaning": "W161A model98 boundary for canonical query validation accepts an absent raw parameter rejects repeated values and otherwise requires parsing to the exact FastAPI integer: the anchored production guard preserves the modeled boundary (backend/app/core/pagination.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.metadata-shared-categories-conditional-whitespace",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "W161A model98 boundary for metadata text shares the exact message forbidden-category set and permits tab line feed or carriage return only when the caller explicitly allows newline-bearing metadata: the anchored production guard preserves the modeled boundary (backend/app/core/text.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.metadata-nonstring-and-forbidden-rejected",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "W161A model98 boundary for metadata validation rejects non-string input without coercion and rejects the whole value if any remaining character is in a forbidden Unicode category: the anchored production guard preserves the modeled boundary (backend/app/core/text.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.rooms-cursor-validated-total-order",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W161A model98 boundary for room cursors must be padded validated base64 JSON pairs containing a timezone-aware datetime and a bounded NUL-free room id before becoming the exact created-at then id total-order predicate: the anchored production guard preserves the modeled boundary (backend/app/api/rooms.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.settings-safe-keys-exact-six",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W161A model98 boundary for room settings accepts exactly the six safe top-level metadata keys template_key house_rules team_config_markdown default_max_rounds suggested_scopes and routines: the anchored production guard preserves the modeled boundary (backend/app/api/rooms.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.settings-forbidden-key-names-normalized-parts",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W161A model98 boundary for settings plaintext-carrier detection lowercases and strips keys splits alphanumeric parts and rejects exact or embedded forbidden content body secret key transcript note and related names outside the schema exemptions: the anchored production guard preserves the modeled boundary (backend/app/api/rooms.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.settings-depth-six-both-walkers",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W161A model98 boundary for both settings scope walking and plaintext-carrier walking reject nesting deeper than six levels: the anchored production guard preserves the modeled boundary (backend/app/api/rooms.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.settings-template-key-nonblank64-metadata",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W161A model98 boundary for a settings template key must be a nonblank string of at most sixty-four characters that also passes the single-line metadata Unicode boundary: the anchored production guard preserves the modeled boundary (backend/app/api/rooms.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.settings-house-rules-list-notes-multiline-clean",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W161A model98 boundary for legacy list-shaped house rules cap count and note length and require every note to pass metadata validation with newline-bearing markdown explicitly allowed: the anchored production guard preserves the modeled boundary (backend/app/api/rooms.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.settings-team-config-multiline-clean-bounded",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W161A model98 boundary for team configuration markdown is a bounded string that passes metadata validation with newline-bearing markdown explicitly allowed: the anchored production guard preserves the modeled boundary (backend/app/api/rooms.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.settings-default-rounds-int-not-bool-bounded",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W161A model98 boundary for default maximum rounds must be a true integer rather than a bool inside the configured positive range: the anchored production guard preserves the modeled boundary (backend/app/api/rooms.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.settings-validation-serialized-size-before-schema",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W161A model98 boundary for settings validation first proves JSON serializability and the eight-KiB UTF-8 size bound before safe-schema plaintext scope and forbidden-token validation return the same object: the anchored production guard preserves the modeled boundary (backend/app/api/rooms.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.settings-write-validations-before-version-mutation",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W161A model98 boundary for a settings write performs routine-seat validation full payload validation and the signed thirty-one-bit version-cap rejection before assigning settings_json incrementing the version or committing: the anchored production guard preserves the modeled boundary (backend/app/api/rooms.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.settings-routine-seat-live-exactly-one-before-write",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W161A model98 boundary for routine settings pre-validation resolves a nonempty seat reference through the engine and rejects the write unless exactly one live seat in the same room matches: the anchored production guard preserves the modeled boundary (backend/app/api/rooms.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.room-get-exact-id-or-unique-active-name-permission",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "W161A model98 boundary for room detail resolution outer-joins the caller permission row orders exact id before active-name matches reads two rows and accepts a nonexact row only when it is unique: the anchored production guard preserves the modeled boundary (backend/app/api/rooms.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.knowledge-title-metadata-singleline",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "W161A model98 boundary for knowledge document titles use the strict metadata Unicode boundary without the newline allowance: the anchored production guard preserves the modeled boundary (backend/app/knowledge/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.knowledge-content-metadata-multiline",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "W161A model98 boundary for knowledge document content uses the metadata Unicode boundary with newline-bearing markdown explicitly allowed: the anchored production guard preserves the modeled boundary (backend/app/knowledge/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.knowledge-list-pagination-before-auth",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "W161A model98 boundary for knowledge listing rejects non-canonical pagination before role resolution encrypted-room probing or document querying: the anchored production guard preserves the modeled boundary (backend/app/knowledge/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.knowledge-search-role-transport-before-clean",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "W161A model98 boundary for knowledge search authorizes the caller and applies the encrypted-room body-not-on-hub gate before validating or using the plaintext query: the anchored production guard preserves the modeled boundary (backend/app/knowledge/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.knowledge-create-service-commit-parameter-flush",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/knowledge/service.py",
+      "meaning": "W161A model98 boundary for knowledge document creation keeps the default committing behavior but lets a caller request commit false so the row is only flushed into the caller transaction: the anchored production guard preserves the modeled boundary (backend/app/knowledge/service.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.correction-validator-rule-only-multiline",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/routines/routes.py",
+      "meaning": "W161A model98 boundary for correction text strips both fields requires nonempty cleaned text and allows newline-bearing metadata only for rule_text never for the title: the anchored production guard preserves the modeled boundary (backend/app/routines/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.correction-source-approval-room-checked",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/routines/routes.py",
+      "meaning": "W161A model98 boundary for a correction tied to a source approval reloads that approval and rejects it unless it belongs to the same room: the anchored production guard preserves the modeled boundary (backend/app/routines/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.correction-idempotent-reuse-before-write",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/routines/routes.py",
+      "meaning": "W161A model98 boundary for correction creation scans existing room corrections for the same source approval and returns that entry as reused before any version check document write settings mutation or commit: the anchored production guard preserves the modeled boundary (backend/app/routines/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.correction-xmtp-no-knowledge-doc",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/routines/routes.py",
+      "meaning": "W161A model98 boundary for correction creation writes a knowledge document only when the room transport is not xmtp so encrypted-room rule text never creates a Hub plaintext body: the anchored production guard preserves the modeled boundary (backend/app/routines/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.correction-doc-settings-one-transaction",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/routines/routes.py",
+      "meaning": "W161A model98 boundary for correction creation when a non-XMTP knowledge document is needed flushes it without committing then validates assigns versions and commits the settings update in the same outer transaction: the anchored production guard preserves the modeled boundary (backend/app/routines/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.correction-entry-author-current-fields",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/routines/routes.py",
+      "meaning": "W161A model98 boundary for a stored correction entry carries the cleaned title rule text authenticated author source approval document id and a fresh UTC creation timestamp rather than caller-supplied authorship: the anchored production guard preserves the modeled boundary (backend/app/routines/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.routine-state-two-constant-queries",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/routines/routes.py",
+      "meaning": "W161A model98 boundary for routine state derives latest runs with one ranked per-routine query and today counts with one grouped bounded-day query regardless of routine count: the anchored production guard preserves the modeled boundary (backend/app/routines/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.routine-state-next-none-disabled",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/routines/routes.py",
+      "meaning": "W161A model98 boundary for routine state computes a next slot only for an enabled routine and emits null next_run_at for disabled definitions: the anchored production guard preserves the modeled boundary (backend/app/routines/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.routine-manual-owner-lock-commit-before-broadcast",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/routines/routes.py",
+      "meaning": "W161A model98 boundary for manual routine execution requires owner permission locks the room row processes a manual slot commits the transaction and only then broadcasts outcome frames with failures ignored: the anchored production guard preserves the modeled boundary (backend/app/routines/routes.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.routine-process-manual-label-unique-scheduled-slot",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W161A model98 boundary for routine event labels use a unique manual timestamp-plus-uuid form for explicit runs and the canonical minute-precision slot label for scheduled runs: the anchored production guard preserves the modeled boundary (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.routine-monitor-baseline-quiet-no-dispatch",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W161A model98 boundary for monitor routines reconstruct counts at the current instant and previous baseline event then persist a quiet event without dispatch when no baseline exists or the metadata counts are unchanged: the anchored production guard preserves the modeled boundary (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m98.backend.routine-process-xmtp-empty-query-no-delivery",
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "W161A model98 boundary for encrypted-room routine dispatch creates the task with an empty Hub query inside the xmtp branch while the plaintext source-message and delivery path exists only in the non-xmtp branch: the anchored production guard preserves the modeled boundary (backend/app/routines/engine.py)",
+      "found": true
+    },
+    {
+      "id": "m98.member.envelope-prefix-bytecap-json-after-prefix",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W161A model98 boundary for envelope decoding requires the exact MAPR1 prefix enforces the sixty-four-KiB UTF-8 whole-envelope cap and parses only the bytes after that prefix: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.envelope-wire-string-control-classes-distinct",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W161A model98 boundary for envelope strings use two distinct control classes where ordinary strings reject all C0 and DEL controls while text strings permit tab line feed and carriage return only: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.envelope-common-requestid-address-star-two-kinds",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W161A model98 boundary for every decoded envelope requires a bounded control-free request id and an exact lowercase address except only member_revoked and pointer_beacon may use the broadcast star recipient: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.envelope-date-real-utc-roundtrip-nondecreasing",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W161A model98 boundary for envelope date ranges parse strict year-month-day UTC calendar dates by round-trip comparison and require the start time not to exceed the end time: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.envelope-exact-keys-object-count-own",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W161A model98 boundary for closed envelope payloads require a non-array object whose own key count equals the schema length and every required key is present: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.envelope-iso-millisecond-pad-canonical-roundtrip",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W161A model98 boundary for envelope ISO timestamps pad optional fractional seconds to milliseconds build one canonical Zulu string and accept only a finite exact round-trip: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.envelope-freebusy-exact-keys-scope-busy-cap-slots",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W161A model98 boundary for free-busy payloads require exact keys the calendar.free_busy scope a valid date range at most one thousand twenty-four slots and every slot ending after it starts: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.envelope-receipt-exact-keys-bounded-fields-hash",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W161A model98 boundary for email receipts require exact keys bounded control-free subject nullable bounded attachment name exact lowercase SHA-256-or-null hash valid sent timestamp and bounded excerpt: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.envelope-payload-scope-equals-grant-before-schema",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W161A model98 boundary for disclosure payload decoding first requires the payload scope to equal the grant scope and then selects exactly one closed payload schema: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.envelope-request-normalizes-scope-copies-date-range",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W161A model98 boundary for decoded data requests normalize the scope and return a fresh two-field constraints object rather than retaining attacker-supplied object identity or extra keys: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.envelope-denial-closed-reasons-exact",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W161A model98 boundary for denial envelopes accept only the exact five closed reasons out_of_scope owner_denied expired cannot and busy: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.envelope-task-acceptance-bounded-copied-round",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W161A model98 boundary for task envelopes require one through five control-safe acceptance items of at most two hundred characters copy the array and enforce the shared integer round cap: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.envelope-result-evidence-bounded-copied",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W161A model98 boundary for result envelopes cap evidence at ten control-safe five-hundred-character strings copy the array and enforce the same integer round cap: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.envelope-verdict-accepted-empty-rejected-challenge",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W161A model98 boundary for verdict envelopes require a boolean accepted flag an exactly empty challenge when accepted and a bounded nonempty control-free challenge when rejected: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.envelope-actionrequest-serializable-shape-bytecap",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W161A model98 boundary for action request construction and decoding both require a non-array params object that is JSON-serializable within the shared byte cap and passes the nested params shape guard: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.envelope-actionresult-closed-status-signature-paramshash",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W161A model98 boundary for action result envelopes require bounded signature and params-hash fields admit only the closed executed failed and uncertain statuses and preserve the validated status in decoded output: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.envelope-memberrevoked-address-lowercase-reasonbounded",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W161A model98 boundary for member revocation envelopes require an exact address normalize it to lowercase and accept an optional reason only as a bounded control-free string: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.envelope-pointer-reaction-pin-keysets-glyph-seq",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "W161A model98 boundary for pointer beacons close the reaction and pin key sets separately allow exactly three reaction glyphs forbid glyph on pin kinds and bound conv_seq to positive signed thirty-one-bit integers: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/envelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.handle-recipient-self-or-star-only",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "W161A model98 boundary for envelope handling normalizes both party addresses to lowercase and ignores any envelope addressed neither to this member nor to the broadcast star: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/handleEnvelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.handle-matchoutgoing-cause-order-expiry-last",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "W161A model98 boundary for outbound response matching checks registration presence responder kind scope and params hash in order and only then evaluates expiry: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/handleEnvelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.handle-settle-claim-store-mark-release-finally",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "W161A model98 boundary for response settlement claims the response first stores optional payload then marks the outbound request responded and always releases the claim in finally: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/handleEnvelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.handle-request-cannot-before-scope-queue",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "W161A model98 boundary for inbound data requests evaluate merged Hub and local rules first and a cannot decision is denied before scope-constraint validation or consent-queue insertion: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/handleEnvelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.handle-request-full-denies-busy-ledgers",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "W161A model98 boundary for a full consent queue sends the distinct busy denial and records queue_full rather than conflating backpressure with owner denial or policy denial: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/handleEnvelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.handle-actionrequest-schema-before-queue",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "W161A model98 boundary for inbound action requests validate action parameters against the connector schema before queue insertion so malformed or overbounded parameters never become pending approvals: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/handleEnvelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.handle-actionresult-unknown-before-crypto-resultsig",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "W161A model98 boundary for action results reject an unknown outbound request before grant verification while accepted candidates must additionally match the request id and carry a valid owner-signed result signature: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/handleEnvelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.handle-disclosure-verified-settled-stored-ledger",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "W161A model98 boundary for disclosures verify grant audience ownership payload hash and request binding before settlement storage and only a nonduplicate settlement produces the disclosure_stored ledger entry: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/handleEnvelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.handle-task-claim-before-model-execution",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "W161A model98 boundary for inbound task execution when the persistent-claim dependency is configured claims the task request before prompt construction model completion result construction or sending so restart replay cannot execute twice: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/handleEnvelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.handle-result-round-next-parsefailure-escalates",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "W161A model98 boundary for task results are accepted only for the expected next round of a pending or retrying local task and an unparseable model verdict becomes a safe rejection that escalates rather than retries blindly: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/handleEnvelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.handle-retry-verdict-recorded-before-next-task",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "W161A model98 boundary for retrying tasks record the rejecting verdict and update task state before incrementing the round and sending the next task envelope: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/handleEnvelope.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.taskstore-constructor-positive-integer-cap",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/taskStore.ts",
+      "meaning": "W161A model98 boundary for task-store construction defaults to one thousand records but rejects any noninteger or nonpositive configured capacity: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/taskStore.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.taskstore-load-canonical-envelopes-duplicate-failclosed",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/taskStore.ts",
+      "meaning": "W161A model98 boundary for task-store loading uses the bounded no-follow primitive requires every record to normalize to canonical durable task result and verdict envelopes with strict timestamps matching the record request id and rejects duplicates or corrupt entries fail-closed: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/taskStore.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.taskstore-load-trims-store-histories-saves",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/taskStore.ts",
+      "meaning": "W161A model98 boundary for task-store loading keeps only the newest maxTasks records trims result and verdict histories independently to sixty-four entries and persists whenever any trim occurred: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/taskStore.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.taskstore-copyrecord-deep-copies-arrays",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/taskStore.ts",
+      "meaning": "W161A model98 boundary for task-store reads return copied records whose task acceptance result evidence and verdict arrays are independently copied so callers cannot mutate stored state: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/taskStore.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.taskstore-add-durable-canonical-duplicate-false",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/taskStore.ts",
+      "meaning": "W161A model98 boundary for task insertion first redecodes the task through the strict durable envelope boundary then returns false for invalid tasks or duplicate request ids and stores a normalized acceptance copy: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/taskStore.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.taskstore-full-evicts-terminal-else-false",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/taskStore.ts",
+      "meaning": "W161A model98 boundary for a full task store evicts the earliest completed or escalated record to admit new work and refuses insertion when no terminal record exists: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/taskStore.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.taskstore-recordresult-durable-terminal-nextround-bounded",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/taskStore.ts",
+      "meaning": "W161A model98 boundary for recording a task result redecodes a matching durable result refuses unknown or terminal records and non-next rounds copies evidence truncates history to sixty-four and updates the timestamp before secure persistence: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/taskStore.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.taskstore-recordverdict-terminal-immutable-round-recipient",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/taskStore.ts",
+      "meaning": "W161A model98 boundary for recording a verdict redecodes a matching durable verdict enforces the four-state runtime status keeps terminal records immutable requires the latest result round and original recipient to match then bounds history and persists securely: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/taskStore.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.console-constants-body16k-connections64-timeouts",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "W161A model98 boundary for the owner console fixes a sixteen-KiB request-body cap sixty-four simultaneous connections a two-second header deadline and a ten-second request deadline: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/ownerConsole.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.console-content-length-leadingzeros-digitlength-overflow",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "W161A model98 boundary for console content-length parsing requires decimal digits strips leading zeros and uses digit count before numeric conversion so oversized lengths cannot wrap into acceptance: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/ownerConsole.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.console-readjson-incremental-cap-destroys-before-parse",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "W161A model98 boundary for console JSON reading accumulates bytes incrementally destroys an over-cap request before parsing and treats absent bodies as empty objects while malformed JSON is a distinct error: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/ownerConsole.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.console-ownernotes-cors-preflight-before-localguard",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "W161A model98 boundary for the owner-notes route is handled before the console localGuard sets CORS only to a canonical allowed loopback origin with Vary Origin and answers OPTIONS without touching note data: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/ownerConsole.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.console-account-credentials-object-and-path-before-add",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "W161A model98 boundary for console account creation requires a non-array credentials object and validates the credential file name before adding the account row: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/ownerConsole.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.console-ledger-checkpoint-nofollow-cap-verified-signer",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "W161A model98 boundary for console activity ledger checkpoints are read through the no-follow sixty-four-KiB state primitive with missing corrupt unverified or wrongly signed input collapsing to null before any anchor is trusted: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/ownerConsole.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.console-account-delete-shared-credpath-retained",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "W161A model98 boundary for console account deletion removes the account row first and deletes the credential file only when no remaining account still references its cred_path: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/ownerConsole.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.console-trigger-list-redacts-seenids-count",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "W161A model98 boundary for console trigger listing removes the raw seen_ids array and exposes only its count for every trigger: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/ownerConsole.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.console-trigger-toggle-explicitbool-or-invert-refresh",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "W161A model98 boundary for console trigger toggling uses an explicitly boolean enabled body value when present otherwise inverts the current state and refreshes the trigger engine after persistence: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/ownerConsole.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.console-activity-limit-shape-zero-five-thousand",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "W161A model98 boundary for console activity limit accepts only one-to-four decimal digits whose parsed integer stays from zero through five thousand: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/ownerConsole.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.console-activity-time-actor-filters-bounded",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "W161A model98 boundary for console activity queries strict-parse bounded since and until timestamps reject reversed ranges bound actor text and cap comma-separated kind or status filters at thirty-two entries: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/ownerConsole.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.console-socket-phase-timers-close-cleanup",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "W161A model98 boundary for console sockets track idle versus request phase arm unrefed header and request destruction timers and close cleanup clears both timers and removes the socket state: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/ownerConsole.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.ownernotes-origin-canonical-loopback-root-nocreds",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/ownerNotesHttp.ts",
+      "meaning": "W161A model98 boundary for owner-notes CORS accepts only canonical HTTP or HTTPS loopback origins without credentials path query or fragment and returns the normalized origin rather than reflecting input text: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/ownerNotesHttp.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.ownernotes-validated-tail-badhost-safekeys",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/ownerNotesHttp.ts",
+      "meaning": "W161A model98 boundary for owner notes first filter input to schema-valid entries and keep at most the newest one thousand then return an empty 403 list for a bad host while successful notes expose only self_name turns_seen action and a null-defaulted block_reason: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/ownerNotesHttp.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.ownernotes-read-jsonl-validated-capped-failclosed",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/ownerNotesHttp.ts",
+      "meaning": "W161A model98 boundary for owner-notes file reading uses the no-follow one-MiB state primitive treats missing or unreadable files as empty parses trimmed JSONL lines independently projects only schema-valid notes and keeps at most the newest one thousand: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/ownerNotesHttp.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.localguard-hostheader-rejects-space-userinfo-path",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/localGuard.ts",
+      "meaning": "W161A model98 boundary for localGuard host parsing trims then rejects empty control whitespace userinfo path query fragment or malformed host input and strips only brackets from the parsed hostname: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/localGuard.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.localguard-loopback-trailingdot-numeric1278",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/localGuard.ts",
+      "meaning": "W161A model98 boundary for loopback classification lowercases and strips one trailing root dot accepts localhost or ::1 and otherwise requires numeric IPv4 in the whole 127 slash eight range rather than prefix text: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/localGuard.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.localguard-write-ownerheader-exact-same-origin-port",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/localGuard.ts",
+      "meaning": "W161A model98 boundary for local console writes require the exact owner header and when an Origin exists require HTTP scheme plus exact host equality including port with the request Host: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/localGuard.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.localloop-parse-limit-decimal-safe-0-1000",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/localLoop.ts",
+      "meaning": "W161A model98 boundary for loop-guard override parsing accepts only decimal digits forming a safe integer from zero through one thousand and treats empty or invalid input as absent: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/localLoop.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.localloop-ingest-agentchain-humanreset-notice-once",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/localLoop.ts",
+      "meaning": "W161A model98 boundary for local-loop ingestion increments the agent chain only for agent senders resets it for humans activates at the configured positive limit and emits the pause notice only when crossing into the guard while a reply was otherwise due: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/localLoop.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.compose-reply-fallback-prompt-no-hubdb-empty",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/composeReply.ts",
+      "meaning": "W161A model98 boundary for reply composition returns null when no reply is due uses the fallback template without a model instructs the model not to claim Hub or database access and falls back when completion trims empty: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/composeReply.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.grant-ttl-tenminutes-finite-overflow-iso",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "W161A model98 boundary for grant expiry is exactly ten minutes after a finite signing clock and rejects nonfinite or Date-range-overflowing arithmetic before ISO serialization: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/grant.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.grant-build-canonical-validation-hash-singleuse",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "W161A model98 boundary for grant construction lowercase-normalizes parties normalizes scope validates date-or-empty constraints binds the canonical payload hash and marks every new grant max_uses one: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/grant.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.grant-verify-order-malformed-owner-audience-expiry-payloadsig",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "W161A model98 boundary for grant verification rejects malformed shape wrong owner wrong audience invalid-or-expired clocks and payload mismatch in order before signature verification can return success or bad_signature: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/grant.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.grant-result-message-binds-optional-empty-failclosed",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "W161A model98 boundary for action-result signatures bind grant id request id params hash status and absent-defaulted receipt and summary while verification fails closed for missing signatures or verifier errors: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/grant.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.revocation-store-key-lowercase-load-duplicate-failclosed",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "W161A model98 boundary for revocation keys are conversation scoped with a lowercase address and durable loading rejects malformed addresses or duplicate canonical keys instead of choosing a winner: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/revocations.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.revocation-overflow-eviction-global-has-failclosed",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "W161A model98 boundary for exact-entry eviction conservatively marks its conversation overflow escalates beyond sixty-four overflow conversations to overflow-all and revocation lookup treats exact entries conversation overflow or global overflow as revoked: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/revocations.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.revocation-remove-write-failure-restores-entry",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "W161A model98 boundary for revocation removal restores the exact in-memory entry when secure persistence of its removal fails: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/revocations.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.revocation-retries-load-lowercase-duplicate-bounded-failclosed",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "W161A model98 boundary for pending revocation recovery lowercases legacy actor fields rejects duplicate canonical keys validates the strict pending shape with bounded attempt counts and refuses corrupt or over-capacity files: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/revocations.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.revocation-apply-context-and-state-before-dedup-network",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "W161A model98 boundary for applying member revocation requires the exact active group context and existing revocable state before dedup rate limiting member sync or network verification can occur: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/revocations.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.revocation-verifyabsent-strict-nonempty-valid-members",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "W161A model98 boundary for member absence verification syncs the exact active group conversation and treats empty member lists missing identifier arrays or any normalized identifier that is not a lowercase forty-hex account address as unknown rather than absent: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/revocations.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.revocation-apply-memory-before-parallel-persist",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "W161A model98 boundary for confirmed revocation installs the exact revocation entry in memory before its persistence await starts the independent same-conversation pending-approval denial operation and then awaits those writes in parallel: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/revocations.ts)",
+      "found": true
+    },
+    {
+      "id": "m98.member.revocation-reconciler-singleflight-settled-ratelimited-defer",
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "W161A model98 boundary for revocation reconciliation shares one in-flight run waits for queued operations settles confirmed or impossible probes out of the retry queue and defers rate-limited probes instead of counting them as failures: the anchored production guard preserves the modeled boundary (workers/xmtp-member/src/revocations.ts)",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -92451,6 +93431,1266 @@
       "status": "proved",
       "states_explored": 132,
       "transitions_explored": 66,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for the home summary union declares one typed column contract spanning room paging fields seat fields and all six per-room seat totals: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for every home summary output schema inherits a strict base that forbids undeclared extra keys: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for the home summary response carries exactly the room page room summaries aggregate work summary lookahead flag and optional cursor fields: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for home paging first reads one lookahead candidate and then exposes only rows whose total-order rank is inside the page through a second common table expression: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for home human member counts join the visible-page room set count only non-agent users and group those counts by room: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for home seat ownership coalesces the helper device owner before the agent user owner in the same seat row: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for home seat aggregation computes live paused-live pending added and removed totals as per-room window sums in the same seat scan: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for home seats are ranked inside each room by creation time and seat id and only ranks through twenty enter the union: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for home room member-count and seat sections are combined in one union_all and read with one database execution: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for home work-state reads are requested only for owner or member rooms and only for seats without a removal timestamp: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for home work-state aggregation deduplicates canonical seat references ignores nonmember rooms and falls back to an idle record when no stored state exists: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for home work-state counts increment only the closed working blocked and needs-review keys in both per-room and total counters: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for owner home redemptions rank pending rows newest first with the id tie-breaker count the whole pending room partition and expose only ranks through twenty: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for home redemption serialization removes the invite token before adding only display-name and username metadata: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for home activity summaries use the shared five-item per-room batch and report the count as the exact length of the returned item list: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for the bootstrap member-seat union declares a typed column contract spanning permission identity member projection seat lifecycle ownership and display metadata: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for the bootstrap response carries exactly room caller role permissions seats optional work states pending redemptions and tasks: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for bootstrap room resolution orders an exact id first reads at most two rows and accepts otherwise only one unique active-name match: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for bootstrap access denial probes the current user pending unexpired redemption in the room and returns the structured pending-approval conflict detail before the generic denial: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for bootstrap resolution outer-joins only the permission row belonging to both the candidate room and the authenticated user: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for bootstrap member and seat sections are read through one union_all statement whose rows are materialized once as mappings: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for bootstrap member projection copies the permission and user fields explicitly and serializes the permission creation timestamp as ISO text: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for bootstrap seats coalesce helper-device ownership before user ownership and sort by creation time with the seat-id tie-breaker: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for bootstrap seat views are constructed by zipping each canonically sorted lightweight seat object with its corresponding union row metadata: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for bootstrap work states exist only for owner or member callers include every projected seat and force removed seats to the idle fallback even when a stored record exists: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for encrypted bootstrap rooms substitute an empty SQL literal for task query and a typed null SQL literal for task result before the union is built: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for bootstrap tasks rank newest first with the task-id tie-breaker and admit only sort orders through fifty into the tagged tail branch: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for bootstrap pending redemptions are added only for an owner join through the room invite filter pending status and cap the ranked branch at fifty: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for bootstrap owner redemption rows explicitly carry the redemption token and null-safe ISO decision expiration and creation timestamps inside the strict response object: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for bootstrap executes the redemption task tail once and independently restores sort order inside each tagged section before response construction: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for room search admits the two zero-width joiners and rejects every other character in the closed control format surrogate and Unicode line-or-paragraph separator categories: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for room search rejects a query whose stripped form is empty before it can reach the LIKE matcher: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for room search rejects non-canonical limit or offset query text before resolving the room or consulting authorization state: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for authorized encrypted-room search returns the zero-row body-not-on-hub response before plaintext query validation or any LIKE work is attempted: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for room search captures the retention cutoff once and replaces the initial retention predicate so the window count page and fallback count share one instant: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for nonempty search pages take the exact window total while deep empty pages run the fallback count over the same filter list: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for search input escapes backslash percent and underscore before applying explicit-backslash ILIKE predicates to both content and sender fields: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for canonical integer parsing accepts canonical integer text or an object whose exact type is int and rejects every other input shape: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for canonical query validation accepts an absent raw parameter rejects repeated values and otherwise requires parsing to the exact FastAPI integer: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for metadata text shares the exact message forbidden-category set and permits tab line feed or carriage return only when the caller explicitly allows newline-bearing metadata: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for metadata validation rejects non-string input without coercion and rejects the whole value if any remaining character is in a forbidden Unicode category: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for room cursors must be padded validated base64 JSON pairs containing a timezone-aware datetime and a bounded NUL-free room id before becoming the exact created-at then id total-order predicate: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for room settings accepts exactly the six safe top-level metadata keys template_key house_rules team_config_markdown default_max_rounds suggested_scopes and routines: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for settings plaintext-carrier detection lowercases and strips keys splits alphanumeric parts and rejects exact or embedded forbidden content body secret key transcript note and related names outside the schema exemptions: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for both settings scope walking and plaintext-carrier walking reject nesting deeper than six levels: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for a settings template key must be a nonblank string of at most sixty-four characters that also passes the single-line metadata Unicode boundary: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for legacy list-shaped house rules cap count and note length and require every note to pass metadata validation with newline-bearing markdown explicitly allowed: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for team configuration markdown is a bounded string that passes metadata validation with newline-bearing markdown explicitly allowed: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for default maximum rounds must be a true integer rather than a bool inside the configured positive range: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for settings validation first proves JSON serializability and the eight-KiB UTF-8 size bound before safe-schema plaintext scope and forbidden-token validation return the same object: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for a settings write performs routine-seat validation full payload validation and the signed thirty-one-bit version-cap rejection before assigning settings_json incrementing the version or committing: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for routine settings pre-validation resolves a nonempty seat reference through the engine and rejects the write unless exactly one live seat in the same room matches: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for room detail resolution outer-joins the caller permission row orders exact id before active-name matches reads two rows and accepts a nonexact row only when it is unique: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for knowledge document titles use the strict metadata Unicode boundary without the newline allowance: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for knowledge document content uses the metadata Unicode boundary with newline-bearing markdown explicitly allowed: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for knowledge listing rejects non-canonical pagination before role resolution encrypted-room probing or document querying: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for knowledge search authorizes the caller and applies the encrypted-room body-not-on-hub gate before validating or using the plaintext query: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for knowledge document creation keeps the default committing behavior but lets a caller request commit false so the row is only flushed into the caller transaction: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for correction text strips both fields requires nonempty cleaned text and allows newline-bearing metadata only for rule_text never for the title: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for a correction tied to a source approval reloads that approval and rejects it unless it belongs to the same room: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for correction creation scans existing room corrections for the same source approval and returns that entry as reused before any version check document write settings mutation or commit: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for correction creation writes a knowledge document only when the room transport is not xmtp so encrypted-room rule text never creates a Hub plaintext body: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for correction creation when a non-XMTP knowledge document is needed flushes it without committing then validates assigns versions and commits the settings update in the same outer transaction: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for a stored correction entry carries the cleaned title rule text authenticated author source approval document id and a fresh UTC creation timestamp rather than caller-supplied authorship: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for routine state derives latest runs with one ranked per-routine query and today counts with one grouped bounded-day query regardless of routine count: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for routine state computes a next slot only for an enabled routine and emits null next_run_at for disabled definitions: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for manual routine execution requires owner permission locks the room row processes a manual slot commits the transaction and only then broadcasts outcome frames with failures ignored: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for routine event labels use a unique manual timestamp-plus-uuid form for explicit runs and the canonical minute-precision slot label for scheduled runs: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for monitor routines reconstruct counts at the current instant and previous baseline event then persist a quiet event without dispatch when no baseline exists or the metadata counts are unchanged: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-backend157b-home-search-bootstrap-boundary",
+      "invariant": "W161A model98 boundary for encrypted-room routine dispatch creates the task with an empty Hub query inside the xmtp branch while the plaintext source-message and delivery path exists only in the non-xmtp branch: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for envelope decoding requires the exact MAPR1 prefix enforces the sixty-four-KiB UTF-8 whole-envelope cap and parses only the bytes after that prefix: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for envelope strings use two distinct control classes where ordinary strings reject all C0 and DEL controls while text strings permit tab line feed and carriage return only: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for every decoded envelope requires a bounded control-free request id and an exact lowercase address except only member_revoked and pointer_beacon may use the broadcast star recipient: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for envelope date ranges parse strict year-month-day UTC calendar dates by round-trip comparison and require the start time not to exceed the end time: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for closed envelope payloads require a non-array object whose own key count equals the schema length and every required key is present: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for envelope ISO timestamps pad optional fractional seconds to milliseconds build one canonical Zulu string and accept only a finite exact round-trip: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for free-busy payloads require exact keys the calendar.free_busy scope a valid date range at most one thousand twenty-four slots and every slot ending after it starts: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for email receipts require exact keys bounded control-free subject nullable bounded attachment name exact lowercase SHA-256-or-null hash valid sent timestamp and bounded excerpt: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for disclosure payload decoding first requires the payload scope to equal the grant scope and then selects exactly one closed payload schema: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for decoded data requests normalize the scope and return a fresh two-field constraints object rather than retaining attacker-supplied object identity or extra keys: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for denial envelopes accept only the exact five closed reasons out_of_scope owner_denied expired cannot and busy: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for task envelopes require one through five control-safe acceptance items of at most two hundred characters copy the array and enforce the shared integer round cap: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for result envelopes cap evidence at ten control-safe five-hundred-character strings copy the array and enforce the same integer round cap: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for verdict envelopes require a boolean accepted flag an exactly empty challenge when accepted and a bounded nonempty control-free challenge when rejected: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for action request construction and decoding both require a non-array params object that is JSON-serializable within the shared byte cap and passes the nested params shape guard: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for action result envelopes require bounded signature and params-hash fields admit only the closed executed failed and uncertain statuses and preserve the validated status in decoded output: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for member revocation envelopes require an exact address normalize it to lowercase and accept an optional reason only as a bounded control-free string: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for pointer beacons close the reaction and pin key sets separately allow exactly three reaction glyphs forbid glyph on pin kinds and bound conv_seq to positive signed thirty-one-bit integers: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for envelope handling normalizes both party addresses to lowercase and ignores any envelope addressed neither to this member nor to the broadcast star: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for outbound response matching checks registration presence responder kind scope and params hash in order and only then evaluates expiry: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for response settlement claims the response first stores optional payload then marks the outbound request responded and always releases the claim in finally: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for inbound data requests evaluate merged Hub and local rules first and a cannot decision is denied before scope-constraint validation or consent-queue insertion: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for a full consent queue sends the distinct busy denial and records queue_full rather than conflating backpressure with owner denial or policy denial: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for inbound action requests validate action parameters against the connector schema before queue insertion so malformed or overbounded parameters never become pending approvals: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for action results reject an unknown outbound request before grant verification while accepted candidates must additionally match the request id and carry a valid owner-signed result signature: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for disclosures verify grant audience ownership payload hash and request binding before settlement storage and only a nonduplicate settlement produces the disclosure_stored ledger entry: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for inbound task execution when the persistent-claim dependency is configured claims the task request before prompt construction model completion result construction or sending so restart replay cannot execute twice: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for task results are accepted only for the expected next round of a pending or retrying local task and an unparseable model verdict becomes a safe rejection that escalates rather than retries blindly: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for retrying tasks record the rejecting verdict and update task state before incrementing the round and sending the next task envelope: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for task-store construction defaults to one thousand records but rejects any noninteger or nonpositive configured capacity: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for task-store loading uses the bounded no-follow primitive requires every record to normalize to canonical durable task result and verdict envelopes with strict timestamps matching the record request id and rejects duplicates or corrupt entries fail-closed: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for task-store loading keeps only the newest maxTasks records trims result and verdict histories independently to sixty-four entries and persists whenever any trim occurred: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for task-store reads return copied records whose task acceptance result evidence and verdict arrays are independently copied so callers cannot mutate stored state: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for task insertion first redecodes the task through the strict durable envelope boundary then returns false for invalid tasks or duplicate request ids and stores a normalized acceptance copy: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for a full task store evicts the earliest completed or escalated record to admit new work and refuses insertion when no terminal record exists: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for recording a task result redecodes a matching durable result refuses unknown or terminal records and non-next rounds copies evidence truncates history to sixty-four and updates the timestamp before secure persistence: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for recording a verdict redecodes a matching durable verdict enforces the four-state runtime status keeps terminal records immutable requires the latest result round and original recipient to match then bounds history and persists securely: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for the owner console fixes a sixteen-KiB request-body cap sixty-four simultaneous connections a two-second header deadline and a ten-second request deadline: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for console content-length parsing requires decimal digits strips leading zeros and uses digit count before numeric conversion so oversized lengths cannot wrap into acceptance: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for console JSON reading accumulates bytes incrementally destroys an over-cap request before parsing and treats absent bodies as empty objects while malformed JSON is a distinct error: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for the owner-notes route is handled before the console localGuard sets CORS only to a canonical allowed loopback origin with Vary Origin and answers OPTIONS without touching note data: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for console account creation requires a non-array credentials object and validates the credential file name before adding the account row: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for console activity ledger checkpoints are read through the no-follow sixty-four-KiB state primitive with missing corrupt unverified or wrongly signed input collapsing to null before any anchor is trusted: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for console account deletion removes the account row first and deletes the credential file only when no remaining account still references its cred_path: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for console trigger listing removes the raw seen_ids array and exposes only its count for every trigger: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for console trigger toggling uses an explicitly boolean enabled body value when present otherwise inverts the current state and refreshes the trigger engine after persistence: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for console activity limit accepts only one-to-four decimal digits whose parsed integer stays from zero through five thousand: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for console activity queries strict-parse bounded since and until timestamps reject reversed ranges bound actor text and cap comma-separated kind or status filters at thirty-two entries: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for console sockets track idle versus request phase arm unrefed header and request destruction timers and close cleanup clears both timers and removes the socket state: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for owner-notes CORS accepts only canonical HTTP or HTTPS loopback origins without credentials path query or fragment and returns the normalized origin rather than reflecting input text: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for owner notes first filter input to schema-valid entries and keep at most the newest one thousand then return an empty 403 list for a bad host while successful notes expose only self_name turns_seen action and a null-defaulted block_reason: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for owner-notes file reading uses the no-follow one-MiB state primitive treats missing or unreadable files as empty parses trimmed JSONL lines independently projects only schema-valid notes and keeps at most the newest one thousand: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for localGuard host parsing trims then rejects empty control whitespace userinfo path query fragment or malformed host input and strips only brackets from the parsed hostname: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for loopback classification lowercases and strips one trailing root dot accepts localhost or ::1 and otherwise requires numeric IPv4 in the whole 127 slash eight range rather than prefix text: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for local console writes require the exact owner header and when an Origin exists require HTTP scheme plus exact host equality including port with the request Host: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for loop-guard override parsing accepts only decimal digits forming a safe integer from zero through one thousand and treats empty or invalid input as absent: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for local-loop ingestion increments the agent chain only for agent senders resets it for humans activates at the configured positive limit and emits the pause notice only when crossing into the guard while a reply was otherwise due: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for reply composition returns null when no reply is due uses the fallback template without a model instructs the model not to claim Hub or database access and falls back when completion trims empty: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for grant expiry is exactly ten minutes after a finite signing clock and rejects nonfinite or Date-range-overflowing arithmetic before ISO serialization: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for grant construction lowercase-normalizes parties normalizes scope validates date-or-empty constraints binds the canonical payload hash and marks every new grant max_uses one: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for grant verification rejects malformed shape wrong owner wrong audience invalid-or-expired clocks and payload mismatch in order before signature verification can return success or bad_signature: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for action-result signatures bind grant id request id params hash status and absent-defaulted receipt and summary while verification fails closed for missing signatures or verifier errors: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for revocation keys are conversation scoped with a lowercase address and durable loading rejects malformed addresses or duplicate canonical keys instead of choosing a winner: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for exact-entry eviction conservatively marks its conversation overflow escalates beyond sixty-four overflow conversations to overflow-all and revocation lookup treats exact entries conversation overflow or global overflow as revoked: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for revocation removal restores the exact in-memory entry when secure persistence of its removal fails: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for pending revocation recovery lowercases legacy actor fields rejects duplicate canonical keys validates the strict pending shape with bounded attempt counts and refuses corrupt or over-capacity files: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for applying member revocation requires the exact active group context and existing revocable state before dedup rate limiting member sync or network verification can occur: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for member absence verification syncs the exact active group conversation and treats empty member lists missing identifier arrays or any normalized identifier that is not a lowercase forty-hex account address as unknown rather than absent: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for confirmed revocation installs the exact revocation entry in memory before its persistence await starts the independent same-conversation pending-approval denial operation and then awaits those writes in parallel: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave161a-member-console-taskstore-envelope-boundary",
+      "invariant": "W161A model98 boundary for revocation reconciliation shares one in-flight run waits for queued operations settles confirmed or impossible probes out of the retry queue and defers rate-limited probes instead of counting them as failures: the anchored production guard preserves the modeled boundary",
+      "status": "proved",
+      "states_explored": 140,
+      "transitions_explored": 70,
       "max_depth": 1,
       "expected": "proved"
     }

@@ -283,6 +283,8 @@ import model96_backend_knowledge_repository_gateway_bounds as m96_backend  # noq
 import model96_member_runtime_ingress_rules_bounds as m96_member  # noqa: E402
 import model97_member156d_helper_revocation_monotonic_bounds as m97_member  # noqa: E402
 import model97_backend_ws_observability_pagination_bounds as m97_backend  # noqa: E402
+import model98_backend157b_home_search_bootstrap_bounds as m98_backend  # noqa: E402
+import model98_member_console_taskstore_envelope_bounds as m98_member  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -571,6 +573,8 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m96_member.run_checks(mutate=mutate))
     checks.extend(m97_member.run_checks(mutate=mutate))
     checks.extend(m97_backend.run_checks(mutate=mutate))
+    checks.extend(m98_backend.run_checks(mutate=mutate))
+    checks.extend(m98_member.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
