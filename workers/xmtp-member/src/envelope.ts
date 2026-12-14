@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { MAX_PARAM_BYTES, MAX_TASK_ROUNDS, normalizeScope, paramsShapeOk } from "./canonical.ts";
 import { jsonUtf8Bytes } from "./canonical.ts";
+import { hasInvisibleUnicodeControlText, hasUnicodeControlText } from "./textBoundary.ts";
 
 export const ENVELOPE_PREFIX = "MAPR1 ";
 
@@ -186,7 +187,6 @@ export type Envelope =
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const ADDRESS_RE = /^0x[0-9a-f]{40}$/;
 const DENIAL_REASONS: DenialReason[] = ["out_of_scope", "owner_denied", "expired", "cannot", "busy"];
-const ACTION_RESULT_STATUSES = ["executed", "failed", "uncertain"];
 const CONTROL_CHARS = /[\x00-\x1F\x7F]/;
 const TEXT_CONTROL_CHARS = /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/;
 const MAX_ENVELOPE_BYTES = 64 * 1024;
@@ -201,14 +201,17 @@ export function isAddress(value: unknown): value is string {
 }
 
 function isShortString(value: unknown, max: number): value is string {
+  if (typeof value === "string" && hasUnicodeControlText(value)) return false;
   return typeof value === "string" && value.length > 0 && value.length <= max && !CONTROL_CHARS.test(value);
 }
 
 function isShortText(value: unknown, max: number): value is string {
+  if (typeof value === "string" && hasInvisibleUnicodeControlText(value, { allowJoiners: true })) return false;
   return typeof value === "string" && value.length > 0 && value.length <= max && !TEXT_CONTROL_CHARS.test(value);
 }
 
 export function isBoundedText(value: unknown, max: number): value is string {
+  if (typeof value === "string" && hasInvisibleUnicodeControlText(value, { allowJoiners: true })) return false;
   return typeof value === "string" && value.length <= max && !TEXT_CONTROL_CHARS.test(value);
 }
 
@@ -277,7 +280,7 @@ function isEmailReceiptPayload(value: unknown): value is EmailReceiptPayload {
   );
 }
 
-function isDisclosurePayload(value: unknown, grantScope: unknown): value is DisclosurePayload {
+export function isDisclosurePayload(value: unknown, grantScope: unknown): value is DisclosurePayload {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const scope = Reflect.get(value, "scope");
   if (scope !== grantScope) return false;
@@ -333,6 +336,8 @@ export function buildActionRequestEnvelope(
     },
   };
 }
+
+const ACTION_RESULT_STATUSES = ["executed", "failed", "uncertain"];
 
 export function decodeEnvelope(text: string): Envelope | null {
   if (typeof text !== "string" || !text.startsWith(ENVELOPE_PREFIX)) return null;
