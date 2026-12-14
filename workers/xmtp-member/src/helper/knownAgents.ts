@@ -270,7 +270,7 @@ export function sanitizeDiscoveredText(value: unknown, maxLength = 80): string |
   if (typeof value !== "string") return undefined;
   const cleaned = cleanDisplayName(redactSecrets(value), maxLength);
   if (!cleaned) return undefined;
-  if (/(^|[^\p{L}\p{N}_./\\-])(?:\/(?!\/)|~[\\/]|[A-Za-z]:[\\/])/u.test(cleaned)) return undefined;
+  if (/(^|[^\p{L}\p{N}_./\\-])(?:\/+|~[\\/]|[A-Za-z]:[\\/]|\\\\)/u.test(cleaned)) return undefined;
   return cleaned;
 }
 
@@ -427,7 +427,13 @@ export async function detectLocalAgents(
       ...(manual.baseUrl ? { baseUrl: manual.baseUrl } : {}),
     });
   }
-  return out;
+  const emittedMagpieKeys = new Set<string>();
+  return out.filter((agent) => {
+    if (!agent.key.startsWith("magpie:")) return true;
+    if (emittedMagpieKeys.has(agent.key)) return false;
+    emittedMagpieKeys.add(agent.key);
+    return true;
+  });
 }
 
 /**

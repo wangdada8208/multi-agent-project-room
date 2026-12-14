@@ -236,6 +236,7 @@ const MAX_CONNECTIONS = 64;
 const HEADERS_TIMEOUT_MS = 2_000;
 const REQUEST_TIMEOUT_MS = 10_000;
 const DISCOVER_CACHE_TTL_MS = 3_000;
+const STRICT_UTF8 = new TextDecoder("utf-8", { fatal: true });
 
 function parseContentLength(value: string): number | null {
   const trimmed = value.trim();
@@ -260,7 +261,7 @@ function readBody(req: http.IncomingMessage): Promise<unknown> {
     req.on("end", () => {
       if (chunks.length === 0) return resolve({});
       try {
-        resolve(JSON.parse(Buffer.concat(chunks).toString("utf8")));
+        resolve(JSON.parse(STRICT_UTF8.decode(Buffer.concat(chunks))));
       } catch {
         reject(new HelperHttpError(400, "bad_json"));
       }
