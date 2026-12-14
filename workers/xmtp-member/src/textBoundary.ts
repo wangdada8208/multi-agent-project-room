@@ -34,6 +34,13 @@ export function truncateUtf16PreserveSurrogate(value: string, maxLength: number)
   return /[\uD800-\uDBFF]$/.test(cut) ? cut.slice(0, -1) : cut;
 }
 
+const PRINTABLE_ASCII_TEXT_RE = /^[\x21-\x7E]+$/;
+
+/** True only for non-empty printable ASCII without whitespace or Unicode; suitable for bearer tokens. */
+export function isPrintableAsciiText(value: unknown, maxLength = 2048): value is string {
+  return typeof value === "string" && value.length <= maxLength && PRINTABLE_ASCII_TEXT_RE.test(value);
+}
+
 const ISO_TIMESTAMP_RE = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,9})?(Z|[+-]\d{2}:\d{2})$/;
 
 /** Strict RFC3339/ISO timestamp parser: rejects impossible calendar dates instead of Date.parse rollover. */

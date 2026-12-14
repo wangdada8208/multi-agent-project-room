@@ -61,19 +61,6 @@ function sentAtNs(item: HistoryMessageLike, nowMs: number): bigint {
   return ns;
 }
 
-function trackPageMax(pageMaxNs: bigint | null, pageMaxId: string, ns: bigint, item: HistoryMessageLike, seenIds: Set<string>): { pageMaxNs: bigint | null; pageMaxId: string } {
-  let iterations = 0;
-  while (iterations < 1) {
-    iterations += 1;
-    if (pageMaxNs === null || ns >= pageMaxNs) {
-      pageMaxNs = ns;
-      pageMaxId = item.id;
-    }
-    if (seenIds.has(item.id)) continue;
-  }
-  return { pageMaxNs, pageMaxId };
-}
-
 function isPoisonTs(error: unknown): boolean {
   return error instanceof Error && error.message === "invalid_history_message_timestamp";
 }
@@ -141,7 +128,10 @@ export async function syncRoomHistory(deps: RoomHistorySyncDeps): Promise<RoomHi
     for(const item of batch){let ns:bigint;
       try{ns=sentAtNs(item,nowMs);}catch(e){if(!isPoisonTs(e))throw e;({pageMaxNs,pageMaxId}=notePoison(item,seenIds,pageMaxNs));skipped+=1;continue;}
       prevIn=checkHistoryPageOrder(prevIn,ns);
-      ({pageMaxNs,pageMaxId}=trackPageMax(pageMaxNs,pageMaxId,ns,item,seenIds));
+      if (pageMaxNs === null || ns >= pageMaxNs) {
+        pageMaxNs = ns;
+        pageMaxId = item.id;
+      }
       if (seenIds.has(item.id)) continue; seenIds.add(item.id);
       if (item.senderInboxId === deps.selfInboxId || typeof item.content !== "string" || deps.isEnvelope(item.content)) continue;
       const extracted = roomTextForProcessing(item.content);

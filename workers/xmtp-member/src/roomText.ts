@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { strictIsoTimestampMs } from "./textBoundary.ts";
 
 const ATTACHMENT_FRAME_PREFIX = "MAPRA1|";
 const CHUNKED_ATTACHMENT_FRAME_PREFIX = "MAPRA1C|";
@@ -75,7 +76,7 @@ function validInlineAttachment(value: unknown): boolean {
   if (typeof attachment.byteSize !== "number" || !Number.isSafeInteger(attachment.byteSize) ||
       attachment.byteSize < 0 || attachment.byteSize > MAX_ENCRYPTED_ATTACHMENT_BYTES) return false;
   if (attachment.createdAt !== undefined &&
-      (typeof attachment.createdAt !== "string" || !Number.isFinite(Date.parse(attachment.createdAt)))) return false;
+      (typeof attachment.createdAt !== "string" || strictIsoTimestampMs(attachment.createdAt) === null)) return false;
 
   const envelope = asRecord(attachment.envelope);
   if (!envelope || envelope.version !== 1) return false;
