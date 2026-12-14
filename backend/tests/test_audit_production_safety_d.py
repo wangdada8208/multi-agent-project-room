@@ -278,13 +278,10 @@ async def test_readiness_probe_database_unavailable_returns_503(client: AsyncCli
 async def test_check_database_readiness_revision_mismatch():
     """check_database_readiness returns not_ready when alembic_version revision does not match expected head."""
     mock_sess = AsyncMock()
-    mock_result_1 = MagicMock()
-    mock_result_rev = MagicMock()
-    mock_result_rev.first.return_value = ("old_rev_20260101",)
+    mock_result_probe = MagicMock()
+    mock_result_probe.first.return_value = ("old_rev_20260101", None)
 
-    # First call: SELECT 1
-    # Second call: SELECT version_num FROM alembic_version
-    mock_sess.execute.side_effect = [mock_result_1, mock_result_rev]
+    mock_sess.execute.side_effect = [mock_result_probe]
 
     res = await check_database_readiness(mock_sess)
     assert res["status"] == "not_ready"
@@ -297,15 +294,14 @@ async def test_check_database_readiness_revision_mismatch():
 async def test_check_database_readiness_missing_critical_table():
     """check_database_readiness returns not_ready when a critical table is missing."""
     mock_sess = AsyncMock()
-    mock_result_1 = MagicMock()
     mock_result_rev = MagicMock()
     mock_result_rev.first.return_value = (EXPECTED_ALEMBIC_HEAD,)
 
-    # First call: SELECT 1
-    # Second call: SELECT version_num
-    # Third call: SELECT 1 FROM users (fails with table not found)
+    # First call: combined revision/users probe fails because users is missing.
+    # Second call: revision-only fallback succeeds.
+    # Third call: users-only fallback fails with table not found.
     mock_sess.execute.side_effect = [
-        mock_result_1,
+        Exception('relation "users" does not exist'),
         mock_result_rev,
         Exception('relation "users" does not exist'),
     ]

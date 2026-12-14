@@ -22,6 +22,28 @@ from app.core.text import normalize_visible_name
 from app.helper.schemas import CreateSeatViaLocal
 
 
+def _is_invisible_unicode_modifier(ch: str) -> bool:
+    cp = ord(ch)
+    return (
+        cp == 0x034F
+        or 0x17B4 <= cp <= 0x17B5
+        or 0x180B <= cp <= 0x180D
+        or cp == 0x180F
+        or 0xFE00 <= cp <= 0xFE0F
+        or 0xE0100 <= cp <= 0xE01EF
+    )
+
+
+def _has_visible_ink(value: str) -> bool:
+    return any(
+        ch.isprintable()
+        and not ch.isspace()
+        and ch not in {"\u115f", "\u1160", "\u2800", "\u3164", "\uffa0"}
+        and not _is_invisible_unicode_modifier(ch)
+        for ch in value
+    )
+
+
 @given(st.one_of(st.none(), st.text(max_size=160)))
 def test_visible_name_is_single_line_idempotent_or_rejected(value):
     cleaned = normalize_visible_name(value)
@@ -29,7 +51,7 @@ def test_visible_name_is_single_line_idempotent_or_rejected(value):
         assert cleaned is None
         return
 
-    has_visible_ink = any(ch.isprintable() and not ch.isspace() for ch in value)
+    has_visible_ink = _has_visible_ink(value)
     if has_visible_ink:
         assert cleaned is not None
     else:

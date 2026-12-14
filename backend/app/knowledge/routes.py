@@ -10,7 +10,7 @@ from app.permissions.service import require_role
 from app.core.database import get_db
 from app.core.pagination import canonical_integer_query_value
 from app.core.security import get_current_user
-from app.core.text import metadata_text_is_clean
+from app.core.text import metadata_text_is_clean, normalize_visible_name
 from app.knowledge import service as knowledge_service
 from app.models.room import Room
 from app.models.user import User
@@ -28,6 +28,8 @@ class CreateDocRequest(BaseModel):
     def _title_is_clean(cls, value: str) -> str:
         if not metadata_text_is_clean(value):
             raise ValueError("title contains invalid control characters")
+        if normalize_visible_name(value) is None:
+            raise ValueError("title must contain visible text")
         return value
 
     @field_validator("content")

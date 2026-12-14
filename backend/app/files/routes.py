@@ -8,10 +8,11 @@ from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import FileResponse
-from sqlalchemy import inspect as sa_inspect, select
+from sqlalchemy import and_, inspect as sa_inspect, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
-from app.permissions.service import ensure_room_role, get_room_access, require_role
+from app.permissions.service import ensure_room_role, get_room_access, require_role, roles_at_least
 from app.api.invites_support import _require_role_for_update
 from app.files.storage import (
     MAX_FILE_SIZE,
@@ -23,14 +24,17 @@ from app.files.storage import (
     write_upload_temp,
 )
 from app.core.database import get_db
+from app.core.pagination import canonical_integer_query_value
 from app.core.security import get_current_user
 from app.models.room import Room
+from app.models.room_permission import RoomPermission
 from app.models.user import User
 from .models import RoomFile
 from .multipart import MultipartUploadStream
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1/rooms/{room_id}/files", tags=["files"])
+_HUB_READ_ROLES = roles_at_least("viewer")
 
 MAX_FILENAME_BYTES = 128
 _SAFE_ROOM_STORAGE_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$")
@@ -42,6 +46,14 @@ def _safe_room_upload_dir(room_id: str):
     return UPLOAD_DIR / room_id
 
 
+def _reject_noncanonical_file_pagination(request: Request, limit: int, offset: int) -> None:
+    if not (
+        canonical_integer_query_value(request.query_params.getlist("limit"), limit)
+        and canonical_integer_query_value(request.query_params.getlist("offset"), offset)
+    ):
+        raise HTTPException(status_code=422, detail="Invalid pagination")
+
+
 async def _reject_encrypted_room(db: AsyncSession, room_id: str) -> None:
     """Encrypted rooms keep file bytes off the Hub entirely."""
     room = await db.get(Room, room_id)
@@ -49,16 +61,41 @@ async def _reject_encrypted_room(db: AsyncSession, room_id: str) -> None:
         raise HTTPException(status_code=409, detail="body_not_on_hub")
 
 
+def _ensure_hub_room_access(
+    room: Room | None, permission: RoomPermission | None, min_role: str = "viewer"
+) -> Room:
+    """Apply role/active policy first, then the XMTP transport gate."""
+    ensure_room_role(room, permission, min_role)
+    if room.transport == "xmtp":
+        raise HTTPException(status_code=409, detail="body_not_on_hub")
+    return room
+
+
+def _hub_file_read_access_exists(room_id: str, current_user: User):
+    return (
+        select(Room.id)
+        .select_from(Room)
+        .join(
+            RoomPermission,
+            and_(
+                RoomPermission.room_id == Room.id,
+                RoomPermission.user_id == current_user.id,
+            ),
+        )
+        .where(
+            Room.id == room_id,
+            Room.is_active.is_(True),
+            Room.transport != "xmtp",
+            RoomPermission.role.in_(_HUB_READ_ROLES),
+        )
+        .exists()
+    )
+
+
 async def _require_hub_room_access(
     db: AsyncSession, room_id: str, current_user: User, min_role: str = "viewer"
 ) -> Room:
-    """One boundary query for room+permission, then the XMTP transport gate.
-
-    ``require_role`` already loads the room row; fetching it again through
-    ``_reject_encrypted_room`` cost a second rooms SELECT on every list and
-    download. This keeps the identical denial order (role/active, then
-    transport) in a single query.
-    """
+    """One boundary query for room+permission, then the XMTP transport gate."""
     room, permission = await get_room_access(room_id, current_user, db)
     ensure_room_role(room, permission, min_role)
     if room.transport == "xmtp":
@@ -90,23 +127,54 @@ async def _recheck_upload_membership(
 @router.get("")
 async def list_files(
     room_id: str,
+    request: Request,
     limit: int = Query(default=100, ge=1, le=100),
     offset: int = Query(default=0, ge=0, le=1000000),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict:
-    await _require_hub_room_access(db, room_id, current_user)
-    stmt = (
-        select(RoomFile)
-        .where(RoomFile.room_id == room_id)
-        .order_by(RoomFile.uploaded_at.desc(), RoomFile.id)
-        .offset(offset)
-        .limit(limit + 1)
+    file_page = aliased(
+        RoomFile,
+        (
+            select(RoomFile)
+            .where(RoomFile.room_id == room_id)
+            .where(_hub_file_read_access_exists(room_id, current_user))
+            .order_by(RoomFile.uploaded_at.desc(), RoomFile.id)
+            .offset(offset).limit(limit + 1)
+        ).subquery(),
     )
-    result = await db.execute(stmt)
-    records = list(result.scalars().all())
-    has_more = len(records) > limit
-    records = records[:limit]
+
+    def page_records(page_rows):
+        records = [row[2] for row in page_rows if row[2] is not None]
+        has_more = len(records) > limit
+        records = records[:limit]
+        return records, has_more
+
+    stmt = (
+        select(Room, RoomPermission, file_page)
+        .select_from(Room)
+        .outerjoin(
+            RoomPermission,
+            and_(
+                RoomPermission.room_id == Room.id,
+                RoomPermission.user_id == current_user.id,
+            ),
+        )
+        .outerjoin(file_page, file_page.room_id == Room.id)
+        .where(Room.id == room_id)
+        .order_by(file_page.uploaded_at.desc(), file_page.id)
+    )
+    _reject_noncanonical_file_pagination(request, limit, offset)
+    rows = (await db.execute(stmt)).all()
+    records, has_more = page_records(rows)
+    if rows:
+        room, permission, _first_file = rows[0]
+        _ensure_hub_room_access(room, permission)
+    else:
+        # A missing room has no joined row at all. Reload only the access side so
+        # missing/foreign/inactive rooms keep the same denial as before.
+        await _require_hub_room_access(db, room_id, current_user)
+
     return {
         "files": [r.to_dict() for r in records],
         "limit": limit,
@@ -198,8 +266,37 @@ async def download_file(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    await _require_hub_room_access(db, room_id, current_user)
-    record = await db.get(RoomFile, file_id)
+    stmt = (
+        select(Room, RoomPermission, RoomFile)
+        .select_from(Room)
+        .outerjoin(
+            RoomPermission,
+            and_(
+                RoomPermission.room_id == Room.id,
+                RoomPermission.user_id == current_user.id,
+            ),
+        )
+        .outerjoin(
+            RoomFile,
+            and_(
+                RoomFile.room_id == Room.id,
+                RoomFile.id == file_id,
+                Room.is_active.is_(True),
+                Room.transport != "xmtp",
+                RoomPermission.role.in_(_HUB_READ_ROLES),
+            ),
+        )
+        .where(Room.id == room_id)
+    )
+    row = (await db.execute(stmt)).first()
+    if row is None:
+        room, permission, joined_record = None, None, None
+    else:
+        room, permission, joined_record = row
+    _ensure_hub_room_access(room, permission)
+    record = None
+    if joined_record is not None:
+        record = await db.get(RoomFile, file_id)
     if not record or record.room_id != room_id:
         raise HTTPException(status_code=404, detail="File not found")
 

@@ -6,14 +6,22 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import check_database_connection, check_database_readiness, get_db
+from app.core.text import char_has_visible_ink
 from app.config import get_settings
 
 router = APIRouter(tags=["gateway"])
 settings = get_settings()
 
 
+def _url_text_has_invisible_or_whitespace_chars(value: str) -> bool:
+    return any(not char_has_visible_ink(ch) for ch in value)
+
+
 def _safe_public_url(raw_url: str) -> str:
     """Return public deployment metadata without credentials or query material."""
+    stripped = (raw_url or "").strip()
+    if _url_text_has_invisible_or_whitespace_chars(stripped):
+        return ""
     try:
         parsed = urlsplit((raw_url or "").strip())
         scheme = parsed.scheme.lower()
