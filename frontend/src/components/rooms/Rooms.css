@@ -644,7 +644,7 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: var(--bg-window);
+  background: var(--bg-canvas);
   color: var(--text-1);
 }
 
@@ -672,11 +672,6 @@
 }
 
 .wb-onb-shell__mark {
-  width: 26px;
-  height: 26px;
-  border-radius: var(--r-md);
-  background: var(--accent);
-  color: var(--accent-fg);
   display: inline-flex;
   align-items: center;
   justify-content: center;

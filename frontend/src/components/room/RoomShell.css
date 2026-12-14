@@ -581,7 +581,7 @@
   flex-direction: column;
   justify-content: flex-end;
   padding-top: 28px;
-  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg-canvas) 82%, transparent) 38%, var(--bg-canvas) 76%);
+  background: transparent;
   pointer-events: none;
 }
 
@@ -689,9 +689,7 @@
 .wb-panel-card,
 .wb-notice {
   border-color: color-mix(in srgb, var(--border-2) 76%, transparent);
-  background: color-mix(in srgb, var(--bg-surface) 78%, transparent);
-  backdrop-filter: blur(18px) saturate(1.25);
-  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  background: var(--bg-surface);
 }
 
 .wb-decision-card,
@@ -705,9 +703,7 @@
 
 .wb-inspector {
   border-left-color: color-mix(in srgb, var(--border-1) 70%, transparent);
-  background: color-mix(in srgb, var(--bg-canvas) 82%, transparent);
-  backdrop-filter: blur(22px) saturate(1.2);
-  -webkit-backdrop-filter: blur(22px) saturate(1.2);
+  background: var(--bg-canvas);
 }
 
 .wb-inspector__tabs button,
@@ -877,7 +873,7 @@
   }
 
   .wb-room-dock {
-    background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg-surface) 82%, transparent) 42%, var(--bg-surface) 78%);
+    background: transparent;
   }
 }
 
@@ -1326,9 +1322,7 @@
 .wb-room-head-wrap .wb-room-head {
   min-height: 54px;
   border-bottom: 0;
-  background: color-mix(in srgb, var(--bg-canvas) 84%, transparent);
-  backdrop-filter: blur(20px) saturate(1.4);
-  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  background: var(--bg-canvas);
 }
 
 
@@ -1560,7 +1554,7 @@
 
 /* Sculptural Cursor × Tahoe Composer */
 .wb-room-dock {
-  background: linear-gradient(to bottom, transparent 0%, color-mix(in srgb, var(--bg-canvas) 82%, transparent) 38%, var(--bg-canvas) 76%);
+  background: transparent;
 }
 
 

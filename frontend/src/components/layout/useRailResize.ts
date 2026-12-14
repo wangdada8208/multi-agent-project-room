@@ -2,7 +2,7 @@ import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerE
 
 const min = 184;
 const max = 360;
-const defaultWidth = 256;
+const defaultWidth = 272;
 const storageKey = "parlor-rail-w";
 
 function clamp(width: number) {

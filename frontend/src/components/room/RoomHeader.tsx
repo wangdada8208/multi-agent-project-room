@@ -7,7 +7,6 @@ import {
 } from "../../lib/domain/roomQuiet";
 import { PaperIcon } from "../ui/PaperIcon";
 import { Link } from "react-router-dom";
-import { Glass } from "glisse";
 import "../ui/glisseCompat";
 import { AvatarStack } from "../ui/AvatarStack";
 import { Button } from "../ui/Button";
@@ -61,7 +60,7 @@ export function RoomHeader({ name, encryption, checklist, avatars, pending, insp
     onQuietUntilChange?.(until);
   }
   return <header className="wb-room-head">
-    <Glass variant="regular" data-glass-scope="chrome" className="wb-room-head__glass">
+    <div className="wb-room-head__glass">
       <div className="wb-room-head__content">
         <Link className="wb-room-back wb-mobile" to="/home" aria-label="返回房间"><PaperIcon name="back" size={19} /></Link>
         <div className="wb-room-head__title">
@@ -114,11 +113,13 @@ export function RoomHeader({ name, encryption, checklist, avatars, pending, insp
             </div>
           )}
           <div className="wb-room-more">
-            <IconButton label="更多房间操作" pressed={inspector} onClick={onInspector}><PaperIcon name="more" /></IconButton>
+            <Button className="wb-room-info" variant="secondary" size="sm" aria-label="更多房间操作" aria-pressed={inspector} onClick={onInspector}>
+              <PaperIcon name="panel" size={15} /><span className="wb-room-info__label">房间操作</span>
+            </Button>
             {pending > 0 && <span className="wb-room-more__dot" role="img" aria-label={`${pending} 个待审批`} />}
           </div>
         </div>
       </div>
-    </Glass>
+    </div>
   </header>;
 }

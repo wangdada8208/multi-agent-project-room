@@ -313,15 +313,13 @@
   left: 0;
   height: 64px;
   pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--code-bg) 0%, transparent) 0%,
-    color-mix(in srgb, var(--code-bg) 72%, transparent) 48%,
-    var(--code-bg) 100%
-  );
+  background: none;
+  box-shadow: inset 0 -1px 0 var(--code-border);
 }
 
 .wb-code__body--collapsed pre {
+  -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 56px), transparent);
+  mask-image: linear-gradient(to bottom, black calc(100% - 56px), transparent);
   max-height: 196px;
   overflow-y: hidden;
 }

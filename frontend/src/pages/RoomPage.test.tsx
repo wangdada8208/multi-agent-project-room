@@ -585,7 +585,7 @@ describe("room security and state integration", () => {
   });
 
 
-  it("advances the mobile action queue after unlock and after one approval is completed", async () => {
+  it("renders exactly one inline decision strip per pending request and keeps decisions out of the mobile deck", async () => {
     setViewportWidth(390);
     redemptionRows = [
       pendingRedemption(),
@@ -607,16 +607,13 @@ describe("room security and state integration", () => {
     await unlock();
     await advance();
 
-    const deck = container.querySelector(".wb-mobile-command-deck");
-    expect(deck?.textContent).toContain("拍板审批");
-    expect(deck?.textContent).toContain("林溪 想加入房间");
-    expect(deck?.textContent).toContain("还有 1 件");
-    expect(deck?.textContent).toContain("成员页");
-    expect(deck?.textContent).toContain("下一条");
-    expect(deck?.textContent).not.toContain("解锁房间");
+    const cards = () => [...container.querySelectorAll<HTMLElement>(".wb-decision-card")];
+    expect(cards().filter((card) => card.textContent?.includes("林溪"))).toHaveLength(1);
+    expect(cards().filter((card) => card.textContent?.includes("阿澈"))).toHaveLength(1);
+    expect(container.querySelector(".wb-permission-dock")).toBeNull();
+    expect(container.querySelector(".wb-mobile-command-deck")?.textContent ?? "").not.toContain("拍板审批");
 
-    const approve = [...container.querySelectorAll<HTMLButtonElement>(".wb-decision-card")]
-      .find((card) => card.textContent?.includes("林溪"))
+    const approve = cards().find((card) => card.textContent?.includes("林溪"))
       ?.querySelector<HTMLButtonElement>(".wb-decision-card__actions button:last-child");
     expect(approve?.textContent).toBe("同意");
     await act(async () => approve?.click());
@@ -624,13 +621,11 @@ describe("room security and state integration", () => {
     await advance();
 
     expect(calls("/api/v1/rooms/room/redemptions/redemption-1/approve")).toHaveLength(1);
-    const advanced = container.querySelector(".wb-mobile-command-deck");
-    expect(advanced?.textContent).toContain("阿澈 想加入房间");
-    expect(advanced?.querySelector(".wb-mobile-command-deck__next")).toBeNull();
-    expect(advanced?.textContent).not.toContain("林溪 想加入房间");
+    expect(cards().filter((card) => card.textContent?.includes("林溪"))).toHaveLength(0);
+    expect(cards().filter((card) => card.textContent?.includes("阿澈"))).toHaveLength(1);
   });
 
-  it("keeps the remaining mobile queue visible beside the directly reachable composer", async () => {
+  it("keeps the composer directly reachable beside a pending inline decision on mobile", async () => {
     setViewportWidth(390);
     redemptionRows = [pendingRedemption()];
     sdk.group.mockResolvedValue({
@@ -640,31 +635,23 @@ describe("room security and state integration", () => {
     await unlock();
     await advance();
 
-    const deck = container.querySelector(".wb-mobile-command-deck");
-    expect(deck?.textContent).toContain("拍板审批");
+    expect(container.querySelectorAll(".wb-decision-card")).toHaveLength(1);
     const composer = container.querySelector<HTMLTextAreaElement>('textarea[aria-label="输入消息"]');
     expect(composer).not.toBeNull();
     expect(composer?.closest("[hidden]")).toBeNull();
     await act(async () => composer?.focus());
     expect(document.activeElement).toBe(composer);
-    const remainingDeck = container.querySelector(".wb-mobile-command-deck");
-    expect(remainingDeck?.textContent).toContain("拍板审批");
-    expect(remainingDeck?.textContent).toContain("林溪 想加入房间");
-    expect(remainingDeck?.textContent).not.toContain("回复消息");
+    expect(container.querySelectorAll(".wb-decision-card")).toHaveLength(1);
   });
 
   it("cancels a pending decision focus callback when the room unmounts", async () => {
-    setViewportWidth(390);
     roomTransport = "hub";
     redemptionRows = [pendingRedemption()];
-    await renderRoom();
-    await advance();
-    await advance();
-
-    const press = container.querySelector<HTMLButtonElement>(".wb-mobile-command-deck__button");
-    expect(press?.textContent).toContain("拍板审批");
     const focusSpy = vi.spyOn(HTMLElement.prototype, "focus");
-    await act(async () => press?.click());
+    await renderRoom("/rooms/room?focus=approval&redemption=redemption-1");
+    await advance();
+    await advance();
+    expect(container.querySelectorAll(".wb-decision-card")).toHaveLength(1);
     act(() => root.render(null));
     focusSpy.mockClear();
 

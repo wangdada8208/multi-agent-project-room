@@ -3,7 +3,7 @@ import { AppShell } from "../layout/AppShell";
 import "./RoomShell.css";
 import "./RoomPaper.css";
 
-export function RoomShell({ roomId, pendingCount, shellReady, header, checklist, search, messages, status, composer, decisionDock, inspector, mobileDeck, searchOpen, atmosphere }: {
+export function RoomShell({ roomId, pendingCount, shellReady, header, checklist, search, messages, status, composer, inspector, mobileDeck, searchOpen }: {
   roomId: string;
   pendingCount: number;
   /** 房间可用（可发送）后为 true：外壳房间列表延后到此之后的首次操作再请求。 */
@@ -14,11 +14,9 @@ export function RoomShell({ roomId, pendingCount, shellReady, header, checklist,
   messages: ReactNode;
   status?: ReactNode;
   composer?: ReactNode;
-  decisionDock?: ReactNode;
   inspector?: ReactNode;
   mobileDeck?: ReactNode;
   searchOpen?: boolean;
-  atmosphere?: ReactNode;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const chatRef = useRef<HTMLElement>(null);
@@ -62,7 +60,6 @@ export function RoomShell({ roomId, pendingCount, shellReady, header, checklist,
 
   return <AppShell roomId={roomId} pending={pendingCount} summaryReady={shellReady ?? false}>
     <div className="wb-room wb-paper-room" data-glisse-backdrop="">
-      {atmosphere}
       <div className="wb-room-body">
         <section ref={chatRef} className={`wb-chat${searchOpen ? " wb-chat--searching" : ""}`} aria-label="对话">
           {header}
@@ -71,7 +68,6 @@ export function RoomShell({ roomId, pendingCount, shellReady, header, checklist,
           <div ref={dockRef} className="wb-room-dock">
             {status}
             {mobileDeck}
-            {decisionDock}
             {composer}
           </div>
         </section>

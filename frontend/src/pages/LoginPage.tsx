@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Eye, EyeOff, Link2, Lock } from "lucide-react";
-import { ParlorMark } from "../components/BrandMark";
+import { ParlorBadge } from "../components/BrandMark";
 import {
   fetchAuthProviders,
   login,
@@ -731,7 +731,7 @@ export function LoginPage() {
       <header className="wb-auth__top">
         <Link to="/" className="wb-auth__brand">
           <span className="wb-auth__mark" aria-hidden="true">
-            <ParlorMark size={18} strokeWidth={1.85} />
+            <ParlorBadge size={24} />
           </span>
           <span className="wb-auth__wordmark">Parlor</span>
         </Link>

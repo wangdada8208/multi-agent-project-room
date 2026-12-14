@@ -30,12 +30,12 @@ function mount(element: React.ReactElement): Root {
   return root;
 }
 
-function ellipses(): SVGElement[] {
-  return Array.from(host?.querySelectorAll<SVGElement>("ellipse") ?? []);
+function layer(): HTMLElement | null {
+  return host?.querySelector<HTMLElement>(".pd-atmo") ?? null;
 }
 
-function cxList(): string[] {
-  return ellipses().map((el) => el.style.getPropertyValue("cx") || (el.style as unknown as { cx?: string }).cx || "");
+function phase(): string | null {
+  return layer()?.getAttribute("data-atmo-phase") ?? null;
 }
 
 describe("AtmosphereWallpaper", () => {
@@ -50,60 +50,59 @@ describe("AtmosphereWallpaper", () => {
     document.body.innerHTML = "";
   });
 
-  it("renders four blobs on an aria-hidden, pointer-transparent layer", () => {
+  it("renders one flat aria-hidden layer with no gradient, blob or grain", () => {
     mount(<AtmosphereWallpaper seed="room-1" />);
-    const layer = host?.querySelector(".pd-atmo");
-    expect(layer?.getAttribute("aria-hidden")).toBe("true");
-    expect(ellipses()).toHaveLength(4);
-    expect(host?.querySelector("g")?.getAttribute("filter")).toContain("pd-atmo-soften-");
+    expect(layer()?.getAttribute("aria-hidden")).toBe("true");
+    expect(host?.querySelectorAll("svg, ellipse, rect, g")).toHaveLength(0);
+    expect(layer()?.children).toHaveLength(0);
   });
 
-  it("renders only grain while dormant", () => {
+  it("drops the phase while dormant", () => {
     mount(<AtmosphereWallpaper dormant seed="room-1" />);
-    expect(ellipses()).toHaveLength(0);
-    expect(host?.querySelector("rect.pd-atmo__grain")).not.toBeNull();
+    expect(phase()).toBeNull();
   });
 
-  it("advances at least one blob when pulse changes", () => {
+  it("advances the phase when pulse changes", () => {
     const instance = mount(<AtmosphereWallpaper seed="room-1" pulse="m1" />);
-    const before = cxList();
+    const before = phase();
     act(() => instance.render(<AtmosphereWallpaper seed="room-1" pulse="m2" />));
-    const after = cxList();
-    expect(after.some((value, index) => value !== before[index])).toBe(true);
+    expect(phase()).not.toBe(before);
   });
 
-  it("keeps the component source free of hex literals", async () => {
+  it("keeps the component and its stylesheet free of colour literals and gradients", async () => {
     const nodeFsSpecifier = ["node", "fs"].join(":");
     const fs = await import(nodeFsSpecifier);
-    const source: unknown = fs.readFileSync("src/components/ui/AtmosphereWallpaper.tsx", "utf8");
-    if (typeof source !== "string") throw new Error("could not read AtmosphereWallpaper.tsx");
-    expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}\b/u);
+    for (const file of ["src/components/ui/AtmosphereWallpaper.tsx", "src/components/ui/AtmosphereWallpaper.css"]) {
+      const source: unknown = fs.readFileSync(file, "utf8");
+      if (typeof source !== "string") throw new Error(`could not read ${file}`);
+      expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}\b/u);
+      expect(source).not.toMatch(/gradient\(/u);
+    }
   });
 
   it("does not drift in auth mode but drifts every 24s on stage", async () => {
     vi.useFakeTimers();
     const auth = mount(<AtmosphereWallpaper mode="auth" seed="room-1" />);
-    const authBefore = cxList();
+    const authBefore = phase();
     await act(async () => { await vi.advanceTimersByTimeAsync(24_000); });
-    expect(cxList()).toEqual(authBefore);
+    expect(phase()).toBe(authBefore);
     act(() => auth.unmount());
     const stageHost = document.createElement("div");
-    stageHost.className = "stage-host";
     document.body.appendChild(stageHost);
     host = stageHost as HTMLDivElement;
     root = createRoot(stageHost);
     act(() => root?.render(<AtmosphereWallpaper mode="stage" seed="room-1" />));
-    const stageBefore = cxList();
+    const stageBefore = phase();
     await act(async () => { await vi.advanceTimersByTimeAsync(24_000); });
-    expect(cxList()).not.toEqual(stageBefore);
+    expect(phase()).not.toBe(stageBefore);
   });
 
   it("registers no drift timer under reduced motion", async () => {
     stubMotion(true);
     vi.useFakeTimers();
     mount(<AtmosphereWallpaper mode="stage" seed="room-1" />);
-    const before = cxList();
+    const before = phase();
     await act(async () => { await vi.advanceTimersByTimeAsync(24_000); });
-    expect(cxList()).toEqual(before);
+    expect(phase()).toBe(before);
   });
 });
