@@ -6,11 +6,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy import func, select, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.permissions.service import require_role
+from app.permissions.service import ensure_room_role, get_room_access, require_role
 from app.chat import service as chat_service
 from app.core.database import get_db
 from app.core.pagination import canonical_integer_query_value
 from app.core.security import get_current_user
+from app.core.text import has_visible_text
 from app.chat.models import Message
 from app.models.user import User
 
@@ -26,7 +27,7 @@ _SEARCH_ALLOWED_JOINERS = frozenset({"\u200c", "\u200d"})
 def _search_query_is_clean(q: str) -> bool:
     if not q.strip():
         return False
-    return all(
+    return has_visible_text(q) and all(
         ch in _SEARCH_ALLOWED_JOINERS or unicodedata.category(ch) not in _SEARCH_FORBIDDEN_CATEGORIES
         for ch in q
     )
@@ -47,17 +48,22 @@ async def search_messages(
     current_user: User = Depends(get_current_user),
 ) -> dict:
     """Full-text search messages in a room."""
+    if len(request.query_params.getlist("q")) != 1:
+        raise HTTPException(status_code=422, detail="Invalid search query")
     if not (
         _query_integer_is_canonical(request, "limit", limit)
         and _query_integer_is_canonical(request, "offset", offset)
     ):
         raise HTTPException(status_code=422, detail="Invalid pagination")
-    room = await chat_service.resolve_room(db, room_id)
+    room, permission = await get_room_access(room_id, current_user, db)
     if room is None:
-        await require_role(room_id, current_user, db, min_role="viewer")
-        raise HTTPException(status_code=404, detail="Room not found")
-
-    await require_role(room.id, current_user, db, min_role="viewer")
+        room = await chat_service.resolve_room(db, room_id)
+        if room is None:
+            await require_role(room_id, current_user, db, min_role="viewer")
+            raise HTTPException(status_code=404, detail="Room not found")
+        await require_role(room.id, current_user, db, min_role="viewer")
+    else:
+        ensure_room_role(room, permission, min_role="viewer")
 
     if room.transport == "xmtp":
         return {

@@ -57,7 +57,7 @@ class GitService:
 
     def _git_output(self, *args: str) -> _GitOutput:
         """Run one fixed-argv Git query with byte and process-lifetime bounds."""
-        env = os.environ.copy()
+        env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
         env.update({
             "GIT_PAGER": "cat",
             "PAGER": "cat",

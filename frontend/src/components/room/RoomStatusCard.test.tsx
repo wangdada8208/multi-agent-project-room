@@ -107,6 +107,14 @@ describe("RoomStatusCard encryption states", () => {
     expect(onInvite).toHaveBeenCalledTimes(1);
   });
 
+  it("uses a restrained lock mark rather than a furniture illustration in an empty ready room", () => {
+    renderCard({ view: { kind: "ready" }, starters: [] });
+
+    expect(host.querySelector(".wb-welcome__scene")).toBeNull();
+    expect(host.querySelector('.wb-welcome__mark[aria-hidden="true"]')).not.toBeNull();
+    expect(host.querySelector(".wb-welcome__mark svg")).not.toBeNull();
+  });
+
   it("prefills each suggestion when an assistant is available", async () => {
     const onStarter = vi.fn();
     renderCard({

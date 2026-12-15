@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from sqlalchemy import select, func
+from sqlalchemy import select, func, or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -35,6 +35,16 @@ async def _lock_room_for_owner_transition(db: AsyncSession, room_id: str) -> Non
     if db.get_bind().dialect.name == "postgresql":
         stmt = stmt.with_for_update()
     await db.execute(stmt)
+
+
+def _owner_count_for_transition(room_id: str, target_user_id: str):
+    # Count the target row even if that account is already inactive, so an
+    # active owner can still remove an inactive co-owner.
+    return select(func.count(RoomPermission.id)).join(User, User.id == RoomPermission.user_id).where(
+        RoomPermission.room_id == room_id,
+        RoomPermission.role == "owner",
+        or_(User.is_active.is_(True), RoomPermission.user_id == target_user_id),
+    )
 
 
 class InviteRequest(BaseModel):
@@ -252,9 +262,7 @@ async def update_role(
         raise HTTPException(status_code=404, detail="没有在这个房间找到该成员")
 
     if perm.role == "owner" and payload.role != "owner":
-        owners_stmt = select(func.count(RoomPermission.id)).where(
-            RoomPermission.room_id == room_id, RoomPermission.role == "owner"
-        )
+        owners_stmt = _owner_count_for_transition(room_id, perm.user_id)
         owner_count = (await db.execute(owners_stmt)).scalar() or 0
         if owner_count <= 1:
             raise HTTPException(status_code=400, detail="至少需要保留一名房主")
@@ -298,9 +306,7 @@ async def remove_member(
     ).order_by(AgentSeat.created_at, AgentSeat.id))).scalars().all()
 
     if perm.role == "owner":
-        owners_stmt = select(func.count(RoomPermission.id)).where(
-            RoomPermission.room_id == room_id, RoomPermission.role == "owner"
-        )
+        owners_stmt = _owner_count_for_transition(room_id, perm.user_id)
         owner_count = (await db.execute(owners_stmt)).scalar() or 0
         if owner_count <= 1:
             raise HTTPException(status_code=400, detail="至少需要保留一名房主")

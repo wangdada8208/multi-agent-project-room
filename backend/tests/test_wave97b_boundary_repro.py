@@ -130,7 +130,8 @@ async def test_room_search_uses_one_search_statement_for_count_and_page(client, 
     assert response.status_code == 200, response.text
     assert response.json()["total"] == 2
     assert len(response.json()["results"]) == 2
-    assert len(statements) == 4
+    assert len(statements) == 3
+    assert sum("FROM messages" in statement for statement in statements) == 1
 
 
 @pytest.mark.asyncio

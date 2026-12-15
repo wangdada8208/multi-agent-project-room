@@ -569,6 +569,8 @@ async def change_password(
         raise HTTPException(status_code=400, detail="只有用户登录会话才能修改密码")
     reservation = await check_rate_limit(request, "password_change", identifier=current_user.id)
     current_user = await _lock_user_credential_row(db, current_user)
+    if not current_user.is_active:
+        raise HTTPException(status_code=401, detail="Inactive account")
     if not current_user.password_hash or not verify_password(payload.current_password, current_user.password_hash):
         raise HTTPException(status_code=401, detail="当前密码不正确")
     if not revoke_other_sessions(current_user.id, str(sid)):

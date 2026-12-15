@@ -4,13 +4,14 @@ from __future__ import annotations
 import asyncio
 import logging
 import re
+import unicodedata
 import uuid
 from datetime import datetime, timedelta, timezone
 from functools import wraps
 
 from fastapi import HTTPException
 
-from app.core.text import metadata_text_is_clean
+from app.core.text import has_visually_blank_chars, is_invisible_unicode_modifier, metadata_text_is_clean
 
 logger = logging.getLogger("app.a2a.server")
 
@@ -29,6 +30,12 @@ MAX_DIALOGUE_CONTENT_CHARS = 8192
 MAX_DIALOGUE_SENDER_CHARS = 128
 _DIALOGUE_ROOM_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$")
 
+def _validate_dialogue_room_id(room_id: str) -> str:
+    if not _DIALOGUE_ROOM_ID_RE.fullmatch(room_id):
+        raise HTTPException(status_code=400, detail="room_id has an unsafe storage shape")
+    return room_id
+
+
 DIALOGUES: dict[str, dict] = {}
 RUNNING_LOOPS: set[str] = set()
 _CLEANUP_TASKS: set[asyncio.Task] = set()
@@ -46,28 +53,37 @@ def _session():
 async def _require_dialogue_room_role(db, room_id: str, user_id: str, *, allow_viewer: bool = False):
     """Require an existing room and an explicit permission record for the user."""
     from sqlalchemy import select
+    from sqlalchemy.orm import joinedload
     from app.models.room import Room
     from app.models.room_permission import RoomPermission
 
-    # Authorize before touching the room row. Permission rows are FK-backed in
+    # "Authorize before touching the room row" remains the trust order here:
+    # SQLAlchemy fetches the room only as a joined column of the permission
+    # probe, so a missing permission still performs no room lookup at all.
+    # Permission rows are FK-backed in
     # production, so a missing permission yields the same 403 whether the room
     # exists or not; it never becomes an existence oracle.
     result = await db.execute(select(RoomPermission).where(
         RoomPermission.room_id == room_id,
         RoomPermission.user_id == user_id,
-    ))
+    ).options(
+        joinedload(RoomPermission.room),
+    ).execution_options(populate_existing=True))
     permission = result.scalar_one_or_none()
     allowed_roles = {"owner", "member", "viewer"} if allow_viewer else {"owner", "member"}
     if permission is None or permission.role not in allowed_roles:
         message = "Insufficient permission to read dialogue" if allow_viewer else "Requires member or owner role"
         raise HTTPException(status_code=403, detail=message)
 
+    # The joined load has already populated this identity-map row, so the
+    # compatibility db.get below normally costs no additional SELECT.
     room = await db.get(Room, room_id)
     if room is None:
         raise HTTPException(status_code=404, detail="Room not found")
     if not room.is_active or room.transport != "hub":
         raise HTTPException(status_code=403, detail="Dialogues require an active hub room")
     return room, permission
+
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
@@ -114,6 +130,26 @@ def _require_dialogue_capacity() -> None:
         raise HTTPException(status_code=429, detail="Too many dialogues; retry after retention cleanup")
 
 
+_MACHINE_IDENTITY_FIELDS = frozenset({
+    "room_id",
+    "initiator_agent",
+    "participant",
+    "dialogue_id",
+    "sender_id",
+    "sender_name",
+    "target_agent",
+})
+
+
+def _reject_invisible_machine_text(clean: str, field: str) -> None:
+    if any(
+        unicodedata.category(ch) in {"Cc", "Cf", "Cs", "Zl", "Zp"}
+        or is_invisible_unicode_modifier(ch)
+        for ch in clean
+    ) or has_visually_blank_chars(clean):
+        raise HTTPException(status_code=400, detail=f"{field} contains forbidden control characters")
+
+
 def _bounded_text(
     value,
     max_chars: int,
@@ -133,13 +169,9 @@ def _bounded_text(
         raise HTTPException(status_code=400, detail=f"{field} is too long")
     if not metadata_text_is_clean(clean, allow_newline=multiline):
         raise HTTPException(status_code=400, detail=f"{field} contains forbidden control characters")
+    if field in _MACHINE_IDENTITY_FIELDS:
+        _reject_invisible_machine_text(clean, field)
     return clean
-
-
-def _validate_dialogue_room_id(room_id: str) -> str:
-    if not _DIALOGUE_ROOM_ID_RE.fullmatch(room_id):
-        raise HTTPException(status_code=400, detail="room_id has an unsafe storage shape")
-    return room_id
 
 
 def _bounded_int(value, default: int, minimum: int, maximum: int, field: str) -> int:
