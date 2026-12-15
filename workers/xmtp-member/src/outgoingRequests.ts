@@ -91,24 +91,27 @@ export class OutgoingRequests {
   }
 
   async load(): Promise<void> {
-    const text = await readStateFileNoFollow(this.file, "Outgoing request registry");
-    if (text === null) return;
-    let raw: any;
-    try {
-      raw = JSON.parse(text);
-    } catch {
-      throw new Error("Outgoing request registry is corrupt; refusing to load");
-    }
-    if (!Array.isArray(raw)) throw new Error("Outgoing request registry is corrupt; refusing to load");
-    const items = raw.flatMap((i) => {
-      const n = normalize(i);
-      return n ? [n] : [];
+    return this.enqueue(async () => {
+      const text = await readStateFileNoFollow(this.file, "Outgoing request registry");
+      if (text === null) return;
+      let raw: any;
+      try {
+        raw = JSON.parse(text);
+      } catch {
+        throw new Error("Outgoing request registry is corrupt; refusing to load");
+      }
+      if (!Array.isArray(raw)) throw new Error("Outgoing request registry is corrupt; refusing to load");
+      const items = raw.flatMap((i) => {
+        const n = normalize(i);
+        return n ? [n] : [];
+      });
+      if (items.length !== raw.length) throw new Error("Outgoing request registry is corrupt; refusing to load");
+      if (items.length > MAX_ENTRIES) throw new Error("Outgoing request registry is corrupt; refusing to load");
+      if (new Set(items.map((item) => item.request_id)).size !== items.length) {
+        throw new Error("Outgoing request registry is corrupt; refusing to load");
+      }
+      this.items = items;
     });
-    if (items.length !== raw.length) throw new Error("Outgoing request registry is corrupt; refusing to load");
-    if (new Set(items.map((item) => item.request_id)).size !== items.length) {
-      throw new Error("Outgoing request registry is corrupt; refusing to load");
-    }
-    this.items = items;
   }
 
   get(requestId: string): OutgoingRequestRecord | null {
