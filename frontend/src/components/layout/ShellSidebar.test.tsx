@@ -85,7 +85,7 @@ describe("ShellSidebar", () => {
     expect(row?.getAttribute("href")).toBe("/rooms/room-1");
     expect(row?.querySelector("strong")?.textContent).toBe(room.name);
     expect(row?.querySelector(".app-rail__avatar")?.textContent).toBe("产");
-    expect(row?.querySelector(".app-rail__status-pill")?.textContent).toBe("空闲待命");
+    expect(row?.querySelector(".app-rail__status-pill")?.textContent).toBe("空闲");
     expect(host.querySelector(".app-rail__me")?.textContent).toContain("账户");
   });
 
@@ -102,7 +102,7 @@ describe("ShellSidebar", () => {
     expect(host.querySelector("svg.lucide-pin")).not.toBeNull();
     expect(pill?.getAttribute("title")).toBe("已置顶");
     expect(pill?.getAttribute("data-tone")).toBe("pinned");
-    expect(pill?.textContent).toContain("空闲待命");
+    expect(pill?.textContent).toContain("空闲");
     expect(pill?.textContent).toContain("99+");
   });
 

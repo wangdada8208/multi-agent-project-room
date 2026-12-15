@@ -131,14 +131,20 @@ async def _room_permission(db: AsyncSession, room_id: str, user_id: str) -> Room
 
 
 async def _check_owner_member_role_under_room_lock(db: AsyncSession, room_id: str, user_id: str) -> None:
-    room = await db.get(Room, room_id, populate_existing=True)
-    permission = await _room_permission(db, room_id, user_id)
-    if (
-        room is None
-        or not room.is_active
-        or permission is None
-        or permission.role not in ("owner", "member")
-    ):
+    statement = (
+        select(RoomPermission)
+        .join(Room, Room.id == RoomPermission.room_id)
+        .where(
+            RoomPermission.room_id == room_id,
+            RoomPermission.user_id == user_id,
+            Room.is_active.is_(True),
+        )
+        .execution_options(populate_existing=True)
+    )
+    if db.get_bind().dialect.name == "postgresql":
+        statement = statement.with_for_update(of=RoomPermission)
+    permission = (await db.execute(statement)).scalar_one_or_none()
+    if permission is None or permission.role not in ("owner", "member"):
         raise HTTPException(403, "Requires owner or member role")
 
 

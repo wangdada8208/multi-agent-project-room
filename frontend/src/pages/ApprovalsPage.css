@@ -9,7 +9,7 @@
   padding: 40px max(32px, calc((100% - 760px) / 2)) 64px;
 }
 
-.approvals-page > :not(.pd-atmo):not(.approvals-batch) {
+.approvals-page > :not(.pd-atmo):not(.approvals-batch):not(.approvals-notice) {
   position: relative;
   z-index: 1;
 }
@@ -338,14 +338,6 @@
   outline: none;
 }
 
-.approval-item--keyboard-active {
-  box-shadow: var(--elev-raised), inset 0 0 0 1.5px var(--attn);
-}
-
-.approval-item--keyboard-active:focus {
-  box-shadow: var(--focus-ring), var(--elev-raised), inset 0 0 0 1.5px var(--attn);
-}
-
 .approval-item--leaving {
   opacity: 0;
   transform: translateY(-4px);
@@ -443,16 +435,6 @@
 
 .approval-item__kind {
   flex: none;
-}
-
-.approval-item__kbd-focus {
-  flex: none;
-  padding: 2px 7px;
-  border-radius: var(--r-full);
-  color: var(--attn);
-  background: var(--attn-bg);
-  font-size: var(--fs-caption);
-  line-height: 16px;
 }
 
 .approval-item__copy > small {
@@ -795,18 +777,6 @@
   text-align: center;
 }
 
-.approvals-empty__icon {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  margin-bottom: var(--s-4);
-  border-radius: var(--r-full);
-  color: var(--text-2);
-  background: var(--bg-subtle);
-  box-shadow: var(--ring-hair);
-}
-
 .approvals-empty h2,
 .approvals-error-state h2 {
   font-size: 18px;
@@ -814,7 +784,6 @@
   letter-spacing: var(--tracking-tight);
 }
 
-.approvals-empty p,
 .approvals-error-state p {
   max-width: 360px;
   margin-top: 6px;
@@ -840,14 +809,27 @@
 }
 
 .approvals-notice {
-  width: fit-content;
-  margin: 0 0 var(--s-4);
+  position: fixed;
+  z-index: 2;
+  inset-inline: var(--pd-rail-w, var(--rail-w)) 0;
+  bottom: calc(16px + var(--safe-bottom));
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 0 auto;
   padding: 8px var(--s-3);
   border-radius: var(--r-full);
-  color: var(--jade);
-  background: color-mix(in srgb, var(--jade) 10%, transparent);
-  box-shadow: inset 0 0 0 0.5px var(--jade-border);
+  color: var(--text-1);
+  background: var(--bg-subtle);
+  box-shadow: var(--sh-card);
   font-size: var(--fs-sm);
+  pointer-events: none;
+}
+
+.approvals-notice:empty {
+  padding: 0;
+}
+
+.approvals-notice:not(:empty) {
   animation: approvals-notice-in var(--dur-2) var(--ease-standard);
 }
 
@@ -916,7 +898,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .approvals-skeleton,
-  .approvals-notice,
+  .approvals-notice:not(:empty),
   .approval-undo__timer,
   .approval-spin {
     animation: none;
@@ -967,7 +949,7 @@
 @media (max-width: 767px) {
   .approvals-page {
     min-width: 0;
-    padding: calc(18px + var(--safe-top)) 12px 40px;
+    padding: calc(var(--mobile-bar-h) + var(--safe-top) + 6px) 12px 40px;
   }
 
   .approvals-head {
@@ -991,9 +973,13 @@
     padding: 0;
   }
 
-  .approvals-kbd-hints,
-  .approval-item__kbd-focus {
+  .approvals-kbd-hints {
     display: none;
+  }
+
+  .approvals-notice {
+    inset-inline: 0;
+    bottom: var(--mobile-nav-clearance);
   }
 
   .approvals-filter-row {
@@ -1005,6 +991,10 @@
   .approvals-filter-row .lg-segmented {
     width: fit-content;
     max-width: 100%;
+    min-height: 44px;
+  }
+
+  .approvals-filter-row .lg-tab {
     min-height: 44px;
   }
 
@@ -1021,15 +1011,16 @@
     top: 6px;
   }
 
-  .approvals-batch__actions,
+  .approvals-batch__actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+
   .approvals-undo-batch__actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
-  }
-
-  .approvals-batch__actions .ui-button:first-child {
-    grid-column: 1 / -1;
   }
 
   .approvals-batch__actions .ui-button,
@@ -1045,9 +1036,7 @@
   }
 
   .approvals-room__meta {
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 2px;
+    align-items: center;
   }
 
   .approvals-room__select.ui-button {
@@ -1091,8 +1080,7 @@
   }
 
   .approval-item__actions-label {
-    grid-column: 1 / -1;
-    text-align: left;
+    display: none;
   }
 
   .approval-item__actions .ui-button {
@@ -1180,13 +1168,7 @@
 
 @media (hover: hover) {
   .approval-item:hover {
-    background: linear-gradient(var(--bg-hover), var(--bg-hover)), var(--bg-surface);
-  }
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .approval-item:hover {
-    transform: translateY(-1px);
+    background: var(--bg-raised);
   }
 }
 
@@ -1218,17 +1200,20 @@
   }
 }
 
-/* ---- Wave 162C 方案 C：暖白审批列表 ----
-   标题加粗；选中卡用浅琥珀描边代替深色粗框；拒绝 / 同意统一成胶囊按钮；速览提示与链接同字号。 */
 .approval-item { border-radius: var(--r-xl); box-shadow: inset 0 0 0 1px var(--border-1), var(--sh-card); }
-.approval-item--keyboard-active { box-shadow: inset 0 0 0 1px var(--attn-border), 0 0 0 3px var(--attn-bg), var(--sh-card); }
-.approval-item--keyboard-active:focus { box-shadow: inset 0 0 0 1px var(--attn-border), var(--focus-ring), var(--sh-card); }
+.approval-item:is(.approval-item--keyboard-active, :focus-visible) {
+  background: var(--bg-subtle);
+  box-shadow: inset 2px 0 var(--text-2);
+}
 .approval-item__peek-hint {
   display: inline-flex;
   align-items: center;
   min-height: 40px;
   color: var(--text-3);
   font-size: var(--fs-caption);
+}
+@media (hover: none) and (pointer: coarse) {
+  .approval-item__peek-hint { display: none; }
 }
 .approvals-page .approval-item .ui-button { border-radius: var(--r-full); }
 .approvals-page .approval-item .ui-glisse-button.ui-button--ghost.approval-item__reject {

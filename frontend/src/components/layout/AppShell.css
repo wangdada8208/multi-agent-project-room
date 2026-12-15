@@ -26,7 +26,7 @@
 @media (max-width: 1023px) {
   .pd-kbd-hint__close { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
 }
-:is(.app-shell, .pd-shell-drawer) :focus-visible:not(.lg-input input):not(.lg-button):not(.lg-tab):not(.lg-switch):not(.wb-composer__input):not(.input) { outline: none; box-shadow: var(--focus-ring); }
+:is(.app-shell, .pd-shell-drawer) :focus-visible:not(.lg-input input):not(.lg-button):not(.lg-tab):not(.lg-switch):not(.wb-composer__input):not(.input):not(.approval-item):not(.wb-room-card-shell--keyboard-active .wb-room-card__row) { outline: none; box-shadow: var(--focus-ring); }
 .app-shell__main {
   position: relative;
   flex: 1;
