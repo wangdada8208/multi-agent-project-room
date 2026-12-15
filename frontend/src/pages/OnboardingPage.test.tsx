@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
+import fc from "fast-check";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { OnboardingView, type OnboardingProgress } from "./OnboardingPage";
+import { PROPERTY_RUNS, propertySeed, unicodeText } from "../__properties__/propertyTestUtils";
+import { OnboardingView, parseInviteLinkTarget, type OnboardingProgress } from "./OnboardingPage";
 
 function progress(overrides: Partial<OnboardingProgress> = {}): OnboardingProgress {
   return {
@@ -130,6 +132,17 @@ describe("Q06 empty onboarding", () => {
     expect(input.getAttribute("aria-invalid")).toBe("true");
     expect(input.getAttribute("aria-describedby")).toBe("onboarding-invite-error");
     expect(document.activeElement).toBe(input);
+  });
+
+  it("fixed-seed arbitrary invite text never throws or leaves the room path", () => {
+    fc.assert(fc.property(unicodeText(0, 160), (raw) => {
+      const target = parseInviteLinkTarget(raw);
+      if (!target) return;
+      expect(target.startsWith("/rooms/")).toBe(true);
+      expect(target).not.toContain("//");
+      expect(target).not.toMatch(/[\u0000-\u0020]/u);
+      expect(target).not.toMatch(/^\/rooms\/(?:\.|\.\.)(?:[/?#]|$)/u);
+    }), { seed: propertySeed(99), numRuns: PROPERTY_RUNS });
   });
 });
 

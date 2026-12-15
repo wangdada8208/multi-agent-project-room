@@ -19,12 +19,18 @@ function renderHeader() {
   /></MemoryRouter>);
 }
 
-async function roomShellSource(): Promise<string> {
+async function roomCssSource(fileName: string): Promise<string> {
   const nodeFsSpecifier = ["node", "fs"].join(":");
   const fs = await import(nodeFsSpecifier);
-  const source: unknown = fs.readFileSync(new URL("./RoomShell.css", import.meta.url), "utf8");
-  if (typeof source !== "string") throw new Error("could not read RoomShell.css");
+  const processLike = (globalThis as { process?: { cwd(): string } }).process;
+  if (!processLike) throw new Error("missing node process");
+  const source: unknown = fs.readFileSync(`${processLike.cwd()}/src/components/room/${fileName}`, "utf8");
+  if (typeof source !== "string") throw new Error(`could not read ${fileName}`);
   return source;
+}
+
+function roomShellSource(): Promise<string> {
+  return roomCssSource("RoomShell.css");
 }
 
 function cssBlock(source: string, start: string): string {
@@ -75,5 +81,15 @@ describe("RoomHeader pointer ergonomics", () => {
     expect(tablet).toMatch(/\.wb-encryption__badge \{\s*min-height:\s*44px/);
     expect(tablet).toMatch(/\.wb-privacy__lock-action,\s*\.wb-privacy__tech-toggle\s*\{\s*min-height:\s*44px/);
     expect(source).toMatch(/\.wb-inspector-status-pill \{[^}]*min-height:\s*44px/);
+  });
+
+  it("keeps the compact paper-header encryption button at full pointer height without changing its visual footprint", async () => {
+    const paper = await roomCssSource("RoomPaper.css");
+
+    expect(paper).toMatch(/\.wb-paper-room \.wb-room-head__title \.wb-encryption__badge \{[^}]*min-width:\s*40px[^}]*min-height:\s*40px[^}]*margin-block:\s*-8px/);
+    const touch = cssBlock(paper, "@media (max-width: 1023px) {\n  .wb-paper-room .wb-room-head__title .wb-encryption__badge");
+    expect(touch).toMatch(/min-width:\s*44px/);
+    expect(touch).toMatch(/min-height:\s*44px/);
+    expect(touch).toMatch(/margin-block:\s*-10px/);
   });
 });

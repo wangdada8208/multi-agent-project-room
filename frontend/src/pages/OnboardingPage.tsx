@@ -42,10 +42,14 @@ export function parseInviteLinkTarget(raw: string): string | null {
   const match = pathname.match(/^\/rooms\/([^/?#]+)\/?$/);
   if (!match) return null;
   const roomId = match[1];
-  const params = new URLSearchParams(search);
-  const invite = params.get("invite")?.trim();
-  const basePath = `/rooms/${encodeURIComponent(decodeURIComponent(roomId))}`;
-  return invite ? `${basePath}?invite=${encodeURIComponent(invite)}` : basePath;
+  const invite = new URLSearchParams(search).get("invite")?.trim();
+  try {
+    if (/^\.{1,2}$/.test(decodeURIComponent(roomId))) return null;
+    const basePath = `/rooms/${encodeURIComponent(decodeURIComponent(roomId))}`;
+    return invite ? `${basePath}?invite=${encodeURIComponent(invite)}` : basePath;
+  } catch {
+    return null;
+  }
 }
 
 export interface OnboardingProgress {

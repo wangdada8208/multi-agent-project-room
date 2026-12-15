@@ -10,6 +10,7 @@ import type { SeatView } from "../../hubContracts.generated";
 import type { ApprovalCenterItem, ApprovalDecisionEntry } from "../../hooks/useApprovalCenter";
 import type { ApprovalDecisionAction } from "../../lib/domain/pendingRequests";
 import type { Room } from "../../types/chat";
+import { PROPERTY_RUNS, propertySeed } from "../../__properties__/propertyTestUtils";
 import { CommandPalette } from "./CommandPalette";
 
 const routerProbe = vi.hoisted(() => ({ navigateCalls: 0 }));
@@ -31,6 +32,7 @@ vi.mock("react-router-dom", async () => {
 const fallbackRooms: Room[] = [
   { id: "legacy-room", name: "旧入口房间", description: "只在没有缓存时兜底", created_at: "2026-11-28T00:00:00Z" },
 ];
+const searchCharacters = [..."abcdefgzxyz0123456789房间助手审批等你处理深色快捷键"];
 
 function summaryRoom(id: string, name: string, transport = "xmtp"): HomeSummaryRoom {
   return {
@@ -118,6 +120,16 @@ function homeSummary(configure: Record<string, Partial<HomeRoomSummary> & { name
 function LocationProbe() {
   const location = useLocation();
   return <output data-testid="location">{location.pathname}{location.search}</output>;
+}
+
+async function readPaletteCss(): Promise<string> {
+  const nodeFsSpecifier = ["node", "fs"].join(":");
+  const fs = await import(nodeFsSpecifier);
+  const processLike = (globalThis as { process?: { cwd(): string } }).process;
+  if (!processLike) throw new Error("missing node process");
+  const source: unknown = fs.readFileSync(`${processLike.cwd()}/src/components/layout/CommandPalette.css`, "utf8");
+  if (typeof source !== "string") throw new Error("could not read command palette css");
+  return source;
 }
 
 function setNativeValue(input: HTMLInputElement, value: string) {
@@ -312,7 +324,7 @@ describe("CommandPalette", () => {
     button.addEventListener("click", rescan);
     button.disabled = true;
     await type("ｑｊｒｙｃｓｄｎｚｓ");
-    expect(host.querySelector('[aria-selected="true"]')?.textContent).toContain("去接入页重扫电脑助手");
+    expect(host.querySelector('[aria-selected="true"]')?.textContent).toContain("重扫电脑助手");
     await act(async () => {
       input().dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, isComposing: true }));
     });
@@ -335,7 +347,68 @@ describe("CommandPalette", () => {
       expect(options.filter((option) => option.getAttribute("aria-selected") === "true"))
         .toHaveLength(options.length ? 1 : 0);
       expect(host.querySelector(".command-palette")?.textContent).not.toMatch(engineeringCopy);
-    }), { numRuns: 100 });
+    }), { seed: propertySeed(93), numRuns: 100 });
+  });
+
+  it("fixed-seed search filtering never widens as the query grows", async () => {
+    renderPalette();
+    const searchText = fc.array(fc.constantFrom(...searchCharacters), { maxLength: 12 }).map((characters) => characters.join(""));
+    await fc.assert(fc.asyncProperty(searchText, searchText, async (prefix, suffix) => {
+      await type(prefix);
+      const before = host.querySelectorAll('[role="option"]').length;
+      await type(`${prefix}${suffix}`);
+      const after = host.querySelectorAll('[role="option"]').length;
+      expect(after).toBeLessThanOrEqual(before);
+    }), { seed: propertySeed(95), numRuns: PROPERTY_RUNS });
+  });
+
+  it("fixed-seed arrow-key sequences cycle safely and empty results stay inert", async () => {
+    const step = fc.constantFrom("ArrowDown", "ArrowUp");
+    renderPalette();
+    const typeAfterReset = async (value: string) => {
+      await act(async () => {
+        setNativeValue(input(), "＃reset");
+        setNativeValue(input(), value);
+        await Promise.resolve();
+      });
+    };
+    const expectSelected = async (expectedRow: HTMLElement) => {
+      await vi.waitFor(() => {
+        expect(expectedRow.getAttribute("aria-selected")).toBe("true");
+        expect(input().getAttribute("aria-activedescendant")).toBe(expectedRow.id);
+      }, { timeout: 250, interval: 5 });
+    };
+    await fc.assert(fc.asyncProperty(
+      fc.array(step, { minLength: 1, maxLength: 8 }),
+      fc.boolean(),
+      async (steps, useEmptyResult) => {
+        onClose.mockClear();
+        await typeAfterReset(useEmptyResult ? "∅∅∅" : "");
+        const options = () => [...host.querySelectorAll<HTMLElement>('[role="option"]')];
+        if (useEmptyResult) {
+          expect(options()).toHaveLength(0);
+          for (const keyName of steps) {
+            await press(keyName);
+            expect(host.querySelector('[aria-selected="true"]')).toBeNull();
+            expect(input().getAttribute("aria-activedescendant")).toBeNull();
+          }
+          const navigationsBefore = routerProbe.navigateCalls;
+          await press("Enter");
+          expect(routerProbe.navigateCalls).toBe(navigationsBefore);
+          expect(onClose).not.toHaveBeenCalled();
+          return;
+        }
+
+        const rowCount = options().length;
+        expect(rowCount).toBeGreaterThan(1);
+        let expectedIndex = 0;
+        for (const keyName of steps) {
+          await press(keyName);
+          expectedIndex = (expectedIndex + (keyName === "ArrowDown" ? 1 : -1) + rowCount) % rowCount;
+          await expectSelected(options()[expectedIndex]);
+        }
+      },
+    ), { seed: propertySeed(96), numRuns: 40 });
   });
 
   it("keeps canonical pinyin and initials usable with arbitrary casing and syllable separators", async () => {
@@ -343,10 +416,10 @@ describe("CommandPalette", () => {
     const actions = [
       { full: ["dai", "wo", "pai", "ban"], initials: "dwpb", label: "待我拍板" },
       { full: ["qie", "huan", "dao", "shen", "se", "wai", "guan"], initials: "qhdsswg", label: "切换到深色外观" },
-      { full: ["qu", "jie", "ru", "ye", "chong", "sao", "dian", "nao", "zhu", "shou"], initials: "qjrycsdnzs", label: "去接入页重扫电脑助手" },
-      { full: ["cha", "kan", "kuai", "jie", "jian", "shuo", "ming"], initials: "ckkjjsm", label: "查看快捷键说明" },
+      { full: ["qu", "jie", "ru", "ye", "chong", "sao", "dian", "nao", "zhu", "shou"], initials: "qjrycsdnzs", label: "重扫电脑助手" },
+      { full: ["da", "kai", "kuai", "jie", "jian", "shuo", "ming"], initials: "dkkjjsm", label: "打开快捷键说明" },
       { full: ["she", "zhi"], initials: "sz", label: "打开设置" },
-      { full: ["pei", "dui"], initials: "pd", label: "打开电脑配对指引" },
+      { full: ["pei", "dui"], initials: "pd", label: "去电脑助手接入" },
     ];
     await fc.assert(fc.asyncProperty(
       fc.constantFrom(...actions),
@@ -356,9 +429,11 @@ describe("CommandPalette", () => {
       async ({ full, initials, label }, short, uppercase, separator) => {
         const query = (short ? [...initials] : full).join(separator);
         await type(uppercase ? query.toUpperCase() : query);
-        expect(host.querySelector('[aria-selected="true"]')?.textContent).toContain(label);
+        await vi.waitFor(() => {
+          expect(host.querySelector('[aria-selected="true"]')?.textContent).toContain(label);
+        }, { timeout: 250, interval: 5 });
       },
-    ), { numRuns: 60 });
+    ), { seed: propertySeed(94), numRuns: 60 });
   });
 
   it("reads cached home-summary rooms without fetching and enters a room after two keystrokes", async () => {
@@ -392,6 +467,25 @@ describe("CommandPalette", () => {
     expect(fetcher).not.toHaveBeenCalled();
     expect(host.textContent).toContain("旧入口房间");
     expect(host.textContent).not.toContain("/api/v1/rooms");
+  });
+
+  it("keeps the plain common actions visible and reaches home with one Enter", async () => {
+    renderPalette("/rooms/legacy-room");
+
+    for (const label of ["新建房间", "去首页", "去等你处理", "去助手页", "去电脑助手接入", "打开设置", "打开快捷键说明"]) {
+      expect(host.textContent).toContain(label);
+    }
+    expect(host.querySelector(".command-palette")?.textContent).not.toMatch(/\b(?:xmtp|redemption|scope|webhook|token|rpc|api)\b/iu);
+
+    await type("去首页");
+    await press("Enter");
+    expect(host.querySelector('[data-testid="location"]')?.textContent).toBe("/home");
+  });
+
+  it("keeps the palette surface opaque, bordered, and free of backdrop blur", async () => {
+    const css = await readPaletteCss();
+    expect(css).toMatch(/\.command-palette\.lg-dialog > \.lg-dialog-card\.lg-glass\s*\{[^}]*border:\s*1px solid var\(--border-2\);[^}]*background:\s*var\(--bg-surface\);[^}]*box-shadow:\s*var\(--sh-lift\);[^}]*backdrop-filter:\s*none;/u);
+    expect(css).not.toMatch(/\.command-palette\.lg-dialog > \.lg-dialog-card\.lg-glass\s*\{[^}]*color-mix/u);
   });
 
   it("loads one shared room summary when opened directly from approvals", async () => {
@@ -491,13 +585,13 @@ describe("CommandPalette", () => {
     expect(host.textContent).toContain("待我拍板 1 条");
 
     await type("xjjmfj");
-    expect(host.textContent).toContain("新建加密房间");
+    expect(host.textContent).toContain("新建房间");
 
     await type("zzghdzs");
     expect(host.textContent).toContain("正在干活的助手");
 
-    await type("ckjj");
-    expect(host.textContent).toContain("查看快捷键说明");
+    await type("dkkj");
+    expect(host.textContent).toContain("打开快捷键说明");
   });
 
   it("surfaces pending approvals for 审批 and focuses the matching decision card after Enter", async () => {
@@ -800,24 +894,25 @@ describe("CommandPalette", () => {
     const selected = () => [...host.querySelectorAll('[role="option"]')]
       .find((option) => option.getAttribute("aria-selected") === "true");
     expect(document.activeElement).toBe(input());
-    expect(host.textContent).toContain("新建加密房间");
+    expect(host.textContent).toContain("新建房间");
     expect(host.textContent).toContain("选择");
     expect(host.textContent).toContain("打开");
     expect(host.textContent).toContain("关闭");
+    expect(host.querySelector(".command-palette__footer")?.textContent).toBe("↑↓ 选择 · Enter 打开 · Esc 关闭");
 
     await press("ArrowDown");
     expect(selected()).toBeDefined();
     await press("ArrowUp");
     expect(selected()).toBeDefined();
 
-    const create = [...host.querySelectorAll("button")].find((button) => button.textContent?.includes("新建加密房间"));
+    const create = [...host.querySelectorAll("button")].find((button) => button.textContent?.includes("新建房间"));
     await act(async () => create?.click());
     expect(onCreateRoom).not.toHaveBeenCalled();
     renderPalette("/home", false);
     await vi.waitFor(() => expect(onCreateRoom).toHaveBeenCalledTimes(1));
 
     renderPalette();
-    const shortcuts = [...host.querySelectorAll("button")].find((button) => button.textContent?.includes("查看快捷键"));
+    const shortcuts = [...host.querySelectorAll("button")].find((button) => button.textContent?.includes("打开快捷键"));
     await act(async () => shortcuts?.click());
     expect(onShowShortcuts).not.toHaveBeenCalled();
     renderPalette("/home", false);
