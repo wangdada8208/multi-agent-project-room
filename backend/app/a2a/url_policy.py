@@ -29,6 +29,8 @@ from urllib.parse import urlsplit
 
 import httpx
 
+from app.core.text import has_invisible_metadata_chars
+
 logger = logging.getLogger(__name__)
 
 CLOUD_METADATA_HOSTNAMES = {
@@ -66,6 +68,7 @@ class ValidatedTarget:
     """Safe pre-validated target endpoint."""
     scheme: str
     original_host: str
+    canonical_host: str
     port: int
     pinned_ip: str
     is_ipv6: bool
@@ -214,6 +217,12 @@ def validate_agent_card_url(card_url: str) -> ValidatedTarget:
     if not isinstance(card_url, str):
         raise SSRFValidationError("Card URL must be a string")
 
+    # A URL is a machine boundary, not display text: never trim or otherwise
+    # canonicalize attacker-controlled padding into a different endpoint.
+    if card_url != card_url.strip():
+        raise SSRFValidationError("Card URL contains whitespace or control characters")
+    # The rejection above makes this strip an exact no-op rather than silent
+    # canonicalization; the policy below still operates on the stripped form.
     card_url = card_url.strip()
     if not card_url:
         raise SSRFValidationError("Card URL cannot be empty")
@@ -221,11 +230,14 @@ def validate_agent_card_url(card_url: str) -> ValidatedTarget:
     # Reject embedded whitespace/control characters: urlsplit silently
     # strips tabs/newlines (mutating the host/path a downstream client would
     # see) and a raw space later makes httpx raise InvalidURL instead of the
-    # policy error. Percent-encoded forms remain accepted.
+    # policy error. Percent-encoded forms remain accepted. Invisible Unicode
+    # modifiers are rejected as raw text as well: Python's legacy IDNA codec
+    # drops several of them, which would make two visually identical hostnames
+    # resolve to the same ASCII name.
     if any(
         ch.isspace() or unicodedata.category(ch) in {"Cc", "Cf", "Zl", "Zp"}
         for ch in card_url
-    ):
+    ) or has_invisible_metadata_chars(card_url):
         raise SSRFValidationError("Card URL contains whitespace or control characters")
 
     # Reject non-http(s) schemes immediately
@@ -293,6 +305,7 @@ def validate_agent_card_url(card_url: str) -> ValidatedTarget:
             return ValidatedTarget(
                 scheme=scheme,
                 original_host=host,
+                canonical_host=str(parsed_ip),
                 port=port,
                 pinned_ip=str(parsed_ip),
                 is_ipv6=is_ipv6,
@@ -306,6 +319,7 @@ def validate_agent_card_url(card_url: str) -> ValidatedTarget:
         return ValidatedTarget(
             scheme=scheme,
             original_host=host,
+            canonical_host=str(parsed_ip),
             port=port,
             pinned_ip=str(parsed_ip),
             is_ipv6=is_ipv6,
@@ -319,6 +333,7 @@ def validate_agent_card_url(card_url: str) -> ValidatedTarget:
             return ValidatedTarget(
                 scheme=scheme,
                 original_host=host,
+                canonical_host=policy_host,
                 port=port,
                 pinned_ip="127.0.0.1",
                 is_ipv6=False,
@@ -332,7 +347,10 @@ def validate_agent_card_url(card_url: str) -> ValidatedTarget:
 
     # DNS Resolution — validate all resolved IP addresses fail-closed
     try:
-        addrinfo = socket.getaddrinfo(host, port, family=socket.AF_UNSPEC, type=socket.SOCK_STREAM)
+        if host == policy_host:
+            addrinfo = socket.getaddrinfo(host, port, family=socket.AF_UNSPEC, type=socket.SOCK_STREAM)
+        else:
+            addrinfo = socket.getaddrinfo(policy_host, port, family=socket.AF_UNSPEC, type=socket.SOCK_STREAM)
     except socket.gaierror as exc:
         raise SSRFValidationError(f"DNS resolution failed for {host}") from exc
     except Exception as exc:
@@ -365,6 +383,7 @@ def validate_agent_card_url(card_url: str) -> ValidatedTarget:
     return ValidatedTarget(
         scheme=scheme,
         original_host=host,
+        canonical_host=policy_host,
         port=port,
         pinned_ip=str(chosen_ip),
         is_ipv6=isinstance(chosen_ip, ipaddress.IPv6Address),
@@ -433,11 +452,11 @@ def build_pinned_request(
         target.scheme == "https" and target.port == 443
     )
     # Host header brackets are strictly for IPv6 address literals, never for DNS hostnames
-    is_ipv6_host = _is_ipv6_literal(target.original_host)
+    is_ipv6_host = _is_ipv6_literal(target.canonical_host)
     host_for_header = (
-        f"[{target.original_host.strip('[]')}]"
+        f"[{target.canonical_host.strip('[]')}]"
         if is_ipv6_host
-        else target.original_host
+        else target.canonical_host
     )
     host_header = host_for_header if is_default_port else f"{host_for_header}:{target.port}"
 
@@ -445,7 +464,7 @@ def build_pinned_request(
     headers["Accept-Encoding"] = "identity"
     extensions: dict[str, str] = {}
     if target.scheme == "https":
-        extensions["sni_hostname"] = target.original_host
+        extensions["sni_hostname"] = target.original_host if target.original_host == target.canonical_host else target.canonical_host
 
     return pinned_url, headers, extensions
 
