@@ -448,7 +448,7 @@ describe("Wave 31B attention queue and outcome-first rooms", () => {
     const pulse = container.querySelector(".wb-attention-pulse");
     expect(pulse?.textContent).toContain("Gemini");
     expect(pulse?.querySelector(".wb-attention-triage__lane--waiting")?.textContent).toContain("等你拍板");
-    expect(pulse?.querySelector(".wb-attention-triage__lane--working")?.textContent).toContain("正在干活的助手");
+    expect(pulse?.querySelector(".wb-attention-triage__lane--working")?.textContent).toContain("正在处理");
     expect(pulse?.querySelector(".wb-attention-triage__lane--working")?.textContent).toContain("Gemini");
     expect(pulse?.querySelector(".wb-attention-triage__lane--done")?.textContent).toContain("近期房间动态");
     expect(pulse?.querySelector(".wb-attention-triage__lane--done")?.textContent).toContain("整理好的方案");
@@ -1073,14 +1073,43 @@ describe("Wave 44B home keyboard room navigation", () => {
     if (!input) throw new Error("missing room search input");
     input.focus();
 
+    await act(async () => setInputValue(input, "jk"));
     await pressKey("j", input);
+    await pressKey("k", input);
+    await pressKey("Enter", input);
     await pressKey("n", input);
     await pressKey("/", input);
 
     expect(keyboardActiveRoomId()).toBeNull();
+    expect(input.value).toBe("jk");
     expect(document.activeElement).toBe(input);
     expect(container.querySelector(".wb-create-drawer [open], .wb-create-drawer[open]")).toBeNull();
     expect(document.body.dataset.testLocation).toBe("/home");
+  });
+
+  it("moves relative to the focused room even when a request is waiting, then opens it", async () => {
+    mockHome([room, secondRoom], (summary, input) => {
+      if (input.id !== room.id) return;
+      summary.pending_redemption_count = 1;
+      summary.pending_redemptions = [pendingRedemption()];
+    });
+    await renderHome();
+    await flushQueries();
+
+    const firstLink = container.querySelector<HTMLAnchorElement>('[data-room-card-shell="room-1"] .wb-room-card__row');
+    const secondLink = container.querySelector<HTMLAnchorElement>('[data-room-card-shell="room-2"] .wb-room-card__row');
+    if (!firstLink || !secondLink) throw new Error("missing room links");
+    firstLink.focus();
+    await pressKey("j", firstLink, { isComposing: true });
+    expect(document.activeElement).toBe(firstLink);
+    await pressKey("j", firstLink);
+    expect(document.activeElement).toBe(secondLink);
+    await pressKey("k", secondLink);
+    expect(document.activeElement).toBe(firstLink);
+    await pressKey("j", firstLink);
+    expect(document.activeElement).toBe(secondLink);
+    await act(async () => secondLink.click());
+    expect(document.body.dataset.testLocation).toBe("/rooms/room-2");
   });
 });
 

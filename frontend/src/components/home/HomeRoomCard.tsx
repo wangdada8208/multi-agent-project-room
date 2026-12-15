@@ -105,7 +105,7 @@ export function HomeRoomCard({
             <div className="wb-room-card__heading">
               <h3 className="wb-room-card__title">{room.name}</h3>
               {isGroupReady && <span title="已端到端加密" role="img" aria-label="已端到端加密"><PaperIcon name="lock" size={13} /></span>}
-              {visibleAttention && <span className={`wb-room-card__status${visibleAttention.kind === "idle" ? " sr-only" : ""}`}>
+              {visibleAttention && <span className={`wb-room-card__status${visibleAttention.kind === "idle" && liveSeats.length === 0 ? " sr-only" : ""}`}>
                 {visibleAttention.label}{visibleAttention.count > 1 ? ` ${visibleAttention.count}` : ""}
               </span>}
               {isEncrypted && !isGroupReady && <span className="sr-only">进入后启用加密</span>}

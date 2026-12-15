@@ -1,5 +1,5 @@
 import type { HomeSeatWorkStateView } from "../../lib/api";
-import type { HomeRoomStatusVm } from "./plainStatus";
+import { HOME_STATUS_LABELS, type HomeRoomStatusVm } from "./plainStatus";
 import type { HubSeatView } from "../../lib/localHelper";
 import type { Room } from "../../types/chat";
 
@@ -27,9 +27,9 @@ function attentionStatusPhrases(kind: HomeRoomStatusVm["kind"]): string[] {
     case "decide":
       return ["等你拍板", "拍板", "待审批", "审批", "待处理", "卡住", "decide", "approval", "blocked"];
     case "review":
-      return ["刚刚完成", "等你验收", "验收", "待处理", "review", "needs review"];
+      return [HOME_STATUS_LABELS.review, "刚刚完成", "等你验收", "验收", "待处理", "review", "needs review"];
     case "working":
-      return ["正在干活", "干活中", "干活", "working"];
+      return [HOME_STATUS_LABELS.working, "正在干活", "干活中", "干活", "working"];
     case "idle":
       return ["空闲待命", "空闲", "idle"];
   }
@@ -40,9 +40,9 @@ function workStatePhrases(workState: HomeSeatWorkStateView["workState"]): string
     case "blocked":
       return ["等你拍板", "拍板", "卡住", "待处理", "blocked"];
     case "needs_review":
-      return ["刚刚完成", "等你验收", "验收", "待处理", "review", "needs review"];
+      return attentionStatusPhrases("review");
     case "working":
-      return ["正在干活", "干活中", "干活", "working"];
+      return attentionStatusPhrases("working");
     case "idle":
       return ["空闲待命", "空闲", "idle"];
   }
