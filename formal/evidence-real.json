@@ -61004,98 +61004,98 @@
       "id": "m113.member.approval-consume-rejects-extra-extra",
       "model": "wave176a-member172d-envelope-grant-mcp-group",
       "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "approval-consume-rejects-extra-extra yields Approval(keys=frozenset({'id', 'extra', 'text', 'roomId', 'expiresAt'}), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
+      "meaning": "approval-consume-rejects-extra-extra yields Approval(keys=('expiresAt', 'extra', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
       "found": true
     },
     {
       "id": "m113.member.approval-consume-rejects-extra-taskId",
       "model": "wave176a-member172d-envelope-grant-mcp-group",
       "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "approval-consume-rejects-extra-taskId yields Approval(keys=frozenset({'id', 'text', 'roomId', 'taskId', 'expiresAt'}), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
+      "meaning": "approval-consume-rejects-extra-taskId yields Approval(keys=('expiresAt', 'id', 'roomId', 'taskId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
       "found": true
     },
     {
       "id": "m113.member.approval-consume-rejects-extra-request_id",
       "model": "wave176a-member172d-envelope-grant-mcp-group",
       "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "approval-consume-rejects-extra-request_id yields Approval(keys=frozenset({'id', 'request_id', 'text', 'roomId', 'expiresAt'}), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
+      "meaning": "approval-consume-rejects-extra-request_id yields Approval(keys=('expiresAt', 'id', 'request_id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
       "found": true
     },
     {
       "id": "m113.member.approval-refuses-different-record-id",
       "model": "wave176a-member172d-envelope-grant-mcp-group",
       "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "approval-refuses-different-record-id yields Approval(keys=frozenset({'text', 'roomId', 'id', 'expiresAt'}), record_id='approval-b', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
+      "meaning": "approval-refuses-different-record-id yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-b', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
       "found": true
     },
     {
       "id": "m113.member.approval-refuses-already-claimed",
       "model": "wave176a-member172d-envelope-grant-mcp-group",
       "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "approval-refuses-already-claimed yields Approval(keys=frozenset({'text', 'roomId', 'id', 'expiresAt'}), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=False, exists=True, accepted=0, claimed=False)",
+      "meaning": "approval-refuses-already-claimed yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=False, exists=True, accepted=0, claimed=False)",
       "found": true
     },
     {
       "id": "m113.member.approval-deletes-implausible-expiry--1",
       "model": "wave176a-member172d-envelope-grant-mcp-group",
       "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "approval-deletes-implausible-expiry--1 yields Approval(keys=frozenset({'text', 'roomId', 'id', 'expiresAt'}), record_id='approval-a', room='room-a', text='message a', remaining_ms=-1, readable_file=True, claim_available=True, exists=False, accepted=0, claimed=False)",
+      "meaning": "approval-deletes-implausible-expiry--1 yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=-1, readable_file=True, claim_available=True, exists=False, accepted=0, claimed=False)",
       "found": true
     },
     {
       "id": "m113.member.approval-deletes-implausible-expiry-0",
       "model": "wave176a-member172d-envelope-grant-mcp-group",
       "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "approval-deletes-implausible-expiry-0 yields Approval(keys=frozenset({'text', 'roomId', 'id', 'expiresAt'}), record_id='approval-a', room='room-a', text='message a', remaining_ms=0, readable_file=True, claim_available=True, exists=False, accepted=0, claimed=False)",
+      "meaning": "approval-deletes-implausible-expiry-0 yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=0, readable_file=True, claim_available=True, exists=False, accepted=0, claimed=False)",
       "found": true
     },
     {
       "id": "m113.member.approval-deletes-implausible-expiry-301001",
       "model": "wave176a-member172d-envelope-grant-mcp-group",
       "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "approval-deletes-implausible-expiry-301001 yields Approval(keys=frozenset({'text', 'roomId', 'id', 'expiresAt'}), record_id='approval-a', room='room-a', text='message a', remaining_ms=301001, readable_file=True, claim_available=True, exists=False, accepted=0, claimed=False)",
+      "meaning": "approval-deletes-implausible-expiry-301001 yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=301001, readable_file=True, claim_available=True, exists=False, accepted=0, claimed=False)",
       "found": true
     },
     {
       "id": "m113.member.approval-room-mismatch-preserves-file",
       "model": "wave176a-member172d-envelope-grant-mcp-group",
       "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "approval-room-mismatch-preserves-file yields Approval(keys=frozenset({'text', 'roomId', 'id', 'expiresAt'}), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
+      "meaning": "approval-room-mismatch-preserves-file yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
       "found": true
     },
     {
       "id": "m113.member.approval-room-mismatch-releases-claim-for-retry",
       "model": "wave176a-member172d-envelope-grant-mcp-group",
       "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "approval-room-mismatch-releases-claim-for-retry yields Approval(keys=frozenset({'text', 'roomId', 'id', 'expiresAt'}), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)",
+      "meaning": "approval-room-mismatch-releases-claim-for-retry yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)",
       "found": true
     },
     {
       "id": "m113.member.approval-text-mismatch-preserves-file",
       "model": "wave176a-member172d-envelope-grant-mcp-group",
       "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "approval-text-mismatch-preserves-file yields Approval(keys=frozenset({'text', 'roomId', 'id', 'expiresAt'}), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
+      "meaning": "approval-text-mismatch-preserves-file yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
       "found": true
     },
     {
       "id": "m113.member.approval-text-mismatch-releases-claim-for-retry",
       "model": "wave176a-member172d-envelope-grant-mcp-group",
       "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "approval-text-mismatch-releases-claim-for-retry yields Approval(keys=frozenset({'text', 'roomId', 'id', 'expiresAt'}), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)",
+      "meaning": "approval-text-mismatch-releases-claim-for-retry yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)",
       "found": true
     },
     {
       "id": "m113.member.approval-exact-match-at-1-consumes-once",
       "model": "wave176a-member172d-envelope-grant-mcp-group",
       "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "approval-exact-match-at-1-consumes-once yields Approval(keys=frozenset({'text', 'roomId', 'id', 'expiresAt'}), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)",
+      "meaning": "approval-exact-match-at-1-consumes-once yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)",
       "found": true
     },
     {
       "id": "m113.member.approval-exact-match-at-301000-consumes-once",
       "model": "wave176a-member172d-envelope-grant-mcp-group",
       "path": "workers/xmtp-member/src/mcp.ts",
-      "meaning": "approval-exact-match-at-301000-consumes-once yields Approval(keys=frozenset({'text', 'roomId', 'id', 'expiresAt'}), record_id='approval-a', room='room-a', text='message a', remaining_ms=301000, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)",
+      "meaning": "approval-exact-match-at-301000-consumes-once yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=301000, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)",
       "found": true
     },
     {
@@ -135089,7 +135089,7 @@
     },
     {
       "model": "wave176a-member172d-envelope-grant-mcp-group",
-      "invariant": "approval-consume-rejects-extra-extra yields Approval(keys=frozenset({'id', 'extra', 'text', 'roomId', 'expiresAt'}), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
+      "invariant": "approval-consume-rejects-extra-extra yields Approval(keys=('expiresAt', 'extra', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -135098,7 +135098,7 @@
     },
     {
       "model": "wave176a-member172d-envelope-grant-mcp-group",
-      "invariant": "approval-consume-rejects-extra-taskId yields Approval(keys=frozenset({'id', 'text', 'roomId', 'taskId', 'expiresAt'}), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
+      "invariant": "approval-consume-rejects-extra-taskId yields Approval(keys=('expiresAt', 'id', 'roomId', 'taskId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -135107,7 +135107,7 @@
     },
     {
       "model": "wave176a-member172d-envelope-grant-mcp-group",
-      "invariant": "approval-consume-rejects-extra-request_id yields Approval(keys=frozenset({'id', 'request_id', 'text', 'roomId', 'expiresAt'}), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
+      "invariant": "approval-consume-rejects-extra-request_id yields Approval(keys=('expiresAt', 'id', 'request_id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -135116,7 +135116,7 @@
     },
     {
       "model": "wave176a-member172d-envelope-grant-mcp-group",
-      "invariant": "approval-refuses-different-record-id yields Approval(keys=frozenset({'text', 'roomId', 'id', 'expiresAt'}), record_id='approval-b', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
+      "invariant": "approval-refuses-different-record-id yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-b', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -135125,7 +135125,7 @@
     },
     {
       "model": "wave176a-member172d-envelope-grant-mcp-group",
-      "invariant": "approval-refuses-already-claimed yields Approval(keys=frozenset({'text', 'roomId', 'id', 'expiresAt'}), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=False, exists=True, accepted=0, claimed=False)",
+      "invariant": "approval-refuses-already-claimed yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=False, exists=True, accepted=0, claimed=False)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -135134,7 +135134,7 @@
     },
     {
       "model": "wave176a-member172d-envelope-grant-mcp-group",
-      "invariant": "approval-deletes-implausible-expiry--1 yields Approval(keys=frozenset({'text', 'roomId', 'id', 'expiresAt'}), record_id='approval-a', room='room-a', text='message a', remaining_ms=-1, readable_file=True, claim_available=True, exists=False, accepted=0, claimed=False)",
+      "invariant": "approval-deletes-implausible-expiry--1 yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=-1, readable_file=True, claim_available=True, exists=False, accepted=0, claimed=False)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -135143,7 +135143,7 @@
     },
     {
       "model": "wave176a-member172d-envelope-grant-mcp-group",
-      "invariant": "approval-deletes-implausible-expiry-0 yields Approval(keys=frozenset({'text', 'roomId', 'id', 'expiresAt'}), record_id='approval-a', room='room-a', text='message a', remaining_ms=0, readable_file=True, claim_available=True, exists=False, accepted=0, claimed=False)",
+      "invariant": "approval-deletes-implausible-expiry-0 yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=0, readable_file=True, claim_available=True, exists=False, accepted=0, claimed=False)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -135152,7 +135152,7 @@
     },
     {
       "model": "wave176a-member172d-envelope-grant-mcp-group",
-      "invariant": "approval-deletes-implausible-expiry-301001 yields Approval(keys=frozenset({'text', 'roomId', 'id', 'expiresAt'}), record_id='approval-a', room='room-a', text='message a', remaining_ms=301001, readable_file=True, claim_available=True, exists=False, accepted=0, claimed=False)",
+      "invariant": "approval-deletes-implausible-expiry-301001 yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=301001, readable_file=True, claim_available=True, exists=False, accepted=0, claimed=False)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -135161,7 +135161,7 @@
     },
     {
       "model": "wave176a-member172d-envelope-grant-mcp-group",
-      "invariant": "approval-room-mismatch-preserves-file yields Approval(keys=frozenset({'text', 'roomId', 'id', 'expiresAt'}), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
+      "invariant": "approval-room-mismatch-preserves-file yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -135170,7 +135170,7 @@
     },
     {
       "model": "wave176a-member172d-envelope-grant-mcp-group",
-      "invariant": "approval-room-mismatch-releases-claim-for-retry yields Approval(keys=frozenset({'text', 'roomId', 'id', 'expiresAt'}), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)",
+      "invariant": "approval-room-mismatch-releases-claim-for-retry yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)",
       "status": "proved",
       "states_explored": 3,
       "transitions_explored": 2,
@@ -135179,7 +135179,7 @@
     },
     {
       "model": "wave176a-member172d-envelope-grant-mcp-group",
-      "invariant": "approval-text-mismatch-preserves-file yields Approval(keys=frozenset({'text', 'roomId', 'id', 'expiresAt'}), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
+      "invariant": "approval-text-mismatch-preserves-file yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -135188,7 +135188,7 @@
     },
     {
       "model": "wave176a-member172d-envelope-grant-mcp-group",
-      "invariant": "approval-text-mismatch-releases-claim-for-retry yields Approval(keys=frozenset({'text', 'roomId', 'id', 'expiresAt'}), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)",
+      "invariant": "approval-text-mismatch-releases-claim-for-retry yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)",
       "status": "proved",
       "states_explored": 3,
       "transitions_explored": 2,
@@ -135197,7 +135197,7 @@
     },
     {
       "model": "wave176a-member172d-envelope-grant-mcp-group",
-      "invariant": "approval-exact-match-at-1-consumes-once yields Approval(keys=frozenset({'text', 'roomId', 'id', 'expiresAt'}), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)",
+      "invariant": "approval-exact-match-at-1-consumes-once yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)",
       "status": "proved",
       "states_explored": 3,
       "transitions_explored": 2,
@@ -135206,7 +135206,7 @@
     },
     {
       "model": "wave176a-member172d-envelope-grant-mcp-group",
-      "invariant": "approval-exact-match-at-301000-consumes-once yields Approval(keys=frozenset({'text', 'roomId', 'id', 'expiresAt'}), record_id='approval-a', room='room-a', text='message a', remaining_ms=301000, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)",
+      "invariant": "approval-exact-match-at-301000-consumes-once yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=301000, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)",
       "status": "proved",
       "states_explored": 3,
       "transitions_explored": 2,
