@@ -17,6 +17,7 @@ COMPOSER = "frontend/src/components/room/Composer.tsx"
 MENU_KEYS = "frontend/src/components/room/composerMenuKeys.ts"
 COMMAND_MENU = "frontend/src/components/room/ComposerCommandMenu.tsx"
 MENTION_PICKER = "frontend/src/components/room/MentionPicker.tsx"
+DOC_FUNCTIONS = {"create": "create_doc", "list": "list_docs", "search": "search_docs", "get": "get_doc"}
 
 
 def case(name, path, fragments, initial, expected, transition, mutation, *, event="evaluate"):
@@ -128,11 +129,11 @@ def backend_cases():
         ("search", "_perm = await require_role(room_id, current_user, db)"),
         ("get", "_perm = await require_role(room_id, current_user, db)"),
     ):
-        fragments = (f"async def {endpoint}_doc", role_check, "await _reject_encrypted_room(db, room_id)")
+        fragments = (f"async def {DOC_FUNCTIONS[endpoint]}", role_check, "await _reject_encrypted_room(db, room_id)")
         yield case(f"knowledge-{endpoint}-denied-before-transport", KNOWLEDGE, fragments,
                    (endpoint, "viewer" if endpoint == "create" else "none", True, True),
                    (403, ("require role",)), knowledge_access, "skip role")
-        yield case(f"knowledge-{endpoint}-xmtp", KNOWLEDGE, (*fragments, f"knowledge_service.{endpoint}_doc"),
+        yield case(f"knowledge-{endpoint}-xmtp", KNOWLEDGE, (*fragments, f"knowledge_service.{DOC_FUNCTIONS[endpoint]}"),
                    (endpoint, "member", True, True), (409, ("require role", "read transport")),
                    knowledge_access, "skip transport")
     for endpoint, fragment, expected in (
@@ -141,7 +142,7 @@ def backend_cases():
         ("create", "if payload.author_id is not None and payload.author_id != current_user.id:",
          (403, ("require role", "read transport"))),
     ):
-        yield case(f"knowledge-{endpoint}-invalid-request", KNOWLEDGE, (f"async def {endpoint}_doc", fragment),
+        yield case(f"knowledge-{endpoint}-invalid-request", KNOWLEDGE, (f"async def {DOC_FUNCTIONS[endpoint]}", fragment),
                    (endpoint, "member", False, False), expected, knowledge_access,
                    "skip pagination" if endpoint == "list" else "skip endpoint validation")
 
@@ -297,8 +298,13 @@ def room_dispatch(state, mutation):
             return (None, False)
     action = room_shortcut(key, "")
     if action == "inspector":
-        return ("close" if inspector_open and mutation != "always open inspector" else "open", True)
-    return (action, bool(action) and (composer_handled or mutation == "always prevent"))
+        if inspector_open:
+            return ("close" if mutation != "always open inspector" else "open", True)
+        return ("open" if mutation != "never open inspector" else None, True)
+    handled = composer_handled or mutation == "always prevent"
+    if mutation == "ignore composer handoff":
+        handled = False
+    return (action, bool(action) and handled)
 
 
 def page_cases():
@@ -312,6 +318,14 @@ def page_cases():
                ("} else if (composerShortcuts.current?.open(action)) {", "event.preventDefault();"),
                (Key("@"), True, False, False, False, False, False),
                ("mention", False), room_dispatch, "always prevent")
+    yield case("page-prevents-default-when-composer-accepts", PAGE,
+               ("} else if (composerShortcuts.current?.open(action)) {", "event.preventDefault();"),
+               (Key("@"), True, False, False, False, True, False),
+               ("mention", True), room_dispatch, "ignore composer handoff")
+    yield case("page-opens-closed-inspector", PAGE,
+               ('if (action === "inspector") {', "if (showInspector) closeInspector();", "else openPeek();"),
+               (Key(".", meta=True), True, False, False, False, False, False),
+               ("open", True), room_dispatch, "never open inspector")
     yield case("page-closes-open-inspector", PAGE,
                ('if (action === "inspector") {', "if (showInspector) closeInspector();", "else openPeek();"),
                (Key(".", meta=True), True, False, False, False, False, True),
@@ -370,6 +384,22 @@ def menu_step(state, action, mutation):
     return replace(state, index=index % len(enabled), active=enabled[index % len(enabled)][0])
 
 
+def menu_visibility(state, action, mutation):
+    explicit = state.mention_dismissed and state.kind == "mention"
+    snapshot = state.snapshot
+    if action == "move cursor" and mutation == "clear mention dismissal on cursor":
+        explicit = False
+    if action == "type" and mutation != "keep dismissal after edit":
+        explicit = False
+        snapshot = None
+    if mutation == "keep dismissal after edit":
+        return False
+    if mutation == "suppress forever" and snapshot is not None:
+        return False
+    snapshot_match = bool(snapshot) and mutation != "ignore snapshot" and snapshot == (state.text, state.cursor)
+    return not (explicit or snapshot_match)
+
+
 def menu_cases():
     for field in ("prevented", "composing", "ime229"):
         yield case(f"menu-composer-blocked-by-{field}", COMPOSER,
@@ -405,7 +435,7 @@ def menu_cases():
                    initial, replace(initial, index=expected[0], active=expected[1]),
                    lambda state, broken, action=MENU_ACTIONS[key]: menu_step(state, action, broken),
                    mutation, event=MENU_ACTIONS[key])
-    for kind, text, cursor in (("command", "/review", 7), ("mention", "@name", 5), ("mention", "@name more", 5)):
+    for kind, text, cursor in (("command", "/search", 7), ("mention", "@name", 5), ("mention", "@name more", 5)):
         initial = Menu(kind, text=text, cursor=cursor)
         yield case(f"{kind}-escape-preserves-draft-{len(text)}", COMPOSER,
                    ('if (action === "dismiss") {', 'if (hasPicker && e.key === "Escape") setDismissed(true);',
@@ -413,6 +443,27 @@ def menu_cases():
                    initial, replace(initial, snapshot=(text, cursor), mention_dismissed=kind == "mention"),
                    lambda state, broken: menu_step(state, "dismiss", broken), "forget dismissal snapshot",
                    event="dismiss")
+    suppression = "menuDismissedAt.text === text && menuDismissedAt.cursor === cursor"
+    clearing = ("const updateText = (next: string, selection: number) => {", "setDismissed(false);",
+                "setCommandDismissed(false);", "setMenuDismissedAt(null);")
+    for name, initial, action, expected, mutation, fragments in (
+        ("command-rerender-stays-closed", Menu("command", text="/", cursor=1, snapshot=("/", 1)),
+         "rerender", False, "ignore snapshot", ("const commandSuppressed = commandDismissed ||", suppression)),
+        ("command-cursor-change-reopens", Menu("command", text="/search", cursor=3, snapshot=("/search", 7)),
+         "move cursor", True, "suppress forever", ("const commandSuppressed = commandDismissed ||", suppression)),
+        ("command-text-change-reopens", Menu("command", text="/搜", cursor=2, snapshot=("/", 1)),
+         "type", True, "keep dismissal after edit", clearing),
+        ("mention-text-change-reopens", Menu("mention", text="@name more", cursor=10,
+                                             snapshot=("@name", 5), mention_dismissed=True),
+         "type", True, "keep dismissal after edit", clearing),
+        ("mention-cursor-change-stays-dismissed", Menu("mention", text="@name", cursor=4,
+                                                       snapshot=("@name", 5), mention_dismissed=True),
+         "move cursor", False, "clear mention dismissal on cursor",
+         ("const mentionSuppressed = dismissed ||", suppression)),
+    ):
+        yield case(name, COMPOSER, fragments, initial, expected,
+                   lambda state, broken, menu_action=action: menu_visibility(state, menu_action, broken),
+                   mutation, event=action)
 
 
 CASES = (*backend_cases(), *unicode_cases(), *shortcut_cases(), *page_cases(), *menu_cases())

@@ -58635,6 +58635,20 @@
       "found": true
     },
     {
+      "id": "m112.room.page-prevents-default-when-composer-accepts",
+      "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "page-prevents-default-when-composer-accepts yields ('mention', True)",
+      "found": true
+    },
+    {
+      "id": "m112.room.page-opens-closed-inspector",
+      "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "page-opens-closed-inspector yields ('open', True)",
+      "found": true
+    },
+    {
       "id": "m112.room.page-closes-open-inspector",
       "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts",
       "path": "frontend/src/pages/RoomPage.tsx",
@@ -58687,7 +58701,7 @@
       "id": "m112.room.command-escape-preserves-draft-7",
       "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts",
       "path": "frontend/src/components/room/Composer.tsx",
-      "meaning": "command-escape-preserves-draft-7 yields Menu(kind='command', items=(), index=0, text='/review', cursor=7, snapshot=('/review', 7), mention_dismissed=False, active='')",
+      "meaning": "command-escape-preserves-draft-7 yields Menu(kind='command', items=(), index=0, text='/search', cursor=7, snapshot=('/search', 7), mention_dismissed=False, active='')",
       "found": true
     },
     {
@@ -58702,6 +58716,41 @@
       "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts",
       "path": "frontend/src/components/room/Composer.tsx",
       "meaning": "mention-escape-preserves-draft-10 yields Menu(kind='mention', items=(), index=0, text='@name more', cursor=5, snapshot=('@name more', 5), mention_dismissed=True, active='')",
+      "found": true
+    },
+    {
+      "id": "m112.room.command-rerender-stays-closed",
+      "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "command-rerender-stays-closed yields False",
+      "found": true
+    },
+    {
+      "id": "m112.room.command-cursor-change-reopens",
+      "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "command-cursor-change-reopens yields True",
+      "found": true
+    },
+    {
+      "id": "m112.room.command-text-change-reopens",
+      "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "command-text-change-reopens yields True",
+      "found": true
+    },
+    {
+      "id": "m112.room.mention-text-change-reopens",
+      "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "mention-text-change-reopens yields True",
+      "found": true
+    },
+    {
+      "id": "m112.room.mention-cursor-change-stays-dismissed",
+      "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "mention-cursor-change-stays-dismissed yields False",
       "found": true
     },
     {
@@ -59174,6 +59223,34 @@
       "found": true
     },
     {
+      "id": "m112.member.trigger-remove-write-failure-restores-index",
+      "model": "wave175a-member171d-store-ledger-rules-atomic",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "trigger-remove-write-failure-restores-index yields AtomicWrite(memory=('a', 'b', 'c'), disk=('a', 'b', 'c'), operation='remove', outcome='write failed')",
+      "found": true
+    },
+    {
+      "id": "m112.member.trigger-add-write-failure-restores-memory",
+      "model": "wave175a-member171d-store-ledger-rules-atomic",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "trigger-add-write-failure-restores-memory yields AtomicWrite(memory=('a',), disk=('a',), operation='add', outcome='write failed')",
+      "found": true
+    },
+    {
+      "id": "m112.member.trigger-toggle-write-failure-restores-enabled",
+      "model": "wave175a-member171d-store-ledger-rules-atomic",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "trigger-toggle-write-failure-restores-enabled yields AtomicWrite(memory=(('a', 0),), disk=(('a', 0),), operation='toggle', outcome='write failed')",
+      "found": true
+    },
+    {
+      "id": "m112.member.trigger-update-write-failure-restores-record",
+      "model": "wave175a-member171d-store-ledger-rules-atomic",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "trigger-update-write-failure-restores-record yields AtomicWrite(memory=(('a', 1),), disk=(('a', 1),), operation='patch', outcome='write failed')",
+      "found": true
+    },
+    {
       "id": "m112.member.trigger-query-rejects-c1",
       "model": "wave175a-member171d-store-ledger-rules-atomic",
       "path": "workers/xmtp-member/src/triggers.ts",
@@ -59234,6 +59311,27 @@
       "model": "wave175a-member171d-store-ledger-rules-atomic",
       "path": "workers/xmtp-member/src/outgoingRequests.ts",
       "meaning": "outgoing-accepts-exact-capacity-file yields ('loaded', (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342, 343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389, 390, 391, 392, 393, 394, 395, 396, 397, 398, 399, 400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432, 433, 434, 435, 436, 437, 438, 439, 440, 441, 442, 443, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454, 455, 456, 457, 458, 459, 460, 461, 462, 463, 464, 465, 466, 467, 468, 469, 470, 471, 472, 473, 474, 475, 476, 477, 478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 514, 515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526, 527, 528, 529, 530, 531, 532, 533, 534, 535, 536, 537, 538, 539, 540, 541, 542, 543, 544, 545, 546, 547, 548, 549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 567, 568, 569, 570, 571, 572, 573, 574, 575, 576, 577, 578, 579, 580, 581, 582, 583, 584, 585, 586, 587, 588, 589, 590, 591, 592, 593, 594, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 608, 609, 610, 611, 612, 613, 614, 615, 616, 617, 618, 619, 620, 621, 622, 623, 624, 625, 626, 627, 628, 629, 630, 631, 632, 633, 634, 635, 636, 637, 638, 639, 640, 641, 642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 656, 657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670, 671, 672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686, 687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 700, 701, 702, 703, 704, 705, 706, 707, 708, 709, 710, 711, 712, 713, 714, 715, 716, 717, 718, 719, 720, 721, 722, 723, 724, 725, 726, 727, 728, 729, 730, 731, 732, 733, 734, 735, 736, 737, 738, 739, 740, 741, 742, 743, 744, 745, 746, 747, 748, 749, 750, 751, 752, 753, 754, 755, 756, 757, 758, 759, 760, 761, 762, 763, 764, 765, 766, 767, 768, 769, 770, 771, 772, 773, 774, 775, 776, 777, 778, 779, 780, 781, 782, 783, 784, 785, 786, 787, 788, 789, 790, 791, 792, 793, 794, 795, 796, 797, 798, 799, 800, 801, 802, 803, 804, 805, 806, 807, 808, 809, 810, 811, 812, 813, 814, 815, 816, 817, 818, 819, 820, 821, 822, 823, 824, 825, 826, 827, 828, 829, 830, 831, 832, 833, 834, 835, 836, 837, 838, 839, 840, 841, 842, 843, 844, 845, 846, 847, 848, 849, 850, 851, 852, 853, 854, 855, 856, 857, 858, 859, 860, 861, 862, 863, 864, 865, 866, 867, 868, 869, 870, 871, 872, 873, 874, 875, 876, 877, 878, 879, 880, 881, 882, 883, 884, 885, 886, 887, 888, 889, 890, 891, 892, 893, 894, 895, 896, 897, 898, 899, 900, 901, 902, 903, 904, 905, 906, 907, 908, 909, 910, 911, 912, 913, 914, 915, 916, 917, 918, 919, 920, 921, 922, 923, 924, 925, 926, 927, 928, 929, 930, 931, 932, 933, 934, 935, 936, 937, 938, 939, 940, 941, 942, 943, 944, 945, 946, 947, 948, 949, 950, 951, 952, 953, 954, 955, 956, 957, 958, 959, 960, 961, 962, 963, 964, 965, 966, 967, 968, 969, 970, 971, 972, 973, 974, 975, 976, 977, 978, 979, 980, 981, 982, 983, 984, 985, 986, 987, 988, 989, 990, 991, 992, 993, 994, 995, 996, 997, 998, 999))",
+      "found": true
+    },
+    {
+      "id": "m112.member.outgoing-register-write-failure-restores-memory",
+      "model": "wave175a-member171d-store-ledger-rules-atomic",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "outgoing-register-write-failure-restores-memory yields AtomicWrite(memory=('a',), disk=('a',), operation='register', outcome='write failed')",
+      "found": true
+    },
+    {
+      "id": "m112.member.outgoing-response-write-failure-restores-responded-at",
+      "model": "wave175a-member171d-store-ledger-rules-atomic",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "outgoing-response-write-failure-restores-responded-at yields AtomicWrite(memory=(('a', 0, 0),), disk=(('a', 0, 0),), operation='respond', outcome='write failed')",
+      "found": true
+    },
+    {
+      "id": "m112.member.outgoing-response-write-failure-restores-response-grant",
+      "model": "wave175a-member171d-store-ledger-rules-atomic",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "outgoing-response-write-failure-restores-response-grant yields AtomicWrite(memory=(('a', 0, 0),), disk=(('a', 0, 0),), operation='respond', outcome='write failed')",
       "found": true
     },
     {
@@ -59335,6 +59433,13 @@
       "found": true
     },
     {
+      "id": "m112.member.ledger-refuses-changed-payload-hash",
+      "model": "wave175a-member171d-store-ledger-rules-atomic",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "ledger-refuses-changed-payload-hash yields ('corrupt', None)",
+      "found": true
+    },
+    {
       "id": "m112.member.ledger-refuses-time-regression",
       "model": "wave175a-member171d-store-ledger-rules-atomic",
       "path": "workers/xmtp-member/src/ledger.ts",
@@ -59401,21 +59506,21 @@
       "id": "m112.member.ledger-clamp-backwards-time",
       "model": "wave175a-member171d-store-ledger-rules-atomic",
       "path": "workers/xmtp-member/src/ledger.ts",
-      "meaning": "ledger-clamp-backwards-time yields ('appended', Row(at='2026-06-12T00:00:00.000Z', kind='task', seq=2, prev='06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc', digest='a16bfdde5be1c3a15821c34f66b90724529e17cefc63c5d43b98fa361c467977'))",
+      "meaning": "ledger-clamp-backwards-time yields ('appended', Row(at='2026-06-12T00:00:00.000Z', kind='task', seq=2, prev='6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1', digest='8dd7b8c26e75959604a8da726f7c7b7a7da6cb752f430c92ee98b24a2fbc3eb6', payload_hash=None))",
       "found": true
     },
     {
       "id": "m112.member.ledger-ignore-caller-chain",
       "model": "wave175a-member171d-store-ledger-rules-atomic",
       "path": "workers/xmtp-member/src/ledger.ts",
-      "meaning": "ledger-ignore-caller-chain yields ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=2, prev='06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc', digest='2cb50c5d728beb7edb819efb2347f543be96b825c3fa2095fc5a4517e82cd83a'))",
+      "meaning": "ledger-ignore-caller-chain yields ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=2, prev='6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1', digest='27623192fbf052d9d93416af88583eea2df958afe7d5ba79bdc876c74d7fd081', payload_hash=None))",
       "found": true
     },
     {
       "id": "m112.member.ledger-discard-partial-tail",
       "model": "wave175a-member171d-store-ledger-rules-atomic",
       "path": "workers/xmtp-member/src/ledger.ts",
-      "meaning": "ledger-discard-partial-tail yields ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=2, prev='06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc', digest='2cb50c5d728beb7edb819efb2347f543be96b825c3fa2095fc5a4517e82cd83a'))",
+      "meaning": "ledger-discard-partial-tail yields ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=2, prev='6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1', digest='27623192fbf052d9d93416af88583eea2df958afe7d5ba79bdc876c74d7fd081', payload_hash=None))",
       "found": true
     },
     {
@@ -59450,7 +59555,7 @@
       "id": "m112.member.ledger-compaction-signs-dropped-base-and-keeps-tail",
       "model": "wave175a-member171d-store-ledger-rules-atomic",
       "path": "workers/xmtp-member/src/ledger.ts",
-      "meaning": "ledger-compaction-signs-dropped-base-and-keeps-tail yields ('compacted', (1, '06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc'), (2, 3), Row(at='2026-06-12T02:00:00.000Z', kind='task', seq=4, prev='28308e2e6aa167fded1e46519eb0983715ee42b41149bc9560f1944599475ee7', digest='67303bf2a3905eefe446411212b9cd864dad4646c6cfb1deb058c5ad14bb2ae1'))",
+      "meaning": "ledger-compaction-signs-dropped-base-and-keeps-tail yields ('compacted', (1, '6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1'), (2, 3), Row(at='2026-06-12T02:00:00.000Z', kind='task', seq=4, prev='6619be0a5478f81fb2b96d2ba6fef4fc8368e665c2e9c9dda87e1ddc1e3ad5b5', digest='fc4238eccf5b20a7277cabcbcf24ea091b8331e6d8669595cbd6ba479b0eeac2', payload_hash=None))",
       "found": true
     },
     {
@@ -59464,7 +59569,7 @@
       "id": "m112.member.ledger-compaction-not-required-before-cap",
       "model": "wave175a-member171d-store-ledger-rules-atomic",
       "path": "workers/xmtp-member/src/ledger.ts",
-      "meaning": "ledger-compaction-not-required-before-cap yields ('appended', None, (1,), Row(at='2026-06-12T02:00:00.000Z', kind='task', seq=2, prev='06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc', digest='4e6c11269878e3c31b3533d663793642fc20a445e498e91819faadd0bc51710d'))",
+      "meaning": "ledger-compaction-not-required-before-cap yields ('appended', None, (1,), Row(at='2026-06-12T02:00:00.000Z', kind='task', seq=2, prev='6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1', digest='049ba3dd8f24c12dcff0b959282bf2effcb762c7c8efd8981f40ee382c26ea21', payload_hash=None))",
       "found": true
     },
     {
@@ -185845,6 +185950,32 @@
       "expected": "counterexample"
     },
     {
+      "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts/page-prevents-default-when-composer-accepts-mutant",
+      "invariant": "page-prevents-default-when-composer-accepts yields ('mention', True)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  ('mention', False)\nviolation-state: ('mention', False)",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts/page-opens-closed-inspector-mutant",
+      "invariant": "page-opens-closed-inspector yields ('open', True)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  (None, True)\nviolation-state: (None, True)",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
       "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts/page-closes-open-inspector-mutant",
       "invariant": "page-closes-open-inspector yields ('close', True)",
       "status": "counterexample",
@@ -186249,12 +186380,12 @@
     },
     {
       "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts/command-escape-preserves-draft-7-mutant",
-      "invariant": "command-escape-preserves-draft-7 yields Menu(kind='command', items=(), index=0, text='/review', cursor=7, snapshot=('/review', 7), mention_dismissed=False, active='')",
+      "invariant": "command-escape-preserves-draft-7 yields Menu(kind='command', items=(), index=0, text='/search', cursor=7, snapshot=('/search', 7), mention_dismissed=False, active='')",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. dismiss  →  Menu(kind='command', items=(), index=0, text='/review', cursor=7, snapshot=None, mention_dismissed=False, active='')\nviolation-state: Menu(kind='command', items=(), index=0, text='/review', cursor=7, snapshot=None, mention_dismissed=False, active='')",
+      "shortest_counterexample": "1. dismiss  →  Menu(kind='command', items=(), index=0, text='/search', cursor=7, snapshot=None, mention_dismissed=False, active='')\nviolation-state: Menu(kind='command', items=(), index=0, text='/search', cursor=7, snapshot=None, mention_dismissed=False, active='')",
       "counterexample_actions": [
         "dismiss"
       ],
@@ -186283,6 +186414,71 @@
       "shortest_counterexample": "1. dismiss  →  Menu(kind='mention', items=(), index=0, text='@name more', cursor=5, snapshot=None, mention_dismissed=True, active='')\nviolation-state: Menu(kind='mention', items=(), index=0, text='@name more', cursor=5, snapshot=None, mention_dismissed=True, active='')",
       "counterexample_actions": [
         "dismiss"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts/command-rerender-stays-closed-mutant",
+      "invariant": "command-rerender-stays-closed yields False",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. rerender  →  True\nviolation-state: True",
+      "counterexample_actions": [
+        "rerender"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts/command-cursor-change-reopens-mutant",
+      "invariant": "command-cursor-change-reopens yields True",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. move cursor  →  False\nviolation-state: False",
+      "counterexample_actions": [
+        "move cursor"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts/command-text-change-reopens-mutant",
+      "invariant": "command-text-change-reopens yields True",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. type  →  False\nviolation-state: False",
+      "counterexample_actions": [
+        "type"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts/mention-text-change-reopens-mutant",
+      "invariant": "mention-text-change-reopens yields True",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. type  →  False\nviolation-state: False",
+      "counterexample_actions": [
+        "type"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts/mention-cursor-change-stays-dismissed-mutant",
+      "invariant": "mention-cursor-change-stays-dismissed yields False",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. move cursor  →  True\nviolation-state: True",
+      "counterexample_actions": [
+        "move cursor"
       ],
       "expected": "counterexample"
     },
@@ -186954,13 +187150,104 @@
       "expected": "counterexample"
     },
     {
+      "model": "wave175a-member171d-store-ledger-rules-atomic/trigger-remove-write-failure-restores-index-mutant",
+      "invariant": "trigger-remove-write-failure-restores-index yields AtomicWrite(memory=('a', 'b', 'c'), disk=('a', 'b', 'c'), operation='remove', outcome='write failed')",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. save fails  →  AtomicWrite(memory=('a', 'c', 'b'), disk=('a', 'b', 'c'), operation='remove', outcome='write failed')\nviolation-state: AtomicWrite(memory=('a', 'c', 'b'), disk=('a', 'b', 'c'), operation='remove', outcome='write failed')",
+      "counterexample_actions": [
+        "save fails"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave175a-member171d-store-ledger-rules-atomic/trigger-add-write-failure-restores-memory-mutant",
+      "invariant": "trigger-add-write-failure-restores-memory yields AtomicWrite(memory=('a',), disk=('a',), operation='add', outcome='write failed')",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. save fails  →  AtomicWrite(memory=('a', 'new'), disk=('a',), operation='add', outcome='write failed')\nviolation-state: AtomicWrite(memory=('a', 'new'), disk=('a',), operation='add', outcome='write failed')",
+      "counterexample_actions": [
+        "save fails"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave175a-member171d-store-ledger-rules-atomic/trigger-toggle-write-failure-restores-enabled-mutant",
+      "invariant": "trigger-toggle-write-failure-restores-enabled yields AtomicWrite(memory=(('a', 0),), disk=(('a', 0),), operation='toggle', outcome='write failed')",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. save fails  →  AtomicWrite(memory=(('a', 1),), disk=(('a', 0),), operation='toggle', outcome='write failed')\nviolation-state: AtomicWrite(memory=(('a', 1),), disk=(('a', 0),), operation='toggle', outcome='write failed')",
+      "counterexample_actions": [
+        "save fails"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave175a-member171d-store-ledger-rules-atomic/trigger-update-write-failure-restores-record-mutant",
+      "invariant": "trigger-update-write-failure-restores-record yields AtomicWrite(memory=(('a', 1),), disk=(('a', 1),), operation='patch', outcome='write failed')",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. save fails  →  AtomicWrite(memory=(('a', 2),), disk=(('a', 1),), operation='patch', outcome='write failed')\nviolation-state: AtomicWrite(memory=(('a', 2),), disk=(('a', 1),), operation='patch', outcome='write failed')",
+      "counterexample_actions": [
+        "save fails"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave175a-member171d-store-ledger-rules-atomic/outgoing-register-write-failure-restores-memory-mutant",
+      "invariant": "outgoing-register-write-failure-restores-memory yields AtomicWrite(memory=('a',), disk=('a',), operation='register', outcome='write failed')",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. save fails  →  AtomicWrite(memory=('a', 'new'), disk=('a',), operation='register', outcome='write failed')\nviolation-state: AtomicWrite(memory=('a', 'new'), disk=('a',), operation='register', outcome='write failed')",
+      "counterexample_actions": [
+        "save fails"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave175a-member171d-store-ledger-rules-atomic/outgoing-response-write-failure-restores-responded-at-mutant",
+      "invariant": "outgoing-response-write-failure-restores-responded-at yields AtomicWrite(memory=(('a', 0, 0),), disk=(('a', 0, 0),), operation='respond', outcome='write failed')",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. save fails  →  AtomicWrite(memory=(('a', 1, 0),), disk=(('a', 0, 0),), operation='respond', outcome='write failed')\nviolation-state: AtomicWrite(memory=(('a', 1, 0),), disk=(('a', 0, 0),), operation='respond', outcome='write failed')",
+      "counterexample_actions": [
+        "save fails"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave175a-member171d-store-ledger-rules-atomic/outgoing-response-write-failure-restores-response-grant-mutant",
+      "invariant": "outgoing-response-write-failure-restores-response-grant yields AtomicWrite(memory=(('a', 0, 0),), disk=(('a', 0, 0),), operation='respond', outcome='write failed')",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. save fails  →  AtomicWrite(memory=(('a', 0, 1),), disk=(('a', 0, 0),), operation='respond', outcome='write failed')\nviolation-state: AtomicWrite(memory=(('a', 0, 1),), disk=(('a', 0, 0),), operation='respond', outcome='write failed')",
+      "counterexample_actions": [
+        "save fails"
+      ],
+      "expected": "counterexample"
+    },
+    {
       "model": "wave175a-member171d-store-ledger-rules-atomic/ledger-refuses-malformed-first-mutant",
       "invariant": "ledger-refuses-malformed-first yields ('corrupt', None)",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=2, prev='06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc', digest='2cb50c5d728beb7edb819efb2347f543be96b825c3fa2095fc5a4517e82cd83a'))\nviolation-state: ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=2, prev='06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc', digest='2cb50c5d728beb7edb819efb2347f543be96b825c3fa2095fc5a4517e82cd83a'))",
+      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=2, prev='6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1', digest='27623192fbf052d9d93416af88583eea2df958afe7d5ba79bdc876c74d7fd081', payload_hash=None))\nviolation-state: ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=2, prev='6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1', digest='27623192fbf052d9d93416af88583eea2df958afe7d5ba79bdc876c74d7fd081', payload_hash=None))",
       "counterexample_actions": [
         "append"
       ],
@@ -186973,7 +187260,7 @@
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=3, prev='2cb50c5d728beb7edb819efb2347f543be96b825c3fa2095fc5a4517e82cd83a', digest='34895599b5c4d66d7890a25b813e9a9a3503ab193bba0053763d2ea0e8a9878c'))\nviolation-state: ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=3, prev='2cb50c5d728beb7edb819efb2347f543be96b825c3fa2095fc5a4517e82cd83a', digest='34895599b5c4d66d7890a25b813e9a9a3503ab193bba0053763d2ea0e8a9878c'))",
+      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=3, prev='27623192fbf052d9d93416af88583eea2df958afe7d5ba79bdc876c74d7fd081', digest='3bdfa23cfb77e5c65d75bb6814bf5ae81fa8e76d66ac42cce1134fb2be135e7d', payload_hash=None))\nviolation-state: ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=3, prev='27623192fbf052d9d93416af88583eea2df958afe7d5ba79bdc876c74d7fd081', digest='3bdfa23cfb77e5c65d75bb6814bf5ae81fa8e76d66ac42cce1134fb2be135e7d', payload_hash=None))",
       "counterexample_actions": [
         "append"
       ],
@@ -186986,7 +187273,7 @@
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=2, prev='06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc', digest='2cb50c5d728beb7edb819efb2347f543be96b825c3fa2095fc5a4517e82cd83a'))\nviolation-state: ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=2, prev='06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc', digest='2cb50c5d728beb7edb819efb2347f543be96b825c3fa2095fc5a4517e82cd83a'))",
+      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=2, prev='6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1', digest='27623192fbf052d9d93416af88583eea2df958afe7d5ba79bdc876c74d7fd081', payload_hash=None))\nviolation-state: ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=2, prev='6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1', digest='27623192fbf052d9d93416af88583eea2df958afe7d5ba79bdc876c74d7fd081', payload_hash=None))",
       "counterexample_actions": [
         "append"
       ],
@@ -186999,7 +187286,7 @@
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=3, prev='06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc', digest='45eb5aff80fc4f5d91ee3b4495752fd1a1b2c043fd7bf1e52694a362df7fa927'))\nviolation-state: ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=3, prev='06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc', digest='45eb5aff80fc4f5d91ee3b4495752fd1a1b2c043fd7bf1e52694a362df7fa927'))",
+      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=3, prev='6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1', digest='6923044c6e1ed27021ebcd8265379fdfd879052c3d688535d4dfea63c3766577', payload_hash=None))\nviolation-state: ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=3, prev='6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1', digest='6923044c6e1ed27021ebcd8265379fdfd879052c3d688535d4dfea63c3766577', payload_hash=None))",
       "counterexample_actions": [
         "append"
       ],
@@ -187012,7 +187299,7 @@
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=4, prev='45eb5aff80fc4f5d91ee3b4495752fd1a1b2c043fd7bf1e52694a362df7fa927', digest='197b9e54a049b9b5a9a08344d1db443f4f9875e3cf5e79ebf085bf3eb7668471'))\nviolation-state: ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=4, prev='45eb5aff80fc4f5d91ee3b4495752fd1a1b2c043fd7bf1e52694a362df7fa927', digest='197b9e54a049b9b5a9a08344d1db443f4f9875e3cf5e79ebf085bf3eb7668471'))",
+      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=4, prev='6923044c6e1ed27021ebcd8265379fdfd879052c3d688535d4dfea63c3766577', digest='ab8b7b3e04eda92f4a2adb7e9f2b9f009f26612c498c762000436aeb3e0fdf0c', payload_hash=None))\nviolation-state: ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=4, prev='6923044c6e1ed27021ebcd8265379fdfd879052c3d688535d4dfea63c3766577', digest='ab8b7b3e04eda92f4a2adb7e9f2b9f009f26612c498c762000436aeb3e0fdf0c', payload_hash=None))",
       "counterexample_actions": [
         "append"
       ],
@@ -187025,7 +187312,7 @@
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=3, prev='6e64d36d06b5b57dd972b5f613d7ea8025f9779c936d9a14d0098df249663eb0', digest='79c932526877df8e56b26b5f720709b46c32372fe0af1b84df36a8409e23fef3'))\nviolation-state: ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=3, prev='6e64d36d06b5b57dd972b5f613d7ea8025f9779c936d9a14d0098df249663eb0', digest='79c932526877df8e56b26b5f720709b46c32372fe0af1b84df36a8409e23fef3'))",
+      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=3, prev='9ed4afa236f79c6c158b4d5ab468f5d940abe28477871c2a9863b81c9f1aecdc', digest='ccfa9466eb4d2b67d47d8c3e8b23b34e49ee186abc7f7cf582a7901251f11d00', payload_hash=None))\nviolation-state: ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=3, prev='9ed4afa236f79c6c158b4d5ab468f5d940abe28477871c2a9863b81c9f1aecdc', digest='ccfa9466eb4d2b67d47d8c3e8b23b34e49ee186abc7f7cf582a7901251f11d00', payload_hash=None))",
       "counterexample_actions": [
         "append"
       ],
@@ -187038,7 +187325,7 @@
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=3, prev='2cb50c5d728beb7edb819efb2347f543be96b825c3fa2095fc5a4517e82cd83a', digest='34895599b5c4d66d7890a25b813e9a9a3503ab193bba0053763d2ea0e8a9878c'))\nviolation-state: ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=3, prev='2cb50c5d728beb7edb819efb2347f543be96b825c3fa2095fc5a4517e82cd83a', digest='34895599b5c4d66d7890a25b813e9a9a3503ab193bba0053763d2ea0e8a9878c'))",
+      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=3, prev='27623192fbf052d9d93416af88583eea2df958afe7d5ba79bdc876c74d7fd081', digest='3bdfa23cfb77e5c65d75bb6814bf5ae81fa8e76d66ac42cce1134fb2be135e7d', payload_hash=None))\nviolation-state: ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=3, prev='27623192fbf052d9d93416af88583eea2df958afe7d5ba79bdc876c74d7fd081', digest='3bdfa23cfb77e5c65d75bb6814bf5ae81fa8e76d66ac42cce1134fb2be135e7d', payload_hash=None))",
       "counterexample_actions": [
         "append"
       ],
@@ -187051,7 +187338,20 @@
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-13T00:00:00.000Z', kind='task', seq=3, prev='2cb50c5d728beb7edb819efb2347f543be96b825c3fa2095fc5a4517e82cd83a', digest='3b351f3628894434763b8e6e055269a4faa574fe80cfef3ed75cc38db3635d33'))\nviolation-state: ('appended', Row(at='2026-06-13T00:00:00.000Z', kind='task', seq=3, prev='2cb50c5d728beb7edb819efb2347f543be96b825c3fa2095fc5a4517e82cd83a', digest='3b351f3628894434763b8e6e055269a4faa574fe80cfef3ed75cc38db3635d33'))",
+      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-13T00:00:00.000Z', kind='task', seq=3, prev='27623192fbf052d9d93416af88583eea2df958afe7d5ba79bdc876c74d7fd081', digest='406c8890266356d09603ecf79ab64952e3ed167363a47ad09a9f56555c02e0b1', payload_hash=None))\nviolation-state: ('appended', Row(at='2026-06-13T00:00:00.000Z', kind='task', seq=3, prev='27623192fbf052d9d93416af88583eea2df958afe7d5ba79bdc876c74d7fd081', digest='406c8890266356d09603ecf79ab64952e3ed167363a47ad09a9f56555c02e0b1', payload_hash=None))",
+      "counterexample_actions": [
+        "append"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave175a-member171d-store-ledger-rules-atomic/ledger-refuses-changed-payload-hash-mutant",
+      "invariant": "ledger-refuses-changed-payload-hash yields ('corrupt', None)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=3, prev='27623192fbf052d9d93416af88583eea2df958afe7d5ba79bdc876c74d7fd081', digest='3bdfa23cfb77e5c65d75bb6814bf5ae81fa8e76d66ac42cce1134fb2be135e7d', payload_hash=None))\nviolation-state: ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=3, prev='27623192fbf052d9d93416af88583eea2df958afe7d5ba79bdc876c74d7fd081', digest='3bdfa23cfb77e5c65d75bb6814bf5ae81fa8e76d66ac42cce1134fb2be135e7d', payload_hash=None))",
       "counterexample_actions": [
         "append"
       ],
@@ -187064,7 +187364,7 @@
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=3, prev='8c5af6597044b6687cfc936ffd1d60e3c796028cc3c5a8462435544773471d7a', digest='b203fe488a9cdb472b3ddce9c6a8f72393eba608a34c90c92baa34faa73d5de5'))\nviolation-state: ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=3, prev='8c5af6597044b6687cfc936ffd1d60e3c796028cc3c5a8462435544773471d7a', digest='b203fe488a9cdb472b3ddce9c6a8f72393eba608a34c90c92baa34faa73d5de5'))",
+      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=3, prev='088b15d01502fe5a36bd26646f591fc3efad06c837d18d9e6ecf3a81f9985938', digest='724739d21343386270d39b3276419d39d8e4e1024a4fa9a7e9c524f26558b844', payload_hash=None))\nviolation-state: ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=3, prev='088b15d01502fe5a36bd26646f591fc3efad06c837d18d9e6ecf3a81f9985938', digest='724739d21343386270d39b3276419d39d8e4e1024a4fa9a7e9c524f26558b844', payload_hash=None))",
       "counterexample_actions": [
         "append"
       ],
@@ -187077,7 +187377,7 @@
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=2, prev='06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc', digest='2cb50c5d728beb7edb819efb2347f543be96b825c3fa2095fc5a4517e82cd83a'))\nviolation-state: ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=2, prev='06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc', digest='2cb50c5d728beb7edb819efb2347f543be96b825c3fa2095fc5a4517e82cd83a'))",
+      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=2, prev='6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1', digest='27623192fbf052d9d93416af88583eea2df958afe7d5ba79bdc876c74d7fd081', payload_hash=None))\nviolation-state: ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=2, prev='6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1', digest='27623192fbf052d9d93416af88583eea2df958afe7d5ba79bdc876c74d7fd081', payload_hash=None))",
       "counterexample_actions": [
         "append"
       ],
@@ -187090,7 +187390,7 @@
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=2, prev='36edc41b5080e04eb76808a6b7c54f37f7920a7d9621db17b22b965403f977f3', digest='873ed23798c761ee9d29d563fae1c2835de4e4ee7d9537e65632d6a234c14e60'))\nviolation-state: ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=2, prev='36edc41b5080e04eb76808a6b7c54f37f7920a7d9621db17b22b965403f977f3', digest='873ed23798c761ee9d29d563fae1c2835de4e4ee7d9537e65632d6a234c14e60'))",
+      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=2, prev='c5ff8479b002519a5fe4ea9d0815337f237fd59468e546448b2d6a945ee23f38', digest='543dc2dae888a276c0157bcdd2c9933e4863e99701af116eb055aff4fb76dabb', payload_hash=None))\nviolation-state: ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=2, prev='c5ff8479b002519a5fe4ea9d0815337f237fd59468e546448b2d6a945ee23f38', digest='543dc2dae888a276c0157bcdd2c9933e4863e99701af116eb055aff4fb76dabb', payload_hash=None))",
       "counterexample_actions": [
         "append"
       ],
@@ -187103,7 +187403,7 @@
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=2, prev='660e1a2f3278c099b640d75607bec832206dd756e5ff19596f1fd2976e1baba1', digest='59e7acd5224ae3ad2be62911f917c7bcef9ba79c4a20b34e6358fe3e42354d2b'))\nviolation-state: ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=2, prev='660e1a2f3278c099b640d75607bec832206dd756e5ff19596f1fd2976e1baba1', digest='59e7acd5224ae3ad2be62911f917c7bcef9ba79c4a20b34e6358fe3e42354d2b'))",
+      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=2, prev='df0f63aa7328bd6106868bb0227595cd776c03bff7ad5779516ec2850dd7aa7a', digest='20003c5dcf8d7bf62189f99cede15e96e9894491e4aa66f2f05b9240c52dea80', payload_hash=None))\nviolation-state: ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=2, prev='df0f63aa7328bd6106868bb0227595cd776c03bff7ad5779516ec2850dd7aa7a', digest='20003c5dcf8d7bf62189f99cede15e96e9894491e4aa66f2f05b9240c52dea80', payload_hash=None))",
       "counterexample_actions": [
         "append"
       ],
@@ -187116,7 +187416,7 @@
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12', kind='task', seq=2, prev='06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc', digest='f9f182f144c98d34deae4b9b65f65d166403f762c136271d35fa13e76b3f77b6'))\nviolation-state: ('appended', Row(at='2026-06-12', kind='task', seq=2, prev='06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc', digest='f9f182f144c98d34deae4b9b65f65d166403f762c136271d35fa13e76b3f77b6'))",
+      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12', kind='task', seq=2, prev='6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1', digest='7aa5156d453eb5f8540a891942dbc4ffc1e621eda3bb627cacad7d4cc0f2e131', payload_hash=None))\nviolation-state: ('appended', Row(at='2026-06-12', kind='task', seq=2, prev='6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1', digest='7aa5156d453eb5f8540a891942dbc4ffc1e621eda3bb627cacad7d4cc0f2e131', payload_hash=None))",
       "counterexample_actions": [
         "append"
       ],
@@ -187129,7 +187429,7 @@
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-02-30T00:00:00Z', kind='task', seq=2, prev='06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc', digest='84c11d5dcd39fb28b05fc59df0d5bde06c1a12036bf606956e83e86aef1f920f'))\nviolation-state: ('appended', Row(at='2026-02-30T00:00:00Z', kind='task', seq=2, prev='06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc', digest='84c11d5dcd39fb28b05fc59df0d5bde06c1a12036bf606956e83e86aef1f920f'))",
+      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-02-30T00:00:00Z', kind='task', seq=2, prev='6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1', digest='1f45c89210349c65a2c659668737e2684edf4349054d2e1677a10d787c03aeee', payload_hash=None))\nviolation-state: ('appended', Row(at='2026-02-30T00:00:00Z', kind='task', seq=2, prev='6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1', digest='1f45c89210349c65a2c659668737e2684edf4349054d2e1677a10d787c03aeee', payload_hash=None))",
       "counterexample_actions": [
         "append"
       ],
@@ -187142,7 +187442,7 @@
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T00:00:00', kind='task', seq=2, prev='06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc', digest='e30728560f8802209f72678bd49c95462134c97cfd934faa37876fad910e565e'))\nviolation-state: ('appended', Row(at='2026-06-12T00:00:00', kind='task', seq=2, prev='06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc', digest='e30728560f8802209f72678bd49c95462134c97cfd934faa37876fad910e565e'))",
+      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T00:00:00', kind='task', seq=2, prev='6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1', digest='baeed2bb7492a64f80b7f92062f5d0283fe6785cebbfe99ecc8b370ef11b020c', payload_hash=None))\nviolation-state: ('appended', Row(at='2026-06-12T00:00:00', kind='task', seq=2, prev='6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1', digest='baeed2bb7492a64f80b7f92062f5d0283fe6785cebbfe99ecc8b370ef11b020c', payload_hash=None))",
       "counterexample_actions": [
         "append"
       ],
@@ -187155,7 +187455,7 @@
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T00:00:60Z', kind='task', seq=2, prev='06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc', digest='353343b8c68c2e20eddbc19b4c590624d4b72c4ff5a5b9acea081d2e1b5dbc04'))\nviolation-state: ('appended', Row(at='2026-06-12T00:00:60Z', kind='task', seq=2, prev='06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc', digest='353343b8c68c2e20eddbc19b4c590624d4b72c4ff5a5b9acea081d2e1b5dbc04'))",
+      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T00:00:60Z', kind='task', seq=2, prev='6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1', digest='439dd71cac1e8a15c4995b1d92a50e678ce94dac11894ed030ce74a551584666', payload_hash=None))\nviolation-state: ('appended', Row(at='2026-06-12T00:00:60Z', kind='task', seq=2, prev='6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1', digest='439dd71cac1e8a15c4995b1d92a50e678ce94dac11894ed030ce74a551584666', payload_hash=None))",
       "counterexample_actions": [
         "append"
       ],
@@ -187168,7 +187468,7 @@
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T24:01:00Z', kind='task', seq=2, prev='06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc', digest='11c29a8014d3d14971767d6f073718211f01ce9b6e146ab4a2f28aefea13bf90'))\nviolation-state: ('appended', Row(at='2026-06-12T24:01:00Z', kind='task', seq=2, prev='06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc', digest='11c29a8014d3d14971767d6f073718211f01ce9b6e146ab4a2f28aefea13bf90'))",
+      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T24:01:00Z', kind='task', seq=2, prev='6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1', digest='076d3fc4c14736928966ad9679a21e69a65cc2aa5569f18471c51843e8c1a11e', payload_hash=None))\nviolation-state: ('appended', Row(at='2026-06-12T24:01:00Z', kind='task', seq=2, prev='6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1', digest='076d3fc4c14736928966ad9679a21e69a65cc2aa5569f18471c51843e8c1a11e', payload_hash=None))",
       "counterexample_actions": [
         "append"
       ],
@@ -187176,12 +187476,12 @@
     },
     {
       "model": "wave175a-member171d-store-ledger-rules-atomic/ledger-clamp-backwards-time-mutant",
-      "invariant": "ledger-clamp-backwards-time yields ('appended', Row(at='2026-06-12T00:00:00.000Z', kind='task', seq=2, prev='06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc', digest='a16bfdde5be1c3a15821c34f66b90724529e17cefc63c5d43b98fa361c467977'))",
+      "invariant": "ledger-clamp-backwards-time yields ('appended', Row(at='2026-06-12T00:00:00.000Z', kind='task', seq=2, prev='6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1', digest='8dd7b8c26e75959604a8da726f7c7b7a7da6cb752f430c92ee98b24a2fbc3eb6', payload_hash=None))",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-11T22:59:59-01:00', kind='task', seq=2, prev='06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc', digest='8c5af6597044b6687cfc936ffd1d60e3c796028cc3c5a8462435544773471d7a'))\nviolation-state: ('appended', Row(at='2026-06-11T22:59:59-01:00', kind='task', seq=2, prev='06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc', digest='8c5af6597044b6687cfc936ffd1d60e3c796028cc3c5a8462435544773471d7a'))",
+      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-11T22:59:59-01:00', kind='task', seq=2, prev='6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1', digest='088b15d01502fe5a36bd26646f591fc3efad06c837d18d9e6ecf3a81f9985938', payload_hash=None))\nviolation-state: ('appended', Row(at='2026-06-11T22:59:59-01:00', kind='task', seq=2, prev='6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1', digest='088b15d01502fe5a36bd26646f591fc3efad06c837d18d9e6ecf3a81f9985938', payload_hash=None))",
       "counterexample_actions": [
         "append"
       ],
@@ -187189,12 +187489,12 @@
     },
     {
       "model": "wave175a-member171d-store-ledger-rules-atomic/ledger-ignore-caller-chain-mutant",
-      "invariant": "ledger-ignore-caller-chain yields ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=2, prev='06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc', digest='2cb50c5d728beb7edb819efb2347f543be96b825c3fa2095fc5a4517e82cd83a'))",
+      "invariant": "ledger-ignore-caller-chain yields ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=2, prev='6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1', digest='27623192fbf052d9d93416af88583eea2df958afe7d5ba79bdc876c74d7fd081', payload_hash=None))",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=77, prev='caller', digest='caller'))\nviolation-state: ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=77, prev='caller', digest='caller'))",
+      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=77, prev='caller', digest='caller', payload_hash=None))\nviolation-state: ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=77, prev='caller', digest='caller', payload_hash=None))",
       "counterexample_actions": [
         "append"
       ],
@@ -187202,7 +187502,7 @@
     },
     {
       "model": "wave175a-member171d-store-ledger-rules-atomic/ledger-discard-partial-tail-mutant",
-      "invariant": "ledger-discard-partial-tail yields ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=2, prev='06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc', digest='2cb50c5d728beb7edb819efb2347f543be96b825c3fa2095fc5a4517e82cd83a'))",
+      "invariant": "ledger-discard-partial-tail yields ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=2, prev='6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1', digest='27623192fbf052d9d93416af88583eea2df958afe7d5ba79bdc876c74d7fd081', payload_hash=None))",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -187220,7 +187520,7 @@
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=8, prev='signed', digest='150a68227ed747fc5056beae3d0c190b833d77adf54bab2d98cd99fe94845a15'))\nviolation-state: ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=8, prev='signed', digest='150a68227ed747fc5056beae3d0c190b833d77adf54bab2d98cd99fe94845a15'))",
+      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=8, prev='signed', digest='e0f6fd97fff5bea3cc27379091e0a25d65b90a3cbcd71b6bb198d1b39ff7b439', payload_hash=None))\nviolation-state: ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=8, prev='signed', digest='e0f6fd97fff5bea3cc27379091e0a25d65b90a3cbcd71b6bb198d1b39ff7b439', payload_hash=None))",
       "counterexample_actions": [
         "append"
       ],
@@ -187233,7 +187533,7 @@
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=8, prev='signed', digest='150a68227ed747fc5056beae3d0c190b833d77adf54bab2d98cd99fe94845a15'))\nviolation-state: ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=8, prev='signed', digest='150a68227ed747fc5056beae3d0c190b833d77adf54bab2d98cd99fe94845a15'))",
+      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=8, prev='signed', digest='e0f6fd97fff5bea3cc27379091e0a25d65b90a3cbcd71b6bb198d1b39ff7b439', payload_hash=None))\nviolation-state: ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=8, prev='signed', digest='e0f6fd97fff5bea3cc27379091e0a25d65b90a3cbcd71b6bb198d1b39ff7b439', payload_hash=None))",
       "counterexample_actions": [
         "append"
       ],
@@ -187246,7 +187546,7 @@
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=8, prev='signed', digest='150a68227ed747fc5056beae3d0c190b833d77adf54bab2d98cd99fe94845a15'))\nviolation-state: ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=8, prev='signed', digest='150a68227ed747fc5056beae3d0c190b833d77adf54bab2d98cd99fe94845a15'))",
+      "shortest_counterexample": "1. append  →  ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=8, prev='signed', digest='e0f6fd97fff5bea3cc27379091e0a25d65b90a3cbcd71b6bb198d1b39ff7b439', payload_hash=None))\nviolation-state: ('appended', Row(at='2026-06-12T01:00:01+01:00', kind='task', seq=8, prev='signed', digest='e0f6fd97fff5bea3cc27379091e0a25d65b90a3cbcd71b6bb198d1b39ff7b439', payload_hash=None))",
       "counterexample_actions": [
         "append"
       ],
@@ -187259,7 +187559,7 @@
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. append  →  ('compacted', (1, '06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc'), (2,), Row(at='2026-06-12T02:00:00.000Z', kind='task', seq=3, prev='2cb50c5d728beb7edb819efb2347f543be96b825c3fa2095fc5a4517e82cd83a', digest='a72e23c1bd2e446188cdc50680afb8e27fb9d9376c410c2e4e88e2a0d85a88bd'))\nviolation-state: ('compacted', (1, '06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc'), (2,), Row(at='2026-06-12T02:00:00.000Z', kind='task', seq=3, prev='2cb50c5d728beb7edb819efb2347f543be96b825c3fa2095fc5a4517e82cd83a', digest='a72e23c1bd2e446188cdc50680afb8e27fb9d9376c410c2e4e88e2a0d85a88bd'))",
+      "shortest_counterexample": "1. append  →  ('compacted', (1, '6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1'), (2,), Row(at='2026-06-12T02:00:00.000Z', kind='task', seq=3, prev='27623192fbf052d9d93416af88583eea2df958afe7d5ba79bdc876c74d7fd081', digest='bc525d028a73b4d1ee607173d2f53c0ebbac7996d59c0726e2fa4b5985cb7d08', payload_hash=None))\nviolation-state: ('compacted', (1, '6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1'), (2,), Row(at='2026-06-12T02:00:00.000Z', kind='task', seq=3, prev='27623192fbf052d9d93416af88583eea2df958afe7d5ba79bdc876c74d7fd081', digest='bc525d028a73b4d1ee607173d2f53c0ebbac7996d59c0726e2fa4b5985cb7d08', payload_hash=None))",
       "counterexample_actions": [
         "append"
       ],
@@ -187267,12 +187567,12 @@
     },
     {
       "model": "wave175a-member171d-store-ledger-rules-atomic/ledger-compaction-signs-dropped-base-and-keeps-tail-mutant",
-      "invariant": "ledger-compaction-signs-dropped-base-and-keeps-tail yields ('compacted', (1, '06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc'), (2, 3), Row(at='2026-06-12T02:00:00.000Z', kind='task', seq=4, prev='28308e2e6aa167fded1e46519eb0983715ee42b41149bc9560f1944599475ee7', digest='67303bf2a3905eefe446411212b9cd864dad4646c6cfb1deb058c5ad14bb2ae1'))",
+      "invariant": "ledger-compaction-signs-dropped-base-and-keeps-tail yields ('compacted', (1, '6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1'), (2, 3), Row(at='2026-06-12T02:00:00.000Z', kind='task', seq=4, prev='6619be0a5478f81fb2b96d2ba6fef4fc8368e665c2e9c9dda87e1ddc1e3ad5b5', digest='fc4238eccf5b20a7277cabcbcf24ea091b8331e6d8669595cbd6ba479b0eeac2', payload_hash=None))",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. append  →  ('appended', None, (1, 2, 3), Row(at='2026-06-12T02:00:00.000Z', kind='task', seq=4, prev='28308e2e6aa167fded1e46519eb0983715ee42b41149bc9560f1944599475ee7', digest='67303bf2a3905eefe446411212b9cd864dad4646c6cfb1deb058c5ad14bb2ae1'))\nviolation-state: ('appended', None, (1, 2, 3), Row(at='2026-06-12T02:00:00.000Z', kind='task', seq=4, prev='28308e2e6aa167fded1e46519eb0983715ee42b41149bc9560f1944599475ee7', digest='67303bf2a3905eefe446411212b9cd864dad4646c6cfb1deb058c5ad14bb2ae1'))",
+      "shortest_counterexample": "1. append  →  ('appended', None, (1, 2, 3), Row(at='2026-06-12T02:00:00.000Z', kind='task', seq=4, prev='6619be0a5478f81fb2b96d2ba6fef4fc8368e665c2e9c9dda87e1ddc1e3ad5b5', digest='fc4238eccf5b20a7277cabcbcf24ea091b8331e6d8669595cbd6ba479b0eeac2', payload_hash=None))\nviolation-state: ('appended', None, (1, 2, 3), Row(at='2026-06-12T02:00:00.000Z', kind='task', seq=4, prev='6619be0a5478f81fb2b96d2ba6fef4fc8368e665c2e9c9dda87e1ddc1e3ad5b5', digest='fc4238eccf5b20a7277cabcbcf24ea091b8331e6d8669595cbd6ba479b0eeac2', payload_hash=None))",
       "counterexample_actions": [
         "append"
       ],
@@ -187285,7 +187585,7 @@
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. append  →  ('compacted', (1, '06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc'), (2, 3), Row(at='2026-06-12T02:00:00.000Z', kind='task', seq=4, prev='28308e2e6aa167fded1e46519eb0983715ee42b41149bc9560f1944599475ee7', digest='67303bf2a3905eefe446411212b9cd864dad4646c6cfb1deb058c5ad14bb2ae1'))\nviolation-state: ('compacted', (1, '06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc'), (2, 3), Row(at='2026-06-12T02:00:00.000Z', kind='task', seq=4, prev='28308e2e6aa167fded1e46519eb0983715ee42b41149bc9560f1944599475ee7', digest='67303bf2a3905eefe446411212b9cd864dad4646c6cfb1deb058c5ad14bb2ae1'))",
+      "shortest_counterexample": "1. append  →  ('compacted', (1, '6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1'), (2, 3), Row(at='2026-06-12T02:00:00.000Z', kind='task', seq=4, prev='6619be0a5478f81fb2b96d2ba6fef4fc8368e665c2e9c9dda87e1ddc1e3ad5b5', digest='fc4238eccf5b20a7277cabcbcf24ea091b8331e6d8669595cbd6ba479b0eeac2', payload_hash=None))\nviolation-state: ('compacted', (1, '6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1'), (2, 3), Row(at='2026-06-12T02:00:00.000Z', kind='task', seq=4, prev='6619be0a5478f81fb2b96d2ba6fef4fc8368e665c2e9c9dda87e1ddc1e3ad5b5', digest='fc4238eccf5b20a7277cabcbcf24ea091b8331e6d8669595cbd6ba479b0eeac2', payload_hash=None))",
       "counterexample_actions": [
         "append"
       ],
@@ -187293,7 +187593,7 @@
     },
     {
       "model": "wave175a-member171d-store-ledger-rules-atomic/ledger-compaction-not-required-before-cap-mutant",
-      "invariant": "ledger-compaction-not-required-before-cap yields ('appended', None, (1,), Row(at='2026-06-12T02:00:00.000Z', kind='task', seq=2, prev='06d14b395ff3c3586e23558e6352c9f8f764d5a567ffe83d75ed778e83f3cadc', digest='4e6c11269878e3c31b3533d663793642fc20a445e498e91819faadd0bc51710d'))",
+      "invariant": "ledger-compaction-not-required-before-cap yields ('appended', None, (1,), Row(at='2026-06-12T02:00:00.000Z', kind='task', seq=2, prev='6e767ac57728f1fb30cd36f78c6425a0c47fd274b8d88683f1b964e24609aca1', digest='049ba3dd8f24c12dcff0b959282bf2effcb762c7c8efd8981f40ee382c26ea21', payload_hash=None))",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,

@@ -256,6 +256,74 @@ def registry_cases():
                registry_load, "reject at cap")
 
 
+@dataclass(frozen=True)
+class AtomicWrite:
+    memory: tuple
+    disk: tuple
+    operation: str
+    outcome: str = ""
+
+
+def atomic_write(state, action, mutation):
+    if state.operation in ("add", "register"):
+        proposed = (*state.memory, "new")
+    elif state.operation == "remove":
+        proposed = (state.memory[0], *state.memory[2:])
+    elif state.operation == "toggle":
+        proposed = ((state.memory[0][0], 1 - state.memory[0][1]), *state.memory[1:])
+    elif state.operation == "respond":
+        proposed = ((state.memory[0][0], 1, 1), *state.memory[1:])
+    else:
+        proposed = ((state.memory[0][0], state.memory[0][1] + 1), *state.memory[1:])
+    if action == "save succeeds":
+        return replace(state, memory=proposed, disk=proposed, outcome="saved")
+    if mutation == "leave partial":
+        memory = proposed
+    elif mutation == "restore at wrong index" and state.operation == "remove":
+        memory = (*proposed, state.memory[1])
+    elif mutation in {"leave responded", "leave grant"} and state.operation == "respond":
+        key, old_responded, old_grant = state.memory[0]
+        partial = (key, 1 if mutation == "leave responded" else old_responded,
+                   1 if mutation == "leave grant" else old_grant)
+        memory = (partial, *state.memory[1:])
+    else:
+        memory = state.memory
+    return replace(state, memory=memory, outcome="write failed")
+
+
+def atomic_write_cases():
+    simple = AtomicWrite(("a", "b", "c"), ("a", "b", "c"), "remove")
+    yield case("trigger-remove-write-failure-restores-index", TRIGGER,
+               ("async remove(id: string)", "const [removed] = this.items.splice(idx, 1);",
+                "await writeJsonSecure(this.file, this.items);", "this.items.splice(idx, 0, removed);"),
+               simple, replace(simple, outcome="write failed"), atomic_write, "restore at wrong index",
+               actions=("save fails",))
+    for name, path, operation, memory, mutation, fragments in (
+        ("trigger-add-write-failure-restores-memory", TRIGGER, "add", ("a",), "leave partial",
+         ("async add(config: TriggerConfig)", "this.items.push({ ...v.config, seen_ids: [] });",
+          "await writeJsonSecure(this.file, this.items);", "this.items.pop();")),
+        ("trigger-toggle-write-failure-restores-enabled", TRIGGER, "toggle", (("a", 0),), "leave partial",
+         ("async setEnabled(id: string", "const previous = found.enabled;", "found.enabled = enabled;",
+          "found.enabled = previous;")),
+        ("trigger-update-write-failure-restores-record", TRIGGER, "patch", (("a", 1),), "leave partial",
+         ("async updateState(id: string", "const previous = this.items[idx];", "this.items[idx] = updated;",
+          "this.items[idx] = previous;")),
+        ("outgoing-register-write-failure-restores-memory", OUTGOING, "register", ("a",), "leave partial",
+         ("async register(", "const previous = this.items.slice();", "this.items.push(normalized);",
+          "this.items = previous;")),
+        ("outgoing-response-write-failure-restores-responded-at", OUTGOING, "respond", (("a", 0, 0),), "leave responded",
+         ("async markResponded(", "const previousRespondedAt = found.responded_at;",
+          "found.responded_at = now.toISOString();", "found.responded_at = previousRespondedAt;")),
+        ("outgoing-response-write-failure-restores-response-grant", OUTGOING, "respond", (("a", 0, 0),), "leave grant",
+         ("async markResponded(", "const previousGrantId = found.response_grant_id;",
+          "if (responseGrantId) found.response_grant_id = responseGrantId;",
+          "found.response_grant_id = previousGrantId;")),
+    ):
+        state = AtomicWrite(memory, memory, operation)
+        yield case(name, path, fragments, state, replace(state, outcome="write failed"),
+                   atomic_write, mutation, actions=("save fails",))
+
+
 def timestamp(value):
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})", value):
         return None
@@ -273,10 +341,22 @@ class Row:
     seq: int | None = None
     prev: str | None = None
     digest: str | None = None
+    payload_hash: str | None = None
 
 
 def row_hash(row):
-    body = {"at": row.at, "kind": row.kind, "seq": row.seq, "prev_hash": row.prev}
+    body = {
+        "at": row.at,
+        "kind": row.kind,
+        "request_id": None,
+        "peer": None,
+        "sender": None,
+        "scope": None,
+        "reason": None,
+        "payload_hash": row.payload_hash,
+        "seq": row.seq,
+        "prev_hash": row.prev,
+    }
     canonical = json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return sha256(f"{row.prev}|{canonical}".encode()).hexdigest()
 
@@ -391,6 +471,8 @@ def ledger_cases():
         ("changed-payload", (first, replace(second, kind="verdict")), "ignore entry hash",
          ("const atMs = strictIsoTimestampMs(record.at) as number;", "record.entry_hash !== computeEntryHash(record.prev_hash, record)")),
         ("changed-timestamp", (first, replace(second, at="2026-06-13T00:00:00Z")), "ignore entry hash",
+         ("const atMs = strictIsoTimestampMs(record.at) as number;", "record.entry_hash !== computeEntryHash(record.prev_hash, record)")),
+        ("changed-payload-hash", (first, replace(second, payload_hash="attacker-controlled")), "ignore entry hash",
          ("const atMs = strictIsoTimestampMs(record.at) as number;", "record.entry_hash !== computeEntryHash(record.prev_hash, record)")),
         ("time-regression", (first, chained(Row(before), 2, first.digest)), "ignore regression",
          ("const atMs = strictIsoTimestampMs(record.at) as number;", "atMs < latestAtMs")),
@@ -572,7 +654,7 @@ def input_cases():
                    ("inbox", size, 1000), "invalid_inbox_max_entries", ingress, "ignore inbox cap")
 
 
-CASES = (*task_cases(), *revocation_cases(), *registry_cases(), *ledger_cases(), *input_cases())
+CASES = (*task_cases(), *revocation_cases(), *registry_cases(), *atomic_write_cases(), *ledger_cases(), *input_cases())
 SOURCE_CASES = defaultdict(list)
 for item in CASES:
     SOURCE_CASES[item.path].append(item.source)
