@@ -66,7 +66,7 @@ for i = 1, #index, 2 do
   end
 end
 redis.call('SET', KEYS[1], cjson.encode({cutoff = cutoff, keep_sid = keep_sid}), 'EX', math.max(1, math.floor(max_exp - cutoff)))
-return {cutoff, revoked}
+return {string.format('%.17g', cutoff), revoked}
 """
 
 _redis_client: Any = None

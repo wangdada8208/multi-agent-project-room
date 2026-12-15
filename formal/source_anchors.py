@@ -22,6 +22,12 @@ import model110_member170d_cli_engines_consent_atomic_bounds as m110_member
 import model110_backend_rooms_home_search_bootstrap_bounds as m110_backend
 import model111_backend169b_approval_helper_ratelimit_bounds as m111_backend
 import model111_frontend170c_triage_focus_plainstatus_bounds as m111_frontend
+import model112_backend170b_frontend171c_invite_room_shortcuts_bounds as m112_room
+import model112_member171d_store_ledger_rules_atomic_bounds as m112_member
+import model113_backend171b_frontend172c_a2a_files_agents_bounds as m113_room
+import model113_member172d_envelope_grant_mcp_group_bounds as m113_member
+import model114_backend_routines_workstream_ws_bounds as m114_backend
+import model114_frontend_attachment_draft_recovery_bounds as m114_frontend
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -15417,6 +15423,12 @@ for prefix, module in (
     ("m110.backend", m110_backend),
     ("m111.backend", m111_backend),
     ("m111.frontend", m111_frontend),
+    ("m112.room", m112_room),
+    ("m112.member", m112_member),
+    ("m113.room", m113_room),
+    ("m113.member", m113_member),
+    ("m114.backend", m114_backend),
+    ("m114.frontend", m114_frontend),
 ):
     ANCHORS.extend(
         A(f"{prefix}.{case.name}", module.MODEL, path,

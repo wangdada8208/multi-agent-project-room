@@ -140,7 +140,7 @@ class _FakeSocket:
 # ---------------------------------------------------------------------------
 
 def _oracle_clean(q: str) -> bool:
-    if not q.strip():
+    if not any(char_has_visible_ink(ch) for ch in q):
         return False
     return all(ch in _JOINERS or unicodedata.category(ch) not in _FORBIDDEN for ch in q)
 
