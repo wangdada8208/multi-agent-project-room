@@ -31,7 +31,8 @@ it("groups mentions, skips paused seats, and leaves composition to the input met
     expect(input.value).toBe("@");
     expect([...host.querySelectorAll('.wb-mentions [role="group"]')].map((group) => group.getAttribute("aria-label"))).toEqual(["助手", "人类"]);
     expect(host.querySelector('[role="option"][disabled]')?.textContent).toContain("已暂停");
-    expect(host.querySelector(".wb-mentions-shell .composer-command-menu-shell__glass")).not.toBeNull();
+    expect(host.querySelector(".wb-mentions-shell .lg-drawn")).toBeNull();
+    expect(host.querySelector(".wb-mentions-shell footer")?.textContent).toBe("↑↓ 选择 · Enter 确认 · Esc 关闭");
     for (const jargon of ["Agent", "XMTP", "MCP", "Hub", "scope", "0x"]) {
       expect(host.textContent).not.toContain(jargon);
     }
@@ -68,13 +69,18 @@ it("suggests an idle substitute only when the highlighted assistant is busy or b
   const items: MentionCandidate[] = [
     { id: "muse", name: "Muse", actor: "cloud", disabled: false },
     { id: "codex", name: "Codex", actor: "local", disabled: false },
+    { id: "lin", name: "林溪", actor: "local", disabled: false },
+    { id: "yu", name: "小雨", actor: "cloud", disabled: false },
   ];
-  const busy = new Map([["muse", { workState: "working" }], ["codex", { workState: "idle" }]]);
+  const busy = new Map([
+    ["muse", { workState: "working" }], ["codex", { workState: "idle" }],
+    ["lin", { workState: "blocked" }], ["yu", { workState: "needs_review" }],
+  ]);
   const hint = mentionBusyHint(items[0], items, busy);
   expect(hint?.text).toContain("正在干活");
   expect(hint?.substitute?.id).toBe("codex");
   const blocked = new Map([["muse", { workState: "blocked" }], ["codex", { workState: "working" }]]);
-  const blockedHint = mentionBusyHint(items[0], items, blocked);
+  const blockedHint = mentionBusyHint(items[0], items.slice(0, 2), blocked);
   expect(blockedHint?.text).toContain("卡住了");
   expect(blockedHint?.substitute).toBeUndefined();
   expect(mentionBusyHint(items[1], items, busy)).toBeNull();
@@ -89,6 +95,8 @@ it("suggests an idle substitute only when the highlighted assistant is busy or b
       host.querySelector<HTMLButtonElement>('button[aria-label="提及成员"]')?.click();
     });
     expect(host.textContent).toContain("正在干活，可能会回复慢一点");
+    expect([...host.querySelectorAll('[role="option"] small')].map((status) => status.textContent))
+      .toEqual(["正在干活", "在线", "等你拍板", "等你验收"]);
     const switchButton = [...host.querySelectorAll("button")].find((button) => button.textContent?.includes("改找 Codex"));
     expect(switchButton).toBeDefined();
     act(() => { switchButton?.click(); });

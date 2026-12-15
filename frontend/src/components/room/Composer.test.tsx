@@ -662,7 +662,11 @@ describe("Composer 2.0 pills intents and actions", () => {
       expect(menuText).toContain("传加密文件");
       expect(menuText).toContain("切到交办模式");
       expect(menuText).toContain("记为待办");
-      expect(host.querySelector(".composer-command-menu-shell__glass")).not.toBeNull();
+      expect(host.querySelector(".composer-command-menu-shell .lg-drawn")).toBeNull();
+      expect(host.querySelector(".wb-composer__hint")?.textContent).toContain("/ 快捷动作 · @ 喊助手 · Enter 发送");
+      act(() => key(input, "Enter", { ctrlKey: true }));
+      expect(input.value).toBe("/");
+      expect(send).not.toHaveBeenCalled();
       expect(menuText).not.toMatch(/slash|command|intent|protocol|XMTP|payload|token|RPC|WebSocket/iu);
 
       for (let index = 0; index < 5; index += 1) act(() => key(input, "ArrowDown"));
