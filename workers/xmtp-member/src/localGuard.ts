@@ -25,6 +25,16 @@ export function isLoopbackHostname(hostname: string): boolean {
   return /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(h);
 }
 
+export function parseHttpOrigin(origin: string): URL | null {
+  try {
+    const url = new URL(origin);
+    if ((url.protocol === "http:" || url.protocol === "https:") && url.origin === origin) return url;
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export function checkLocalRequest(input: {
   method: string;
   host?: string | null;
@@ -33,27 +43,17 @@ export function checkLocalRequest(input: {
 }): boolean {
   const hostname = input.host ? hostnameFromHostHeader(input.host) : null;
   if (!hostname || !isLoopbackHostname(hostname)) return false;
-  if (input.origin) {
-    try {
-      const url = new URL(input.origin);
-      if (!isLoopbackHostname(url.hostname.replace(/^\[|\]$/g, ""))) return false;
-    } catch {
-      return false;
-    }
-  }
+  const origin = input.origin == null ? null : parseHttpOrigin(input.origin);
+  if (input.origin != null && (!origin || !isLoopbackHostname(origin.hostname.replace(/^\[|\]$/g, "")))) return false;
   const method = input.method.toUpperCase();
   if (method !== "GET" && method !== "HEAD") {
     if (input.ownerHeader !== "1") return false;
     // 写操作必须完全同源（或像 curl 一样根本没有 Origin）。仅仅“也是回环”不够：
     // 同一个(loopback)另一端口上的本地页面不能借浏览器跨端口提交审批/配对写操作。
     if (input.origin) {
-      try {
-        const originUrl = new URL(input.origin);
-        const hostUrl = new URL(`http://${input.host}`);
-        if (originUrl.protocol !== "http:" || originUrl.host !== hostUrl.host) return false;
-      } catch {
-        return false;
-      }
+      const originUrl = new URL(input.origin);
+      const hostUrl = new URL(`http://${input.host}`);
+      if (originUrl.protocol !== "http:" || originUrl.host !== hostUrl.host) return false;
     }
   }
   return true;

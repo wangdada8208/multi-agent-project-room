@@ -123,10 +123,14 @@ export async function checkCloudSeat(
   }
 
   const body = res.body as Record<string, unknown>;
+  const invalidTimestamp = (body.paused_at != null && !validSeatTimestamp(body.paused_at)) ||
+    (body.removed_at != null && !validSeatTimestamp(body.removed_at));
+  if (invalidTimestamp && body.seat_id === options.seatId && body.group_status === "removed") {
+    return { ...fail("removed", res.status), confirmedRemoval: true };
+  }
   if (body.seat_id !== options.seatId ||
       (body.group_status !== "pending" && body.group_status !== "added" && body.group_status !== "removed") ||
-      (body.paused_at != null && !validSeatTimestamp(body.paused_at)) ||
-      (body.removed_at != null && !validSeatTimestamp(body.removed_at))) {
+      invalidTimestamp) {
     return fail("unknown", res.status);
   }
   const pausedAt = typeof body.paused_at === "string" ? body.paused_at : null;

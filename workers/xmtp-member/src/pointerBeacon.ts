@@ -158,7 +158,7 @@ export class PointerBeaconReducer {
     const beacon = input.beacon;
     if (!/^0x[0-9a-f]{40}$/.test(sender)) return "invalid";
     if (!MESSAGE_ID_RE.test(beacon.message_id)) return "invalid";
-    if (!Number.isInteger(beacon.conv_seq) || beacon.conv_seq < 1) return "invalid";
+    if (!Number.isInteger(beacon.conv_seq) || beacon.conv_seq < 1 || beacon.conv_seq > MAX_CONV_SEQ) return "invalid";
     if (beacon.kind === "reaction" && !isPointerGlyph(beacon.glyph)) return "invalid";
     // 异房/非成员丢弃：成员校验走既有 senderPolicy 缝（调用方注入裁决）。
     if (this.isMember && !this.isMember(sender)) return "not_member";

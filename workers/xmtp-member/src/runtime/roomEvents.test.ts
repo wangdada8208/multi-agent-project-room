@@ -209,6 +209,119 @@ test("terminal bound group drops later events before member lookup or model exec
   assert.equal(prompts.length, 0);
 });
 
+test("room runtime rechecks authorization before reading content and rejects controls before capture", async (t) => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "room-events-terminal-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const inbox = await RoomInbox.open(path.join(dir, "inbox.json"));
+  const prompts: string[] = [];
+  let unavailable = false;
+  let terminal = false;
+  let contentReads = 0;
+  const loop = createLocalLoop({ participants: [], selfName: "Codex" });
+  const operation = new AsyncLocalStorage<AbortSignal>();
+  const runtime = createRoomEventRuntime<RoomEventContext>({
+    selfAddress: B,
+    access: { mode: "active", caps: new Set(["send"]) },
+    captureRoom: true,
+    roomSeat: true,
+    activeGroupId: () => "group-1",
+    activeGroupTerminal: () => terminal,
+    allowedSenders: [],
+    dmHandoffEnabled: false,
+    dmHandoffSenders: [],
+    allowGroupMembers: true,
+    groupMembers: new GroupMemberCache(),
+    revokedStore: { has: () => false, remove: async () => {} } as never,
+    writeLedger: async () => {},
+    config: { selfName: "Codex", hubRoomId: "room-1" },
+    seatPeerAddresses: new Set(),
+    seatPeerNames: () => [],
+    roomInbox: () => inbox,
+    loopState: () => loop,
+    setLoopState: (next: LocalLoopState) => Object.assign(loop, next),
+    statePath: path.join(dir, "loop.json"),
+    seatUnavailable: () => unavailable,
+    seatSignal: () => new AbortController().signal,
+    operation,
+    operationSignal: () => new AbortController().signal,
+    messageSource: (sender, roomId, sentAt) => ({ sender, role: "unknown", roomId, sentAt: sentAt.toISOString() }),
+    envelopeDeps: {
+      selfAddress: B,
+      policy: normalizePolicy({}),
+      queue: new ConsentQueue(path.join(dir, "consents.json")),
+      send: async () => {},
+      appendLedger: async () => {},
+      storeDisclosure: async () => true,
+      now: () => new Date(),
+    },
+    complete: async (prompt) => { prompts.push(prompt); return "不应执行"; },
+    hubRoomSettings: () => null,
+    ownerNotesPath: path.join(dir, "notes.jsonl"),
+    emitWorkState: () => {},
+  });
+  const conversation = {
+    id: "group-1", isActive: true,
+    members: async () => [{ accountIdentifiers: [{ identifier: A }] }],
+    sendText: async () => {},
+  };
+  await t.test("seat revoked while sender lookup was in flight", async () => {
+    runtime.enqueue({
+      conversation,
+      isGroup: () => true,
+      getSenderAddress: async () => { unavailable = true; return A; },
+      message: {
+        id: "revoked", sentAt: new Date(),
+        get content() { contentReads++; return "@Codex confidential"; },
+      },
+    });
+    await runtime.inbound();
+    assert.equal(contentReads, 0);
+  });
+
+  await t.test("an inactive group while sender lookup was in flight", async () => {
+    unavailable = false;
+    runtime.enqueue({
+      conversation,
+      isGroup: () => true,
+      getSenderAddress: async () => { conversation.isActive = false; return A; },
+      message: {
+        id: "inactive", sentAt: new Date(),
+        get content() { contentReads++; return "@Codex confidential"; },
+      },
+    });
+    await runtime.inbound();
+    assert.equal(contentReads, 0);
+  });
+
+  await t.test("the bound group terminates while sender lookup was in flight", async () => {
+    conversation.isActive = true;
+    runtime.enqueue({
+      conversation,
+      isGroup: () => true,
+      getSenderAddress: async () => { terminal = true; return A; },
+      message: {
+        id: "terminal", sentAt: new Date(),
+        get content() { contentReads++; return "@Codex confidential"; },
+      },
+    });
+    await runtime.inbound();
+    assert.equal(contentReads, 0);
+  });
+
+  await t.test("hidden content never reaches the inbox or engine", async () => {
+    terminal = false;
+    runtime.enqueue({
+      conversation,
+      isGroup: () => true,
+      getSenderAddress: async () => A,
+      message: { id: "control", content: "@Codex confidential\u202e", sentAt: new Date() },
+    });
+    await runtime.inbound();
+    assert.deepEqual((await inbox.read({ peek: true })).messages, []);
+    assert.equal(prompts.length, 0);
+  });
+});
+
 test("room event backlog stays bounded while one event is slow", async (t) => {
   const dir = await mkdtemp(path.join(os.tmpdir(), "room-events-backlog-"));
   t.after(() => rm(dir, { recursive: true, force: true }));

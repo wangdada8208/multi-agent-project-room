@@ -684,16 +684,15 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
       if (deviceLease.signal().aborted) await heartbeat();
       const authorization = deviceLease.signal();
       authorization.throwIfAborted();
-      const reply = await engine.reply({
+      await engine.reply({
         prompt: "连通性测试：请仅回复 OK",
         signal: AbortSignal.any([authorization, AbortSignal.timeout(TEST_PROBE_TIMEOUT_MS)]),
       });
       const latencyMs = Math.max(0, Date.now() - startedAt);
-      const preview = scrubSecrets(reply.trim().replace(/\s+/g, " "), secretsToScrub).slice(0, 100);
       return {
         ok: true,
         latencyMs,
-        detail: preview ? `连接正常，返回：${preview}` : "连接正常（返回空内容）",
+        detail: "连接正常",
       };
     };
     const { openAiCompatibleEngine, webhookEngine } = await import("../engines/httpEngines.ts");
@@ -738,10 +737,11 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     } catch (err) {
       const latencyMs = Math.max(0, Date.now() - startedAt);
       const safeMsg = scrubSecrets(messageOf(err).replace(/\s+/g, " ").trim(), secretsToScrub).slice(0, 160);
+      const status = /^(?:openai-compatible|webhook) request failed with status ([45]\d{2})$/.exec(safeMsg)?.[1];
       return {
         ok: false,
         latencyMs,
-        detail: safeMsg || "连接测试失败",
+        detail: status ? `连接测试失败（HTTP ${status}）` : "连接测试失败",
       };
     }
   };

@@ -1,5 +1,6 @@
 import type { SeatWorkState } from "../workState.ts";
 import { closeResponseBody } from "../hubHttp.ts";
+import { MAX_REPORTER_TARGETS, reporterDelayMs } from "./reporterLimits.ts";
 
 export interface SeatWorkStateTarget {
   roomId: string;
@@ -130,20 +131,21 @@ export function createWorkStateReporter(options: WorkStateReporterOptions): Work
   const wallNow = options.now ?? (() => Date.now());
   const now = options.monotonicNow ?? (options.now ? wallNow : () => performance.now());
   const dedupeMs = options.dedupeMs ?? DEFAULT_DEDUPE_MS;
-  const debounceMs = options.debounceMs ?? DEFAULT_DEBOUNCE_MS;
-  const refreshMs = options.refreshMs ?? DEFAULT_REFRESH_MS;
-  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
-  const retryBaseMs = options.retryBaseMs ?? DEFAULT_RETRY_BASE_MS;
-  const retryMaxMs = options.retryMaxMs ?? DEFAULT_RETRY_MAX_MS;
+  const debounceMs = reporterDelayMs(options.debounceMs, DEFAULT_DEBOUNCE_MS, 0);
+  const refreshMs = reporterDelayMs(options.refreshMs, DEFAULT_REFRESH_MS);
+  const timeoutMs = reporterDelayMs(options.timeoutMs, DEFAULT_TIMEOUT_MS);
+  const retryBaseMs = reporterDelayMs(options.retryBaseMs, DEFAULT_RETRY_BASE_MS);
+  const retryMaxMs = reporterDelayMs(options.retryMaxMs, DEFAULT_RETRY_MAX_MS);
   const scheduleTimer = options.scheduleTimer ?? defaultScheduleTimer;
   const epoch = Math.max(1, Math.floor(wallNow()));
   const entries = new Map<string, Entry>();
   let reporterStopped = false;
 
-  const entryFor = (target: SeatWorkStateTarget): Entry => {
+  const entryFor = (target: SeatWorkStateTarget): Entry | undefined => {
     const key = keyOf(target);
     let entry = entries.get(key);
     if (!entry) {
+      if (entries.size >= MAX_REPORTER_TARGETS) return undefined;
       entry = {
         latestSequence: 0,
         pending: null,
@@ -347,6 +349,7 @@ export function createWorkStateReporter(options: WorkStateReporterOptions): Work
   function report(target: SeatWorkStateTarget, state: SeatWorkState): Promise<void> {
     if (reporterStopped) return Promise.resolve();
     const entry = entryFor(target);
+    if (!entry) return Promise.resolve();
     return enqueue(target, entry, state, false);
   }
 

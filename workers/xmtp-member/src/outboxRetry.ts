@@ -19,7 +19,7 @@ export class OutboxRetryPolicy {
   private readonly options: StreamRestartOptions;
 
   constructor(deps: OutboxRetryPolicyDeps = {}) {
-    const rawNow = deps.now ?? Date.now;
+    const rawNow = deps.now ?? (() => performance.now());
     let highWater = 0;
     this.now = () => {
       const current = monotonicNow(rawNow);

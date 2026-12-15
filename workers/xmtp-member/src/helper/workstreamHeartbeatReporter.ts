@@ -5,6 +5,7 @@ import {
   type WorkstreamHeartbeatPayload,
 } from "../workstreamHeartbeat.ts";
 import { closeResponseBody } from "../hubHttp.ts";
+import { MAX_REPORTER_TARGETS, reporterDelayMs } from "./reporterLimits.ts";
 
 export interface WorkstreamHeartbeatTarget {
   roomId: string;
@@ -95,11 +96,11 @@ export function createWorkstreamHeartbeatReporter(options: WorkstreamHeartbeatRe
   const wallNow = options.now ?? (() => Date.now());
   const now = options.monotonicNow ?? (options.now ? wallNow : () => performance.now());
   const samePhaseMs = options.samePhaseMs ?? DEFAULT_SAME_PHASE_MS;
-  const debounceMs = options.debounceMs ?? DEFAULT_DEBOUNCE_MS;
-  const refreshMs = options.refreshMs ?? DEFAULT_REFRESH_MS;
-  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
-  const retryBaseMs = options.retryBaseMs ?? DEFAULT_RETRY_BASE_MS;
-  const retryMaxMs = options.retryMaxMs ?? DEFAULT_RETRY_MAX_MS;
+  const debounceMs = reporterDelayMs(options.debounceMs, DEFAULT_DEBOUNCE_MS, 0);
+  const refreshMs = reporterDelayMs(options.refreshMs, DEFAULT_REFRESH_MS);
+  const timeoutMs = reporterDelayMs(options.timeoutMs, DEFAULT_TIMEOUT_MS);
+  const retryBaseMs = reporterDelayMs(options.retryBaseMs, DEFAULT_RETRY_BASE_MS);
+  const retryMaxMs = reporterDelayMs(options.retryMaxMs, DEFAULT_RETRY_MAX_MS);
   const unsupportedCooldownMs = options.unsupportedCooldownMs ?? DEFAULT_UNSUPPORTED_COOLDOWN_MS;
   const scheduleTimer = options.scheduleTimer ?? defaultScheduleTimer;
   const epoch = Math.max(1, Math.floor(wallNow()));
@@ -115,10 +116,11 @@ export function createWorkstreamHeartbeatReporter(options: WorkstreamHeartbeatRe
     return false;
   };
 
-  const entryFor = (target: WorkstreamHeartbeatTarget): Entry => {
+  const entryFor = (target: WorkstreamHeartbeatTarget): Entry | undefined => {
     const key = keyOf(target);
     let entry = entries.get(key);
     if (!entry) {
+      if (entries.size >= MAX_REPORTER_TARGETS) return undefined;
       entry = {
         latestSequence: 0,
         pending: null,
@@ -152,12 +154,12 @@ export function createWorkstreamHeartbeatReporter(options: WorkstreamHeartbeatRe
   };
 
   async function post(target: WorkstreamHeartbeatTarget, record: PendingReport, abort: AbortSignal): Promise<PostOutcome> {
-    const credentials = options.credentials();
-    if (!credentials) return { kind: "permanent" };
-    const origin = credentials.hubOrigin.replace(/\/+$/, "");
-    const path = `/api/v1/rooms/${encodeURIComponent(target.roomId)}/workstreams/heartbeat`;
     let response: Response;
     try {
+      const credentials = options.credentials();
+      if (!credentials) return { kind: "permanent" };
+      const origin = credentials.hubOrigin.replace(/\/+$/, "");
+      const path = `/api/v1/rooms/${encodeURIComponent(target.roomId)}/workstreams/heartbeat`;
       response = await fetchImpl(`${origin}${path}`, {
         method: "POST",
         headers: {
@@ -330,6 +332,7 @@ export function createWorkstreamHeartbeatReporter(options: WorkstreamHeartbeatRe
   function report(target: WorkstreamHeartbeatTarget, event: WorkstreamEventInput): Promise<void> {
     if (reporterStopped) return Promise.resolve();
     const entry = entryFor(target);
+    if (!entry) return Promise.resolve();
     return enqueue(target, entry, event, false);
   }
 
