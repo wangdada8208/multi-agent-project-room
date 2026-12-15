@@ -38,10 +38,12 @@ function boundedTurnsSeen(value: unknown): number {
 }
 
 function normalizeOwnerNoteInput(rawInput: BuildOwnerNoteInput): BuildOwnerNoteInput {
-  return {
+  const note = {
     selfName: cleanDisplayName(rawInput?.selfName, OWNER_NOTE_NAME_MAX_CHARS) ?? "member",
     turnsSeen: boundedTurnsSeen(rawInput?.turnsSeen),
     action: OWNER_NOTE_ACTIONS.includes(String(rawInput?.action)) ? rawInput.action : "silent",
     blockReason: rawInput?.blockReason == null ? null : cleanDisplayName(rawInput.blockReason, OWNER_NOTE_REASON_MAX_CHARS),
   };
+  if (typeof note.action !== "string" || !OWNER_NOTE_ACTIONS.includes(note.action)) note.action = "silent";
+  return note;
 }

@@ -1,5 +1,7 @@
-import type { DateRange } from "./envelope.ts";
+import { jsonUtf8Bytes, MAX_PARAM_BYTES, paramsShapeOk } from "./canonical.ts";
+import { isBoundedText, isDateRange, type DateRange } from "./envelope.ts";
 import { readStateFileNoFollow as readStateFileNoFollowWithLimit, writeJsonSecure } from "./secureFile.ts";
+import { hasUnicodeControlText, strictIsoTimestampMs } from "./textBoundary.ts";
 
 /**
  * 可判别状态机——每个阶段互斥，非法状态不可到达：
@@ -137,7 +139,7 @@ function normalizeStatus(raw: any, kind: ConsentKind): ConsentStatus {
 }
 
 function normalize(raw: any): PendingConsent | null {
-  if (!raw || typeof raw !== "object" || typeof raw.request_id !== "string") return null;
+  if (!validConsentShape(raw)) return null;
   const kind: ConsentKind = raw.kind === "action" ? "action" : "data";
   // 损坏的 created_at 不得让启动崩——落 epoch。
   const createdParsed =
@@ -145,8 +147,7 @@ function normalize(raw: any): PendingConsent | null {
   const createdMs = Number.isFinite(createdParsed) ? createdParsed : 0;
   const created = new Date(createdMs).toISOString();
   const status = normalizeStatus(raw.status, kind);
-  const validOptionalTime = (value: unknown): boolean =>
-    value === undefined || (typeof value === "string" && Number.isFinite(Date.parse(value)));
+  const validOptionalTime = validStrictOptionalTime;
   if (
     (raw.outbox !== undefined && typeof raw.outbox !== "string") ||
     !validOptionalTime(raw.outbox_at) ||
@@ -242,6 +243,7 @@ export class ConsentQueue {
     item: Omit<PendingConsent, "status" | "kind" | "expires_at"> & { kind?: ConsentKind; expires_at?: string }
   ): Promise<AddResult> {
     return this.enqueue(async () => {
+      if (!validConsentShape(item)) throw new Error("invalid_consent_item");
       if (this.items.some((i) => i.request_id === item.request_id)) return "duplicate";
       if (this.pendingCount() >= MAX_PENDING_ITEMS) return "full";
       if (this.pendingCount(item.requester) >= MAX_PENDING_PER_REQUESTER) return "full";
@@ -250,15 +252,9 @@ export class ConsentQueue {
       const kind = item.kind ?? "data";
       const createdMs = Date.parse(item.created_at);
       const safeCreatedMs = Number.isFinite(createdMs) ? createdMs : 0;
-      this.items.push({
-        ...item,
-        kind,
-        constraints: { ...item.constraints },
-        params: item.params ? structuredClone(item.params) : undefined,
-        created_at: new Date(safeCreatedMs).toISOString(),
-        expires_at: normalizeExpiry(item.expires_at, safeCreatedMs, kind),
-        status: "pending",
-      });
+      const candidate = newConsentCandidate(item, kind, safeCreatedMs);
+      if (!validConsentShape(candidate)) throw new Error("invalid_consent_item");
+      this.items.push(candidate);
       try {
         await this.save();
         return "added";
@@ -280,6 +276,7 @@ export class ConsentQueue {
     patch?: Partial<Pick<PendingConsent, "attempt_at" | "outbox" | "outbox_at" | "resend_count" | "result_status" | "result_receipt" | "result_summary">>
   ): Promise<PendingConsent | null> {
     return this.enqueue(async () => {
+      if (patch && !validConsentPatch(patch)) throw new Error("invalid_consent_patch");
       const found = this.items.find((i) => i.request_id === requestId);
       if (!found || !TRANSITIONS[found.status].includes(to)) return null;
       const previous = this.snapshot();
@@ -386,6 +383,7 @@ export class ConsentQueue {
     now: Date = new Date()
   ): Promise<PendingConsent | null> {
     return this.enqueue(async () => {
+      if (!validConsentPatch(patch)) throw new Error("invalid_consent_patch");
       const found = this.items.find((i) => i.request_id === requestId);
       if (!found || found.status !== "uncertain") return null;
       const previous = this.snapshot();
@@ -467,4 +465,149 @@ export class ConsentQueue {
   private async save(): Promise<void> {
     await writeJsonSecure(this.file, this.items);
   }
+}
+
+function newConsentCandidate(
+  item: Omit<PendingConsent, "status" | "kind" | "expires_at"> & { kind?: ConsentKind; expires_at?: string },
+  kind: ConsentKind,
+  safeCreatedMs: number,
+): PendingConsent {
+  return {
+    ...item,
+    kind,
+    constraints: { ...item.constraints },
+    params: item.params ? structuredClone(item.params) : undefined,
+    created_at: new Date(safeCreatedMs).toISOString(),
+    expires_at: normalizeExpiry(item.expires_at, safeCreatedMs, kind),
+    status: "pending",
+  };
+}
+
+const CONSENT_REQUEST_TEXT_MAX = 64;
+const CONSENT_ACTOR_TEXT_MAX = 128;
+const CONVERSATION_ID_MAX_CHARS = 256;
+const RULE_HIT_MAX_CHARS = 256;
+const RESULT_RECEIPT_MAX_CHARS = 200;
+const RESULT_SUMMARY_MAX_CHARS = 500;
+const OUTBOX_MAX_BYTES = 64 * 1024;
+
+const CONSENT_KEYS = new Set([
+  "request_id",
+  "requester",
+  "conversation_id",
+  "scope",
+  "purpose",
+  "constraints",
+  "created_at",
+  "status",
+  "kind",
+  "params",
+  "params_hash",
+  "rule_hit",
+  "expires_at",
+  "decided_at",
+  "attempt_at",
+  "outbox",
+  "outbox_at",
+  "resend_count",
+  "receipt_retry_at",
+  "result_status",
+  "result_receipt",
+  "result_summary",
+  "source",
+  "account_id",
+]);
+
+function boundedConsentIdentifier(value: unknown, maxChars: number): value is string {
+  return (
+    typeof value === "string" &&
+    value.length > 0 &&
+    value.length <= maxChars &&
+    !hasUnicodeControlText(value)
+  );
+}
+
+function validConsentConstraints(value: unknown): value is DateRange {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const keys = Object.keys(value);
+  if (!keys.every((key) => key === "date_from" || key === "date_to" || key === "query")) return false;
+  if (!Object.prototype.hasOwnProperty.call(value, "date_from") || !Object.prototype.hasOwnProperty.call(value, "date_to")) return false;
+  const range = value as DateRange & { query?: unknown };
+  if (
+    range.query !== undefined &&
+    (typeof range.query !== "string" || range.query.length === 0 || range.query.length > 200 || hasUnicodeControlText(range.query))
+  ) return false;
+  if (range.date_from === "" && range.date_to === "") return true;
+  return isDateRange(range);
+}
+
+function validConsentParams(value: unknown): boolean {
+  if (value === undefined) return true;
+  if (!paramsShapeOk(value)) return false;
+  const bytes = jsonUtf8Bytes(value);
+  return bytes !== null && bytes <= MAX_PARAM_BYTES;
+}
+
+function validStrictOptionalTime(value: unknown): boolean {
+  return value === undefined || (typeof value === "string" && strictIsoTimestampMs(value) !== null);
+}
+
+function validOutboxText(value: unknown): boolean {
+  return (
+    typeof value === "string" &&
+    Buffer.byteLength(value, "utf8") <= OUTBOX_MAX_BYTES &&
+    !hasUnicodeControlText(value, { allowJoiners: true })
+  );
+}
+
+function validReceiptText(value: unknown, maxChars: number): boolean {
+  return (
+    typeof value === "string" &&
+    value.length > 0 &&
+    value.length <= maxChars &&
+    !hasUnicodeControlText(value, { allowJoiners: true })
+  );
+}
+
+function validConsentShape(raw: any): boolean {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return false;
+  if (Object.keys(raw).some((key) => !CONSENT_KEYS.has(key))) return false;
+  if (raw.kind !== undefined && raw.kind !== "data" && raw.kind !== "action") return false;
+  if (!boundedConsentIdentifier(raw.request_id, CONSENT_REQUEST_TEXT_MAX)) return false;
+  if (!boundedConsentIdentifier(raw.requester, CONSENT_ACTOR_TEXT_MAX)) return false;
+  if (
+    typeof raw.conversation_id !== "string" ||
+    raw.conversation_id.length > CONVERSATION_ID_MAX_CHARS ||
+    hasUnicodeControlText(raw.conversation_id)
+  ) return false;
+  if (!boundedConsentIdentifier(raw.scope, 64)) return false;
+  if (!isBoundedText(raw.purpose, 280)) return false;
+  if (!validConsentConstraints(raw.constraints)) return false;
+  if (!validConsentParams(raw.params)) return false;
+  if (raw.params_hash !== undefined && (typeof raw.params_hash !== "string" || !/^[0-9a-f]{64}$/.test(raw.params_hash))) return false;
+  if (raw.rule_hit !== undefined && !validReceiptText(raw.rule_hit, RULE_HIT_MAX_CHARS)) return false;
+  if (!validStrictOptionalTime(raw.decided_at) || !validStrictOptionalTime(raw.attempt_at)) return false;
+  if (raw.outbox !== undefined && !validOutboxText(raw.outbox)) return false;
+  if (raw.result_status !== undefined && raw.result_status !== "executed" && raw.result_status !== "failed" && raw.result_status !== "uncertain") return false;
+  if (raw.result_receipt !== undefined && !validReceiptText(raw.result_receipt, RESULT_RECEIPT_MAX_CHARS)) return false;
+  if (raw.result_summary !== undefined && !isBoundedText(raw.result_summary, RESULT_SUMMARY_MAX_CHARS)) return false;
+  if (raw.source !== undefined && raw.source !== "envelope" && raw.source !== "trigger") return false;
+  if (raw.account_id !== undefined && (typeof raw.account_id !== "string" || !/^[a-zA-Z0-9._-]{1,64}$/.test(raw.account_id))) return false;
+  return true;
+}
+
+const CONSENT_PATCH_KEYS = new Set(["attempt_at", "outbox", "outbox_at", "resend_count", "result_status", "result_receipt", "result_summary"]);
+
+function validConsentPatch(patch: Record<string, unknown>): boolean {
+  for (const [key, value] of Object.entries(patch)) {
+    if (!CONSENT_PATCH_KEYS.has(key)) return false;
+    if (value === undefined) continue;
+    if ((key === "attempt_at" || key === "outbox_at") && !validStrictOptionalTime(value)) return false;
+    if (key === "outbox" && !validOutboxText(value)) return false;
+    if (key === "resend_count" && (!Number.isInteger(value) || (value as number) < 0 || (value as number) > MAX_RECEIPT_RESEND_COUNT)) return false;
+    if (key === "result_status" && value !== "executed" && value !== "failed" && value !== "uncertain") return false;
+    if (key === "result_receipt" && !validReceiptText(value, RESULT_RECEIPT_MAX_CHARS)) return false;
+    if (key === "result_summary" && !isBoundedText(value, RESULT_SUMMARY_MAX_CHARS)) return false;
+  }
+  return true;
 }
