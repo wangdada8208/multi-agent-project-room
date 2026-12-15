@@ -14,7 +14,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.core.security import get_current_user
-from app.core.text import metadata_text_is_clean, normalize_visible_name, validate_xmtp_group_id
+from app.core.text import (
+    has_invisible_metadata_chars,
+    metadata_text_is_clean,
+    normalize_visible_name,
+    validate_xmtp_group_id,
+)
 from app.models.room import Room
 from app.models.user import User
 from app.models.room_permission import RoomPermission
@@ -220,6 +225,7 @@ def _validate_safe_settings_schema(settings: dict, validate_scope_list) -> None:
             or not value.strip()
             or len(value) > 64
             or not metadata_text_is_clean(value)
+            or has_invisible_metadata_chars(value)
         ):
             raise HTTPException(status_code=422, detail="template_key must be a bounded string")
 
