@@ -59795,6 +59795,1539 @@
       "path": "workers/xmtp-member/src/boundedJsonl.ts",
       "meaning": "jsonl-accepts-line-terminator-at-exact-cap yields 'append'",
       "found": true
+    },
+    {
+      "id": "m113.room.url-rejects-edge-padding",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "url-rejects-edge-padding yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m113.room.url-rejects-embedded-whitespace",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "url-rejects-embedded-whitespace yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m113.room.url-rejects-control",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "url-rejects-control yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m113.room.url-rejects-format",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "url-rejects-format yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m113.room.url-rejects-line-separator",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "url-rejects-line-separator yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m113.room.url-rejects-paragraph-separator",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "url-rejects-paragraph-separator yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m113.room.url-rejects-invisible-modifier",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "url-rejects-invisible-modifier yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m113.room.url-rejects-visually-blank",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "url-rejects-visually-blank yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m113.room.url-rejects-unprintable",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "url-rejects-unprintable yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m113.room.url-ipv6-site-local-denied",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "url-ipv6-site-local-denied yields False",
+      "found": true
+    },
+    {
+      "id": "m113.room.url-ipv6-reserved-denied",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "url-ipv6-reserved-denied yields False",
+      "found": true
+    },
+    {
+      "id": "m113.room.url-ipv6-non-global-denied",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "url-ipv6-non-global-denied yields False",
+      "found": true
+    },
+    {
+      "id": "m113.room.url-ipv6-multicast-denied",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "url-ipv6-multicast-denied yields False",
+      "found": true
+    },
+    {
+      "id": "m113.room.url-ipv4-reserved-denied",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "url-ipv4-reserved-denied yields False",
+      "found": true
+    },
+    {
+      "id": "m113.room.url-ipv4-non-global-denied",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "url-ipv4-non-global-denied yields False",
+      "found": true
+    },
+    {
+      "id": "m113.room.url-host-header-idna",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "url-host-header-idna yields ('xn--bcher-kva.example', 'xn--bcher-kva.example')",
+      "found": true
+    },
+    {
+      "id": "m113.room.url-host-header-idna-custom-port",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "url-host-header-idna-custom-port yields ('xn--bcher-kva.example:8443', 'xn--bcher-kva.example')",
+      "found": true
+    },
+    {
+      "id": "m113.room.url-host-header-dns-root-dot",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "url-host-header-dns-root-dot yields ('agent.example', 'agent.example')",
+      "found": true
+    },
+    {
+      "id": "m113.room.url-host-header-dns-pinned-to-ipv6",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "url-host-header-dns-pinned-to-ipv6 yields ('agent.example', 'agent.example')",
+      "found": true
+    },
+    {
+      "id": "m113.room.url-host-header-ipv6-default-port",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "url-host-header-ipv6-default-port yields ('[2001:db8::1]', '2001:db8::1')",
+      "found": true
+    },
+    {
+      "id": "m113.room.url-host-header-http-default-port",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "url-host-header-http-default-port yields ('agent.example', None)",
+      "found": true
+    },
+    {
+      "id": "m113.room.filename-rejects-empty",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/files/routes.py",
+      "meaning": "filename-rejects-empty yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.filename-rejects-non-string",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/files/routes.py",
+      "meaning": "filename-rejects-non-string yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.filename-rejects-leading-space",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/files/routes.py",
+      "meaning": "filename-rejects-leading-space yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.filename-rejects-trailing-space",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/files/routes.py",
+      "meaning": "filename-rejects-trailing-space yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.filename-rejects-forward-separator",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/files/routes.py",
+      "meaning": "filename-rejects-forward-separator yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.filename-rejects-back-separator",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/files/routes.py",
+      "meaning": "filename-rejects-back-separator yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.filename-rejects-control",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/files/routes.py",
+      "meaning": "filename-rejects-control yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.filename-rejects-format",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/files/routes.py",
+      "meaning": "filename-rejects-format yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.filename-rejects-surrogate",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/files/routes.py",
+      "meaning": "filename-rejects-surrogate yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.filename-rejects-non-ascii-space",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/files/routes.py",
+      "meaning": "filename-rejects-non-ascii-space yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.filename-rejects-variation-selector",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/files/routes.py",
+      "meaning": "filename-rejects-variation-selector yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.filename-rejects-blank-glyph",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/files/routes.py",
+      "meaning": "filename-rejects-blank-glyph yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.filename-rejects-hidden",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/files/routes.py",
+      "meaning": "filename-rejects-hidden yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.filename-rejects-ascii-over-limit",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/files/routes.py",
+      "meaning": "filename-rejects-ascii-over-limit yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.filename-rejects-cjk-over-limit",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/files/routes.py",
+      "meaning": "filename-rejects-cjk-over-limit yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.filename-keeps-ascii-byte-limit",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/files/routes.py",
+      "meaning": "filename-keeps-ascii-byte-limit yields 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'",
+      "found": true
+    },
+    {
+      "id": "m113.room.filename-keeps-mixed-byte-limit",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/files/routes.py",
+      "meaning": "filename-keeps-mixed-byte-limit yields '界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界.a'",
+      "found": true
+    },
+    {
+      "id": "m113.room.filename-keeps-interior-space",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/files/routes.py",
+      "meaning": "filename-keeps-interior-space yields 'a_b.txt'",
+      "found": true
+    },
+    {
+      "id": "m113.room.filename-keeps-fallback-character",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/files/routes.py",
+      "meaning": "filename-keeps-fallback-character yields 'caf_.txt'",
+      "found": true
+    },
+    {
+      "id": "m113.room.dialogue-rejects-invisible-room_id",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "dialogue-rejects-invisible-room_id yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m113.room.dialogue-rejects-invisible-initiator_agent",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "dialogue-rejects-invisible-initiator_agent yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m113.room.dialogue-rejects-invisible-participant",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "dialogue-rejects-invisible-participant yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m113.room.dialogue-rejects-invisible-dialogue_id",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "dialogue-rejects-invisible-dialogue_id yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m113.room.dialogue-rejects-invisible-sender_id",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "dialogue-rejects-invisible-sender_id yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m113.room.dialogue-rejects-invisible-sender_name",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "dialogue-rejects-invisible-sender_name yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m113.room.dialogue-rejects-invisible-target_agent",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "dialogue-rejects-invisible-target_agent yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m113.room.dialogue-unknown-room-without-permission",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "dialogue-unknown-room-without-permission yields (403, False)",
+      "found": true
+    },
+    {
+      "id": "m113.room.dialogue-existing-room-without-permission",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "dialogue-existing-room-without-permission yields (403, False)",
+      "found": true
+    },
+    {
+      "id": "m113.room.dialogue-viewer-write",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "dialogue-viewer-write yields (403, False)",
+      "found": true
+    },
+    {
+      "id": "m113.room.dialogue-inactive-room",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "dialogue-inactive-room yields (403, True)",
+      "found": true
+    },
+    {
+      "id": "m113.room.dialogue-xmtp-room",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "dialogue-xmtp-room yields (403, True)",
+      "found": true
+    },
+    {
+      "id": "m113.room.permission-unloaded-room-raises",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/models/room_permission.py",
+      "meaning": "permission-unloaded-room-raises yields 'raise'",
+      "found": true
+    },
+    {
+      "id": "m113.room.sse-idless-snapshot-at-0",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "sse-idless-snapshot-at-0 yields (0, 1, (None,), False)",
+      "found": true
+    },
+    {
+      "id": "m113.room.sse-persisted-frame-id-at-0",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "sse-persisted-frame-id-at-0 yields (1, 1, (1,), False)",
+      "found": true
+    },
+    {
+      "id": "m113.room.sse-idless-snapshot-at-4",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "sse-idless-snapshot-at-4 yields (4, 5, (None,), False)",
+      "found": true
+    },
+    {
+      "id": "m113.room.sse-persisted-frame-id-at-4",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "sse-persisted-frame-id-at-4 yields (5, 5, (5,), False)",
+      "found": true
+    },
+    {
+      "id": "m113.room.sse-idless-snapshot-at-127",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "sse-idless-snapshot-at-127 yields (127, 128, (None,), False)",
+      "found": true
+    },
+    {
+      "id": "m113.room.sse-persisted-frame-id-at-127",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "sse-persisted-frame-id-at-127 yields (128, 128, (128,), False)",
+      "found": true
+    },
+    {
+      "id": "m113.room.sse-disconnect-stops-replay",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "sse-disconnect-stops-replay yields (3, 4, (), True)",
+      "found": true
+    },
+    {
+      "id": "m113.room.sse-authorization-lost-stops-replay",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "sse-authorization-lost-stops-replay yields (3, 4, ('error',), True)",
+      "found": true
+    },
+    {
+      "id": "m113.room.sse-drains-terminal-sequence",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "sse-drains-terminal-sequence yields (4, 4, (4,), True)",
+      "found": true
+    },
+    {
+      "id": "m113.room.sse-cursor-header-precedes-query",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "sse-cursor-header-precedes-query yields (2, True)",
+      "found": true
+    },
+    {
+      "id": "m113.room.sse-cursor-empty-header-falls-back",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "sse-cursor-empty-header-falls-back yields (4, True)",
+      "found": true
+    },
+    {
+      "id": "m113.room.sse-cursor-noncanonical-decimal",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "sse-cursor-noncanonical-decimal yields (400, False)",
+      "found": true
+    },
+    {
+      "id": "m113.room.sse-cursor-int32-max",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "sse-cursor-int32-max yields (2147483647, True)",
+      "found": true
+    },
+    {
+      "id": "m113.room.sse-cursor-int32-overflow",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "sse-cursor-int32-overflow yields (400, False)",
+      "found": true
+    },
+    {
+      "id": "m113.room.sse-fences-send-at-expiry",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "sse-fences-send-at-expiry yields 'fenced'",
+      "found": true
+    },
+    {
+      "id": "m113.room.sse-fences-send-after-expiry",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "sse-fences-send-after-expiry yields 'fenced'",
+      "found": true
+    },
+    {
+      "id": "m113.room.get-task-snapshot-wrong-id-refused",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "get-task-snapshot-wrong-id-refused yields 'denied'",
+      "found": true
+    },
+    {
+      "id": "m113.room.get-task-snapshot-wrong-id-uses-live",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "get-task-snapshot-wrong-id-uses-live yields ('b', True)",
+      "found": true
+    },
+    {
+      "id": "m113.room.get-task-xmtp-artifacts-redacted",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "get-task-xmtp-artifacts-redacted yields ('a', False)",
+      "found": true
+    },
+    {
+      "id": "m113.room.get-task-failed-artifacts-redacted",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "get-task-failed-artifacts-redacted yields ('a', False)",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-search-ignores-event-defaultprevented",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-search-ignores-event-defaultprevented yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-first-ignores-event-defaultprevented",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-first-ignores-event-defaultprevented yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-last-ignores-event-defaultprevented",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-last-ignores-event-defaultprevented yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-search-ignores-event-iscomposing",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-search-ignores-event-iscomposing yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-first-ignores-event-iscomposing",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-first-ignores-event-iscomposing yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-last-ignores-event-iscomposing",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-last-ignores-event-iscomposing yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-search-ignores-event-keycode-229",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-search-ignores-event-keycode-229 yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-first-ignores-event-keycode-229",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-first-ignores-event-keycode-229 yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-last-ignores-event-keycode-229",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-last-ignores-event-keycode-229 yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-search-ignores-event-ctrlkey",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-search-ignores-event-ctrlkey yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-first-ignores-event-ctrlkey",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-first-ignores-event-ctrlkey yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-last-ignores-event-ctrlkey",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-last-ignores-event-ctrlkey yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-search-ignores-event-altkey",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-search-ignores-event-altkey yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-first-ignores-event-altkey",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-first-ignores-event-altkey yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-last-ignores-event-altkey",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-last-ignores-event-altkey yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-search-ignores-event-metakey",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-search-ignores-event-metakey yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-first-ignores-event-metakey",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-first-ignores-event-metakey yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-last-ignores-event-metakey",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-last-ignores-event-metakey yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-search-ignores-managing",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-search-ignores-managing yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-first-ignores-managing",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-first-ignores-managing yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-last-ignores-managing",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-last-ignores-managing yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-search-ignores-hasopenmodallayer",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-search-ignores-hasopenmodallayer yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-first-ignores-hasopenmodallayer",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-first-ignores-hasopenmodallayer yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-last-ignores-hasopenmodallayer",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-last-ignores-hasopenmodallayer yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-search-ignores-iseditableshortcuttarget-event-target",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-search-ignores-iseditableshortcuttarget-event-target yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-first-ignores-iseditableshortcuttarget-event-target",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-first-ignores-iseditableshortcuttarget-event-target yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-last-ignores-iseditableshortcuttarget-event-target",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-last-ignores-iseditableshortcuttarget-event-target yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-search-ignores-iseditableshortcuttarget-active",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-search-ignores-iseditableshortcuttarget-active yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-first-ignores-iseditableshortcuttarget-active",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-first-ignores-iseditableshortcuttarget-active yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-last-ignores-iseditableshortcuttarget-active",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-last-ignores-iseditableshortcuttarget-active yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-search-ignores-active-closest-role-menu-role-listbox-inert",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-search-ignores-active-closest-role-menu-role-listbox-inert yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-first-ignores-active-closest-role-menu-role-listbox-inert",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-first-ignores-active-closest-role-menu-role-listbox-inert yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-last-ignores-active-closest-role-menu-role-listbox-inert",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-last-ignores-active-closest-role-menu-role-listbox-inert yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-j-at-list-edge",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-j-at-list-edge yields 2",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-k-at-list-edge",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-k-at-list-edge yields 0",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-arrowdown-at-list-edge",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-arrowdown-at-list-edge yields 0",
+      "found": true
+    },
+    {
+      "id": "m113.room.agents-arrowup-at-list-edge",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "agents-arrowup-at-list-edge yields 2",
+      "found": true
+    },
+    {
+      "id": "m113.room.global-agents-j-keeps-local-scope",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/hooks/useGlobalShortcuts.ts",
+      "meaning": "global-agents-j-keeps-local-scope yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.global-agents-k-keeps-local-scope",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/hooks/useGlobalShortcuts.ts",
+      "meaning": "global-agents-k-keeps-local-scope yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.global-agents-slash-keeps-local-scope",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/hooks/useGlobalShortcuts.ts",
+      "meaning": "global-agents-slash-keeps-local-scope yields None",
+      "found": true
+    },
+    {
+      "id": "m113.room.helper-mobile-browser-wide",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/HelperPage.tsx",
+      "meaning": "helper-mobile-browser-wide yields (1, 'phone', False)",
+      "found": true
+    },
+    {
+      "id": "m113.room.helper-under-breakpoint",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/HelperPage.tsx",
+      "meaning": "helper-under-breakpoint yields (1, 'phone', False)",
+      "found": true
+    },
+    {
+      "id": "m113.room.helper-at-breakpoint",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/HelperPage.tsx",
+      "meaning": "helper-at-breakpoint yields (1, 'guide', True)",
+      "found": true
+    },
+    {
+      "id": "m113.room.helper-running-awaits-confirmation",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/HelperPage.tsx",
+      "meaning": "helper-running-awaits-confirmation yields (2, 'guide', True)",
+      "found": true
+    },
+    {
+      "id": "m113.room.helper-paired-shows-room-action",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/HelperPage.tsx",
+      "meaning": "helper-paired-shows-room-action yields (3, 'ready', False)",
+      "found": true
+    },
+    {
+      "id": "m113.room.pairing-expired-code-copy-disabled-False",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/components/agents/PairingGuide.tsx",
+      "meaning": "pairing-expired-code-copy-disabled-False yields ('replace', False, False)",
+      "found": true
+    },
+    {
+      "id": "m113.room.pairing-expired-code-copy-disabled-True",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/components/agents/PairingGuide.tsx",
+      "meaning": "pairing-expired-code-copy-disabled-True yields ('replace', False, True)",
+      "found": true
+    },
+    {
+      "id": "m113.room.pairing-issue-error-offers-retry",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/components/agents/PairingGuide.tsx",
+      "meaning": "pairing-issue-error-offers-retry yields ('retry', False, False)",
+      "found": true
+    },
+    {
+      "id": "m113.room.settings-password-empty-current",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/SettingsPage.tsx",
+      "meaning": "settings-password-empty-current yields (('current',), 'current')",
+      "found": true
+    },
+    {
+      "id": "m113.room.settings-password-short-new",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/SettingsPage.tsx",
+      "meaning": "settings-password-short-new yields (('next',), 'next')",
+      "found": true
+    },
+    {
+      "id": "m113.room.settings-password-empty-confirm",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/SettingsPage.tsx",
+      "meaning": "settings-password-empty-confirm yields (('confirm',), 'confirm')",
+      "found": true
+    },
+    {
+      "id": "m113.room.settings-password-mismatch",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/SettingsPage.tsx",
+      "meaning": "settings-password-mismatch yields (('confirm',), 'confirm')",
+      "found": true
+    },
+    {
+      "id": "m113.room.settings-password-multiple-errors",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/SettingsPage.tsx",
+      "meaning": "settings-password-multiple-errors yields (('current', 'next', 'confirm'), 'current')",
+      "found": true
+    },
+    {
+      "id": "m113.room.settings-password-utf16-minimum",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/SettingsPage.tsx",
+      "meaning": "settings-password-utf16-minimum yields ('submit', 'old', '😀😀😀😀')",
+      "found": true
+    },
+    {
+      "id": "m113.room.settings-selects-light-appearance",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/SettingsPage.tsx",
+      "meaning": "settings-selects-light-appearance yields 'light'",
+      "found": true
+    },
+    {
+      "id": "m113.room.settings-selects-dark-appearance",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/SettingsPage.tsx",
+      "meaning": "settings-selects-dark-appearance yields 'dark'",
+      "found": true
+    },
+    {
+      "id": "m113.room.settings-selects-system-appearance",
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents",
+      "path": "frontend/src/pages/SettingsPage.tsx",
+      "meaning": "settings-selects-system-appearance yields 'system'",
+      "found": true
+    },
+    {
+      "id": "m113.member.wire-grant-exact-keys-require-audience",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "wire-grant-exact-keys-require-audience yields False",
+      "found": true
+    },
+    {
+      "id": "m113.member.wire-grant-exact-keys-require-constraints",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "wire-grant-exact-keys-require-constraints yields False",
+      "found": true
+    },
+    {
+      "id": "m113.member.wire-grant-exact-keys-require-expires_at",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "wire-grant-exact-keys-require-expires_at yields False",
+      "found": true
+    },
+    {
+      "id": "m113.member.wire-grant-exact-keys-require-grant_id",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "wire-grant-exact-keys-require-grant_id yields False",
+      "found": true
+    },
+    {
+      "id": "m113.member.wire-grant-exact-keys-require-max_uses",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "wire-grant-exact-keys-require-max_uses yields False",
+      "found": true
+    },
+    {
+      "id": "m113.member.wire-grant-exact-keys-require-owner",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "wire-grant-exact-keys-require-owner yields False",
+      "found": true
+    },
+    {
+      "id": "m113.member.wire-grant-exact-keys-require-payload_hash",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "wire-grant-exact-keys-require-payload_hash yields False",
+      "found": true
+    },
+    {
+      "id": "m113.member.wire-grant-exact-keys-require-request_id",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "wire-grant-exact-keys-require-request_id yields False",
+      "found": true
+    },
+    {
+      "id": "m113.member.wire-grant-exact-keys-require-scope",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "wire-grant-exact-keys-require-scope yields False",
+      "found": true
+    },
+    {
+      "id": "m113.member.wire-constraints-exact-keys-require-date_from",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "wire-constraints-exact-keys-require-date_from yields False",
+      "found": true
+    },
+    {
+      "id": "m113.member.wire-constraints-exact-keys-require-date_to",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "wire-constraints-exact-keys-require-date_to yields False",
+      "found": true
+    },
+    {
+      "id": "m113.member.wire-grant-inherited-required-key",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "wire-grant-inherited-required-key yields False",
+      "found": true
+    },
+    {
+      "id": "m113.member.wire-grant-nonenumerable-own-key",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "wire-grant-nonenumerable-own-key yields True",
+      "found": true
+    },
+    {
+      "id": "m113.member.disclosure-rejects-extra-grant-key",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "disclosure-rejects-extra-grant-key yields 'discard'",
+      "found": true
+    },
+    {
+      "id": "m113.member.disclosure-rejects-extra-range-key",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "disclosure-rejects-extra-range-key yields 'discard'",
+      "found": true
+    },
+    {
+      "id": "m113.member.action_result-rejects-extra-grant-key",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "action_result-rejects-extra-grant-key yields 'discard'",
+      "found": true
+    },
+    {
+      "id": "m113.member.action_result-rejects-extra-range-key",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "action_result-rejects-extra-range-key yields 'discard'",
+      "found": true
+    },
+    {
+      "id": "m113.member.wire-grant-empty-pair",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "wire-grant-empty-pair yields 'accept grant shape'",
+      "found": true
+    },
+    {
+      "id": "m113.member.wire-grant-half-empty",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "wire-grant-half-empty yields 'discard'",
+      "found": true
+    },
+    {
+      "id": "m113.member.wire-grant-invalid-day",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "wire-grant-invalid-day yields 'discard'",
+      "found": true
+    },
+    {
+      "id": "m113.member.wire-grant-reversed-range",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "wire-grant-reversed-range yields 'discard'",
+      "found": true
+    },
+    {
+      "id": "m113.member.wire-grant-zero-uses",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "wire-grant-zero-uses yields 'discard'",
+      "found": true
+    },
+    {
+      "id": "m113.member.wire-grant-multiple-uses",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "wire-grant-multiple-uses yields 'discard'",
+      "found": true
+    },
+    {
+      "id": "m113.member.wire-grant-boolean-uses",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "wire-grant-boolean-uses yields 'discard'",
+      "found": true
+    },
+    {
+      "id": "m113.member.wire-grant-short-hash",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "wire-grant-short-hash yields 'discard'",
+      "found": true
+    },
+    {
+      "id": "m113.member.wire-grant-uppercase-hash",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "wire-grant-uppercase-hash yields 'discard'",
+      "found": true
+    },
+    {
+      "id": "m113.member.action-result-rejects-short-params-hash",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "action-result-rejects-short-params-hash yields False",
+      "found": true
+    },
+    {
+      "id": "m113.member.action-result-rejects-long-params-hash",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "action-result-rejects-long-params-hash yields False",
+      "found": true
+    },
+    {
+      "id": "m113.member.action-result-rejects-uppercase-params-hash",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "action-result-rejects-uppercase-params-hash yields False",
+      "found": true
+    },
+    {
+      "id": "m113.member.action-result-rejects-nonhex-params-hash",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "action-result-rejects-nonhex-params-hash yields False",
+      "found": true
+    },
+    {
+      "id": "m113.member.action-request-serialization-fails",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "action-request-serialization-fails yields 'bad_params'",
+      "found": true
+    },
+    {
+      "id": "m113.member.action-request-wire-array",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "action-request-wire-array yields 'bad_params'",
+      "found": true
+    },
+    {
+      "id": "m113.member.action-request-wire-scalar",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "action-request-wire-scalar yields 'bad_params'",
+      "found": true
+    },
+    {
+      "id": "m113.member.action-request-wire-over-bytes",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "action-request-wire-over-bytes yields 'bad_params'",
+      "found": true
+    },
+    {
+      "id": "m113.member.action-request-wire-over-shape",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "action-request-wire-over-shape yields 'bad_params'",
+      "found": true
+    },
+    {
+      "id": "m113.member.action-request-wire-snapshot-at-cap",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "action-request-wire-snapshot-at-cap yields ('retained',)",
+      "found": true
+    },
+    {
+      "id": "m113.member.verify-rejects-extra-grant-key",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "verify-rejects-extra-grant-key yields 'malformed'",
+      "found": true
+    },
+    {
+      "id": "m113.member.verify-rejects-extra-range-key",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "verify-rejects-extra-range-key yields 'malformed'",
+      "found": true
+    },
+    {
+      "id": "m113.member.approval-schema-requires-expiresAt",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "approval-schema-requires-expiresAt yields False",
+      "found": true
+    },
+    {
+      "id": "m113.member.approval-schema-requires-id",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "approval-schema-requires-id yields False",
+      "found": true
+    },
+    {
+      "id": "m113.member.approval-schema-requires-roomId",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "approval-schema-requires-roomId yields False",
+      "found": true
+    },
+    {
+      "id": "m113.member.approval-schema-requires-text",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "approval-schema-requires-text yields False",
+      "found": true
+    },
+    {
+      "id": "m113.member.approval-consume-rejects-extra-extra",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "approval-consume-rejects-extra-extra yields Approval(keys=('expiresAt', 'extra', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
+      "found": true
+    },
+    {
+      "id": "m113.member.approval-consume-rejects-extra-taskId",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "approval-consume-rejects-extra-taskId yields Approval(keys=('expiresAt', 'id', 'roomId', 'taskId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
+      "found": true
+    },
+    {
+      "id": "m113.member.approval-consume-rejects-extra-request_id",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "approval-consume-rejects-extra-request_id yields Approval(keys=('expiresAt', 'id', 'request_id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
+      "found": true
+    },
+    {
+      "id": "m113.member.approval-refuses-different-record-id",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "approval-refuses-different-record-id yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-b', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
+      "found": true
+    },
+    {
+      "id": "m113.member.approval-refuses-already-claimed",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "approval-refuses-already-claimed yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=False, exists=True, accepted=0, claimed=False)",
+      "found": true
+    },
+    {
+      "id": "m113.member.approval-deletes-implausible-expiry--1",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "approval-deletes-implausible-expiry--1 yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=-1, readable_file=True, claim_available=True, exists=False, accepted=0, claimed=False)",
+      "found": true
+    },
+    {
+      "id": "m113.member.approval-deletes-implausible-expiry-0",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "approval-deletes-implausible-expiry-0 yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=0, readable_file=True, claim_available=True, exists=False, accepted=0, claimed=False)",
+      "found": true
+    },
+    {
+      "id": "m113.member.approval-deletes-implausible-expiry-301001",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "approval-deletes-implausible-expiry-301001 yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=301001, readable_file=True, claim_available=True, exists=False, accepted=0, claimed=False)",
+      "found": true
+    },
+    {
+      "id": "m113.member.approval-room-mismatch-preserves-file",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "approval-room-mismatch-preserves-file yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
+      "found": true
+    },
+    {
+      "id": "m113.member.approval-room-mismatch-releases-claim-for-retry",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "approval-room-mismatch-releases-claim-for-retry yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)",
+      "found": true
+    },
+    {
+      "id": "m113.member.approval-text-mismatch-preserves-file",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "approval-text-mismatch-preserves-file yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
+      "found": true
+    },
+    {
+      "id": "m113.member.approval-text-mismatch-releases-claim-for-retry",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "approval-text-mismatch-releases-claim-for-retry yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)",
+      "found": true
+    },
+    {
+      "id": "m113.member.approval-exact-match-at-1-consumes-once",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "approval-exact-match-at-1-consumes-once yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)",
+      "found": true
+    },
+    {
+      "id": "m113.member.approval-exact-match-at-301000-consumes-once",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "approval-exact-match-at-301000-consumes-once yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=301000, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)",
+      "found": true
+    },
+    {
+      "id": "m113.member.approval-prune-refuses-wrong-basename",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "approval-prune-refuses-wrong-basename yields False",
+      "found": true
+    },
+    {
+      "id": "m113.member.approval-prune-refuses-extra-key",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "approval-prune-refuses-extra-key yields False",
+      "found": true
+    },
+    {
+      "id": "m113.member.members-dedup-wanted",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/groupMembers.ts",
+      "meaning": "members-dedup-wanted yields ('0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', '0xcccccccccccccccccccccccccccccccccccccccc')",
+      "found": true
+    },
+    {
+      "id": "m113.member.members-compare-present-case-insensitively",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/groupMembers.ts",
+      "meaning": "members-compare-present-case-insensitively yields ('0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',)",
+      "found": true
+    },
+    {
+      "id": "m113.member.members-validate-present-even-without-wanted",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/groupMembers.ts",
+      "meaning": "members-validate-present-even-without-wanted yields 'invalid peer'",
+      "found": true
+    },
+    {
+      "id": "m113.member.members-validate-wanted",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/groupMembers.ts",
+      "meaning": "members-validate-wanted yields 'invalid peer'",
+      "found": true
+    },
+    {
+      "id": "m113.member.group-plan-reject-uppercase-before-env",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "group-plan-reject-uppercase-before-env yields 'invalid peer'",
+      "found": true
+    },
+    {
+      "id": "m113.member.group-plan-reject-malformed-before-hub",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "group-plan-reject-malformed-before-hub yields 'invalid peer'",
+      "found": true
+    },
+    {
+      "id": "m113.member.group-plan-reject-padded-before-create",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "group-plan-reject-padded-before-create yields 'invalid peer'",
+      "found": true
+    },
+    {
+      "id": "m113.member.group-plan-prefer-env",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "group-plan-prefer-env yields ('env', 'env')",
+      "found": true
+    },
+    {
+      "id": "m113.member.group-plan-none-without-peers",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "group-plan-none-without-peers yields 'none'",
+      "found": true
+    },
+    {
+      "id": "m113.member.group-room-segment-dot",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "group-room-segment-dot yields None",
+      "found": true
+    },
+    {
+      "id": "m113.member.group-room-segment-double-dot",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "group-room-segment-double-dot yields None",
+      "found": true
+    },
+    {
+      "id": "m113.member.group-room-segment-separator-encoded",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "group-room-segment-separator-encoded yields 'section%2Froom'",
+      "found": true
+    },
+    {
+      "id": "m113.member.group-room-segment-utf16-limit",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "group-room-segment-utf16-limit yields None",
+      "found": true
+    },
+    {
+      "id": "m113.member.seat-peers-reject-list-over-limit",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "seat-peers-reject-list-over-limit yields None",
+      "found": true
+    },
+    {
+      "id": "m113.member.seat-peers-reject-uppercase-address",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "seat-peers-reject-uppercase-address yields None",
+      "found": true
+    },
+    {
+      "id": "m113.member.seat-peers-reject-padded-address",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "seat-peers-reject-padded-address yields None",
+      "found": true
+    },
+    {
+      "id": "m113.member.seat-peers-reject-empty-name",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "seat-peers-reject-empty-name yields None",
+      "found": true
+    },
+    {
+      "id": "m113.member.seat-peers-reject-whitespace-name",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "seat-peers-reject-whitespace-name yields None",
+      "found": true
+    },
+    {
+      "id": "m113.member.seat-peers-reject-name-over-code-point-limit",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "seat-peers-reject-name-over-code-point-limit yields None",
+      "found": true
+    },
+    {
+      "id": "m113.member.seat-peers-reject-name-with-format-control",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "seat-peers-reject-name-with-format-control yields None",
+      "found": true
+    },
+    {
+      "id": "m113.member.seat-peers-reject-name-with-paragraph-separator",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "seat-peers-reject-name-with-paragraph-separator yields None",
+      "found": true
+    },
+    {
+      "id": "m113.member.invite-nested-invite",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "invite-nested-invite yields 'invalid'",
+      "found": true
+    },
+    {
+      "id": "m113.member.invite-nested-invites",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "invite-nested-invites yields 'invalid'",
+      "found": true
+    },
+    {
+      "id": "m113.member.invite-nested-join",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "invite-nested-join yields 'invalid'",
+      "found": true
+    },
+    {
+      "id": "m113.member.invite-trailing-slash",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "invite-trailing-slash yields 'invalid'",
+      "found": true
+    },
+    {
+      "id": "m113.member.invite-trailing-segment",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "invite-trailing-segment yields 'invalid'",
+      "found": true
+    },
+    {
+      "id": "m113.member.invite-valid-query-wins",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "invite-valid-query-wins yields 'query-token'",
+      "found": true
+    },
+    {
+      "id": "m113.member.invite-query-before-path-shape",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "invite-query-before-path-shape yields 'query-token'",
+      "found": true
+    },
+    {
+      "id": "m113.member.invite-duplicate-query",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "invite-duplicate-query yields 'invalid'",
+      "found": true
+    },
+    {
+      "id": "m113.member.invite-fragment",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "invite-fragment yields 'invalid'",
+      "found": true
+    },
+    {
+      "id": "m113.member.invite-decode-token",
+      "model": "wave176a-member172d-envelope-grant-mcp-group",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "invite-decode-token yields 'a+b'",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -188106,6 +189639,2861 @@
       "transitions_explored": 1,
       "max_depth": 1,
       "shortest_counterexample": "1. evaluate  →  'load inbox'\nviolation-state: 'load inbox'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/url-rejects-edge-padding-mutant",
+      "invariant": "url-rejects-edge-padding yields 'rejected'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'parse'\nviolation-state: 'parse'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/url-rejects-embedded-whitespace-mutant",
+      "invariant": "url-rejects-embedded-whitespace yields 'rejected'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'parse'\nviolation-state: 'parse'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/url-rejects-control-mutant",
+      "invariant": "url-rejects-control yields 'rejected'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'parse'\nviolation-state: 'parse'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/url-rejects-format-mutant",
+      "invariant": "url-rejects-format yields 'rejected'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'parse'\nviolation-state: 'parse'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/url-rejects-line-separator-mutant",
+      "invariant": "url-rejects-line-separator yields 'rejected'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'parse'\nviolation-state: 'parse'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/url-rejects-paragraph-separator-mutant",
+      "invariant": "url-rejects-paragraph-separator yields 'rejected'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'parse'\nviolation-state: 'parse'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/url-rejects-invisible-modifier-mutant",
+      "invariant": "url-rejects-invisible-modifier yields 'rejected'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'parse'\nviolation-state: 'parse'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/url-rejects-visually-blank-mutant",
+      "invariant": "url-rejects-visually-blank yields 'rejected'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'parse'\nviolation-state: 'parse'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/url-rejects-unprintable-mutant",
+      "invariant": "url-rejects-unprintable yields 'rejected'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'parse'\nviolation-state: 'parse'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/url-ipv6-site-local-denied-mutant",
+      "invariant": "url-ipv6-site-local-denied yields False",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  True\nviolation-state: True",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/url-ipv6-reserved-denied-mutant",
+      "invariant": "url-ipv6-reserved-denied yields False",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  True\nviolation-state: True",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/url-ipv6-non-global-denied-mutant",
+      "invariant": "url-ipv6-non-global-denied yields False",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  True\nviolation-state: True",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/url-ipv6-multicast-denied-mutant",
+      "invariant": "url-ipv6-multicast-denied yields False",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  True\nviolation-state: True",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/url-ipv4-reserved-denied-mutant",
+      "invariant": "url-ipv4-reserved-denied yields False",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  True\nviolation-state: True",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/url-ipv4-non-global-denied-mutant",
+      "invariant": "url-ipv4-non-global-denied yields False",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  True\nviolation-state: True",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/url-host-header-idna-mutant",
+      "invariant": "url-host-header-idna yields ('xn--bcher-kva.example', 'xn--bcher-kva.example')",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  ('bücher.example', 'bücher.example')\nviolation-state: ('bücher.example', 'bücher.example')",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/url-host-header-idna-custom-port-mutant",
+      "invariant": "url-host-header-idna-custom-port yields ('xn--bcher-kva.example:8443', 'xn--bcher-kva.example')",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  ('bücher.example:8443', 'bücher.example')\nviolation-state: ('bücher.example:8443', 'bücher.example')",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/url-host-header-dns-root-dot-mutant",
+      "invariant": "url-host-header-dns-root-dot yields ('agent.example', 'agent.example')",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  ('agent.example.', 'agent.example.')\nviolation-state: ('agent.example.', 'agent.example.')",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/url-host-header-dns-pinned-to-ipv6-mutant",
+      "invariant": "url-host-header-dns-pinned-to-ipv6 yields ('agent.example', 'agent.example')",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  ('[agent.example]', 'agent.example')\nviolation-state: ('[agent.example]', 'agent.example')",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/url-host-header-ipv6-default-port-mutant",
+      "invariant": "url-host-header-ipv6-default-port yields ('[2001:db8::1]', '2001:db8::1')",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  ('[2001:db8::1]:443', '2001:db8::1')\nviolation-state: ('[2001:db8::1]:443', '2001:db8::1')",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/url-host-header-http-default-port-mutant",
+      "invariant": "url-host-header-http-default-port yields ('agent.example', None)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  ('agent.example:80', None)\nviolation-state: ('agent.example:80', None)",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/filename-rejects-empty-mutant",
+      "invariant": "filename-rejects-empty yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  '_'\nviolation-state: '_'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/filename-rejects-non-string-mutant",
+      "invariant": "filename-rejects-non-string yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  '_'\nviolation-state: '_'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/filename-rejects-leading-space-mutant",
+      "invariant": "filename-rejects-leading-space yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  '_note.txt'\nviolation-state: '_note.txt'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/filename-rejects-trailing-space-mutant",
+      "invariant": "filename-rejects-trailing-space yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'note.txt_'\nviolation-state: 'note.txt_'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/filename-rejects-forward-separator-mutant",
+      "invariant": "filename-rejects-forward-separator yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'a_b'\nviolation-state: 'a_b'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/filename-rejects-back-separator-mutant",
+      "invariant": "filename-rejects-back-separator yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'a_b'\nviolation-state: 'a_b'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/filename-rejects-control-mutant",
+      "invariant": "filename-rejects-control yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'a_b'\nviolation-state: 'a_b'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/filename-rejects-format-mutant",
+      "invariant": "filename-rejects-format yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'a_b'\nviolation-state: 'a_b'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/filename-rejects-surrogate-mutant",
+      "invariant": "filename-rejects-surrogate yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'a_b'\nviolation-state: 'a_b'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/filename-rejects-non-ascii-space-mutant",
+      "invariant": "filename-rejects-non-ascii-space yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'a_b'\nviolation-state: 'a_b'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/filename-rejects-variation-selector-mutant",
+      "invariant": "filename-rejects-variation-selector yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'a_b'\nviolation-state: 'a_b'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/filename-rejects-blank-glyph-mutant",
+      "invariant": "filename-rejects-blank-glyph yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'a_b'\nviolation-state: 'a_b'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/filename-rejects-hidden-mutant",
+      "invariant": "filename-rejects-hidden yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  '.notes'\nviolation-state: '.notes'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/filename-rejects-ascii-over-limit-mutant",
+      "invariant": "filename-rejects-ascii-over-limit yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'\nviolation-state: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/filename-rejects-cjk-over-limit-mutant",
+      "invariant": "filename-rejects-cjk-over-limit yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  '界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界'\nviolation-state: '界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/filename-keeps-ascii-byte-limit-mutant",
+      "invariant": "filename-keeps-ascii-byte-limit yields 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  None\nviolation-state: None",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/filename-keeps-mixed-byte-limit-mutant",
+      "invariant": "filename-keeps-mixed-byte-limit yields '界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界.a'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  None\nviolation-state: None",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/filename-keeps-interior-space-mutant",
+      "invariant": "filename-keeps-interior-space yields 'a_b.txt'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'a b.txt'\nviolation-state: 'a b.txt'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/filename-keeps-fallback-character-mutant",
+      "invariant": "filename-keeps-fallback-character yields 'caf_.txt'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'café.txt'\nviolation-state: 'café.txt'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/dialogue-rejects-invisible-room_id-mutant",
+      "invariant": "dialogue-rejects-invisible-room_id yields 'rejected'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'accepted'\nviolation-state: 'accepted'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/dialogue-rejects-invisible-initiator_agent-mutant",
+      "invariant": "dialogue-rejects-invisible-initiator_agent yields 'rejected'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'accepted'\nviolation-state: 'accepted'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/dialogue-rejects-invisible-participant-mutant",
+      "invariant": "dialogue-rejects-invisible-participant yields 'rejected'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'accepted'\nviolation-state: 'accepted'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/dialogue-rejects-invisible-dialogue_id-mutant",
+      "invariant": "dialogue-rejects-invisible-dialogue_id yields 'rejected'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'accepted'\nviolation-state: 'accepted'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/dialogue-rejects-invisible-sender_id-mutant",
+      "invariant": "dialogue-rejects-invisible-sender_id yields 'rejected'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'accepted'\nviolation-state: 'accepted'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/dialogue-rejects-invisible-sender_name-mutant",
+      "invariant": "dialogue-rejects-invisible-sender_name yields 'rejected'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'accepted'\nviolation-state: 'accepted'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/dialogue-rejects-invisible-target_agent-mutant",
+      "invariant": "dialogue-rejects-invisible-target_agent yields 'rejected'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'accepted'\nviolation-state: 'accepted'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/dialogue-unknown-room-without-permission-mutant",
+      "invariant": "dialogue-unknown-room-without-permission yields (403, False)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  (404, True)\nviolation-state: (404, True)",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/dialogue-existing-room-without-permission-mutant",
+      "invariant": "dialogue-existing-room-without-permission yields (403, False)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  (200, True)\nviolation-state: (200, True)",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/dialogue-viewer-write-mutant",
+      "invariant": "dialogue-viewer-write yields (403, False)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  (200, True)\nviolation-state: (200, True)",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/dialogue-inactive-room-mutant",
+      "invariant": "dialogue-inactive-room yields (403, True)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  (200, True)\nviolation-state: (200, True)",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/dialogue-xmtp-room-mutant",
+      "invariant": "dialogue-xmtp-room yields (403, True)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  (200, True)\nviolation-state: (200, True)",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/permission-unloaded-room-raises-mutant",
+      "invariant": "permission-unloaded-room-raises yields 'raise'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'implicit query'\nviolation-state: 'implicit query'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/sse-idless-snapshot-at-0-mutant",
+      "invariant": "sse-idless-snapshot-at-0 yields (0, 1, (None,), False)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. snapshot  →  (0, 1, (0,), False)\nviolation-state: (0, 1, (0,), False)",
+      "counterexample_actions": [
+        "snapshot"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/sse-persisted-frame-id-at-0-mutant",
+      "invariant": "sse-persisted-frame-id-at-0 yields (1, 1, (1,), False)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. event  →  (1, 1, (0,), False)\nviolation-state: (1, 1, (0,), False)",
+      "counterexample_actions": [
+        "event"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/sse-idless-snapshot-at-4-mutant",
+      "invariant": "sse-idless-snapshot-at-4 yields (4, 5, (None,), False)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. snapshot  →  (4, 5, (4,), False)\nviolation-state: (4, 5, (4,), False)",
+      "counterexample_actions": [
+        "snapshot"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/sse-persisted-frame-id-at-4-mutant",
+      "invariant": "sse-persisted-frame-id-at-4 yields (5, 5, (5,), False)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. event  →  (5, 5, (4,), False)\nviolation-state: (5, 5, (4,), False)",
+      "counterexample_actions": [
+        "event"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/sse-idless-snapshot-at-127-mutant",
+      "invariant": "sse-idless-snapshot-at-127 yields (127, 128, (None,), False)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. snapshot  →  (127, 128, (127,), False)\nviolation-state: (127, 128, (127,), False)",
+      "counterexample_actions": [
+        "snapshot"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/sse-persisted-frame-id-at-127-mutant",
+      "invariant": "sse-persisted-frame-id-at-127 yields (128, 128, (128,), False)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. event  →  (128, 128, (127,), False)\nviolation-state: (128, 128, (127,), False)",
+      "counterexample_actions": [
+        "event"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/sse-disconnect-stops-replay-mutant",
+      "invariant": "sse-disconnect-stops-replay yields (3, 4, (), True)",
+      "status": "counterexample",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "shortest_counterexample": "1. disconnect  →  (3, 4, (), False)\n2. event  →  (4, 4, (4,), False)\nviolation-state: (4, 4, (4,), False)",
+      "counterexample_actions": [
+        "disconnect",
+        "event"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/sse-authorization-lost-stops-replay-mutant",
+      "invariant": "sse-authorization-lost-stops-replay yields (3, 4, ('error',), True)",
+      "status": "counterexample",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "shortest_counterexample": "1. authorization lost  →  (3, 4, (), False)\n2. event  →  (4, 4, (4,), False)\nviolation-state: (4, 4, (4,), False)",
+      "counterexample_actions": [
+        "authorization lost",
+        "event"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/sse-drains-terminal-sequence-mutant",
+      "invariant": "sse-drains-terminal-sequence yields (4, 4, (4,), True)",
+      "status": "counterexample",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
+      "shortest_counterexample": "1. terminal check  →  (3, 4, (), True)\n2. event  →  (3, 4, (), True)\n3. terminal check  →  (3, 4, (), True)\nviolation-state: (3, 4, (), True)",
+      "counterexample_actions": [
+        "terminal check",
+        "event",
+        "terminal check"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/sse-cursor-header-precedes-query-mutant",
+      "invariant": "sse-cursor-header-precedes-query yields (2, True)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  (1, True)\nviolation-state: (1, True)",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/sse-cursor-empty-header-falls-back-mutant",
+      "invariant": "sse-cursor-empty-header-falls-back yields (4, True)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  (400, False)\nviolation-state: (400, False)",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/sse-cursor-noncanonical-decimal-mutant",
+      "invariant": "sse-cursor-noncanonical-decimal yields (400, False)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  (1, True)\nviolation-state: (1, True)",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/sse-cursor-int32-max-mutant",
+      "invariant": "sse-cursor-int32-max yields (2147483647, True)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  (400, False)\nviolation-state: (400, False)",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/sse-cursor-int32-overflow-mutant",
+      "invariant": "sse-cursor-int32-overflow yields (400, False)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  (2147483648, True)\nviolation-state: (2147483648, True)",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/sse-fences-send-at-expiry-mutant",
+      "invariant": "sse-fences-send-at-expiry yields 'fenced'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'sent'\nviolation-state: 'sent'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/sse-fences-send-after-expiry-mutant",
+      "invariant": "sse-fences-send-after-expiry yields 'fenced'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'sent'\nviolation-state: 'sent'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/get-task-snapshot-wrong-id-refused-mutant",
+      "invariant": "get-task-snapshot-wrong-id-refused yields 'denied'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  ('a', True)\nviolation-state: ('a', True)",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/get-task-snapshot-wrong-id-uses-live-mutant",
+      "invariant": "get-task-snapshot-wrong-id-uses-live yields ('b', True)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  ('a', True)\nviolation-state: ('a', True)",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/get-task-xmtp-artifacts-redacted-mutant",
+      "invariant": "get-task-xmtp-artifacts-redacted yields ('a', False)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  ('a', True)\nviolation-state: ('a', True)",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/get-task-failed-artifacts-redacted-mutant",
+      "invariant": "get-task-failed-artifacts-redacted yields ('a', False)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  ('a', True)\nviolation-state: ('a', True)",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-search-ignores-event-defaultprevented-mutant",
+      "invariant": "agents-search-ignores-event-defaultprevented yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'search'\nviolation-state: 'search'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-first-ignores-event-defaultprevented-mutant",
+      "invariant": "agents-first-ignores-event-defaultprevented yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  0\nviolation-state: 0",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-last-ignores-event-defaultprevented-mutant",
+      "invariant": "agents-last-ignores-event-defaultprevented yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  2\nviolation-state: 2",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-search-ignores-event-iscomposing-mutant",
+      "invariant": "agents-search-ignores-event-iscomposing yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'search'\nviolation-state: 'search'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-first-ignores-event-iscomposing-mutant",
+      "invariant": "agents-first-ignores-event-iscomposing yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  0\nviolation-state: 0",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-last-ignores-event-iscomposing-mutant",
+      "invariant": "agents-last-ignores-event-iscomposing yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  2\nviolation-state: 2",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-search-ignores-event-keycode-229-mutant",
+      "invariant": "agents-search-ignores-event-keycode-229 yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'search'\nviolation-state: 'search'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-first-ignores-event-keycode-229-mutant",
+      "invariant": "agents-first-ignores-event-keycode-229 yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  0\nviolation-state: 0",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-last-ignores-event-keycode-229-mutant",
+      "invariant": "agents-last-ignores-event-keycode-229 yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  2\nviolation-state: 2",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-search-ignores-event-ctrlkey-mutant",
+      "invariant": "agents-search-ignores-event-ctrlkey yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'search'\nviolation-state: 'search'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-first-ignores-event-ctrlkey-mutant",
+      "invariant": "agents-first-ignores-event-ctrlkey yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  0\nviolation-state: 0",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-last-ignores-event-ctrlkey-mutant",
+      "invariant": "agents-last-ignores-event-ctrlkey yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  2\nviolation-state: 2",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-search-ignores-event-altkey-mutant",
+      "invariant": "agents-search-ignores-event-altkey yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'search'\nviolation-state: 'search'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-first-ignores-event-altkey-mutant",
+      "invariant": "agents-first-ignores-event-altkey yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  0\nviolation-state: 0",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-last-ignores-event-altkey-mutant",
+      "invariant": "agents-last-ignores-event-altkey yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  2\nviolation-state: 2",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-search-ignores-event-metakey-mutant",
+      "invariant": "agents-search-ignores-event-metakey yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'search'\nviolation-state: 'search'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-first-ignores-event-metakey-mutant",
+      "invariant": "agents-first-ignores-event-metakey yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  0\nviolation-state: 0",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-last-ignores-event-metakey-mutant",
+      "invariant": "agents-last-ignores-event-metakey yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  2\nviolation-state: 2",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-search-ignores-managing-mutant",
+      "invariant": "agents-search-ignores-managing yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'search'\nviolation-state: 'search'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-first-ignores-managing-mutant",
+      "invariant": "agents-first-ignores-managing yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  0\nviolation-state: 0",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-last-ignores-managing-mutant",
+      "invariant": "agents-last-ignores-managing yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  2\nviolation-state: 2",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-search-ignores-hasopenmodallayer-mutant",
+      "invariant": "agents-search-ignores-hasopenmodallayer yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'search'\nviolation-state: 'search'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-first-ignores-hasopenmodallayer-mutant",
+      "invariant": "agents-first-ignores-hasopenmodallayer yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  0\nviolation-state: 0",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-last-ignores-hasopenmodallayer-mutant",
+      "invariant": "agents-last-ignores-hasopenmodallayer yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  2\nviolation-state: 2",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-search-ignores-iseditableshortcuttarget-event-target-mutant",
+      "invariant": "agents-search-ignores-iseditableshortcuttarget-event-target yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'search'\nviolation-state: 'search'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-first-ignores-iseditableshortcuttarget-event-target-mutant",
+      "invariant": "agents-first-ignores-iseditableshortcuttarget-event-target yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  0\nviolation-state: 0",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-last-ignores-iseditableshortcuttarget-event-target-mutant",
+      "invariant": "agents-last-ignores-iseditableshortcuttarget-event-target yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  2\nviolation-state: 2",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-search-ignores-iseditableshortcuttarget-active-mutant",
+      "invariant": "agents-search-ignores-iseditableshortcuttarget-active yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'search'\nviolation-state: 'search'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-first-ignores-iseditableshortcuttarget-active-mutant",
+      "invariant": "agents-first-ignores-iseditableshortcuttarget-active yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  0\nviolation-state: 0",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-last-ignores-iseditableshortcuttarget-active-mutant",
+      "invariant": "agents-last-ignores-iseditableshortcuttarget-active yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  2\nviolation-state: 2",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-search-ignores-active-closest-role-menu-role-listbox-inert-mutant",
+      "invariant": "agents-search-ignores-active-closest-role-menu-role-listbox-inert yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'search'\nviolation-state: 'search'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-first-ignores-active-closest-role-menu-role-listbox-inert-mutant",
+      "invariant": "agents-first-ignores-active-closest-role-menu-role-listbox-inert yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  0\nviolation-state: 0",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-last-ignores-active-closest-role-menu-role-listbox-inert-mutant",
+      "invariant": "agents-last-ignores-active-closest-role-menu-role-listbox-inert yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  2\nviolation-state: 2",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-j-at-list-edge-mutant",
+      "invariant": "agents-j-at-list-edge yields 2",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  0\nviolation-state: 0",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-k-at-list-edge-mutant",
+      "invariant": "agents-k-at-list-edge yields 0",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  2\nviolation-state: 2",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-arrowdown-at-list-edge-mutant",
+      "invariant": "agents-arrowdown-at-list-edge yields 0",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  2\nviolation-state: 2",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/agents-arrowup-at-list-edge-mutant",
+      "invariant": "agents-arrowup-at-list-edge yields 2",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  0\nviolation-state: 0",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/global-agents-j-keeps-local-scope-mutant",
+      "invariant": "global-agents-j-keeps-local-scope yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'next room'\nviolation-state: 'next room'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/global-agents-k-keeps-local-scope-mutant",
+      "invariant": "global-agents-k-keeps-local-scope yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'previous room'\nviolation-state: 'previous room'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/global-agents-slash-keeps-local-scope-mutant",
+      "invariant": "global-agents-slash-keeps-local-scope yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'room search'\nviolation-state: 'room search'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/helper-mobile-browser-wide-mutant",
+      "invariant": "helper-mobile-browser-wide yields (1, 'phone', False)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  (1, 'guide', True)\nviolation-state: (1, 'guide', True)",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/helper-under-breakpoint-mutant",
+      "invariant": "helper-under-breakpoint yields (1, 'phone', False)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  (1, 'phone', True)\nviolation-state: (1, 'phone', True)",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/helper-at-breakpoint-mutant",
+      "invariant": "helper-at-breakpoint yields (1, 'guide', True)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  (1, 'phone', False)\nviolation-state: (1, 'phone', False)",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/helper-running-awaits-confirmation-mutant",
+      "invariant": "helper-running-awaits-confirmation yields (2, 'guide', True)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  (2, 'phone', False)\nviolation-state: (2, 'phone', False)",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/helper-paired-shows-room-action-mutant",
+      "invariant": "helper-paired-shows-room-action yields (3, 'ready', False)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  (3, 'phone', False)\nviolation-state: (3, 'phone', False)",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/pairing-expired-code-copy-disabled-False-mutant",
+      "invariant": "pairing-expired-code-copy-disabled-False yields ('replace', False, False)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  ('countdown', True, False)\nviolation-state: ('countdown', True, False)",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/pairing-expired-code-copy-disabled-True-mutant",
+      "invariant": "pairing-expired-code-copy-disabled-True yields ('replace', False, True)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  ('countdown', True, True)\nviolation-state: ('countdown', True, True)",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/pairing-issue-error-offers-retry-mutant",
+      "invariant": "pairing-issue-error-offers-retry yields ('retry', False, False)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  ('pending', False, False)\nviolation-state: ('pending', False, False)",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/settings-password-empty-current-mutant",
+      "invariant": "settings-password-empty-current yields (('current',), 'current')",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  ('submit', '', 'abcdefgh')\nviolation-state: ('submit', '', 'abcdefgh')",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/settings-password-short-new-mutant",
+      "invariant": "settings-password-short-new yields (('next',), 'next')",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  ('submit', 'old', '1234567')\nviolation-state: ('submit', 'old', '1234567')",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/settings-password-empty-confirm-mutant",
+      "invariant": "settings-password-empty-confirm yields (('confirm',), 'confirm')",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  ('submit', 'old', 'abcdefgh')\nviolation-state: ('submit', 'old', 'abcdefgh')",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/settings-password-mismatch-mutant",
+      "invariant": "settings-password-mismatch yields (('confirm',), 'confirm')",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  ('submit', 'old', 'abcdefgh')\nviolation-state: ('submit', 'old', 'abcdefgh')",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/settings-password-multiple-errors-mutant",
+      "invariant": "settings-password-multiple-errors yields (('current', 'next', 'confirm'), 'current')",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  (('current', 'next', 'confirm'), 'confirm')\nviolation-state: (('current', 'next', 'confirm'), 'confirm')",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/settings-password-utf16-minimum-mutant",
+      "invariant": "settings-password-utf16-minimum yields ('submit', 'old', '😀😀😀😀')",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  (('next',), 'next')\nviolation-state: (('next',), 'next')",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/settings-selects-light-appearance-mutant",
+      "invariant": "settings-selects-light-appearance yields 'light'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. light  →  'system'\nviolation-state: 'system'",
+      "counterexample_actions": [
+        "light"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/settings-selects-dark-appearance-mutant",
+      "invariant": "settings-selects-dark-appearance yields 'dark'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. dark  →  'light'\nviolation-state: 'light'",
+      "counterexample_actions": [
+        "dark"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-backend171b-frontend172c-a2a-files-agents/settings-selects-system-appearance-mutant",
+      "invariant": "settings-selects-system-appearance yields 'system'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. system  →  'dark'\nviolation-state: 'dark'",
+      "counterexample_actions": [
+        "system"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/wire-grant-exact-keys-require-audience-mutant",
+      "invariant": "wire-grant-exact-keys-require-audience yields False",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  True\nviolation-state: True",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/wire-grant-exact-keys-require-constraints-mutant",
+      "invariant": "wire-grant-exact-keys-require-constraints yields False",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  True\nviolation-state: True",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/wire-grant-exact-keys-require-expires_at-mutant",
+      "invariant": "wire-grant-exact-keys-require-expires_at yields False",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  True\nviolation-state: True",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/wire-grant-exact-keys-require-grant_id-mutant",
+      "invariant": "wire-grant-exact-keys-require-grant_id yields False",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  True\nviolation-state: True",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/wire-grant-exact-keys-require-max_uses-mutant",
+      "invariant": "wire-grant-exact-keys-require-max_uses yields False",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  True\nviolation-state: True",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/wire-grant-exact-keys-require-owner-mutant",
+      "invariant": "wire-grant-exact-keys-require-owner yields False",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  True\nviolation-state: True",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/wire-grant-exact-keys-require-payload_hash-mutant",
+      "invariant": "wire-grant-exact-keys-require-payload_hash yields False",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  True\nviolation-state: True",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/wire-grant-exact-keys-require-request_id-mutant",
+      "invariant": "wire-grant-exact-keys-require-request_id yields False",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  True\nviolation-state: True",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/wire-grant-exact-keys-require-scope-mutant",
+      "invariant": "wire-grant-exact-keys-require-scope yields False",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  True\nviolation-state: True",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/wire-constraints-exact-keys-require-date_from-mutant",
+      "invariant": "wire-constraints-exact-keys-require-date_from yields False",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  True\nviolation-state: True",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/wire-constraints-exact-keys-require-date_to-mutant",
+      "invariant": "wire-constraints-exact-keys-require-date_to yields False",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  True\nviolation-state: True",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/wire-grant-inherited-required-key-mutant",
+      "invariant": "wire-grant-inherited-required-key yields False",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  True\nviolation-state: True",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/wire-grant-nonenumerable-own-key-mutant",
+      "invariant": "wire-grant-nonenumerable-own-key yields True",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  False\nviolation-state: False",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/disclosure-rejects-extra-grant-key-mutant",
+      "invariant": "disclosure-rejects-extra-grant-key yields 'discard'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. disclosure  →  'accept grant shape'\nviolation-state: 'accept grant shape'",
+      "counterexample_actions": [
+        "disclosure"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/disclosure-rejects-extra-range-key-mutant",
+      "invariant": "disclosure-rejects-extra-range-key yields 'discard'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. disclosure  →  'accept grant shape'\nviolation-state: 'accept grant shape'",
+      "counterexample_actions": [
+        "disclosure"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/action_result-rejects-extra-grant-key-mutant",
+      "invariant": "action_result-rejects-extra-grant-key yields 'discard'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. action_result  →  'accept grant shape'\nviolation-state: 'accept grant shape'",
+      "counterexample_actions": [
+        "action_result"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/action_result-rejects-extra-range-key-mutant",
+      "invariant": "action_result-rejects-extra-range-key yields 'discard'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. action_result  →  'accept grant shape'\nviolation-state: 'accept grant shape'",
+      "counterexample_actions": [
+        "action_result"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/verify-rejects-extra-grant-key-mutant",
+      "invariant": "verify-rejects-extra-grant-key yields 'malformed'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. verify  →  'verify signature prerequisites'\nviolation-state: 'verify signature prerequisites'",
+      "counterexample_actions": [
+        "verify"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/verify-rejects-extra-range-key-mutant",
+      "invariant": "verify-rejects-extra-range-key yields 'malformed'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. verify  →  'verify signature prerequisites'\nviolation-state: 'verify signature prerequisites'",
+      "counterexample_actions": [
+        "verify"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/wire-grant-empty-pair-mutant",
+      "invariant": "wire-grant-empty-pair yields 'accept grant shape'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'discard'\nviolation-state: 'discard'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/wire-grant-half-empty-mutant",
+      "invariant": "wire-grant-half-empty yields 'discard'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'accept grant shape'\nviolation-state: 'accept grant shape'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/wire-grant-invalid-day-mutant",
+      "invariant": "wire-grant-invalid-day yields 'discard'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'accept grant shape'\nviolation-state: 'accept grant shape'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/wire-grant-reversed-range-mutant",
+      "invariant": "wire-grant-reversed-range yields 'discard'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'accept grant shape'\nviolation-state: 'accept grant shape'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/wire-grant-zero-uses-mutant",
+      "invariant": "wire-grant-zero-uses yields 'discard'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'accept grant shape'\nviolation-state: 'accept grant shape'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/wire-grant-multiple-uses-mutant",
+      "invariant": "wire-grant-multiple-uses yields 'discard'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'accept grant shape'\nviolation-state: 'accept grant shape'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/wire-grant-boolean-uses-mutant",
+      "invariant": "wire-grant-boolean-uses yields 'discard'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'accept grant shape'\nviolation-state: 'accept grant shape'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/wire-grant-short-hash-mutant",
+      "invariant": "wire-grant-short-hash yields 'discard'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'accept grant shape'\nviolation-state: 'accept grant shape'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/wire-grant-uppercase-hash-mutant",
+      "invariant": "wire-grant-uppercase-hash yields 'discard'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'accept grant shape'\nviolation-state: 'accept grant shape'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/action-result-rejects-short-params-hash-mutant",
+      "invariant": "action-result-rejects-short-params-hash yields False",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  True\nviolation-state: True",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/action-result-rejects-long-params-hash-mutant",
+      "invariant": "action-result-rejects-long-params-hash yields False",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  True\nviolation-state: True",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/action-result-rejects-uppercase-params-hash-mutant",
+      "invariant": "action-result-rejects-uppercase-params-hash yields False",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  True\nviolation-state: True",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/action-result-rejects-nonhex-params-hash-mutant",
+      "invariant": "action-result-rejects-nonhex-params-hash yields False",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  True\nviolation-state: True",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/action-request-serialization-fails-mutant",
+      "invariant": "action-request-serialization-fails yields 'bad_params'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'raw input'\nviolation-state: 'raw input'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/action-request-wire-array-mutant",
+      "invariant": "action-request-wire-array yields 'bad_params'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  ()\nviolation-state: ()",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/action-request-wire-scalar-mutant",
+      "invariant": "action-request-wire-scalar yields 'bad_params'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  3\nviolation-state: 3",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/action-request-wire-over-bytes-mutant",
+      "invariant": "action-request-wire-over-bytes yields 'bad_params'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  ()\nviolation-state: ()",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/action-request-wire-over-shape-mutant",
+      "invariant": "action-request-wire-over-shape yields 'bad_params'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  ()\nviolation-state: ()",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/action-request-wire-snapshot-at-cap-mutant",
+      "invariant": "action-request-wire-snapshot-at-cap yields ('retained',)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'raw input'\nviolation-state: 'raw input'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/approval-schema-requires-expiresAt-mutant",
+      "invariant": "approval-schema-requires-expiresAt yields False",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  True\nviolation-state: True",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/approval-schema-requires-id-mutant",
+      "invariant": "approval-schema-requires-id yields False",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  True\nviolation-state: True",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/approval-schema-requires-roomId-mutant",
+      "invariant": "approval-schema-requires-roomId yields False",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  True\nviolation-state: True",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/approval-schema-requires-text-mutant",
+      "invariant": "approval-schema-requires-text yields False",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  True\nviolation-state: True",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/approval-consume-rejects-extra-extra-mutant",
+      "invariant": "approval-consume-rejects-extra-extra yields Approval(keys=('expiresAt', 'extra', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. match  →  Approval(keys=('expiresAt', 'extra', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)\nviolation-state: Approval(keys=('expiresAt', 'extra', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)",
+      "counterexample_actions": [
+        "match"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/approval-consume-rejects-extra-taskId-mutant",
+      "invariant": "approval-consume-rejects-extra-taskId yields Approval(keys=('expiresAt', 'id', 'roomId', 'taskId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. match  →  Approval(keys=('expiresAt', 'id', 'roomId', 'taskId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)\nviolation-state: Approval(keys=('expiresAt', 'id', 'roomId', 'taskId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)",
+      "counterexample_actions": [
+        "match"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/approval-consume-rejects-extra-request_id-mutant",
+      "invariant": "approval-consume-rejects-extra-request_id yields Approval(keys=('expiresAt', 'id', 'request_id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. match  →  Approval(keys=('expiresAt', 'id', 'request_id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)\nviolation-state: Approval(keys=('expiresAt', 'id', 'request_id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)",
+      "counterexample_actions": [
+        "match"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/approval-refuses-different-record-id-mutant",
+      "invariant": "approval-refuses-different-record-id yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-b', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. match  →  Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-b', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)\nviolation-state: Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-b', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)",
+      "counterexample_actions": [
+        "match"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/approval-refuses-already-claimed-mutant",
+      "invariant": "approval-refuses-already-claimed yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=False, exists=True, accepted=0, claimed=False)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. match  →  Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=False, exists=False, accepted=1, claimed=False)\nviolation-state: Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=False, exists=False, accepted=1, claimed=False)",
+      "counterexample_actions": [
+        "match"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/approval-deletes-implausible-expiry--1-mutant",
+      "invariant": "approval-deletes-implausible-expiry--1 yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=-1, readable_file=True, claim_available=True, exists=False, accepted=0, claimed=False)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. match  →  Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=-1, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)\nviolation-state: Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=-1, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)",
+      "counterexample_actions": [
+        "match"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/approval-deletes-implausible-expiry-0-mutant",
+      "invariant": "approval-deletes-implausible-expiry-0 yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=0, readable_file=True, claim_available=True, exists=False, accepted=0, claimed=False)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. match  →  Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=0, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)\nviolation-state: Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=0, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)",
+      "counterexample_actions": [
+        "match"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/approval-deletes-implausible-expiry-301001-mutant",
+      "invariant": "approval-deletes-implausible-expiry-301001 yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=301001, readable_file=True, claim_available=True, exists=False, accepted=0, claimed=False)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. match  →  Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=301001, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)\nviolation-state: Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=301001, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)",
+      "counterexample_actions": [
+        "match"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/approval-room-mismatch-preserves-file-mutant",
+      "invariant": "approval-room-mismatch-preserves-file yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. other room  →  Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)\nviolation-state: Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)",
+      "counterexample_actions": [
+        "other room"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/approval-room-mismatch-releases-claim-for-retry-mutant",
+      "invariant": "approval-room-mismatch-releases-claim-for-retry yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)",
+      "status": "counterexample",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "shortest_counterexample": "1. other room  →  Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=True)\n2. match  →  Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=True)\nviolation-state: Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=True)",
+      "counterexample_actions": [
+        "other room",
+        "match"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/approval-text-mismatch-preserves-file-mutant",
+      "invariant": "approval-text-mismatch-preserves-file yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=False)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. other text  →  Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)\nviolation-state: Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)",
+      "counterexample_actions": [
+        "other text"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/approval-text-mismatch-releases-claim-for-retry-mutant",
+      "invariant": "approval-text-mismatch-releases-claim-for-retry yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)",
+      "status": "counterexample",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "shortest_counterexample": "1. other text  →  Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=True)\n2. match  →  Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=True)\nviolation-state: Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=0, claimed=True)",
+      "counterexample_actions": [
+        "other text",
+        "match"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/approval-exact-match-at-1-consumes-once-mutant",
+      "invariant": "approval-exact-match-at-1-consumes-once yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)",
+      "status": "counterexample",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "shortest_counterexample": "1. match  →  Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=1, claimed=False)\n2. match  →  Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=2, claimed=False)\nviolation-state: Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=1, readable_file=True, claim_available=True, exists=True, accepted=2, claimed=False)",
+      "counterexample_actions": [
+        "match",
+        "match"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/approval-exact-match-at-301000-consumes-once-mutant",
+      "invariant": "approval-exact-match-at-301000-consumes-once yields Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=301000, readable_file=True, claim_available=True, exists=False, accepted=1, claimed=False)",
+      "status": "counterexample",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "shortest_counterexample": "1. match  →  Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=301000, readable_file=True, claim_available=True, exists=True, accepted=1, claimed=False)\n2. match  →  Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=301000, readable_file=True, claim_available=True, exists=True, accepted=2, claimed=False)\nviolation-state: Approval(keys=('expiresAt', 'id', 'roomId', 'text'), record_id='approval-a', room='room-a', text='message a', remaining_ms=301000, readable_file=True, claim_available=True, exists=True, accepted=2, claimed=False)",
+      "counterexample_actions": [
+        "match",
+        "match"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/approval-prune-refuses-wrong-basename-mutant",
+      "invariant": "approval-prune-refuses-wrong-basename yields False",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  True\nviolation-state: True",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/approval-prune-refuses-extra-key-mutant",
+      "invariant": "approval-prune-refuses-extra-key yields False",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  True\nviolation-state: True",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/members-dedup-wanted-mutant",
+      "invariant": "members-dedup-wanted yields ('0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', '0xcccccccccccccccccccccccccccccccccccccccc')",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  ('0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', '0xcccccccccccccccccccccccccccccccccccccccc')\nviolation-state: ('0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', '0xcccccccccccccccccccccccccccccccccccccccc')",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/members-compare-present-case-insensitively-mutant",
+      "invariant": "members-compare-present-case-insensitively yields ('0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',)",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  ('0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb')\nviolation-state: ('0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb')",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/members-validate-present-even-without-wanted-mutant",
+      "invariant": "members-validate-present-even-without-wanted yields 'invalid peer'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  ()\nviolation-state: ()",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/members-validate-wanted-mutant",
+      "invariant": "members-validate-wanted yields 'invalid peer'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  ('invalid',)\nviolation-state: ('invalid',)",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/group-plan-reject-uppercase-before-env-mutant",
+      "invariant": "group-plan-reject-uppercase-before-env yields 'invalid peer'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  ('env', 'env')\nviolation-state: ('env', 'env')",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/group-plan-reject-malformed-before-hub-mutant",
+      "invariant": "group-plan-reject-malformed-before-hub yields 'invalid peer'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  ('hub', 'hub')\nviolation-state: ('hub', 'hub')",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/group-plan-reject-padded-before-create-mutant",
+      "invariant": "group-plan-reject-padded-before-create yields 'invalid peer'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'create'\nviolation-state: 'create'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/group-plan-prefer-env-mutant",
+      "invariant": "group-plan-prefer-env yields ('env', 'env')",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  ('hub', 'hub')\nviolation-state: ('hub', 'hub')",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/group-plan-none-without-peers-mutant",
+      "invariant": "group-plan-none-without-peers yields 'none'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'create'\nviolation-state: 'create'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/group-room-segment-dot-mutant",
+      "invariant": "group-room-segment-dot yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  '.'\nviolation-state: '.'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/group-room-segment-double-dot-mutant",
+      "invariant": "group-room-segment-double-dot yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  '..'\nviolation-state: '..'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/group-room-segment-separator-encoded-mutant",
+      "invariant": "group-room-segment-separator-encoded yields 'section%2Froom'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'section/room'\nviolation-state: 'section/room'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/group-room-segment-utf16-limit-mutant",
+      "invariant": "group-room-segment-utf16-limit yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  '%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80'\nviolation-state: '%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/seat-peers-reject-list-over-limit-mutant",
+      "invariant": "seat-peers-reject-list-over-limit yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  257\nviolation-state: 257",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/seat-peers-reject-uppercase-address-mutant",
+      "invariant": "seat-peers-reject-uppercase-address yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  1\nviolation-state: 1",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/seat-peers-reject-padded-address-mutant",
+      "invariant": "seat-peers-reject-padded-address yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  1\nviolation-state: 1",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/seat-peers-reject-empty-name-mutant",
+      "invariant": "seat-peers-reject-empty-name yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  1\nviolation-state: 1",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/seat-peers-reject-whitespace-name-mutant",
+      "invariant": "seat-peers-reject-whitespace-name yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  1\nviolation-state: 1",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/seat-peers-reject-name-over-code-point-limit-mutant",
+      "invariant": "seat-peers-reject-name-over-code-point-limit yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  1\nviolation-state: 1",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/seat-peers-reject-name-with-format-control-mutant",
+      "invariant": "seat-peers-reject-name-with-format-control yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  1\nviolation-state: 1",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/seat-peers-reject-name-with-paragraph-separator-mutant",
+      "invariant": "seat-peers-reject-name-with-paragraph-separator yields None",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  1\nviolation-state: 1",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/invite-nested-invite-mutant",
+      "invariant": "invite-nested-invite yields 'invalid'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'abc'\nviolation-state: 'abc'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/invite-nested-invites-mutant",
+      "invariant": "invite-nested-invites yields 'invalid'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'abc'\nviolation-state: 'abc'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/invite-nested-join-mutant",
+      "invariant": "invite-nested-join yields 'invalid'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'abc'\nviolation-state: 'abc'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/invite-trailing-slash-mutant",
+      "invariant": "invite-trailing-slash yields 'invalid'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'abc'\nviolation-state: 'abc'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/invite-trailing-segment-mutant",
+      "invariant": "invite-trailing-segment yields 'invalid'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'abc'\nviolation-state: 'abc'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/invite-valid-query-wins-mutant",
+      "invariant": "invite-valid-query-wins yields 'query-token'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'path-token'\nviolation-state: 'path-token'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/invite-query-before-path-shape-mutant",
+      "invariant": "invite-query-before-path-shape yields 'query-token'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'invalid'\nviolation-state: 'invalid'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/invite-duplicate-query-mutant",
+      "invariant": "invite-duplicate-query yields 'invalid'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'first'\nviolation-state: 'first'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/invite-fragment-mutant",
+      "invariant": "invite-fragment yields 'invalid'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'abc'\nviolation-state: 'abc'",
+      "counterexample_actions": [
+        "evaluate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave176a-member172d-envelope-grant-mcp-group/invite-decode-token-mutant",
+      "invariant": "invite-decode-token yields 'a+b'",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate  →  'invalid'\nviolation-state: 'invalid'",
       "counterexample_actions": [
         "evaluate"
       ],
