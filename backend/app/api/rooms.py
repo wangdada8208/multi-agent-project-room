@@ -47,6 +47,8 @@ def room_page_after(cursor: str | None):
         if not isinstance(values, list) or len(values) != 2:
             raise ValueError
         created_at, room_id = values
+        if not metadata_text_is_clean(room_id) or has_invisible_metadata_chars(room_id):
+            raise ValueError
         created_at = datetime.fromisoformat(created_at)
         if created_at.tzinfo is None or created_at.utcoffset() is None:
             raise ValueError

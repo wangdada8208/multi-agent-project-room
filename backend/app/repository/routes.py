@@ -20,6 +20,8 @@ router = APIRouter(prefix="/api/v1/rooms/{room_id}/git", tags=["repository"])
 
 
 def _reject_noncanonical_log_limit(request: Request, limit: int) -> None:
+    if request.query_params.keys() - {"limit"}:
+        raise HTTPException(status_code=422, detail="Invalid repository filter")
     if not canonical_integer_query_value(request.query_params.getlist("limit"), limit):
         raise HTTPException(status_code=422, detail="Invalid pagination")
 
