@@ -1,3 +1,14 @@
+import { HIDDEN_IDENTIFIER_RE } from "./textBoundary.ts";
+
+export function isHttpOrigin(value: string): boolean {
+  if (value.length > 2048 || HIDDEN_IDENTIFIER_RE.test(value) || !/^https?:\/\/[^\/\\@?#%\s]+\/?$/i.test(value)) return false;
+  try {
+    return new URL(value).pathname === "/";
+  } catch {
+    return false;
+  }
+}
+
 /** Shared network boundary for Hub calls: no redirects, bounded time, bounded JSON bodies. */
 export const HUB_RESPONSE_MAX_BYTES = 1024 * 1024;
 export const HUB_REQUEST_TIMEOUT_MS = 15_000;

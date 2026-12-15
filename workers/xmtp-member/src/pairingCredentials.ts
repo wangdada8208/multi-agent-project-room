@@ -43,6 +43,7 @@ async function readSecureEnvFile(envFile: string): Promise<{ contents: string } 
     assertSecurePairingEnvInfo(info);
     const contents = await handle.readFile("utf8");
     if (Buffer.byteLength(contents, "utf8") > MAX_PAIRING_ENV_BYTES) throw new Error("pairing_file_too_large");
+    if (contents.includes("\ufffd")) throw new Error("invalid_pairing_file_encoding");
     return { contents };
   } finally {
     await handle.close();
@@ -183,6 +184,7 @@ export async function rotatePairingToken(options: {
   const { envFile, seatId, previousToken, nextToken } = options;
   if (!seatId || !previousToken || !nextToken || /[\r\n\0]/.test(nextToken)) throw new Error("invalid_pairing_token_rotation");
   if (!isPrintableAsciiText(nextToken, 4096)) throw new Error("invalid_pairing_token_rotation");
+  if (/['"`#]/.test(nextToken)) throw new Error("invalid_pairing_token_rotation");
   let release: () => Promise<void>;
   try {
     release = await acquirePairingEnvLock(envFile);

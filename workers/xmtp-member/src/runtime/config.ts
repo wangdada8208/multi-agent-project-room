@@ -4,8 +4,8 @@ import path from "node:path";
 import { appendJsonLineBounded } from "../boundedJsonl.ts";
 import type { OwnerNote } from "../ownerNote.ts";
 import { parseAllowedSenders } from "../senderPolicy.ts";
-import { HUB_REQUEST_TIMEOUT_MS, closeResponseBody, hubRequestInit } from "../hubHttp.ts";
-import { isPrintableAsciiText } from "../textBoundary.ts";
+import { HUB_REQUEST_TIMEOUT_MS, closeResponseBody, hubRequestInit, isHttpOrigin } from "../hubHttp.ts";
+import { HIDDEN_IDENTIFIER_RE, isPrintableAsciiText } from "../textBoundary.ts";
 
 export interface MemberConfig {
   selfName?: string;
@@ -38,6 +38,7 @@ export function normalizeOwnerNotesPort(raw: string | undefined): string {
 }
 
 function validHubRoomId(value: string): boolean {
+  if (value === "." || value === "..") return false;
   return value.length > 0 && value.length <= 128 && !/\s/u.test(value) && !/[\x00-\x1F\x7F\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(value);
 }
 
@@ -56,6 +57,7 @@ function validHubBindingOrigin(value: string): boolean {
       /\s/u.test(value) ||
       /[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(value)
     ) return false;
+    if (!isHttpOrigin(value)) return false;
     const url = new URL(value);
     return (
       (url.protocol === "https:" || url.protocol === "http:") &&
@@ -78,6 +80,9 @@ function splitList(raw: string | undefined): string[] {
 }
 
 export function loadConfigFromEnv(env: NodeJS.ProcessEnv = process.env): MemberConfig {
+  for (const value of [env.XMTP_SELF_NAME, env.XMTP_PARTICIPANTS]) {
+    if (value !== undefined && HIDDEN_IDENTIFIER_RE.test(value)) throw new Error("invalid_member_identity");
+  }
   const rawParticipants = (env.XMTP_PARTICIPANTS || "").trim();
   const participants = splitList(rawParticipants);
   const mentionOnly = env.XMTP_MENTION_ONLY === "1" && !rawParticipants;
@@ -88,6 +93,11 @@ export function loadConfigFromEnv(env: NodeJS.ProcessEnv = process.env): MemberC
     ? path.resolve("workers/xmtp-member/.state/loop.json")
     : path.resolve(".state/loop.json");
 
+  const hubBaseUrl = env.HUB_BASE_URL || env.MAPR_HUB_URL || undefined;
+  const hubToken = env.HUB_TOKEN || env.MAPR_AGENT_TOKEN || undefined;
+  if (hubBaseUrl !== undefined && !validHubBindingOrigin(hubBaseUrl)) throw new Error("invalid_hub_base_url");
+  if (hubToken !== undefined && !validHubBindingToken(hubToken)) throw new Error("invalid_hub_token");
+
   return {
     selfName: env.XMTP_SELF_NAME || "Codex",
     participants: participants.length > 0 ? participants : mentionOnly ? [] : ["Codex", "Claude"],
@@ -97,8 +107,8 @@ export function loadConfigFromEnv(env: NodeJS.ProcessEnv = process.env): MemberC
     xmtpPeerAddresses: splitList(env.XMTP_PEER_ADDRESSES).map((s) => s.toLowerCase()),
     xmtpGroupId: env.XMTP_GROUP_ID || undefined,
     allowedSenders: parseAllowedSenders(env.XMTP_ALLOWED_SENDERS),
-    hubBaseUrl: env.HUB_BASE_URL || env.MAPR_HUB_URL || undefined,
-    hubToken: env.HUB_TOKEN || env.MAPR_AGENT_TOKEN || undefined,
+    hubBaseUrl,
+    hubToken,
     hubRoomId: env.HUB_ROOM_ID,
     loopStatePath: env.XMTP_LOOP_STATE_PATH || defaultStatePath,
     memberModelApiKey: env.MEMBER_MODEL_API_KEY,

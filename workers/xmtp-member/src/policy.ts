@@ -28,8 +28,16 @@ export function defaultPolicy(): Policy {
 
 export function normalizePolicy(raw: any): Policy {
   const allow: Record<string, string[]> = {};
+  const seen = new Set<string>();
   if (raw && typeof raw.allow === "object" && raw.allow !== null) {
     for (const [address, scopes] of Object.entries(raw.allow)) {
+      const actor = address.toLowerCase();
+      if (!/^0x[0-9a-f]{40}$/.test(actor)) continue;
+      if (seen.has(actor)) {
+        delete allow[actor];
+        continue;
+      }
+      seen.add(actor);
       if (Array.isArray(scopes)) {
         allow[address.toLowerCase()] = scopes
           .filter((s): s is string => typeof s === "string")
@@ -62,6 +70,7 @@ export function checkScopeConstraints(
   if (scope === "task.run") {
     return { ok: true };
   }
+  if (!Number.isSafeInteger(policy.max_range_days) || policy.max_range_days < 1 || policy.max_range_days > 31) return denied;
   if (!request.constraints) return denied;
 
   if (scope === "email.receipt") {

@@ -53,6 +53,7 @@ export class GroupMemberCache {
   private readonly ttlMs: number;
   private readonly maxGroups: number;
   private readonly cache = new Map<string, { at: number; members: Set<string> }>();
+  private readonly rosterExpiry = new WeakMap<Set<string>, number>();
   private readonly invalidations = new Map<string, number>();
   private readonly refreshVersions = new Map<string, object>();
   private invalidationFloor = 0;
@@ -72,13 +73,13 @@ export class GroupMemberCache {
   async allows(sender: string, group: GroupLike, opts: { forceRefresh?: boolean } = {}): Promise<boolean> {
     if (typeof group?.members !== "function" || !group.id) return false;
     const key = group.id;
-    const entry = this.cache.get(key);
-    if (!opts.forceRefresh && entry && Date.now() - entry.at < this.ttlMs) {
-      if (entry.members.has(sender)) return true;
+    let entry = this.cache.get(key);
+    if (entry && performance.now() >= (this.rosterExpiry.get(entry.members) ?? 0)) {
+      this.cache.delete(key);
+      entry = undefined;
     }
-    // wave132d P1-1：stale-grace 只适用于「快照取于 TTL 内」的旧条目；在刷新
-    // 同步段（无 await）内先判定过期并丢弃，避免过期条目走冷路径后被误恢复。
     const staleSnapshot = entry && Date.now() - entry.at < this.ttlMs ? entry : undefined;
+    if (!opts.forceRefresh && staleSnapshot?.members.has(sender)) return true;
     if (this.cache.get(key) === entry && !staleSnapshot) this.cache.delete(key);
     const fresh = await this.refresh(key, group, !opts.forceRefresh && staleSnapshot !== undefined);
     return fresh.has(sender);
@@ -114,41 +115,42 @@ export class GroupMemberCache {
     const stale = this.cache.get(key);
     const staleOk = (version as { allowStaleOnFailure?: boolean }).allowStaleOnFailure !== false;
     if (this.cache.has(key)) this.cache.delete(key);
-    let members = new Set<string>();
-    let fetchFailed = false;
+    let members: Set<string>;
     try {
       members = parseGroupMembers(await group.members?.());
     } catch {
-      fetchFailed = true;
-      // wave132d P1-1：拉取失败时恢复未过期旧条目并缩短有效期（stale-grace 半轮 TTL）：
-      // 已授权成员不在瞬时抖动中当场失权，也不会被无限续命。纪元在 catch 内同步复核
-      // （catch 到下方纪元闸门之间无 await，不存在被中途失效插入的窗口）；
-      // forceRefresh（撤销复核）不走此路，仍须新鲜结果才授权。
+      // A failed refresh can retain an unexpired roster for a shorter grace period.
       if (staleOk && stale && this.epoch(key) === gen) {
         members = stale.members;
-        this.restoreStaleOnFailure(key, stale, version);
+        const restored = this.restoreStaleOnFailure(key, stale, version);
+        if (restored) return members;
       }
+      return new Set<string>();
     }
     if (this.epoch(key) === gen) {
       if (this.refreshVersions.get(key) === version && members.size > 0) {
-        if (!fetchFailed) { if (this.cache.has(key)) this.cache.delete(key);
         this.cache.set(key, { at: Date.now(), members });
+        this.rosterExpiry.set(members, performance.now() + this.ttlMs);
         while (this.cache.size > this.maxGroups) {
           this.cache.delete(this.cache.keys().next().value as string);
-        } }
+        }
       }
-      return members;
+      if (this.refreshVersions.get(key) === version) return members;
     }
     return new Set<string>();
   }
 
-  /** 拉取失败时以半轮 TTL 的 grace 恢复未过期旧条目；过期或版本已旧则不恢复。 */
-  private restoreStaleOnFailure(key: string, stale: { at: number; members: Set<string> }, version: object): void {
+  private restoreStaleOnFailure(key: string, stale: { at: number; members: Set<string> }, version: object) {
     if (Date.now() - stale.at >= this.ttlMs) return;
     if (this.refreshVersions.get(key) !== version) return;
+    const expiry = this.rosterExpiry.get(stale.members) ?? 0;
+    const monotonicNow = performance.now();
+    if (monotonicNow >= expiry) return;
     const graceAt = Math.min(stale.at + this.ttlMs, Date.now() + this.ttlMs / 2) - this.ttlMs;
+    this.rosterExpiry.set(stale.members, Math.min(expiry, monotonicNow + this.ttlMs / 2));
     this.cache.set(key, { at: graceAt, members: stale.members });
     while (this.cache.size > this.maxGroups) this.cache.delete(this.cache.keys().next().value as string);
+    return true;
   }
 }
 
@@ -181,6 +183,7 @@ export async function isSenderAuthorized(
   if (!wasRevoked) return true;
   try {
     await deps.revoked.remove(sender, conversationId);
+    if (deps.groupMembers.epoch(conversationId) !== epochBefore) return false;
     return true;
   } catch {
     return false;

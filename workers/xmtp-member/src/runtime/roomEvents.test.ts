@@ -130,6 +130,20 @@ test("room runtime strips attachment secrets before inbox capture and model prom
   assert.equal(boundary.includes(ciphertext), false);
   assert.equal(boundary.includes(chunkCiphertext), false);
   assert.equal(boundary.includes("@Codex 请处理附件"), true);
+  runtime.enqueue({
+    conversation: {
+      id: "group-1", isActive: true,
+      members: async () => [{ accountIdentifiers: [{ identifier: A }] }],
+      sendText: async () => { throw new Error("send failed"); },
+    },
+    isGroup: () => true,
+    getSenderAddress: async () => A,
+    message: { id: "failed-send", content: "@Codex next", sentAt: new Date() },
+  });
+  await runtime.inbound();
+  const saved = JSON.parse(await readFile(path.join(dir, "loop.json"), "utf8"));
+  assert.equal(loop.turnIndex, 2);
+  assert.equal(loop.turnIndex, saved.turnIndex);
 });
 
 test("terminal bound group drops later events before member lookup or model execution", async (t) => {

@@ -191,7 +191,7 @@ export function createRoomEventRuntime<TContext extends RoomEventContext>(
     if (text.startsWith(ENVELOPE_PREFIX)) return;
 
     try {
-      deps.setLoopState(await onInboundText({
+      await onInboundText({
         state: deps.loopState(),
         text,
         source,
@@ -213,8 +213,9 @@ export function createRoomEventRuntime<TContext extends RoomEventContext>(
         },
         saveState: async (nextState: LocalLoopState) => {
           await saveLoopState(deps.statePath, nextState);
+          deps.setLoopState(nextState);
         },
-      }));
+      });
     } catch {
       deps.emitWorkState("blocked", "processing_failed");
       console.error("[member] reply processing failed");

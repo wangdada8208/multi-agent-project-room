@@ -639,12 +639,15 @@ export class RoomInbox {
       const sentAt = Date.parse(item.message.source.sentAt);
       return Number.isFinite(sentAt) && sentAt >= cutoff;
     });
-    while (this.messages.length > this.retentionMessages) this.messages.shift();
+    const messageLimit = Math.min(this.retentionMessages, this.dedupeLimit);
+    while (this.messages.length > messageLimit) this.messages.shift();
     this.baseCursor = this.messages[0]?.seq ?? this.nextCursor;
-    while (this.ids.size > this.dedupeLimit) {
-      const oldest = this.ids.keys().next();
-      if (oldest.done) break;
-      this.ids.delete(oldest.value);
+    if (this.ids.size > this.dedupeLimit) {
+      const retainedIds = new Set(this.messages.map(({ id }) => id));
+      for (const id of this.ids.keys()) {
+        if (!retainedIds.has(id)) this.ids.delete(id);
+        if (this.ids.size <= this.dedupeLimit) break;
+      }
     }
     const changed = this.messages.length !== beforeMessages || this.ids.size !== beforeIds;
     if (changed) this.retentionPruned = true;

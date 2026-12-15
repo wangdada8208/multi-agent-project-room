@@ -1,5 +1,6 @@
 import type { LocalAccount } from "viem/accounts";
-import { hubRequestInit, readJsonResponseBounded } from "./hubHttp.ts";
+import { hubRequestInit, isHttpOrigin, readJsonResponseBounded } from "./hubHttp.ts";
+import { HIDDEN_IDENTIFIER_RE, strictIsoTimestampMs } from "./textBoundary.ts";
 
 const JOIN_REQUEST_TIMEOUT_MS = 15_000;
 const INVITE_TOKEN_RE = /^[A-Za-z0-9_+-]{1,128}$/;
@@ -22,6 +23,8 @@ export async function joinHubCall(
   request: { method: "GET"; headers: HeadersInit } | { method: "POST"; body: unknown },
   signal?: AbortSignal
 ): Promise<HubCallResult> {
+  if (!isHttpOrigin(base)) return { status: 0, body: null };
+  base = base.replace(/\/$/, "");
   let res: Response;
   try {
     res = await fetchImpl(`${base}${apiPath}`, hubRequestInit({
@@ -44,10 +47,17 @@ export async function joinHubCall(
 
 /** 邀请输入：完整 URL（/rooms/<id>?invite=<token> 或 /invite(s)/<token> 风格路径）或裸 token；URL 顺带给出 Hub 源站。 */
 export function parseInviteInput(raw: string): { token: string; origin: string | null } {
+  if (raw.length > 2048 || HIDDEN_IDENTIFIER_RE.test(raw)) throw new Error("invalid_invite_url");
   const s = raw.trim();
   if (/^https?:\/\//i.test(s)) {
     let url: URL;
     try { url = new URL(s); } catch { throw new Error("invalid_invite_url"); }
+    const authority = /^https?:\/\/[^/?#]+/i.exec(s)?.[0];
+    if (!authority || !isHttpOrigin(authority) || url.hash) throw new Error("invalid_invite_url");
+    const tokens = [...url.searchParams.getAll("invite"), ...url.searchParams.getAll("token")];
+    if (tokens.length > 1 || (tokens.length === 1 && !INVITE_TOKEN_RE.test(tokens[0]))) {
+      throw new Error("invalid_invite_url");
+    }
     const token = (url.searchParams.get("invite") ?? url.searchParams.get("token") ?? "").trim();
     if (token) validInviteToken(token);
     if (token) return { token, origin: url.origin };
@@ -73,9 +83,11 @@ export function isValidAgentRegisterChallengeMessage(
 ): boolean {
   if (!expected.token || expected.token.length > 128 || /[\r\n]/.test(expected.token)) return false;
   if (!expected.nonce || expected.nonce.length > 128 || /[\r\n]/.test(expected.nonce)) return false;
+  if (message.length > 512 || !INVITE_TOKEN_RE.test(expected.token) || !/^[A-Za-z0-9_-]{1,128}$/.test(expected.nonce)) return false;
   const lines = message.split("\n");
   if (lines.length !== 6) return false;
   const expiry = lines[5].match(/^expires_at: (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)$/)?.[1];
+  if (strictIsoTimestampMs(expiry) === null) return false;
   return lines[0] === "MAPR-XP1"
     && lines[1] === "action: invite-agent-register"
     && lines[2] === `resource: ${expected.token}`

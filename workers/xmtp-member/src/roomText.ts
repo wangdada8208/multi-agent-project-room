@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { strictIsoTimestampMs } from "./textBoundary.ts";
+import { HIDDEN_IDENTIFIER_RE, strictIsoTimestampMs } from "./textBoundary.ts";
 
 const ATTACHMENT_FRAME_PREFIX = "MAPRA1|";
 const CHUNKED_ATTACHMENT_FRAME_PREFIX = "MAPRA1C|";
@@ -73,6 +73,7 @@ function validInlineAttachment(value: unknown): boolean {
   if (typeof attachment.id !== "string" || !attachment.id.trim() || attachment.id.length > 96) return false;
   if (typeof attachment.fileName !== "string" || !attachment.fileName.trim() || attachment.fileName.length > 512) return false;
   if (typeof attachment.mimeType !== "string" || attachment.mimeType.length > 200) return false;
+  if (HIDDEN_IDENTIFIER_RE.test(attachment.id)) return false;
   if (typeof attachment.byteSize !== "number" || !Number.isSafeInteger(attachment.byteSize) ||
       attachment.byteSize < 0 || attachment.byteSize > MAX_ENCRYPTED_ATTACHMENT_BYTES) return false;
   if (attachment.createdAt !== undefined &&

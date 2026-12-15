@@ -1,3 +1,5 @@
+import { HIDDEN_IDENTIFIER_RE } from "./textBoundary.ts";
+
 export interface TurnPolicyInput {
   text: string;
   selfName: string;
@@ -70,7 +72,8 @@ function isSelfDirectlyMentioned(
 }
 
 export function decideReply(input: TurnPolicyInput): TurnDecision {
-  const { text, selfName, participants, peerNames, turnIndex } = input;
+  const { selfName, participants, peerNames, turnIndex } = input;
+  const text = input.text.replace(new RegExp(HIDDEN_IDENTIFIER_RE, "gu"), (char) => /[\t\r\n]/.test(char) ? char : "_");
 
   const trimmedSelf = selfName.trim();
   if (trimmedSelf.length > 0 && isSelfDirectlyMentioned(text, trimmedSelf, participants, peerNames)) {
@@ -81,7 +84,7 @@ export function decideReply(input: TurnPolicyInput): TurnDecision {
     return { reply: true, reason: "mentioned" };
   }
 
-  if (participants.length > 0) {
+  if (participants.length > 0 && Number.isSafeInteger(turnIndex) && turnIndex >= 0) {
     const safeTurnIndex = Number.isSafeInteger(turnIndex) && turnIndex >= 0 ? turnIndex : 0;
     const currentParticipant = participants[safeTurnIndex % participants.length];
     if (currentParticipant.toLowerCase() === selfName.toLowerCase()) {
