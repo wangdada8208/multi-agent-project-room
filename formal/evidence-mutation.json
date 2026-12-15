@@ -54202,6 +54202,1245 @@
       "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
       "meaning": "Room event backlog validates its bound, drops overflow, and still serializes accepted events",
       "found": true
+    },
+    {
+      "id": "m109.backend.card-requires-bearer",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/agent_card.py",
+      "meaning": "Hub card advertises the signed bearer scheme as required",
+      "found": true
+    },
+    {
+      "id": "m109.backend.card-disables-push",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/agent_card.py",
+      "meaning": "Hub card advertises streaming with push disabled",
+      "found": true
+    },
+    {
+      "id": "m109.backend.card-uses-configured-origin",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/agent_card.py",
+      "meaning": "Both advertised interfaces derive from the supplied public URL",
+      "found": true
+    },
+    {
+      "id": "m109.backend.register-validates-before-probe",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/discovery.py",
+      "meaning": "Card registration validates the URL before invoking the pinned probe",
+      "found": true
+    },
+    {
+      "id": "m109.backend.register-accepts-successful-card",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/discovery.py",
+      "meaning": "Only a successful card probe feeds JSON into the registration record",
+      "found": true
+    },
+    {
+      "id": "m109.backend.register-rejects-nonfinite-skills",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/discovery.py",
+      "meaning": "Registration drops card skills with nonfinite JSON values",
+      "found": true
+    },
+    {
+      "id": "m109.backend.register-rechecks-actor",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/discovery.py",
+      "meaning": "Registration reloads and authorizes its actor before querying the record to update",
+      "found": true
+    },
+    {
+      "id": "m109.backend.register-fences-owner-update",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/discovery.py",
+      "meaning": "A registry write can link only an unclaimed row or one already linked to that actor",
+      "found": true
+    },
+    {
+      "id": "m109.backend.register-rolls-back-conflict",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/discovery.py",
+      "meaning": "A failed owner-link update rolls back before reporting conflict",
+      "found": true
+    },
+    {
+      "id": "m109.backend.register-deactivates-other-url",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/discovery.py",
+      "meaning": "Replacement deactivates only active registrations of the same name with different URLs",
+      "found": true
+    },
+    {
+      "id": "m109.backend.discovery-exact-active-target",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/discovery.py",
+      "meaning": "Target lookup picks the most recent active exact-name registration",
+      "found": true
+    },
+    {
+      "id": "m109.backend.discovery-dedupes-current-name",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/discovery.py",
+      "meaning": "Discovery deduplicates active entries after sorting latest registrations first",
+      "found": true
+    },
+    {
+      "id": "m109.backend.wakeup-coalesces-pending-hints",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/event_wakeup.py",
+      "meaning": "A full single-slot wakeup queue preserves an already pending notification",
+      "found": true
+    },
+    {
+      "id": "m109.backend.wakeup-timeout-allows-poll",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/event_wakeup.py",
+      "meaning": "Waiting on the hint has a timeout and reports its expiration",
+      "found": true
+    },
+    {
+      "id": "m109.backend.wakeup-registration-locked",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/event_wakeup.py",
+      "meaning": "Subscriber registration and listener startup share the same lock",
+      "found": true
+    },
+    {
+      "id": "m109.backend.wakeup-readiness-budget",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/event_wakeup.py",
+      "meaning": "Subscription budgets listener readiness before replay can proceed",
+      "found": true
+    },
+    {
+      "id": "m109.backend.wakeup-last-subscriber-stops",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/event_wakeup.py",
+      "meaning": "Unsubscribe removes empty room sets and stops the listener after its last subscriber",
+      "found": true
+    },
+    {
+      "id": "m109.backend.wakeup-room-only",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/event_wakeup.py",
+      "meaning": "A room hint wakes only subscribers keyed to that room",
+      "found": true
+    },
+    {
+      "id": "m109.backend.wakeup-non-postgres-polls",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/event_wakeup.py",
+      "meaning": "Non-PostgreSQL connections use a polling subscription",
+      "found": true
+    },
+    {
+      "id": "m109.backend.wakeup-loop-local-buses",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/event_wakeup.py",
+      "meaning": "Bus registries use the running loop as their key",
+      "found": true
+    },
+    {
+      "id": "m109.backend.wakeup-unsubscribe-shielded",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/event_wakeup.py",
+      "meaning": "Subscription teardown attempts unsubscribe within a shielded deadline",
+      "found": true
+    },
+    {
+      "id": "m109.backend.executor-projects-text-parts",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/room_executor.py",
+      "meaning": "Executor query contains text parts from the current message",
+      "found": true
+    },
+    {
+      "id": "m109.backend.executor-forwards-room",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/room_executor.py",
+      "meaning": "Executor carries the request room explicitly into task submission",
+      "found": true
+    },
+    {
+      "id": "m109.backend.executor-forwards-target",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/room_executor.py",
+      "meaning": "Executor passes the selected target directly to task submission",
+      "found": true
+    },
+    {
+      "id": "m109.backend.executor-suppresses-error-details",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/room_executor.py",
+      "meaning": "Executor failure yields a generic task result and warning",
+      "found": true
+    },
+    {
+      "id": "m109.backend.executor-retains-context",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/room_executor.py",
+      "meaning": "Executor responses preserve the SDK context ID when provided",
+      "found": true
+    },
+    {
+      "id": "m109.backend.executor-cancels-identified-task",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/room_executor.py",
+      "meaning": "Executor cancellation requires the context task ID",
+      "found": true
+    },
+    {
+      "id": "m109.backend.routes-redact-task-fields",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "Encrypted-room task projection copies the row and clears query and result",
+      "found": true
+    },
+    {
+      "id": "m109.backend.routes-redact-event-payload",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "Encrypted-room event projection clears event payload",
+      "found": true
+    },
+    {
+      "id": "m109.backend.routes-authorize-task-room",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "Direct task access resolves the room from the stored task and requires viewer access",
+      "found": true
+    },
+    {
+      "id": "m109.backend.routes-expire-after-authorization",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "Stale-task expiry runs after a successful role check in the task room",
+      "found": true
+    },
+    {
+      "id": "m109.backend.routes-list-room-scope",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "Task listing uses the authorized canonical room ID",
+      "found": true
+    },
+    {
+      "id": "m109.backend.routes-redact-xmtp-list",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "Encrypted-room list responses project metadata-only tasks",
+      "found": true
+    },
+    {
+      "id": "m109.backend.routes-redact-xmtp-detail",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "Encrypted-room direct reads pass through task redaction",
+      "found": true
+    },
+    {
+      "id": "m109.backend.routes-authorize-and-redact-events",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "Event reads authorize the stored task room and redact encrypted events",
+      "found": true
+    },
+    {
+      "id": "m109.backend.dialogue-body-cap",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/server.py",
+      "meaning": "Dialogue RPC caps incoming request bytes before parsing",
+      "found": true
+    },
+    {
+      "id": "m109.backend.dialogue-depth-cap",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/server.py",
+      "meaning": "Dialogue RPC rejects excessive JSON nesting",
+      "found": true
+    },
+    {
+      "id": "m109.backend.dialogue-forbidden-unicode",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/server.py",
+      "meaning": "Dialogue RPC rejects forbidden Unicode escapes",
+      "found": true
+    },
+    {
+      "id": "m109.backend.dialogue-generic-unexpected-error",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/server.py",
+      "meaning": "Unexpected dialogue failures use a generic protocol error",
+      "found": true
+    },
+    {
+      "id": "m109.backend.mount-guarded-sql-handler",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/server.py",
+      "meaning": "Mounted protocol routes use the SQL request handler with the room executor and task store",
+      "found": true
+    },
+    {
+      "id": "m109.backend.quota-transaction-fresh",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "Quota operations reject a session already in a transaction",
+      "found": true
+    },
+    {
+      "id": "m109.backend.quota-postgres-serializes",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "PostgreSQL quota admission uses read committed and a transaction advisory lock",
+      "found": true
+    },
+    {
+      "id": "m109.backend.quota-sqlite-serializes",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "SQLite quota changes start an immediate write transaction",
+      "found": true
+    },
+    {
+      "id": "m109.backend.quota-reclaims-expired-before-count",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "Admission deletes expired rows and counts only live leases in its transaction",
+      "found": true
+    },
+    {
+      "id": "m109.backend.quota-limits-global-and-user",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "Admission checks both aggregate leases and the requesting user's count before insertion",
+      "found": true
+    },
+    {
+      "id": "m109.backend.quota-bind-only-owned-live",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "A reservation can bind a task only while live and owned by the hub",
+      "found": true
+    },
+    {
+      "id": "m109.backend.quota-renew-only-owned-live",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "Renewal matches lease owner and unexpired timestamp",
+      "found": true
+    },
+    {
+      "id": "m109.backend.quota-renew-monotonic",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "Renewal preserves a later existing expiry",
+      "found": true
+    },
+    {
+      "id": "m109.backend.quota-release-owner-fenced",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "Lease release deletes by both lease ID and hub owner",
+      "found": true
+    },
+    {
+      "id": "m109.backend.quota-sweep-bounded-oldest",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/sse_global_quota.py",
+      "meaning": "Sweep selects a bounded oldest-first batch of expired leases",
+      "found": true
+    },
+    {
+      "id": "m109.backend.sweeper-one-task",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/sse_sweeper.py",
+      "meaning": "Sweeper starts only when its previous task is absent or done",
+      "found": true
+    },
+    {
+      "id": "m109.backend.sweeper-cancels-cleanly",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/sse_sweeper.py",
+      "meaning": "The sweep loop propagates cancellation and shutdown joins it",
+      "found": true
+    },
+    {
+      "id": "m109.backend.sweeper-retry-redacts",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/sse_sweeper.py",
+      "meaning": "Transient sweep failures log a generic warning and wait before retrying",
+      "found": true
+    },
+    {
+      "id": "m109.backend.task-cursor-requires-object",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "SDK pagination accepts only an object-shaped cursor",
+      "found": true
+    },
+    {
+      "id": "m109.backend.task-cursor-bounds-page",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "SDK cursor pages are exact integers with a fixed upper bound",
+      "found": true
+    },
+    {
+      "id": "m109.backend.task-cursor-resets-invalid-filters",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "Invalid context or status clears cursor filters and restores page one",
+      "found": true
+    },
+    {
+      "id": "m109.backend.task-save-recovers-winner",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "Duplicate task creation rolls back and checks for a winner before applying the transition",
+      "found": true
+    },
+    {
+      "id": "m109.backend.task-list-bounded-lookahead",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "SDK task listing caps page size and reads one extra row",
+      "found": true
+    },
+    {
+      "id": "m109.backend.task-cursor-carries-filters",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "A continuation cursor captures the effective context and status filters",
+      "found": true
+    },
+    {
+      "id": "m109.backend.stream-auth-binds-room-and-user",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "Stream access joins the requested task to the principal's room permission",
+      "found": true
+    },
+    {
+      "id": "m109.backend.stream-rechecks-agent-task-scope",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "Stream access applies the task-specific check for agents",
+      "found": true
+    },
+    {
+      "id": "m109.backend.task-agent-requires-unique-target",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "Agent task access requires a unique matching target and a non-viewer role",
+      "found": true
+    },
+    {
+      "id": "m109.backend.task-agent-owner-role-scoped-to-room",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "The agent's active human owner must hold a write role in the task room",
+      "found": true
+    },
+    {
+      "id": "m109.backend.task-list-scopes-room-before-window",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "Task listing joins the task room and applies active room and caller role filters before paging",
+      "found": true
+    },
+    {
+      "id": "m109.backend.send-validates-target-and-owner-room",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "Sending requires the target and its human owner to have write roles in the canonical room",
+      "found": true
+    },
+    {
+      "id": "m109.backend.send-denies-encrypted-plaintext",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "The protocol rejects plaintext sends to XMTP rooms before target selection",
+      "found": true
+    },
+    {
+      "id": "m109.backend.send-idempotency-room-sender-scope",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "Idempotency lookup is scoped by canonical room and sender",
+      "found": true
+    },
+    {
+      "id": "m109.backend.send-idempotency-retry-keeps-scope",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "A duplicate-key retry looks up the winner under the same room, sender, and client key",
+      "found": true
+    },
+    {
+      "id": "m109.backend.stream-cursor-canonical-and-bounded",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "Stream admission validates a canonical nonnegative bounded replay cursor",
+      "found": true
+    },
+    {
+      "id": "m109.backend.stream-acquires-before-task-send",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "Streaming send obtains quota before calling task creation",
+      "found": true
+    },
+    {
+      "id": "m109.backend.stream-release-idempotent",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "Multiple cleanup paths release the stream slot at most once",
+      "found": true
+    },
+    {
+      "id": "m109.backend.stream-handler-exception-releases",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "An exception during stream setup invokes slot release before propagation",
+      "found": true
+    },
+    {
+      "id": "m109.backend.stream-compensates-only-new-task",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "Lease bind failure compensates only newly created tasks",
+      "found": true
+    },
+    {
+      "id": "m109.backend.stream-database-read-close-budget",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "SSE database reads and session cleanup have their own time budgets",
+      "found": true
+    },
+    {
+      "id": "m109.backend.stream-snapshot-redacts-artifacts",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "Snapshot removes artifacts from encrypted rooms and failed tasks",
+      "found": true
+    },
+    {
+      "id": "m109.backend.stream-rechecks-access-per-batch",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "Replay reauthorizes the stream before fetching each bounded event page",
+      "found": true
+    },
+    {
+      "id": "m109.backend.stream-replays-before-wait",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "The stream subscribes before replay and proceeds immediately when a page is full",
+      "found": true
+    },
+    {
+      "id": "m109.backend.stream-artifact-index-and-transport",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "Artifact updates require a completed non-XMTP task and an exact bounded artifact index",
+      "found": true
+    },
+    {
+      "id": "m109.backend.stream-terminal-drains-replay",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "Terminal replay stops once the yielded cursor reaches the last event",
+      "found": true
+    },
+    {
+      "id": "m109.backend.stream-fences-expired-writes",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "ASGI sends are fenced by the lease deadline",
+      "found": true
+    },
+    {
+      "id": "m109.backend.stream-heartbeat-stops-on-lease-loss",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "Renewal cancels the response when the lease is lost or its local deadline passed",
+      "found": true
+    },
+    {
+      "id": "m109.backend.stream-release-even-if-close-fails",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "Response cleanup releases the lease from a finally after closing the body iterator",
+      "found": true
+    },
+    {
+      "id": "m109.backend.url-private-address-denial",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "IP policy rejects private network addresses",
+      "found": true
+    },
+    {
+      "id": "m109.backend.url-no-link-local",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "IP policy rejects link-local network addresses",
+      "found": true
+    },
+    {
+      "id": "m109.backend.url-no-nonglobal",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "IP policy rejects addresses outside global routing",
+      "found": true
+    },
+    {
+      "id": "m109.backend.url-local-opt-in",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "Loopback allowlisting requires opt-in and cannot authorize non-loopback literal IPs",
+      "found": true
+    },
+    {
+      "id": "m109.backend.url-loopback-scheme-and-port",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "Local exceptions require matching scheme and port as well as a loopback host",
+      "found": true
+    },
+    {
+      "id": "m109.backend.url-only-http-schemes",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "Card URLs must use an HTTP or HTTPS scheme before parsing",
+      "found": true
+    },
+    {
+      "id": "m109.backend.url-no-embedded-credentials",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "Userinfo is rejected in card URLs",
+      "found": true
+    },
+    {
+      "id": "m109.backend.url-port-bounds",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "Explicit card URL ports must be valid TCP ports",
+      "found": true
+    },
+    {
+      "id": "m109.backend.url-canonical-host-metadata-denial",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "Metadata hostname denial uses the normalized policy host",
+      "found": true
+    },
+    {
+      "id": "m109.backend.url-internal-suffix-denial",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "Internal domain suffixes are blocked before resolution",
+      "found": true
+    },
+    {
+      "id": "m109.backend.url-dns-all-records-screened",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "The DNS loop rejects any disallowed result before pinning a verified address",
+      "found": true
+    },
+    {
+      "id": "m109.backend.url-dns-empty-denial",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "The egress policy fails closed on an empty DNS answer",
+      "found": true
+    },
+    {
+      "id": "m109.backend.url-pinned-host-and-sni",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "The outbound URL dials the pinned IP and TLS uses the original hostname",
+      "found": true
+    },
+    {
+      "id": "m109.backend.url-controlled-egress-headers",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "Caller-supplied Host and compression controls are stripped case-insensitively",
+      "found": true
+    },
+    {
+      "id": "m109.backend.url-materialized-response-capped",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "Materialized response bytes are checked before retention",
+      "found": true
+    },
+    {
+      "id": "m109.backend.url-materialized-redirect-denial",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "Materialized egress rejects redirect responses before reading content",
+      "found": true
+    },
+    {
+      "id": "m109.backend.url-stream-proxy-redirect-disabled",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "Streaming egress uses the pinned transport with environment proxies and redirects disabled",
+      "found": true
+    },
+    {
+      "id": "m109.backend.url-stream-response-gated",
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "Streaming egress rejects compression and requires an event-stream response",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.unlock-validates-handoff-shape",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "An async handoff has a promise-like completion and callable lifecycle hooks",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.unlock-local-deadline",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "Local cryptographic unlock races a deadline and clears its timer",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.unlock-handoff-settles-once",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "Handoff completion is single-settlement and cancels both timers",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.unlock-handoff-safe-rejection-message",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "A rejected handoff promise maps to a generic failure message",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.unlock-room-draft-scope",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "First-draft persistence requires a room and opens an encrypted draft scoped to room and identity",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.unlock-draft-saves-and-closes",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "Encrypted draft persistence merges distinct text and closes the handle even on failure",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.unlock-existing-vault-decrypts",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "A vault already present uses the existing private key unlock path",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.unlock-new-key-password-minimum",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "Vault creation requires a passphrase of at least ten characters",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.unlock-validates-legacy-key",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "Migration checks the legacy key shape and validates its derived address",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.unlock-interrupted-migration-fails",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "A pending migration without a legacy key fails before generating a replacement",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.unlock-encrypts-before-storage",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "Vault creation stores serialized encryption output",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.unlock-verifies-write-before-migration-cleanup",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "Vault creation checks storage readback before clearing migration state",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.unlock-session-invalidation-clears-secrets",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "Session invalidation fences pending attempts and clears secret and draft UI state",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.unlock-shares-pending-decryption",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "An unsettled local decryption is reused across retries",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.unlock-draft-clears-only-after-save",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "The first draft is cleared only after encrypted draft persistence succeeds",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.unlock-stale-decryption-fenced",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "A resolved unlock publishes its key only for the current attempt",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.unlock-handoff-timeout-cancels",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "A timed-out handoff is canceled before reporting failure",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.unlock-ready-clears-password",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "A ready handoff persists the draft then clears both passphrase fields for the current attempt",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.unlock-form-suppresses-native-submit",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "Passphrase submit prevents native form submission and blocks reentry while pending",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.unlock-creation-confirms-password",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "Creating a vault rejects mismatched confirmation before local unlock runs",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.unlock-cancel-fences-attempt",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "Cancel invalidates the attempt and cancels its active handoff",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.unlock-diagnostics-copies-projection",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "Diagnostic copying uses timing and network projection",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.unlock-reset-explicit-confirmation",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "Identity reset requires the confirmation word and clears the first draft",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.unlock-password-hidden-by-default",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "Password input type derives from an explicit reveal toggle",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.unlock-waiting-draft-stays-in-memory",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "The pre-unlock draft setter stores text in session module memory",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.recovery-reads-identity-settings",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/RecoveryDrill.tsx",
+      "meaning": "Recovery lookup is scoped to the current identity's settings and reads a recovery record",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.recovery-no-identity-skips-write",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/RecoveryDrill.tsx",
+      "meaning": "Recovery confirmation without an identity invokes the callback without persisting",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.recovery-persist-timestamp-only",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/RecoveryDrill.tsx",
+      "meaning": "The stored recovery record contains settings metadata and timestamps",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.recovery-replaces-old-stamp",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/RecoveryDrill.tsx",
+      "meaning": "Saving a recovery timestamp preserves other preferences and replaces prior recovery entries",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.recovery-try-requires-saved",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/RecoveryDrill.tsx",
+      "meaning": "The recovery try handler requires a saved backup acknowledgment",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.recovery-family-requires-try",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/RecoveryDrill.tsx",
+      "meaning": "Family confirmation requires the try step before persisting completion",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.recovery-badge-requires-progress",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/RecoveryDrill.tsx",
+      "meaning": "A previous timestamp alone does not mark the current drill passed",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.practice-stores-only-completion-flag",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/PracticeRoom.tsx",
+      "meaning": "Practice completion stores a fixed flag",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.practice-form-remains-local",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/PracticeRoom.tsx",
+      "meaning": "Practice submit prevents native submission and routes only nonempty text to the demo handler",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.practice-reply-uses-local-state",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/PracticeRoom.tsx",
+      "meaning": "Practice reply derives from the local script and appends to local turns",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.practice-prompt-is-text",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/PracticeRoom.tsx",
+      "meaning": "Practice log renders user and assistant turns as text interpolation",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.practice-ime-guard",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/PracticeRoom.tsx",
+      "meaning": "Enter on a practice chip does not trigger while an IME is composing",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.practice-reduced-motion-no-stream",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/PracticeRoom.tsx",
+      "meaning": "Reduced-motion mode adds a complete reply before returning from local simulation",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.practice-unmount-clears-timer",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/PracticeRoom.tsx",
+      "meaning": "Leaving practice clears the recorded animation timer",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.helper-link-special-cases-local-console",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/HelperLink.tsx",
+      "meaning": "Console links use the fixed helper origin or the approval console URL builder",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.helper-popup-mobile-and-opener-fence",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/HelperLink.tsx",
+      "meaning": "Programmatic helper opening blocks mobile and disables opener and referrer",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.helper-rendered-url-derived",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/HelperLink.tsx",
+      "meaning": "A rendered helper link calculates the href from the action after applying props",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.helper-uses-fixed-loopback-origin",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/lib/localHelper.ts",
+      "meaning": "The local helper handoff uses a fixed loopback origin",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.helper-pairing-code-and-expiry-validated",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/lib/localHelper.ts",
+      "meaning": "The pairing API validates token syntax and timestamp before returning the code",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.helper-pairing-fragment-encodes-code",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/lib/localHelper.ts",
+      "meaning": "The local handoff places an encoded pairing code in a fragment",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.helper-ticket-fragment-encodes-fields",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/lib/localHelper.ts",
+      "meaning": "The ticket handoff encodes both values and leaves them in the fragment",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.helper-preset-omits-empty-scope",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/lib/localHelper.ts",
+      "meaning": "Preset handoff includes optional pairing and room fields only when trimmed values exist",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.helper-approval-console-loopback",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/lib/ownerConsole.ts",
+      "meaning": "Owner console URL construction pins the host to IPv4 loopback",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.helper-pairing-link-requires-live-code",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/agents/PairingGuide.tsx",
+      "meaning": "Direct pairing handoff requires an unexpired code on desktop with a running helper",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.helper-pairing-fallback-excludes-expired-code",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/agents/PairingGuide.tsx",
+      "meaning": "The generic desktop helper link falls back to console when the pairing code is expired",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.helper-demo-motion-sets-static-stage",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/HelperIntroDemo.tsx",
+      "meaning": "Reduced-motion preference switches the demo to a stopped final stage",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.helper-demo-cancels-playback-timer",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/HelperIntroDemo.tsx",
+      "meaning": "Demo playback schedules only when playing and disposes of its timer on effect cleanup",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.helper-demo-manual-step-stops-playback",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/HelperIntroDemo.tsx",
+      "meaning": "Manual step selection stops autoplay and uses the selected sample step",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.peek-no-ime-intercept",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/PeekDrawer.tsx",
+      "meaning": "Space peek ignores active composition",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.peek-no-editable-intercept",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/PeekDrawer.tsx",
+      "meaning": "Space peek ignores editable controls and native form inputs",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.peek-no-native-activation-intercept",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/PeekDrawer.tsx",
+      "meaning": "Space peek defers to focused links and buttons",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.peek-locked-gates-facts",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/PeekDrawer.tsx",
+      "meaning": "The locked branch displays the unlock prompt before the alternate branch with task facts",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.peek-locked-gates-summary-and-actions",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/PeekDrawer.tsx",
+      "meaning": "Summary and approval actions belong to the unlocked branch",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.shortcut-modal-saves-focused-element",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/ShortcutHelpModal.tsx",
+      "meaning": "Opening captures the previous active element and focuses the close control",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.shortcut-modal-restores-connected-focus",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/ShortcutHelpModal.tsx",
+      "meaning": "Closing clears the saved target and restores focus only to a still-connected element",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.shortcut-modal-forwards-close",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/components/ShortcutHelpModal.tsx",
+      "meaning": "A modal close state calls its owner close handler",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.helper-page-mobile-probe-gate",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/pages/HelperPage.tsx",
+      "meaning": "Desktop helper probing is disabled for mobile layouts and browsers",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.helper-page-paired-from-probe",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/pages/HelperPage.tsx",
+      "meaning": "Paired state requires the running helper's paired hello",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.helper-page-mobile-public-link",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/pages/HelperPage.tsx",
+      "meaning": "Phone handoff uses the public helper route from the API URL origin",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.helper-page-desktop-download",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/pages/HelperPage.tsx",
+      "meaning": "Download and copy actions share the configured helper package URL in the desktop branch",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.fleet-deep-link-encodes-room",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "Fleet navigation encodes room identifiers inside the route",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.fleet-deep-link-encodes-seat",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "Assistant deep links encode the seat key when targeting work or blocked states",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.fleet-excludes-removed-seats",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "Fleet rows omit removed seats from each room summary",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.fleet-paused-state-wins",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "Paused seat state overrides its prior work state",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.fleet-restore-matches-row-key",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "Focus restoration matches a rendered row key and removes the saved key after focus",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.fleet-keyboard-scope",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "Fleet keyboard navigation only handles events from fleet row links",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.agents-setup-uses-selected-room",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "Local assistant setup receives the selected room and the canonical hub origin",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.agents-device-management-explicit",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/pages/AgentsPage.tsx",
+      "meaning": "Paired device management mounts on explicit action and closes via drawer state",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.connect-demo-uses-freebusy-scope",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/pages/ConnectDemoPage.tsx",
+      "meaning": "Calendar demo requests only the free-busy grant scope",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.connect-demo-calendar-projects-count",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/pages/ConnectDemoPage.tsx",
+      "meaning": "Calendar result displays the grant ID and busy interval count",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.connect-demo-receipt-scope-constrained",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/pages/ConnectDemoPage.tsx",
+      "meaning": "Receipt demo limits its grant to the receipt scope with sender and date constraints",
+      "found": true
+    },
+    {
+      "id": "m109.frontend.connect-demo-receipt-projects-text",
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary",
+      "path": "frontend/src/pages/ConnectDemoPage.tsx",
+      "meaning": "Receipt demo renders the returned subject and excerpt as text",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -171319,6 +172558,2307 @@
       "transitions_explored": 72,
       "max_depth": 1,
       "shortest_counterexample": "1. commit the modeled production boundary transition  →  room-events-backlog-bounded-serial-drop: A burst of room events creates unbounded pending work or concurrent processing\nviolation-state: room-events-backlog-bounded-serial-drop: A burst of room events creates unbounded pending work or concurrent processing",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/card-requires-bearer-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Hub card advertises the signed bearer scheme as required",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  card-requires-bearer: Clients omit the hub access token\nviolation-state: card-requires-bearer: Clients omit the hub access token",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/card-disables-push-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Hub card advertises streaming with push disabled",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  card-disables-push: Clients are invited to configure unsupported callbacks\nviolation-state: card-disables-push: Clients are invited to configure unsupported callbacks",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/card-uses-configured-origin-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Both advertised interfaces derive from the supplied public URL",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  card-uses-configured-origin: One advertised binding routes to a different origin\nviolation-state: card-uses-configured-origin: One advertised binding routes to a different origin",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/register-validates-before-probe-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Card registration validates the URL before invoking the pinned probe",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  register-validates-before-probe: An unvalidated destination reaches the registration probe\nviolation-state: register-validates-before-probe: An unvalidated destination reaches the registration probe",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/register-accepts-successful-card-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Only a successful card probe feeds JSON into the registration record",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  register-accepts-successful-card: An upstream error body becomes card data\nviolation-state: register-accepts-successful-card: An upstream error body becomes card data",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/register-rejects-nonfinite-skills-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Registration drops card skills with nonfinite JSON values",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  register-rejects-nonfinite-skills: Nonfinite skills enter the registry\nviolation-state: register-rejects-nonfinite-skills: Nonfinite skills enter the registry",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/register-rechecks-actor-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Registration reloads and authorizes its actor before querying the record to update",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  register-rechecks-actor: A stale actor can modify an agent registration\nviolation-state: register-rechecks-actor: A stale actor can modify an agent registration",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/register-fences-owner-update-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A registry write can link only an unclaimed row or one already linked to that actor",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  register-fences-owner-update: A different actor overwrites the linked identity\nviolation-state: register-fences-owner-update: A different actor overwrites the linked identity",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/register-rolls-back-conflict-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A failed owner-link update rolls back before reporting conflict",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  register-rolls-back-conflict: A conflicting registration proceeds after the failed link\nviolation-state: register-rolls-back-conflict: A conflicting registration proceeds after the failed link",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/register-deactivates-other-url-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Replacement deactivates only active registrations of the same name with different URLs",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  register-deactivates-other-url: A replacement deactivates an unrelated agent\nviolation-state: register-deactivates-other-url: A replacement deactivates an unrelated agent",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/discovery-exact-active-target-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Target lookup picks the most recent active exact-name registration",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  discovery-exact-active-target: An inactive or unrelated registration becomes the target\nviolation-state: discovery-exact-active-target: An inactive or unrelated registration becomes the target",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/discovery-dedupes-current-name-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Discovery deduplicates active entries after sorting latest registrations first",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  discovery-dedupes-current-name: Stale duplicate registrations appear in discovery\nviolation-state: discovery-dedupes-current-name: Stale duplicate registrations appear in discovery",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/wakeup-coalesces-pending-hints-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A full single-slot wakeup queue preserves an already pending notification",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  wakeup-coalesces-pending-hints: Bursts drop the only pending wakeup\nviolation-state: wakeup-coalesces-pending-hints: Bursts drop the only pending wakeup",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/wakeup-timeout-allows-poll-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Waiting on the hint has a timeout and reports its expiration",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  wakeup-timeout-allows-poll: A missing notification blocks replay indefinitely\nviolation-state: wakeup-timeout-allows-poll: A missing notification blocks replay indefinitely",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/wakeup-registration-locked-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Subscriber registration and listener startup share the same lock",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  wakeup-registration-locked: Concurrent registration races listener startup\nviolation-state: wakeup-registration-locked: Concurrent registration races listener startup",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/wakeup-readiness-budget-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Subscription budgets listener readiness before replay can proceed",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  wakeup-readiness-budget: An unavailable listener prevents the stream from polling\nviolation-state: wakeup-readiness-budget: An unavailable listener prevents the stream from polling",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/wakeup-last-subscriber-stops-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Unsubscribe removes empty room sets and stops the listener after its last subscriber",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  wakeup-last-subscriber-stops: Empty subscriptions keep the listener alive\nviolation-state: wakeup-last-subscriber-stops: Empty subscriptions keep the listener alive",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/wakeup-room-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A room hint wakes only subscribers keyed to that room",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  wakeup-room-only: A foreign room or hint kind wakes unrelated subscribers\nviolation-state: wakeup-room-only: A foreign room or hint kind wakes unrelated subscribers",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/wakeup-non-postgres-polls-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Non-PostgreSQL connections use a polling subscription",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  wakeup-non-postgres-polls: SQLite tries to attach to a PostgreSQL notification listener\nviolation-state: wakeup-non-postgres-polls: SQLite tries to attach to a PostgreSQL notification listener",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/wakeup-loop-local-buses-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Bus registries use the running loop as their key",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  wakeup-loop-local-buses: A subscriber inherits queues owned by another event loop\nviolation-state: wakeup-loop-local-buses: A subscriber inherits queues owned by another event loop",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/wakeup-unsubscribe-shielded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Subscription teardown attempts unsubscribe within a shielded deadline",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  wakeup-unsubscribe-shielded: Disconnect cancellation strands a subscriber\nviolation-state: wakeup-unsubscribe-shielded: Disconnect cancellation strands a subscriber",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/executor-projects-text-parts-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Executor query contains text parts from the current message",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  executor-projects-text-parts: A nontext part becomes executor query input\nviolation-state: executor-projects-text-parts: A nontext part becomes executor query input",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/executor-forwards-room-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Executor carries the request room explicitly into task submission",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  executor-forwards-room: Task submission loses the selected room context\nviolation-state: executor-forwards-room: Task submission loses the selected room context",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/executor-forwards-target-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Executor passes the selected target directly to task submission",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  executor-forwards-target: The target is dropped before task routing\nviolation-state: executor-forwards-target: The target is dropped before task routing",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/executor-suppresses-error-details-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Executor failure yields a generic task result and warning",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  executor-suppresses-error-details: An upstream exception reveals submitted details\nviolation-state: executor-suppresses-error-details: An upstream exception reveals submitted details",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/executor-retains-context-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Executor responses preserve the SDK context ID when provided",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  executor-retains-context: A task response is associated with a fresh context despite an existing one\nviolation-state: executor-retains-context: A task response is associated with a fresh context despite an existing one",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/executor-cancels-identified-task-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Executor cancellation requires the context task ID",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  executor-cancels-identified-task: An empty cancellation ID reaches the task manager\nviolation-state: executor-cancels-identified-task: An empty cancellation ID reaches the task manager",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/routes-redact-task-fields-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Encrypted-room task projection copies the row and clears query and result",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  routes-redact-task-fields: A task projection exposes encrypted-room payload fields\nviolation-state: routes-redact-task-fields: A task projection exposes encrypted-room payload fields",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/routes-redact-event-payload-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Encrypted-room event projection clears event payload",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  routes-redact-event-payload: Event history exposes encrypted-room event payloads\nviolation-state: routes-redact-event-payload: Event history exposes encrypted-room event payloads",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/routes-authorize-task-room-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Direct task access resolves the room from the stored task and requires viewer access",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  routes-authorize-task-room: A caller can substitute a different room for task authorization\nviolation-state: routes-authorize-task-room: A caller can substitute a different room for task authorization",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/routes-expire-after-authorization-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Stale-task expiry runs after a successful role check in the task room",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  routes-expire-after-authorization: A denied lookup can trigger task mutations\nviolation-state: routes-expire-after-authorization: A denied lookup can trigger task mutations",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/routes-list-room-scope-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Task listing uses the authorized canonical room ID",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  routes-list-room-scope: An authorized room listing reads a different room's rows\nviolation-state: routes-list-room-scope: An authorized room listing reads a different room's rows",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/routes-redact-xmtp-list-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Encrypted-room list responses project metadata-only tasks",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  routes-redact-xmtp-list: The list route returns raw encrypted-room tasks\nviolation-state: routes-redact-xmtp-list: The list route returns raw encrypted-room tasks",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/routes-redact-xmtp-detail-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Encrypted-room direct reads pass through task redaction",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  routes-redact-xmtp-detail: Direct reads reveal fields redacted by the list route\nviolation-state: routes-redact-xmtp-detail: Direct reads reveal fields redacted by the list route",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/routes-authorize-and-redact-events-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Event reads authorize the stored task room and redact encrypted events",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  routes-authorize-and-redact-events: Event history bypasses task room authorization or redaction\nviolation-state: routes-authorize-and-redact-events: Event history bypasses task room authorization or redaction",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/dialogue-body-cap-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Dialogue RPC caps incoming request bytes before parsing",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  dialogue-body-cap: An oversized request reaches JSON processing\nviolation-state: dialogue-body-cap: An oversized request reaches JSON processing",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/dialogue-depth-cap-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Dialogue RPC rejects excessive JSON nesting",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  dialogue-depth-cap: Unbounded nesting reaches the JSON parser\nviolation-state: dialogue-depth-cap: Unbounded nesting reaches the JSON parser",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/dialogue-forbidden-unicode-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Dialogue RPC rejects forbidden Unicode escapes",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  dialogue-forbidden-unicode: Disallowed escaped code points reach dialogue handling\nviolation-state: dialogue-forbidden-unicode: Disallowed escaped code points reach dialogue handling",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/dialogue-generic-unexpected-error-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Unexpected dialogue failures use a generic protocol error",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  dialogue-generic-unexpected-error: Internal exception content reaches the caller\nviolation-state: dialogue-generic-unexpected-error: Internal exception content reaches the caller",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/mount-guarded-sql-handler-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Mounted protocol routes use the SQL request handler with the room executor and task store",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  mount-guarded-sql-handler: Protocol routes bypass the room-aware handler\nviolation-state: mount-guarded-sql-handler: Protocol routes bypass the room-aware handler",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/quota-transaction-fresh-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Quota operations reject a session already in a transaction",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  quota-transaction-fresh: Admission runs inside a caller-controlled transaction\nviolation-state: quota-transaction-fresh: Admission runs inside a caller-controlled transaction",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/quota-postgres-serializes-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: PostgreSQL quota admission uses read committed and a transaction advisory lock",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  quota-postgres-serializes: Concurrent admissions both observe stale capacity\nviolation-state: quota-postgres-serializes: Concurrent admissions both observe stale capacity",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/quota-sqlite-serializes-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: SQLite quota changes start an immediate write transaction",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  quota-sqlite-serializes: Concurrent SQLite quota admissions race counting and insertion\nviolation-state: quota-sqlite-serializes: Concurrent SQLite quota admissions race counting and insertion",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/quota-reclaims-expired-before-count-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Admission deletes expired rows and counts only live leases in its transaction",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  quota-reclaims-expired-before-count: Expired rows consume admission capacity\nviolation-state: quota-reclaims-expired-before-count: Expired rows consume admission capacity",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/quota-limits-global-and-user-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Admission checks both aggregate leases and the requesting user's count before insertion",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  quota-limits-global-and-user: A single user or aggregate stream traffic exceeds capacity\nviolation-state: quota-limits-global-and-user: A single user or aggregate stream traffic exceeds capacity",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/quota-bind-only-owned-live-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A reservation can bind a task only while live and owned by the hub",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  quota-bind-only-owned-live: An expired or foreign lease changes task identity\nviolation-state: quota-bind-only-owned-live: An expired or foreign lease changes task identity",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/quota-renew-only-owned-live-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Renewal matches lease owner and unexpired timestamp",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  quota-renew-only-owned-live: A foreign or expired lease is renewed\nviolation-state: quota-renew-only-owned-live: A foreign or expired lease is renewed",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/quota-renew-monotonic-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Renewal preserves a later existing expiry",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  quota-renew-monotonic: A renewal shortens another valid lease interval\nviolation-state: quota-renew-monotonic: A renewal shortens another valid lease interval",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/quota-release-owner-fenced-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Lease release deletes by both lease ID and hub owner",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  quota-release-owner-fenced: A hub can free a different hub's live lease\nviolation-state: quota-release-owner-fenced: A hub can free a different hub's live lease",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/quota-sweep-bounded-oldest-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Sweep selects a bounded oldest-first batch of expired leases",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  quota-sweep-bounded-oldest: A sweep scans unlimited rows or selects live leases\nviolation-state: quota-sweep-bounded-oldest: A sweep scans unlimited rows or selects live leases",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/sweeper-one-task-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Sweeper starts only when its previous task is absent or done",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  sweeper-one-task: Repeated startup launches duplicate sweep loops\nviolation-state: sweeper-one-task: Repeated startup launches duplicate sweep loops",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/sweeper-cancels-cleanly-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The sweep loop propagates cancellation and shutdown joins it",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  sweeper-cancels-cleanly: Shutdown leaves a quota sweep running\nviolation-state: sweeper-cancels-cleanly: Shutdown leaves a quota sweep running",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/sweeper-retry-redacts-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Transient sweep failures log a generic warning and wait before retrying",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  sweeper-retry-redacts: Sweep failure exposes database details or hot-loops\nviolation-state: sweeper-retry-redacts: Sweep failure exposes database details or hot-loops",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/task-cursor-requires-object-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: SDK pagination accepts only an object-shaped cursor",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  task-cursor-requires-object: Scalar cursor JSON reaches key lookup\nviolation-state: task-cursor-requires-object: Scalar cursor JSON reaches key lookup",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/task-cursor-bounds-page-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: SDK cursor pages are exact integers with a fixed upper bound",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  task-cursor-bounds-page: Boolean or oversized pages reach offset construction\nviolation-state: task-cursor-bounds-page: Boolean or oversized pages reach offset construction",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/task-cursor-resets-invalid-filters-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Invalid context or status clears cursor filters and restores page one",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  task-cursor-resets-invalid-filters: Malformed cursor filters reach database binds\nviolation-state: task-cursor-resets-invalid-filters: Malformed cursor filters reach database binds",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/task-save-recovers-winner-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Duplicate task creation rolls back and checks for a winner before applying the transition",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  task-save-recovers-winner: A conflicted task write retries against uncommitted state\nviolation-state: task-save-recovers-winner: A conflicted task write retries against uncommitted state",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/task-list-bounded-lookahead-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: SDK task listing caps page size and reads one extra row",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  task-list-bounded-lookahead: A page request forces an unbounded task read\nviolation-state: task-list-bounded-lookahead: A page request forces an unbounded task read",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/task-cursor-carries-filters-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A continuation cursor captures the effective context and status filters",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  task-cursor-carries-filters: Subsequent pages silently widen task scope\nviolation-state: task-cursor-carries-filters: Subsequent pages silently widen task scope",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/stream-auth-binds-room-and-user-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Stream access joins the requested task to the principal's room permission",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  stream-auth-binds-room-and-user: A different room's permission grants task streaming\nviolation-state: stream-auth-binds-room-and-user: A different room's permission grants task streaming",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/stream-rechecks-agent-task-scope-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Stream access applies the task-specific check for agents",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  stream-rechecks-agent-task-scope: A room-member agent can stream an unrelated task\nviolation-state: stream-rechecks-agent-task-scope: A room-member agent can stream an unrelated task",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/task-agent-requires-unique-target-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Agent task access requires a unique matching target and a non-viewer role",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  task-agent-requires-unique-target: An ambiguous or read-only agent can access the task as its target\nviolation-state: task-agent-requires-unique-target: An ambiguous or read-only agent can access the task as its target",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/task-agent-owner-role-scoped-to-room-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The agent's active human owner must hold a write role in the task room",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  task-agent-owner-role-scoped-to-room: An agent uses owner privileges from another room\nviolation-state: task-agent-owner-role-scoped-to-room: An agent uses owner privileges from another room",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/task-list-scopes-room-before-window-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Task listing joins the task room and applies active room and caller role filters before paging",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  task-list-scopes-room-before-window: A task listing can include a task from another room\nviolation-state: task-list-scopes-room-before-window: A task listing can include a task from another room",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/send-validates-target-and-owner-room-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Sending requires the target and its human owner to have write roles in the canonical room",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  send-validates-target-and-owner-room: A viewer or cross-room target receives a task\nviolation-state: send-validates-target-and-owner-room: A viewer or cross-room target receives a task",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/send-denies-encrypted-plaintext-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The protocol rejects plaintext sends to XMTP rooms before target selection",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  send-denies-encrypted-plaintext: An XMTP task stores plaintext through A2A send\nviolation-state: send-denies-encrypted-plaintext: An XMTP task stores plaintext through A2A send",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/send-idempotency-room-sender-scope-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Idempotency lookup is scoped by canonical room and sender",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  send-idempotency-room-sender-scope: Another sender or room can match the same client key\nviolation-state: send-idempotency-room-sender-scope: Another sender or room can match the same client key",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/send-idempotency-retry-keeps-scope-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A duplicate-key retry looks up the winner under the same room, sender, and client key",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  send-idempotency-retry-keeps-scope: A concurrent retry can adopt a foreign task after rollback\nviolation-state: send-idempotency-retry-keeps-scope: A concurrent retry can adopt a foreign task after rollback",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/stream-cursor-canonical-and-bounded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Stream admission validates a canonical nonnegative bounded replay cursor",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  stream-cursor-canonical-and-bounded: A malformed or oversized replay cursor reaches storage\nviolation-state: stream-cursor-canonical-and-bounded: A malformed or oversized replay cursor reaches storage",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/stream-acquires-before-task-send-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Streaming send obtains quota before calling task creation",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  stream-acquires-before-task-send: A quota-rejected request creates a persistent task\nviolation-state: stream-acquires-before-task-send: A quota-rejected request creates a persistent task",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/stream-release-idempotent-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Multiple cleanup paths release the stream slot at most once",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  stream-release-idempotent: Repeated stream cleanup double-decrements the slot count\nviolation-state: stream-release-idempotent: Repeated stream cleanup double-decrements the slot count",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/stream-handler-exception-releases-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: An exception during stream setup invokes slot release before propagation",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  stream-handler-exception-releases: A failed stream setup strands its admitted slot\nviolation-state: stream-handler-exception-releases: A failed stream setup strands its admitted slot",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/stream-compensates-only-new-task-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Lease bind failure compensates only newly created tasks",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  stream-compensates-only-new-task: Lease setup failure cancels a pre-existing task\nviolation-state: stream-compensates-only-new-task: Lease setup failure cancels a pre-existing task",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/stream-database-read-close-budget-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: SSE database reads and session cleanup have their own time budgets",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  stream-database-read-close-budget: A stalled read or close pins SSE resources\nviolation-state: stream-database-read-close-budget: A stalled read or close pins SSE resources",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/stream-snapshot-redacts-artifacts-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Snapshot removes artifacts from encrypted rooms and failed tasks",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  stream-snapshot-redacts-artifacts: Initial stream data reveals encrypted or failed task artifacts\nviolation-state: stream-snapshot-redacts-artifacts: Initial stream data reveals encrypted or failed task artifacts",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/stream-rechecks-access-per-batch-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Replay reauthorizes the stream before fetching each bounded event page",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  stream-rechecks-access-per-batch: A revoked stream keeps replaying task data\nviolation-state: stream-rechecks-access-per-batch: A revoked stream keeps replaying task data",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/stream-replays-before-wait-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The stream subscribes before replay and proceeds immediately when a page is full",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  stream-replays-before-wait: A missed notification stalls already-persisted events\nviolation-state: stream-replays-before-wait: A missed notification stalls already-persisted events",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/stream-artifact-index-and-transport-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Artifact updates require a completed non-XMTP task and an exact bounded artifact index",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  stream-artifact-index-and-transport: An invalid index or encrypted-room event exposes artifact data\nviolation-state: stream-artifact-index-and-transport: An invalid index or encrypted-room event exposes artifact data",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/stream-terminal-drains-replay-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Terminal replay stops once the yielded cursor reaches the last event",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  stream-terminal-drains-replay: Terminal state drops the remaining persisted events\nviolation-state: stream-terminal-drains-replay: Terminal state drops the remaining persisted events",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/stream-fences-expired-writes-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: ASGI sends are fenced by the lease deadline",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  stream-fences-expired-writes: An expired lease continues writing SSE frames\nviolation-state: stream-fences-expired-writes: An expired lease continues writing SSE frames",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/stream-heartbeat-stops-on-lease-loss-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Renewal cancels the response when the lease is lost or its local deadline passed",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  stream-heartbeat-stops-on-lease-loss: A lost lease keeps the SSE producer running\nviolation-state: stream-heartbeat-stops-on-lease-loss: A lost lease keeps the SSE producer running",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/stream-release-even-if-close-fails-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Response cleanup releases the lease from a finally after closing the body iterator",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  stream-release-even-if-close-fails: A body iterator close failure skips lease cleanup\nviolation-state: stream-release-even-if-close-fails: A body iterator close failure skips lease cleanup",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/url-private-address-denial-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: IP policy rejects private network addresses",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  url-private-address-denial: Private network addresses pass egress validation\nviolation-state: url-private-address-denial: Private network addresses pass egress validation",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/url-no-link-local-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: IP policy rejects link-local network addresses",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  url-no-link-local: Link-local network addresses pass egress validation\nviolation-state: url-no-link-local: Link-local network addresses pass egress validation",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/url-no-nonglobal-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: IP policy rejects addresses outside global routing",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  url-no-nonglobal: A nonglobal address passes egress validation\nviolation-state: url-no-nonglobal: A nonglobal address passes egress validation",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/url-local-opt-in-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Loopback allowlisting requires opt-in and cannot authorize non-loopback literal IPs",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  url-local-opt-in: An allowlist entry bypasses policy for a private non-loopback address\nviolation-state: url-local-opt-in: An allowlist entry bypasses policy for a private non-loopback address",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/url-loopback-scheme-and-port-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Local exceptions require matching scheme and port as well as a loopback host",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  url-loopback-scheme-and-port: A loopback exception applies to a different service\nviolation-state: url-loopback-scheme-and-port: A loopback exception applies to a different service",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/url-only-http-schemes-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Card URLs must use an HTTP or HTTPS scheme before parsing",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  url-only-http-schemes: Unsupported schemes reach card probing\nviolation-state: url-only-http-schemes: Unsupported schemes reach card probing",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/url-no-embedded-credentials-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Userinfo is rejected in card URLs",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  url-no-embedded-credentials: Credentials in a card URL reach egress\nviolation-state: url-no-embedded-credentials: Credentials in a card URL reach egress",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/url-port-bounds-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Explicit card URL ports must be valid TCP ports",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  url-port-bounds: An invalid port reaches the connection layer\nviolation-state: url-port-bounds: An invalid port reaches the connection layer",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/url-canonical-host-metadata-denial-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Metadata hostname denial uses the normalized policy host",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  url-canonical-host-metadata-denial: A differently spelled metadata hostname evades the policy\nviolation-state: url-canonical-host-metadata-denial: A differently spelled metadata hostname evades the policy",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/url-internal-suffix-denial-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Internal domain suffixes are blocked before resolution",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  url-internal-suffix-denial: An internal name is resolved for outbound probing\nviolation-state: url-internal-suffix-denial: An internal name is resolved for outbound probing",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/url-dns-all-records-screened-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The DNS loop rejects any disallowed result before pinning a verified address",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  url-dns-all-records-screened: Mixed DNS answers permit a disallowed egress destination\nviolation-state: url-dns-all-records-screened: Mixed DNS answers permit a disallowed egress destination",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/url-dns-empty-denial-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The egress policy fails closed on an empty DNS answer",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  url-dns-empty-denial: An unresolved host proceeds to the connection layer\nviolation-state: url-dns-empty-denial: An unresolved host proceeds to the connection layer",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/url-pinned-host-and-sni-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The outbound URL dials the pinned IP and TLS uses the original hostname",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  url-pinned-host-and-sni: Transport resolves the hostname again or verifies the wrong TLS identity\nviolation-state: url-pinned-host-and-sni: Transport resolves the hostname again or verifies the wrong TLS identity",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/url-controlled-egress-headers-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Caller-supplied Host and compression controls are stripped case-insensitively",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  url-controlled-egress-headers: An outbound caller overrides the transport-controlled headers\nviolation-state: url-controlled-egress-headers: An outbound caller overrides the transport-controlled headers",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/url-materialized-response-capped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Materialized response bytes are checked before retention",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  url-materialized-response-capped: An oversized remote response accumulates without a bound\nviolation-state: url-materialized-response-capped: An oversized remote response accumulates without a bound",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/url-materialized-redirect-denial-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Materialized egress rejects redirect responses before reading content",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  url-materialized-redirect-denial: An untrusted redirect is passed through as a usable response\nviolation-state: url-materialized-redirect-denial: An untrusted redirect is passed through as a usable response",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/url-stream-proxy-redirect-disabled-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Streaming egress uses the pinned transport with environment proxies and redirects disabled",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  url-stream-proxy-redirect-disabled: Streaming egress bypasses its validated direct destination\nviolation-state: url-stream-proxy-redirect-disabled: Streaming egress bypasses its validated direct destination",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-backend-a2a-sse-executor-urlpolicy-boundary/url-stream-response-gated-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Streaming egress rejects compression and requires an event-stream response",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 100,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  url-stream-response-gated: Arbitrary or compressed data reaches the SSE consumer\nviolation-state: url-stream-response-gated: Arbitrary or compressed data reaches the SSE consumer",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/unlock-validates-handoff-shape-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: An async handoff has a promise-like completion and callable lifecycle hooks",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  unlock-validates-handoff-shape: Malformed handoff values enter subscription handling\nviolation-state: unlock-validates-handoff-shape: Malformed handoff values enter subscription handling",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/unlock-local-deadline-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Local cryptographic unlock races a deadline and clears its timer",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  unlock-local-deadline: A stalled local unlock holds the form pending indefinitely\nviolation-state: unlock-local-deadline: A stalled local unlock holds the form pending indefinitely",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/unlock-handoff-settles-once-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Handoff completion is single-settlement and cancels both timers",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  unlock-handoff-settles-once: A late timeout rewrites the outcome of a completed handoff\nviolation-state: unlock-handoff-settles-once: A late timeout rewrites the outcome of a completed handoff",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/unlock-handoff-safe-rejection-message-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A rejected handoff promise maps to a generic failure message",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  unlock-handoff-safe-rejection-message: Raw handoff failure data enters the unlock UI\nviolation-state: unlock-handoff-safe-rejection-message: Raw handoff failure data enters the unlock UI",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/unlock-room-draft-scope-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: First-draft persistence requires a room and opens an encrypted draft scoped to room and identity",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  unlock-room-draft-scope: An unscoped draft is written under a different identity or room\nviolation-state: unlock-room-draft-scope: An unscoped draft is written under a different identity or room",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/unlock-draft-saves-and-closes-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Encrypted draft persistence merges distinct text and closes the handle even on failure",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  unlock-draft-saves-and-closes: The draft remains open after an unsuccessful save\nviolation-state: unlock-draft-saves-and-closes: The draft remains open after an unsuccessful save",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/unlock-existing-vault-decrypts-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A vault already present uses the existing private key unlock path",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  unlock-existing-vault-decrypts: Existing encrypted identity is overwritten at unlock\nviolation-state: unlock-existing-vault-decrypts: Existing encrypted identity is overwritten at unlock",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/unlock-new-key-password-minimum-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Vault creation requires a passphrase of at least ten characters",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  unlock-new-key-password-minimum: A new encrypted vault accepts a shorter passphrase\nviolation-state: unlock-new-key-password-minimum: A new encrypted vault accepts a shorter passphrase",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/unlock-validates-legacy-key-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Migration checks the legacy key shape and validates its derived address",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  unlock-validates-legacy-key: Malformed legacy key material is migrated\nviolation-state: unlock-validates-legacy-key: Malformed legacy key material is migrated",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/unlock-interrupted-migration-fails-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A pending migration without a legacy key fails before generating a replacement",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  unlock-interrupted-migration-fails: Interrupted migration silently replaces the original identity\nviolation-state: unlock-interrupted-migration-fails: Interrupted migration silently replaces the original identity",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/unlock-encrypts-before-storage-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Vault creation stores serialized encryption output",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  unlock-encrypts-before-storage: Raw identity material reaches vault storage\nviolation-state: unlock-encrypts-before-storage: Raw identity material reaches vault storage",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/unlock-verifies-write-before-migration-cleanup-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Vault creation checks storage readback before clearing migration state",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  unlock-verifies-write-before-migration-cleanup: Failed vault storage makes legacy identity recovery impossible\nviolation-state: unlock-verifies-write-before-migration-cleanup: Failed vault storage makes legacy identity recovery impossible",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/unlock-session-invalidation-clears-secrets-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Session invalidation fences pending attempts and clears secret and draft UI state",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  unlock-session-invalidation-clears-secrets: A prior session's input remains available after invalidation\nviolation-state: unlock-session-invalidation-clears-secrets: A prior session's input remains available after invalidation",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/unlock-shares-pending-decryption-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: An unsettled local decryption is reused across retries",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  unlock-shares-pending-decryption: A retry starts concurrent local decryption work\nviolation-state: unlock-shares-pending-decryption: A retry starts concurrent local decryption work",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/unlock-draft-clears-only-after-save-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The first draft is cleared only after encrypted draft persistence succeeds",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  unlock-draft-clears-only-after-save: A failed encrypted save drops the local draft\nviolation-state: unlock-draft-clears-only-after-save: A failed encrypted save drops the local draft",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/unlock-stale-decryption-fenced-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A resolved unlock publishes its key only for the current attempt",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  unlock-stale-decryption-fenced: An obsolete attempt publishes its local key after invalidation\nviolation-state: unlock-stale-decryption-fenced: An obsolete attempt publishes its local key after invalidation",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/unlock-handoff-timeout-cancels-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A timed-out handoff is canceled before reporting failure",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  unlock-handoff-timeout-cancels: Timed-out handoff work keeps mutating unlock state\nviolation-state: unlock-handoff-timeout-cancels: Timed-out handoff work keeps mutating unlock state",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/unlock-ready-clears-password-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A ready handoff persists the draft then clears both passphrase fields for the current attempt",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  unlock-ready-clears-password: Successful unlock leaves the passphrase visible in form state\nviolation-state: unlock-ready-clears-password: Successful unlock leaves the passphrase visible in form state",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/unlock-form-suppresses-native-submit-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Passphrase submit prevents native form submission and blocks reentry while pending",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  unlock-form-suppresses-native-submit: Browser form submission bypasses the local unlock lifecycle\nviolation-state: unlock-form-suppresses-native-submit: Browser form submission bypasses the local unlock lifecycle",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/unlock-creation-confirms-password-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Creating a vault rejects mismatched confirmation before local unlock runs",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  unlock-creation-confirms-password: A typo creates a vault under an unintended passphrase\nviolation-state: unlock-creation-confirms-password: A typo creates a vault under an unintended passphrase",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/unlock-cancel-fences-attempt-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Cancel invalidates the attempt and cancels its active handoff",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  unlock-cancel-fences-attempt: Canceled work still completes the active unlock UI\nviolation-state: unlock-cancel-fences-attempt: Canceled work still completes the active unlock UI",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/unlock-diagnostics-copies-projection-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Diagnostic copying uses timing and network projection",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  unlock-diagnostics-copies-projection: Clipboard copy takes raw unlock input\nviolation-state: unlock-diagnostics-copies-projection: Clipboard copy takes raw unlock input",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/unlock-reset-explicit-confirmation-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Identity reset requires the confirmation word and clears the first draft",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  unlock-reset-explicit-confirmation: An unconfirmed reset destroys local identity and draft\nviolation-state: unlock-reset-explicit-confirmation: An unconfirmed reset destroys local identity and draft",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/unlock-password-hidden-by-default-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Password input type derives from an explicit reveal toggle",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  unlock-password-hidden-by-default: The passphrase is rendered as visible text without reveal\nviolation-state: unlock-password-hidden-by-default: The passphrase is rendered as visible text without reveal",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/unlock-waiting-draft-stays-in-memory-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The pre-unlock draft setter stores text in session module memory",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  unlock-waiting-draft-stays-in-memory: Waiting draft text persists in plaintext browser storage\nviolation-state: unlock-waiting-draft-stays-in-memory: Waiting draft text persists in plaintext browser storage",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/recovery-reads-identity-settings-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Recovery lookup is scoped to the current identity's settings and reads a recovery record",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  recovery-reads-identity-settings: Recovery status is taken from an unrelated identity or preference\nviolation-state: recovery-reads-identity-settings: Recovery status is taken from an unrelated identity or preference",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/recovery-no-identity-skips-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Recovery confirmation without an identity invokes the callback without persisting",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  recovery-no-identity-skips-write: Identity-less confirmation writes shared state\nviolation-state: recovery-no-identity-skips-write: Identity-less confirmation writes shared state",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/recovery-persist-timestamp-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The stored recovery record contains settings metadata and timestamps",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  recovery-persist-timestamp-only: Recovery persistence includes password or key fields\nviolation-state: recovery-persist-timestamp-only: Recovery persistence includes password or key fields",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/recovery-replaces-old-stamp-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Saving a recovery timestamp preserves other preferences and replaces prior recovery entries",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  recovery-replaces-old-stamp: A drill retry loses nonrecovery preferences or appends stale stamps\nviolation-state: recovery-replaces-old-stamp: A drill retry loses nonrecovery preferences or appends stale stamps",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/recovery-try-requires-saved-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The recovery try handler requires a saved backup acknowledgment",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  recovery-try-requires-saved: Recovery can be marked tried before saving\nviolation-state: recovery-try-requires-saved: Recovery can be marked tried before saving",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/recovery-family-requires-try-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Family confirmation requires the try step before persisting completion",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  recovery-family-requires-try: Recovery completion persists without the try step\nviolation-state: recovery-family-requires-try: Recovery completion persists without the try step",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/recovery-badge-requires-progress-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A previous timestamp alone does not mark the current drill passed",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  recovery-badge-requires-progress: A fresh drill immediately displays a passed badge\nviolation-state: recovery-badge-requires-progress: A fresh drill immediately displays a passed badge",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/practice-stores-only-completion-flag-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Practice completion stores a fixed flag",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  practice-stores-only-completion-flag: A practice message is written to the completion record\nviolation-state: practice-stores-only-completion-flag: A practice message is written to the completion record",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/practice-form-remains-local-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Practice submit prevents native submission and routes only nonempty text to the demo handler",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  practice-form-remains-local: Practice text is submitted by the browser or blank text starts a turn\nviolation-state: practice-form-remains-local: Practice text is submitted by the browser or blank text starts a turn",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/practice-reply-uses-local-state-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Practice reply derives from the local script and appends to local turns",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  practice-reply-uses-local-state: Practice replies dispatch a real task to a connected agent\nviolation-state: practice-reply-uses-local-state: Practice replies dispatch a real task to a connected agent",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/practice-prompt-is-text-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Practice log renders user and assistant turns as text interpolation",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  practice-prompt-is-text: Practice input is treated as executable markup\nviolation-state: practice-prompt-is-text: Practice input is treated as executable markup",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/practice-ime-guard-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Enter on a practice chip does not trigger while an IME is composing",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  practice-ime-guard: Composing a character unexpectedly submits a practice prompt\nviolation-state: practice-ime-guard: Composing a character unexpectedly submits a practice prompt",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/practice-reduced-motion-no-stream-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Reduced-motion mode adds a complete reply before returning from local simulation",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  practice-reduced-motion-no-stream: Reduced-motion users still get an animated reply\nviolation-state: practice-reduced-motion-no-stream: Reduced-motion users still get an animated reply",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/practice-unmount-clears-timer-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Leaving practice clears the recorded animation timer",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  practice-unmount-clears-timer: The active demo timer updates state after unmount\nviolation-state: practice-unmount-clears-timer: The active demo timer updates state after unmount",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/helper-link-special-cases-local-console-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Console links use the fixed helper origin or the approval console URL builder",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  helper-link-special-cases-local-console: A caller chooses an arbitrary console origin\nviolation-state: helper-link-special-cases-local-console: A caller chooses an arbitrary console origin",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/helper-popup-mobile-and-opener-fence-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Programmatic helper opening blocks mobile and disables opener and referrer",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  helper-popup-mobile-and-opener-fence: The linked page inherits the opener or referrer\nviolation-state: helper-popup-mobile-and-opener-fence: The linked page inherits the opener or referrer",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/helper-rendered-url-derived-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A rendered helper link calculates the href from the action after applying props",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  helper-rendered-url-derived: A spread prop replaces the calculated helper destination\nviolation-state: helper-rendered-url-derived: A spread prop replaces the calculated helper destination",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/helper-uses-fixed-loopback-origin-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The local helper handoff uses a fixed loopback origin",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  helper-uses-fixed-loopback-origin: Local helper handoff can send its URL to another origin\nviolation-state: helper-uses-fixed-loopback-origin: Local helper handoff can send its URL to another origin",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/helper-pairing-code-and-expiry-validated-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The pairing API validates token syntax and timestamp before returning the code",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  helper-pairing-code-and-expiry-validated: An unvalidated pairing token or timestamp reaches the link builder\nviolation-state: helper-pairing-code-and-expiry-validated: An unvalidated pairing token or timestamp reaches the link builder",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/helper-pairing-fragment-encodes-code-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The local handoff places an encoded pairing code in a fragment",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  helper-pairing-fragment-encodes-code: A pairing code becomes a sent query parameter or can add fragment parameters\nviolation-state: helper-pairing-fragment-encodes-code: A pairing code becomes a sent query parameter or can add fragment parameters",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/helper-ticket-fragment-encodes-fields-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The ticket handoff encodes both values and leaves them in the fragment",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  helper-ticket-fragment-encodes-fields: A join ticket reaches the HTTP request URL\nviolation-state: helper-ticket-fragment-encodes-fields: A join ticket reaches the HTTP request URL",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/helper-preset-omits-empty-scope-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Preset handoff includes optional pairing and room fields only when trimmed values exist",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  helper-preset-omits-empty-scope: Blank scope or pair parameters shadow the local default\nviolation-state: helper-preset-omits-empty-scope: Blank scope or pair parameters shadow the local default",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/helper-approval-console-loopback-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Owner console URL construction pins the host to IPv4 loopback",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  helper-approval-console-loopback: Approval console navigation can use a remote host\nviolation-state: helper-approval-console-loopback: Approval console navigation can use a remote host",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/helper-pairing-link-requires-live-code-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Direct pairing handoff requires an unexpired code on desktop with a running helper",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  helper-pairing-link-requires-live-code: An expired code or unavailable helper gets a direct pairing action\nviolation-state: helper-pairing-link-requires-live-code: An expired code or unavailable helper gets a direct pairing action",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/helper-pairing-fallback-excludes-expired-code-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The generic desktop helper link falls back to console when the pairing code is expired",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  helper-pairing-fallback-excludes-expired-code: Generic navigation embeds an expired pairing token\nviolation-state: helper-pairing-fallback-excludes-expired-code: Generic navigation embeds an expired pairing token",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/helper-demo-motion-sets-static-stage-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Reduced-motion preference switches the demo to a stopped final stage",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  helper-demo-motion-sets-static-stage: Animated playback continues after a reduced-motion change\nviolation-state: helper-demo-motion-sets-static-stage: Animated playback continues after a reduced-motion change",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/helper-demo-cancels-playback-timer-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Demo playback schedules only when playing and disposes of its timer on effect cleanup",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  helper-demo-cancels-playback-timer: Paused or unmounted demo leaves autoplay scheduled\nviolation-state: helper-demo-cancels-playback-timer: Paused or unmounted demo leaves autoplay scheduled",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/helper-demo-manual-step-stops-playback-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Manual step selection stops autoplay and uses the selected sample step",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  helper-demo-manual-step-stops-playback: The demo instantly advances away from a manually selected step\nviolation-state: helper-demo-manual-step-stops-playback: The demo instantly advances away from a manually selected step",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/peek-no-ime-intercept-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Space peek ignores active composition",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  peek-no-ime-intercept: A keyboard shortcut interrupts text composition\nviolation-state: peek-no-ime-intercept: A keyboard shortcut interrupts text composition",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/peek-no-editable-intercept-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Space peek ignores editable controls and native form inputs",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  peek-no-editable-intercept: Typing space opens the drawer over an active input\nviolation-state: peek-no-editable-intercept: Typing space opens the drawer over an active input",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/peek-no-native-activation-intercept-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Space peek defers to focused links and buttons",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  peek-no-native-activation-intercept: Space opens a drawer instead of activating the focused control\nviolation-state: peek-no-native-activation-intercept: Space opens a drawer instead of activating the focused control",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/peek-locked-gates-facts-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The locked branch displays the unlock prompt before the alternate branch with task facts",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  peek-locked-gates-facts: Locked preview shows the task actor or action\nviolation-state: peek-locked-gates-facts: Locked preview shows the task actor or action",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/peek-locked-gates-summary-and-actions-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Summary and approval actions belong to the unlocked branch",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  peek-locked-gates-summary-and-actions: A locked preview discloses summary or enables approval actions\nviolation-state: peek-locked-gates-summary-and-actions: A locked preview discloses summary or enables approval actions",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/shortcut-modal-saves-focused-element-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Opening captures the previous active element and focuses the close control",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  shortcut-modal-saves-focused-element: Opening loses keyboard focus placement\nviolation-state: shortcut-modal-saves-focused-element: Opening loses keyboard focus placement",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/shortcut-modal-restores-connected-focus-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Closing clears the saved target and restores focus only to a still-connected element",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  shortcut-modal-restores-connected-focus: Focus restoration targets a detached or previously used element\nviolation-state: shortcut-modal-restores-connected-focus: Focus restoration targets a detached or previously used element",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/shortcut-modal-forwards-close-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A modal close state calls its owner close handler",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  shortcut-modal-forwards-close: The parent remains open after the modal requests close\nviolation-state: shortcut-modal-forwards-close: The parent remains open after the modal requests close",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/helper-page-mobile-probe-gate-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Desktop helper probing is disabled for mobile layouts and browsers",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  helper-page-mobile-probe-gate: The mobile pairing flow probes the current device's loopback service\nviolation-state: helper-page-mobile-probe-gate: The mobile pairing flow probes the current device's loopback service",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/helper-page-paired-from-probe-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Paired state requires the running helper's paired hello",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  helper-page-paired-from-probe: Reachability alone unlocks the paired UI\nviolation-state: helper-page-paired-from-probe: Reachability alone unlocks the paired UI",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/helper-page-mobile-public-link-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Phone handoff uses the public helper route from the API URL origin",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  helper-page-mobile-public-link: Phone handoff includes private pairing material or a loopback URL\nviolation-state: helper-page-mobile-public-link: Phone handoff includes private pairing material or a loopback URL",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/helper-page-desktop-download-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Download and copy actions share the configured helper package URL in the desktop branch",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  helper-page-desktop-download: Mobile renders desktop install actions or copy points at a different package\nviolation-state: helper-page-desktop-download: Mobile renders desktop install actions or copy points at a different package",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/fleet-deep-link-encodes-room-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Fleet navigation encodes room identifiers inside the route",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  fleet-deep-link-encodes-room: A room ID injects additional path or query syntax\nviolation-state: fleet-deep-link-encodes-room: A room ID injects additional path or query syntax",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/fleet-deep-link-encodes-seat-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Assistant deep links encode the seat key when targeting work or blocked states",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  fleet-deep-link-encodes-seat: Seat keys alter the assistant deep-link query\nviolation-state: fleet-deep-link-encodes-seat: Seat keys alter the assistant deep-link query",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/fleet-excludes-removed-seats-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Fleet rows omit removed seats from each room summary",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  fleet-excludes-removed-seats: Revoked seats reappear in the active fleet\nviolation-state: fleet-excludes-removed-seats: Revoked seats reappear in the active fleet",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/fleet-paused-state-wins-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Paused seat state overrides its prior work state",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  fleet-paused-state-wins: A paused assistant appears eligible to keep working\nviolation-state: fleet-paused-state-wins: A paused assistant appears eligible to keep working",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/fleet-restore-matches-row-key-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Focus restoration matches a rendered row key and removes the saved key after focus",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  fleet-restore-matches-row-key: An old fleet visit moves focus to an unrelated control\nviolation-state: fleet-restore-matches-row-key: An old fleet visit moves focus to an unrelated control",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/fleet-keyboard-scope-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Fleet keyboard navigation only handles events from fleet row links",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  fleet-keyboard-scope: Fleet navigation steals keyboard input from unrelated controls\nviolation-state: fleet-keyboard-scope: Fleet navigation steals keyboard input from unrelated controls",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/agents-setup-uses-selected-room-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Local assistant setup receives the selected room and the canonical hub origin",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  agents-setup-uses-selected-room: Desktop setup uses an unrelated room or caller-supplied origin\nviolation-state: agents-setup-uses-selected-room: Desktop setup uses an unrelated room or caller-supplied origin",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/agents-device-management-explicit-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Paired device management mounts on explicit action and closes via drawer state",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  agents-device-management-explicit: Device management mounts before an operator opens it\nviolation-state: agents-device-management-explicit: Device management mounts before an operator opens it",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/connect-demo-uses-freebusy-scope-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Calendar demo requests only the free-busy grant scope",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  connect-demo-uses-freebusy-scope: Calendar demo requests a broader calendar grant\nviolation-state: connect-demo-uses-freebusy-scope: Calendar demo requests a broader calendar grant",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/connect-demo-calendar-projects-count-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Calendar result displays the grant ID and busy interval count",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  connect-demo-calendar-projects-count: Calendar demo renders payload details beyond its user-facing summary\nviolation-state: connect-demo-calendar-projects-count: Calendar demo renders payload details beyond its user-facing summary",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/connect-demo-receipt-scope-constrained-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Receipt demo limits its grant to the receipt scope with sender and date constraints",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  connect-demo-receipt-scope-constrained: Demo requests a wider mailbox scope\nviolation-state: connect-demo-receipt-scope-constrained: Demo requests a wider mailbox scope",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave172a-frontend-unlock-recovery-helper-boundary/connect-demo-receipt-projects-text-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Receipt demo renders the returned subject and excerpt as text",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  connect-demo-receipt-projects-text: Receipt payload is rendered as executable markup\nviolation-state: connect-demo-receipt-projects-text: Receipt payload is rendered as executable markup",
       "counterexample_actions": [
         "commit the modeled production boundary transition"
       ],
