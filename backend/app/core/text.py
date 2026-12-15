@@ -37,6 +37,11 @@ def has_visible_text(value: str) -> bool:
     return any(char_has_visible_ink(ch) for ch in value)
 
 
+def has_visually_blank_chars(value: str) -> bool:
+    """Whether text contains a Unicode letter/symbol that renders blank."""
+    return any(ch in _VISUALLY_BLANK_CHARS for ch in value)
+
+
 def normalize_visible_name(value: Optional[str]) -> Optional[str]:
     """Return a single-line visible name, or ``None`` when nothing visible remains.
 
@@ -74,6 +79,19 @@ def has_invisible_identity_chars(value: str) -> bool:
         or ch in _VISUALLY_BLANK_CHARS
         or (unicodedata.category(ch) in ("Cf", "Cc") and ch not in _MEANINGFUL_JOINERS)
         for ch in value
+    )
+
+
+def has_invisible_metadata_chars(value: str) -> bool:
+    """Whether machine metadata carries invisible or visually blank Unicode.
+
+    Unlike rich display prose, capabilities, skills, account references and
+    identifiers have no legitimate use for variation selectors or invisible
+    combining marks.  Meaningful joiners remain exempt because they can change
+    the identity of legitimate Unicode text.
+    """
+    return has_invisible_identity_chars(value) or any(
+        is_invisible_unicode_modifier(ch) for ch in value
     )
 
 

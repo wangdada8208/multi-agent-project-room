@@ -47,8 +47,8 @@ async def routine_state(
     current_user: User = Depends(get_current_user),
 ) -> dict:
     """Definitions + derived last/next run and today's count (read-only)."""
-    await require_role(room_id, current_user, db, min_role="viewer")
-    room = await db.get(Room, room_id, populate_existing=True)
+    permission = await require_role(room_id, current_user, db, min_role="viewer")
+    room = getattr(permission, "_access_room", None)
     if room is None or not room.is_active:
         raise HTTPException(status_code=404, detail="房间不存在或已关闭")
     now = datetime.now(timezone.utc)

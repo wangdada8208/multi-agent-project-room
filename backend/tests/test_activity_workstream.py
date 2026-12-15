@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -464,7 +465,7 @@ def test_property_older_epoch_seq_never_replaces_newer(seat_id, newer_seq, age):
 
 
 @given(st.text(min_size=0, max_size=180))
-@settings(max_examples=40, deadline=None)
+@settings(max_examples=40, deadline=None, derandomize=True)
 def test_property_text_boundary_never_preserves_controls_or_oversize(raw):
     data = {
         "seat_id": "seat-prop",
@@ -473,6 +474,18 @@ def test_property_text_boundary_never_preserves_controls_or_oversize(raw):
         "current_action": raw,
         "next_step": "继续",
     }
+    forbidden = any(
+        char in "\u115f\u1160\u2800\u3164\uffa0"
+        or (
+            char not in "\t\n\r\u200c\u200d"
+            and unicodedata.category(char) in {"Cc", "Cf", "Cs", "Zl", "Zp"}
+        )
+        for char in raw
+    )
+    if forbidden:
+        with pytest.raises(ValidationError):
+            workstream.WorkstreamHeartbeatIn.model_validate(data)
+        return
     try:
         parsed = workstream.WorkstreamHeartbeatIn.model_validate(data)
     except ValidationError:
