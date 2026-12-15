@@ -187,6 +187,8 @@ async def verify_google_id_token(credential: str, settings: Settings) -> GoogleI
     kid = header.get("kid")
     if not isinstance(kid, str) or not kid:
         raise HTTPException(status_code=401, detail="Google 登录凭证缺少密钥标识")
+    if len(kid) > 255 or not _claim_text_is_clean(kid):
+        raise HTTPException(status_code=401, detail="无效的 Google 签名密钥标识")
 
     jwk_dict = await _get_jwk_for_kid(kid, settings)
     try:
