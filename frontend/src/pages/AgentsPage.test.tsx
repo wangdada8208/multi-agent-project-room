@@ -2,6 +2,7 @@
 /// <reference types="vite/client" />
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act } from "react";
+import fc from "fast-check";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -405,11 +406,12 @@ it("puts plain-language fleet status before setup and hides advanced remote setu
   expect(fleet?.textContent).toContain("等你拍板");
   expect(fleet?.textContent).toContain("刚刚完成");
   expect(fleet?.textContent).toContain("正在干活");
-  expect(fleet?.textContent).toContain("空闲待命");
+  expect(fleet?.textContent).toContain("空闲");
+  expect(fleet?.textContent).toContain("已暂停");
   expect(fleet?.textContent).toContain("做完了，等你验收");
   expect(fleet?.textContent).toContain("已暂停，恢复后才会继续");
   expect([...(fleet?.querySelectorAll(".agent-fleet__count") ?? [])].map((el) => el.textContent))
-    .toEqual(["等你拍板 1", "刚刚完成 1", "正在干活 1", "空闲待命 2"]);
+    .toEqual(["等你拍板 1", "刚刚完成 1", "正在干活 1", "空闲 2"]);
   expect(fleet?.textContent).toContain("在你自己的电脑上运行");
   expect(fleet?.textContent).toContain("由云端服务接入房间");
   const groupNames = [...(fleet?.querySelectorAll(".agent-fleet-group__head h3") ?? [])].map((el) => el.textContent);
@@ -464,6 +466,139 @@ it("shows a plain health line for active fleet rows from existing timestamps", a
   expect(health).toContain("超过 3 分钟未响应");
   // 键盘提示条真实存在且可关闭入口在场。
   expect(container.querySelector(".pd-kbd-hint")).not.toBeNull();
+});
+
+const fleetStatuses = [
+  ["blocked", "等你拍板"],
+  ["needs_review", "刚刚完成"],
+  ["working", "正在干活"],
+  ["paused", "已暂停"],
+  ["idle", "空闲"],
+] as const;
+
+async function renderSearchableFleet() {
+  await renderAgents("/agents?room=room-42", (summary) => {
+    const room = summary.room_summaries["room-42"];
+    room.seats = fleetStatuses.map(([state], index) => ({
+      seat_id: state,
+      room_id: "room-42",
+      agent_user_id: state,
+      agent_display_name: `测试助手 ${index + 1}`,
+      owner_user_id: "owner-1",
+      kind: "codex",
+      trust_tier: "local-cli",
+      xmtp_address: `0x${index}`,
+      group_status: "added",
+      source: "helper",
+      paused_at: state === "paused" ? "2026-12-08T10:00:00Z" : null,
+    }));
+    room.workStates = fleetStatuses.map(([state]) => ({
+      seatId: state,
+      workState: state === "paused" ? "working" : state,
+      updatedAt: null,
+    }));
+  });
+  const search = container.querySelector('input[aria-label="搜索助手"]');
+  if (!(search instanceof HTMLInputElement)) throw new Error("助手搜索框没有显示");
+  return search;
+}
+
+function typeSearch(input: HTMLInputElement, value: string) {
+  act(() => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
+
+function pressFleetKey(key: string, options: KeyboardEventInit = {}) {
+  const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...options });
+  act(() => { (document.activeElement ?? document.body).dispatchEvent(event); });
+  return event.defaultPrevented;
+}
+
+it("uses slash for fleet search and keeps plain statuses searchable", async () => {
+  const search = await renderSearchableFleet();
+  expect(pressFleetKey("/")).toBe(true);
+  expect(document.activeElement).toBe(search);
+  for (const [state, copy] of fleetStatuses) {
+    typeSearch(search, `  ${copy}  `);
+    const links = container.querySelectorAll<HTMLAnchorElement>("[data-agent-fleet-link]");
+    expect(links).toHaveLength(1);
+    expect(links[0].dataset.agentFleetKey).toBe(state);
+    expect(links[0].getAttribute("aria-label")).toContain(copy);
+  }
+});
+
+it("keeps keyboard focus in visible results across filters and clamps both ends", async () => {
+  const search = await renderSearchableFleet();
+  fc.assert(fc.property(
+    fc.constantFrom("", "目标房间", "测试助手 2", "已暂停", "没有结果"),
+    fc.array(fc.constantFrom("J", "k"), { minLength: 1, maxLength: 8 }),
+    (term, keys) => {
+      typeSearch(search, term);
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      const visible = [...container.querySelectorAll<HTMLAnchorElement>("[data-agent-fleet-link]")];
+      let position: number | undefined;
+      for (const key of keys) {
+        const handled = pressFleetKey(key);
+        if (!visible.length) {
+          expect(handled).toBe(false);
+          expect(document.activeElement).toBe(document.body);
+          continue;
+        }
+        if (position === undefined) position = key === "J" ? 0 : visible.length - 1;
+        else if (key === "J" && position < visible.length - 1) position += 1;
+        else if (key === "k" && position > 0) position -= 1;
+        expect(handled).toBe(true);
+        expect(document.activeElement).toBe(visible[position]);
+      }
+    },
+  ), { seed: 172_301, numRuns: 30 });
+}, 15_000);
+
+it("leaves typing, IME and dialogs alone even when shortcuts have matching results", async () => {
+  const search = await renderSearchableFleet();
+  const editable = document.createElement("div");
+  editable.setAttribute("contenteditable", "true");
+  const editorChild = document.createElement("span");
+  editorChild.tabIndex = 0;
+  editable.append(editorChild);
+  const modal = document.createElement("dialog");
+  modal.append(document.createElement("button"));
+  container.append(editable, modal);
+  try {
+    fc.assert(fc.property(
+      fc.constantFrom("/", "J", "K", "Enter"),
+      fc.constantFrom("search", "editor", "IME", "legacy IME", "dialog"),
+      (key, mode) => {
+        modal.open = mode === "dialog";
+        const card = container.querySelector<HTMLAnchorElement>("[data-agent-fleet-link]");
+        const target = mode === "search" ? search : mode === "editor" ? editorChild
+          : mode === "dialog" ? modal.querySelector("button") : card;
+        target?.focus();
+        expect(pressFleetKey(key, { isComposing: mode === "IME", keyCode: mode === "legacy IME" ? 229 : 0 })).toBe(false);
+        expect(document.activeElement).toBe(target);
+      },
+    ), { seed: 172_302, numRuns: 60 });
+  } finally {
+    modal.remove();
+    editable.remove();
+  }
+});
+
+it("lets users turn off single-key shortcuts without blocking the search field", async () => {
+  const search = await renderSearchableFleet();
+  try {
+    await clickButton(container, "单键快捷键");
+    expect(search.hasAttribute("aria-keyshortcuts")).toBe(false);
+    expect(pressFleetKey("/")).toBe(false);
+    expect(pressFleetKey("J")).toBe(false);
+    search.focus();
+    typeSearch(search, "空闲");
+    expect(container.querySelectorAll("[data-agent-fleet-link]")).toHaveLength(1);
+  } finally {
+    localStorage.removeItem("parlor:agent-shortcuts-off");
+  }
 });
 
 it("keeps browser title and sharing metadata free of the multi-Agent jargon", () => {

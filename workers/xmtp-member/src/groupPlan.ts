@@ -1,4 +1,5 @@
 import type { SeatPeer as HubSeatPeer } from "./hubContracts.generated.js";
+import { isXmtpPeerAddress } from "./groupMembers.ts";
 import { HUB_REQUEST_TIMEOUT_MS, closeResponseBody, hubRequestInit, readJsonResponseBounded } from "./hubHttp.ts";
 
 export type GroupPlan =
@@ -17,6 +18,9 @@ export function resolveGroupPlan(input: {
   hubGroupId?: string | null;
   peerAddresses: string[];
 }): GroupPlan {
+  if (!Array.isArray(input.peerAddresses) || input.peerAddresses.some((peer) => !isXmtpPeerAddress(peer))) {
+    throw new Error("invalid_xmtp_peer_address");
+  }
   const envId = (input.envGroupId || "").trim();
   if (envId && !isXmtpGroupId(envId)) throw new Error("invalid_xmtp_group_id");
   if (envId) return { action: "use", groupId: envId, source: "env" };
@@ -33,13 +37,25 @@ export type SeatPeer = Pick<HubSeatPeer, "agent_display_name" | "xmtp_address">
 const HUB_ROOM_ID_MAX_CHARS = 128;
 const HUB_ROOM_ID_CONTROL_CHARS = /[\p{Cc}\p{Cs}]/u;
 const HUB_ROOM_ID_INVISIBLE_CHARS = /[\p{Cf}\p{Zl}\p{Zp}]/u;
-
 function hubRoomIdPathSegment(hubRoomId: string): string {
-  if (typeof hubRoomId !== "string" || hubRoomId.length === 0 || HUB_ROOM_ID_INVISIBLE_CHARS.test(hubRoomId) ||
+  if (typeof hubRoomId !== "string" || hubRoomId.length === 0 || /^\.{1,2}$/.test(hubRoomId) ||
+      HUB_ROOM_ID_INVISIBLE_CHARS.test(hubRoomId) ||
       hubRoomId.length > HUB_ROOM_ID_MAX_CHARS || HUB_ROOM_ID_CONTROL_CHARS.test(hubRoomId)) {
     throw new Error("invalid_hub_room_id");
   }
   return encodeURIComponent(hubRoomId);
+}
+
+const MAX_HUB_SEAT_PEERS = 256;
+const SEAT_PEER_NAME_MAX_CHARS = 128;
+const SEAT_PEER_NAME_CONTROL_CHARS = /[\p{Cc}\p{Cs}]/u;
+const SEAT_PEER_NAME_INVISIBLE_CHARS = /[\p{Cf}\p{Zl}\p{Zp}]/u;
+
+function validHubSeatPeerName(value: string): boolean {
+  return value.trim().length > 0 &&
+    [...value].length <= SEAT_PEER_NAME_MAX_CHARS &&
+    !SEAT_PEER_NAME_CONTROL_CHARS.test(value) &&
+    !SEAT_PEER_NAME_INVISIBLE_CHARS.test(value);
 }
 
 /** 拉取本房席位名单（连环护栏用于区分人/Agent 发言者）。Hub 无此接口或失败时返回 null，调用方保持旧名单。 */
@@ -63,9 +79,11 @@ export async function fetchHubSeatPeers(input: {
     }
     const data: any = await readJsonResponseBounded(resp);
     if (!Array.isArray(data)) return null;
+    if (data.length > MAX_HUB_SEAT_PEERS) return null;
     if (!data.every(
       (p): p is SeatPeer =>
         p && typeof p.xmtp_address === "string" && typeof p.agent_display_name === "string"
+          && isXmtpPeerAddress(p.xmtp_address) && validHubSeatPeerName(p.agent_display_name)
     )) return null;
     return data;
   } catch {

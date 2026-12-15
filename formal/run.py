@@ -310,6 +310,8 @@ import model109_backend_a2a_sse_executor_urlpolicy_bounds as m109_backend  # noq
 import model109_frontend_unlock_recovery_helper_bounds as m109_frontend  # noqa: E402
 import model110_member170d_cli_engines_consent_atomic_bounds as m110_member  # noqa: E402
 import model110_backend_rooms_home_search_bootstrap_bounds as m110_backend  # noqa: E402
+import model111_backend169b_approval_helper_ratelimit_bounds as m111_backend  # noqa: E402
+import model111_frontend170c_triage_focus_plainstatus_bounds as m111_frontend  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -625,6 +627,8 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m109_frontend.run_checks(mutate=mutate))
     checks.extend(m110_member.run_checks(mutate=mutate))
     checks.extend(m110_backend.run_checks(mutate=mutate))
+    checks.extend(m111_backend.run_checks(mutate=mutate))
+    checks.extend(m111_frontend.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:

@@ -183,12 +183,12 @@ function SettingsPageContent() {
   }
 
   return (
-    <AppShell>
+    <AppShell mobileTopbarTitle="设置">
       <div className="settings-page">
         <header className="settings-page__head">
           <div>
             <h1>设置</h1>
-            <p>账号、外观和这台设备上的加密恢复，都集中在这里。</p>
+            <p>管理账号、外观和房间锁。</p>
           </div>
         </header>
 
@@ -338,11 +338,11 @@ function SettingsPageContent() {
               <section className="settings-card pd-card" aria-labelledby="settings-sessions-title">
                 <div className="settings-card__head">
                   <div>
-                    <h2 id="settings-sessions-title"><MonitorSmartphone size={17} aria-hidden="true" />登录设备（我的设备）</h2>
-                    <Suspense fallback={null}><PairedDevices /></Suspense>
-                    <p>看不到设备清单时，也可以先让其他浏览器失效。</p>
+                    <h2 id="settings-sessions-title"><MonitorSmartphone size={17} aria-hidden="true" />登录设备</h2>
+                    <p>管理接入的电脑，或退出已登录的浏览器。</p>
                   </div>
                 </div>
+                <Suspense fallback={null}><PairedDevices /></Suspense>
                 <div className="settings-actions settings-actions--split">
                   <Button variant="secondary" onClick={() => setOtherBrowsersOpen(true)}>退出其他浏览器</Button>
                   {!confirmingLogout ? (
@@ -361,7 +361,7 @@ function SettingsPageContent() {
         </div>
 
         <details className="settings-advanced">
-          <summary>更多说明</summary>
+          <summary>更多关于房间锁的说明</summary>
           <div>
             <p><ShieldCheck size={14} aria-hidden="true" />房间锁只保存在这台设备上；口令只用于在这台设备解开本地内容。</p>
             <p>如果换浏览器或清除网站数据，需要在新设备上重新设置房间口令。</p>

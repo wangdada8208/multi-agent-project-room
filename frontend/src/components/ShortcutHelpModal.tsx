@@ -36,8 +36,8 @@ const SHORTCUT_GROUPS = [
   {
     title: "快速切房",
     items: [
-      { keys: "J 或 ]", description: "去下一个房间" },
-      { keys: "K 或 [", description: "去上一个房间" },
+      { keys: "J 或 ]（助手页只用 ]）", description: "去下一个房间" },
+      { keys: "K 或 [（助手页只用 [）", description: "去上一个房间" },
       { keys: "Alt + ↓", description: "去下一个房间" },
       { keys: "Alt + ↑", description: "去上一个房间" },
       { keys: "左栏里 ↑ / ↓", description: "顺着房间列表巡房" },
@@ -53,10 +53,19 @@ const SHORTCUT_GROUPS = [
     title: "房内指挥",
     items: [
       { keys: "⌘ / Ctrl + K", description: "打开命令面板" },
-      { keys: "@", description: "在房间输入框里呼叫助手" },
-      { keys: "/", description: "输入框外找房间；输入框内打开房间动作" },
+      { keys: "/", description: "打开房间快捷动作" },
+      { keys: "@", description: "在房间里喊助手" },
+      { keys: "⌘ / Ctrl + .", description: "打开或收起房间详情" },
       { keys: "Alt + M", description: "在聊天和交办之间切换" },
       { keys: "Esc", description: "关掉当前弹窗" },
+    ],
+  },
+  {
+    title: "查找助手",
+    items: [
+      { keys: "/", description: "在助手页搜索" },
+      { keys: "J / K", description: "选下一位或上一位助手" },
+      { keys: "Enter", description: "进入选中助手的房间" },
     ],
   },
   {

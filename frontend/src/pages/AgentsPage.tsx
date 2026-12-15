@@ -1,6 +1,6 @@
 import { AppQueryProvider } from "../lib/appQueryClient";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AppShell } from "../components/layout/AppShell";
 import { AssistantBrand } from "../components/agents/CloudAgentCard";
@@ -14,6 +14,8 @@ import { Button } from "../components/ui/Button";
 import { EmptyState } from "../components/ui/EmptyState";
 import { StatusDot, StatusHalo } from "../components/ui/StatusDot";
 import { Drawer } from "../components/ui/Drawer";
+import { Search } from "lucide-react";
+import { hasOpenModalLayer, isEditableShortcutTarget } from "../hooks/useGlobalShortcuts";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { useViewportWidth } from "../hooks/useViewportWidth";
 import { useLocalAgents } from "../hooks/agents/useLocalAgents";
@@ -57,8 +59,8 @@ const fleetStateCopy: Record<FleetState, string> = {
   blocked: "等你拍板",
   needs_review: "刚刚完成",
   working: "正在干活",
-  paused: "空闲待命",
-  idle: "空闲待命",
+  paused: "已暂停",
+  idle: "空闲",
 };
 
 const fleetStateDetailCopy: Record<FleetState, string> = {
@@ -97,6 +99,7 @@ function fleetHref(row: FleetRow): string {
 }
 
 const AGENT_FLEET_RETURN_KEY = "parlor-agent-fleet-return-v1";
+const AGENT_SHORTCUTS_OFF_KEY = "parlor:agent-shortcuts-off";
 
 function AgentPathGuide() {
   return <section className="agent-path-guide" aria-labelledby="agent-path-guide-title">
@@ -107,7 +110,7 @@ function AgentPathGuide() {
     <div className="agent-path-guide__cards">
       <article>
         <strong>一个人带多位助手</strong>
-        <p>想让助手马上开工，先选云端助手；更在意私密，就接电脑端助手。它们会显示为正在干活、等你拍板、刚刚完成或空闲待命。</p>
+        <p>想让助手马上开工，先选云端助手；更在意私密，就接电脑端助手。状态会告诉你谁正在干活，谁在等你。</p>
       </article>
       <article>
         <strong>和团队一起用</strong>
@@ -115,14 +118,6 @@ function AgentPathGuide() {
       </article>
     </div>
   </section>;
-}
-
-function moveFleetFocus(current: HTMLElement, delta: number): void {
-  const links = [...document.querySelectorAll<HTMLElement>("[data-agent-fleet-link]")];
-  if (links.length === 0) return;
-  const index = links.indexOf(current);
-  const next = links[(Math.max(0, index) + delta + links.length) % links.length];
-  next.focus();
 }
 
 function fleetRowsFrom(summary: HomeSummaryResponse | null | undefined): FleetRow[] {
@@ -153,7 +148,10 @@ function fleetGroupsFrom(rows: readonly FleetRow[]): Array<{ source: FleetSource
   }));
 }
 
-function AgentFleetOverview() {
+function AgentFleetOverview({ managing, shortcutsEnabled }: { managing: boolean; shortcutsEnabled: boolean }) {
+  const [search, setSearch] = useState("");
+  const fleetRef = useRef<HTMLElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
   const summaryQuery = useQuery({
     queryKey: HOME_SUMMARY_QUERY_KEY,
     queryFn: getHomeSummary,
@@ -170,7 +168,7 @@ function AgentFleetOverview() {
       return;
     }
     if (!wanted) return;
-    const target = [...document.querySelectorAll<HTMLElement>("[data-agent-fleet-link]")]
+    const target = Array.from(fleetRef.current?.querySelectorAll<HTMLAnchorElement>("[data-agent-fleet-link]") ?? [])
       .find((link) => link.dataset.agentFleetKey === wanted);
     if (target) {
       target.focus({ preventScroll: true });
@@ -180,33 +178,68 @@ function AgentFleetOverview() {
   const counts = rows.reduce((result, row) => {
     result[row.state === "paused" ? "idle" : row.state] += 1;
     return result;
-  }, {
-    working: 0,
-    blocked: 0,
-    needs_review: 0,
-    idle: 0,
-  } as Record<Exclude<FleetState, "paused">, number>);
-  const fleetDisplayStates = fleetSummaryOrder.map((state): Exclude<FleetState, "paused"> => state === "paused" ? "idle" : state)
+  }, { working: 0, blocked: 0, needs_review: 0, idle: 0 });
+  const fleetDisplayStates = fleetSummaryOrder.map((state) => state === "paused" ? "idle" : state)
     .filter((state, index, all) => all.indexOf(state) === index);
-  const fleetGroups = fleetGroupsFrom(rows);
+  const term = search.trim().toLocaleLowerCase();
+  const fleetGroups = fleetGroupsFrom(rows.filter((row) =>
+    [row.name, row.roomName, fleetStateCopy[row.state]].some((value) => value.toLocaleLowerCase().includes(term))));
+  const hasMatches = fleetGroups.some((group) => group.rows.length > 0);
 
-  function handleFleetKeyDown(event: KeyboardEvent<HTMLElement>) {
+  useEffect(() => {
+    if (!shortcutsEnabled) return;
+    function handleQuickSearch(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.isComposing || event.keyCode === 229
+        || event.ctrlKey || event.altKey || event.metaKey || managing || hasOpenModalLayer()) return;
+      const active = document.activeElement;
+      if (isEditableShortcutTarget(event.target) || isEditableShortcutTarget(active)
+        || active?.closest('[role="menu"], [role="listbox"], [inert]')) return;
+
+      if (event.key === "/") {
+        event.preventDefault();
+        searchRef.current?.focus();
+      } else if (active === document.body) {
+        const key = event.key.toLowerCase();
+        if (key !== "j" && key !== "k") return;
+        const links = fleetRef.current?.querySelectorAll<HTMLAnchorElement>("[data-agent-fleet-link]");
+        const target = key === "j" ? links?.[0] : links?.[links.length - 1];
+        if (!target) return;
+        event.preventDefault();
+        target.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleQuickSearch);
+    return () => document.removeEventListener("keydown", handleQuickSearch);
+  }, [managing, shortcutsEnabled]);
+
+  function handleFleetKeyDown(event: ReactKeyboardEvent<HTMLElement>) {
     if (!(event.target instanceof HTMLElement) || !event.target.matches("[data-agent-fleet-link]")) return;
+    if (event.defaultPrevented || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229
+      || event.ctrlKey || event.altKey || event.metaKey || managing || hasOpenModalLayer()) return;
     const key = event.key.toLowerCase();
-    if (key === "arrowdown" || key === "arrowright" || key === "j") {
+    if (!shortcutsEnabled && (key === "j" || key === "k")) return;
+    const links = Array.from(fleetRef.current?.querySelectorAll<HTMLAnchorElement>("[data-agent-fleet-link]") ?? []);
+    const index = links.findIndex((link) => link === event.target);
+    if (index < 0) return;
+
+    function move(delta: number) {
+      const next = key === "j" || key === "k"
+        ? Math.max(0, Math.min(links.length - 1, index + delta))
+        : (index + delta + links.length) % links.length;
       event.preventDefault();
-      moveFleetFocus(event.target, 1);
-    } else if (key === "arrowup" || key === "arrowleft" || key === "k") {
+      links[next]?.focus();
+    }
+
+    if (key === "arrowdown" || key === "arrowright" || key === "j") move(1);
+    else if (key === "arrowup" || key === "arrowleft" || key === "k") move(-1);
+    else if (key === "home" || key === "end") {
       event.preventDefault();
-      moveFleetFocus(event.target, -1);
-    } else if (key === "home" || key === "end") {
-      event.preventDefault();
-      const links = [...document.querySelectorAll<HTMLElement>("[data-agent-fleet-link]")];
       (key === "home" ? links[0] : links[links.length - 1])?.focus();
     }
   }
 
-  return <section className="agent-fleet pd-card" aria-labelledby="agent-fleet-title">
+  return <section ref={fleetRef} className="agent-fleet pd-card" aria-labelledby="agent-fleet-title">
     <div className="agent-fleet__head">
       <div>
         <h2 id="agent-fleet-title">助手现在怎么样</h2>
@@ -218,6 +251,11 @@ function AgentFleetOverview() {
         ) : null)}
       </div> : null}
     </div>
+    <label className="agent-fleet__search">
+      <Search size={16} aria-hidden="true" />
+      <input ref={searchRef} type="search" aria-label="搜索助手" aria-keyshortcuts={shortcutsEnabled ? "/" : undefined} placeholder="搜索助手、房间或状态"
+        value={search} onChange={(event) => setSearch(event.target.value)} />
+    </label>
     {summaryQuery.isError ? <div className="agent-fleet__empty" role="alert">
       <strong>暂时读不到助手状态。</strong>
       <p>请检查网络后重试；不影响下方接入操作。</p>
@@ -227,7 +265,8 @@ function AgentFleetOverview() {
     </div> : rows.length === 0 ? <div className="agent-fleet__empty">
       <EmptyState scene="assistants" title="还没有接入助手。"
         description="从下面选择电脑端或云端助手，接入后会在这里看到进度。" />
-    </div> : <div className="agent-fleet__groups" onKeyDown={handleFleetKeyDown}>
+    </div> : !hasMatches ? <p className="agent-fleet__empty" role="status">没有找到符合条件的助手。</p>
+      : <div className="agent-fleet__groups" onKeyDown={handleFleetKeyDown}>
       {fleetGroups.map((group) => group.rows.length > 0 && (
         <section className="agent-fleet-group" key={group.source} aria-labelledby={`agent-fleet-group-${group.source}`}>
           <div className="agent-fleet-group__head">
@@ -282,6 +321,9 @@ function AgentsPageContent() {
   useDocumentTitle("接入助手 · Parlor");
   const [params, setParams] = useSearchParams();
   const [managing, setManaging] = useState(false);
+  const [shortcutsEnabled, setShortcutsEnabled] = useState(() => {
+    try { return localStorage.getItem(AGENT_SHORTCUTS_OFF_KEY) !== "1"; } catch { return true; }
+  });
   const phone = useViewportWidth() < 768 || isMobileBrowser();
   const preset = findAgentPreset(params.get("agent") ?? (phone ? "grok" : ""));
   const target = useTargetRoom({
@@ -291,6 +333,12 @@ function AgentsPageContent() {
   const room = target.rooms.find(({ id }) => id === target.roomId);
   const hubOrigin = new URL(apiUrl(""), window.location.href).origin;
   const local = useLocalAgents({ roomId: target.roomId, hubOrigin, mobile: phone });
+
+  function toggleAssistantShortcuts() {
+    const enabled = !shortcutsEnabled;
+    setShortcutsEnabled(enabled);
+    try { localStorage.setItem(AGENT_SHORTCUTS_OFF_KEY, enabled ? "0" : "1"); } catch { /* storage may be unavailable */ }
+  }
 
   function setParam(key: string, value: string) {
     setParams((previous) => {
@@ -314,7 +362,7 @@ function AgentsPageContent() {
     </details>
   </div>;
 
-  return <AppShell>
+  return <AppShell mobileTopbarTitle="助手">
     <div className="wb-agents-page">
       <div className="wb-agents-page__content">
       <header className="wb-agents-head">
@@ -325,16 +373,14 @@ function AgentsPageContent() {
         <TargetRoomPicker target={target} />
       </header>
       <CreateTargetRoom target={target} />
-      <KeyboardHintBar />
-      <AgentFleetOverview />
+      <KeyboardHintBar assistantShortcuts={{ enabled: shortcutsEnabled, onToggle: toggleAssistantShortcuts }} />
+      <AgentFleetOverview managing={managing} shortcutsEnabled={shortcutsEnabled} />
       <AgentPathGuide />
       <div className="wb-setup-paths">
         {cloud}
         {desktop}
         <details className="wb-remote-advanced">
-          <summary onFocus={(event) => { if (event.currentTarget.matches(":focus-visible")) {
-            (event.currentTarget.parentElement as HTMLDetailsElement).open = true;
-          } }}>高级：更多云端助手接入方式</summary>
+          <summary>高级：更多云端助手接入方式</summary>
           <p>只在明确需要远程云端助手时展开。电脑端助手更私密，也更适合加密房间。</p>
           {remote}
         </details>

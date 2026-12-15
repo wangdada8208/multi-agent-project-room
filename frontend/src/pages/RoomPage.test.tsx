@@ -7,6 +7,7 @@ import { isHex, recoverMessageAddress } from "viem";
 import { generatePrivateKey } from "viem/accounts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAuthStore } from "../stores/authStore";
+import { useChatStore } from "../stores/chatStore";
 import { hasUnlockedXmtpKey, inboxAddress, lockXmtpIdentity } from "../lib/xmtpLocalIdentity";
 import { saveEncryptedRoomChecklist } from "../lib/encryptedRoomChecklist";
 import { RoomPage } from "./RoomPage";
@@ -125,6 +126,7 @@ afterEach(() => {
   client.clear();
   container.remove();
   useAuthStore.setState(undoSession);
+  useChatStore.setState(useChatStore.getInitialState());
   lockXmtpIdentity();
   vi.useRealTimers();
   vi.restoreAllMocks();
@@ -518,6 +520,58 @@ describe("room security and state integration", () => {
     expect(container.textContent).toContain("对话已就绪");
     expect(container.querySelector(".wb-inspector")).toBeNull();
     expect(container.querySelector(".wb-inspector-status-pill")).toBeNull();
+  });
+
+  it("opens both composer menus and toggles the desktop inspector from the room", async () => {
+    roomTransport = "hub";
+    useChatStore.setState({ connectionStatus: "open" });
+    setViewportWidth(1440);
+    await renderRoom();
+    const input = container.querySelector("textarea.wb-composer__input");
+    if (!(input instanceof HTMLTextAreaElement)) throw new Error("Missing composer");
+    expect(input.disabled).toBe(false);
+    expect(document.activeElement).toBe(document.body);
+    const press = (key: string, init?: KeyboardEventInit) => {
+      const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...init });
+      act(() => (document.activeElement ?? document.body).dispatchEvent(event));
+      return event.defaultPrevented;
+    };
+
+    expect(press("/", { isComposing: true })).toBe(false);
+    expect(press("/")).toBe(true);
+    expect(document.activeElement).toBe(input);
+    expect(input.value).toBe("/");
+    expect(input.selectionStart).toBe(1);
+    expect(container.querySelector('[role="listbox"][aria-label="可用动作"]')).not.toBeNull();
+    expect(press(".", { ctrlKey: true })).toBe(false);
+    expect(press("Escape")).toBe(true);
+    expect(document.activeElement).toBe(input);
+    expect(container.querySelector('[role="listbox"]')).toBeNull();
+    act(() => input.blur());
+
+    expect(press("/")).toBe(true);
+    expect(input.value).toBe("/");
+    act(() => input.blur());
+    expect(press("@", { shiftKey: true })).toBe(true);
+    expect(document.activeElement).toBe(input);
+    expect(input.value).toBe("/ @");
+    expect(container.querySelector('[role="listbox"][aria-label="提及候选"]')).not.toBeNull();
+    act(() => input.blur());
+
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "dialog");
+    document.body.append(dialog);
+    try {
+      expect(press(".", { metaKey: true })).toBe(false);
+      expect(press("@", { shiftKey: true })).toBe(false);
+      expect(document.activeElement).toBe(document.body);
+    } finally {
+      dialog.remove();
+    }
+    expect(press(".", { ctrlKey: true })).toBe(true);
+    expect(container.querySelector(".wb-inspector--peek")).not.toBeNull();
+    expect(press(".", { metaKey: true })).toBe(true);
+    expect(container.querySelector(".wb-inspector")).toBeNull();
   });
 
   it("keeps panel deep links on the full focus inspector", async () => {

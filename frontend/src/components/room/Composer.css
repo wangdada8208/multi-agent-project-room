@@ -167,54 +167,54 @@
   bottom: calc(100% + 8px);
   z-index: var(--z-popover);
   width: min(360px, 100%);
-  border-radius: 18px;
-  color: var(--text-1);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-xl);
+  background: var(--bg-surface);
+  box-shadow: var(--sh-lift);
 }
 
-/* The composer glass layering rule makes every direct child positioned;
-   keep the menu itself absolutely anchored instead of letting it become a
-   mobile flex item. */
-.wb-composer > .composer-command-menu-shell.composer-command-menu-shell {
-  position: absolute;
+.wb-mentions-shell {
+  width: min(340px, 100%);
 }
 
-.composer-command-menu-shell__glass {
-  position: relative;
-  border-radius: inherit;
-}
-
-.composer-command-menu {
-  position: relative;
-  z-index: 1;
-  max-height: min(360px, 52dvh, calc(100dvh - var(--kb, 0px) - 180px - var(--safe-bottom)));
+.composer-menu__options {
+  max-height: min(400px, 46dvh, calc(100dvh - var(--kb, 0px) - 220px - var(--safe-bottom)));
   overflow: auto;
   overscroll-behavior: contain;
   padding: 6px;
   border-radius: inherit;
-  color: var(--text-1);
 }
 
-.composer-command-menu > button {
+.composer-menu__options:empty {
+  padding: 0;
+}
+
+.composer-menu__options [role="option"] {
   display: flex;
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 52px;
-  padding: 6px 10px;
-  border-radius: 12px;
+  min-height: 44px;
+  padding: 5px 10px;
+  border-radius: var(--r-md);
   text-align: left;
   color: var(--text-1);
   cursor: pointer;
-  transition: background-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard);
 }
 
-.composer-command-menu > button:hover:not([aria-selected="true"]) {
-  background: var(--bg-hover);
-}
-
-.composer-command-menu > button[aria-selected="true"] {
+.composer-menu__options [role="option"]:is(:hover, :focus-visible, [aria-selected="true"]):not(:disabled) {
   background: var(--bg-muted);
   box-shadow: inset 0 0 0 1px var(--border-2);
+}
+
+.composer-menu__options [role="option"]:focus-visible {
+  outline: 2px solid var(--text-2);
+  outline-offset: -2px;
+}
+
+.composer-menu__options [role="option"]:disabled {
+  color: var(--text-3);
+  cursor: default;
 }
 
 .composer-command-menu__icon {
@@ -232,6 +232,7 @@
   display: grid;
   gap: 1px;
   min-width: 0;
+  line-height: 1.35;
 }
 
 .composer-command-menu__copy strong {
@@ -245,19 +246,21 @@
 
 .composer-command-menu__copy small {
   overflow: hidden;
-  color: var(--text-3);
+  color: var(--text-2);
   font-size: 11.5px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.composer-command-menu footer {
-  padding: 8px 10px 5px;
-  margin-top: 4px;
-  border-top: 1px solid var(--border-1);
+.composer-command-menu-shell > footer,
+.composer-menu__empty {
+  padding: 8px 10px;
   color: var(--text-3);
-  font-size: 11.5px;
-  white-space: nowrap;
+  font-size: 12px;
+}
+
+.composer-command-menu-shell > footer {
+  border-top: 1px solid var(--border-1);
 }
 
 .composer-mode-note {
@@ -328,10 +331,6 @@
     max-width: none;
   }
 
-  .composer-command-menu > button {
-    min-height: 56px;
-  }
-
   .composer-intent {
     min-height: 48px;
     height: auto;
@@ -376,7 +375,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .composer-command-menu > button,
   .composer-pill__remove {
     transition: none;
   }

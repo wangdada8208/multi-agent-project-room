@@ -59,10 +59,10 @@
 .settings-card {
   min-width: 0;
   padding: 18px 20px;
-  border: 0;
+  border: 1px solid var(--border-2);
   border-radius: var(--r-lg);
   background: var(--bg-surface);
-  box-shadow: var(--ring-hair-strong);
+  box-shadow: none;
 }
 
 .settings-card__head {
@@ -70,18 +70,19 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 14px;
-  margin-bottom: 14px;
+  margin-bottom: var(--s-4);
+  padding-bottom: var(--s-3);
+  border-bottom: 1px solid var(--border-2);
 }
 
 .settings-card__head h2 {
   display: flex;
   align-items: center;
   gap: 7px;
-  color: var(--text-3);
-  font-size: var(--fs-micro);
-  line-height: var(--lh-micro);
-  font-weight: var(--fw-medium);
-  letter-spacing: 0.04em;
+  color: var(--text-1);
+  font-size: var(--fs-h3);
+  line-height: var(--lh-h3);
+  font-weight: var(--fw-semibold);
 }
 
 .settings-card__head h2 svg {
@@ -302,32 +303,59 @@
 }
 
 .settings-actions--split > .ui-button--secondary:first-child {
-  background: var(--danger-bg);
-  box-shadow: 0 0 0 0.5px var(--danger-border);
+  background: var(--bg-surface);
+  box-shadow: 0 0 0 1px var(--danger-border);
   color: var(--danger);
 }
 
 .settings-actions--split > .ui-button--secondary:first-child:hover:not(:disabled) {
-  background: var(--danger-bg);
-  box-shadow: 0 0 0 0.5px var(--danger);
+  background: var(--bg-surface);
+  box-shadow: 0 0 0 1px var(--danger);
   color: var(--danger);
 }
 
 .settings-fact-list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 13px;
+  margin-bottom: var(--s-3);
 }
 
 .settings-fact-list > div {
-  display: grid;
-  gap: 3px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s-2);
   min-width: 0;
-  padding: 10px 12px;
+  padding-block: var(--s-2);
+  border-bottom: 1px solid var(--border-2);
+}
+
+.settings-reset-preview {
+  margin-block: var(--s-4) var(--s-3);
+  padding: var(--s-3);
+  border: 1px solid var(--danger-border);
   border-radius: var(--r-md);
-  background: var(--bg-subtle);
-  box-shadow: var(--ring-hair);
+}
+
+.settings-reset-preview h3 {
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--fs-sm);
+}
+
+.settings-reset-preview dl {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-2) 0 0;
+  font-size: var(--fs-sm);
+}
+
+.settings-reset-preview dt {
+  font-weight: var(--fw-medium);
+}
+
+.settings-reset-preview dd {
+  margin: 0;
+  color: var(--text-2);
 }
 
 .settings-fact-list span {
@@ -374,7 +402,7 @@
   display: grid;
   gap: 8px;
   min-width: 0;
-  margin-top: 10px;
+  margin-bottom: var(--s-4);
 }
 
 .settings-page .wb-device-list h3 {
@@ -438,17 +466,16 @@
 
 .settings-advanced {
   overflow: hidden;
-  border: 0;
+  border: 1px solid var(--border-2);
   border-radius: var(--r-lg);
   background: var(--bg-surface);
-  box-shadow: var(--ring-hair-strong);
+  box-shadow: none;
 }
 
 .settings-advanced summary {
   min-height: 40px;
   padding: 0 16px;
-  display: flex;
-  align-items: center;
+  align-content: center;
   color: var(--text-2);
   cursor: pointer;
 }
@@ -481,6 +508,7 @@
   .settings-advanced summary,
   .settings-actions .ui-button,
   .settings-inline-confirm .ui-button,
+  .settings-page .wb-device-list .ui-button,
   .settings-form .input,
   .settings-danger-panel .input {
     min-height: 44px;
@@ -521,10 +549,6 @@
   .settings-theme-choice > svg {
     top: 9px;
     right: 7px;
-  }
-
-  .settings-fact-list {
-    grid-template-columns: 1fr;
   }
 
   .settings-form .input,
