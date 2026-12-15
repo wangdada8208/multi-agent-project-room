@@ -92,7 +92,10 @@ class ConnectionManager:
         self._encoded_fanout_frames: OrderedDict[tuple, str] = OrderedDict()
 
     def _gone(self, room_id: str, websocket: WebSocket) -> bool:
-        return websocket not in self._connections.get(room_id, set())
+        entry = self.online.get(websocket)
+        return (websocket not in self._connections.get(room_id, set())
+                or (entry is not None and entry[0] != room_id)
+                or (entry is None and websocket in self._connection_identities))
 
     def _user_connection_count(self, room_id: str, user_id: str, exclude=None) -> int:
         count = 0
@@ -139,6 +142,8 @@ class ConnectionManager:
         async def checked() -> bool:
             before = self.online.get(websocket)
             if not await authorize():
+                return False
+            if self.online.get(websocket) is not before:
                 return False
             return before is not None and self.online.get(websocket) == before
 
@@ -231,6 +236,8 @@ class ConnectionManager:
         try:
             encoded = self._encode_once(payload)
             async def send():
+                if self.online.get(websocket) is not entry:
+                    return False
                 check = self._authorization_checks.get(websocket)
                 if check is None or not await check():
                     raise PermissionError()
@@ -238,9 +245,11 @@ class ConnectionManager:
                     await websocket.send_json(payload)
                 else:
                     await websocket.send_text(encoded)
-            await asyncio.wait_for(send(), min(self.send_timeout, 3.0))
-            return True
+                return True
+            return await asyncio.wait_for(send(), min(self.send_timeout, 3.0))
         except Exception:
+            if self.online.get(websocket, entry) is not entry:
+                return False
             self.disconnect(entry[0], websocket)
             try:
                 await asyncio.wait_for(websocket.close(code=1011), 1.0)
@@ -319,8 +328,11 @@ class ConnectionManager:
         if not targets:
             # Nobody to deliver to: skip payload encoding and authorization.
             return
+        entries = {websocket: self.online.get(websocket) for websocket in targets}
 
         async def close_failed(websocket):
+            if self.online.get(websocket, entries[websocket]) is not entries[websocket]:
+                return
             self.disconnect(room_id, websocket)
             try:
                 await asyncio.wait_for(websocket.close(code=1011), timeout=min(self.send_timeout, 3.0))
@@ -344,12 +356,16 @@ class ConnectionManager:
 
         async def send_one(websocket):
             try:
+                if self.online.get(websocket) is not entries[websocket]:
+                    return
                 if batch_results is None:
                     authorize = self._authorization_checks.get(websocket)
                     if authorize is not None and not await authorize():
                         raise PermissionError()
                 elif not batch_results.get(websocket, False):
                     raise PermissionError()
+                if self.online.get(websocket) is not entries[websocket]:
+                    return
                 if self._gone(room_id, websocket):
                     raise PermissionError()
                 if hasattr(websocket, "send_text"):

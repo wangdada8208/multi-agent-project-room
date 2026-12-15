@@ -1,14 +1,16 @@
 """Chat REST API: message history and room listing."""
 
-from datetime import datetime
+from datetime import datetime, timezone
 from sqlalchemy import select
 from app.chat.models import Message
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
+from app.core.pagination import canonical_integer_query_value
 from app.core.security import get_current_user
 from app.permissions.service import PermissionDenied, require_role
 from app.chat import service as chat_service
+from app.models.room import Room
 from app.models.user import User
 
 router = APIRouter(prefix="/api/v1/rooms", tags=["chat"])
@@ -21,6 +23,7 @@ _MAX_MESSAGE_PAGE = (2**63 - 1) // 200 + 1
 @router.get("/{room_id}/messages")
 async def list_messages(
     room_id: str,
+    request: Request,
     page: int = Query(1, ge=1, le=_MAX_MESSAGE_PAGE),
     limit: int = Query(50, ge=1, le=200),
     after_seq: int | None = Query(None, ge=0, le=2**63 - 1),
@@ -45,12 +48,17 @@ async def list_messages(
             parsed = datetime.fromisoformat(after.replace("Z", "+00:00"))
             if parsed.tzinfo is None:
                 raise ValueError()
-        except ValueError:
+            parsed.astimezone(timezone.utc)
+        except (ValueError, OverflowError):
             raise HTTPException(status_code=400, detail="Invalid after timestamp") from None
+    for key, value in (("page", page), ("limit", limit), ("after_seq", after_seq)):
+        if value is not None and not canonical_integer_query_value(request.query_params.getlist(key), value):
+            raise HTTPException(status_code=422, detail=f"Invalid {key}")
     if after_seq is not None:
         if after_seq > room.message_seq:
             raise HTTPException(status_code=400, detail="Invalid message cursor")
-        rows = list((await db.execute(select(Message).where(Message.room_id == room.id,
+        rows = list((await db.execute(select(Message).join(Message.room).where(
+            Message.room_id == room.id, Room.transport == "hub",
             Message.room_seq > after_seq, Message.created_at >= chat_service.retention_cutoff())
             .order_by(Message.room_seq).limit(limit + 1))).scalars())
         messages = rows[:limit]

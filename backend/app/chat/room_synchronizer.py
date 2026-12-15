@@ -206,7 +206,8 @@ class RoomSynchronizer:
                         frames = []
                         if not expired and room.transport == "hub":
                             frames = [{"type": "message", "message": row.to_dict()} for row in (await db.execute(
-                                select(Message).where(Message.room_id == room_id,
+                                select(Message).join(Message.room).where(Message.room_id == room_id,
+                                    Room.transport == "hub",
                                     Message.room_seq > state["cursor"], Message.created_at >= retention_cutoff())
                                 .order_by(Message.room_seq).limit(self.batch))).scalars()]
                         snapshot = await self.snapshot(db, room_id) if not expired else None

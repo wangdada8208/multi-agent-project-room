@@ -40,8 +40,9 @@ class DeliverySweeper:
                     frame = await expire_delivery(db, delivery_id, stamp)
                     channel = None
                     if frame:
-                        delivery = await db.get(Delivery, delivery_id)
-                        agent = await db.get(User, delivery.agent_user_id)
+                        agent = await db.scalar(select(User).join(
+                            Delivery, Delivery.agent_user_id == User.id
+                        ).where(Delivery.delivery_id == delivery_id))
                         if agent and agent.user_type == "agent":
                             channel = "_agent_" + slug(agent.username)
                     await db.commit()

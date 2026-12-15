@@ -322,6 +322,8 @@ async def cancel_task_for_authorized_room(room_id: str, actor_user_id: str, task
         ))).scalar_one_or_none()
         task = await db.get(A2ATask, str(task_id), populate_existing=True)
         source = await db.get(Message, task.source_message_id) if task and task.source_message_id else None
+        if source is not None and source.room_id != room_id:
+            source = None
         if not (room and room.is_active
                 and actor and getattr(actor, "is_active", True) and actor.user_type == "human"
                 and permission
@@ -469,6 +471,7 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
             role = permission.role
 
     authenticated_transport = resolved.transport if not is_agent_channel else "hub"
+    credential_context["transport"] = authenticated_transport
     authenticated_user_type = user.user_type
     authenticated_sender_id = user.id
     authenticated_sender_name = user.username if user.user_type == "agent" else user.display_name
@@ -482,6 +485,8 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
         try:
             for ws, context in contexts.items():
                 if context is None:
+                    continue
+                if context["transport"] != authenticated_transport:
                     continue
                 try:
                     claims = live_claims(context, validate_revocation=False)

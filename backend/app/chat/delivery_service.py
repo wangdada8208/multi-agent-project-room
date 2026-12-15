@@ -87,11 +87,10 @@ async def validate_tasks_batch(db, tasks, agent_id, lock_rooms=False):
         sources = {row.id: row for row in rows}
     rooms = {}
     if room_ids:
+        stmt = select(Room).where(Room.id.in_(room_ids)).execution_options(populate_existing=True)
         if lock_rooms and db.get_bind().dialect.name == "postgresql":
-            await db.execute(
-                select(Room.id).where(Room.id.in_(room_ids)).order_by(Room.id).with_for_update()
-            )
-        rows = (await db.execute(select(Room).where(Room.id.in_(room_ids)).execution_options(populate_existing=True))).scalars().all()
+            stmt = stmt.order_by(Room.id).with_for_update()
+        rows = (await db.execute(stmt)).scalars().all()
         rooms = {row.id: row for row in rows}
     user_ids = {source.sender_id for source in sources.values()}
     if agent and agent.owner_user_id:
@@ -137,6 +136,8 @@ async def create_delivery(db, task, agent_id):
     return delivery
 
 async def _offer_locked(db, delivery, task, agent, source):
+    if delivery.target_room != task.room_id:
+        return None
     if task.status not in ACTIVE_STATUSES:
         metrics.increment("delivery.offer_skipped", reason="inactive")
         return None
@@ -184,7 +185,9 @@ async def authorize(db, agent_id, raw):
             and type(raw.get("attempt")) is int and delivery.attempt == raw["attempt"]):
         raise DeliveryDenied()
     task = await db.get(A2ATask, delivery.task_id, populate_existing=True)
-    if raw.get("type") == "task_cancel_ack" and task and task.status == "canceled":
+    if task is None or task.room_id != delivery.target_room:
+        raise DeliveryDenied()
+    if raw.get("type") == "task_cancel_ack" and task.status == "canceled":
         # Cleanup attestation contains no output and grants no new execution.
         # Room revocation must not prevent the original executor proving it stopped.
         agent = await db.get(User, agent_id, populate_existing=True)
@@ -379,7 +382,7 @@ async def resume(db, agent_id, cursor=""):
         for original in page:
             delivery = deliveries.get(original.delivery_id)
             task = tasks.get(original.task_id)
-            if not delivery or not task or task.id not in validated:
+            if not delivery or not task or task.id not in validated or delivery.target_room != task.room_id:
                 continue
             agent_row, source = validated[task.id]
             if task.status == "canceled" and delivery.state != "cancel_ack":
