@@ -21,6 +21,7 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.core.text import has_visually_blank_chars
 from app.core.timestamps import validate_client_timestamp
 
 
@@ -50,7 +51,10 @@ def parse_iso_datetime(value: str, *, field: str = "created_at") -> datetime:
 
 def reject_unicode_control_text(value: str, *, field: str) -> str:
     """Reject invisible/control text in single-line metadata identifiers."""
-    if any(unicodedata.category(char) in {"Cc", "Cf", "Cs", "Zl", "Zp"} for char in value):
+    if (
+        any(unicodedata.category(char) in {"Cc", "Cf", "Cs", "Zl", "Zp"} for char in value)
+        or has_visually_blank_chars(value)
+    ):
         raise ValueError(f"{field} must not contain Unicode control characters")
     return value
 

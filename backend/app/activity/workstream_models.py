@@ -7,7 +7,11 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator
 
-from app.core.text import normalize_visible_name
+from app.core.text import (
+    has_visually_blank_chars,
+    metadata_text_is_clean,
+    normalize_visible_name,
+)
 from app.helper import work_state as work_state_store
 
 PublicWorkState = Literal["working", "blocked", "review", "idle"]
@@ -52,6 +56,8 @@ def _contains_secret_like_text(value: str) -> bool:
 def _clean_short_text(value: str | None, *, max_length: int, field_name: str) -> str | None:
     if value is None:
         return None
+    if not metadata_text_is_clean(value, allow_newline=True) or has_visually_blank_chars(value):
+        raise ValueError(f"{field_name} must not contain invisible Unicode characters")
     cleaned = normalize_visible_name(value)
     if cleaned is None:
         raise ValueError(f"{field_name} must contain visible text")

@@ -298,6 +298,10 @@ import model103_member164d_discovery_consent_server_bounds as m103_member  # noq
 import model103_backend_a2a_reconciler_csp_bounds as m103_backend  # noqa: E402
 import model104_backend165b_a2a_dialogue_reconciler_bounds as m104_backend  # noqa: E402
 import model104_member166d_configwrite_connectors_bridge_bounds as m104_member  # noqa: E402
+import model105_frontend162c_direction_c_surface_bounds as m105_frontend  # noqa: E402
+import model105_backend_files_knowledge_repo_gateway_bounds as m105_backend  # noqa: E402
+import model106_backend166b_auth_nonce_invite_queue_bounds as m106_backend  # noqa: E402
+import model106_member167d_workstate_trust_inbox_bounds as m106_member  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -601,6 +605,10 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m103_backend.run_checks(mutate=mutate))
     checks.extend(m104_backend.run_checks(mutate=mutate))
     checks.extend(m104_member.run_checks(mutate=mutate))
+    checks.extend(m105_frontend.run_checks(mutate=mutate))
+    checks.extend(m105_backend.run_checks(mutate=mutate))
+    checks.extend(m106_backend.run_checks(mutate=mutate))
+    checks.extend(m106_member.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
@@ -609,6 +617,9 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
         if expectation == "counterexample" and result.proved:
             failures += 1
             item["harness_error"] = "expected a counterexample but the invariant was proved"
+        elif expectation == "counterexample" and not item.get("counterexample_actions"):
+            failures += 1
+            item["harness_error"] = "expected a non-empty counterexample trace"
         elif expectation == "proved" and not result.proved:
             failures += 1
             item["harness_error"] = "expected a proof but the invariant was violated"
