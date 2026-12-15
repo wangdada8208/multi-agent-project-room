@@ -213,6 +213,9 @@ test("签名入席、等待审批和群绑定、席位续约及暂停/恢复/移
   assert.match(event.text, /^<<<parlor-untrusted\n/);
   assert.equal(JSON.parse(event.text.split("\n")[1]).text, "active inbound");
   assert.deepEqual(f.sent, [event.text]);
+  const terminalLine = f.log.find((line) => line.startsWith("<<< "));
+  assert.ok(terminalLine?.includes("active inbound"));
+  assert.doesNotMatch(terminalLine ?? "", /[\p{Cc}\p{Cf}]/u);
   assert.deepEqual(wakes[0].body, {
     event: "mapr.message", name: "Grokbot", room_group_id: "group-1",
     inbound_file: inboundFile, outbox_dir: outboxDir, ...event,

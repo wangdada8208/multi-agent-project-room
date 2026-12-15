@@ -7,9 +7,10 @@ import path from "node:path";
 import { appendDiagnosticEvent, diagnosticLogPath } from "../diagnostics.ts";
 import { buildExpandedPath } from "../helper/knownAgents.ts";
 import { structuredErrorInfo, StructuredOperationError, type StructuredErrorCode } from "../structuredError.ts";
+import { HIDDEN_IDENTIFIER_RE, hasInvisibleUnicodeControlText } from "../textBoundary.ts";
 import { cliAgentSpec } from "./cliAgentSpecs.ts";
 import type { EngineConfig, ReplyEngine, ReplyRequest } from "./types.ts";
-import { MAX_REPLY_BYTES } from "./types.ts";
+import { MAX_REPLY_BYTES, truncateUtf8Bytes } from "./types.ts";
 
 type CliConfig<K extends "claude-code" | "codex" | "gemini-cli"> = Extract<EngineConfig, { kind: K }>;
 
@@ -80,6 +81,7 @@ export async function runCli(run: CliRun): Promise<CliResult> {
       reject(abortError());
       return;
     }
+    validateCliRun(run);
     const child = spawn(run.argv[0], run.argv.slice(1), {
       cwd: run.cwd,
       env: run.env,
@@ -94,6 +96,7 @@ export async function runCli(run: CliRun): Promise<CliResult> {
         ? Math.max(1, Math.floor(run.maxOutputBytes))
         : run.maxOutputBytes === 0 ? 0 : MAX_REPLY_BYTES,
     };
+    run.maxOutputBytes = Math.min(run.maxOutputBytes, MAX_REPLY_BYTES);
 
     const outChunks: Buffer[] = [];
     const errChunks: Buffer[] = [];
@@ -157,7 +160,9 @@ export async function runCli(run: CliRun): Promise<CliResult> {
       killGroup("SIGKILL");
       if (killTimer) clearTimeout(killTimer);
       run.signal.removeEventListener("abort", onAbort);
-      reject(err);
+      // Node spawn errors may embed the executable path and arguments.
+      void err;
+      reject(new StructuredOperationError(structuredErrorInfo("cli_exited")));
     });
     child.on("close", (code) => {
       if (settled) return;
@@ -175,12 +180,25 @@ export async function runCli(run: CliRun): Promise<CliResult> {
       }
       resolve({
         code,
-        stdout: Buffer.concat(outChunks).toString("utf8"),
-        stderr: Buffer.concat(errChunks).toString("utf8"),
+        stdout: truncateUtf8Bytes(Buffer.concat(outChunks).toString("utf8"), run.maxOutputBytes),
+        stderr: truncateUtf8Bytes(Buffer.concat(errChunks).toString("utf8"), run.maxOutputBytes),
         truncated,
       });
     });
   });
+}
+
+function validateCliRun(run: CliRun): void {
+  const [binary, ...args] = run.argv;
+  if (!binary || HIDDEN_IDENTIFIER_RE.test(binary) || HIDDEN_IDENTIFIER_RE.test(run.cwd) ||
+      args.some((value) => hasInvisibleUnicodeControlText(value, { allowJoiners: true }))) {
+    throw new Error("invalid_cli_argument");
+  }
+  if (Object.entries(run.env).some(([name, value]) =>
+    !/^[^=]+$/.test(name) || HIDDEN_IDENTIFIER_RE.test(name) ||
+    (value !== undefined && HIDDEN_IDENTIFIER_RE.test(value)))) {
+    throw new Error("invalid_cli_environment");
+  }
 }
 
 /**

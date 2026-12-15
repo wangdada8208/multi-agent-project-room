@@ -116,7 +116,12 @@ async function readOpenCredentialFile(handle: FileHandle): Promise<string> {
     if (total > CREDENTIAL_FILE_MAX_BYTES) throw new Error("cred_too_large");
     chunks.push(buffer.subarray(0, bytesRead));
   }
-  return Buffer.concat(chunks).toString("utf8");
+  const bytes = Buffer.concat(chunks);
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    throw new Error("cred_invalid_utf8");
+  }
 }
 
 /** 读取单个 0600 凭据文件；用于已经由账户路由解析出的绝对路径。 */
