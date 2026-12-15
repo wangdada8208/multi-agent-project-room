@@ -364,13 +364,26 @@ describe("CommandPalette", () => {
 
   it("fixed-seed arrow-key sequences cycle safely and empty results stay inert", async () => {
     const step = fc.constantFrom("ArrowDown", "ArrowUp");
+    renderPalette();
+    const typeAfterReset = async (value: string) => {
+      await act(async () => {
+        setNativeValue(input(), "＃reset");
+        setNativeValue(input(), value);
+        await Promise.resolve();
+      });
+    };
+    const expectSelected = async (expectedRow: HTMLElement) => {
+      await vi.waitFor(() => {
+        expect(expectedRow.getAttribute("aria-selected")).toBe("true");
+        expect(input().getAttribute("aria-activedescendant")).toBe(expectedRow.id);
+      }, { timeout: 250, interval: 5 });
+    };
     await fc.assert(fc.asyncProperty(
       fc.array(step, { minLength: 1, maxLength: 8 }),
       fc.boolean(),
       async (steps, useEmptyResult) => {
-        act(() => root.render(null));
-        renderPalette();
-        await type(useEmptyResult ? "∅∅∅" : "");
+        onClose.mockClear();
+        await typeAfterReset(useEmptyResult ? "∅∅∅" : "");
         const options = () => [...host.querySelectorAll<HTMLElement>('[role="option"]')];
         if (useEmptyResult) {
           expect(options()).toHaveLength(0);
@@ -383,7 +396,6 @@ describe("CommandPalette", () => {
           await press("Enter");
           expect(routerProbe.navigateCalls).toBe(navigationsBefore);
           expect(onClose).not.toHaveBeenCalled();
-          act(() => root.render(null));
           return;
         }
 
@@ -393,11 +405,8 @@ describe("CommandPalette", () => {
         for (const keyName of steps) {
           await press(keyName);
           expectedIndex = (expectedIndex + (keyName === "ArrowDown" ? 1 : -1) + rowCount) % rowCount;
-          const expectedRow = options()[expectedIndex];
-          expect(expectedRow.getAttribute("aria-selected")).toBe("true");
-          expect(input().getAttribute("aria-activedescendant")).toBe(expectedRow.id);
+          await expectSelected(options()[expectedIndex]);
         }
-        act(() => root.render(null));
       },
     ), { seed: propertySeed(96), numRuns: 40 });
   });
@@ -420,7 +429,9 @@ describe("CommandPalette", () => {
       async ({ full, initials, label }, short, uppercase, separator) => {
         const query = (short ? [...initials] : full).join(separator);
         await type(uppercase ? query.toUpperCase() : query);
-        expect(host.querySelector('[aria-selected="true"]')?.textContent).toContain(label);
+        await vi.waitFor(() => {
+          expect(host.querySelector('[aria-selected="true"]')?.textContent).toContain(label);
+        }, { timeout: 250, interval: 5 });
       },
     ), { seed: propertySeed(94), numRuns: 60 });
   });
