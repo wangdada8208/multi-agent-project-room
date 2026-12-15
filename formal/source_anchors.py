@@ -18,6 +18,8 @@ import model108_backend168b_chat_delivery_ws_bounds as m108_backend
 import model108_member169d_helper_routes_ingress_bounds as m108_member
 import model109_backend_a2a_sse_executor_urlpolicy_bounds as m109_backend
 import model109_frontend_unlock_recovery_helper_bounds as m109_frontend
+import model110_member170d_cli_engines_consent_atomic_bounds as m110_member
+import model110_backend_rooms_home_search_bootstrap_bounds as m110_backend
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -15409,6 +15411,8 @@ for prefix, module in (
     ("m108.member", m108_member),
     ("m109.backend", m109_backend),
     ("m109.frontend", m109_frontend),
+    ("m110.member", m110_member),
+    ("m110.backend", m110_backend),
 ):
     ANCHORS.extend(
         A(f"{prefix}.{case.name}", module.MODEL, path,

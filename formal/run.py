@@ -308,6 +308,8 @@ import model108_backend168b_chat_delivery_ws_bounds as m108_backend  # noqa: E40
 import model108_member169d_helper_routes_ingress_bounds as m108_member  # noqa: E402
 import model109_backend_a2a_sse_executor_urlpolicy_bounds as m109_backend  # noqa: E402
 import model109_frontend_unlock_recovery_helper_bounds as m109_frontend  # noqa: E402
+import model110_member170d_cli_engines_consent_atomic_bounds as m110_member  # noqa: E402
+import model110_backend_rooms_home_search_bootstrap_bounds as m110_backend  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -621,6 +623,8 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m108_member.run_checks(mutate=mutate))
     checks.extend(m109_backend.run_checks(mutate=mutate))
     checks.extend(m109_frontend.run_checks(mutate=mutate))
+    checks.extend(m110_member.run_checks(mutate=mutate))
+    checks.extend(m110_backend.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:

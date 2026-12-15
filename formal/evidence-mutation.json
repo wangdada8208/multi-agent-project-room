@@ -55441,6 +55441,986 @@
       "path": "frontend/src/pages/ConnectDemoPage.tsx",
       "meaning": "Receipt demo renders the returned subject and excerpt as text",
       "found": true
+    },
+    {
+      "id": "m110.member.accounts-id-service-allowlists",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "Account ids and services are closed allowlists before credential metadata is trusted",
+      "found": true
+    },
+    {
+      "id": "m110.member.accounts-label-bounded-control-free",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "Stored account labels are bounded nonempty text without control characters",
+      "found": true
+    },
+    {
+      "id": "m110.member.accounts-entry-whitelist-four-fields",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "Account normalization returns only the four whitelisted metadata fields",
+      "found": true
+    },
+    {
+      "id": "m110.member.accounts-credential-path-confined",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "Credential paths are pure file names whose resolved form stays inside the credential directory",
+      "found": true
+    },
+    {
+      "id": "m110.member.accounts-credential-fd-validated",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "Credential files are opened no-follow and validated on the same descriptor as regular private single-link bounded files",
+      "found": true
+    },
+    {
+      "id": "m110.member.accounts-credential-read-capped-utf8",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "Credential bytes are read in bounded chunks and decoded as strict UTF-8",
+      "found": true
+    },
+    {
+      "id": "m110.member.accounts-credential-realpath-inside-root",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "The real credential path is compared with the real credential root before the no-follow open",
+      "found": true
+    },
+    {
+      "id": "m110.member.accounts-store-corrupt-fails-closed",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "Malformed, partially invalid, or duplicate account store data fails closed instead of being silently dropped",
+      "found": true
+    },
+    {
+      "id": "m110.member.atomic-regular-file-policy",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "Existing config targets must be nonsymlink regular single-link files within the size cap",
+      "found": true
+    },
+    {
+      "id": "m110.member.atomic-parent-and-ancestors-no-symlink",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "Every existing ancestor between the allowed root and the config target rejects symlinks and non-directories",
+      "found": true
+    },
+    {
+      "id": "m110.member.atomic-read-strict-utf8",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "Config reads decode the validated bytes with fatal UTF-8 checking",
+      "found": true
+    },
+    {
+      "id": "m110.member.atomic-write-temp-fsync-rename",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "Writes use a private same-directory temporary file, chmod, file sync, rename, cleanup, and directory sync",
+      "found": true
+    },
+    {
+      "id": "m110.member.atomic-backups-rotated-private",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "Backup rotation retains bounded numbered copies and rewrites the newest backup through the same private atomic path",
+      "found": true
+    },
+    {
+      "id": "m110.member.atomic-editor-replacement-fenced",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "The target file version is rechecked after the editor callback and replacement is rejected as config_changed",
+      "found": true
+    },
+    {
+      "id": "m110.member.atomic-write-capped-backup-restored",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "Oversized decisions are rejected, existing content is backed up before replacement, and failed replacement attempts restore the backup",
+      "found": true
+    },
+    {
+      "id": "m110.member.atomic-per-path-serialization",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "Atomic edits are serialized by resolved path and the write chain is removed after the tail settles",
+      "found": true
+    },
+    {
+      "id": "m110.member.engine-env-invisible-text-rejected",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "Engine environment values are length-bounded and reject Unicode control, format, surrogate, and separator characters before trimming",
+      "found": true
+    },
+    {
+      "id": "m110.member.engine-timeout-canonical-bounded",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "Engine timeout text must be decimal digits and parse to a positive integer no larger than fifteen minutes",
+      "found": true
+    },
+    {
+      "id": "m110.member.engine-cli-paths-absolute-lists-bounded",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "CLI engine binaries, sandbox directories, and bubblewrap directory lists must be absolute and bounded",
+      "found": true
+    },
+    {
+      "id": "m110.member.engine-kind-closed-legacy-paired",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "Engine kinds are a closed union, while the legacy HTTP model fallback requires URL and API key together",
+      "found": true
+    },
+    {
+      "id": "m110.member.mcp-room-text-control-boundary",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "MCP room ids and reply text reject ASCII controls and invisible Unicode controls, with only joiners allowed in text",
+      "found": true
+    },
+    {
+      "id": "m110.member.mcp-approval-expiry-safe-plausible",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "Approval expiry timestamps are safe positive integers within the short issue lifetime",
+      "found": true
+    },
+    {
+      "id": "m110.member.mcp-approval-file-private-strict",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "Approval files are read no-follow with private permissions, bounded bytes, and strict schema parsing",
+      "found": true
+    },
+    {
+      "id": "m110.member.mcp-approval-retention-bounded",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "Approval retention validates its cap, removes implausible files, and keeps only the newest bounded set",
+      "found": true
+    },
+    {
+      "id": "m110.member.mcp-approval-issue-serialized-capped",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "Approval issuance is serialized per state directory, validated, pruned to leave capacity, and written securely",
+      "found": true
+    },
+    {
+      "id": "m110.member.mcp-approval-consume-single-use-exact",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "Approval consumption uses a hardlink claim, checks expiry, requires exact room and text, deletes the approval, and removes the claim",
+      "found": true
+    },
+    {
+      "id": "m110.member.mcp-tool-preflight-capability-schema",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "MCP tool preflight enforces send capability, known tools, strict arguments, and a bounded batch size before execution",
+      "found": true
+    },
+    {
+      "id": "m110.member.mcp-http-body-capped-strict-utf8",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "MCP HTTP bodies are byte capped, rejected unless valid UTF-8, and parsed only after both checks",
+      "found": true
+    },
+    {
+      "id": "m110.member.mcp-connection-file-loopback-token",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "Stored MCP connection metadata must be an exact loopback /mcp URL with a 64-character hex token and no extra URL parts",
+      "found": true
+    },
+    {
+      "id": "m110.member.mcp-server-host-auth-method-quota",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "The MCP server requires exact Host and Origin, constant-time bearer comparison, POST /mcp, and bounded in-flight work",
+      "found": true
+    },
+    {
+      "id": "m110.member.consent-approval-rechecks-revocation-expiry",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "Approval first rejects revoked requesters and expired pending items before claiming the serialized state transition",
+      "found": true
+    },
+    {
+      "id": "m110.member.consent-post-claim-expiry-fenced",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "Expiry is checked again after the serialized approval claim before any connector or action execution",
+      "found": true
+    },
+    {
+      "id": "m110.member.consent-fetch-failure-releases-approval",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "A disclosure connector failure releases the approval without sending data or fabricating a result",
+      "found": true
+    },
+    {
+      "id": "m110.member.consent-disclosure-outbox-before-send",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "Disclosure output is persisted as awaiting_receipt before sending and cleared only after delivery",
+      "found": true
+    },
+    {
+      "id": "m110.member.consent-action-params-account-tamper-closed",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "Action execution rejects any parameter hash or bound-account mismatch as tampering instead of executing",
+      "found": true
+    },
+    {
+      "id": "m110.member.consent-executing-attempt-before-side-effect",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "The executing attempt is persisted before connector execution, and an execution exception becomes uncertain rather than retryable failure",
+      "found": true
+    },
+    {
+      "id": "m110.member.consent-action-result-signature-binds-fields",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "Action result signatures bind the grant, request, params hash, status, external receipt, and summary",
+      "found": true
+    },
+    {
+      "id": "m110.member.consent-action-outbox-persisted-immutable",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "Action receipts persist status, external receipt, summary, and zero resend count in awaiting_receipt before any send",
+      "found": true
+    },
+    {
+      "id": "m110.member.consent-resend-single-flight",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "Receipt resend work is single-flight per queue and request and cleans up only its own settled flight",
+      "found": true
+    },
+    {
+      "id": "m110.member.consent-resend-state-and-cap-gated",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "Only awaiting or uncertain receipts with outbox text resend, and the hard resend cap is enforced",
+      "found": true
+    },
+    {
+      "id": "m110.member.consent-refresh-preserves-immutable-result",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "Grant refresh preserves the original envelope payload and queued result fields while re-signing only the expiry-sensitive envelope",
+      "found": true
+    },
+    {
+      "id": "m110.member.consent-crash-recovery-original-hash",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "Crash recovery signs uncertain receipts with the approval-time params hash and skips existing, local, or revoked receipts",
+      "found": true
+    },
+    {
+      "id": "m110.member.bridge-cli-values-reject-hidden-controls",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "Bridge CLI option values reject NUL and hidden control text before interpretation, with display names separately cleaned",
+      "found": true
+    },
+    {
+      "id": "m110.member.bridge-cli-group-canonical",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "The --group value must be nonempty and match the canonical XMTP group id grammar",
+      "found": true
+    },
+    {
+      "id": "m110.member.bridge-hub-origin-strict",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "The Hub address must be a bare HTTP or HTTPS origin without credentials, path, query, or fragment",
+      "found": true
+    },
+    {
+      "id": "m110.member.bridge-wake-url-credentialless-transport",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "Wake URLs require HTTPS or loopback HTTP and never carry username or password material",
+      "found": true
+    },
+    {
+      "id": "m110.member.bridge-state-private-bounded-utf8",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "Bridge state files are no-follow private regular files read within 64 KiB and strict UTF-8 validation",
+      "found": true
+    },
+    {
+      "id": "m110.member.bridge-seat-fields-printable-bounded",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "Saved seat ids, room ids, tokens, and user ids must match bounded printable shapes before use",
+      "found": true
+    },
+    {
+      "id": "m110.member.bridge-registration-group-id-validated",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "Invite registration rejects non-string or noncanonical Hub group ids before the seat can be persisted and used",
+      "found": true
+    },
+    {
+      "id": "m110.member.bridge-polled-group-id-validated",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "Polled Hub room group ids are type and grammar checked before XMTP use",
+      "found": true
+    },
+    {
+      "id": "m110.member.bridge-exec-env-secret-denied",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "Bridge exec environments pass only basic variables plus explicitly requested nonsecret names, never wake keys or token-like secrets",
+      "found": true
+    },
+    {
+      "id": "m110.member.bridge-exec-bounded-terminated",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "Exec replies strip the wake key, cap captured stdout, terminate the process tree on timeout or abort, and return only bounded successful output",
+      "found": true
+    },
+    {
+      "id": "m110.member.bridge-inbound-dedupe-bounded",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "Inbound message ids are deduplicated with a bounded first-in first-out registry while id-less events keep legacy behavior",
+      "found": true
+    },
+    {
+      "id": "m110.member.bridge-inbound-frame-bounded-wake",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "Inbound frames are trust-framed, capped before persistence, and wake calls use POST with redirect disabled and a bounded signal",
+      "found": true
+    },
+    {
+      "id": "m110.member.bridge-inbound-queue-bounded-serial",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "Inbound events are processed serially through a bounded pending queue and overflow is counted then reported",
+      "found": true
+    },
+    {
+      "id": "m110.member.bridge-outbox-oversize-isolated-retained",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "Oversized outbox files are renamed to bounded rejected artifacts instead of sending, and rejected artifacts are pruned",
+      "found": true
+    },
+    {
+      "id": "m110.member.cli-output-copy-room-normalized",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "Output chunk copying clamps negative capacity to zero and positive capacity to the chunk length",
+      "found": true
+    },
+    {
+      "id": "m110.member.cli-argv-control-validation-before-spawn",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "CLI binary, working directory, and arguments reject hidden or invisible control text before spawn input is used",
+      "found": true
+    },
+    {
+      "id": "m110.member.cli-env-control-validation-before-spawn",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "CLI environment names and values reject equals-bearing names and hidden control text before spawn",
+      "found": true
+    },
+    {
+      "id": "m110.member.cli-spawn-direct-detached-pipes",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "CLI execution uses direct spawn without a shell, detached process groups outside Windows, and piped standard streams",
+      "found": true
+    },
+    {
+      "id": "m110.member.cli-output-limit-normalized-capped",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "CLI output limits are normalized to a positive integer or safe default and never exceed the reply cap",
+      "found": true
+    },
+    {
+      "id": "m110.member.cli-output-overflow-kills-pipes-process",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "When stdout or stderr crosses the cap, output pipes are destroyed and process termination begins",
+      "found": true
+    },
+    {
+      "id": "m110.member.cli-abort-term-then-kill-group",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "Abort first sends SIGTERM and escalates to SIGKILL for both the child and its process group",
+      "found": true
+    },
+    {
+      "id": "m110.member.cli-spawn-error-redacts-path-kills-group",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "Spawn errors close the process group and deliberately discard the original error because it can embed executable paths and arguments",
+      "found": true
+    },
+    {
+      "id": "m110.member.cli-minimal-env-absolute-path",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "Minimal child environments pass only basic nonsensitive variables and construct deduplicated absolute PATH entries",
+      "found": true
+    },
+    {
+      "id": "m110.member.cli-child-env-kind-whitelist",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "Each built-in CLI child receives only its own small environment whitelist",
+      "found": true
+    },
+    {
+      "id": "m110.member.cli-utf8-read-loop-capped",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "UTF-8 output file reads allocate cap plus one and fail the moment accumulated bytes cross the cap",
+      "found": true
+    },
+    {
+      "id": "m110.member.cli-output-file-nofollow-regular-single-link",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "CLI output files are opened no-follow and must be regular single-link files before bounded reading",
+      "found": true
+    },
+    {
+      "id": "m110.member.claude-argv-noninteractive-no-tools",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "Claude replies use noninteractive JSON output, empty tools, strict MCP config, project-only settings, no session persistence, and stdin prompt transport",
+      "found": true
+    },
+    {
+      "id": "m110.member.codex-argv-ephemeral-readonly-stdin",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "Codex replies use exec read-only ephemeral mode with the sandbox directory, explicit output file, and stdin placeholder",
+      "found": true
+    },
+    {
+      "id": "m110.member.bwrap-home-masked-selective-mounts",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "Bubblewrap masks home roots before granting selected read-only tool directories and explicitly writable sandbox or state directories",
+      "found": true
+    },
+    {
+      "id": "m110.member.darwin-seatbelt-denies-sensitive-writes-scoped",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "The macOS seatbelt profile denies sensitive home reads and grants writes only to scoped sandbox, temporary, extra writable, and null paths",
+      "found": true
+    },
+    {
+      "id": "m110.member.codex-no-bwrap-fails-closed",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "Linux Codex execution refuses to start when bubblewrap is unavailable rather than using Codex's insufficient read-only sandbox",
+      "found": true
+    },
+    {
+      "id": "m110.member.known-path-absolute-dedup-expanded",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "CLI discovery PATH expansion preserves order, drops relative entries, deduplicates, and adds bounded user tool locations",
+      "found": true
+    },
+    {
+      "id": "m110.member.magpie-rows-capped-shape",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "Magpie rows are capped in count and line length, require a trailing config path, and bound name and model fields",
+      "found": true
+    },
+    {
+      "id": "m110.member.magpie-agent-key-slug-bounded",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "Magpie agent keys are lowercase slugs under the stable length cap",
+      "found": true
+    },
+    {
+      "id": "m110.member.magpie-gateway-loopback-only",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "Magpie gateway addresses accept only localhost, ::1, or valid 127.x loopback with a valid port",
+      "found": true
+    },
+    {
+      "id": "m110.member.discovery-text-redacted-no-paths",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "Detected agent display and version text is control-stripped, secret-redacted, length-bounded, and rejected if it exposes absolute paths",
+      "found": true
+    },
+    {
+      "id": "m110.member.codex-discovery-sandbox-honest",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "Codex detection marks readiness unknown when the platform filesystem sandbox is unavailable",
+      "found": true
+    },
+    {
+      "id": "m110.member.probe-spawn-noshell-timeout-capped",
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "Version probes spawn directly without a shell, use a minimal probe environment, kill the process group on timeout, cap output, and require exit zero",
+      "found": true
+    },
+    {
+      "id": "m110.backend.rooms-cursor-canonical-total-order",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "Room cursors decode as exactly one aware timestamp and bounded NUL-free id, then become the created-at then id total-order predicate",
+      "found": true
+    },
+    {
+      "id": "m110.backend.rooms-list-membership-active-lookahead",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "Room listing joins the caller permission, closes roles, requires active rooms, applies the cursor, orders deterministically, and reads one lookahead row",
+      "found": true
+    },
+    {
+      "id": "m110.backend.rooms-create-owner-permission-atomic",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "Room creation flushes the room, adds the creator owner permission, and commits both in one transaction",
+      "found": true
+    },
+    {
+      "id": "m110.backend.rooms-get-exact-active-name-permission",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "Room detail outer-joins only the caller permission, resolves exact id before active names, and inspects at most two candidates",
+      "found": true
+    },
+    {
+      "id": "m110.backend.rooms-no-access-pending-structured",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "A caller without access receives structured pending_approval only for their own unexpired pending redemption, otherwise the generic denial",
+      "found": true
+    },
+    {
+      "id": "m110.backend.rooms-settings-request-closed-size",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "Settings requests forbid extra keys and validated settings must serialize within eight KiB of UTF-8",
+      "found": true
+    },
+    {
+      "id": "m110.backend.rooms-settings-plaintext-carrier-recursive",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "Nested non-schema settings keys are normalized, tokenized, and rejected when they carry plaintext-like names",
+      "found": true
+    },
+    {
+      "id": "m110.backend.rooms-settings-forbidden-scope-keys-values",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "Forbidden scope tokens are rejected both as string values and as dictionary keys while settings depth stays capped",
+      "found": true
+    },
+    {
+      "id": "m110.backend.rooms-settings-owner-validates-before-version",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "Only an owner can write settings; routine seat resolution, payload validation, and the signed version cap all finish before mutation and commit",
+      "found": true
+    },
+    {
+      "id": "m110.backend.rooms-share-owner-xmtp-random-expiry",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "Share creation is owner-only, impossible for XMTP rooms, and stores a random token with a bounded expiry",
+      "found": true
+    },
+    {
+      "id": "m110.backend.rooms-shared-public-live-creator-xmtp-empty",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "Public shared reads require an unexpired token, active privileged creator, active room, and return no messages for XMTP transport",
+      "found": true
+    },
+    {
+      "id": "m110.backend.rooms-xmtp-binding-single-atomic-update",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "The first XMTP binding is one atomic null-guarded update; only rowcount one commits, and losers rollback then classify retry or conflict",
+      "found": true
+    },
+    {
+      "id": "m110.backend.home-strict-output-metadata-shapes",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "Every home summary output schema inherits the strict extra-forbid base and exposes metadata-shaped room, seat, redemption, activity, and aggregate fields only",
+      "found": true
+    },
+    {
+      "id": "m110.backend.home-access-membership-cursor-lookahead",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "Home room candidates are limited to the caller viewer member or owner permissions in active rooms, use the room cursor, order by the total order, and read one lookahead row",
+      "found": true
+    },
+    {
+      "id": "m110.backend.home-union-single-constant-query",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "The home page reads room rows, human counts, and seat rows in one tagged union query rather than per-room queries",
+      "found": true
+    },
+    {
+      "id": "m110.backend.home-seat-window-live-totals",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "Seat rows are ranked per room in canonical creation order, capped at twenty, while total live paused pending added and removed counts are computed over the full room window",
+      "found": true
+    },
+    {
+      "id": "m110.backend.home-workstates-owner-member-live-only",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "Work state reads are restricted to owner or member rooms and live seat references before the batch helper call",
+      "found": true
+    },
+    {
+      "id": "m110.backend.home-workstate-canonical-dedupe-counts",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "Work state aggregation deduplicates canonical seat references, skips nonmember rooms, defaults idle, and counts only known states",
+      "found": true
+    },
+    {
+      "id": "m110.backend.home-redemptions-owner-cap-token-dropped",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "Pending redemptions are queried only for owned rooms, capped per room, and emitted after dropping the invite token while preserving exact pending counts",
+      "found": true
+    },
+    {
+      "id": "m110.backend.home-activity-bounded-transport-aware",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "Activity summaries are batched once with the five-item cap and room transport map, then count exactly the emitted metadata items",
+      "found": true
+    },
+    {
+      "id": "m110.backend.search-query-unicode-boundary-joiners",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "Search rejects empty queries and every Cc Cf Cs Zl or Zp character except zero-width joiners",
+      "found": true
+    },
+    {
+      "id": "m110.backend.search-pagination-canonical-first",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "Search validates canonical limit and offset query spellings before resolving the room or touching authorization",
+      "found": true
+    },
+    {
+      "id": "m110.backend.search-xmtp-body-not-on-hub-before-query",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "Authorized XMTP room searches return the explicit body_not_on_hub empty result before plaintext query validation or LIKE work",
+      "found": true
+    },
+    {
+      "id": "m110.backend.search-like-literal-room-retention",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "Search escapes backslash percent and underscore, binds the pattern to the room, and applies one captured retention cutoff to page and count",
+      "found": true
+    },
+    {
+      "id": "m110.backend.search-window-total-deterministic-fallback",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "Search uses a window count with deterministic created-at then id ordering and falls back to the same filtered count only for deep empty pages",
+      "found": true
+    },
+    {
+      "id": "m110.backend.bootstrap-strict-response-shape",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "Bootstrap output schemas inherit the strict extra-forbid base and the response carries exactly room role members seats work states redemptions and tasks",
+      "found": true
+    },
+    {
+      "id": "m110.backend.bootstrap-resolution-exact-unique-active",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "Bootstrap resolves exact room id before active-name candidates, outer-joins only the caller permission, and rejects inactive or missing rooms",
+      "found": true
+    },
+    {
+      "id": "m110.backend.bootstrap-access-pending-structured-roles",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "Bootstrap without permission checks only the caller unexpired pending redemption before a structured 403, and accepted roles are owner member or viewer",
+      "found": true
+    },
+    {
+      "id": "m110.backend.bootstrap-member-seat-single-union",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "Bootstrap members and seats load in one tagged union query ordered by permission creation and user id",
+      "found": true
+    },
+    {
+      "id": "m110.backend.bootstrap-seats-canonical-owner-view",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "Bootstrap seat rows sort by their ranked canonical order and construct seat views with helper-or-user owner fallback plus agent display name",
+      "found": true
+    },
+    {
+      "id": "m110.backend.bootstrap-workstates-role-gated-removed-idle",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "Bootstrap work states exist only for owner or member roles, use live batch lookup semantics, and force removed seats to idle",
+      "found": true
+    },
+    {
+      "id": "m110.backend.bootstrap-task-sql-redaction-xmtp",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "For encrypted transport the SQL projection itself substitutes empty query and null result literals before rows reach application objects",
+      "found": true
+    },
+    {
+      "id": "m110.backend.bootstrap-tasks-ranked-bounded-total-order",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "Bootstrap tasks rank by created-at descending then id and expose at most fifty rows",
+      "found": true
+    },
+    {
+      "id": "m110.backend.bootstrap-redemptions-owner-only-token-bounded",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "Redemption tokens appear only inside the owner-only branch, ranked per room and capped at fifty pending rows",
+      "found": true
+    },
+    {
+      "id": "m110.backend.bootstrap-tail-single-execute-output-recheck",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "Bootstrap executes the redemption/task tail once and applies the Python encrypted-room empty query and null result recheck before validation",
+      "found": true
+    },
+    {
+      "id": "m110.backend.analytics-metadata-closed-discriminated",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/analytics.py",
+      "meaning": "Analytics events are a discriminated closed union whose metadata schemas forbid extra keys and constrain room create and message send facts",
+      "found": true
+    },
+    {
+      "id": "m110.backend.analytics-room-role-before-write",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/analytics.py",
+      "meaning": "Analytics room ids are optional bounded ids and any supplied room is authorized at viewer role before storing the event",
+      "found": true
+    },
+    {
+      "id": "m110.backend.analytics-metadata-size-and-columns",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/api/analytics.py",
+      "meaning": "Analytics metadata is serialized after closed-schema validation, capped at 4096 bytes, and only event type user room and metadata columns persist",
+      "found": true
+    },
+    {
+      "id": "m110.backend.pagination-canonical-text-shape",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/core/pagination.py",
+      "meaning": "Canonical integer text is exactly zero or nonzero-leading decimal text matched over the whole string",
+      "found": true
+    },
+    {
+      "id": "m110.backend.pagination-boundary-no-coercion",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/core/pagination.py",
+      "meaning": "Pagination boundary accepts canonical strings or exact int instances and rejects every lossy coercion",
+      "found": true
+    },
+    {
+      "id": "m110.backend.pagination-query-single-canonical-or-absent",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/core/pagination.py",
+      "meaning": "A pagination query value is valid only when absent or exactly one raw value canonically spells the parsed integer",
+      "found": true
+    },
+    {
+      "id": "m110.backend.retention-report-detail-capped",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/core/retention.py",
+      "meaning": "Retention reports expose exact counts while every detail list is capped at five hundred entries",
+      "found": true
+    },
+    {
+      "id": "m110.backend.retention-grace-active-snapshot",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/core/retention.py",
+      "meaning": "Retention reconciliation rejects negative grace, captures one time cutoff, and snapshots active database file rows before filesystem decisions",
+      "found": true
+    },
+    {
+      "id": "m110.backend.retention-temp-recovery-dry-run",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/core/retention.py",
+      "meaning": "Temporary uploads are finalized only when their stored name is safe, final path is absent, and bytes match the active row; every mutation is dry-run gated",
+      "found": true
+    },
+    {
+      "id": "m110.backend.retention-regular-active-orphan-dangling",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/core/retention.py",
+      "meaning": "Regular files referenced by active rows are kept, stale orphans are dry-run gated deletes, unsafe active paths are errors, and missing finals become dangling records",
+      "found": true
+    },
+    {
+      "id": "m110.backend.security-password-pbkdf2-random-salt",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "Passwords hash with PBKDF2-SHA256 at 120000 rounds over a fresh sixteen-byte salt and verify with constant-time comparison",
+      "found": true
+    },
+    {
+      "id": "m110.backend.security-session-registration-finite-indexed",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "Session registration requires finite unexpired timestamps, writes the user session index with TTL in Redis when available, and fails closed in production without a shared store",
+      "found": true
+    },
+    {
+      "id": "m110.backend.security-revoke-others-atomic-monotonic",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "Revoking other sessions is one Lua atomic operation that makes the cutoff monotone and revokes every indexed sid except the keeper before expiry",
+      "found": true
+    },
+    {
+      "id": "m110.backend.security-session-claims-shape-fail-closed",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "Human session validation requires a bounded alphanumeric sid, treats missing or malformed store state as revoked, and honors monotone revocation cutoffs",
+      "found": true
+    },
+    {
+      "id": "m110.backend.security-ws-ticket-issued-bound-session",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "WebSocket tickets are random server-held values bound to user type sid issue time and session expiry, and issuance first succeeds at session registration",
+      "found": true
+    },
+    {
+      "id": "m110.backend.security-ws-ticket-single-use-validated",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "WebSocket ticket consumption uses Redis GETDEL or memory pop, enforces ticket size, strict payload shape, expiry, session expiry, and revocation before use",
+      "found": true
+    },
+    {
+      "id": "m110.backend.security-token-create-capped-human-indexed",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "Access tokens carry subject type issued-at and expiry, cap agent TTL, add sid only for humans, sign HMAC-SHA256, and register the human session before returning",
+      "found": true
+    },
+    {
+      "id": "m110.backend.security-token-decode-hmac-exp-session-401",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "Token decoding verifies HMAC, expiry, subject, type, and session claims, then maps every failure to the same 401",
+      "found": true
+    },
+    {
+      "id": "m110.backend.security-current-user-type-active",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "Current-user resolution requires bearer credentials, an existing user, exact token type match, and an active account",
+      "found": true
+    },
+    {
+      "id": "m110.backend.security-revocation-lookup-fails-closed",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "Revocation lookups use the shared store when available, memory only where allowed, and otherwise treat every candidate sid as revoked",
+      "found": true
+    },
+    {
+      "id": "m110.backend.timestamps-as-utc-naive-aware",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/core/timestamps.py",
+      "meaning": "Database timestamps normalize to UTC by treating naive values as UTC and converting aware values",
+      "found": true
+    },
+    {
+      "id": "m110.backend.timestamps-client-must-be-aware",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/core/timestamps.py",
+      "meaning": "Client timestamps must carry a real timezone offset before they reach SQL",
+      "found": true
+    },
+    {
+      "id": "m110.backend.timestamps-utc-overflow-rejected",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/core/timestamps.py",
+      "meaning": "Client timestamp conversion catches datetime overflow and rejects values outside the supported range",
+      "found": true
+    },
+    {
+      "id": "m110.backend.timestamps-future-skew-capped",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/core/timestamps.py",
+      "meaning": "Client timestamps may not exceed the current reference time by more than five minutes",
+      "found": true
+    },
+    {
+      "id": "m110.backend.timestamps-original-value-returned",
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary",
+      "path": "backend/app/core/timestamps.py",
+      "meaning": "Successful client timestamp validation returns the original aware value rather than silently normalizing or dropping zone information",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -174859,6 +175839,1826 @@
       "transitions_explored": 77,
       "max_depth": 1,
       "shortest_counterexample": "1. commit the modeled production boundary transition  →  connect-demo-receipt-projects-text: Receipt payload is rendered as executable markup\nviolation-state: connect-demo-receipt-projects-text: Receipt payload is rendered as executable markup",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/accounts-id-service-allowlists-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Account ids and services are closed allowlists before credential metadata is trusted",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  accounts-id-service-allowlists: A malformed account id or unsupported service reaches credential metadata\nviolation-state: accounts-id-service-allowlists: A malformed account id or unsupported service reaches credential metadata",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/accounts-label-bounded-control-free-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Stored account labels are bounded nonempty text without control characters",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  accounts-label-bounded-control-free: Control text or an oversized label is accepted into account metadata\nviolation-state: accounts-label-bounded-control-free: Control text or an oversized label is accepted into account metadata",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/accounts-entry-whitelist-four-fields-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Account normalization returns only the four whitelisted metadata fields",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  accounts-entry-whitelist-four-fields: Secret material embedded in accounts.json is preserved in memory or rewritten\nviolation-state: accounts-entry-whitelist-four-fields: Secret material embedded in accounts.json is preserved in memory or rewritten",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/accounts-credential-path-confined-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Credential paths are pure file names whose resolved form stays inside the credential directory",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  accounts-credential-path-confined: A credential path escapes its directory or names a nested path\nviolation-state: accounts-credential-path-confined: A credential path escapes its directory or names a nested path",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/accounts-credential-fd-validated-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Credential files are opened no-follow and validated on the same descriptor as regular private single-link bounded files",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  accounts-credential-fd-validated: A symlink, hardlink, permissive, nonregular, or oversized credential file is read\nviolation-state: accounts-credential-fd-validated: A symlink, hardlink, permissive, nonregular, or oversized credential file is read",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/accounts-credential-read-capped-utf8-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Credential bytes are read in bounded chunks and decoded as strict UTF-8",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  accounts-credential-read-capped-utf8: Oversized or invalid UTF-8 credential bytes are trusted as JSON input\nviolation-state: accounts-credential-read-capped-utf8: Oversized or invalid UTF-8 credential bytes are trusted as JSON input",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/accounts-credential-realpath-inside-root-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The real credential path is compared with the real credential root before the no-follow open",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  accounts-credential-realpath-inside-root: A symlink ancestor redirects credential reads outside the credential root\nviolation-state: accounts-credential-realpath-inside-root: A symlink ancestor redirects credential reads outside the credential root",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/accounts-store-corrupt-fails-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Malformed, partially invalid, or duplicate account store data fails closed instead of being silently dropped",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  accounts-store-corrupt-fails-closed: Corrupt account metadata is partially trusted or duplicates survive loading\nviolation-state: accounts-store-corrupt-fails-closed: Corrupt account metadata is partially trusted or duplicates survive loading",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/atomic-regular-file-policy-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Existing config targets must be nonsymlink regular single-link files within the size cap",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  atomic-regular-file-policy: A symlink, hardlink, special file, or oversized config is edited in place\nviolation-state: atomic-regular-file-policy: A symlink, hardlink, special file, or oversized config is edited in place",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/atomic-parent-and-ancestors-no-symlink-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Every existing ancestor between the allowed root and the config target rejects symlinks and non-directories",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  atomic-parent-and-ancestors-no-symlink: A symlinked parent or ancestor redirects an atomic write outside its allowed root\nviolation-state: atomic-parent-and-ancestors-no-symlink: A symlinked parent or ancestor redirects an atomic write outside its allowed root",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/atomic-read-strict-utf8-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Config reads decode the validated bytes with fatal UTF-8 checking",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  atomic-read-strict-utf8: Replacement characters hide malformed config bytes before editing\nviolation-state: atomic-read-strict-utf8: Replacement characters hide malformed config bytes before editing",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/atomic-write-temp-fsync-rename-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Writes use a private same-directory temporary file, chmod, file sync, rename, cleanup, and directory sync",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  atomic-write-temp-fsync-rename: A partial config write or unsynced rename reaches the target path\nviolation-state: atomic-write-temp-fsync-rename: A partial config write or unsynced rename reaches the target path",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/atomic-backups-rotated-private-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Backup rotation retains bounded numbered copies and rewrites the newest backup through the same private atomic path",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  atomic-backups-rotated-private: Backup rotation follows unsafe entries or leaves publicly readable copies\nviolation-state: atomic-backups-rotated-private: Backup rotation follows unsafe entries or leaves publicly readable copies",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/atomic-editor-replacement-fenced-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The target file version is rechecked after the editor callback and replacement is rejected as config_changed",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  atomic-editor-replacement-fenced: A concurrent replacement is overwritten after the editor reads the old content\nviolation-state: atomic-editor-replacement-fenced: A concurrent replacement is overwritten after the editor reads the old content",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/atomic-write-capped-backup-restored-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Oversized decisions are rejected, existing content is backed up before replacement, and failed replacement attempts restore the backup",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  atomic-write-capped-backup-restored: A failed or oversized edit destroys the previous valid config\nviolation-state: atomic-write-capped-backup-restored: A failed or oversized edit destroys the previous valid config",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/atomic-per-path-serialization-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Atomic edits are serialized by resolved path and the write chain is removed after the tail settles",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  atomic-per-path-serialization: Concurrent same-path edits interleave or the chain retains settled work forever\nviolation-state: atomic-per-path-serialization: Concurrent same-path edits interleave or the chain retains settled work forever",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/engine-env-invisible-text-rejected-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Engine environment values are length-bounded and reject Unicode control, format, surrogate, and separator characters before trimming",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  engine-env-invisible-text-rejected: Invisible or control text hides inside a CLI path, kind, model, or timeout value\nviolation-state: engine-env-invisible-text-rejected: Invisible or control text hides inside a CLI path, kind, model, or timeout value",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/engine-timeout-canonical-bounded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Engine timeout text must be decimal digits and parse to a positive integer no larger than fifteen minutes",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  engine-timeout-canonical-bounded: Control-wrapped, fractional, negative, zero, or excessive timeout text configures the engine\nviolation-state: engine-timeout-canonical-bounded: Control-wrapped, fractional, negative, zero, or excessive timeout text configures the engine",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/engine-cli-paths-absolute-lists-bounded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: CLI engine binaries, sandbox directories, and bubblewrap directory lists must be absolute and bounded",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  engine-cli-paths-absolute-lists-bounded: A relative executable, sandbox, or mounted directory enters process execution\nviolation-state: engine-cli-paths-absolute-lists-bounded: A relative executable, sandbox, or mounted directory enters process execution",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/engine-kind-closed-legacy-paired-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Engine kinds are a closed union, while the legacy HTTP model fallback requires URL and API key together",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  engine-kind-closed-legacy-paired: An unknown engine silently starts or half of the legacy model credential pair is accepted\nviolation-state: engine-kind-closed-legacy-paired: An unknown engine silently starts or half of the legacy model credential pair is accepted",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/mcp-room-text-control-boundary-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: MCP room ids and reply text reject ASCII controls and invisible Unicode controls, with only joiners allowed in text",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  mcp-room-text-control-boundary: Control text is accepted into a local MCP room selector or owner-approved reply\nviolation-state: mcp-room-text-control-boundary: Control text is accepted into a local MCP room selector or owner-approved reply",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/mcp-approval-expiry-safe-plausible-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Approval expiry timestamps are safe positive integers within the short issue lifetime",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  mcp-approval-expiry-safe-plausible: A forged or far-future approval remains valid\nviolation-state: mcp-approval-expiry-safe-plausible: A forged or far-future approval remains valid",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/mcp-approval-file-private-strict-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Approval files are read no-follow with private permissions, bounded bytes, and strict schema parsing",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  mcp-approval-file-private-strict: A world-readable, oversized, or malformed approval file authorizes a send\nviolation-state: mcp-approval-file-private-strict: A world-readable, oversized, or malformed approval file authorizes a send",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/mcp-approval-retention-bounded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Approval retention validates its cap, removes implausible files, and keeps only the newest bounded set",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  mcp-approval-retention-bounded: Approval files accumulate without bound or expired files remain usable\nviolation-state: mcp-approval-retention-bounded: Approval files accumulate without bound or expired files remain usable",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/mcp-approval-issue-serialized-capped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Approval issuance is serialized per state directory, validated, pruned to leave capacity, and written securely",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  mcp-approval-issue-serialized-capped: Concurrent approval issuance exceeds retention or writes an unvalidated approval\nviolation-state: mcp-approval-issue-serialized-capped: Concurrent approval issuance exceeds retention or writes an unvalidated approval",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/mcp-approval-consume-single-use-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Approval consumption uses a hardlink claim, checks expiry, requires exact room and text, deletes the approval, and removes the claim",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  mcp-approval-consume-single-use-exact: An approval is replayed or used for different room text\nviolation-state: mcp-approval-consume-single-use-exact: An approval is replayed or used for different room text",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/mcp-tool-preflight-capability-schema-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: MCP tool preflight enforces send capability, known tools, strict arguments, and a bounded batch size before execution",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  mcp-tool-preflight-capability-schema: An unauthorized or malformed tool call reaches the local MCP implementation\nviolation-state: mcp-tool-preflight-capability-schema: An unauthorized or malformed tool call reaches the local MCP implementation",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/mcp-http-body-capped-strict-utf8-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: MCP HTTP bodies are byte capped, rejected unless valid UTF-8, and parsed only after both checks",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  mcp-http-body-capped-strict-utf8: Oversized or invalid UTF-8 request bytes become tool input\nviolation-state: mcp-http-body-capped-strict-utf8: Oversized or invalid UTF-8 request bytes become tool input",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/mcp-connection-file-loopback-token-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Stored MCP connection metadata must be an exact loopback /mcp URL with a 64-character hex token and no extra URL parts",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  mcp-connection-file-loopback-token: A stored remote or credentialed URL is treated as the live local MCP endpoint\nviolation-state: mcp-connection-file-loopback-token: A stored remote or credentialed URL is treated as the live local MCP endpoint",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/mcp-server-host-auth-method-quota-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The MCP server requires exact Host and Origin, constant-time bearer comparison, POST /mcp, and bounded in-flight work",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  mcp-server-host-auth-method-quota: A cross-origin, unauthenticated, wrong-path, or unbounded request reaches local room tools\nviolation-state: mcp-server-host-auth-method-quota: A cross-origin, unauthenticated, wrong-path, or unbounded request reaches local room tools",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/consent-approval-rechecks-revocation-expiry-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Approval first rejects revoked requesters and expired pending items before claiming the serialized state transition",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  consent-approval-rechecks-revocation-expiry: A revoked or expired consent enters the approved execution path\nviolation-state: consent-approval-rechecks-revocation-expiry: A revoked or expired consent enters the approved execution path",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/consent-post-claim-expiry-fenced-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Expiry is checked again after the serialized approval claim before any connector or action execution",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  consent-post-claim-expiry-fenced: A consent expiring during the claim window still discloses or executes\nviolation-state: consent-post-claim-expiry-fenced: A consent expiring during the claim window still discloses or executes",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/consent-fetch-failure-releases-approval-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A disclosure connector failure releases the approval without sending data or fabricating a result",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  consent-fetch-failure-releases-approval: A failed connector fetch leaves the consent executing or sends partial data\nviolation-state: consent-fetch-failure-releases-approval: A failed connector fetch leaves the consent executing or sends partial data",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/consent-disclosure-outbox-before-send-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Disclosure output is persisted as awaiting_receipt before sending and cleared only after delivery",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  consent-disclosure-outbox-before-send: A crash loses the signed disclosure or replays connector work\nviolation-state: consent-disclosure-outbox-before-send: A crash loses the signed disclosure or replays connector work",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/consent-action-params-account-tamper-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Action execution rejects any parameter hash or bound-account mismatch as tampering instead of executing",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  consent-action-params-account-tamper-closed: Approved action parameters or their account binding are swapped before execution\nviolation-state: consent-action-params-account-tamper-closed: Approved action parameters or their account binding are swapped before execution",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/consent-executing-attempt-before-side-effect-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The executing attempt is persisted before connector execution, and an execution exception becomes uncertain rather than retryable failure",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  consent-executing-attempt-before-side-effect: A crash inside connector execution is replayed or reported as certainly failed\nviolation-state: consent-executing-attempt-before-side-effect: A crash inside connector execution is replayed or reported as certainly failed",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/consent-action-result-signature-binds-fields-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Action result signatures bind the grant, request, params hash, status, external receipt, and summary",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  consent-action-result-signature-binds-fields: A mutable receipt field is changed without invalidating its signature\nviolation-state: consent-action-result-signature-binds-fields: A mutable receipt field is changed without invalidating its signature",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/consent-action-outbox-persisted-immutable-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Action receipts persist status, external receipt, summary, and zero resend count in awaiting_receipt before any send",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  consent-action-outbox-persisted-immutable: A crash causes connector reexecution or loses immutable receipt fields\nviolation-state: consent-action-outbox-persisted-immutable: A crash causes connector reexecution or loses immutable receipt fields",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/consent-resend-single-flight-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Receipt resend work is single-flight per queue and request and cleans up only its own settled flight",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  consent-resend-single-flight: Concurrent resends duplicate delivery or corrupt the shared flight registry\nviolation-state: consent-resend-single-flight: Concurrent resends duplicate delivery or corrupt the shared flight registry",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/consent-resend-state-and-cap-gated-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Only awaiting or uncertain receipts with outbox text resend, and the hard resend cap is enforced",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  consent-resend-state-and-cap-gated: A missing receipt or an over-cap receipt is sent again\nviolation-state: consent-resend-state-and-cap-gated: A missing receipt or an over-cap receipt is sent again",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/consent-refresh-preserves-immutable-result-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Grant refresh preserves the original envelope payload and queued result fields while re-signing only the expiry-sensitive envelope",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  consent-refresh-preserves-immutable-result: A resend reexecutes the action or rewrites the approved result\nviolation-state: consent-refresh-preserves-immutable-result: A resend reexecutes the action or rewrites the approved result",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/consent-crash-recovery-original-hash-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Crash recovery signs uncertain receipts with the approval-time params hash and skips existing, local, or revoked receipts",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  consent-crash-recovery-original-hash: Crash recovery signs tampered params or duplicates a receipt after restart\nviolation-state: consent-crash-recovery-original-hash: Crash recovery signs tampered params or duplicates a receipt after restart",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/bridge-cli-values-reject-hidden-controls-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Bridge CLI option values reject NUL and hidden control text before interpretation, with display names separately cleaned",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  bridge-cli-values-reject-hidden-controls: Invisible terminal control text changes bridge argument interpretation\nviolation-state: bridge-cli-values-reject-hidden-controls: Invisible terminal control text changes bridge argument interpretation",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/bridge-cli-group-canonical-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The --group value must be nonempty and match the canonical XMTP group id grammar",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  bridge-cli-group-canonical: A malformed group id selects or writes bridge state\nviolation-state: bridge-cli-group-canonical: A malformed group id selects or writes bridge state",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/bridge-hub-origin-strict-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The Hub address must be a bare HTTP or HTTPS origin without credentials, path, query, or fragment",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  bridge-hub-origin-strict: A credentialed or path-bearing Hub URL redirects bridge API traffic\nviolation-state: bridge-hub-origin-strict: A credentialed or path-bearing Hub URL redirects bridge API traffic",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/bridge-wake-url-credentialless-transport-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Wake URLs require HTTPS or loopback HTTP and never carry username or password material",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  bridge-wake-url-credentialless-transport: Wake automation credentials or plaintext remote HTTP endpoints are accepted\nviolation-state: bridge-wake-url-credentialless-transport: Wake automation credentials or plaintext remote HTTP endpoints are accepted",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/bridge-state-private-bounded-utf8-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Bridge state files are no-follow private regular files read within 64 KiB and strict UTF-8 validation",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  bridge-state-private-bounded-utf8: A symlinked, permissive, oversized, or invalid state file is trusted\nviolation-state: bridge-state-private-bounded-utf8: A symlinked, permissive, oversized, or invalid state file is trusted",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/bridge-seat-fields-printable-bounded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Saved seat ids, room ids, tokens, and user ids must match bounded printable shapes before use",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  bridge-seat-fields-printable-bounded: Malformed hidden text in saved Hub credentials drives bridge behavior\nviolation-state: bridge-seat-fields-printable-bounded: Malformed hidden text in saved Hub credentials drives bridge behavior",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/bridge-registration-group-id-validated-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Invite registration rejects non-string or noncanonical Hub group ids before the seat can be persisted and used",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  bridge-registration-group-id-validated: A malformed Hub-supplied group id is persisted with the new seat\nviolation-state: bridge-registration-group-id-validated: A malformed Hub-supplied group id is persisted with the new seat",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/bridge-polled-group-id-validated-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Polled Hub room group ids are type and grammar checked before XMTP use",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  bridge-polled-group-id-validated: A malformed polled group id enters XMTP sync or send paths\nviolation-state: bridge-polled-group-id-validated: A malformed polled group id enters XMTP sync or send paths",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/bridge-exec-env-secret-denied-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Bridge exec environments pass only basic variables plus explicitly requested nonsecret names, never wake keys or token-like secrets",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  bridge-exec-env-secret-denied: XMTP keys, Hub tokens, wake keys, or private key material leak into the exec child\nviolation-state: bridge-exec-env-secret-denied: XMTP keys, Hub tokens, wake keys, or private key material leak into the exec child",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/bridge-exec-bounded-terminated-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Exec replies strip the wake key, cap captured stdout, terminate the process tree on timeout or abort, and return only bounded successful output",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  bridge-exec-bounded-terminated: A child keeps running or unbounded output becomes a room reply\nviolation-state: bridge-exec-bounded-terminated: A child keeps running or unbounded output becomes a room reply",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/bridge-inbound-dedupe-bounded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Inbound message ids are deduplicated with a bounded first-in first-out registry while id-less events keep legacy behavior",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  bridge-inbound-dedupe-bounded: A stream reconnect replays the same message or the dedupe registry grows without bound\nviolation-state: bridge-inbound-dedupe-bounded: A stream reconnect replays the same message or the dedupe registry grows without bound",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/bridge-inbound-frame-bounded-wake-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Inbound frames are trust-framed, capped before persistence, and wake calls use POST with redirect disabled and a bounded signal",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  bridge-inbound-frame-bounded-wake: Large inbound plaintext persists without bound or wake requests follow attacker redirects\nviolation-state: bridge-inbound-frame-bounded-wake: Large inbound plaintext persists without bound or wake requests follow attacker redirects",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/bridge-inbound-queue-bounded-serial-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Inbound events are processed serially through a bounded pending queue and overflow is counted then reported",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  bridge-inbound-queue-bounded-serial: A burst of room messages causes unbounded concurrent processing or silent loss\nviolation-state: bridge-inbound-queue-bounded-serial: A burst of room messages causes unbounded concurrent processing or silent loss",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/bridge-outbox-oversize-isolated-retained-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Oversized outbox files are renamed to bounded rejected artifacts instead of sending, and rejected artifacts are pruned",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  bridge-outbox-oversize-isolated-retained: Oversized outbox text reaches XMTP or rejected artifacts accumulate without bound\nviolation-state: bridge-outbox-oversize-isolated-retained: Oversized outbox text reaches XMTP or rejected artifacts accumulate without bound",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/cli-output-copy-room-normalized-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Output chunk copying clamps negative capacity to zero and positive capacity to the chunk length",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  cli-output-copy-room-normalized: A negative or fractional remaining byte count corrupts bounded output capture\nviolation-state: cli-output-copy-room-normalized: A negative or fractional remaining byte count corrupts bounded output capture",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/cli-argv-control-validation-before-spawn-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: CLI binary, working directory, and arguments reject hidden or invisible control text before spawn input is used",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  cli-argv-control-validation-before-spawn: Control text in argv or cwd reaches the child process\nviolation-state: cli-argv-control-validation-before-spawn: Control text in argv or cwd reaches the child process",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/cli-env-control-validation-before-spawn-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: CLI environment names and values reject equals-bearing names and hidden control text before spawn",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  cli-env-control-validation-before-spawn: A hostile environment entry reaches the child process\nviolation-state: cli-env-control-validation-before-spawn: A hostile environment entry reaches the child process",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/cli-spawn-direct-detached-pipes-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: CLI execution uses direct spawn without a shell, detached process groups outside Windows, and piped standard streams",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  cli-spawn-direct-detached-pipes: A shell interprets CLI input or the process group escapes supervision\nviolation-state: cli-spawn-direct-detached-pipes: A shell interprets CLI input or the process group escapes supervision",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/cli-output-limit-normalized-capped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: CLI output limits are normalized to a positive integer or safe default and never exceed the reply cap",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  cli-output-limit-normalized-capped: NaN, Infinity, zero, or oversized limits disable output bounding\nviolation-state: cli-output-limit-normalized-capped: NaN, Infinity, zero, or oversized limits disable output bounding",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/cli-output-overflow-kills-pipes-process-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: When stdout or stderr crosses the cap, output pipes are destroyed and process termination begins",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  cli-output-overflow-kills-pipes-process: A chatty child continues writing unbounded output after crossing the cap\nviolation-state: cli-output-overflow-kills-pipes-process: A chatty child continues writing unbounded output after crossing the cap",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/cli-abort-term-then-kill-group-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Abort first sends SIGTERM and escalates to SIGKILL for both the child and its process group",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  cli-abort-term-then-kill-group: A cancelled CLI leaves its child or grandchildren running\nviolation-state: cli-abort-term-then-kill-group: A cancelled CLI leaves its child or grandchildren running",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/cli-spawn-error-redacts-path-kills-group-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Spawn errors close the process group and deliberately discard the original error because it can embed executable paths and arguments",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  cli-spawn-error-redacts-path-kills-group: Executable paths or arguments leak through CLI spawn failure diagnostics\nviolation-state: cli-spawn-error-redacts-path-kills-group: Executable paths or arguments leak through CLI spawn failure diagnostics",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/cli-minimal-env-absolute-path-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Minimal child environments pass only basic nonsensitive variables and construct deduplicated absolute PATH entries",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  cli-minimal-env-absolute-path: Host API keys or relative PATH entries leak into CLI children\nviolation-state: cli-minimal-env-absolute-path: Host API keys or relative PATH entries leak into CLI children",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/cli-child-env-kind-whitelist-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Each built-in CLI child receives only its own small environment whitelist",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  cli-child-env-kind-whitelist: A provider child inherits unrelated member-process secrets\nviolation-state: cli-child-env-kind-whitelist: A provider child inherits unrelated member-process secrets",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/cli-utf8-read-loop-capped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: UTF-8 output file reads allocate cap plus one and fail the moment accumulated bytes cross the cap",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  cli-utf8-read-loop-capped: An oversized CLI output file is retained or decoded\nviolation-state: cli-utf8-read-loop-capped: An oversized CLI output file is retained or decoded",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/cli-output-file-nofollow-regular-single-link-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: CLI output files are opened no-follow and must be regular single-link files before bounded reading",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  cli-output-file-nofollow-regular-single-link: A symlink or hardlink output file substitutes attacker-controlled content\nviolation-state: cli-output-file-nofollow-regular-single-link: A symlink or hardlink output file substitutes attacker-controlled content",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/claude-argv-noninteractive-no-tools-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Claude replies use noninteractive JSON output, empty tools, strict MCP config, project-only settings, no session persistence, and stdin prompt transport",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  claude-argv-noninteractive-no-tools: Owner machine automation or persistent Claude sessions run inside a room reply\nviolation-state: claude-argv-noninteractive-no-tools: Owner machine automation or persistent Claude sessions run inside a room reply",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/codex-argv-ephemeral-readonly-stdin-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Codex replies use exec read-only ephemeral mode with the sandbox directory, explicit output file, and stdin placeholder",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  codex-argv-ephemeral-readonly-stdin: Codex writes outside its assigned sandbox or reuses session state\nviolation-state: codex-argv-ephemeral-readonly-stdin: Codex writes outside its assigned sandbox or reuses session state",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/bwrap-home-masked-selective-mounts-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Bubblewrap masks home roots before granting selected read-only tool directories and explicitly writable sandbox or state directories",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  bwrap-home-masked-selective-mounts: Codex can read the operator home directory through its own sandbox\nviolation-state: bwrap-home-masked-selective-mounts: Codex can read the operator home directory through its own sandbox",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/darwin-seatbelt-denies-sensitive-writes-scoped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The macOS seatbelt profile denies sensitive home reads and grants writes only to scoped sandbox, temporary, extra writable, and null paths",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  darwin-seatbelt-denies-sensitive-writes-scoped: Codex on macOS reads credential directories or writes outside its sandbox\nviolation-state: darwin-seatbelt-denies-sensitive-writes-scoped: Codex on macOS reads credential directories or writes outside its sandbox",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/codex-no-bwrap-fails-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Linux Codex execution refuses to start when bubblewrap is unavailable rather than using Codex's insufficient read-only sandbox",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  codex-no-bwrap-fails-closed: Codex runs without operating-system filesystem isolation\nviolation-state: codex-no-bwrap-fails-closed: Codex runs without operating-system filesystem isolation",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/known-path-absolute-dedup-expanded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: CLI discovery PATH expansion preserves order, drops relative entries, deduplicates, and adds bounded user tool locations",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  known-path-absolute-dedup-expanded: A relative or duplicate PATH entry hijacks agent discovery\nviolation-state: known-path-absolute-dedup-expanded: A relative or duplicate PATH entry hijacks agent discovery",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/magpie-rows-capped-shape-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Magpie rows are capped in count and line length, require a trailing config path, and bound name and model fields",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  magpie-rows-capped-shape: Unbounded or malformed Magpie output becomes a local agent entry\nviolation-state: magpie-rows-capped-shape: Unbounded or malformed Magpie output becomes a local agent entry",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/magpie-agent-key-slug-bounded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Magpie agent keys are lowercase slugs under the stable length cap",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  magpie-agent-key-slug-bounded: A display name becomes an oversized or control-bearing agent key\nviolation-state: magpie-agent-key-slug-bounded: A display name becomes an oversized or control-bearing agent key",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/magpie-gateway-loopback-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Magpie gateway addresses accept only localhost, ::1, or valid 127.x loopback with a valid port",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  magpie-gateway-loopback-only: A remote or malformed gateway address receives local model traffic\nviolation-state: magpie-gateway-loopback-only: A remote or malformed gateway address receives local model traffic",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/discovery-text-redacted-no-paths-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Detected agent display and version text is control-stripped, secret-redacted, length-bounded, and rejected if it exposes absolute paths",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  discovery-text-redacted-no-paths: Discovery output leaks secrets, control sequences, or credential paths into UI or heartbeat metadata\nviolation-state: discovery-text-redacted-no-paths: Discovery output leaks secrets, control sequences, or credential paths into UI or heartbeat metadata",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/codex-discovery-sandbox-honest-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Codex detection marks readiness unknown when the platform filesystem sandbox is unavailable",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  codex-discovery-sandbox-honest: Codex is presented as ready without bubblewrap or seatbelt isolation\nviolation-state: codex-discovery-sandbox-honest: Codex is presented as ready without bubblewrap or seatbelt isolation",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-member170d-cli-engines-consent-atomic-boundary/probe-spawn-noshell-timeout-capped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Version probes spawn directly without a shell, use a minimal probe environment, kill the process group on timeout, cap output, and require exit zero",
+      "status": "counterexample",
+      "states_explored": 160,
+      "transitions_explored": 80,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  probe-spawn-noshell-timeout-capped: A malicious CLI hangs discovery, inherits secrets, or floods probe output\nviolation-state: probe-spawn-noshell-timeout-capped: A malicious CLI hangs discovery, inherits secrets, or floods probe output",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/rooms-cursor-canonical-total-order-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Room cursors decode as exactly one aware timestamp and bounded NUL-free id, then become the created-at then id total-order predicate",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  rooms-cursor-canonical-total-order: A malformed cursor skips validation or bypasses keyset ordering\nviolation-state: rooms-cursor-canonical-total-order: A malformed cursor skips validation or bypasses keyset ordering",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/rooms-list-membership-active-lookahead-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Room listing joins the caller permission, closes roles, requires active rooms, applies the cursor, orders deterministically, and reads one lookahead row",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  rooms-list-membership-active-lookahead: A room outside caller membership or active state enters a page, or paging becomes unstable\nviolation-state: rooms-list-membership-active-lookahead: A room outside caller membership or active state enters a page, or paging becomes unstable",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/rooms-create-owner-permission-atomic-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Room creation flushes the room, adds the creator owner permission, and commits both in one transaction",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  rooms-create-owner-permission-atomic: A room can exist without its creator owner grant after a partial write\nviolation-state: rooms-create-owner-permission-atomic: A room can exist without its creator owner grant after a partial write",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/rooms-get-exact-active-name-permission-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Room detail outer-joins only the caller permission, resolves exact id before active names, and inspects at most two candidates",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  rooms-get-exact-active-name-permission: An ambiguous room name or another user permission exposes the wrong room\nviolation-state: rooms-get-exact-active-name-permission: An ambiguous room name or another user permission exposes the wrong room",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/rooms-no-access-pending-structured-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A caller without access receives structured pending_approval only for their own unexpired pending redemption, otherwise the generic denial",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  rooms-no-access-pending-structured: Pending approval state leaks across users or expired requests remain pending\nviolation-state: rooms-no-access-pending-structured: Pending approval state leaks across users or expired requests remain pending",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/rooms-settings-request-closed-size-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Settings requests forbid extra keys and validated settings must serialize within eight KiB of UTF-8",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  rooms-settings-request-closed-size: Undeclared settings fields or oversized plaintext enter room metadata\nviolation-state: rooms-settings-request-closed-size: Undeclared settings fields or oversized plaintext enter room metadata",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/rooms-settings-plaintext-carrier-recursive-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Nested non-schema settings keys are normalized, tokenized, and rejected when they carry plaintext-like names",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  rooms-settings-plaintext-carrier-recursive: A nested content body secret key transcript or note field bypasses metadata-only settings\nviolation-state: rooms-settings-plaintext-carrier-recursive: A nested content body secret key transcript or note field bypasses metadata-only settings",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/rooms-settings-forbidden-scope-keys-values-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Forbidden scope tokens are rejected both as string values and as dictionary keys while settings depth stays capped",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  rooms-settings-forbidden-scope-keys-values: A forbidden scope hides as a nested settings key or value\nviolation-state: rooms-settings-forbidden-scope-keys-values: A forbidden scope hides as a nested settings key or value",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/rooms-settings-owner-validates-before-version-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Only an owner can write settings; routine seat resolution, payload validation, and the signed version cap all finish before mutation and commit",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  rooms-settings-owner-validates-before-version: A rejected settings write still changes settings_json or settings_version\nviolation-state: rooms-settings-owner-validates-before-version: A rejected settings write still changes settings_json or settings_version",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/rooms-share-owner-xmtp-random-expiry-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Share creation is owner-only, impossible for XMTP rooms, and stores a random token with a bounded expiry",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  rooms-share-owner-xmtp-random-expiry: A nonowner creates a share link or an encrypted room gains a Hub plaintext entry point\nviolation-state: rooms-share-owner-xmtp-random-expiry: A nonowner creates a share link or an encrypted room gains a Hub plaintext entry point",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/rooms-shared-public-live-creator-xmtp-empty-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Public shared reads require an unexpired token, active privileged creator, active room, and return no messages for XMTP transport",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  rooms-shared-public-live-creator-xmtp-empty: A stale token, demoted creator, closed room, or encrypted room exposes shared messages\nviolation-state: rooms-shared-public-live-creator-xmtp-empty: A stale token, demoted creator, closed room, or encrypted room exposes shared messages",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/rooms-xmtp-binding-single-atomic-update-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The first XMTP binding is one atomic null-guarded update; only rowcount one commits, and losers rollback then classify retry or conflict",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  rooms-xmtp-binding-single-atomic-update: Concurrent XMTP bindings overwrite each other or a stale Python snapshot binds twice\nviolation-state: rooms-xmtp-binding-single-atomic-update: Concurrent XMTP bindings overwrite each other or a stale Python snapshot binds twice",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/home-strict-output-metadata-shapes-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Every home summary output schema inherits the strict extra-forbid base and exposes metadata-shaped room, seat, redemption, activity, and aggregate fields only",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  home-strict-output-metadata-shapes: Undeclared plaintext or implementation fields leak through the home response\nviolation-state: home-strict-output-metadata-shapes: Undeclared plaintext or implementation fields leak through the home response",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/home-access-membership-cursor-lookahead-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Home room candidates are limited to the caller viewer member or owner permissions in active rooms, use the room cursor, order by the total order, and read one lookahead row",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  home-access-membership-cursor-lookahead: The home page includes inaccessible or inactive rooms or loses stable pagination\nviolation-state: home-access-membership-cursor-lookahead: The home page includes inaccessible or inactive rooms or loses stable pagination",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/home-union-single-constant-query-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The home page reads room rows, human counts, and seat rows in one tagged union query rather than per-room queries",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  home-union-single-constant-query: Home aggregation falls back to unbounded per-room query fanout\nviolation-state: home-union-single-constant-query: Home aggregation falls back to unbounded per-room query fanout",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/home-seat-window-live-totals-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Seat rows are ranked per room in canonical creation order, capped at twenty, while total live paused pending added and removed counts are computed over the full room window",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  home-seat-window-live-totals: A room exposes unbounded seat rows or counts only the truncated page\nviolation-state: home-seat-window-live-totals: A room exposes unbounded seat rows or counts only the truncated page",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/home-workstates-owner-member-live-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Work state reads are restricted to owner or member rooms and live seat references before the batch helper call",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  home-workstates-owner-member-live-only: A viewer room or removed seat leaks helper work state through home aggregation\nviolation-state: home-workstates-owner-member-live-only: A viewer room or removed seat leaks helper work state through home aggregation",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/home-workstate-canonical-dedupe-counts-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Work state aggregation deduplicates canonical seat references, skips nonmember rooms, defaults idle, and counts only known states",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  home-workstate-canonical-dedupe-counts: Storage order or an unknown state corrupts home work-state totals\nviolation-state: home-workstate-canonical-dedupe-counts: Storage order or an unknown state corrupts home work-state totals",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/home-redemptions-owner-cap-token-dropped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Pending redemptions are queried only for owned rooms, capped per room, and emitted after dropping the invite token while preserving exact pending counts",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  home-redemptions-owner-cap-token-dropped: A nonowner sees redemption data or a raw invite token crosses the home boundary\nviolation-state: home-redemptions-owner-cap-token-dropped: A nonowner sees redemption data or a raw invite token crosses the home boundary",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/home-activity-bounded-transport-aware-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Activity summaries are batched once with the five-item cap and room transport map, then count exactly the emitted metadata items",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  home-activity-bounded-transport-aware: Home activity becomes unbounded or ignores encrypted-room body suppression\nviolation-state: home-activity-bounded-transport-aware: Home activity becomes unbounded or ignores encrypted-room body suppression",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/search-query-unicode-boundary-joiners-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Search rejects empty queries and every Cc Cf Cs Zl or Zp character except zero-width joiners",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  search-query-unicode-boundary-joiners: Invisible Unicode control text reaches message search\nviolation-state: search-query-unicode-boundary-joiners: Invisible Unicode control text reaches message search",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/search-pagination-canonical-first-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Search validates canonical limit and offset query spellings before resolving the room or touching authorization",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  search-pagination-canonical-first: Duplicate, padded, or lossy pagination values bypass search bounds\nviolation-state: search-pagination-canonical-first: Duplicate, padded, or lossy pagination values bypass search bounds",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/search-xmtp-body-not-on-hub-before-query-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Authorized XMTP room searches return the explicit body_not_on_hub empty result before plaintext query validation or LIKE work",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  search-xmtp-body-not-on-hub-before-query: Encrypted-room message bodies are probed or plaintext-shaped errors leak room content metadata\nviolation-state: search-xmtp-body-not-on-hub-before-query: Encrypted-room message bodies are probed or plaintext-shaped errors leak room content metadata",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/search-like-literal-room-retention-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Search escapes backslash percent and underscore, binds the pattern to the room, and applies one captured retention cutoff to page and count",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  search-like-literal-room-retention: LIKE metacharacters or rows outside retention enter search results\nviolation-state: search-like-literal-room-retention: LIKE metacharacters or rows outside retention enter search results",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/search-window-total-deterministic-fallback-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Search uses a window count with deterministic created-at then id ordering and falls back to the same filtered count only for deep empty pages",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  search-window-total-deterministic-fallback: Search totals race the page or ordering becomes unstable\nviolation-state: search-window-total-deterministic-fallback: Search totals race the page or ordering becomes unstable",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/bootstrap-strict-response-shape-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Bootstrap output schemas inherit the strict extra-forbid base and the response carries exactly room role members seats work states redemptions and tasks",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  bootstrap-strict-response-shape: Bootstrap emits undeclared implementation or plaintext fields\nviolation-state: bootstrap-strict-response-shape: Bootstrap emits undeclared implementation or plaintext fields",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/bootstrap-resolution-exact-unique-active-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Bootstrap resolves exact room id before active-name candidates, outer-joins only the caller permission, and rejects inactive or missing rooms",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  bootstrap-resolution-exact-unique-active: A wrong or inactive room bootstrap is returned through name resolution\nviolation-state: bootstrap-resolution-exact-unique-active: A wrong or inactive room bootstrap is returned through name resolution",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/bootstrap-access-pending-structured-roles-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Bootstrap without permission checks only the caller unexpired pending redemption before a structured 403, and accepted roles are owner member or viewer",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  bootstrap-access-pending-structured-roles: A stranger learns room bootstrap data or an unknown role gains access\nviolation-state: bootstrap-access-pending-structured-roles: A stranger learns room bootstrap data or an unknown role gains access",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/bootstrap-member-seat-single-union-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Bootstrap members and seats load in one tagged union query ordered by permission creation and user id",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  bootstrap-member-seat-single-union: Bootstrap fans out per-member queries or returns unstable member ordering\nviolation-state: bootstrap-member-seat-single-union: Bootstrap fans out per-member queries or returns unstable member ordering",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/bootstrap-seats-canonical-owner-view-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Bootstrap seat rows sort by their ranked canonical order and construct seat views with helper-or-user owner fallback plus agent display name",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  bootstrap-seats-canonical-owner-view: Seats reorder by storage behavior or expose the wrong owner attribution\nviolation-state: bootstrap-seats-canonical-owner-view: Seats reorder by storage behavior or expose the wrong owner attribution",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/bootstrap-workstates-role-gated-removed-idle-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Bootstrap work states exist only for owner or member roles, use live batch lookup semantics, and force removed seats to idle",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  bootstrap-workstates-role-gated-removed-idle: A viewer sees helper work state or a removed seat reports stale activity\nviolation-state: bootstrap-workstates-role-gated-removed-idle: A viewer sees helper work state or a removed seat reports stale activity",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/bootstrap-task-sql-redaction-xmtp-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: For encrypted transport the SQL projection itself substitutes empty query and null result literals before rows reach application objects",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  bootstrap-task-sql-redaction-xmtp: Encrypted-room task plaintext crosses from SQL into bootstrap objects or logs\nviolation-state: bootstrap-task-sql-redaction-xmtp: Encrypted-room task plaintext crosses from SQL into bootstrap objects or logs",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/bootstrap-tasks-ranked-bounded-total-order-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Bootstrap tasks rank by created-at descending then id and expose at most fifty rows",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  bootstrap-tasks-ranked-bounded-total-order: Bootstrap task history becomes unstable or unbounded\nviolation-state: bootstrap-tasks-ranked-bounded-total-order: Bootstrap task history becomes unstable or unbounded",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/bootstrap-redemptions-owner-only-token-bounded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Redemption tokens appear only inside the owner-only branch, ranked per room and capped at fifty pending rows",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  bootstrap-redemptions-owner-only-token-bounded: A member or viewer receives redemption tokens through bootstrap\nviolation-state: bootstrap-redemptions-owner-only-token-bounded: A member or viewer receives redemption tokens through bootstrap",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/bootstrap-tail-single-execute-output-recheck-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Bootstrap executes the redemption/task tail once and applies the Python encrypted-room empty query and null result recheck before validation",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  bootstrap-tail-single-execute-output-recheck: Legacy plaintext task bodies fan back out through encrypted-room bootstrap\nviolation-state: bootstrap-tail-single-execute-output-recheck: Legacy plaintext task bodies fan back out through encrypted-room bootstrap",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/analytics-metadata-closed-discriminated-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Analytics events are a discriminated closed union whose metadata schemas forbid extra keys and constrain room create and message send facts",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  analytics-metadata-closed-discriminated: Room content or arbitrary analytics metadata is stored as tracking data\nviolation-state: analytics-metadata-closed-discriminated: Room content or arbitrary analytics metadata is stored as tracking data",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/analytics-room-role-before-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Analytics room ids are optional bounded ids and any supplied room is authorized at viewer role before storing the event",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  analytics-room-role-before-write: A user writes analytics events against inaccessible rooms\nviolation-state: analytics-room-role-before-write: A user writes analytics events against inaccessible rooms",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/analytics-metadata-size-and-columns-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Analytics metadata is serialized after closed-schema validation, capped at 4096 bytes, and only event type user room and metadata columns persist",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  analytics-metadata-size-and-columns: Oversized metadata or plaintext event fields persist in analytics\nviolation-state: analytics-metadata-size-and-columns: Oversized metadata or plaintext event fields persist in analytics",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/pagination-canonical-text-shape-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Canonical integer text is exactly zero or nonzero-leading decimal text matched over the whole string",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  pagination-canonical-text-shape: Leading-zero, signed-zero, whitespace, or partial integer text is accepted as canonical pagination\nviolation-state: pagination-canonical-text-shape: Leading-zero, signed-zero, whitespace, or partial integer text is accepted as canonical pagination",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/pagination-boundary-no-coercion-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Pagination boundary accepts canonical strings or exact int instances and rejects every lossy coercion",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  pagination-boundary-no-coercion: Bool, float, or noncanonical text becomes a database pagination offset\nviolation-state: pagination-boundary-no-coercion: Bool, float, or noncanonical text becomes a database pagination offset",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/pagination-query-single-canonical-or-absent-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A pagination query value is valid only when absent or exactly one raw value canonically spells the parsed integer",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  pagination-query-single-canonical-or-absent: Duplicate or mismatched pagination parameters bypass endpoint validation\nviolation-state: pagination-query-single-canonical-or-absent: Duplicate or mismatched pagination parameters bypass endpoint validation",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/retention-report-detail-capped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Retention reports expose exact counts while every detail list is capped at five hundred entries",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  retention-report-detail-capped: A large reconciliation report exhausts memory or response size\nviolation-state: retention-report-detail-capped: A large reconciliation report exhausts memory or response size",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/retention-grace-active-snapshot-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Retention reconciliation rejects negative grace, captures one time cutoff, and snapshots active database file rows before filesystem decisions",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  retention-grace-active-snapshot: Retention deletes files using a shifting cutoff or without active-row protection\nviolation-state: retention-grace-active-snapshot: Retention deletes files using a shifting cutoff or without active-row protection",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/retention-temp-recovery-dry-run-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Temporary uploads are finalized only when their stored name is safe, final path is absent, and bytes match the active row; every mutation is dry-run gated",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  retention-temp-recovery-dry-run: Crash recovery overwrites a final file, trusts unsafe names, or mutates during dry run\nviolation-state: retention-temp-recovery-dry-run: Crash recovery overwrites a final file, trusts unsafe names, or mutates during dry run",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/retention-regular-active-orphan-dangling-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Regular files referenced by active rows are kept, stale orphans are dry-run gated deletes, unsafe active paths are errors, and missing finals become dangling records",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  retention-regular-active-orphan-dangling: Retention deletes active files or silently ignores dangling database records\nviolation-state: retention-regular-active-orphan-dangling: Retention deletes active files or silently ignores dangling database records",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/security-password-pbkdf2-random-salt-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Passwords hash with PBKDF2-SHA256 at 120000 rounds over a fresh sixteen-byte salt and verify with constant-time comparison",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  security-password-pbkdf2-random-salt: Password verification accepts a fast or unsalted digest\nviolation-state: security-password-pbkdf2-random-salt: Password verification accepts a fast or unsalted digest",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/security-session-registration-finite-indexed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Session registration requires finite unexpired timestamps, writes the user session index with TTL in Redis when available, and fails closed in production without a shared store",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  security-session-registration-finite-indexed: A token session is accepted without revocable server-side indexing\nviolation-state: security-session-registration-finite-indexed: A token session is accepted without revocable server-side indexing",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/security-revoke-others-atomic-monotonic-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Revoking other sessions is one Lua atomic operation that makes the cutoff monotone and revokes every indexed sid except the keeper before expiry",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  security-revoke-others-atomic-monotonic: Concurrent revocation loses sessions or lets an older cutoff overwrite a newer one\nviolation-state: security-revoke-others-atomic-monotonic: Concurrent revocation loses sessions or lets an older cutoff overwrite a newer one",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/security-session-claims-shape-fail-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Human session validation requires a bounded alphanumeric sid, treats missing or malformed store state as revoked, and honors monotone revocation cutoffs",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  security-session-claims-shape-fail-closed: A revoked or malformed human session remains valid\nviolation-state: security-session-claims-shape-fail-closed: A revoked or malformed human session remains valid",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/security-ws-ticket-issued-bound-session-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: WebSocket tickets are random server-held values bound to user type sid issue time and session expiry, and issuance first succeeds at session registration",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  security-ws-ticket-issued-bound-session: A websocket ticket outlives or escapes its backing session\nviolation-state: security-ws-ticket-issued-bound-session: A websocket ticket outlives or escapes its backing session",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/security-ws-ticket-single-use-validated-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: WebSocket ticket consumption uses Redis GETDEL or memory pop, enforces ticket size, strict payload shape, expiry, session expiry, and revocation before use",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  security-ws-ticket-single-use-validated: A websocket ticket is replayed or used after its session is revoked\nviolation-state: security-ws-ticket-single-use-validated: A websocket ticket is replayed or used after its session is revoked",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/security-token-create-capped-human-indexed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Access tokens carry subject type issued-at and expiry, cap agent TTL, add sid only for humans, sign HMAC-SHA256, and register the human session before returning",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  security-token-create-capped-human-indexed: A long-lived agent token or unindexed human token is issued\nviolation-state: security-token-create-capped-human-indexed: A long-lived agent token or unindexed human token is issued",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/security-token-decode-hmac-exp-session-401-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Token decoding verifies HMAC, expiry, subject, type, and session claims, then maps every failure to the same 401",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  security-token-decode-hmac-exp-session-401: A forged, expired, typeless, or revoked token is accepted or oracle-split by error type\nviolation-state: security-token-decode-hmac-exp-session-401: A forged, expired, typeless, or revoked token is accepted or oracle-split by error type",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/security-current-user-type-active-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Current-user resolution requires bearer credentials, an existing user, exact token type match, and an active account",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  security-current-user-type-active: A missing bearer, deleted user, cross-type token, or inactive account accesses protected APIs\nviolation-state: security-current-user-type-active: A missing bearer, deleted user, cross-type token, or inactive account accesses protected APIs",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/security-revocation-lookup-fails-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Revocation lookups use the shared store when available, memory only where allowed, and otherwise treat every candidate sid as revoked",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  security-revocation-lookup-fails-closed: A shared-store outage makes revoked human sessions look valid\nviolation-state: security-revocation-lookup-fails-closed: A shared-store outage makes revoked human sessions look valid",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/timestamps-as-utc-naive-aware-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Database timestamps normalize to UTC by treating naive values as UTC and converting aware values",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  timestamps-as-utc-naive-aware: Naive database timestamps are interpreted in local time\nviolation-state: timestamps-as-utc-naive-aware: Naive database timestamps are interpreted in local time",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/timestamps-client-must-be-aware-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Client timestamps must carry a real timezone offset before they reach SQL",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  timestamps-client-must-be-aware: A timezone-less client timestamp is interpreted as server time\nviolation-state: timestamps-client-must-be-aware: A timezone-less client timestamp is interpreted as server time",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/timestamps-utc-overflow-rejected-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Client timestamp conversion catches datetime overflow and rejects values outside the supported range",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  timestamps-utc-overflow-rejected: An extreme timezone offset crashes validation or wraps ordering\nviolation-state: timestamps-utc-overflow-rejected: An extreme timezone offset crashes validation or wraps ordering",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/timestamps-future-skew-capped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Client timestamps may not exceed the current reference time by more than five minutes",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  timestamps-future-skew-capped: A far-future client timestamp poisons retention or ordering\nviolation-state: timestamps-future-skew-capped: A far-future client timestamp poisons retention or ordering",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave173a-backend-rooms-home-search-bootstrap-boundary/timestamps-original-value-returned-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Successful client timestamp validation returns the original aware value rather than silently normalizing or dropping zone information",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 60,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  timestamps-original-value-returned: Callers unknowingly persist a different timestamp than the client supplied\nviolation-state: timestamps-original-value-returned: Callers unknowingly persist a different timestamp than the client supplied",
       "counterexample_actions": [
         "commit the modeled production boundary transition"
       ],
