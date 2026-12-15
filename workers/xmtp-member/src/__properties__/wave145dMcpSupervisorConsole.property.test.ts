@@ -10,6 +10,7 @@ import { consentCardView, maskSecretValue } from "../consentCardView.ts";
 import { ConsentQueue } from "../consentQueue.ts";
 import { runCli } from "../cli.ts";
 import { authorizeMcpSend, MCP_CONNECTION_FILE, startLocalMcp } from "../mcp.ts";
+import { hashPayload } from "../grant.ts";
 import { createOwnerConsoleServer } from "../ownerConsole.ts";
 import { CONNECT_AUTHORIZE_HTML } from "../ownerConsoleHtml.ts";
 import { RoomInbox } from "../roomInbox.ts";
@@ -339,7 +340,7 @@ async function fetchStatePreview(t: TestContext, requestId: string, params: Reco
     created_at: new Date().toISOString(),
     kind: "action",
     params,
-    params_hash: "abc",
+    params_hash: hashPayload(params),
   });
   const server = createOwnerConsoleServer({
     selfAddress: "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",

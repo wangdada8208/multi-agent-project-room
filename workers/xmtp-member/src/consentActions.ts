@@ -3,9 +3,10 @@ import { freeBusy, type CalendarEvent } from "./calendar.ts";
 import { findConnector } from "./connectors/registry.ts";
 import type { ActionReceipt, Connector } from "./connectors/types.ts";
 import { consentTtl, MAX_RECEIPT_RESEND_COUNT, type ConsentQueue, type PendingConsent } from "./consentQueue.ts";
-import { decodeEnvelope, encodeEnvelope, type Grant } from "./envelope.ts";
+import { decodeEnvelope, encodeEnvelope, isBoundedText, isDisclosurePayload, type Grant } from "./envelope.ts";
 import { buildGrant, GRANT_TTL_MS, hashPayload, signActionResult, signGrant } from "./grant.ts";
 import { buildLedgerEntry, type LedgerEntry } from "./ledger.ts";
+import { hasUnicodeControlText } from "./textBoundary.ts";
 
 /** 回执重发上限——超过后保留 awaiting_receipt 由人工处理，不再每轮硬发。 */
 export const MAX_RECEIPT_RESENDS = MAX_RECEIPT_RESEND_COUNT;
@@ -42,6 +43,30 @@ function expiresAt(item: PendingConsent): number {
   return Number.isFinite(parsed) ? parsed : Date.parse(item.created_at) + consentTtl(item.kind);
 }
 
+function validReceiptText(value: unknown, maxChars: number): value is string {
+  return (
+    typeof value === "string" &&
+    value.length > 0 &&
+    value.length <= maxChars &&
+    !hasUnicodeControlText(value, { allowJoiners: true })
+  );
+}
+
+function normalizeConnectorReceipt(raw: unknown): ActionReceipt {
+  const malformed = { status: "uncertain" as const, summary: "connector_receipt_malformed" };
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return malformed;
+  const record = raw as Record<string, unknown>;
+  const status = record.status;
+  if (status !== "executed" && status !== "failed" && status !== "uncertain") return malformed;
+  if (record.external_id !== undefined && !validReceiptText(record.external_id, 200)) return malformed;
+  if (record.summary !== undefined && (!isBoundedText(record.summary, 500) || record.summary.length === 0)) return malformed;
+  return {
+    status,
+    ...(record.external_id !== undefined ? { external_id: record.external_id as string } : {}),
+    ...(record.summary !== undefined ? { summary: record.summary as string } : {}),
+  };
+}
+
 export async function approveConsent(requestId: string, deps: ConsentActionDeps): Promise<ActionResult> {
   const pending = deps.queue.get(requestId);
   const checkedAt = deps.now();
@@ -76,6 +101,10 @@ export async function approveConsent(requestId: string, deps: ConsentActionDeps)
   }
 
   if (expiresAt(item) <= deps.now().getTime()) return expireApproval(requestId, deps);
+  if (!isDisclosurePayload(payload, item.scope)) {
+    await deps.queue.releaseApproval(requestId);
+    return { ok: false, reason: "no_connector" };
+  }
   const grant = buildGrant({
     owner: deps.selfAddress,
     audience: item.requester,
@@ -158,6 +187,7 @@ async function runApprovedAction(item: PendingConsent, deps: ConsentActionDeps):
     // 执行抛错不等于失败——外部副作用可能已经生效。标 uncertain，不自动重试。
     receipt = { status: "uncertain" };
   }
+  receipt = normalizeConnectorReceipt(receipt);
   const grant = buildGrant({
     owner: deps.selfAddress,
     audience: item.requester,

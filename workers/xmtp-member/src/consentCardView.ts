@@ -148,11 +148,18 @@ function humanizeExpiry(expiresAt: string | undefined, now: Date): string {
  * 永不含原始 scope 串与裸地址；原文只进 advanced* 字段（高级折叠区渲染）。
  */
 export function consentCardView(record: ConsentLikeRecord, now: Date): ConsentCardView {
+  const originalScope = record.scope;
+  record = {
+    ...record,
+    scope: boundedVisibleAdvancedText(record.scope, 128),
+    requester: boundedVisibleAdvancedText(record.requester, 128),
+    rule_hit: record.rule_hit === undefined ? undefined : boundedVisibleAdvancedText(record.rule_hit, 256),
+  };
   const translation = SCOPE_TRANSLATIONS[record.scope] ?? FALLBACK_TRANSLATION;
   const riskLevel = normalizeRisk(record.risk_level, translation.riskLevel);
   const status = String(record.status ?? "pending");
   const isTrigger = record.source === "trigger";
-  const purpose = sanitizePurpose(record.purpose, record.scope);
+  const purpose = sanitizePurpose(record.purpose, originalScope);
   return {
     whoLabel: isTrigger ? "你设的自动提醒想请你拍板" : "房间里的一位助手想请你拍板",
     wantsOneLine: translation.wantsOneLine,
@@ -167,6 +174,15 @@ export function consentCardView(record: ConsentLikeRecord, now: Date): ConsentCa
     advancedRequester: record.requester,
     advancedRuleHit: record.rule_hit,
   };
+}
+
+function boundedVisibleAdvancedText(value: unknown, maxChars: number): string {
+  if (typeof value !== "string") return "";
+  let cleaned = value.replace(CONTROL_CHARS_RE, "�");
+  if (cleaned.length > maxChars) {
+    cleaned = cleaned.slice(0, maxChars).replace(/[\uD800-\uDBFF]$/u, "");
+  }
+  return cleaned;
 }
 
 // ── P0-2 权限收据数据面（与 121C 同源，路线图 §4.5）────────────────────────
