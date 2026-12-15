@@ -29,7 +29,19 @@ function disclosureText(payload: unknown, grantScope = "calendar.free_busy"): st
     kind: "disclosure",
     request_id: "req-wave117d",
     to: TO,
-    grant: { scope: grantScope },
+    grant: {
+      grant_id: "grant-wave117d",
+      owner: ACTOR,
+      audience: "claude-code",
+      request_id: "req-wave117d",
+      scope: grantScope,
+      constraints: grantScope === "calendar.free_busy"
+        ? { date_from: "2026-10-05", date_to: "2026-10-09" }
+        : { date_from: "", date_to: "" },
+      payload_hash: "0".repeat(64),
+      expires_at: "2099-01-01T00:00:00.000Z",
+      max_uses: 1,
+    },
     signature: "sig",
     payload,
   })}`;

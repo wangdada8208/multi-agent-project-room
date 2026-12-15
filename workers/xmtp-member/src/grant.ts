@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { verifyMessage } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { canonicalStringify, normalizeScope } from "./canonical.ts";
-import { isAddress, isDateRange, type DateRange, type Grant } from "./envelope.ts";
+import { isAddress, isDateRange, isWireGrant, type DateRange, type Grant } from "./envelope.ts";
 import { hasUnicodeControlText } from "./textBoundary.ts";
 
 export const GRANT_TTL_MS = 10 * 60 * 1000;
@@ -192,6 +192,7 @@ function isGrantTimestamp(value: unknown): value is string {
 
 function isGrant(value: any): value is Grant {
   return (
+    isWireGrant(value) &&
     !!value &&
     typeof value === "object" &&
     isBoundedGrantText(value.grant_id, 64) &&
