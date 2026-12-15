@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
 import { LoaderCircle, Paperclip, RefreshCw, X } from "lucide-react";
 import { Glass } from "glisse";
 import { PaperIcon } from "../ui/PaperIcon";
@@ -18,8 +18,9 @@ import {
   type RecipientRef,
 } from "../../lib/domain/composerCommands";
 import { filterComposerMenuActions, type ComposerMenuAction } from "./composerMenuActions";
-import { MentionPicker, mentionOptionId, recipientRefFromMentionCandidate, type MentionWorkStateMap } from "./MentionPicker";
+import { MentionPicker, groupMentionCandidates, mentionOptionId, recipientRefFromMentionCandidate, type MentionWorkStateMap } from "./MentionPicker";
 import { ComposerCommandMenu, composerCommandOptionId } from "./ComposerCommandMenu";
+import { composerMenuKey, moveComposerOption } from "./composerMenuKeys";
 import { ComposerAttachmentDock, type PreparedEncryptedAttachment } from "./ComposerAttachmentDock";
 import { EncryptedAttachmentPreview } from "./EncryptedAttachmentPreview";
 import { addItemToActiveRoomChecklist, useRoomChecklist } from "../../hooks/room/useRoomChecklist";
@@ -38,7 +39,12 @@ export interface ReplyTargetInfo {
   excerpt: string;
 }
 
+export interface ComposerShortcuts {
+  open: (menu: "slash" | "mention") => boolean;
+}
+
 interface ChatInputProps {
+  ref?: Ref<ComposerShortcuts>;
   disabled: boolean;
   onlineAgents: string[];
   pausedAgents?: readonly string[];
@@ -117,6 +123,7 @@ function removeTextRange(text: string, start: number, end: number): string {
 }
 
 export function Composer({
+  ref,
   disabled,
   onlineAgents,
   pausedAgents = [],
@@ -198,9 +205,10 @@ export function Composer({
   const mentionSuppressed = dismissed || (menuDismissedAt !== null && menuDismissedAt.text === text && menuDismissedAt.cursor === cursor);
   const mention = mentionSuppressed ? null : parseMentionQuery(text, cursor);
   const matches = mention ? filterMentionCandidates(pickerItems, mention.query) : [];
-  const selectable = matches.filter((item) => !item.disabled);
+  const mentionGroups = groupMentionCandidates(matches);
+  const selectable = mentionGroups.flatMap((group) => group.items.filter((item) => !item.disabled));
   const active = selectable[activeIndex % (selectable.length || 1)];
-  const hasPicker = matches.length > 0 && !disabled;
+  const hasPicker = Boolean(mention && !disabled);
 
   const commandSuppressed = commandDismissed || (menuDismissedAt !== null && menuDismissedAt.text === text && menuDismissedAt.cursor === cursor);
   const actionQuery = commandSuppressed ? null : parseComposerActionQuery(text, cursor);
@@ -384,6 +392,8 @@ export function Composer({
     if (parseMentionQuery(text, selection)) {
       setInputState((previous) => ({ ...previous, cursor: selection }));
       setDismissed(false);
+      setActiveIndex(0);
+      setMenuDismissedAt(null);
       focusAt(selection);
       return;
     }
@@ -582,6 +592,21 @@ export function Composer({
     if (saveDraft(inputRef.current?.value ?? text)) setRecovery({ kind: "none" });
   };
 
+  useImperativeHandle(ref, () => ({
+    open(menu) {
+      const input = inputRef.current;
+      if (!input || input.disabled || composing) return false;
+      if (menu === "mention") openMentions();
+      else if (!input.value) {
+        updateText("/", 1);
+        focusAt(1);
+      } else {
+        input.focus({ preventScroll: true });
+      }
+      return true;
+    },
+  }));
+
   const canSend = Boolean(text.trim() || pendingAttachment);
   const sendState = sending ? "sending" : canSend ? "ready" : "empty";
   const controls = [
@@ -730,7 +755,7 @@ export function Composer({
         {hasCommandMenu && (
           <ComposerCommandMenu id={commandMenuId} items={commandMatches} activeId={activeCommand?.id} onChoose={chooseCommand} />
         )}
-        {hasPicker && <MentionPicker id={pickerId} items={matches} activeId={active?.id} onChoose={choose} seatWorkStates={seatWorkStates} />}
+        {hasPicker && <MentionPicker id={pickerId} groups={mentionGroups} activeId={active?.id} onChoose={choose} seatWorkStates={seatWorkStates} />}
         <textarea
           ref={inputRef}
           className="wb-composer__input"
@@ -761,51 +786,46 @@ export function Composer({
             setCommandDismissed(true);
           }}
           onKeyDown={(e) => {
-            if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+            if (e.defaultPrevented || composing || e.nativeEvent.isComposing || e.keyCode === 229) return;
             if (e.code === "KeyM" && e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
               e.preventDefault();
               setIntent((current) => current === "chat" ? "handoff" : "chat");
               return;
             }
-            if (hasCommandMenu && e.key === "Escape") {
-              e.preventDefault();
-              setCommandDismissed(true);
-              setMenuDismissedAt({ text: inputRef.current?.value ?? text, cursor });
-              return;
-            }
-            if (hasCommandMenu && commandMatches.length && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
-              e.preventDefault();
-              const direction = e.key === "ArrowDown" ? 1 : -1;
-              setCommandActiveIndex((commandActiveIndex + direction + commandMatches.length) % commandMatches.length);
-              return;
-            }
-            if (hasCommandMenu && e.key === "Enter" && exactStandaloneCommand) {
-              e.preventDefault();
-              setCommandDismissed(true);
-              submit();
-              return;
-            }
-            if (hasCommandMenu && !e.shiftKey && (e.key === "Enter" || e.key === "Tab")) {
-              if (activeCommand) { e.preventDefault(); chooseCommand(activeCommand); }
-              else if (e.key === "Enter") e.preventDefault();
-              return;
-            }
-            if (hasPicker && e.key === "Escape") {
-              e.preventDefault();
-              setDismissed(true);
-              setMenuDismissedAt({ text: inputRef.current?.value ?? text, cursor });
-              return;
-            }
-            if (hasPicker && selectable.length && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
-              e.preventDefault();
-              const direction = e.key === "ArrowDown" ? 1 : -1;
-              setActiveIndex((activeIndex + direction + selectable.length) % selectable.length);
-              return;
-            }
-            if (hasPicker && active && !e.shiftKey && (e.key === "Enter" || e.key === "Tab")) {
-              e.preventDefault();
-              choose(active);
-              return;
+            if (hasCommandMenu || hasPicker) {
+              const action = composerMenuKey(e);
+              if (!action && e.key === "Enter") return;
+              if (action === "dismiss") {
+                e.preventDefault();
+                if (hasPicker && e.key === "Escape") setDismissed(true);
+                setMenuDismissedAt({ text: e.currentTarget.value, cursor: e.currentTarget.selectionStart });
+                return;
+              }
+              if (action === "next" || action === "previous") {
+                if (hasCommandMenu) {
+                  e.preventDefault();
+                  const direction = action === "next" ? 1 : -1;
+                  setCommandActiveIndex((commandActiveIndex + direction + commandMatches.length) % commandMatches.length);
+                  return;
+                }
+                if (selectable.length > 0) {
+                  e.preventDefault();
+                  setActiveIndex((index) => moveComposerOption(index, selectable.length, action));
+                  return;
+                }
+              }
+              if (action === "confirm" && hasCommandMenu && exactStandaloneCommand) {
+                e.preventDefault();
+                setCommandDismissed(true);
+                submit();
+                return;
+              }
+              if ((action === "confirm" || action === "complete") && (activeCommand || active)) {
+                e.preventDefault();
+                if (activeCommand) chooseCommand(activeCommand);
+                else if (active) choose(active);
+                return;
+              }
             }
             if (
               e.key === "Backspace"
@@ -845,7 +865,9 @@ export function Composer({
           </div>
           <span className="composer-sr-only" role="status" aria-live="polite">当前是{intent === "chat" ? "聊天" : "交办"}方式</span>
           <span className="composer-mode-note">{intent === "handoff" ? "交给助手做" : "只聊天"}</span>
-          <span className="wb-composer__hint" title="Shift + Enter 换行"><kbd className="pd-kbd">Enter</kbd> 发送</span>
+          <span className="wb-composer__hint" title="Shift + Enter 换行">
+            <kbd className="pd-kbd">/</kbd> 快捷动作 · <kbd className="pd-kbd">@</kbd> 喊助手 · <kbd className="pd-kbd">Enter</kbd> 发送
+          </span>
           <button
             type="button"
             className={`wb-send wb-send--${sendState}${intent === "handoff" ? " wb-send--handoff" : ""}`}

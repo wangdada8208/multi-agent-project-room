@@ -1,8 +1,7 @@
 import { useEffect } from "react";
-import { Glass } from "glisse";
 import { AtSign } from "lucide-react";
-import "../ui/glisseCompat";
 import { scrollComposerOptionIntoView } from "./composerMenuScroll";
+import { composerMenuHint } from "./composerMenuKeys";
 import type { MentionCandidate } from "../../lib/domain/mentions";
 import type { RecipientRef } from "../../lib/domain/composerCommands";
 import { Avatar } from "../ui/Avatar";
@@ -12,6 +11,10 @@ const groups = [
   { label: "助手", matches: (item: MentionCandidate) => item.actor === "cloud" || item.actor === "local" },
   { label: "人类", matches: (item: MentionCandidate) => item.actor === "human" },
 ];
+
+export function groupMentionCandidates(items: readonly MentionCandidate[]) {
+  return groups.map(({ label, matches }) => ({ label, items: items.filter(matches) }));
+}
 
 export function recipientRefFromMentionCandidate(item: MentionCandidate): RecipientRef {
   return {
@@ -42,9 +45,9 @@ function isBusyWorkState(state: string | undefined): boolean {
   return state === "working" || state === "blocked";
 }
 
-export function mentionBusyLabel(state: string | undefined): string | null {
+function mentionWorkLabel(state: string | undefined): string | null {
   if (state === "working") return "正在干活";
-  if (state === "blocked") return "卡住了";
+  if (state === "blocked") return "等你拍板";
   if (state === "needs_review") return "等你验收";
   return null;
 }
@@ -76,9 +79,9 @@ export function mentionBusyHint(
   };
 }
 
-export function MentionPicker({ id, items, activeId, onChoose, seatWorkStates }: {
+export function MentionPicker({ id, groups, activeId, onChoose, seatWorkStates }: {
   id: string;
-  items: readonly MentionCandidate[];
+  groups: ReturnType<typeof groupMentionCandidates>;
   activeId?: string;
   onChoose: (item: MentionCandidate) => void;
   seatWorkStates?: MentionWorkStateMap;
@@ -89,45 +92,44 @@ export function MentionPicker({ id, items, activeId, onChoose, seatWorkStates }:
     if (option) scrollComposerOptionIntoView(option);
   }, [activeId, id]);
 
-  const activeItem = activeId ? items.find((item) => item.id === activeId) : undefined;
-  const busyHint = mentionBusyHint(activeItem, items, seatWorkStates);
+  const items = groups.flatMap((group) => group.items);
+  const busyHint = mentionBusyHint(items.find((item) => item.id === activeId), items, seatWorkStates);
+  const substitute = busyHint?.substitute;
 
   return (
     <div className="composer-command-menu-shell wb-mentions-shell">
-      <Glass variant="regular" className="composer-command-menu-shell__glass">
-        <div className="wb-mentions" id={id} role="listbox" aria-label="提及候选">
-        {groups.map(({ label, matches }) => {
-          const group = items.filter(matches);
-          return group.length > 0 && (
+      <div className="wb-mentions composer-menu__options" id={id} role="listbox" aria-label="提及候选">
+        {groups.map(({ label, items: group }) =>
+          group.length > 0 && (
             <div key={label} role="group" aria-label={label}>
               <h6>{label}</h6>
               {group.map((item) => (
-                <button key={item.id} id={mentionOptionId(id, item.id)} type="button" role="option" className="pd-row"
+                <button key={item.id} id={mentionOptionId(id, item.id)} type="button" tabIndex={-1} role="option" className="pd-row"
                   aria-selected={activeId === item.id} disabled={item.disabled}
                   onMouseDown={(event) => event.preventDefault()} onClick={() => onChoose(item)}>
                   {item.actor === "shortcut" ? <AtSign size={19} /> : <Avatar actor={item.actor} name={item.name} size="sm" />}
                   <span>{item.name}{item.actor === "shortcut" ? "助手" : ""}</span>
-                  {item.actor !== "shortcut" && item.actor !== "human" && <small>{item.disabled ? "已暂停" : mentionBusyLabel(workStateOf(seatWorkStates, item)) ?? item.status ?? "可提及"}</small>}
+                  {item.actor !== "shortcut" && item.actor !== "human" && <small>{item.disabled ? "已暂停" : mentionWorkLabel(workStateOf(seatWorkStates, item)) ?? (item.status === "待入群" ? item.status : "在线")}</small>}
                 </button>
               ))}
             </div>
-          );
-        })}
-        {busyHint && (
-          <div className="wb-mentions__busy" role="status">
-            <span>{busyHint.text}</span>
-            {busyHint.substitute && (
-              <button type="button" className="wb-mentions__busy-switch"
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => onChoose(busyHint.substitute as MentionCandidate)}>
-                改找 {busyHint.substitute.name}
-              </button>
-            )}
-          </div>
+          ),
         )}
-        <footer>↑↓ 选择 · Enter / Tab 插入 · Esc 关闭</footer>
+      </div>
+      {items.length === 0 && <p className="composer-menu__empty" role="status">没找到可提及的人或助手</p>}
+      {busyHint && (
+        <div className="wb-mentions__busy">
+          <span role="status">{busyHint.text}</span>
+          {substitute && (
+            <button type="button" className="wb-mentions__busy-switch"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => onChoose(substitute)}>
+              改找 {substitute.name}
+            </button>
+          )}
         </div>
-      </Glass>
+      )}
+      <footer>{composerMenuHint}</footer>
     </div>
   );
 }

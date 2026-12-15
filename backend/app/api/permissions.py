@@ -215,6 +215,8 @@ async def invite_member(
     existing = await get_room_permission(room_id, target_user, db)
     if existing:
         raise HTTPException(status_code=409, detail="该用户已经在房间里")
+    if not target_user.is_active:
+        raise HTTPException(status_code=409, detail="该用户账号不可用")
     if await active_revocation_for_room_user(db, room_id, target_user.id) is not None:
         raise HTTPException(status_code=409, detail="该成员仍在撤权核对中，请等原房主确认后再邀请")
 

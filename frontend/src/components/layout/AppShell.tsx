@@ -194,7 +194,7 @@ export function AppShell({ children, roomId, pending, topbar, summaryReady }: {
     goFirstAttention: () => navigate(workspaceAttention.items[0]?.href ?? "/home"),
     goPreviousRoom: () => goRoom(-1),
     goNextRoom: () => goRoom(1),
-  });
+  }, Boolean(roomId));
 
   const account = (mobile: boolean) => {
     if (import.meta.env.MODE === "test") {

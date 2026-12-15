@@ -113,7 +113,7 @@ export function RoomHeader({ name, encryption, checklist, avatars, pending, insp
             </div>
           )}
           <div className="wb-room-more">
-            <Button className="wb-room-info" variant="secondary" size="sm" aria-label="更多房间操作" aria-pressed={inspector} onClick={onInspector}>
+            <Button className="wb-room-info" variant="secondary" size="sm" aria-label="更多房间操作" aria-keyshortcuts="Control+. Meta+." aria-pressed={inspector} onClick={onInspector}>
               <PaperIcon name="panel" size={15} /><span className="wb-room-info__label">房间操作</span>
             </Button>
             {pending > 0 && <span className="wb-room-more__dot" role="img" aria-label={`${pending} 个待审批`} />}

@@ -293,14 +293,17 @@ async def _get_invite_room_redemption_or_404(
 
 async def _pending_redemption_guard(db: AsyncSession, token: str) -> None:
     """Bounded pending queue per invite (DoS guard); pending never consumes capacity."""
+    invite_row = None
     if db.get_bind().dialect.name == "postgresql":
-        await db.execute(select(RoomInvite.token).where(RoomInvite.token == token).with_for_update())
-    pending_stmt = select(func.count()).select_from(RoomInviteRedemption).where(
-        RoomInviteRedemption.token == token,
-        RoomInviteRedemption.status == "pending",
-    )
+        invite_lock_select = select(RoomInvite.token).where(RoomInvite.token == token).with_for_update()
+        invite_lock = invite_lock_select.with_only_columns(RoomInvite).cte("pending_invite_write_lock")
+        invite_row = aliased(RoomInvite, invite_lock)
+    pending_stmt = select(func.count()).select_from(RoomInviteRedemption)
+    invite_stmt = select(RoomInvite).where(RoomInvite.token == token)
+    if invite_row is not None:
+        invite_stmt = select(invite_row)
     invite = (await db.execute(
-        select(RoomInvite).where(RoomInvite.token == token).execution_options(populate_existing=True)
+        invite_stmt.execution_options(populate_existing=True)
     )).scalar_one_or_none()
     if invite is None:
         raise HTTPException(status_code=404, detail="邀请链接不存在或已失效")
@@ -309,6 +312,11 @@ async def _pending_redemption_guard(db: AsyncSession, token: str) -> None:
         raise HTTPException(status_code=410, detail="邀请链接已停用")
     if as_utc(now) >= as_utc(invite.expires_at):
         raise HTTPException(status_code=410, detail="邀请链接已过期")
+    pending_stmt = pending_stmt.where(
+        RoomInviteRedemption.token == token,
+        RoomInviteRedemption.status == "pending",
+        (RoomInviteRedemption.expires_at.is_(None)) | (RoomInviteRedemption.expires_at > now),
+    )
     pending = await db.scalar(pending_stmt)
     if (pending or 0) >= MAX_PENDING_REDEMPTIONS_PER_TOKEN:
         raise HTTPException(status_code=429, detail="等待审批的加入申请太多，请稍后再试")
