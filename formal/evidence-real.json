@@ -53194,6 +53194,1014 @@
       "path": "workers/xmtp-member/src/modelComplete.ts",
       "meaning": "Model completion verifies response text type before truncating its bytes",
       "found": true
+    },
+    {
+      "id": "m108.backend.validate-agent-unique-identity",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "Delivery validation accepts only one canonical agent identity for the target slug",
+      "found": true
+    },
+    {
+      "id": "m108.backend.validate-owner-binding-permission",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "An agent owner binding requires an active human owner or member in the task room",
+      "found": true
+    },
+    {
+      "id": "m108.backend.validate-source-human-room",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "The source message must belong to the task room and come from a human sender",
+      "found": true
+    },
+    {
+      "id": "m108.backend.validate-active-hub-permission",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "Delivery requires source-owner permission in an active hub room",
+      "found": true
+    },
+    {
+      "id": "m108.backend.batch-single-room-lock-query",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "Room validation uses one ordered locked room query on PostgreSQL",
+      "found": true
+    },
+    {
+      "id": "m108.backend.batch-denied-task-omitted",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "Batch validation omits denied tasks instead of failing open",
+      "found": true
+    },
+    {
+      "id": "m108.backend.validate-task-denies-missing-batch-row",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "Single-task validation fails when batch validation omitted the task",
+      "found": true
+    },
+    {
+      "id": "m108.backend.create-binds-canonical-task-room",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "Created deliveries bind target_room to the canonical task room",
+      "found": true
+    },
+    {
+      "id": "m108.backend.offer-rejects-mismatched-task-room",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "Offering stops before status or CAS work when delivery and task rooms differ",
+      "found": true
+    },
+    {
+      "id": "m108.backend.offer-cas-pending-attempt",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "Offer dispatch is a conditional write pinned to the pending delivery and attempt",
+      "found": true
+    },
+    {
+      "id": "m108.backend.offer-signals-room-in-transaction",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "A successful offer signals its room inside the database transaction before returning the frame",
+      "found": true
+    },
+    {
+      "id": "m108.backend.authorize-exact-delivery-attempt-room",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "Delivery authorization requires exact task, target room, and integer attempt equality",
+      "found": true
+    },
+    {
+      "id": "m108.backend.authorize-rereads-task-room",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "Authorization rereads the task and rejects a delivery whose target room differs",
+      "found": true
+    },
+    {
+      "id": "m108.backend.finish-cas-owner-lease-attempt",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "Finishing a delivery is a CAS pinned to owner, live lease, and attempt",
+      "found": true
+    },
+    {
+      "id": "m108.backend.sweeper-positive-timings",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_sweeper.py",
+      "meaning": "The delivery sweeper requires positive interval and pass timeout values",
+      "found": true
+    },
+    {
+      "id": "m108.backend.sweeper-batch-limit-exact-int",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_sweeper.py",
+      "meaning": "Each sweep rejects noninteger or out-of-range batch limits",
+      "found": true
+    },
+    {
+      "id": "m108.backend.sweeper-expired-lease-joined-active-task",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_sweeper.py",
+      "meaning": "Expired lease selection joins active tasks and orders the bounded batch deterministically",
+      "found": true
+    },
+    {
+      "id": "m108.backend.sweeper-item-error-isolated",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_sweeper.py",
+      "meaning": "One failed delivery is isolated and the rest of the bounded batch continues",
+      "found": true
+    },
+    {
+      "id": "m108.backend.sweeper-broadcast-after-commit-agent-channel",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_sweeper.py",
+      "meaning": "Lease expiry notification goes to the agent channel only after the fencing transaction commits",
+      "found": true
+    },
+    {
+      "id": "m108.backend.sync-constructor-bounds",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "Room synchronization rejects out-of-range intervals, batches, TTLs, and connection batches",
+      "found": true
+    },
+    {
+      "id": "m108.backend.sync-excludes-agent-channels",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "Room presence synchronization excludes private agent channels",
+      "found": true
+    },
+    {
+      "id": "m108.backend.sync-expired-presence-delete-keeps-expiry-predicate",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "Expired presence deletion keeps the lease-expiry predicate in the DELETE",
+      "found": true
+    },
+    {
+      "id": "m108.backend.sync-replay-read-requires-hub-transport",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "Replay reads join the room and require hub transport inside the database query",
+      "found": true
+    },
+    {
+      "id": "m108.backend.sync-cursor-advances-after-checked-send",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "A socket replay cursor advances only after a checked send succeeds",
+      "found": true
+    },
+    {
+      "id": "m108.backend.sync-presence-renewal-pins-connection-room-user",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "Presence renewal is conditional on the same connection, hub, room, user, and live lease",
+      "found": true
+    },
+    {
+      "id": "m108.backend.route-missing-room-generic-denial",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/routes.py",
+      "meaning": "Message history uses the generic permission denial for an unresolved room",
+      "found": true
+    },
+    {
+      "id": "m108.backend.route-viewer-before-inactive-transport",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/routes.py",
+      "meaning": "History checks viewer permission before inactive-room and transport branches",
+      "found": true
+    },
+    {
+      "id": "m108.backend.route-xmtp-empty-cursor-shape",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/routes.py",
+      "meaning": "XMTP rooms return an empty stable history shape rather than hub plaintext",
+      "found": true
+    },
+    {
+      "id": "m108.backend.route-after-aware-utc-overflow-400",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/routes.py",
+      "meaning": "Legacy after timestamps must be timezone-aware and safely convertible to UTC",
+      "found": true
+    },
+    {
+      "id": "m108.backend.route-canonical-integer-query",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/routes.py",
+      "meaning": "Page, limit, and after_seq must be canonical single integer query values",
+      "found": true
+    },
+    {
+      "id": "m108.backend.route-cursor-read-joined-hub-transport",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/routes.py",
+      "meaning": "Cursor history joins the room and requires hub transport inside the read",
+      "found": true
+    },
+    {
+      "id": "m108.backend.service-save-rejects-xmtp-before-content",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "Message persistence rejects XMTP rooms before any plaintext content validation or storage",
+      "found": true
+    },
+    {
+      "id": "m108.backend.service-idempotency-key-closed-alphabet",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "Client message idempotency keys use the closed ASCII alphabet and length bound",
+      "found": true
+    },
+    {
+      "id": "m108.backend.service-postgres-lock-before-replay-read",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "PostgreSQL idempotency takes the room lock before reading for a prior client key",
+      "found": true
+    },
+    {
+      "id": "m108.backend.service-history-read-requires-hub-room",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "The service history query requires hub room transport inside the database read",
+      "found": true
+    },
+    {
+      "id": "m108.backend.reconcile-scan-lock-serializes",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "Task reconciliation scans are serialized by the scan lock",
+      "found": true
+    },
+    {
+      "id": "m108.backend.reconcile-live-registry-prunes-state",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "Cursors, bounds, and sent entries are pruned to sockets currently in the live registry",
+      "found": true
+    },
+    {
+      "id": "m108.backend.reconcile-agent-scope-includes-owned-completion",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "Agent scan scope includes live control states and completed rows only for the same lease owner",
+      "found": true
+    },
+    {
+      "id": "m108.backend.reconcile-skips-mismatched-task-room",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "Reconciliation skips rows whose delivery target differs from the canonical task room",
+      "found": true
+    },
+    {
+      "id": "m108.backend.reconcile-validation-before-body-frame",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "Only batch-validated tasks can emit source content in reconciliation frames",
+      "found": true
+    },
+    {
+      "id": "m108.backend.reconcile-repair-rechecks-lease-before-offer",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "Offer repair rereads state and attempt and skips rows with a live lease before offering",
+      "found": true
+    },
+    {
+      "id": "m108.backend.ws-raw-json-depth-forbidden-nonfinite-before-parse",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "Raw websocket bytes pass depth, forbidden escape, and nonfinite JSON checks before parsing",
+      "found": true
+    },
+    {
+      "id": "m108.backend.ws-unicode-encode-error-invalid-frame",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "A string that cannot be encoded for byte measurement is rejected as an invalid frame",
+      "found": true
+    },
+    {
+      "id": "m108.backend.ws-oversize-distinct-after-boundary-checks",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "Oversize frames keep a distinct frame_too_large rejection after boundary checks",
+      "found": true
+    },
+    {
+      "id": "m108.backend.ws-frame-type-nonempty-string",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "Only nonempty string frame types enter dispatch",
+      "found": true
+    },
+    {
+      "id": "m108.backend.ws-live-claims-revocation-before-dispatch",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "Every inbound control and message frame rechecks live claims and actor state before dispatch",
+      "found": true
+    },
+    {
+      "id": "m108.backend.ws-batch-transport-and-claim-binding",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "Batch outbound authorization requires the authenticated transport and exact claim/user binding",
+      "found": true
+    },
+    {
+      "id": "m108.backend.ws-batch-fresh-room-transport-permission",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "Batch outbound authorization rereads room, users, and permissions and requires the authenticated transport",
+      "found": true
+    },
+    {
+      "id": "m108.backend.ws-agent-control-exact-channel-protocol",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "Agent control frames require protocol version one, a live agent token, and the exact private channel",
+      "found": true
+    },
+    {
+      "id": "m108.backend.ws-agent-reply-requires-canonical-task-room-source",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "Agent replies require the target room, source room, and source sender permission to match the task",
+      "found": true
+    },
+    {
+      "id": "m108.backend.ws-human-cross-room-target-denied",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "Human chat messages cannot name a target room different from the connected room",
+      "found": true
+    },
+    {
+      "id": "m108.backend.eip191-signature-format-before-recovery",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "EIP-191 signature length and hex format are enforced before recovery",
+      "found": true
+    },
+    {
+      "id": "m108.backend.eip191-issue-action-resource-before-nonce",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "Nonce issuance validates the action and canonical resource before normalizing the address or writing",
+      "found": true
+    },
+    {
+      "id": "m108.backend.eip191-live-cap-inside-advisory-lock",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "The live nonce cap is evaluated inside the PostgreSQL advisory transaction lock",
+      "found": true
+    },
+    {
+      "id": "m108.backend.eip191-proof-bound-to-stored-row",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "The signed message is rebuilt only from the stored nonce row after action, resource, and address binding",
+      "found": true
+    },
+    {
+      "id": "m108.backend.json-depth-lexical-string-aware",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "JSON depth scanning tracks string state before counting object or array delimiters",
+      "found": true
+    },
+    {
+      "id": "m108.backend.json-raw-nul-alternate-encoding",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "Raw NUL bytes are forbidden before JSON parsing so alternate UTF encodings cannot bypass checks",
+      "found": true
+    },
+    {
+      "id": "m108.backend.json-surrogate-pair-must-be-adjacent",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "A UTF-16 high surrogate is valid only with an immediately adjacent low surrogate escape",
+      "found": true
+    },
+    {
+      "id": "m108.backend.json-nonfinite-outside-strings",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "Nonfinite number detection strips string contents before scanning JSON constants and numeric overflow",
+      "found": true
+    },
+    {
+      "id": "m108.backend.text-visible-ink-excludes-blank-invisible",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "Visible ink excludes whitespace, visually blank glyphs, and invisible Unicode modifiers",
+      "found": true
+    },
+    {
+      "id": "m108.backend.text-normalize-preserves-meaningful-joiners",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "Visible-name normalization preserves meaningful joiners while replacing invisible or blank characters",
+      "found": true
+    },
+    {
+      "id": "m108.backend.text-metadata-forbidden-categories",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "Metadata rejects forbidden control, format, surrogate, and separator categories",
+      "found": true
+    },
+    {
+      "id": "m108.backend.text-message-rejects-visually-blank",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "Message bodies reject visually blank glyphs in addition to forbidden Unicode categories",
+      "found": true
+    },
+    {
+      "id": "m108.backend.permission-single-boundary-query-fresh",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "Room and permission state load in one fresh boundary query keyed to the user",
+      "found": true
+    },
+    {
+      "id": "m108.backend.permission-failclosed-hierarchy",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "Missing, unknown, inactive, or insufficient room roles fail closed through PermissionDenied",
+      "found": true
+    },
+    {
+      "id": "m108.backend.cm-encode-rejects-nonfinite-no-substitute",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "Outbound JSON rejects nonfinite numbers and uses exact compact UTF-8 encoding without replacement",
+      "found": true
+    },
+    {
+      "id": "m108.backend.cm-auth-wrapper-requires-same-registration",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "Authorization compares the live registration before and after the asynchronous check",
+      "found": true
+    },
+    {
+      "id": "m108.backend.cm-send-encode-before-live-authorization",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "Checked send encodes once, then verifies the same live registration and authorization immediately before send",
+      "found": true
+    },
+    {
+      "id": "m108.backend.cm-send-fallback-json-only-without-send-text",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "Only legacy sockets without send_text use send_json; real sockets receive the preencoded exact text",
+      "found": true
+    },
+    {
+      "id": "m108.backend.cm-broadcast-uses-live-registry-snapshot",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "Broadcast authorization and delivery compare every recipient with its live registry snapshot",
+      "found": true
+    },
+    {
+      "id": "m108.backend.cm-broadcast-gone-socket-permission-error",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "Broadcast treats a socket missing from the live room registry as a permission failure",
+      "found": true
+    },
+    {
+      "id": "m108.backend.cm-encoded-fanout-cache-bounded",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "The encoded fanout cache evicts oldest entries at its fixed bound",
+      "found": true
+    },
+    {
+      "id": "m108.member.reporter-target-cap",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/reporterLimits.ts",
+      "meaning": "Reporter target maps share the fixed 1024-entry cap",
+      "found": true
+    },
+    {
+      "id": "m108.member.reporter-timer-delay-clamped",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/reporterLimits.ts",
+      "meaning": "Configured reporter delays clamp to the signed 32-bit timer maximum",
+      "found": true
+    },
+    {
+      "id": "m108.member.reporter-invalid-delay-fallback",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/reporterLimits.ts",
+      "meaning": "Missing, nonfinite, or too-small reporter delays fall back instead of becoming timer values",
+      "found": true
+    },
+    {
+      "id": "m108.member.cloud-seat-input-closed-shape",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "Cloud seat polling rejects malformed seat identifiers and token text before any request",
+      "found": true
+    },
+    {
+      "id": "m108.member.cloud-seat-explicit-revocation-confirmed",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "Only explicit revocation responses confirm that local credentials may be removed",
+      "found": true
+    },
+    {
+      "id": "m108.member.cloud-seat-ambiguous-403-404-fail-closed",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "Ambiguous 403 and 404 responses still stop the seat but do not confirm removal",
+      "found": true
+    },
+    {
+      "id": "m108.member.cloud-seat-malformed-timestamp-removed-or-unknown",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "Malformed seat timestamps confirm removal only for the exact removed seat row and otherwise become unknown",
+      "found": true
+    },
+    {
+      "id": "m108.member.cloud-seat-poller-interval-bounded-unref",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "Cloud seat polling uses a safe positive 32-bit interval and an unreferenced timer",
+      "found": true
+    },
+    {
+      "id": "m108.member.seat-record-magic-keys-rejected",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "Seat record validation rejects magic object keys before accepting parsed JSON",
+      "found": true
+    },
+    {
+      "id": "m108.member.seat-record-hidden-identifiers-rejected",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "Seat records reject hidden Unicode in agent, room, and group identifiers",
+      "found": true
+    },
+    {
+      "id": "m108.member.seat-record-read-bounded-private-nofollow",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "Seat records are read through the bounded private no-follow file helper",
+      "found": true
+    },
+    {
+      "id": "m108.member.seat-directory-identity-rechecked",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "The seat directory device and inode are rechecked after reading the record",
+      "found": true
+    },
+    {
+      "id": "m108.member.seat-reporting-never-breaks-supervisor",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "Work-state and workstream reporting failures are contained away from seat process management",
+      "found": true
+    },
+    {
+      "id": "m108.member.server-host-must-be-loopback",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "Every helper request first requires a loopback Host header",
+      "found": true
+    },
+    {
+      "id": "m108.member.server-owner-write-exact-origin-owner-header",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "Owner writes require the owner header and an exactly same-origin loopback Origin when present",
+      "found": true
+    },
+    {
+      "id": "m108.member.server-json-body-object-only",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "JSON request bodies must decode to objects rather than arrays or scalar literals",
+      "found": true
+    },
+    {
+      "id": "m108.member.server-json-body-recursive-finite-number",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "Parsed JSON bodies are recursively scanned and nonfinite numbers are rejected",
+      "found": true
+    },
+    {
+      "id": "m108.member.server-uri-identifier-hidden-rejected",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "Decoded URI identifiers reject hidden Unicode before reaching route handlers",
+      "found": true
+    },
+    {
+      "id": "m108.member.server-duplicate-security-headers-forbidden",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "Ambiguous duplicate security headers fail closed before route dispatch",
+      "found": true
+    },
+    {
+      "id": "m108.member.server-body-framing-rejected",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "Bodies on safe methods and transfer-encoding framing are rejected before classification",
+      "found": true
+    },
+    {
+      "id": "m108.member.server-connection-timeouts-bounded",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "The helper server keeps fixed connection, header, and request timeout bounds",
+      "found": true
+    },
+    {
+      "id": "m108.member.seat-route-agent-key-control-rejected",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "Seat creation rejects hidden control characters in agent keys before trimming or lookup",
+      "found": true
+    },
+    {
+      "id": "m108.member.seat-route-room-ticket-control-rejected",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "Seat creation rejects hidden control characters in local room ids and tickets",
+      "found": true
+    },
+    {
+      "id": "m108.member.seat-route-hub-grant-before-local-write",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "The Hub seat grant is obtained before constructing and saving the local seat record",
+      "found": true
+    },
+    {
+      "id": "m108.member.seat-route-stale-copy-stopped-before-remove",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "Stale same-agent same-room copies are stopped before their records are removed",
+      "found": true
+    },
+    {
+      "id": "m108.member.seat-route-delete-fails-closed-on-hub-error",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "Seat deletion keeps the local record unless Hub deletion succeeds or is already absent",
+      "found": true
+    },
+    {
+      "id": "m108.member.tray-offline-threshold-three-heartbeats",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/trayState.ts",
+      "meaning": "The offline threshold is exactly three 30-second heartbeat intervals",
+      "found": true
+    },
+    {
+      "id": "m108.member.tray-pending-count-normalized",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/trayState.ts",
+      "meaning": "Pending decision counts are normalized to a nonnegative safe integer before deriving state",
+      "found": true
+    },
+    {
+      "id": "m108.member.tray-offline-overrides-all-other-states",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/trayState.ts",
+      "meaning": "Offline is evaluated before pending, paused, working, and idle states and carries no badge",
+      "found": true
+    },
+    {
+      "id": "m108.member.up-restore-keeps-paused-seat-stopped",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "Helper restart never auto-resumes a seat with a durable paused marker",
+      "found": true
+    },
+    {
+      "id": "m108.member.up-remove-forgets-reporters-and-clears-state",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "Seat removal forgets reporter lanes and progress state before deleting the sandbox",
+      "found": true
+    },
+    {
+      "id": "m108.member.up-heartbeat-validates-seat-id-arrays",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "Heartbeat pause and removal arrays must contain only closed-shape seat identifiers",
+      "found": true
+    },
+    {
+      "id": "m108.member.up-removal-overrides-pause",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "Heartbeat removal wins over pause for the same seat before lifecycle work begins",
+      "found": true
+    },
+    {
+      "id": "m108.member.workstate-delays-clamped",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "All work-state reporter timer settings pass through the shared delay clamp",
+      "found": true
+    },
+    {
+      "id": "m108.member.workstate-target-map-capped",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "Work-state reporter entries are not created beyond the shared target cap",
+      "found": true
+    },
+    {
+      "id": "m108.member.workstate-request-body-closed-shape",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "Work-state uploads serialize only state, sequence, and epoch while credentials stay in headers",
+      "found": true
+    },
+    {
+      "id": "m108.member.workstate-latest-wins-aborts-stale",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "A newer pending state replaces the old one, resolves its caller, and aborts a changed in-flight report",
+      "found": true
+    },
+    {
+      "id": "m108.member.workstate-retry-only-current-sequence",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "Retry is scheduled only while the failed sequence is current and no newer pending report exists",
+      "found": true
+    },
+    {
+      "id": "m108.member.workstream-delays-clamped",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts",
+      "meaning": "All workstream heartbeat timer settings pass through the shared delay clamp",
+      "found": true
+    },
+    {
+      "id": "m108.member.workstream-target-map-capped",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts",
+      "meaning": "Workstream reporter entries are not created beyond the shared target cap",
+      "found": true
+    },
+    {
+      "id": "m108.member.workstream-fingerprint-latest-wins",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts",
+      "meaning": "Heartbeat payloads are fingerprinted so duplicate phases dedupe and changed in-flight events abort",
+      "found": true
+    },
+    {
+      "id": "m108.member.workstream-unsupported-cooldown-bounded",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts",
+      "meaning": "Unsupported rooms enter a bounded cooldown and clear refresh instead of hot retrying",
+      "found": true
+    },
+    {
+      "id": "m108.member.workstream-success-clears-cooldown-and-retries",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts",
+      "meaning": "Successful heartbeat upload clears unsupported state and retry count before scheduling refresh",
+      "found": true
+    },
+    {
+      "id": "m108.member.localguard-host-header-canonical",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/localGuard.ts",
+      "meaning": "Host headers reject whitespace, controls, credentials, paths, queries, and fragments before loopback checks",
+      "found": true
+    },
+    {
+      "id": "m108.member.localguard-loopback-closed-set",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/localGuard.ts",
+      "meaning": "Loopback recognition is limited to localhost forms, ::1, and validated IPv4 127/8",
+      "found": true
+    },
+    {
+      "id": "m108.member.localguard-origin-canonical-exact",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/localGuard.ts",
+      "meaning": "An Origin must be an exactly canonical http or https origin serialization",
+      "found": true
+    },
+    {
+      "id": "m108.member.localguard-write-exact-same-origin",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/localGuard.ts",
+      "meaning": "Non-GET local writes require the owner header and exact same-origin host comparison when Origin exists",
+      "found": true
+    },
+    {
+      "id": "m108.member.loop-limit-decimal-safe-bounded",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/localLoop.ts",
+      "meaning": "Loop guard limits parse only decimal safe integers from zero through 1000",
+      "found": true
+    },
+    {
+      "id": "m108.member.loop-chain-agent-increments-human-resets",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/localLoop.ts",
+      "meaning": "Consecutive-turn counting increments only for agent senders and resets for humans",
+      "found": true
+    },
+    {
+      "id": "m108.member.loop-notice-only-on-crossing",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/localLoop.ts",
+      "meaning": "The loop pause notice is emitted only when the chain first crosses the configured positive limit",
+      "found": true
+    },
+    {
+      "id": "m108.member.loop-load-bounded-hidden-safe-active",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/localLoop.ts",
+      "meaning": "Loaded loop state is bounded and rejects hidden names, negative integers, and inactive status",
+      "found": true
+    },
+    {
+      "id": "m108.member.inbound-invisible-returns-original-before-ingest",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/onInboundText.ts",
+      "meaning": "Invisible Unicode control input returns the original state before ingest or persistence",
+      "found": true
+    },
+    {
+      "id": "m108.member.inbound-state-saved-before-reply",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/onInboundText.ts",
+      "meaning": "The ingested state is saved before loop handling or reply generation",
+      "found": true
+    },
+    {
+      "id": "m108.member.inbound-loop-guard-not-engine-rewritten",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/onInboundText.ts",
+      "meaning": "Loop-guard notices emit blocked state and send the fixed notice without engine rewriting",
+      "found": true
+    },
+    {
+      "id": "m108.member.inbound-trust-filter-workstates",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/onInboundText.ts",
+      "meaning": "Normal replies are trust-framed, filtered outbound, and mapped to distinct sent, blocked, or idle states",
+      "found": true
+    },
+    {
+      "id": "m108.member.outbox-time-monotonic-high-water",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/outboxRetry.ts",
+      "meaning": "Outbox retry time uses a finite monotonic high-water clock",
+      "found": true
+    },
+    {
+      "id": "m108.member.outbox-failure-bounded-stream-delay",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/outboxRetry.ts",
+      "meaning": "Failure increments the failure count and schedules the shared bounded stream restart delay",
+      "found": true
+    },
+    {
+      "id": "m108.member.outbox-success-resets-retry-state",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/outboxRetry.ts",
+      "meaning": "Success clears both the failure count and retry timestamp",
+      "found": true
+    },
+    {
+      "id": "m108.member.pointer-glyph-closed-set",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "Pointer reactions accept only the three closed glyph values at validation time",
+      "found": true
+    },
+    {
+      "id": "m108.member.pointer-construction-validates-wire-shape",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "Pointer construction validates sequence range, recipient shape, and request id before encoding",
+      "found": true
+    },
+    {
+      "id": "m108.member.pointer-seq-duplicate-conflict-stale",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "Per-sender sequence handling distinguishes exact replay, conflicting reuse, and stale events",
+      "found": true
+    },
+    {
+      "id": "m108.member.pointer-reaction-storage-bounded-evict",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "Reaction storage is bounded by tracked messages and entries and evicts the oldest message",
+      "found": true
+    },
+    {
+      "id": "m108.member.ingress-metadata-ordered-seat-type",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "Admission starts with seat availability and exact conversation type using metadata only",
+      "found": true
+    },
+    {
+      "id": "m108.member.ingress-bound-group-hidden-mismatch-inactive",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "Bound-group admission rejects missing, hidden, mismatched, and inactive conversation bindings in order",
+      "found": true
+    },
+    {
+      "id": "m108.member.ingress-dm-uses-separate-allowlist",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "DM handoff authorization uses only the separate DM sender allowlist",
+      "found": true
+    },
+    {
+      "id": "m108.member.ingress-group-policy-after-admission",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "Group and standalone admission still require the sender-policy decision before processing",
+      "found": true
+    },
+    {
+      "id": "m108.member.ingress-skip-log-fixed-metadata-only",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "Ingress skip logs use fixed metadata fields and omit body, sender, and conversation identifiers",
+      "found": true
+    },
+    {
+      "id": "m108.member.structured-error-codes-closed",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/structuredError.ts",
+      "meaning": "Structured errors use a closed code enumeration with a fixed safe message for every code",
+      "found": true
+    },
+    {
+      "id": "m108.member.structured-error-exit-safe-integer-fixed-message",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/structuredError.ts",
+      "meaning": "Only safe integer exit codes survive structured error construction and messages come from the fixed table",
+      "found": true
+    },
+    {
+      "id": "m108.member.room-events-admission-before-content",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "Room events build a metadata admission probe and authorize before reading message content",
+      "found": true
+    },
+    {
+      "id": "m108.member.room-events-invisible-dedup-abort-aware",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "After admission, invisible text is dropped and live dispatch is deduplicated and abort-aware",
+      "found": true
+    },
+    {
+      "id": "m108.member.room-events-backlog-bounded-serial-drop",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "Room event backlog validates its bound, drops overflow, and still serializes accepted events",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -116915,6 +117923,1302 @@
       "status": "proved",
       "states_explored": 182,
       "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Delivery validation accepts only one canonical agent identity for the target slug",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "An agent owner binding requires an active human owner or member in the task room",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "The source message must belong to the task room and come from a human sender",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Delivery requires source-owner permission in an active hub room",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Room validation uses one ordered locked room query on PostgreSQL",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Batch validation omits denied tasks instead of failing open",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Single-task validation fails when batch validation omitted the task",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Created deliveries bind target_room to the canonical task room",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Offering stops before status or CAS work when delivery and task rooms differ",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Offer dispatch is a conditional write pinned to the pending delivery and attempt",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "A successful offer signals its room inside the database transaction before returning the frame",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Delivery authorization requires exact task, target room, and integer attempt equality",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Authorization rereads the task and rejects a delivery whose target room differs",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Finishing a delivery is a CAS pinned to owner, live lease, and attempt",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "The delivery sweeper requires positive interval and pass timeout values",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Each sweep rejects noninteger or out-of-range batch limits",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Expired lease selection joins active tasks and orders the bounded batch deterministically",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "One failed delivery is isolated and the rest of the bounded batch continues",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Lease expiry notification goes to the agent channel only after the fencing transaction commits",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Room synchronization rejects out-of-range intervals, batches, TTLs, and connection batches",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Room presence synchronization excludes private agent channels",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Expired presence deletion keeps the lease-expiry predicate in the DELETE",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Replay reads join the room and require hub transport inside the database query",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "A socket replay cursor advances only after a checked send succeeds",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Presence renewal is conditional on the same connection, hub, room, user, and live lease",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Message history uses the generic permission denial for an unresolved room",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "History checks viewer permission before inactive-room and transport branches",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "XMTP rooms return an empty stable history shape rather than hub plaintext",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Legacy after timestamps must be timezone-aware and safely convertible to UTC",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Page, limit, and after_seq must be canonical single integer query values",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Cursor history joins the room and requires hub transport inside the read",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Message persistence rejects XMTP rooms before any plaintext content validation or storage",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Client message idempotency keys use the closed ASCII alphabet and length bound",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "PostgreSQL idempotency takes the room lock before reading for a prior client key",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "The service history query requires hub room transport inside the database read",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Task reconciliation scans are serialized by the scan lock",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Cursors, bounds, and sent entries are pruned to sockets currently in the live registry",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Agent scan scope includes live control states and completed rows only for the same lease owner",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Reconciliation skips rows whose delivery target differs from the canonical task room",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Only batch-validated tasks can emit source content in reconciliation frames",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Offer repair rereads state and attempt and skips rows with a live lease before offering",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Raw websocket bytes pass depth, forbidden escape, and nonfinite JSON checks before parsing",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "A string that cannot be encoded for byte measurement is rejected as an invalid frame",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Oversize frames keep a distinct frame_too_large rejection after boundary checks",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Only nonempty string frame types enter dispatch",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Every inbound control and message frame rechecks live claims and actor state before dispatch",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Batch outbound authorization requires the authenticated transport and exact claim/user binding",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Batch outbound authorization rereads room, users, and permissions and requires the authenticated transport",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Agent control frames require protocol version one, a live agent token, and the exact private channel",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Agent replies require the target room, source room, and source sender permission to match the task",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Human chat messages cannot name a target room different from the connected room",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "EIP-191 signature length and hex format are enforced before recovery",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Nonce issuance validates the action and canonical resource before normalizing the address or writing",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "The live nonce cap is evaluated inside the PostgreSQL advisory transaction lock",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "The signed message is rebuilt only from the stored nonce row after action, resource, and address binding",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "JSON depth scanning tracks string state before counting object or array delimiters",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Raw NUL bytes are forbidden before JSON parsing so alternate UTF encodings cannot bypass checks",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "A UTF-16 high surrogate is valid only with an immediately adjacent low surrogate escape",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Nonfinite number detection strips string contents before scanning JSON constants and numeric overflow",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Visible ink excludes whitespace, visually blank glyphs, and invisible Unicode modifiers",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Visible-name normalization preserves meaningful joiners while replacing invisible or blank characters",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Metadata rejects forbidden control, format, surrogate, and separator categories",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Message bodies reject visually blank glyphs in addition to forbidden Unicode categories",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Room and permission state load in one fresh boundary query keyed to the user",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Missing, unknown, inactive, or insufficient room roles fail closed through PermissionDenied",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Outbound JSON rejects nonfinite numbers and uses exact compact UTF-8 encoding without replacement",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Authorization compares the live registration before and after the asynchronous check",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Checked send encodes once, then verifies the same live registration and authorization immediately before send",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Only legacy sockets without send_text use send_json; real sockets receive the preencoded exact text",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Broadcast authorization and delivery compare every recipient with its live registry snapshot",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "Broadcast treats a socket missing from the live room registry as a permission failure",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "invariant": "The encoded fanout cache evicts oldest entries at its fixed bound",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Reporter target maps share the fixed 1024-entry cap",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Configured reporter delays clamp to the signed 32-bit timer maximum",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Missing, nonfinite, or too-small reporter delays fall back instead of becoming timer values",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Cloud seat polling rejects malformed seat identifiers and token text before any request",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Only explicit revocation responses confirm that local credentials may be removed",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Ambiguous 403 and 404 responses still stop the seat but do not confirm removal",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Malformed seat timestamps confirm removal only for the exact removed seat row and otherwise become unknown",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Cloud seat polling uses a safe positive 32-bit interval and an unreferenced timer",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Seat record validation rejects magic object keys before accepting parsed JSON",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Seat records reject hidden Unicode in agent, room, and group identifiers",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Seat records are read through the bounded private no-follow file helper",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "The seat directory device and inode are rechecked after reading the record",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Work-state and workstream reporting failures are contained away from seat process management",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Every helper request first requires a loopback Host header",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Owner writes require the owner header and an exactly same-origin loopback Origin when present",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "JSON request bodies must decode to objects rather than arrays or scalar literals",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Parsed JSON bodies are recursively scanned and nonfinite numbers are rejected",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Decoded URI identifiers reject hidden Unicode before reaching route handlers",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Ambiguous duplicate security headers fail closed before route dispatch",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Bodies on safe methods and transfer-encoding framing are rejected before classification",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "The helper server keeps fixed connection, header, and request timeout bounds",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Seat creation rejects hidden control characters in agent keys before trimming or lookup",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Seat creation rejects hidden control characters in local room ids and tickets",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "The Hub seat grant is obtained before constructing and saving the local seat record",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Stale same-agent same-room copies are stopped before their records are removed",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Seat deletion keeps the local record unless Hub deletion succeeds or is already absent",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "The offline threshold is exactly three 30-second heartbeat intervals",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Pending decision counts are normalized to a nonnegative safe integer before deriving state",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Offline is evaluated before pending, paused, working, and idle states and carries no badge",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Helper restart never auto-resumes a seat with a durable paused marker",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Seat removal forgets reporter lanes and progress state before deleting the sandbox",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Heartbeat pause and removal arrays must contain only closed-shape seat identifiers",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Heartbeat removal wins over pause for the same seat before lifecycle work begins",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "All work-state reporter timer settings pass through the shared delay clamp",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Work-state reporter entries are not created beyond the shared target cap",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Work-state uploads serialize only state, sequence, and epoch while credentials stay in headers",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "A newer pending state replaces the old one, resolves its caller, and aborts a changed in-flight report",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Retry is scheduled only while the failed sequence is current and no newer pending report exists",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "All workstream heartbeat timer settings pass through the shared delay clamp",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Workstream reporter entries are not created beyond the shared target cap",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Heartbeat payloads are fingerprinted so duplicate phases dedupe and changed in-flight events abort",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Unsupported rooms enter a bounded cooldown and clear refresh instead of hot retrying",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Successful heartbeat upload clears unsupported state and retry count before scheduling refresh",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Host headers reject whitespace, controls, credentials, paths, queries, and fragments before loopback checks",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Loopback recognition is limited to localhost forms, ::1, and validated IPv4 127/8",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "An Origin must be an exactly canonical http or https origin serialization",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Non-GET local writes require the owner header and exact same-origin host comparison when Origin exists",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Loop guard limits parse only decimal safe integers from zero through 1000",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Consecutive-turn counting increments only for agent senders and resets for humans",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "The loop pause notice is emitted only when the chain first crosses the configured positive limit",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Loaded loop state is bounded and rejects hidden names, negative integers, and inactive status",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Invisible Unicode control input returns the original state before ingest or persistence",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "The ingested state is saved before loop handling or reply generation",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Loop-guard notices emit blocked state and send the fixed notice without engine rewriting",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Normal replies are trust-framed, filtered outbound, and mapped to distinct sent, blocked, or idle states",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Outbox retry time uses a finite monotonic high-water clock",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Failure increments the failure count and schedules the shared bounded stream restart delay",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Success clears both the failure count and retry timestamp",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Pointer reactions accept only the three closed glyph values at validation time",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Pointer construction validates sequence range, recipient shape, and request id before encoding",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Per-sender sequence handling distinguishes exact replay, conflicting reuse, and stale events",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Reaction storage is bounded by tracked messages and entries and evicts the oldest message",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Admission starts with seat availability and exact conversation type using metadata only",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Bound-group admission rejects missing, hidden, mismatched, and inactive conversation bindings in order",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "DM handoff authorization uses only the separate DM sender allowlist",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Group and standalone admission still require the sender-policy decision before processing",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Ingress skip logs use fixed metadata fields and omit body, sender, and conversation identifiers",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Structured errors use a closed code enumeration with a fixed safe message for every code",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Only safe integer exit codes survive structured error construction and messages come from the fixed table",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Room events build a metadata admission probe and authorize before reading message content",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "After admission, invisible text is dropped and live dispatch is deduplicated and abort-aware",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "invariant": "Room event backlog validates its bound, drops overflow, and still serializes accepted events",
+      "status": "proved",
+      "states_explored": 144,
+      "transitions_explored": 72,
       "max_depth": 1,
       "expected": "proved"
     }

@@ -304,6 +304,8 @@ import model106_backend166b_auth_nonce_invite_queue_bounds as m106_backend  # no
 import model106_member167d_workstate_trust_inbox_bounds as m106_member  # noqa: E402
 import model107_backend167b_activity_routines_bindings_bounds as m107_backend  # noqa: E402
 import model107_member168d_runtime_history_policy_securefile_bounds as m107_member  # noqa: E402
+import model108_backend168b_chat_delivery_ws_bounds as m108_backend  # noqa: E402
+import model108_member169d_helper_routes_ingress_bounds as m108_member  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -613,6 +615,8 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m106_member.run_checks(mutate=mutate))
     checks.extend(m107_backend.run_checks(mutate=mutate))
     checks.extend(m107_member.run_checks(mutate=mutate))
+    checks.extend(m108_backend.run_checks(mutate=mutate))
+    checks.extend(m108_member.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:

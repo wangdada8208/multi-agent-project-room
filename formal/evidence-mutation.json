@@ -53194,6 +53194,1014 @@
       "path": "workers/xmtp-member/src/modelComplete.ts",
       "meaning": "Model completion verifies response text type before truncating its bytes",
       "found": true
+    },
+    {
+      "id": "m108.backend.validate-agent-unique-identity",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "Delivery validation accepts only one canonical agent identity for the target slug",
+      "found": true
+    },
+    {
+      "id": "m108.backend.validate-owner-binding-permission",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "An agent owner binding requires an active human owner or member in the task room",
+      "found": true
+    },
+    {
+      "id": "m108.backend.validate-source-human-room",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "The source message must belong to the task room and come from a human sender",
+      "found": true
+    },
+    {
+      "id": "m108.backend.validate-active-hub-permission",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "Delivery requires source-owner permission in an active hub room",
+      "found": true
+    },
+    {
+      "id": "m108.backend.batch-single-room-lock-query",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "Room validation uses one ordered locked room query on PostgreSQL",
+      "found": true
+    },
+    {
+      "id": "m108.backend.batch-denied-task-omitted",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "Batch validation omits denied tasks instead of failing open",
+      "found": true
+    },
+    {
+      "id": "m108.backend.validate-task-denies-missing-batch-row",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "Single-task validation fails when batch validation omitted the task",
+      "found": true
+    },
+    {
+      "id": "m108.backend.create-binds-canonical-task-room",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "Created deliveries bind target_room to the canonical task room",
+      "found": true
+    },
+    {
+      "id": "m108.backend.offer-rejects-mismatched-task-room",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "Offering stops before status or CAS work when delivery and task rooms differ",
+      "found": true
+    },
+    {
+      "id": "m108.backend.offer-cas-pending-attempt",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "Offer dispatch is a conditional write pinned to the pending delivery and attempt",
+      "found": true
+    },
+    {
+      "id": "m108.backend.offer-signals-room-in-transaction",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "A successful offer signals its room inside the database transaction before returning the frame",
+      "found": true
+    },
+    {
+      "id": "m108.backend.authorize-exact-delivery-attempt-room",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "Delivery authorization requires exact task, target room, and integer attempt equality",
+      "found": true
+    },
+    {
+      "id": "m108.backend.authorize-rereads-task-room",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "Authorization rereads the task and rejects a delivery whose target room differs",
+      "found": true
+    },
+    {
+      "id": "m108.backend.finish-cas-owner-lease-attempt",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "Finishing a delivery is a CAS pinned to owner, live lease, and attempt",
+      "found": true
+    },
+    {
+      "id": "m108.backend.sweeper-positive-timings",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_sweeper.py",
+      "meaning": "The delivery sweeper requires positive interval and pass timeout values",
+      "found": true
+    },
+    {
+      "id": "m108.backend.sweeper-batch-limit-exact-int",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_sweeper.py",
+      "meaning": "Each sweep rejects noninteger or out-of-range batch limits",
+      "found": true
+    },
+    {
+      "id": "m108.backend.sweeper-expired-lease-joined-active-task",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_sweeper.py",
+      "meaning": "Expired lease selection joins active tasks and orders the bounded batch deterministically",
+      "found": true
+    },
+    {
+      "id": "m108.backend.sweeper-item-error-isolated",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_sweeper.py",
+      "meaning": "One failed delivery is isolated and the rest of the bounded batch continues",
+      "found": true
+    },
+    {
+      "id": "m108.backend.sweeper-broadcast-after-commit-agent-channel",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/delivery_sweeper.py",
+      "meaning": "Lease expiry notification goes to the agent channel only after the fencing transaction commits",
+      "found": true
+    },
+    {
+      "id": "m108.backend.sync-constructor-bounds",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "Room synchronization rejects out-of-range intervals, batches, TTLs, and connection batches",
+      "found": true
+    },
+    {
+      "id": "m108.backend.sync-excludes-agent-channels",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "Room presence synchronization excludes private agent channels",
+      "found": true
+    },
+    {
+      "id": "m108.backend.sync-expired-presence-delete-keeps-expiry-predicate",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "Expired presence deletion keeps the lease-expiry predicate in the DELETE",
+      "found": true
+    },
+    {
+      "id": "m108.backend.sync-replay-read-requires-hub-transport",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "Replay reads join the room and require hub transport inside the database query",
+      "found": true
+    },
+    {
+      "id": "m108.backend.sync-cursor-advances-after-checked-send",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "A socket replay cursor advances only after a checked send succeeds",
+      "found": true
+    },
+    {
+      "id": "m108.backend.sync-presence-renewal-pins-connection-room-user",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "Presence renewal is conditional on the same connection, hub, room, user, and live lease",
+      "found": true
+    },
+    {
+      "id": "m108.backend.route-missing-room-generic-denial",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/routes.py",
+      "meaning": "Message history uses the generic permission denial for an unresolved room",
+      "found": true
+    },
+    {
+      "id": "m108.backend.route-viewer-before-inactive-transport",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/routes.py",
+      "meaning": "History checks viewer permission before inactive-room and transport branches",
+      "found": true
+    },
+    {
+      "id": "m108.backend.route-xmtp-empty-cursor-shape",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/routes.py",
+      "meaning": "XMTP rooms return an empty stable history shape rather than hub plaintext",
+      "found": true
+    },
+    {
+      "id": "m108.backend.route-after-aware-utc-overflow-400",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/routes.py",
+      "meaning": "Legacy after timestamps must be timezone-aware and safely convertible to UTC",
+      "found": true
+    },
+    {
+      "id": "m108.backend.route-canonical-integer-query",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/routes.py",
+      "meaning": "Page, limit, and after_seq must be canonical single integer query values",
+      "found": true
+    },
+    {
+      "id": "m108.backend.route-cursor-read-joined-hub-transport",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/routes.py",
+      "meaning": "Cursor history joins the room and requires hub transport inside the read",
+      "found": true
+    },
+    {
+      "id": "m108.backend.service-save-rejects-xmtp-before-content",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "Message persistence rejects XMTP rooms before any plaintext content validation or storage",
+      "found": true
+    },
+    {
+      "id": "m108.backend.service-idempotency-key-closed-alphabet",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "Client message idempotency keys use the closed ASCII alphabet and length bound",
+      "found": true
+    },
+    {
+      "id": "m108.backend.service-postgres-lock-before-replay-read",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "PostgreSQL idempotency takes the room lock before reading for a prior client key",
+      "found": true
+    },
+    {
+      "id": "m108.backend.service-history-read-requires-hub-room",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "The service history query requires hub room transport inside the database read",
+      "found": true
+    },
+    {
+      "id": "m108.backend.reconcile-scan-lock-serializes",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "Task reconciliation scans are serialized by the scan lock",
+      "found": true
+    },
+    {
+      "id": "m108.backend.reconcile-live-registry-prunes-state",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "Cursors, bounds, and sent entries are pruned to sockets currently in the live registry",
+      "found": true
+    },
+    {
+      "id": "m108.backend.reconcile-agent-scope-includes-owned-completion",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "Agent scan scope includes live control states and completed rows only for the same lease owner",
+      "found": true
+    },
+    {
+      "id": "m108.backend.reconcile-skips-mismatched-task-room",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "Reconciliation skips rows whose delivery target differs from the canonical task room",
+      "found": true
+    },
+    {
+      "id": "m108.backend.reconcile-validation-before-body-frame",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "Only batch-validated tasks can emit source content in reconciliation frames",
+      "found": true
+    },
+    {
+      "id": "m108.backend.reconcile-repair-rechecks-lease-before-offer",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "Offer repair rereads state and attempt and skips rows with a live lease before offering",
+      "found": true
+    },
+    {
+      "id": "m108.backend.ws-raw-json-depth-forbidden-nonfinite-before-parse",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "Raw websocket bytes pass depth, forbidden escape, and nonfinite JSON checks before parsing",
+      "found": true
+    },
+    {
+      "id": "m108.backend.ws-unicode-encode-error-invalid-frame",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "A string that cannot be encoded for byte measurement is rejected as an invalid frame",
+      "found": true
+    },
+    {
+      "id": "m108.backend.ws-oversize-distinct-after-boundary-checks",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "Oversize frames keep a distinct frame_too_large rejection after boundary checks",
+      "found": true
+    },
+    {
+      "id": "m108.backend.ws-frame-type-nonempty-string",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "Only nonempty string frame types enter dispatch",
+      "found": true
+    },
+    {
+      "id": "m108.backend.ws-live-claims-revocation-before-dispatch",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "Every inbound control and message frame rechecks live claims and actor state before dispatch",
+      "found": true
+    },
+    {
+      "id": "m108.backend.ws-batch-transport-and-claim-binding",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "Batch outbound authorization requires the authenticated transport and exact claim/user binding",
+      "found": true
+    },
+    {
+      "id": "m108.backend.ws-batch-fresh-room-transport-permission",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "Batch outbound authorization rereads room, users, and permissions and requires the authenticated transport",
+      "found": true
+    },
+    {
+      "id": "m108.backend.ws-agent-control-exact-channel-protocol",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "Agent control frames require protocol version one, a live agent token, and the exact private channel",
+      "found": true
+    },
+    {
+      "id": "m108.backend.ws-agent-reply-requires-canonical-task-room-source",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "Agent replies require the target room, source room, and source sender permission to match the task",
+      "found": true
+    },
+    {
+      "id": "m108.backend.ws-human-cross-room-target-denied",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "Human chat messages cannot name a target room different from the connected room",
+      "found": true
+    },
+    {
+      "id": "m108.backend.eip191-signature-format-before-recovery",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "EIP-191 signature length and hex format are enforced before recovery",
+      "found": true
+    },
+    {
+      "id": "m108.backend.eip191-issue-action-resource-before-nonce",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "Nonce issuance validates the action and canonical resource before normalizing the address or writing",
+      "found": true
+    },
+    {
+      "id": "m108.backend.eip191-live-cap-inside-advisory-lock",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "The live nonce cap is evaluated inside the PostgreSQL advisory transaction lock",
+      "found": true
+    },
+    {
+      "id": "m108.backend.eip191-proof-bound-to-stored-row",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "The signed message is rebuilt only from the stored nonce row after action, resource, and address binding",
+      "found": true
+    },
+    {
+      "id": "m108.backend.json-depth-lexical-string-aware",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "JSON depth scanning tracks string state before counting object or array delimiters",
+      "found": true
+    },
+    {
+      "id": "m108.backend.json-raw-nul-alternate-encoding",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "Raw NUL bytes are forbidden before JSON parsing so alternate UTF encodings cannot bypass checks",
+      "found": true
+    },
+    {
+      "id": "m108.backend.json-surrogate-pair-must-be-adjacent",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "A UTF-16 high surrogate is valid only with an immediately adjacent low surrogate escape",
+      "found": true
+    },
+    {
+      "id": "m108.backend.json-nonfinite-outside-strings",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "Nonfinite number detection strips string contents before scanning JSON constants and numeric overflow",
+      "found": true
+    },
+    {
+      "id": "m108.backend.text-visible-ink-excludes-blank-invisible",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "Visible ink excludes whitespace, visually blank glyphs, and invisible Unicode modifiers",
+      "found": true
+    },
+    {
+      "id": "m108.backend.text-normalize-preserves-meaningful-joiners",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "Visible-name normalization preserves meaningful joiners while replacing invisible or blank characters",
+      "found": true
+    },
+    {
+      "id": "m108.backend.text-metadata-forbidden-categories",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "Metadata rejects forbidden control, format, surrogate, and separator categories",
+      "found": true
+    },
+    {
+      "id": "m108.backend.text-message-rejects-visually-blank",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "Message bodies reject visually blank glyphs in addition to forbidden Unicode categories",
+      "found": true
+    },
+    {
+      "id": "m108.backend.permission-single-boundary-query-fresh",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "Room and permission state load in one fresh boundary query keyed to the user",
+      "found": true
+    },
+    {
+      "id": "m108.backend.permission-failclosed-hierarchy",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "Missing, unknown, inactive, or insufficient room roles fail closed through PermissionDenied",
+      "found": true
+    },
+    {
+      "id": "m108.backend.cm-encode-rejects-nonfinite-no-substitute",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "Outbound JSON rejects nonfinite numbers and uses exact compact UTF-8 encoding without replacement",
+      "found": true
+    },
+    {
+      "id": "m108.backend.cm-auth-wrapper-requires-same-registration",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "Authorization compares the live registration before and after the asynchronous check",
+      "found": true
+    },
+    {
+      "id": "m108.backend.cm-send-encode-before-live-authorization",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "Checked send encodes once, then verifies the same live registration and authorization immediately before send",
+      "found": true
+    },
+    {
+      "id": "m108.backend.cm-send-fallback-json-only-without-send-text",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "Only legacy sockets without send_text use send_json; real sockets receive the preencoded exact text",
+      "found": true
+    },
+    {
+      "id": "m108.backend.cm-broadcast-uses-live-registry-snapshot",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "Broadcast authorization and delivery compare every recipient with its live registry snapshot",
+      "found": true
+    },
+    {
+      "id": "m108.backend.cm-broadcast-gone-socket-permission-error",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "Broadcast treats a socket missing from the live room registry as a permission failure",
+      "found": true
+    },
+    {
+      "id": "m108.backend.cm-encoded-fanout-cache-bounded",
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "The encoded fanout cache evicts oldest entries at its fixed bound",
+      "found": true
+    },
+    {
+      "id": "m108.member.reporter-target-cap",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/reporterLimits.ts",
+      "meaning": "Reporter target maps share the fixed 1024-entry cap",
+      "found": true
+    },
+    {
+      "id": "m108.member.reporter-timer-delay-clamped",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/reporterLimits.ts",
+      "meaning": "Configured reporter delays clamp to the signed 32-bit timer maximum",
+      "found": true
+    },
+    {
+      "id": "m108.member.reporter-invalid-delay-fallback",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/reporterLimits.ts",
+      "meaning": "Missing, nonfinite, or too-small reporter delays fall back instead of becoming timer values",
+      "found": true
+    },
+    {
+      "id": "m108.member.cloud-seat-input-closed-shape",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "Cloud seat polling rejects malformed seat identifiers and token text before any request",
+      "found": true
+    },
+    {
+      "id": "m108.member.cloud-seat-explicit-revocation-confirmed",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "Only explicit revocation responses confirm that local credentials may be removed",
+      "found": true
+    },
+    {
+      "id": "m108.member.cloud-seat-ambiguous-403-404-fail-closed",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "Ambiguous 403 and 404 responses still stop the seat but do not confirm removal",
+      "found": true
+    },
+    {
+      "id": "m108.member.cloud-seat-malformed-timestamp-removed-or-unknown",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "Malformed seat timestamps confirm removal only for the exact removed seat row and otherwise become unknown",
+      "found": true
+    },
+    {
+      "id": "m108.member.cloud-seat-poller-interval-bounded-unref",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "Cloud seat polling uses a safe positive 32-bit interval and an unreferenced timer",
+      "found": true
+    },
+    {
+      "id": "m108.member.seat-record-magic-keys-rejected",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "Seat record validation rejects magic object keys before accepting parsed JSON",
+      "found": true
+    },
+    {
+      "id": "m108.member.seat-record-hidden-identifiers-rejected",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "Seat records reject hidden Unicode in agent, room, and group identifiers",
+      "found": true
+    },
+    {
+      "id": "m108.member.seat-record-read-bounded-private-nofollow",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "Seat records are read through the bounded private no-follow file helper",
+      "found": true
+    },
+    {
+      "id": "m108.member.seat-directory-identity-rechecked",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "The seat directory device and inode are rechecked after reading the record",
+      "found": true
+    },
+    {
+      "id": "m108.member.seat-reporting-never-breaks-supervisor",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "Work-state and workstream reporting failures are contained away from seat process management",
+      "found": true
+    },
+    {
+      "id": "m108.member.server-host-must-be-loopback",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "Every helper request first requires a loopback Host header",
+      "found": true
+    },
+    {
+      "id": "m108.member.server-owner-write-exact-origin-owner-header",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "Owner writes require the owner header and an exactly same-origin loopback Origin when present",
+      "found": true
+    },
+    {
+      "id": "m108.member.server-json-body-object-only",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "JSON request bodies must decode to objects rather than arrays or scalar literals",
+      "found": true
+    },
+    {
+      "id": "m108.member.server-json-body-recursive-finite-number",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "Parsed JSON bodies are recursively scanned and nonfinite numbers are rejected",
+      "found": true
+    },
+    {
+      "id": "m108.member.server-uri-identifier-hidden-rejected",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "Decoded URI identifiers reject hidden Unicode before reaching route handlers",
+      "found": true
+    },
+    {
+      "id": "m108.member.server-duplicate-security-headers-forbidden",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "Ambiguous duplicate security headers fail closed before route dispatch",
+      "found": true
+    },
+    {
+      "id": "m108.member.server-body-framing-rejected",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "Bodies on safe methods and transfer-encoding framing are rejected before classification",
+      "found": true
+    },
+    {
+      "id": "m108.member.server-connection-timeouts-bounded",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "The helper server keeps fixed connection, header, and request timeout bounds",
+      "found": true
+    },
+    {
+      "id": "m108.member.seat-route-agent-key-control-rejected",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "Seat creation rejects hidden control characters in agent keys before trimming or lookup",
+      "found": true
+    },
+    {
+      "id": "m108.member.seat-route-room-ticket-control-rejected",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "Seat creation rejects hidden control characters in local room ids and tickets",
+      "found": true
+    },
+    {
+      "id": "m108.member.seat-route-hub-grant-before-local-write",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "The Hub seat grant is obtained before constructing and saving the local seat record",
+      "found": true
+    },
+    {
+      "id": "m108.member.seat-route-stale-copy-stopped-before-remove",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "Stale same-agent same-room copies are stopped before their records are removed",
+      "found": true
+    },
+    {
+      "id": "m108.member.seat-route-delete-fails-closed-on-hub-error",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/serverSeatRoutes.ts",
+      "meaning": "Seat deletion keeps the local record unless Hub deletion succeeds or is already absent",
+      "found": true
+    },
+    {
+      "id": "m108.member.tray-offline-threshold-three-heartbeats",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/trayState.ts",
+      "meaning": "The offline threshold is exactly three 30-second heartbeat intervals",
+      "found": true
+    },
+    {
+      "id": "m108.member.tray-pending-count-normalized",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/trayState.ts",
+      "meaning": "Pending decision counts are normalized to a nonnegative safe integer before deriving state",
+      "found": true
+    },
+    {
+      "id": "m108.member.tray-offline-overrides-all-other-states",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/trayState.ts",
+      "meaning": "Offline is evaluated before pending, paused, working, and idle states and carries no badge",
+      "found": true
+    },
+    {
+      "id": "m108.member.up-restore-keeps-paused-seat-stopped",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "Helper restart never auto-resumes a seat with a durable paused marker",
+      "found": true
+    },
+    {
+      "id": "m108.member.up-remove-forgets-reporters-and-clears-state",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "Seat removal forgets reporter lanes and progress state before deleting the sandbox",
+      "found": true
+    },
+    {
+      "id": "m108.member.up-heartbeat-validates-seat-id-arrays",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "Heartbeat pause and removal arrays must contain only closed-shape seat identifiers",
+      "found": true
+    },
+    {
+      "id": "m108.member.up-removal-overrides-pause",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "Heartbeat removal wins over pause for the same seat before lifecycle work begins",
+      "found": true
+    },
+    {
+      "id": "m108.member.workstate-delays-clamped",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "All work-state reporter timer settings pass through the shared delay clamp",
+      "found": true
+    },
+    {
+      "id": "m108.member.workstate-target-map-capped",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "Work-state reporter entries are not created beyond the shared target cap",
+      "found": true
+    },
+    {
+      "id": "m108.member.workstate-request-body-closed-shape",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "Work-state uploads serialize only state, sequence, and epoch while credentials stay in headers",
+      "found": true
+    },
+    {
+      "id": "m108.member.workstate-latest-wins-aborts-stale",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "A newer pending state replaces the old one, resolves its caller, and aborts a changed in-flight report",
+      "found": true
+    },
+    {
+      "id": "m108.member.workstate-retry-only-current-sequence",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "Retry is scheduled only while the failed sequence is current and no newer pending report exists",
+      "found": true
+    },
+    {
+      "id": "m108.member.workstream-delays-clamped",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts",
+      "meaning": "All workstream heartbeat timer settings pass through the shared delay clamp",
+      "found": true
+    },
+    {
+      "id": "m108.member.workstream-target-map-capped",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts",
+      "meaning": "Workstream reporter entries are not created beyond the shared target cap",
+      "found": true
+    },
+    {
+      "id": "m108.member.workstream-fingerprint-latest-wins",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts",
+      "meaning": "Heartbeat payloads are fingerprinted so duplicate phases dedupe and changed in-flight events abort",
+      "found": true
+    },
+    {
+      "id": "m108.member.workstream-unsupported-cooldown-bounded",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts",
+      "meaning": "Unsupported rooms enter a bounded cooldown and clear refresh instead of hot retrying",
+      "found": true
+    },
+    {
+      "id": "m108.member.workstream-success-clears-cooldown-and-retries",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts",
+      "meaning": "Successful heartbeat upload clears unsupported state and retry count before scheduling refresh",
+      "found": true
+    },
+    {
+      "id": "m108.member.localguard-host-header-canonical",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/localGuard.ts",
+      "meaning": "Host headers reject whitespace, controls, credentials, paths, queries, and fragments before loopback checks",
+      "found": true
+    },
+    {
+      "id": "m108.member.localguard-loopback-closed-set",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/localGuard.ts",
+      "meaning": "Loopback recognition is limited to localhost forms, ::1, and validated IPv4 127/8",
+      "found": true
+    },
+    {
+      "id": "m108.member.localguard-origin-canonical-exact",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/localGuard.ts",
+      "meaning": "An Origin must be an exactly canonical http or https origin serialization",
+      "found": true
+    },
+    {
+      "id": "m108.member.localguard-write-exact-same-origin",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/localGuard.ts",
+      "meaning": "Non-GET local writes require the owner header and exact same-origin host comparison when Origin exists",
+      "found": true
+    },
+    {
+      "id": "m108.member.loop-limit-decimal-safe-bounded",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/localLoop.ts",
+      "meaning": "Loop guard limits parse only decimal safe integers from zero through 1000",
+      "found": true
+    },
+    {
+      "id": "m108.member.loop-chain-agent-increments-human-resets",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/localLoop.ts",
+      "meaning": "Consecutive-turn counting increments only for agent senders and resets for humans",
+      "found": true
+    },
+    {
+      "id": "m108.member.loop-notice-only-on-crossing",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/localLoop.ts",
+      "meaning": "The loop pause notice is emitted only when the chain first crosses the configured positive limit",
+      "found": true
+    },
+    {
+      "id": "m108.member.loop-load-bounded-hidden-safe-active",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/localLoop.ts",
+      "meaning": "Loaded loop state is bounded and rejects hidden names, negative integers, and inactive status",
+      "found": true
+    },
+    {
+      "id": "m108.member.inbound-invisible-returns-original-before-ingest",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/onInboundText.ts",
+      "meaning": "Invisible Unicode control input returns the original state before ingest or persistence",
+      "found": true
+    },
+    {
+      "id": "m108.member.inbound-state-saved-before-reply",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/onInboundText.ts",
+      "meaning": "The ingested state is saved before loop handling or reply generation",
+      "found": true
+    },
+    {
+      "id": "m108.member.inbound-loop-guard-not-engine-rewritten",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/onInboundText.ts",
+      "meaning": "Loop-guard notices emit blocked state and send the fixed notice without engine rewriting",
+      "found": true
+    },
+    {
+      "id": "m108.member.inbound-trust-filter-workstates",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/onInboundText.ts",
+      "meaning": "Normal replies are trust-framed, filtered outbound, and mapped to distinct sent, blocked, or idle states",
+      "found": true
+    },
+    {
+      "id": "m108.member.outbox-time-monotonic-high-water",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/outboxRetry.ts",
+      "meaning": "Outbox retry time uses a finite monotonic high-water clock",
+      "found": true
+    },
+    {
+      "id": "m108.member.outbox-failure-bounded-stream-delay",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/outboxRetry.ts",
+      "meaning": "Failure increments the failure count and schedules the shared bounded stream restart delay",
+      "found": true
+    },
+    {
+      "id": "m108.member.outbox-success-resets-retry-state",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/outboxRetry.ts",
+      "meaning": "Success clears both the failure count and retry timestamp",
+      "found": true
+    },
+    {
+      "id": "m108.member.pointer-glyph-closed-set",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "Pointer reactions accept only the three closed glyph values at validation time",
+      "found": true
+    },
+    {
+      "id": "m108.member.pointer-construction-validates-wire-shape",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "Pointer construction validates sequence range, recipient shape, and request id before encoding",
+      "found": true
+    },
+    {
+      "id": "m108.member.pointer-seq-duplicate-conflict-stale",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "Per-sender sequence handling distinguishes exact replay, conflicting reuse, and stale events",
+      "found": true
+    },
+    {
+      "id": "m108.member.pointer-reaction-storage-bounded-evict",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "Reaction storage is bounded by tracked messages and entries and evicts the oldest message",
+      "found": true
+    },
+    {
+      "id": "m108.member.ingress-metadata-ordered-seat-type",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "Admission starts with seat availability and exact conversation type using metadata only",
+      "found": true
+    },
+    {
+      "id": "m108.member.ingress-bound-group-hidden-mismatch-inactive",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "Bound-group admission rejects missing, hidden, mismatched, and inactive conversation bindings in order",
+      "found": true
+    },
+    {
+      "id": "m108.member.ingress-dm-uses-separate-allowlist",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "DM handoff authorization uses only the separate DM sender allowlist",
+      "found": true
+    },
+    {
+      "id": "m108.member.ingress-group-policy-after-admission",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "Group and standalone admission still require the sender-policy decision before processing",
+      "found": true
+    },
+    {
+      "id": "m108.member.ingress-skip-log-fixed-metadata-only",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "Ingress skip logs use fixed metadata fields and omit body, sender, and conversation identifiers",
+      "found": true
+    },
+    {
+      "id": "m108.member.structured-error-codes-closed",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/structuredError.ts",
+      "meaning": "Structured errors use a closed code enumeration with a fixed safe message for every code",
+      "found": true
+    },
+    {
+      "id": "m108.member.structured-error-exit-safe-integer-fixed-message",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/structuredError.ts",
+      "meaning": "Only safe integer exit codes survive structured error construction and messages come from the fixed table",
+      "found": true
+    },
+    {
+      "id": "m108.member.room-events-admission-before-content",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "Room events build a metadata admission probe and authorize before reading message content",
+      "found": true
+    },
+    {
+      "id": "m108.member.room-events-invisible-dedup-abort-aware",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "After admission, invisible text is dropped and live dispatch is deduplicated and abort-aware",
+      "found": true
+    },
+    {
+      "id": "m108.member.room-events-backlog-bounded-serial-drop",
+      "model": "wave171a-member169d-helper-routes-ingress-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "Room event backlog validates its bound, drops overflow, and still serializes accepted events",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -168439,6 +169447,1878 @@
       "transitions_explored": 91,
       "max_depth": 1,
       "shortest_counterexample": "1. commit the modeled production boundary transition  →  completion-text-boundary: Nontext content is treated as model output\nviolation-state: completion-text-boundary: Nontext content is treated as model output",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/validate-agent-unique-identity-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Delivery validation accepts only one canonical agent identity for the target slug",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  validate-agent-unique-identity: An ambiguous or foreign agent identity can receive the task\nviolation-state: validate-agent-unique-identity: An ambiguous or foreign agent identity can receive the task",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/validate-owner-binding-permission-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: An agent owner binding requires an active human owner or member in the task room",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  validate-owner-binding-permission: A stale or foreign owner binding authorizes delivery\nviolation-state: validate-owner-binding-permission: A stale or foreign owner binding authorizes delivery",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/validate-source-human-room-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The source message must belong to the task room and come from a human sender",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  validate-source-human-room: A foreign-room or nonhuman source message authorizes delivery\nviolation-state: validate-source-human-room: A foreign-room or nonhuman source message authorizes delivery",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/validate-active-hub-permission-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Delivery requires source-owner permission in an active hub room",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  validate-active-hub-permission: A revoked permission or encrypted/inactive room still receives plaintext delivery\nviolation-state: validate-active-hub-permission: A revoked permission or encrypted/inactive room still receives plaintext delivery",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/batch-single-room-lock-query-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Room validation uses one ordered locked room query on PostgreSQL",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  batch-single-room-lock-query: A second unlocked room read or unordered lock can validate stale delivery rooms\nviolation-state: batch-single-room-lock-query: A second unlocked room read or unordered lock can validate stale delivery rooms",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/batch-denied-task-omitted-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Batch validation omits denied tasks instead of failing open",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  batch-denied-task-omitted: A denied task remains in the validated delivery map\nviolation-state: batch-denied-task-omitted: A denied task remains in the validated delivery map",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/validate-task-denies-missing-batch-row-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Single-task validation fails when batch validation omitted the task",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  validate-task-denies-missing-batch-row: A task missing from the validated map is treated as authorized\nviolation-state: validate-task-denies-missing-batch-row: A task missing from the validated map is treated as authorized",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/create-binds-canonical-task-room-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Created deliveries bind target_room to the canonical task room",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  create-binds-canonical-task-room: A caller-controlled room becomes the delivery target\nviolation-state: create-binds-canonical-task-room: A caller-controlled room becomes the delivery target",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/offer-rejects-mismatched-task-room-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Offering stops before status or CAS work when delivery and task rooms differ",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  offer-rejects-mismatched-task-room: A mismatched delivery room can dispatch the task body\nviolation-state: offer-rejects-mismatched-task-room: A mismatched delivery room can dispatch the task body",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/offer-cas-pending-attempt-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Offer dispatch is a conditional write pinned to the pending delivery and attempt",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  offer-cas-pending-attempt: A stale offer can overwrite a newer delivery attempt\nviolation-state: offer-cas-pending-attempt: A stale offer can overwrite a newer delivery attempt",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/offer-signals-room-in-transaction-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A successful offer signals its room inside the database transaction before returning the frame",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  offer-signals-room-in-transaction: Room listeners can miss the committed task offer\nviolation-state: offer-signals-room-in-transaction: Room listeners can miss the committed task offer",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/authorize-exact-delivery-attempt-room-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Delivery authorization requires exact task, target room, and integer attempt equality",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  authorize-exact-delivery-attempt-room: A loosely typed or cross-room control frame mutates a delivery\nviolation-state: authorize-exact-delivery-attempt-room: A loosely typed or cross-room control frame mutates a delivery",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/authorize-rereads-task-room-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Authorization rereads the task and rejects a delivery whose target room differs",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  authorize-rereads-task-room: A task moved or rebound after delivery creation still accepts controls\nviolation-state: authorize-rereads-task-room: A task moved or rebound after delivery creation still accepts controls",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/finish-cas-owner-lease-attempt-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Finishing a delivery is a CAS pinned to owner, live lease, and attempt",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  finish-cas-owner-lease-attempt: A stale executor can complete a delivery after losing its lease\nviolation-state: finish-cas-owner-lease-attempt: A stale executor can complete a delivery after losing its lease",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/sweeper-positive-timings-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The delivery sweeper requires positive interval and pass timeout values",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  sweeper-positive-timings: A zero or negative sweeper timing creates an unbounded loop\nviolation-state: sweeper-positive-timings: A zero or negative sweeper timing creates an unbounded loop",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/sweeper-batch-limit-exact-int-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Each sweep rejects noninteger or out-of-range batch limits",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  sweeper-batch-limit-exact-int: An unbounded lease sweep scans arbitrary numbers of rows\nviolation-state: sweeper-batch-limit-exact-int: An unbounded lease sweep scans arbitrary numbers of rows",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/sweeper-expired-lease-joined-active-task-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Expired lease selection joins active tasks and orders the bounded batch deterministically",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  sweeper-expired-lease-joined-active-task: Inactive tasks or unbounded unordered rows drive lease fencing\nviolation-state: sweeper-expired-lease-joined-active-task: Inactive tasks or unbounded unordered rows drive lease fencing",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/sweeper-item-error-isolated-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: One failed delivery is isolated and the rest of the bounded batch continues",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  sweeper-item-error-isolated: One corrupt row prevents all later lease fencing\nviolation-state: sweeper-item-error-isolated: One corrupt row prevents all later lease fencing",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/sweeper-broadcast-after-commit-agent-channel-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Lease expiry notification goes to the agent channel only after the fencing transaction commits",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  sweeper-broadcast-after-commit-agent-channel: An uncommitted or misrouted lease notice reaches a runner\nviolation-state: sweeper-broadcast-after-commit-agent-channel: An uncommitted or misrouted lease notice reaches a runner",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/sync-constructor-bounds-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Room synchronization rejects out-of-range intervals, batches, TTLs, and connection batches",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  sync-constructor-bounds: A malformed synchronizer configuration creates unbounded scans or presence leases\nviolation-state: sync-constructor-bounds: A malformed synchronizer configuration creates unbounded scans or presence leases",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/sync-excludes-agent-channels-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Room presence synchronization excludes private agent channels",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  sync-excludes-agent-channels: Agent control channels enter room presence fanout\nviolation-state: sync-excludes-agent-channels: Agent control channels enter room presence fanout",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/sync-expired-presence-delete-keeps-expiry-predicate-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Expired presence deletion keeps the lease-expiry predicate in the DELETE",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  sync-expired-presence-delete-keeps-expiry-predicate: A concurrently renewed presence lease is deleted as stale\nviolation-state: sync-expired-presence-delete-keeps-expiry-predicate: A concurrently renewed presence lease is deleted as stale",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/sync-replay-read-requires-hub-transport-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Replay reads join the room and require hub transport inside the database query",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  sync-replay-read-requires-hub-transport: A room transport change after authorization leaks encrypted history into hub replay\nviolation-state: sync-replay-read-requires-hub-transport: A room transport change after authorization leaks encrypted history into hub replay",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/sync-cursor-advances-after-checked-send-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A socket replay cursor advances only after a checked send succeeds",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  sync-cursor-advances-after-checked-send: A failed send still advances the durable client cursor\nviolation-state: sync-cursor-advances-after-checked-send: A failed send still advances the durable client cursor",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/sync-presence-renewal-pins-connection-room-user-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Presence renewal is conditional on the same connection, hub, room, user, and live lease",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  sync-presence-renewal-pins-connection-room-user: A stale or foreign connection renews room presence\nviolation-state: sync-presence-renewal-pins-connection-room-user: A stale or foreign connection renews room presence",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/route-missing-room-generic-denial-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Message history uses the generic permission denial for an unresolved room",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  route-missing-room-generic-denial: A missing room is distinguished from a forbidden room\nviolation-state: route-missing-room-generic-denial: A missing room is distinguished from a forbidden room",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/route-viewer-before-inactive-transport-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: History checks viewer permission before inactive-room and transport branches",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  route-viewer-before-inactive-transport: Inactive or encrypted room facts leak before authorization\nviolation-state: route-viewer-before-inactive-transport: Inactive or encrypted room facts leak before authorization",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/route-xmtp-empty-cursor-shape-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: XMTP rooms return an empty stable history shape rather than hub plaintext",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  route-xmtp-empty-cursor-shape: Encrypted room plaintext enters the hub history response\nviolation-state: route-xmtp-empty-cursor-shape: Encrypted room plaintext enters the hub history response",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/route-after-aware-utc-overflow-400-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Legacy after timestamps must be timezone-aware and safely convertible to UTC",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  route-after-aware-utc-overflow-400: A naive or overflowing timestamp becomes incorrect history or a server error\nviolation-state: route-after-aware-utc-overflow-400: A naive or overflowing timestamp becomes incorrect history or a server error",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/route-canonical-integer-query-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Page, limit, and after_seq must be canonical single integer query values",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  route-canonical-integer-query: A repeated or noncanonical pagination parameter changes history semantics\nviolation-state: route-canonical-integer-query: A repeated or noncanonical pagination parameter changes history semantics",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/route-cursor-read-joined-hub-transport-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Cursor history joins the room and requires hub transport inside the read",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  route-cursor-read-joined-hub-transport: A post-authorization transport change leaks encrypted messages through the cursor path\nviolation-state: route-cursor-read-joined-hub-transport: A post-authorization transport change leaks encrypted messages through the cursor path",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/service-save-rejects-xmtp-before-content-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Message persistence rejects XMTP rooms before any plaintext content validation or storage",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  service-save-rejects-xmtp-before-content: Encrypted room plaintext can be stored on the hub\nviolation-state: service-save-rejects-xmtp-before-content: Encrypted room plaintext can be stored on the hub",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/service-idempotency-key-closed-alphabet-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Client message idempotency keys use the closed ASCII alphabet and length bound",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  service-idempotency-key-closed-alphabet: A control-bearing or overlong idempotency key reaches message storage\nviolation-state: service-idempotency-key-closed-alphabet: A control-bearing or overlong idempotency key reaches message storage",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/service-postgres-lock-before-replay-read-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: PostgreSQL idempotency takes the room lock before reading for a prior client key",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  service-postgres-lock-before-replay-read: Concurrent retries both pass the replay existence check\nviolation-state: service-postgres-lock-before-replay-read: Concurrent retries both pass the replay existence check",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/service-history-read-requires-hub-room-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The service history query requires hub room transport inside the database read",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  service-history-read-requires-hub-room: A transport change after authorization returns encrypted plaintext from hub history\nviolation-state: service-history-read-requires-hub-room: A transport change after authorization returns encrypted plaintext from hub history",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/reconcile-scan-lock-serializes-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Task reconciliation scans are serialized by the scan lock",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  reconcile-scan-lock-serializes: Concurrent scans interleave cursor and repair state\nviolation-state: reconcile-scan-lock-serializes: Concurrent scans interleave cursor and repair state",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/reconcile-live-registry-prunes-state-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Cursors, bounds, and sent entries are pruned to sockets currently in the live registry",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  reconcile-live-registry-prunes-state: Stale socket state authorizes or repeats delivery after reregistration\nviolation-state: reconcile-live-registry-prunes-state: Stale socket state authorizes or repeats delivery after reregistration",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/reconcile-agent-scope-includes-owned-completion-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Agent scan scope includes live control states and completed rows only for the same lease owner",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  reconcile-agent-scope-includes-owned-completion: Another connection's completed delivery is replayed as control state\nviolation-state: reconcile-agent-scope-includes-owned-completion: Another connection's completed delivery is replayed as control state",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/reconcile-skips-mismatched-task-room-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Reconciliation skips rows whose delivery target differs from the canonical task room",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  reconcile-skips-mismatched-task-room: A mismatched delivery can emit an agent control frame\nviolation-state: reconcile-skips-mismatched-task-room: A mismatched delivery can emit an agent control frame",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/reconcile-validation-before-body-frame-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Only batch-validated tasks can emit source content in reconciliation frames",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  reconcile-validation-before-body-frame: An unvalidated task leaks source content to a socket\nviolation-state: reconcile-validation-before-body-frame: An unvalidated task leaks source content to a socket",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/reconcile-repair-rechecks-lease-before-offer-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Offer repair rereads state and attempt and skips rows with a live lease before offering",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  reconcile-repair-rechecks-lease-before-offer: Every wake or replay creates a duplicate live offer\nviolation-state: reconcile-repair-rechecks-lease-before-offer: Every wake or replay creates a duplicate live offer",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/ws-raw-json-depth-forbidden-nonfinite-before-parse-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Raw websocket bytes pass depth, forbidden escape, and nonfinite JSON checks before parsing",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  ws-raw-json-depth-forbidden-nonfinite-before-parse: Alternate-encoded or nonfinite JSON bypasses the frame boundary\nviolation-state: ws-raw-json-depth-forbidden-nonfinite-before-parse: Alternate-encoded or nonfinite JSON bypasses the frame boundary",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/ws-unicode-encode-error-invalid-frame-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A string that cannot be encoded for byte measurement is rejected as an invalid frame",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  ws-unicode-encode-error-invalid-frame: A lone surrogate reaches JSON parsing or fanout\nviolation-state: ws-unicode-encode-error-invalid-frame: A lone surrogate reaches JSON parsing or fanout",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/ws-oversize-distinct-after-boundary-checks-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Oversize frames keep a distinct frame_too_large rejection after boundary checks",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  ws-oversize-distinct-after-boundary-checks: An oversized frame is parsed or reported as ordinary invalid JSON\nviolation-state: ws-oversize-distinct-after-boundary-checks: An oversized frame is parsed or reported as ordinary invalid JSON",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/ws-frame-type-nonempty-string-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Only nonempty string frame types enter dispatch",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  ws-frame-type-nonempty-string: An unhashable or empty frame type reaches control dispatch\nviolation-state: ws-frame-type-nonempty-string: An unhashable or empty frame type reaches control dispatch",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/ws-live-claims-revocation-before-dispatch-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Every inbound control and message frame rechecks live claims and actor state before dispatch",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  ws-live-claims-revocation-before-dispatch: A revoked session continues to write after connection setup\nviolation-state: ws-live-claims-revocation-before-dispatch: A revoked session continues to write after connection setup",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/ws-batch-transport-and-claim-binding-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Batch outbound authorization requires the authenticated transport and exact claim/user binding",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  ws-batch-transport-and-claim-binding: A socket authorized for another transport or user receives outbound frames\nviolation-state: ws-batch-transport-and-claim-binding: A socket authorized for another transport or user receives outbound frames",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/ws-batch-fresh-room-transport-permission-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Batch outbound authorization rereads room, users, and permissions and requires the authenticated transport",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  ws-batch-fresh-room-transport-permission: A stale permission or transport snapshot authorizes outbound delivery\nviolation-state: ws-batch-fresh-room-transport-permission: A stale permission or transport snapshot authorizes outbound delivery",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/ws-agent-control-exact-channel-protocol-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Agent control frames require protocol version one, a live agent token, and the exact private channel",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  ws-agent-control-exact-channel-protocol: A human socket or wrong agent channel mutates delivery state\nviolation-state: ws-agent-control-exact-channel-protocol: A human socket or wrong agent channel mutates delivery state",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/ws-agent-reply-requires-canonical-task-room-source-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Agent replies require the target room, source room, and source sender permission to match the task",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  ws-agent-reply-requires-canonical-task-room-source: A cross-room or unauthorized task completion writes a reply\nviolation-state: ws-agent-reply-requires-canonical-task-room-source: A cross-room or unauthorized task completion writes a reply",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/ws-human-cross-room-target-denied-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Human chat messages cannot name a target room different from the connected room",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  ws-human-cross-room-target-denied: A room socket writes plaintext into another room\nviolation-state: ws-human-cross-room-target-denied: A room socket writes plaintext into another room",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/eip191-signature-format-before-recovery-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: EIP-191 signature length and hex format are enforced before recovery",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  eip191-signature-format-before-recovery: Malformed signature text reaches signature recovery or is normalized silently\nviolation-state: eip191-signature-format-before-recovery: Malformed signature text reaches signature recovery or is normalized silently",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/eip191-issue-action-resource-before-nonce-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Nonce issuance validates the action and canonical resource before normalizing the address or writing",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  eip191-issue-action-resource-before-nonce: An unknown action or malformed resource receives a signed challenge\nviolation-state: eip191-issue-action-resource-before-nonce: An unknown action or malformed resource receives a signed challenge",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/eip191-live-cap-inside-advisory-lock-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The live nonce cap is evaluated inside the PostgreSQL advisory transaction lock",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  eip191-live-cap-inside-advisory-lock: Concurrent issuance bypasses the per-address challenge cap\nviolation-state: eip191-live-cap-inside-advisory-lock: Concurrent issuance bypasses the per-address challenge cap",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/eip191-proof-bound-to-stored-row-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The signed message is rebuilt only from the stored nonce row after action, resource, and address binding",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  eip191-proof-bound-to-stored-row: Client-supplied proof fields influence verification or cross challenge domains\nviolation-state: eip191-proof-bound-to-stored-row: Client-supplied proof fields influence verification or cross challenge domains",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/json-depth-lexical-string-aware-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: JSON depth scanning tracks string state before counting object or array delimiters",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  json-depth-lexical-string-aware: Braces inside strings corrupt the lexical depth boundary\nviolation-state: json-depth-lexical-string-aware: Braces inside strings corrupt the lexical depth boundary",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/json-raw-nul-alternate-encoding-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Raw NUL bytes are forbidden before JSON parsing so alternate UTF encodings cannot bypass checks",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  json-raw-nul-alternate-encoding: UTF-16 or UTF-32 frame bytes bypass the byte-oriented JSON boundary\nviolation-state: json-raw-nul-alternate-encoding: UTF-16 or UTF-32 frame bytes bypass the byte-oriented JSON boundary",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/json-surrogate-pair-must-be-adjacent-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A UTF-16 high surrogate is valid only with an immediately adjacent low surrogate escape",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  json-surrogate-pair-must-be-adjacent: An unpaired surrogate enters decoded JSON text\nviolation-state: json-surrogate-pair-must-be-adjacent: An unpaired surrogate enters decoded JSON text",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/json-nonfinite-outside-strings-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Nonfinite number detection strips string contents before scanning JSON constants and numeric overflow",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  json-nonfinite-outside-strings: A string literal is rejected as a number or a real nonfinite number is missed\nviolation-state: json-nonfinite-outside-strings: A string literal is rejected as a number or a real nonfinite number is missed",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/text-visible-ink-excludes-blank-invisible-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Visible ink excludes whitespace, visually blank glyphs, and invisible Unicode modifiers",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  text-visible-ink-excludes-blank-invisible: A blank glyph satisfies visibility while rendering as nothing\nviolation-state: text-visible-ink-excludes-blank-invisible: A blank glyph satisfies visibility while rendering as nothing",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/text-normalize-preserves-meaningful-joiners-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Visible-name normalization preserves meaningful joiners while replacing invisible or blank characters",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  text-normalize-preserves-meaningful-joiners: Legitimate emoji or writing-system joiners are mangled by cleanup\nviolation-state: text-normalize-preserves-meaningful-joiners: Legitimate emoji or writing-system joiners are mangled by cleanup",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/text-metadata-forbidden-categories-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Metadata rejects forbidden control, format, surrogate, and separator categories",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  text-metadata-forbidden-categories: Unsafe Unicode metadata reaches storage or redistribution\nviolation-state: text-metadata-forbidden-categories: Unsafe Unicode metadata reaches storage or redistribution",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/text-message-rejects-visually-blank-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Message bodies reject visually blank glyphs in addition to forbidden Unicode categories",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  text-message-rejects-visually-blank: A visually blank codepoint is stored and broadcast as chat plaintext\nviolation-state: text-message-rejects-visually-blank: A visually blank codepoint is stored and broadcast as chat plaintext",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/permission-single-boundary-query-fresh-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Room and permission state load in one fresh boundary query keyed to the user",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  permission-single-boundary-query-fresh: A cached permission row authorizes a stale role\nviolation-state: permission-single-boundary-query-fresh: A cached permission row authorizes a stale role",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/permission-failclosed-hierarchy-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Missing, unknown, inactive, or insufficient room roles fail closed through PermissionDenied",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  permission-failclosed-hierarchy: A missing or stale role reaches a protected room operation\nviolation-state: permission-failclosed-hierarchy: A missing or stale role reaches a protected room operation",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/cm-encode-rejects-nonfinite-no-substitute-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Outbound JSON rejects nonfinite numbers and uses exact compact UTF-8 encoding without replacement",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  cm-encode-rejects-nonfinite-no-substitute: A substitute or lossy JSON encoding hides invalid outbound data\nviolation-state: cm-encode-rejects-nonfinite-no-substitute: A substitute or lossy JSON encoding hides invalid outbound data",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/cm-auth-wrapper-requires-same-registration-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Authorization compares the live registration before and after the asynchronous check",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  cm-auth-wrapper-requires-same-registration: An old registration remains authorized after socket reregistration\nviolation-state: cm-auth-wrapper-requires-same-registration: An old registration remains authorized after socket reregistration",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/cm-send-encode-before-live-authorization-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Checked send encodes once, then verifies the same live registration and authorization immediately before send",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  cm-send-encode-before-live-authorization: A stale socket registration receives an outbound frame\nviolation-state: cm-send-encode-before-live-authorization: A stale socket registration receives an outbound frame",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/cm-send-fallback-json-only-without-send-text-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Only legacy sockets without send_text use send_json; real sockets receive the preencoded exact text",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  cm-send-fallback-json-only-without-send-text: A real socket silently receives a substitute JSON encoding\nviolation-state: cm-send-fallback-json-only-without-send-text: A real socket silently receives a substitute JSON encoding",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/cm-broadcast-uses-live-registry-snapshot-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Broadcast authorization and delivery compare every recipient with its live registry snapshot",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  cm-broadcast-uses-live-registry-snapshot: A missing or reregistered recipient remains in an outbound fanout\nviolation-state: cm-broadcast-uses-live-registry-snapshot: A missing or reregistered recipient remains in an outbound fanout",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/cm-broadcast-gone-socket-permission-error-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Broadcast treats a socket missing from the live room registry as a permission failure",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  cm-broadcast-gone-socket-permission-error: A socket outside the live registry still receives room fanout\nviolation-state: cm-broadcast-gone-socket-permission-error: A socket outside the live registry still receives room fanout",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-backend168b-chat-delivery-ws-boundary/cm-encoded-fanout-cache-bounded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The encoded fanout cache evicts oldest entries at its fixed bound",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  cm-encoded-fanout-cache-bounded: Fanout encoding memory grows without bound\nviolation-state: cm-encoded-fanout-cache-bounded: Fanout encoding memory grows without bound",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/reporter-target-cap-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Reporter target maps share the fixed 1024-entry cap",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  reporter-target-cap: Reporter state grows without bound across seats or rooms\nviolation-state: reporter-target-cap: Reporter state grows without bound across seats or rooms",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/reporter-timer-delay-clamped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Configured reporter delays clamp to the signed 32-bit timer maximum",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  reporter-timer-delay-clamped: An oversized delay overflows the platform timer\nviolation-state: reporter-timer-delay-clamped: An oversized delay overflows the platform timer",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/reporter-invalid-delay-fallback-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Missing, nonfinite, or too-small reporter delays fall back instead of becoming timer values",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  reporter-invalid-delay-fallback: An invalid configured delay reaches a timer\nviolation-state: reporter-invalid-delay-fallback: An invalid configured delay reaches a timer",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/cloud-seat-input-closed-shape-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Cloud seat polling rejects malformed seat identifiers and token text before any request",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  cloud-seat-input-closed-shape: A control-bearing token or path-shaped seat id reaches the Hub API\nviolation-state: cloud-seat-input-closed-shape: A control-bearing token or path-shaped seat id reaches the Hub API",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/cloud-seat-explicit-revocation-confirmed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Only explicit revocation responses confirm that local credentials may be removed",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  cloud-seat-explicit-revocation-confirmed: An ambiguous response is treated as proof of credential deletion\nviolation-state: cloud-seat-explicit-revocation-confirmed: An ambiguous response is treated as proof of credential deletion",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/cloud-seat-ambiguous-403-404-fail-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Ambiguous 403 and 404 responses still stop the seat but do not confirm removal",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  cloud-seat-ambiguous-403-404-fail-closed: An ambiguous authorization failure leaves the seat running or deletes credentials\nviolation-state: cloud-seat-ambiguous-403-404-fail-closed: An ambiguous authorization failure leaves the seat running or deletes credentials",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/cloud-seat-malformed-timestamp-removed-or-unknown-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Malformed seat timestamps confirm removal only for the exact removed seat row and otherwise become unknown",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  cloud-seat-malformed-timestamp-removed-or-unknown: A malformed seat payload is trusted as active or paused\nviolation-state: cloud-seat-malformed-timestamp-removed-or-unknown: A malformed seat payload is trusted as active or paused",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/cloud-seat-poller-interval-bounded-unref-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Cloud seat polling uses a safe positive 32-bit interval and an unreferenced timer",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  cloud-seat-poller-interval-bounded-unref: A malformed polling interval overflows or keeps the process alive\nviolation-state: cloud-seat-poller-interval-bounded-unref: A malformed polling interval overflows or keeps the process alive",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/seat-record-magic-keys-rejected-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Seat record validation rejects magic object keys before accepting parsed JSON",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  seat-record-magic-keys-rejected: Prototype-polluting keys survive seat record parsing\nviolation-state: seat-record-magic-keys-rejected: Prototype-polluting keys survive seat record parsing",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/seat-record-hidden-identifiers-rejected-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Seat records reject hidden Unicode in agent, room, and group identifiers",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  seat-record-hidden-identifiers-rejected: A visually hidden identifier is written or reused as a seat identity\nviolation-state: seat-record-hidden-identifiers-rejected: A visually hidden identifier is written or reused as a seat identity",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/seat-record-read-bounded-private-nofollow-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Seat records are read through the bounded private no-follow file helper",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  seat-record-read-bounded-private-nofollow: A symlinked, oversized, or world-readable seat record is trusted\nviolation-state: seat-record-read-bounded-private-nofollow: A symlinked, oversized, or world-readable seat record is trusted",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/seat-directory-identity-rechecked-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The seat directory device and inode are rechecked after reading the record",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  seat-directory-identity-rechecked: A swapped seat directory passes the read-time invariant\nviolation-state: seat-directory-identity-rechecked: A swapped seat directory passes the read-time invariant",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/seat-reporting-never-breaks-supervisor-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Work-state and workstream reporting failures are contained away from seat process management",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  seat-reporting-never-breaks-supervisor: A reporting failure crashes or corrupts seat supervision\nviolation-state: seat-reporting-never-breaks-supervisor: A reporting failure crashes or corrupts seat supervision",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/server-host-must-be-loopback-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Every helper request first requires a loopback Host header",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  server-host-must-be-loopback: A DNS-rebound hostname reaches local helper routes\nviolation-state: server-host-must-be-loopback: A DNS-rebound hostname reaches local helper routes",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/server-owner-write-exact-origin-owner-header-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Owner writes require the owner header and an exactly same-origin loopback Origin when present",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  server-owner-write-exact-origin-owner-header: Another local port or a website origin performs an owner write\nviolation-state: server-owner-write-exact-origin-owner-header: Another local port or a website origin performs an owner write",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/server-json-body-object-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: JSON request bodies must decode to objects rather than arrays or scalar literals",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  server-json-body-object-only: A scalar or array body is treated as a route input object\nviolation-state: server-json-body-object-only: A scalar or array body is treated as a route input object",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/server-json-body-recursive-finite-number-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Parsed JSON bodies are recursively scanned and nonfinite numbers are rejected",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  server-json-body-recursive-finite-number: A legal but nonfinite JSON number reaches helper route state\nviolation-state: server-json-body-recursive-finite-number: A legal but nonfinite JSON number reaches helper route state",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/server-uri-identifier-hidden-rejected-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Decoded URI identifiers reject hidden Unicode before reaching route handlers",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  server-uri-identifier-hidden-rejected: A hidden identifier in the path addresses a seat, agent, or integration\nviolation-state: server-uri-identifier-hidden-rejected: A hidden identifier in the path addresses a seat, agent, or integration",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/server-duplicate-security-headers-forbidden-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Ambiguous duplicate security headers fail closed before route dispatch",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  server-duplicate-security-headers-forbidden: Conflicting Host, Origin, owner, or capability headers confuse authorization\nviolation-state: server-duplicate-security-headers-forbidden: Conflicting Host, Origin, owner, or capability headers confuse authorization",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/server-body-framing-rejected-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Bodies on safe methods and transfer-encoding framing are rejected before classification",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  server-body-framing-rejected: A smuggled or unexpected request body reaches helper routes\nviolation-state: server-body-framing-rejected: A smuggled or unexpected request body reaches helper routes",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/server-connection-timeouts-bounded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The helper server keeps fixed connection, header, and request timeout bounds",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  server-connection-timeouts-bounded: Slow local clients exhaust helper sockets or stall requests forever\nviolation-state: server-connection-timeouts-bounded: Slow local clients exhaust helper sockets or stall requests forever",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/seat-route-agent-key-control-rejected-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Seat creation rejects hidden control characters in agent keys before trimming or lookup",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  seat-route-agent-key-control-rejected: A visually hidden agent key enters seat creation\nviolation-state: seat-route-agent-key-control-rejected: A visually hidden agent key enters seat creation",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/seat-route-room-ticket-control-rejected-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Seat creation rejects hidden control characters in local room ids and tickets",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  seat-route-room-ticket-control-rejected: A hidden room id or ticket crosses the helper wire boundary\nviolation-state: seat-route-room-ticket-control-rejected: A hidden room id or ticket crosses the helper wire boundary",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/seat-route-hub-grant-before-local-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The Hub seat grant is obtained before constructing and saving the local seat record",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  seat-route-hub-grant-before-local-write: A failed Hub join still leaves a local seat identity on disk\nviolation-state: seat-route-hub-grant-before-local-write: A failed Hub join still leaves a local seat identity on disk",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/seat-route-stale-copy-stopped-before-remove-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Stale same-agent same-room copies are stopped before their records are removed",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  seat-route-stale-copy-stopped-before-remove: An old member process survives replacement with stale credentials\nviolation-state: seat-route-stale-copy-stopped-before-remove: An old member process survives replacement with stale credentials",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/seat-route-delete-fails-closed-on-hub-error-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Seat deletion keeps the local record unless Hub deletion succeeds or is already absent",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  seat-route-delete-fails-closed-on-hub-error: A failed Hub delete leaves an orphaned cloud seat\nviolation-state: seat-route-delete-fails-closed-on-hub-error: A failed Hub delete leaves an orphaned cloud seat",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/tray-offline-threshold-three-heartbeats-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The offline threshold is exactly three 30-second heartbeat intervals",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  tray-offline-threshold-three-heartbeats: A stale seat remains visually online past the specified threshold\nviolation-state: tray-offline-threshold-three-heartbeats: A stale seat remains visually online past the specified threshold",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/tray-pending-count-normalized-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Pending decision counts are normalized to a nonnegative safe integer before deriving state",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  tray-pending-count-normalized: A fractional, negative, or nonfinite pending count corrupts the tray badge\nviolation-state: tray-pending-count-normalized: A fractional, negative, or nonfinite pending count corrupts the tray badge",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/tray-offline-overrides-all-other-states-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Offline is evaluated before pending, paused, working, and idle states and carries no badge",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  tray-offline-overrides-all-other-states: A stale heartbeat still shows work or decision pressure as current\nviolation-state: tray-offline-overrides-all-other-states: A stale heartbeat still shows work or decision pressure as current",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/up-restore-keeps-paused-seat-stopped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Helper restart never auto-resumes a seat with a durable paused marker",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  up-restore-keeps-paused-seat-stopped: A deliberately paused seat restarts after helper or machine restart\nviolation-state: up-restore-keeps-paused-seat-stopped: A deliberately paused seat restarts after helper or machine restart",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/up-remove-forgets-reporters-and-clears-state-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Seat removal forgets reporter lanes and progress state before deleting the sandbox",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  up-remove-forgets-reporters-and-clears-state: A removed seat continues to receive state or heartbeat uploads\nviolation-state: up-remove-forgets-reporters-and-clears-state: A removed seat continues to receive state or heartbeat uploads",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/up-heartbeat-validates-seat-id-arrays-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Heartbeat pause and removal arrays must contain only closed-shape seat identifiers",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  up-heartbeat-validates-seat-id-arrays: A malformed Hub heartbeat causes path-shaped or arbitrary local seat operations\nviolation-state: up-heartbeat-validates-seat-id-arrays: A malformed Hub heartbeat causes path-shaped or arbitrary local seat operations",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/up-removal-overrides-pause-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Heartbeat removal wins over pause for the same seat before lifecycle work begins",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  up-removal-overrides-pause: A removed seat is merely paused and retains local credentials\nviolation-state: up-removal-overrides-pause: A removed seat is merely paused and retains local credentials",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/workstate-delays-clamped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: All work-state reporter timer settings pass through the shared delay clamp",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  workstate-delays-clamped: A malformed reporter timing reaches a platform timer\nviolation-state: workstate-delays-clamped: A malformed reporter timing reaches a platform timer",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/workstate-target-map-capped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Work-state reporter entries are not created beyond the shared target cap",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  workstate-target-map-capped: Many seat targets create unbounded reporter state\nviolation-state: workstate-target-map-capped: Many seat targets create unbounded reporter state",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/workstate-request-body-closed-shape-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Work-state uploads serialize only state, sequence, and epoch while credentials stay in headers",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  workstate-request-body-closed-shape: Room plaintext or unnecessary metadata enters the work-state request body\nviolation-state: workstate-request-body-closed-shape: Room plaintext or unnecessary metadata enters the work-state request body",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/workstate-latest-wins-aborts-stale-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A newer pending state replaces the old one, resolves its caller, and aborts a changed in-flight report",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  workstate-latest-wins-aborts-stale: A stale working report overtakes a newer idle or blocked state\nviolation-state: workstate-latest-wins-aborts-stale: A stale working report overtakes a newer idle or blocked state",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/workstate-retry-only-current-sequence-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Retry is scheduled only while the failed sequence is current and no newer pending report exists",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  workstate-retry-only-current-sequence: An obsolete failure retries over newer state\nviolation-state: workstate-retry-only-current-sequence: An obsolete failure retries over newer state",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/workstream-delays-clamped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: All workstream heartbeat timer settings pass through the shared delay clamp",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  workstream-delays-clamped: A malformed heartbeat timing reaches a platform timer\nviolation-state: workstream-delays-clamped: A malformed heartbeat timing reaches a platform timer",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/workstream-target-map-capped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Workstream reporter entries are not created beyond the shared target cap",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  workstream-target-map-capped: Many seat targets create unbounded heartbeat state\nviolation-state: workstream-target-map-capped: Many seat targets create unbounded heartbeat state",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/workstream-fingerprint-latest-wins-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Heartbeat payloads are fingerprinted so duplicate phases dedupe and changed in-flight events abort",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  workstream-fingerprint-latest-wins: A stale workflow phase overwrites a newer heartbeat\nviolation-state: workstream-fingerprint-latest-wins: A stale workflow phase overwrites a newer heartbeat",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/workstream-unsupported-cooldown-bounded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Unsupported rooms enter a bounded cooldown and clear refresh instead of hot retrying",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  workstream-unsupported-cooldown-bounded: An old Hub causes unbounded retry or unsupported-room memory growth\nviolation-state: workstream-unsupported-cooldown-bounded: An old Hub causes unbounded retry or unsupported-room memory growth",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/workstream-success-clears-cooldown-and-retries-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Successful heartbeat upload clears unsupported state and retry count before scheduling refresh",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  workstream-success-clears-cooldown-and-retries: A recovered room remains in cooldown or keeps obsolete retry state\nviolation-state: workstream-success-clears-cooldown-and-retries: A recovered room remains in cooldown or keeps obsolete retry state",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/localguard-host-header-canonical-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Host headers reject whitespace, controls, credentials, paths, queries, and fragments before loopback checks",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  localguard-host-header-canonical: A crafted Host header bypasses DNS-rebinding protection\nviolation-state: localguard-host-header-canonical: A crafted Host header bypasses DNS-rebinding protection",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/localguard-loopback-closed-set-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Loopback recognition is limited to localhost forms, ::1, and validated IPv4 127/8",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  localguard-loopback-closed-set: A non-loopback hostname or pseudo-IP is treated as local\nviolation-state: localguard-loopback-closed-set: A non-loopback hostname or pseudo-IP is treated as local",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/localguard-origin-canonical-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: An Origin must be an exactly canonical http or https origin serialization",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  localguard-origin-canonical-exact: A normalized or decorated Origin string bypasses origin comparison\nviolation-state: localguard-origin-canonical-exact: A normalized or decorated Origin string bypasses origin comparison",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/localguard-write-exact-same-origin-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Non-GET local writes require the owner header and exact same-origin host comparison when Origin exists",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  localguard-write-exact-same-origin: Another loopback port performs a browser write\nviolation-state: localguard-write-exact-same-origin: Another loopback port performs a browser write",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/loop-limit-decimal-safe-bounded-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Loop guard limits parse only decimal safe integers from zero through 1000",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  loop-limit-decimal-safe-bounded: A malformed environment value creates an unbounded or negative loop guard\nviolation-state: loop-limit-decimal-safe-bounded: A malformed environment value creates an unbounded or negative loop guard",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/loop-chain-agent-increments-human-resets-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Consecutive-turn counting increments only for agent senders and resets for humans",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  loop-chain-agent-increments-human-resets: Human intervention fails to reset the loop guard\nviolation-state: loop-chain-agent-increments-human-resets: Human intervention fails to reset the loop guard",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/loop-notice-only-on-crossing-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The loop pause notice is emitted only when the chain first crosses the configured positive limit",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  loop-notice-only-on-crossing: Every blocked turn emits another loop notice\nviolation-state: loop-notice-only-on-crossing: Every blocked turn emits another loop notice",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/loop-load-bounded-hidden-safe-active-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Loaded loop state is bounded and rejects hidden names, negative integers, and inactive status",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  loop-load-bounded-hidden-safe-active: A corrupted or hostile loop state file is trusted after restart\nviolation-state: loop-load-bounded-hidden-safe-active: A corrupted or hostile loop state file is trusted after restart",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/inbound-invisible-returns-original-before-ingest-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Invisible Unicode control input returns the original state before ingest or persistence",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbound-invisible-returns-original-before-ingest: Invisible control text advances turn state or reaches the engine\nviolation-state: inbound-invisible-returns-original-before-ingest: Invisible control text advances turn state or reaches the engine",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/inbound-state-saved-before-reply-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The ingested state is saved before loop handling or reply generation",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbound-state-saved-before-reply: A crash after replying loses the durable turn boundary\nviolation-state: inbound-state-saved-before-reply: A crash after replying loses the durable turn boundary",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/inbound-loop-guard-not-engine-rewritten-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Loop-guard notices emit blocked state and send the fixed notice without engine rewriting",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbound-loop-guard-not-engine-rewritten: A guard notice is transformed or hidden by the agent engine\nviolation-state: inbound-loop-guard-not-engine-rewritten: A guard notice is transformed or hidden by the agent engine",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/inbound-trust-filter-workstates-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Normal replies are trust-framed, filtered outbound, and mapped to distinct sent, blocked, or idle states",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbound-trust-filter-workstates: Untrusted room text or unfiltered model output crosses the reply boundary\nviolation-state: inbound-trust-filter-workstates: Untrusted room text or unfiltered model output crosses the reply boundary",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/outbox-time-monotonic-high-water-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Outbox retry time uses a finite monotonic high-water clock",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  outbox-time-monotonic-high-water: A backwards clock makes retry state run early or inconsistently\nviolation-state: outbox-time-monotonic-high-water: A backwards clock makes retry state run early or inconsistently",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/outbox-failure-bounded-stream-delay-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Failure increments the failure count and schedules the shared bounded stream restart delay",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  outbox-failure-bounded-stream-delay: A failure retries immediately or with unbounded delay\nviolation-state: outbox-failure-bounded-stream-delay: A failure retries immediately or with unbounded delay",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/outbox-success-resets-retry-state-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Success clears both the failure count and retry timestamp",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  outbox-success-resets-retry-state: A recovered stream remains throttled by stale failure state\nviolation-state: outbox-success-resets-retry-state: A recovered stream remains throttled by stale failure state",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/pointer-glyph-closed-set-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Pointer reactions accept only the three closed glyph values at validation time",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  pointer-glyph-closed-set: An arbitrary glyph enters room reaction state\nviolation-state: pointer-glyph-closed-set: An arbitrary glyph enters room reaction state",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/pointer-construction-validates-wire-shape-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Pointer construction validates sequence range, recipient shape, and request id before encoding",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  pointer-construction-validates-wire-shape: A malformed pointer beacon reaches room broadcast\nviolation-state: pointer-construction-validates-wire-shape: A malformed pointer beacon reaches room broadcast",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/pointer-seq-duplicate-conflict-stale-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Per-sender sequence handling distinguishes exact replay, conflicting reuse, and stale events",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  pointer-seq-duplicate-conflict-stale: A replayed or conflicting pointer overwrites newer room state\nviolation-state: pointer-seq-duplicate-conflict-stale: A replayed or conflicting pointer overwrites newer room state",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/pointer-reaction-storage-bounded-evict-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Reaction storage is bounded by tracked messages and entries and evicts the oldest message",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  pointer-reaction-storage-bounded-evict: Reaction state grows without bound in a long-lived member\nviolation-state: pointer-reaction-storage-bounded-evict: Reaction state grows without bound in a long-lived member",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/ingress-metadata-ordered-seat-type-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Admission starts with seat availability and exact conversation type using metadata only",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  ingress-metadata-ordered-seat-type: Message content or an unknown conversation type influences ingress\nviolation-state: ingress-metadata-ordered-seat-type: Message content or an unknown conversation type influences ingress",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/ingress-bound-group-hidden-mismatch-inactive-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Bound-group admission rejects missing, hidden, mismatched, and inactive conversation bindings in order",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  ingress-bound-group-hidden-mismatch-inactive: A hidden or foreign conversation id is treated as the bound room group\nviolation-state: ingress-bound-group-hidden-mismatch-inactive: A hidden or foreign conversation id is treated as the bound room group",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/ingress-dm-uses-separate-allowlist-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: DM handoff authorization uses only the separate DM sender allowlist",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  ingress-dm-uses-separate-allowlist: Group membership alone authorizes a direct-message handoff\nviolation-state: ingress-dm-uses-separate-allowlist: Group membership alone authorizes a direct-message handoff",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/ingress-group-policy-after-admission-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Group and standalone admission still require the sender-policy decision before processing",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  ingress-group-policy-after-admission: A conversation binding alone authorizes the sender\nviolation-state: ingress-group-policy-after-admission: A conversation binding alone authorizes the sender",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/ingress-skip-log-fixed-metadata-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Ingress skip logs use fixed metadata fields and omit body, sender, and conversation identifiers",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  ingress-skip-log-fixed-metadata-only: Private room content or identifiers enter skip logs\nviolation-state: ingress-skip-log-fixed-metadata-only: Private room content or identifiers enter skip logs",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/structured-error-codes-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Structured errors use a closed code enumeration with a fixed safe message for every code",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  structured-error-codes-closed: An arbitrary process error string reaches the local UI\nviolation-state: structured-error-codes-closed: An arbitrary process error string reaches the local UI",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/structured-error-exit-safe-integer-fixed-message-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Only safe integer exit codes survive structured error construction and messages come from the fixed table",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  structured-error-exit-safe-integer-fixed-message: A nonfinite exit code or process output enters a structured error\nviolation-state: structured-error-exit-safe-integer-fixed-message: A nonfinite exit code or process output enters a structured error",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/room-events-admission-before-content-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Room events build a metadata admission probe and authorize before reading message content",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  room-events-admission-before-content: An unauthorized conversation reaches content extraction or the engine\nviolation-state: room-events-admission-before-content: An unauthorized conversation reaches content extraction or the engine",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/room-events-invisible-dedup-abort-aware-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: After admission, invisible text is dropped and live dispatch is deduplicated and abort-aware",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  room-events-invisible-dedup-abort-aware: Hidden text or a revoked seat operation reaches reply generation\nviolation-state: room-events-invisible-dedup-abort-aware: Hidden text or a revoked seat operation reaches reply generation",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave171a-member169d-helper-routes-ingress-boundary/room-events-backlog-bounded-serial-drop-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Room event backlog validates its bound, drops overflow, and still serializes accepted events",
+      "status": "counterexample",
+      "states_explored": 144,
+      "transitions_explored": 72,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  room-events-backlog-bounded-serial-drop: A burst of room events creates unbounded pending work or concurrent processing\nviolation-state: room-events-backlog-bounded-serial-drop: A burst of room events creates unbounded pending work or concurrent processing",
       "counterexample_actions": [
         "commit the modeled production boundary transition"
       ],
