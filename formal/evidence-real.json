@@ -50807,6 +50807,1133 @@
       "path": "backend/app/gateway/routes.py",
       "meaning": "W168A model105 backend files knowledge repository gateway boundary for gateway health is static readiness returns exact 200 or 503 shapes and details expose a sanitized public URL with bounded service and database metadata: the anchored production guard preserves the modeled boundary (backend/app/gateway/routes.py)",
       "found": true
+    },
+    {
+      "id": "m106.backend.username-invisible-input",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "Registration rejects an invisible character in the raw username",
+      "found": true
+    },
+    {
+      "id": "m106.backend.username-invisible-canonical",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "Registration rejects a username whose casefolded form contains invisible characters",
+      "found": true
+    },
+    {
+      "id": "m106.backend.username-punctuation-only",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "A raw username must contain a letter or digit",
+      "found": true
+    },
+    {
+      "id": "m106.backend.username-visible-alnum-after-casefold",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "At least one canonical alphanumeric character must have visible ink",
+      "found": true
+    },
+    {
+      "id": "m106.backend.username-key-expansion",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "Both normalized keys must fit the 64-character storage limit",
+      "found": true
+    },
+    {
+      "id": "m106.backend.password-registration-username-grammar",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "Password registration bounds username length and rejects whitespace outside the name grammar",
+      "found": true
+    },
+    {
+      "id": "m106.backend.password-registration-username-guard",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "Password registration invokes the shared storable-username check",
+      "found": true
+    },
+    {
+      "id": "m106.backend.password-registration-display-name-guard",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "Password registration rejects a display name with no normalized visible text",
+      "found": true
+    },
+    {
+      "id": "m106.backend.email-registration-username-guard",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "Email registration validates a supplied username with the same storage rules",
+      "found": true
+    },
+    {
+      "id": "m106.backend.email-registration-optional-username",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "An omitted email-registration username stays absent",
+      "found": true
+    },
+    {
+      "id": "m106.backend.blank-glyph-not-visible-ink",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "Explicitly blank Unicode glyphs do not satisfy the visible-ink predicate",
+      "found": true
+    },
+    {
+      "id": "m106.backend.blank-glyph-not-storable-identity",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "Explicitly blank glyphs are rejected even in otherwise visible usernames",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-invite-one-query",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_basic.py",
+      "meaning": "The invite list loads permission, room and invites with one execute",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-invite-empty-room-row",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_basic.py",
+      "meaning": "The owner permission row survives when the room has no invites",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-invite-room-scope",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_basic.py",
+      "meaning": "Invite rows are joined to the requested room",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-invite-user-scope",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_basic.py",
+      "meaning": "The invite list matches the current user's permission row",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-invite-newest-first",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_basic.py",
+      "meaning": "Invites are ordered by descending creation time",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-invite-no-access-row",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_basic.py",
+      "meaning": "An absent permission row causes an access denial",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-invite-authorize-before-projection",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_basic.py",
+      "meaning": "The shared owner-role policy runs before invite serialization",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-invite-projection",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_basic.py",
+      "meaning": "Only non-null invite rows are serialized through RoomInviteView",
+      "found": true
+    },
+    {
+      "id": "m106.backend.nonce-address-before-existence",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_basic.py",
+      "meaning": "Address normalization runs before either target lookup",
+      "found": true
+    },
+    {
+      "id": "m106.backend.nonce-invite-target",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_basic.py",
+      "meaning": "Invite redemption looks up the exact invite token",
+      "found": true
+    },
+    {
+      "id": "m106.backend.nonce-agent-registration-target",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_basic.py",
+      "meaning": "Agent registration uses the invite token as its target",
+      "found": true
+    },
+    {
+      "id": "m106.backend.nonce-bind-room-target",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_basic.py",
+      "meaning": "Address binding looks up the exact room ID",
+      "found": true
+    },
+    {
+      "id": "m106.backend.nonce-missing-invite-no-write",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_basic.py",
+      "meaning": "A missing invite returns 404 with no nonce issuance or commit",
+      "found": true
+    },
+    {
+      "id": "m106.backend.nonce-missing-room-no-write",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_basic.py",
+      "meaning": "A missing room returns 404 with no nonce issuance or commit",
+      "found": true
+    },
+    {
+      "id": "m106.backend.nonce-normalized-persistence",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_basic.py",
+      "meaning": "The nonce issuer receives the validated action, resource and normalized address",
+      "found": true
+    },
+    {
+      "id": "m106.backend.nonce-response-after-commit",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_basic.py",
+      "meaning": "A nonce response reports the committed nonce, message and ISO expiry",
+      "found": true
+    },
+    {
+      "id": "m106.backend.nonce-request-action-set",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "The request schema restricts actions to invite redeem, agent register and address bind",
+      "found": true
+    },
+    {
+      "id": "m106.backend.nonce-request-resource-validation",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "Noncanonical resource identifiers are rejected at request parsing",
+      "found": true
+    },
+    {
+      "id": "m106.backend.nonce-invalid-address-422",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "Invalid Ethereum or XMTP address syntax returns 422",
+      "found": true
+    },
+    {
+      "id": "m106.backend.nonce-address-lowercase",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "A validated address is normalized to lowercase",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-queue-one-query",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "The redemption queue loads authorization, invitation, redemption and redeemer data with one execute",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-queue-status-on-outer-join",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "The optional status condition is applied to the outer join so an empty match preserves the owner row",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-queue-exact-invite-token",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "Redemptions link through the invite's exact token",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-queue-room-and-user-scope",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "The queue joins invites for the requested room and checks the current user permission",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-queue-optional-redeemer",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "A missing redeemer user keeps the redemption row",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-queue-stable-order",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "The queue orders by descending creation time with ID as a tie-breaker",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-queue-no-access-row",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "A missing permission row denies access before any queue projection",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-queue-authorize-before-projection",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "The shared owner-role policy runs before queue serialization",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-queue-null-row-and-safe-fields",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "Null redemption rows are omitted and actual rows get redeemer display name and username",
+      "found": true
+    },
+    {
+      "id": "m106.backend.joined-owner-read-active-room",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "The shared role helper denies access when the room is inactive",
+      "found": true
+    },
+    {
+      "id": "m106.backend.joined-owner-read-role-floor",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "The shared helper enforces the minimum role against the stored permission",
+      "found": true
+    },
+    {
+      "id": "m106.member.diagnostics-short-secrets",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "Diagnostics replace nonempty sensitive environment values even below four characters",
+      "found": true
+    },
+    {
+      "id": "m106.member.diagnostics-redaction-order",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "Longer environment secrets are replaced before shorter overlapping values",
+      "found": true
+    },
+    {
+      "id": "m106.member.diagnostics-url-metadata",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "URL queries and user information are redacted",
+      "found": true
+    },
+    {
+      "id": "m106.member.diagnostics-github-provider-token",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "GitHub provider token forms are redacted",
+      "found": true
+    },
+    {
+      "id": "m106.member.diagnostics-gitlab-provider-token",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "GitLab provider tokens are redacted",
+      "found": true
+    },
+    {
+      "id": "m106.member.diagnostics-npm-provider-token",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "npm provider tokens are redacted",
+      "found": true
+    },
+    {
+      "id": "m106.member.diagnostics-control-text",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "Unicode controls and separators become spaces while tab, newline and carriage return remain",
+      "found": true
+    },
+    {
+      "id": "m106.member.hub-timeout-default",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "Invalid and nonpositive timeouts use the fifteen-second default",
+      "found": true
+    },
+    {
+      "id": "m106.member.hub-timeout-floor",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "A positive fractional timeout normalizes to at least one millisecond",
+      "found": true
+    },
+    {
+      "id": "m106.member.hub-timeout-ceiling",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "Oversized timeouts remain bounded by the default",
+      "found": true
+    },
+    {
+      "id": "m106.member.hub-response-cap-default",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "An invalid or nonpositive cap uses the one-MiB response limit",
+      "found": true
+    },
+    {
+      "id": "m106.member.hub-response-cap-floor",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "Positive fractions below one permit a one-byte response",
+      "found": true
+    },
+    {
+      "id": "m106.member.hub-response-cap-ceiling",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "A requested cap is bounded by the response maximum",
+      "found": true
+    },
+    {
+      "id": "m106.member.hub-abort-signal-composition",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "The request respects caller, lifetime and normalized timeout signals",
+      "found": true
+    },
+    {
+      "id": "m106.member.hub-no-redirect",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "Hub fetch refuses redirects even with caller-provided RequestInit",
+      "found": true
+    },
+    {
+      "id": "m106.member.hub-declared-cap-cancels",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "A declared over-budget response is cancelled before its stream is read",
+      "found": true
+    },
+    {
+      "id": "m106.member.hub-streaming-cap-cancels",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "Actual response bytes are counted and overflow cancels before appending the chunk",
+      "found": true
+    },
+    {
+      "id": "m106.member.hub-reader-cleanup",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "Read failures cancel the stream and the reader lock is released on exit",
+      "found": true
+    },
+    {
+      "id": "m106.member.hub-fatal-utf8",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "The complete bounded byte buffer is decoded with fatal UTF-8",
+      "found": true
+    },
+    {
+      "id": "m106.member.hub-json-no-parser-message",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "Malformed JSON raises the stable HubResponseBadJsonError without the body excerpt",
+      "found": true
+    },
+    {
+      "id": "m106.member.hub-rethrow-other-errors",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "Non-SyntaxError failures retain their original identity",
+      "found": true
+    },
+    {
+      "id": "m106.member.identity-constructor-size-ceiling",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/identityCache.ts",
+      "meaning": "The cache constructor rejects an entry limit above 4096",
+      "found": true
+    },
+    {
+      "id": "m106.member.identity-constructor-positive-integer",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/identityCache.ts",
+      "meaning": "The cache rejects fractional, non-finite and nonpositive limits",
+      "found": true
+    },
+    {
+      "id": "m106.member.identity-key-control-before-lookup",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/identityCache.ts",
+      "meaning": "A key with Unicode control or separator text is rejected before any cache or network lookup",
+      "found": true
+    },
+    {
+      "id": "m106.member.identity-key-runtime-type",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/identityCache.ts",
+      "meaning": "Non-string and empty keys return empty before cache access",
+      "found": true
+    },
+    {
+      "id": "m106.member.identity-hit-refreshes-lru",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/identityCache.ts",
+      "meaning": "A cache hit makes that key most recently used without calling lookup",
+      "found": true
+    },
+    {
+      "id": "m106.member.identity-value-before-insertion",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/identityCache.ts",
+      "meaning": "A control-bearing, empty or non-string lookup result is not cached",
+      "found": true
+    },
+    {
+      "id": "m106.member.identity-oversize-value-not-cached",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/identityCache.ts",
+      "meaning": "An oversized valid key or value bypasses cache insertion while returning the resolved result",
+      "found": true
+    },
+    {
+      "id": "m106.member.identity-replacement-byte-accounting",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/identityCache.ts",
+      "meaning": "An overlapping replacement subtracts the previous entry's bytes before counting the new value",
+      "found": true
+    },
+    {
+      "id": "m106.member.identity-entry-budget-evicts-oldest",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/identityCache.ts",
+      "meaning": "The oldest entries are evicted until the configured entry limit is restored",
+      "found": true
+    },
+    {
+      "id": "m106.member.identity-total-size-budget",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/identityCache.ts",
+      "meaning": "The oldest entries are evicted until the byte size is at most 256 KiB",
+      "found": true
+    },
+    {
+      "id": "m106.member.owner-note-excludes-private-body",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/ownerNote.ts",
+      "meaning": "The note projects only self name, turn count, action and block reason",
+      "found": true
+    },
+    {
+      "id": "m106.member.owner-note-block-reason-gating",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/ownerNote.ts",
+      "meaning": "Only a blocked action can include a block reason",
+      "found": true
+    },
+    {
+      "id": "m106.member.owner-note-action-allowlist",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/ownerNote.ts",
+      "meaning": "Unsupported action strings become silent",
+      "found": true
+    },
+    {
+      "id": "m106.member.owner-note-name-bound",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/ownerNote.ts",
+      "meaning": "The name is sanitized with a 128-code-point limit and a member fallback",
+      "found": true
+    },
+    {
+      "id": "m106.member.owner-note-reason-bound",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/ownerNote.ts",
+      "meaning": "A provided reason is sanitized with a 160-code-point limit",
+      "found": true
+    },
+    {
+      "id": "m106.member.owner-note-invalid-turn-count",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/ownerNote.ts",
+      "meaning": "Non-numeric or non-finite turn counts become zero",
+      "found": true
+    },
+    {
+      "id": "m106.member.owner-note-safe-turn-count",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/ownerNote.ts",
+      "meaning": "A finite turn count is floored and clamped to a nonnegative safe integer",
+      "found": true
+    },
+    {
+      "id": "m106.member.scoreboard-invalid-peer",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/scoreboard.ts",
+      "meaning": "Only nonempty string peers without whitespace or controls enter aggregation",
+      "found": true
+    },
+    {
+      "id": "m106.member.scoreboard-peer-byte-cap",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/scoreboard.ts",
+      "meaning": "A peer above 256 UTF-8 bytes is skipped",
+      "found": true
+    },
+    {
+      "id": "m106.member.scoreboard-verdict-entries-only",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/scoreboard.ts",
+      "meaning": "Only sent verdicts are counted",
+      "found": true
+    },
+    {
+      "id": "m106.member.scoreboard-case-insensitive-peer",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/scoreboard.ts",
+      "meaning": "Valid peers aggregate under their lowercase key",
+      "found": true
+    },
+    {
+      "id": "m106.member.scoreboard-outcome-counting",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/scoreboard.ts",
+      "meaning": "Accepted and rejected verdicts increment their corresponding counts",
+      "found": true
+    },
+    {
+      "id": "m106.member.scoreboard-acceptance-order",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/scoreboard.ts",
+      "meaning": "High acceptance counts sort first",
+      "found": true
+    },
+    {
+      "id": "m106.member.scoreboard-rejection-tie-break",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/scoreboard.ts",
+      "meaning": "Equal acceptance counts sort by increasing rejection count",
+      "found": true
+    },
+    {
+      "id": "m106.member.scoreboard-peer-tie-break",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/scoreboard.ts",
+      "meaning": "The final peer comparison uses deterministic string order",
+      "found": true
+    },
+    {
+      "id": "m106.member.scoreboard-result-bound",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/scoreboard.ts",
+      "meaning": "At most 512 peers are returned after sorting",
+      "found": true
+    },
+    {
+      "id": "m106.member.display-name-runtime-type",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/helper/displayName.ts",
+      "meaning": "Non-string display names return null",
+      "found": true
+    },
+    {
+      "id": "m106.member.display-name-cap-normalization",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/helper/displayName.ts",
+      "meaning": "A positive cap is floored to at least one and invalid caps use 64",
+      "found": true
+    },
+    {
+      "id": "m106.member.display-name-control-cleanup",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/helper/displayName.ts",
+      "meaning": "NFKC normalization and control replacement yield a single cleaned name",
+      "found": true
+    },
+    {
+      "id": "m106.member.display-name-empty-rejected",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/helper/displayName.ts",
+      "meaning": "Names with no sanitized text return null",
+      "found": true
+    },
+    {
+      "id": "m106.member.display-name-sanitized-fallback",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/helper/displayName.ts",
+      "meaning": "Custom and default display fallbacks pass through the same sanitizer and cap",
+      "found": true
+    },
+    {
+      "id": "m106.member.http-error-hub-status-range",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/helper/errorBoundary.ts",
+      "meaning": "Hub status accepts safe integers from 0 through 599 and otherwise returns 0",
+      "found": true
+    },
+    {
+      "id": "m106.member.http-error-helper-status-range",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/helper/errorBoundary.ts",
+      "meaning": "Helper status accepts safe integers from 400 through 599 and otherwise returns 500",
+      "found": true
+    },
+    {
+      "id": "m106.member.http-error-invalid-message-fallback",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/helper/errorBoundary.ts",
+      "meaning": "Missing, non-string or blank messages use the caller's fixed fallback",
+      "found": true
+    },
+    {
+      "id": "m106.member.http-error-redaction-and-controls",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/helper/errorBoundary.ts",
+      "meaning": "Error messages redact sensitive text and normalize control and whitespace runs",
+      "found": true
+    },
+    {
+      "id": "m106.member.http-error-code-point-limit",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/helper/errorBoundary.ts",
+      "meaning": "Sanitized messages are capped at 240 code points and empty cleaned messages fall back",
+      "found": true
+    },
+    {
+      "id": "m106.member.helper-http-error-constructor-guards",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/helper/helperHttpError.ts",
+      "meaning": "HelperHttpError applies both shared guards with the helper_error fallback",
+      "found": true
+    },
+    {
+      "id": "m106.member.hub-error-constructor-guards",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/helper/hubError.ts",
+      "meaning": "HubError applies the message boundary and the zero-permitting status policy",
+      "found": true
+    },
+    {
+      "id": "m106.member.hub-error-revocation-boolean",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/helper/hubError.ts",
+      "meaning": "HubError records revocation only for boolean true",
+      "found": true
+    },
+    {
+      "id": "m106.member.trust-utf8-code-point-prefix",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "UTF-8 prefix truncation advances by complete code points while counting bytes",
+      "found": true
+    },
+    {
+      "id": "m106.member.trust-invalid-cap",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "Nonfinite and negative byte caps throw and fractional caps are floored",
+      "found": true
+    },
+    {
+      "id": "m106.member.trust-tiny-cap",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "A truncated prefix under the marker size omits the marker",
+      "found": true
+    },
+    {
+      "id": "m106.member.trust-marker-budget",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "The truncation marker consumes space inside the byte budget",
+      "found": true
+    },
+    {
+      "id": "m106.member.trust-owner-exact-pretruncate-identity",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "Only the exact verified human sender within the byte bound gets the owner frame",
+      "found": true
+    },
+    {
+      "id": "m106.member.trust-source-field-bounds",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "The serialized sender, seat, room and timestamp fields are byte-bounded",
+      "found": true
+    },
+    {
+      "id": "m106.member.trust-message-body-bound",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "The JSON payload bounds message text to 16 KiB before escaping",
+      "found": true
+    },
+    {
+      "id": "m106.member.trust-unicode-and-delimiter-escape",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "Control characters and NFKC delimiter lookalikes are escaped as UTF-16 units",
+      "found": true
+    },
+    {
+      "id": "m106.member.trust-del-escaped",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "ASCII DEL is escaped before wrapping the payload",
+      "found": true
+    },
+    {
+      "id": "m106.member.trust-frame-balanced-marker",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "Both frame boundaries use the same trust label around the payload",
+      "found": true
+    },
+    {
+      "id": "m106.member.work-state-runtime-enum",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workState.ts",
+      "meaning": "IPC encoding rejects values outside the four seat states",
+      "found": true
+    },
+    {
+      "id": "m106.member.work-state-fallback-mapping",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workState.ts",
+      "meaning": "An absent workstream event resolves to the event corresponding to the current state",
+      "found": true
+    },
+    {
+      "id": "m106.member.work-state-string-event-gate",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workState.ts",
+      "meaning": "Invalid string events fall back to the state's fixed event kind",
+      "found": true
+    },
+    {
+      "id": "m106.member.work-state-object-event-gate",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workState.ts",
+      "meaning": "Object events are parsed before being reduced to kind and optional artifact",
+      "found": true
+    },
+    {
+      "id": "m106.member.work-state-ipc-frame-validation",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workState.ts",
+      "meaning": "IPC decoding requires the frame tag and a recognized seat state",
+      "found": true
+    },
+    {
+      "id": "m106.member.work-state-ipc-event-fallback",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workState.ts",
+      "meaning": "A valid state with an absent or invalid IPC event returns its fallback event",
+      "found": true
+    },
+    {
+      "id": "m106.member.work-state-optional-ipc-emission",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workState.ts",
+      "meaning": "A missing or failing IPC channel does not interrupt execution",
+      "found": true
+    },
+    {
+      "id": "m106.member.work-state-working-emitter-isolation",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workState.ts",
+      "meaning": "A failed working event emission leaves the underlying completion callable",
+      "found": true
+    },
+    {
+      "id": "m106.member.work-state-original-error-preserved",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workState.ts",
+      "meaning": "A failed blocked emission leaves the original completion error intact",
+      "found": true
+    },
+    {
+      "id": "m106.member.work-state-fixed-error-metadata",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workState.ts",
+      "meaning": "Failure reports use the blocked state and fixed processing_failed kind",
+      "found": true
+    },
+    {
+      "id": "m106.member.heartbeat-one-letter-url-schemes",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workstreamHeartbeat.ts",
+      "meaning": "The user-information detector includes one-letter URL schemes",
+      "found": true
+    },
+    {
+      "id": "m106.member.heartbeat-cap-normalization",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workstreamHeartbeat.ts",
+      "meaning": "Positive fractional caps round down to a minimum of one and invalid caps use 120",
+      "found": true
+    },
+    {
+      "id": "m106.member.heartbeat-code-point-truncation",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workstreamHeartbeat.ts",
+      "meaning": "The heartbeat truncates by Unicode code points without splitting a surrogate pair",
+      "found": true
+    },
+    {
+      "id": "m106.member.heartbeat-clean-text",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workstreamHeartbeat.ts",
+      "meaning": "Control text is normalized and empty visible output is dropped while meaningful joiners are preserved",
+      "found": true
+    },
+    {
+      "id": "m106.member.heartbeat-screen-before-and-after-truncation",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workstreamHeartbeat.ts",
+      "meaning": "Heartbeat text is checked for secret-like material before truncation and again after truncation",
+      "found": true
+    },
+    {
+      "id": "m106.member.heartbeat-event-artifact-projection",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workstreamHeartbeat.ts",
+      "meaning": "Parsed event objects require an allowed kind and project object artifacts to kind and id",
+      "found": true
+    },
+    {
+      "id": "m106.member.heartbeat-artifact-reference",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workstreamHeartbeat.ts",
+      "meaning": "Heartbeat artifact references require a known kind and safe ID with fixed labels",
+      "found": true
+    },
+    {
+      "id": "m106.member.heartbeat-seat-id-and-clock",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workstreamHeartbeat.ts",
+      "meaning": "A heartbeat requires a safe seat ID and positive safe-integer epoch and sequence",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-bounded-id",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "An oversized inbox ID maps to a deterministic bounded SHA-256 key",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-archive-valid-clock",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Encrypted archive naming rejects invalid clock readings before renaming",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-monotone-retention-clock",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "A backwards raw wall clock does not lower the observed high-water mark",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-retention-clock-invalid",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Inbox retention rejects nonfinite or negative clock readings",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-live-timestamp-before-projection",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "An invalid source timestamp is rejected before bounding and storing a message",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-loaded-timestamp-validation",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "A loaded inbox message with an invalid timestamp is corrupt",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-claim-precedes-dispatch",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Live routing dispatches an automatic reply only after a successful claim and only in active mode",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-snapshot-version",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "The snapshot loader accepts only versions two and three",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-snapshot-cursor-window",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Restored cursor bounds enforce base no later than next and ack no later than delivered no later than next",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-snapshot-dedupe-tuple-shape",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Snapshot dedupe entries must be two-element tuples with boolean handled flags",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-snapshot-duplicate-dedupe-key",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "A duplicate bounded dedupe key is rejected before insertion",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-snapshot-sequence-window",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Every stored message sequence is unique and falls inside the snapshot cursor window",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-snapshot-sequence-monotonicity",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Restored messages are strictly increasing in sequence order",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-snapshot-unique-message-id",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "The snapshot rejects repeated message IDs independently of sequence uniqueness",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-snapshot-message-id-consistency",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Each retained message ID agrees with the outer row ID",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-snapshot-dedupe-cross-reference",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Each retained message matches an existing dedupe record and sequence",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-legacy-duplicate-dedupe-key",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "The legacy loader rejects duplicate bounded dedupe keys",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-legacy-message-id-consistency",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Legacy messages match their containing entry ID before insertion",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-claim-id-before-durable-write",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "The bounded claim ID must match the message ID before the event is persisted",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-claim-once",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "An already handled claim returns false and does not append a second event",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-restore-bounded-dedupe-batch",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Restore caps the batch and deduplicates across existing IDs and the incoming batch",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-restore-cursor-advance",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Restore appends a sync cursor only when it advances",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-negative-cursor",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "A negative cursor is excluded from stale acknowledgement recovery and rejected",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-stale-ack-validated",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "A stale acknowledged cursor returns an empty page only after validating limit and peek/ack flags",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-peek-does-not-mutate",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Peek reads never persist delivery or acknowledgement advancement",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-ack-bounded-monotone",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Acknowledgement stays at or below delivered and advances monotonically",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-wait-timer-safe-bound",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Wait requires an integral millisecond timeout from zero through the signed 32-bit timer maximum",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-wait-monotonic-deadline",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Wait scheduling and expiry use elapsed monotonic time",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-wait-cancel-before-read",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "An aborted wait fails before reading messages",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-wait-cleans-listeners",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Every wait iteration clears the timer and removes abort and inbox listeners on exit",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -111459,6 +112586,1455 @@
       "status": "proved",
       "states_explored": 150,
       "transitions_explored": 75,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "Registration rejects an invisible character in the raw username",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "Registration rejects a username whose casefolded form contains invisible characters",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "A raw username must contain a letter or digit",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "At least one canonical alphanumeric character must have visible ink",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "Both normalized keys must fit the 64-character storage limit",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "Password registration bounds username length and rejects whitespace outside the name grammar",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "Password registration invokes the shared storable-username check",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "Password registration rejects a display name with no normalized visible text",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "Email registration validates a supplied username with the same storage rules",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "An omitted email-registration username stays absent",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "Explicitly blank Unicode glyphs do not satisfy the visible-ink predicate",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "Explicitly blank glyphs are rejected even in otherwise visible usernames",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "The invite list loads permission, room and invites with one execute",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "The owner permission row survives when the room has no invites",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "Invite rows are joined to the requested room",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "The invite list matches the current user's permission row",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "Invites are ordered by descending creation time",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "An absent permission row causes an access denial",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "The shared owner-role policy runs before invite serialization",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "Only non-null invite rows are serialized through RoomInviteView",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "Address normalization runs before either target lookup",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "Invite redemption looks up the exact invite token",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "Agent registration uses the invite token as its target",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "Address binding looks up the exact room ID",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "A missing invite returns 404 with no nonce issuance or commit",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "A missing room returns 404 with no nonce issuance or commit",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "The nonce issuer receives the validated action, resource and normalized address",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "A nonce response reports the committed nonce, message and ISO expiry",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "The request schema restricts actions to invite redeem, agent register and address bind",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "Noncanonical resource identifiers are rejected at request parsing",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "Invalid Ethereum or XMTP address syntax returns 422",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "A validated address is normalized to lowercase",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "The redemption queue loads authorization, invitation, redemption and redeemer data with one execute",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "The optional status condition is applied to the outer join so an empty match preserves the owner row",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "Redemptions link through the invite's exact token",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "The queue joins invites for the requested room and checks the current user permission",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "A missing redeemer user keeps the redemption row",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "The queue orders by descending creation time with ID as a tie-breaker",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "A missing permission row denies access before any queue projection",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "The shared owner-role policy runs before queue serialization",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "Null redemption rows are omitted and actual rows get redeemer display name and username",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "The shared role helper denies access when the room is inactive",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "invariant": "The shared helper enforces the minimum role against the stored permission",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Diagnostics replace nonempty sensitive environment values even below four characters",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Longer environment secrets are replaced before shorter overlapping values",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "URL queries and user information are redacted",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "GitHub provider token forms are redacted",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "GitLab provider tokens are redacted",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "npm provider tokens are redacted",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Unicode controls and separators become spaces while tab, newline and carriage return remain",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Invalid and nonpositive timeouts use the fifteen-second default",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "A positive fractional timeout normalizes to at least one millisecond",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Oversized timeouts remain bounded by the default",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "An invalid or nonpositive cap uses the one-MiB response limit",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Positive fractions below one permit a one-byte response",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "A requested cap is bounded by the response maximum",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "The request respects caller, lifetime and normalized timeout signals",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Hub fetch refuses redirects even with caller-provided RequestInit",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "A declared over-budget response is cancelled before its stream is read",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Actual response bytes are counted and overflow cancels before appending the chunk",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Read failures cancel the stream and the reader lock is released on exit",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "The complete bounded byte buffer is decoded with fatal UTF-8",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Malformed JSON raises the stable HubResponseBadJsonError without the body excerpt",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Non-SyntaxError failures retain their original identity",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "The cache constructor rejects an entry limit above 4096",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "The cache rejects fractional, non-finite and nonpositive limits",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "A key with Unicode control or separator text is rejected before any cache or network lookup",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Non-string and empty keys return empty before cache access",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "A cache hit makes that key most recently used without calling lookup",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "A control-bearing, empty or non-string lookup result is not cached",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "An oversized valid key or value bypasses cache insertion while returning the resolved result",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "An overlapping replacement subtracts the previous entry's bytes before counting the new value",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "The oldest entries are evicted until the configured entry limit is restored",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "The oldest entries are evicted until the byte size is at most 256 KiB",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "The note projects only self name, turn count, action and block reason",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Only a blocked action can include a block reason",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Unsupported action strings become silent",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "The name is sanitized with a 128-code-point limit and a member fallback",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "A provided reason is sanitized with a 160-code-point limit",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Non-numeric or non-finite turn counts become zero",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "A finite turn count is floored and clamped to a nonnegative safe integer",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Only nonempty string peers without whitespace or controls enter aggregation",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "A peer above 256 UTF-8 bytes is skipped",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Only sent verdicts are counted",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Valid peers aggregate under their lowercase key",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Accepted and rejected verdicts increment their corresponding counts",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "High acceptance counts sort first",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Equal acceptance counts sort by increasing rejection count",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "The final peer comparison uses deterministic string order",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "At most 512 peers are returned after sorting",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Non-string display names return null",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "A positive cap is floored to at least one and invalid caps use 64",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "NFKC normalization and control replacement yield a single cleaned name",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Names with no sanitized text return null",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Custom and default display fallbacks pass through the same sanitizer and cap",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Hub status accepts safe integers from 0 through 599 and otherwise returns 0",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Helper status accepts safe integers from 400 through 599 and otherwise returns 500",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Missing, non-string or blank messages use the caller's fixed fallback",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Error messages redact sensitive text and normalize control and whitespace runs",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Sanitized messages are capped at 240 code points and empty cleaned messages fall back",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "HelperHttpError applies both shared guards with the helper_error fallback",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "HubError applies the message boundary and the zero-permitting status policy",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "HubError records revocation only for boolean true",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "UTF-8 prefix truncation advances by complete code points while counting bytes",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Nonfinite and negative byte caps throw and fractional caps are floored",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "A truncated prefix under the marker size omits the marker",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "The truncation marker consumes space inside the byte budget",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Only the exact verified human sender within the byte bound gets the owner frame",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "The serialized sender, seat, room and timestamp fields are byte-bounded",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "The JSON payload bounds message text to 16 KiB before escaping",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Control characters and NFKC delimiter lookalikes are escaped as UTF-16 units",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "ASCII DEL is escaped before wrapping the payload",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Both frame boundaries use the same trust label around the payload",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "IPC encoding rejects values outside the four seat states",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "An absent workstream event resolves to the event corresponding to the current state",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Invalid string events fall back to the state's fixed event kind",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Object events are parsed before being reduced to kind and optional artifact",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "IPC decoding requires the frame tag and a recognized seat state",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "A valid state with an absent or invalid IPC event returns its fallback event",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "A missing or failing IPC channel does not interrupt execution",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "A failed working event emission leaves the underlying completion callable",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "A failed blocked emission leaves the original completion error intact",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Failure reports use the blocked state and fixed processing_failed kind",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "The user-information detector includes one-letter URL schemes",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Positive fractional caps round down to a minimum of one and invalid caps use 120",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "The heartbeat truncates by Unicode code points without splitting a surrogate pair",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Control text is normalized and empty visible output is dropped while meaningful joiners are preserved",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Heartbeat text is checked for secret-like material before truncation and again after truncation",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Parsed event objects require an allowed kind and project object artifacts to kind and id",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Heartbeat artifact references require a known kind and safe ID with fixed labels",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "A heartbeat requires a safe seat ID and positive safe-integer epoch and sequence",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "An oversized inbox ID maps to a deterministic bounded SHA-256 key",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Encrypted archive naming rejects invalid clock readings before renaming",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "A backwards raw wall clock does not lower the observed high-water mark",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Inbox retention rejects nonfinite or negative clock readings",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "An invalid source timestamp is rejected before bounding and storing a message",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "A loaded inbox message with an invalid timestamp is corrupt",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Live routing dispatches an automatic reply only after a successful claim and only in active mode",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "The snapshot loader accepts only versions two and three",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Restored cursor bounds enforce base no later than next and ack no later than delivered no later than next",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Snapshot dedupe entries must be two-element tuples with boolean handled flags",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "A duplicate bounded dedupe key is rejected before insertion",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Every stored message sequence is unique and falls inside the snapshot cursor window",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Restored messages are strictly increasing in sequence order",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "The snapshot rejects repeated message IDs independently of sequence uniqueness",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Each retained message ID agrees with the outer row ID",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Each retained message matches an existing dedupe record and sequence",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "The legacy loader rejects duplicate bounded dedupe keys",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Legacy messages match their containing entry ID before insertion",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "The bounded claim ID must match the message ID before the event is persisted",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "An already handled claim returns false and does not append a second event",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Restore caps the batch and deduplicates across existing IDs and the incoming batch",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Restore appends a sync cursor only when it advances",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "A negative cursor is excluded from stale acknowledgement recovery and rejected",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "A stale acknowledged cursor returns an empty page only after validating limit and peek/ack flags",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Peek reads never persist delivery or acknowledgement advancement",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Acknowledgement stays at or below delivered and advances monotonically",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Wait requires an integral millisecond timeout from zero through the signed 32-bit timer maximum",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Wait scheduling and expiry use elapsed monotonic time",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "An aborted wait fails before reading messages",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "invariant": "Every wait iteration clears the timer and removes abort and inbox listeners on exit",
+      "status": "proved",
+      "states_explored": 236,
+      "transitions_explored": 118,
       "max_depth": 1,
       "expected": "proved"
     }

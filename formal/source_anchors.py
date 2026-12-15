@@ -10,6 +10,9 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+import model106_backend166b_auth_nonce_invite_queue_bounds as m106_backend
+import model106_member167d_workstate_trust_inbox_bounds as m106_member
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -15389,6 +15392,15 @@ ANCHORS = [
 
 ]
 
+
+
+for prefix, module in (("m106.backend", m106_backend), ("m106.member", m106_member)):
+    ANCHORS.extend(
+        A(f"{prefix}.{case.name}", module.MODEL, path,
+          _seq(*case.fragments, gap=case.gap), case.invariant)
+        for path, cases in module.SOURCE_CASES.items()
+        for case in cases
+    )
 
 
 def verify_anchors(repo_root: Path = REPO_ROOT) -> list[dict]:
