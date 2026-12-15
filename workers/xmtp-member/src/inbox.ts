@@ -110,6 +110,11 @@ export async function readInbox(file: string): Promise<InboxEntry[]> {
   if (!Array.isArray(raw) || raw.some((entry) => !isInboxEntry(entry))) {
     throw new Error("Inbox is corrupt; refusing to load");
   }
+  const grantIds = new Set<string>();
+  for (const entry of raw as InboxEntry[]) {
+    if (grantIds.has(entry.grant_id)) throw new Error("Inbox is corrupt; refusing to load");
+    grantIds.add(entry.grant_id);
+  }
   return raw;
 }
 
@@ -124,6 +129,7 @@ export async function appendInboxOnce(
 ): Promise<boolean> {
   const maxEntries = options.maxEntries ?? DEFAULT_MAX_INBOX_ENTRIES;
   if (!Number.isInteger(maxEntries) || maxEntries <= 0) throw new Error("invalid_inbox_max_entries");
+  if (maxEntries > DEFAULT_MAX_INBOX_ENTRIES) throw new Error("invalid_inbox_max_entries");
   const normalizedEntry = normalizeInboxEntry(entry);
   if (!normalizedEntry) throw new Error("invalid_inbox_entry");
   entry = normalizedEntry;

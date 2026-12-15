@@ -4,6 +4,7 @@ import { chmod, lstat, mkdir, open, readdir, rename, rm, unlink, type FileHandle
 import path from "node:path";
 import { canonicalStringify } from "./canonical.ts";
 import { appendStateFileNoFollow, DEFAULT_STATE_FILE_MAX_BYTES, readStateFileNoFollow as readStateFileNoFollowWithLimit, writeTextSecure } from "./secureFile.ts";
+import { strictIsoTimestampMs } from "./textBoundary.ts";
 
 type LedgerAppendLockIdentity = { dev: number; ino: number; mtimeMs: number; token: string | null };
 
@@ -260,32 +261,91 @@ function isLedgerObject(value: unknown): boolean {
   return Boolean(value && typeof value === "object" && !Array.isArray(value));
 }
 
-async function lastChainedEntry(file: string): Promise<{ seq: number; entry_hash: string; chainedEntries: number }> {
+function validLedgerEventShape(record: LedgerEntry): boolean {
+  if (strictIsoTimestampMs(record.at) === null) return false;
+  if (typeof record.kind !== "string" || record.kind.length === 0 || record.kind.length > 64) return false;
+  const nullableText = (value: unknown) => value === null || value === undefined || typeof value === "string";
+  return nullableText(record.request_id)
+    && nullableText(record.peer)
+    && nullableText(record.sender)
+    && nullableText(record.scope)
+    && nullableText(record.reason)
+    && nullableText(record.payload_hash);
+}
+
+async function lastChainedEntry(file: string): Promise<{ seq: number; entry_hash: string; chainedEntries: number; atMs?: number; baseSigner?: string }> {
   const genesis = { seq: 0, entry_hash: LEDGER_GENESIS_PREV_HASH, chainedEntries: 0 };
   const content = await readStateFileNoFollow(file, "Ledger");
   if (content === null) return genesis;
   let chainedEntries = 0;
-  let latest: { seq: number; entry_hash: string } | null = null;
+  let contentLines = 0;
+  let expectedSeq = 0;
+  let expectedHash = LEDGER_GENESIS_PREV_HASH;
+  let chainStarted = false;
+  let latestAtMs: number | undefined;
+  let latestBaseSigner: string | undefined;
+  let latest: { seq: number; entry_hash: string; atMs: number } | null = null;
+  const corrupt = () => new Error("Ledger has a corrupt committed line; refusing to append");
   for (const line of content.split("\n")) {
     const trimmed = line.trim();
     if (!trimmed) continue;
+    contentLines += 1;
+    let parsed: unknown;
     try {
-      const parsed = JSON.parse(trimmed);
-      if (
-        parsed &&
-        typeof parsed === "object" &&
-        Number.isInteger(parsed.seq) &&
-        typeof parsed.prev_hash === "string" &&
-        typeof parsed.entry_hash === "string"
-      ) {
-        chainedEntries += 1;
-        latest = { seq: parsed.seq, entry_hash: parsed.entry_hash };
-      }
+      parsed = JSON.parse(trimmed);
     } catch {
-      // 行损坏不影响找上一条带链 entry；verify 阶段会如实上报。
+      throw corrupt();
     }
+    if (!isLedgerObject(parsed)) throw corrupt();
+    if (hasLedgerBaseKey(parsed)) {
+      const base = parseLedgerBase(parsed);
+      if (contentLines !== 1 || !base || !(await verifyLedgerBaseSignature(base))) {
+        throw corrupt();
+      }
+      latestBaseSigner = base.signer.toLowerCase();
+      expectedSeq = base.seq;
+      expectedHash = base.entry_hash;
+      chainStarted = true;
+      continue;
+    }
+    const record = parsed as LedgerEntry;
+    const hasSeq = Number.isInteger(record.seq);
+    const hasPrevHash = typeof record.prev_hash === "string";
+    const hasEntryHash = typeof record.entry_hash === "string";
+    if (hasSeq || hasPrevHash || hasEntryHash) {
+      if (!hasSeq || !hasPrevHash || !hasEntryHash || !validLedgerEventShape(record)) throw corrupt();
+      const atMs = strictIsoTimestampMs(record.at) as number;
+      if ((latestAtMs !== undefined && atMs < latestAtMs)
+        || record.seq !== expectedSeq + 1
+        || record.prev_hash !== expectedHash
+        || record.entry_hash !== computeEntryHash(record.prev_hash, record)) {
+        throw corrupt();
+      }
+      chainStarted = true;
+      expectedSeq = record.seq as number;
+      expectedHash = record.entry_hash as string;
+      latestAtMs = atMs;
+      chainedEntries += 1;
+      latest = { seq: record.seq as number, entry_hash: record.entry_hash as string, atMs };
+      continue;
+    }
+    if (chainStarted || !validLedgerEventShape(record)) throw corrupt();
   }
-  return latest ? { ...latest, chainedEntries } : genesis;
+  return latest
+    ? { ...latest, chainedEntries, ...(latestBaseSigner ? { baseSigner: latestBaseSigner } : {}) }
+    : { ...genesis, ...(latestBaseSigner ? { baseSigner: latestBaseSigner } : {}) };
+}
+
+async function validateLedgerBaseForAppend(
+  prev: Awaited<ReturnType<typeof lastChainedEntry>>,
+  options: ResolvedAppendLedgerOptions,
+): Promise<void> {
+  if (!prev.baseSigner) return;
+  if (!options.baseSignerKey) throw new Error("ledger_base_signer_required");
+  const expectedSigner = (await ledgerSignerAddress(options.baseSignerKey)).toLowerCase();
+  if (prev.baseSigner !== expectedSigner) {
+    throw new Error("Ledger has a corrupt committed line; refusing to append");
+  }
 }
 
 
@@ -379,11 +439,19 @@ async function appendChainedLocked(
     await compactLedgerIfNeeded(file, options);
     prev = await lastChainedEntry(file);
   }
+  await validateLedgerBaseForAppend(prev, options);
+  const entryAtMs = strictIsoTimestampMs(entry.at);
+  if (entryAtMs === null) {
+    throw new Error("ledger_invalid_timestamp");
+  }
   const base: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(entry)) {
     // 调用方传入的旧链字段一律丢弃，链字段只能由本函数按文件现状生成。
     if (key === "seq" || key === "prev_hash" || key === "entry_hash") continue;
     base[key] = value;
+  }
+  if (prev.atMs !== undefined && entryAtMs < prev.atMs) {
+    base.at = new Date(prev.atMs).toISOString();
   }
   const chained: LedgerEntry = {
     ...(base as unknown as LedgerEntry),
@@ -482,7 +550,9 @@ type LedgerIntegrityCode =
   | "anchor_truncated"
   | "anchor_missing"
   | "anchor_hash_mismatch"
-  | "invalid_base";
+  | "invalid_base"
+  | "invalid_timestamp"
+  | "timestamp_regression";
 
 interface LedgerIntegrityIssue {
   code: LedgerIntegrityCode;
@@ -524,9 +594,10 @@ function verifySequence(
   const bySeq = new Map<number, string>();
   let chained = 0;
   let legacy = 0;
-  let chainStarted = false;
+  let chainStarted = Boolean(opts?.base);
   let prevSeq = opts?.base?.seq ?? 0;
   let prevHash = opts?.base?.entry_hash ?? LEDGER_GENESIS_PREV_HASH;
+  let previousChainedAtMs: number | undefined;
   if (opts?.base) bySeq.set(opts.base.seq, opts.base.entry_hash);
   entries.forEach((entry, i) => {
     const line = opts?.entryLines?.[i] ?? (opts?.firstLine ?? 1) + i;
@@ -550,6 +621,15 @@ function verifySequence(
     const seq = entry.seq as number;
     const prev = entry.prev_hash as string;
     const hash = entry.entry_hash as string;
+    const atMs = strictIsoTimestampMs(entry.at);
+    if (atMs === null) {
+      issues.push({ code: "invalid_timestamp", line, detail: "chained ledger timestamp is not strict RFC3339" });
+    } else {
+      if (previousChainedAtMs !== undefined && atMs < previousChainedAtMs) {
+        issues.push({ code: "timestamp_regression", line, detail: "chained ledger timestamp moves backwards" });
+      }
+      previousChainedAtMs = atMs;
+    }
     if (seq !== prevSeq + 1) {
       issues.push({ code: "sequence_gap", line, detail: `expected seq ${prevSeq + 1}, got ${seq}` });
     }

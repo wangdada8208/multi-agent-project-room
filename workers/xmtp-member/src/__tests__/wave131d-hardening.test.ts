@@ -132,12 +132,12 @@ test("固定种子属性：有界 JSONL 压缩后文件有界且尾部记录完�
     fc.asyncProperty(inputArb, async (input) => {
       await withTmp("mapr-wave131d-jsonl-", async (dir) => {
         const file = path.join(dir, "events.jsonl");
-        // 与既有属性测试一致的语义：单条超限记录追加后触发压缩，装不下的尾部被整表淘汰，
-        // 文件必须回到字节预算内且每行都是完整可解析的 JSON（禁止半截残片）。
-        await appendJsonLineBounded(file, { big: "x".repeat(input.oversizedPad) }, { maxLines: 1, maxBytes: input.maxBytes });
-        const afterOversized = await readFile(file, "utf8");
-        assert.ok(Buffer.byteLength(afterOversized, "utf8") <= input.maxBytes, "压缩后文件必须回到字节预算内");
-        for (const line of afterOversized.trim().split("\n").filter(Boolean)) JSON.parse(line);
+        // 单条记录自身就超过字节预算时必须 fail-closed：不得先落盘再静默整表淘汰。
+        await assert.rejects(
+          appendJsonLineBounded(file, { big: "x".repeat(input.oversizedPad) }, { maxLines: 1, maxBytes: input.maxBytes }),
+          /bounded_jsonl_record_too_large/,
+        );
+        assert.equal(await readFile(file, "utf8").catch(() => null), null, "被拒绝的超大记录不得创建或改写日志");
         const small = { pad: "a".repeat(24) };
         for (let index = 0; index < input.recordCount; index += 1) {
           await appendJsonLineBounded(file, { ...small, index }, { maxLines: 100, maxBytes: input.maxBytes });
