@@ -12,6 +12,8 @@ from pathlib import Path
 
 import model106_backend166b_auth_nonce_invite_queue_bounds as m106_backend
 import model106_member167d_workstate_trust_inbox_bounds as m106_member
+import model107_backend167b_activity_routines_bindings_bounds as m107_backend
+import model107_member168d_runtime_history_policy_securefile_bounds as m107_member
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -15394,7 +15396,12 @@ ANCHORS = [
 
 
 
-for prefix, module in (("m106.backend", m106_backend), ("m106.member", m106_member)):
+for prefix, module in (
+    ("m106.backend", m106_backend),
+    ("m106.member", m106_member),
+    ("m107.backend", m107_backend),
+    ("m107.member", m107_member),
+):
     ANCHORS.extend(
         A(f"{prefix}.{case.name}", module.MODEL, path,
           _seq(*case.fragments, gap=case.gap), case.invariant)
