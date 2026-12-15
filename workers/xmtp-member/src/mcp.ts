@@ -1,3 +1,4 @@
+import { isUtf8 } from "node:buffer";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { link, lstat, opendir, unlink } from "node:fs/promises";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
@@ -186,6 +187,7 @@ async function parseBody(req: IncomingMessage): Promise<unknown> {
     if (size > 32_768) throw new Error("request_too_large");
     chunks.push(data);
   }
+  if (!isUtf8(Buffer.concat(chunks))) throw new Error("invalid_utf8");
   return JSON.parse(Buffer.concat(chunks).toString("utf8"));
 }
 

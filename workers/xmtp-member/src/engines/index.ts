@@ -17,12 +17,14 @@ function boundedEnvValue(name: string, value: string): string {
 }
 
 function requiredEnv(env: NodeJS.ProcessEnv, name: string): string {
+  boundedEnvValue(name, env[name] || "");
   const value = boundedEnvValue(name, (env[name] || "").trim());
   if (!value) throw new Error(`engine config missing required env ${name}`);
   return value;
 }
 
 function optionalEnv(env: NodeJS.ProcessEnv, name: string): string | undefined {
+  boundedEnvValue(name, env[name] || "");
   const value = boundedEnvValue(name, (env[name] || "").trim());
   return value || undefined;
 }
@@ -60,6 +62,8 @@ function parseTimeoutMs(env: NodeJS.ProcessEnv): number {
  * 种类未知或必填项缺失时抛错，让进程启动失败，不得静默降级。
  */
 export function engineConfigFromEnv(env: NodeJS.ProcessEnv): EngineConfig | null {
+  boundedEnvValue("MEMBER_AGENT_KIND", env.MEMBER_AGENT_KIND || "");
+  boundedEnvValue("MEMBER_AGENT_TIMEOUT_MS", env.MEMBER_AGENT_TIMEOUT_MS || "");
   const rawKind = (env.MEMBER_AGENT_KIND || "").trim();
   const timeoutMs = parseTimeoutMs(env);
 
@@ -171,6 +175,9 @@ export function engineToComplete(
   timeoutMs: number,
   parentSignal?: AbortSignal
 ): (prompt: string) => Promise<string> {
+  if (!Number.isInteger(timeoutMs) || timeoutMs <= 0 || timeoutMs > MAX_TIMEOUT_MS) {
+    throw new Error("invalid MEMBER_AGENT_TIMEOUT_MS");
+  }
   return (prompt: string) => {
     const signals = [AbortSignal.timeout(timeoutMs), ...(parentSignal ? [parentSignal] : [])];
     return engine.reply({ prompt, signal: AbortSignal.any(signals) });
