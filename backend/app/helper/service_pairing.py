@@ -188,6 +188,10 @@ async def authenticate_helper(db: AsyncSession, bearer: str, *, allow_revoked: b
 
 
 async def list_helper_rooms(db: AsyncSession, helper: HelperDevice) -> list[HubRoom]:
+    locked_helper = await _lock_helper_for_seat_lifecycle(db, helper.id)
+    if locked_helper is None or locked_helper.revoked_at is not None:
+        _reject_helper()
+    helper = locked_helper
     rows = (await db.execute(
         select(Room, RoomPermission)
         .join(RoomPermission, (RoomPermission.room_id == Room.id)

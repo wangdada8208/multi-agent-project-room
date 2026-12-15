@@ -15,6 +15,7 @@ from app.approval.models import Approval
 from app.core.database import get_db
 from app.core.pagination import MAX_PAGE_AT_LIMIT_200
 from app.core.json_boundary import json_tree_has_nonfinite_number
+from app.core.text import has_visually_blank_chars, is_invisible_unicode_modifier
 from app.core.security import get_current_user
 from app.approval import service as approval_service
 from app.approval.service import ApprovalDecisionConflict, ApprovalNotFound, ApprovalPermissionDenied, ApprovalTransportConflict, HighRiskBatchForbidden
@@ -41,7 +42,11 @@ def _reject_forbidden_text(value: str, *, multiline: bool) -> str:
     for char in value:
         if char in _TEXT_JOINERS or (multiline and char in "\t\n\r"):
             continue
-        if unicodedata.category(char) in forbidden:
+        if (
+            unicodedata.category(char) in forbidden
+            or has_visually_blank_chars(char)
+            or is_invisible_unicode_modifier(char)
+        ):
             raise ValueError("text contains forbidden control characters")
     return value
 

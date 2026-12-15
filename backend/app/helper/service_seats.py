@@ -333,10 +333,14 @@ async def create_seat(db: AsyncSession, helper: HelperDevice, req: CreateSeatReq
 
 
 async def get_seat(db: AsyncSession, helper: HelperDevice, seat_id: str) -> SeatStatusResponse:
+    locked_helper = await _lock_helper_for_seat_lifecycle(db, helper.id)
+    if locked_helper is None or locked_helper.revoked_at is not None:
+        _reject_helper()
     row = (await db.execute(
         select(AgentSeat, Room)
         .outerjoin(Room, Room.id == AgentSeat.room_id)
         .where(AgentSeat.id == seat_id)
+        .execution_options(populate_existing=True)
     )).first()
     if row is None:
         raise HTTPException(404, "Seat not found")

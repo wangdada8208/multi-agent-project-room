@@ -35,6 +35,7 @@ _REDIS_TIMEOUT_SECONDS = 0.2
 # Ordering values cross JavaScript/TypeScript clients; keep them inside the
 # exactly representable positive integer range instead of accepting unbounded ints.
 MAX_ORDERING_INTEGER = 2**53 - 1
+_MAX_TIMESTAMP_NS = 2**63 - 1
 _STATE_CLOSED = "closed"
 _STATE_OPEN = "open"
 _STATE_HALF_OPEN = "half-open"
@@ -262,7 +263,7 @@ def _parse_stored(raw: object) -> _StoredRecord | None:
             return None
         state = _validate_work_state(data["work_state"])
         updated_at = data["updated_at"]
-        if type(updated_at) is not int or updated_at <= 0:
+        if type(updated_at) is not int or not 0 < updated_at <= _MAX_TIMESTAMP_NS:
             return None
         ordering = None
         if "epoch" in data:
