@@ -20,7 +20,7 @@ import { appendDiagnosticEvent } from "../diagnostics.ts";
 import { redactSensitiveText } from "../diagnostics.ts";
 import { structuredErrorInfo, StructuredOperationError, type StructuredErrorCode, type StructuredErrorInfo } from "../structuredError.ts";
 import { readStateFileNoFollow, writeJsonSecure } from "../secureFile.ts";
-import { strictIsoTimestampMs } from "../textBoundary.ts";
+import { HIDDEN_IDENTIFIER_RE, strictIsoTimestampMs } from "../textBoundary.ts";
 
 export const SEAT_PORT_BASE = 8791;
 const SEAT_RECORD_MAX_BYTES = 1024 * 1024;
@@ -57,6 +57,8 @@ function isSeatRecordShape(value: unknown): value is SeatRecord {
   if (!Number.isInteger(record.consolePort) || (record.consolePort as number) < 1 || (record.consolePort as number) > 65_535) return false;
   if (!validIsoDate(record.createdAt)) return false;
   if (record.pausedAt !== undefined && record.pausedAt !== null && !validIsoDate(record.pausedAt)) return false;
+  if (HIDDEN_IDENTIFIER_RE.test(record.agentKey) || HIDDEN_IDENTIFIER_RE.test(record.roomId) ||
+      (record.xmtpGroupId !== null && HIDDEN_IDENTIFIER_RE.test(record.xmtpGroupId))) return false;
   if (record.pausedSource !== undefined && record.pausedSource !== null && record.pausedSource !== "hub" && record.pausedSource !== "local") return false;
   return true;
 }

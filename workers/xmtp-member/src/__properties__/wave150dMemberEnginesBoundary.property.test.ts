@@ -1,3 +1,4 @@
+import { HIDDEN_IDENTIFIER_RE } from "../textBoundary.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { rm, symlink, writeFile } from "node:fs/promises";
@@ -459,7 +460,7 @@ test("wave150d property: 入座请求的 agent、room 与 ticket 控制字符/�
           : mode === "long" ? "x".repeat(limit + 1)
           : noise;
         const trimmed = value.trim();
-        const valid = trimmed.length > 0 && trimmed.length <= limit && !CONTROL_RE.test(trimmed);
+        const valid = trimmed.length > 0 && trimmed.length <= limit && !HIDDEN_IDENTIFIER_RE.test(value);
         const sentinel = new Error("hub_boundary_reached");
         const calls = { createSeat: 0 };
         const body = field === "agent"
