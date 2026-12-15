@@ -67,7 +67,7 @@ async def create_doc(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict:
-    await require_role(room_id, current_user, db, min_role="member")
+    _member_perm = await require_role(room_id, current_user, db, min_role="member")
     await _reject_encrypted_room(db, room_id)
     if payload.author_id is not None and payload.author_id != current_user.id:
         raise HTTPException(status_code=403, detail="Cannot impersonate document author")
@@ -83,15 +83,12 @@ async def create_doc(
 
 @router.get("")
 async def list_docs(
-    room_id: str,
-    request: Request,
-    limit: int = Query(default=100, ge=1, le=100),
-    offset: int = Query(default=0, ge=0, le=1000000),
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    room_id: str, request: Request,
+    limit: int = Query(default=100, ge=1, le=100), offset: int = Query(default=0, ge=0, le=1000000),
+    db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user),
 ) -> dict:
     _reject_noncanonical_doc_pagination(request, limit, offset)
-    await require_role(room_id, current_user, db)
+    _perm = await require_role(room_id, current_user, db)
     await _reject_encrypted_room(db, room_id)
     docs, has_more = await knowledge_service.list_docs(db, room_id, limit=limit, offset=offset)
     return {
@@ -109,7 +106,7 @@ async def search_docs(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict:
-    await require_role(room_id, current_user, db)
+    _perm = await require_role(room_id, current_user, db)
     await _reject_encrypted_room(db, room_id)
     _reject_unclean_doc_search_query(q)
     return {"results": await knowledge_service.search_docs(db, room_id, q)}
@@ -122,7 +119,7 @@ async def get_doc(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict:
-    await require_role(room_id, current_user, db)
+    _perm = await require_role(room_id, current_user, db)
     await _reject_encrypted_room(db, room_id)
     doc = await knowledge_service.get_doc(db, room_id, doc_id)
     if doc is None:
