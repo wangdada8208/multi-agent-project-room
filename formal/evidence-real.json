@@ -63015,6 +63015,1777 @@
       "path": "frontend/src/hooks/room/useRoomRequestDecisions.ts",
       "meaning": "decision-failed-releases-room-ref yields (frozenset({'room'}), ('first', 'second'), ())",
       "found": true
+    },
+    {
+      "id": "m115.backend.otp-redis-single-use-after-0-misses",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "otp-redis-single-use-after-0-misses yields Otp(attempts=None, now=0, deadline=60, accepted=1, result='missing')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.otp-memory-single-use-after-0-misses",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "otp-memory-single-use-after-0-misses yields Otp(attempts=None, now=0, deadline=60, accepted=1, result='missing')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.otp-malformed-preserves-attempts-0",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "otp-malformed-preserves-attempts-0 yields Otp(attempts=0, now=0, deadline=60, accepted=0, result='malformed')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.otp-redis-single-use-after-1-misses",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "otp-redis-single-use-after-1-misses yields Otp(attempts=None, now=0, deadline=60, accepted=1, result='missing')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.otp-memory-single-use-after-1-misses",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "otp-memory-single-use-after-1-misses yields Otp(attempts=None, now=0, deadline=60, accepted=1, result='missing')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.otp-malformed-preserves-attempts-1",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "otp-malformed-preserves-attempts-1 yields Otp(attempts=1, now=0, deadline=60, accepted=0, result='malformed')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.otp-redis-single-use-after-2-misses",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "otp-redis-single-use-after-2-misses yields Otp(attempts=None, now=0, deadline=60, accepted=1, result='missing')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.otp-memory-single-use-after-2-misses",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "otp-memory-single-use-after-2-misses yields Otp(attempts=None, now=0, deadline=60, accepted=1, result='missing')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.otp-malformed-preserves-attempts-2",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "otp-malformed-preserves-attempts-2 yields Otp(attempts=2, now=0, deadline=60, accepted=0, result='malformed')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.otp-redis-single-use-after-3-misses",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "otp-redis-single-use-after-3-misses yields Otp(attempts=None, now=0, deadline=60, accepted=1, result='missing')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.otp-memory-single-use-after-3-misses",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "otp-memory-single-use-after-3-misses yields Otp(attempts=None, now=0, deadline=60, accepted=1, result='missing')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.otp-malformed-preserves-attempts-3",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "otp-malformed-preserves-attempts-3 yields Otp(attempts=3, now=0, deadline=60, accepted=0, result='malformed')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.otp-redis-single-use-after-4-misses",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "otp-redis-single-use-after-4-misses yields Otp(attempts=None, now=0, deadline=60, accepted=1, result='missing')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.otp-memory-single-use-after-4-misses",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "otp-memory-single-use-after-4-misses yields Otp(attempts=None, now=0, deadline=60, accepted=1, result='missing')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.otp-malformed-preserves-attempts-4",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "otp-malformed-preserves-attempts-4 yields Otp(attempts=4, now=0, deadline=60, accepted=0, result='malformed')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.otp-redis-exhaustion-from-0",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "otp-redis-exhaustion-from-0 yields Otp(attempts=None, now=0, deadline=60, accepted=0, result='missing')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.otp-memory-exhaustion-from-0",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "otp-memory-exhaustion-from-0 yields Otp(attempts=None, now=0, deadline=60, accepted=0, result='missing')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.otp-redis-exhaustion-from-1",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "otp-redis-exhaustion-from-1 yields Otp(attempts=None, now=0, deadline=60, accepted=0, result='missing')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.otp-memory-exhaustion-from-1",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "otp-memory-exhaustion-from-1 yields Otp(attempts=None, now=0, deadline=60, accepted=0, result='missing')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.otp-redis-exhaustion-from-2",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "otp-redis-exhaustion-from-2 yields Otp(attempts=None, now=0, deadline=60, accepted=0, result='missing')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.otp-memory-exhaustion-from-2",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "otp-memory-exhaustion-from-2 yields Otp(attempts=None, now=0, deadline=60, accepted=0, result='missing')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.otp-redis-exhaustion-from-3",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "otp-redis-exhaustion-from-3 yields Otp(attempts=None, now=0, deadline=60, accepted=0, result='missing')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.otp-memory-exhaustion-from-3",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "otp-memory-exhaustion-from-3 yields Otp(attempts=None, now=0, deadline=60, accepted=0, result='missing')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.otp-redis-exhaustion-from-4",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "otp-redis-exhaustion-from-4 yields Otp(attempts=None, now=0, deadline=60, accepted=0, result='missing')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.otp-memory-exhaustion-from-4",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "otp-memory-exhaustion-from-4 yields Otp(attempts=None, now=0, deadline=60, accepted=0, result='missing')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.otp-memory-expiry-from-59",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "otp-memory-expiry-from-59 yields Otp(attempts=None, now=60, deadline=60, accepted=0, result='missing')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.otp-memory-expiry-from-60",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "otp-memory-expiry-from-60 yields Otp(attempts=None, now=60, deadline=60, accepted=0, result='missing')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.otp-memory-expiry-from-61",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "otp-memory-expiry-from-61 yields Otp(attempts=None, now=61, deadline=60, accepted=0, result='missing')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.email-login-missing-user-consumes-code",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "email-login-missing-user-consumes-code yields (False, 401)",
+      "found": true
+    },
+    {
+      "id": "m115.backend.email-login-inactive-human-consumes-code",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "email-login-inactive-human-consumes-code yields (False, 401)",
+      "found": true
+    },
+    {
+      "id": "m115.backend.email-login-nonhuman-rejected",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "email-login-nonhuman-rejected yields (False, 401)",
+      "found": true
+    },
+    {
+      "id": "m115.backend.email-login-inactive-rejected",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "email-login-inactive-rejected yields (False, 401)",
+      "found": true
+    },
+    {
+      "id": "m115.backend.google-linked-missing",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "google-linked-missing yields '401'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.google-linked-agent",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "google-linked-agent yields '401'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.google-linked-inactive",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "google-linked-inactive yields '401'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.google-email-agent",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "google-email-agent yields '409'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.google-email-inactive",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "google-email-inactive yields '401'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.google-email-unverified",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "google-email-unverified yields '409'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.google-email-already-bound",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "google-email-already-bound yields '409'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.google-email-binding-conflict",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "google-email-binding-conflict yields 'rollback 409'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.google-race-inactive-winner",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "google-race-inactive-winner yields '401'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.google-race-agent-winner",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "google-race-agent-winner yields 'rollback 409'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.google-race-no-winner",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "google-race-no-winner yields 'rollback 409'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.google-race-winner-conflict",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "google-race-winner-conflict yields 'rollback 409'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.google-verified-claim-false",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "google-verified-claim-false yields '401'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.google-verified-claim-string",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "google-verified-claim-string yields '401'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.google-verified-claim-numeric",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "google-verified-claim-numeric yields '401'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.google-verified-claim-missing",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "google-verified-claim-missing yields '401'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.google-rejects-invalid-email",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "google-rejects-invalid-email yields '401'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.bearer-missing",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/core/security.py",
+      "meaning": "bearer-missing yields 'authentication required'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.bearer-unknown-user",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/core/security.py",
+      "meaning": "bearer-unknown-user yields 'user missing'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.bearer-human-type-mismatch",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/core/security.py",
+      "meaning": "bearer-human-type-mismatch yields 'type mismatch'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.bearer-agent-type-mismatch",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/core/security.py",
+      "meaning": "bearer-agent-type-mismatch yields 'type mismatch'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.bearer-inactive-human",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/core/security.py",
+      "meaning": "bearer-inactive-human yields 'inactive'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.bearer-inactive-agent",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/core/security.py",
+      "meaning": "bearer-inactive-agent yields 'inactive'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.permission-viewer-below-member",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "permission-viewer-below-member yields 'denied'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.permission-viewer-below-owner",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "permission-viewer-below-owner yields 'denied'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.permission-member-below-owner",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "permission-member-below-owner yields 'denied'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.permission-viewer-other-room",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "permission-viewer-other-room yields 'denied'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.permission-viewer-other-user",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "permission-viewer-other-user yields 'denied'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.permission-viewer-closed-room",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "permission-viewer-closed-room yields 'denied'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.permission-member-other-room",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "permission-member-other-room yields 'denied'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.permission-member-other-user",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "permission-member-other-user yields 'denied'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.permission-member-closed-room",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "permission-member-closed-room yields 'denied'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.permission-owner-other-room",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "permission-owner-other-room yields 'denied'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.permission-owner-other-user",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "permission-owner-other-user yields 'denied'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.permission-owner-closed-room",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "permission-owner-closed-room yields 'denied'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.search-viewer-encrypted-no-query",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/api/search.py",
+      "meaning": "search-viewer-encrypted-no-query yields ('body_not_on_hub', (), 0)",
+      "found": true
+    },
+    {
+      "id": "m115.backend.search-viewer-encrypted-short-circuits-cleanliness",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/api/search.py",
+      "meaning": "search-viewer-encrypted-short-circuits-cleanliness yields ('body_not_on_hub', (), 0)",
+      "found": true
+    },
+    {
+      "id": "m115.backend.search-viewer-same-room-only",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/api/search.py",
+      "meaning": "search-viewer-same-room-only yields ('queried', ('a', 'b'), 2)",
+      "found": true
+    },
+    {
+      "id": "m115.backend.search-viewer-retention-cutoff",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/api/search.py",
+      "meaning": "search-viewer-retention-cutoff yields ('queried', ('b',), 2)",
+      "found": true
+    },
+    {
+      "id": "m115.backend.search-viewer-offset-past-page",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/api/search.py",
+      "meaning": "search-viewer-offset-past-page yields ('queried', (), 2)",
+      "found": true
+    },
+    {
+      "id": "m115.backend.search-member-encrypted-no-query",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/api/search.py",
+      "meaning": "search-member-encrypted-no-query yields ('body_not_on_hub', (), 0)",
+      "found": true
+    },
+    {
+      "id": "m115.backend.search-member-encrypted-short-circuits-cleanliness",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/api/search.py",
+      "meaning": "search-member-encrypted-short-circuits-cleanliness yields ('body_not_on_hub', (), 0)",
+      "found": true
+    },
+    {
+      "id": "m115.backend.search-member-same-room-only",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/api/search.py",
+      "meaning": "search-member-same-room-only yields ('queried', ('a', 'b'), 2)",
+      "found": true
+    },
+    {
+      "id": "m115.backend.search-member-retention-cutoff",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/api/search.py",
+      "meaning": "search-member-retention-cutoff yields ('queried', ('b',), 2)",
+      "found": true
+    },
+    {
+      "id": "m115.backend.search-member-offset-past-page",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/api/search.py",
+      "meaning": "search-member-offset-past-page yields ('queried', (), 2)",
+      "found": true
+    },
+    {
+      "id": "m115.backend.search-owner-encrypted-no-query",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/api/search.py",
+      "meaning": "search-owner-encrypted-no-query yields ('body_not_on_hub', (), 0)",
+      "found": true
+    },
+    {
+      "id": "m115.backend.search-owner-encrypted-short-circuits-cleanliness",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/api/search.py",
+      "meaning": "search-owner-encrypted-short-circuits-cleanliness yields ('body_not_on_hub', (), 0)",
+      "found": true
+    },
+    {
+      "id": "m115.backend.search-owner-same-room-only",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/api/search.py",
+      "meaning": "search-owner-same-room-only yields ('queried', ('a', 'b'), 2)",
+      "found": true
+    },
+    {
+      "id": "m115.backend.search-owner-retention-cutoff",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/api/search.py",
+      "meaning": "search-owner-retention-cutoff yields ('queried', ('b',), 2)",
+      "found": true
+    },
+    {
+      "id": "m115.backend.search-owner-offset-past-page",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/api/search.py",
+      "meaning": "search-owner-offset-past-page yields ('queried', (), 2)",
+      "found": true
+    },
+    {
+      "id": "m115.backend.search-query-rejects-blank",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/api/search.py",
+      "meaning": "search-query-rejects-blank yields '422'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.search-query-rejects-control",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/api/search.py",
+      "meaning": "search-query-rejects-control yields '422'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.search-query-rejects-format",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/api/search.py",
+      "meaning": "search-query-rejects-format yields '422'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.search-query-rejects-line-separator",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/api/search.py",
+      "meaning": "search-query-rejects-line-separator yields '422'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.search-query-rejects-paragraph-separator",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/api/search.py",
+      "meaning": "search-query-rejects-paragraph-separator yields '422'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.search-hub-permission-before-response",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/api/search.py",
+      "meaning": "search-hub-permission-before-response yields 'denied'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.search-xmtp-permission-before-response",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/api/search.py",
+      "meaning": "search-xmtp-permission-before-response yields 'denied'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.bootstrap-viewer-never-selects-xmtp-task-plaintext",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "bootstrap-viewer-never-selects-xmtp-task-plaintext yields ('r', False, False, False)",
+      "found": true
+    },
+    {
+      "id": "m115.backend.bootstrap-member-never-selects-xmtp-task-plaintext",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "bootstrap-member-never-selects-xmtp-task-plaintext yields ('r', True, False, False)",
+      "found": true
+    },
+    {
+      "id": "m115.backend.bootstrap-owner-never-selects-xmtp-task-plaintext",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "bootstrap-owner-never-selects-xmtp-task-plaintext yields ('r', True, True, False)",
+      "found": true
+    },
+    {
+      "id": "m115.backend.bootstrap-closed-exact-id-beats-active-name",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "bootstrap-closed-exact-id-beats-active-name yields '404'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.bootstrap-ambiguous-active-name",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "bootstrap-ambiguous-active-name yields '404'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.bootstrap-invalid-role",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "bootstrap-invalid-role yields '403'",
+      "found": true
+    },
+    {
+      "id": "m115.backend.bootstrap-viewer-has-no-work-states",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "bootstrap-viewer-has-no-work-states yields ('r', False, False, True)",
+      "found": true
+    },
+    {
+      "id": "m115.backend.bootstrap-viewer-has-no-invite-redemptions",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "bootstrap-viewer-has-no-invite-redemptions yields ('r', False, False, True)",
+      "found": true
+    },
+    {
+      "id": "m115.backend.bootstrap-member-has-no-invite-redemptions",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "bootstrap-member-has-no-invite-redemptions yields ('r', True, False, True)",
+      "found": true
+    },
+    {
+      "id": "m115.backend.repo-log-discards-incomplete-first-record",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/repository/service.py",
+      "meaning": "repo-log-discards-incomplete-first-record yields (0, None)",
+      "found": true
+    },
+    {
+      "id": "m115.backend.repo-log-discards-incomplete-tail",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/repository/service.py",
+      "meaning": "repo-log-discards-incomplete-tail yields (1, 'hash')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.repo-log-stops-at-nonempty-terminator",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/repository/service.py",
+      "meaning": "repo-log-stops-at-nonempty-terminator yields (0, None)",
+      "found": true
+    },
+    {
+      "id": "m115.backend.repo-log-clamps-requested-limit",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/repository/service.py",
+      "meaning": "repo-log-clamps-requested-limit yields (50, 'hash')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.repo-stdout-overflow-after-0",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/repository/service.py",
+      "meaning": "repo-stdout-overflow-after-0 yields (65536, 0, 'truncated')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.repo-stdout-overflow-after-1",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/repository/service.py",
+      "meaning": "repo-stdout-overflow-after-1 yields (65536, 0, 'truncated')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.repo-stdout-overflow-after-65535",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/repository/service.py",
+      "meaning": "repo-stdout-overflow-after-65535 yields (65536, 0, 'truncated')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.repo-stdout-overflow-after-65536",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/repository/service.py",
+      "meaning": "repo-stdout-overflow-after-65536 yields (65536, 0, 'truncated')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.repo-stderr-cap-after-0",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/repository/service.py",
+      "meaning": "repo-stderr-cap-after-0 yields (0, 8192, 'running')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.repo-stderr-cap-after-8191",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/repository/service.py",
+      "meaning": "repo-stderr-cap-after-8191 yields (0, 8192, 'running')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.repo-stderr-cap-after-8192",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/repository/service.py",
+      "meaning": "repo-stderr-cap-after-8192 yields (0, 8192, 'running')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.repo-deadline-after-0-stdout-bytes",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/repository/service.py",
+      "meaning": "repo-deadline-after-0-stdout-bytes yields (0, 0, 'timed out')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.repo-deadline-after-1-stdout-bytes",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/repository/service.py",
+      "meaning": "repo-deadline-after-1-stdout-bytes yields (1, 0, 'timed out')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.repo-deadline-after-65536-stdout-bytes",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/repository/service.py",
+      "meaning": "repo-deadline-after-65536-stdout-bytes yields (65536, 0, 'timed out')",
+      "found": true
+    },
+    {
+      "id": "m115.backend.repo-discards-partial-line-after-0",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/repository/service.py",
+      "meaning": "repo-discards-partial-line-after-0 yields (0, True)",
+      "found": true
+    },
+    {
+      "id": "m115.backend.repo-discards-partial-line-after-1",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/repository/service.py",
+      "meaning": "repo-discards-partial-line-after-1 yields (1, True)",
+      "found": true
+    },
+    {
+      "id": "m115.backend.repo-discards-partial-line-after-10",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/repository/service.py",
+      "meaning": "repo-discards-partial-line-after-10 yields (10, True)",
+      "found": true
+    },
+    {
+      "id": "m115.backend.repo-discards-partial-line-after-999",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/repository/service.py",
+      "meaning": "repo-discards-partial-line-after-999 yields (999, True)",
+      "found": true
+    },
+    {
+      "id": "m115.backend.repo-file-list-cap-at-1001",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/repository/service.py",
+      "meaning": "repo-file-list-cap-at-1001 yields (1000, True)",
+      "found": true
+    },
+    {
+      "id": "m115.backend.repo-file-list-cap-at-1002",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/repository/service.py",
+      "meaning": "repo-file-list-cap-at-1002 yields (1000, True)",
+      "found": true
+    },
+    {
+      "id": "m115.backend.repo-file-list-cap-at-1200",
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "path": "backend/app/repository/service.py",
+      "meaning": "repo-file-list-cap-at-1200 yields (1000, True)",
+      "found": true
+    },
+    {
+      "id": "m115.member.account-store-nonarray-preserves-state",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "account-store-nonarray-preserves-state yields ('corrupt', (('two', 'gmail', 'Work', 'two.json'),))",
+      "found": true
+    },
+    {
+      "id": "m115.member.account-store-invalid-first-preserves-state",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "account-store-invalid-first-preserves-state yields ('corrupt', (('two', 'gmail', 'Work', 'two.json'),))",
+      "found": true
+    },
+    {
+      "id": "m115.member.account-store-invalid-last-preserves-state",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "account-store-invalid-last-preserves-state yields ('corrupt', (('two', 'gmail', 'Work', 'two.json'),))",
+      "found": true
+    },
+    {
+      "id": "m115.member.account-store-duplicate-id-preserves-state",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "account-store-duplicate-id-preserves-state yields ('corrupt', (('two', 'gmail', 'Work', 'two.json'),))",
+      "found": true
+    },
+    {
+      "id": "m115.member.account-store-projects-allowed-fields",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "account-store-projects-allowed-fields yields ('loaded', (('one', 'gmail', 'Inbox', 'one.json'), ('two', 'gmail', 'Work', 'two.json')))",
+      "found": true
+    },
+    {
+      "id": "m115.member.account-credential-rejects-invalid_cred_path",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "account-credential-rejects-invalid_cred_path yields ((('invalid_cred_path', False),), 32, 'invalid_cred_path')",
+      "found": true
+    },
+    {
+      "id": "m115.member.account-credential-rejects-cred_symlink_escapes_root",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "account-credential-rejects-cred_symlink_escapes_root yields ((('cred_symlink_escapes_root', False),), 32, 'cred_symlink_escapes_root')",
+      "found": true
+    },
+    {
+      "id": "m115.member.account-credential-rejects-cred_symlink",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "account-credential-rejects-cred_symlink yields ((('cred_symlink', False),), 32, 'cred_symlink')",
+      "found": true
+    },
+    {
+      "id": "m115.member.account-credential-rejects-cred_not_file",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "account-credential-rejects-cred_not_file yields ((('cred_not_file', False),), 32, 'cred_not_file')",
+      "found": true
+    },
+    {
+      "id": "m115.member.account-credential-rejects-cred_insecure_mode",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "account-credential-rejects-cred_insecure_mode yields ((('cred_insecure_mode', False),), 32, 'cred_insecure_mode')",
+      "found": true
+    },
+    {
+      "id": "m115.member.account-credential-rejects-cred_hardlink",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "account-credential-rejects-cred_hardlink yields ((('cred_hardlink', False),), 32, 'cred_hardlink')",
+      "found": true
+    },
+    {
+      "id": "m115.member.account-credential-fstat-cap-65537",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "account-credential-fstat-cap-65537 yields ((), 65537, 'cred_too_large')",
+      "found": true
+    },
+    {
+      "id": "m115.member.account-credential-fstat-cap-65538",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "account-credential-fstat-cap-65538 yields ((), 65538, 'cred_too_large')",
+      "found": true
+    },
+    {
+      "id": "m115.member.account-credential-growth-after-65534",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "account-credential-growth-after-65534 yields ((), 65534, 'cred_too_large')",
+      "found": true
+    },
+    {
+      "id": "m115.member.account-credential-growth-after-65535",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "account-credential-growth-after-65535 yields ((), 65535, 'cred_too_large')",
+      "found": true
+    },
+    {
+      "id": "m115.member.account-credential-growth-after-65536",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "account-credential-growth-after-65536 yields ((), 65536, 'cred_too_large')",
+      "found": true
+    },
+    {
+      "id": "m115.member.account-credential-invalid-utf8",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "account-credential-invalid-utf8 yields ((), 32, 'cred_invalid_utf8')",
+      "found": true
+    },
+    {
+      "id": "m115.member.account-credential-json-array",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "account-credential-json-array yields ((), 32, 'cred_malformed')",
+      "found": true
+    },
+    {
+      "id": "m115.member.account-credential-json-null",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "account-credential-json-null yields ((), 32, 'cred_malformed')",
+      "found": true
+    },
+    {
+      "id": "m115.member.account-credential-json-scalar",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "account-credential-json-scalar yields ((), 32, 'cred_malformed')",
+      "found": true
+    },
+    {
+      "id": "m115.member.account-credential-json-invalid-json",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "account-credential-json-invalid-json yields ((), 32, 'cred_malformed')",
+      "found": true
+    },
+    {
+      "id": "m115.member.action-rule-cannot-denies-before-queue",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "action-rule-cannot-denies-before-queue yields ('denied', False)",
+      "found": true
+    },
+    {
+      "id": "m115.member.action-allow-requires-connector",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "action-allow-requires-connector yields ('denied', False)",
+      "found": true
+    },
+    {
+      "id": "m115.member.action-allow-requires-valid-params",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "action-allow-requires-valid-params yields ('denied', False)",
+      "found": true
+    },
+    {
+      "id": "m115.member.action-ask-queues-without-autoapproval",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "action-ask-queues-without-autoapproval yields ('added', False)",
+      "found": true
+    },
+    {
+      "id": "m115.member.action-duplicate-keeps-original-approval",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "action-duplicate-keeps-original-approval yields ('duplicate', False)",
+      "found": true
+    },
+    {
+      "id": "m115.member.task-rule-explicit-ask",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "task-rule-explicit-ask yields False",
+      "found": true
+    },
+    {
+      "id": "m115.member.task-rule-default-ask",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "task-rule-default-ask yields False",
+      "found": true
+    },
+    {
+      "id": "m115.member.task-rule-explicit-cannot",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "task-rule-explicit-cannot yields False",
+      "found": true
+    },
+    {
+      "id": "m115.member.policy-unknown-scope-denied",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/policy.ts",
+      "meaning": "policy-unknown-scope-denied yields False",
+      "found": true
+    },
+    {
+      "id": "m115.member.policy-task-needs-no-date-window",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/policy.ts",
+      "meaning": "policy-task-needs-no-date-window yields True",
+      "found": true
+    },
+    {
+      "id": "m115.member.policy-calendar.free_busy-inclusive-window-1",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/policy.ts",
+      "meaning": "policy-calendar.free_busy-inclusive-window-1 yields False",
+      "found": true
+    },
+    {
+      "id": "m115.member.policy-calendar.free_busy-inclusive-window-14",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/policy.ts",
+      "meaning": "policy-calendar.free_busy-inclusive-window-14 yields False",
+      "found": true
+    },
+    {
+      "id": "m115.member.policy-calendar.free_busy-inclusive-window-31",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/policy.ts",
+      "meaning": "policy-calendar.free_busy-inclusive-window-31 yields False",
+      "found": true
+    },
+    {
+      "id": "m115.member.policy-email.receipt-inclusive-window-1",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/policy.ts",
+      "meaning": "policy-email.receipt-inclusive-window-1 yields False",
+      "found": true
+    },
+    {
+      "id": "m115.member.policy-email.receipt-inclusive-window-14",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/policy.ts",
+      "meaning": "policy-email.receipt-inclusive-window-14 yields False",
+      "found": true
+    },
+    {
+      "id": "m115.member.policy-email.receipt-inclusive-window-31",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/policy.ts",
+      "meaning": "policy-email.receipt-inclusive-window-31 yields False",
+      "found": true
+    },
+    {
+      "id": "m115.member.policy-invalid-range-limit-0",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/policy.ts",
+      "meaning": "policy-invalid-range-limit-0 yields False",
+      "found": true
+    },
+    {
+      "id": "m115.member.policy-invalid-range-limit-32",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/policy.ts",
+      "meaning": "policy-invalid-range-limit-32 yields False",
+      "found": true
+    },
+    {
+      "id": "m115.member.policy-receipt-query-missing",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/policy.ts",
+      "meaning": "policy-receipt-query-missing yields False",
+      "found": true
+    },
+    {
+      "id": "m115.member.policy-receipt-query-empty",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/policy.ts",
+      "meaning": "policy-receipt-query-empty yields False",
+      "found": true
+    },
+    {
+      "id": "m115.member.policy-receipt-query-too-long",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/policy.ts",
+      "meaning": "policy-receipt-query-too-long yields False",
+      "found": true
+    },
+    {
+      "id": "m115.member.policy-calendar-invalid-start",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/policy.ts",
+      "meaning": "policy-calendar-invalid-start yields False",
+      "found": true
+    },
+    {
+      "id": "m115.member.policy-calendar-invalid-end",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/policy.ts",
+      "meaning": "policy-calendar-invalid-end yields False",
+      "found": true
+    },
+    {
+      "id": "m115.member.policy-calendar-inverted-dates",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/policy.ts",
+      "meaning": "policy-calendar-inverted-dates yields False",
+      "found": true
+    },
+    {
+      "id": "m115.member.consent-duplicate-pending",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "consent-duplicate-pending yields Consent(status='pending', expires=20, now=10, executions=0, result='duplicate')",
+      "found": true
+    },
+    {
+      "id": "m115.member.consent-duplicate-approved",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "consent-duplicate-approved yields Consent(status='approved', expires=20, now=10, executions=0, result='duplicate')",
+      "found": true
+    },
+    {
+      "id": "m115.member.consent-duplicate-executing",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "consent-duplicate-executing yields Consent(status='executing', expires=20, now=10, executions=0, result='duplicate')",
+      "found": true
+    },
+    {
+      "id": "m115.member.consent-duplicate-awaiting_receipt",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "consent-duplicate-awaiting_receipt yields Consent(status='awaiting_receipt', expires=20, now=10, executions=0, result='duplicate')",
+      "found": true
+    },
+    {
+      "id": "m115.member.consent-duplicate-completed",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "consent-duplicate-completed yields Consent(status='completed', expires=20, now=10, executions=0, result='duplicate')",
+      "found": true
+    },
+    {
+      "id": "m115.member.consent-duplicate-denied",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "consent-duplicate-denied yields Consent(status='denied', expires=20, now=10, executions=0, result='duplicate')",
+      "found": true
+    },
+    {
+      "id": "m115.member.consent-duplicate-expired",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "consent-duplicate-expired yields Consent(status='expired', expires=20, now=10, executions=0, result='duplicate')",
+      "found": true
+    },
+    {
+      "id": "m115.member.consent-duplicate-uncertain",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "consent-duplicate-uncertain yields Consent(status='uncertain', expires=20, now=10, executions=0, result='duplicate')",
+      "found": true
+    },
+    {
+      "id": "m115.member.consent-data-caps-expiry-plus-1",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "consent-data-caps-expiry-plus-1 yields 600100",
+      "found": true
+    },
+    {
+      "id": "m115.member.consent-data-caps-expiry-plus-1000",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "consent-data-caps-expiry-plus-1000 yields 600100",
+      "found": true
+    },
+    {
+      "id": "m115.member.consent-action-caps-expiry-plus-1",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "consent-action-caps-expiry-plus-1 yields 86400100",
+      "found": true
+    },
+    {
+      "id": "m115.member.consent-action-caps-expiry-plus-1000",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "consent-action-caps-expiry-plus-1000 yields 86400100",
+      "found": true
+    },
+    {
+      "id": "m115.member.approval-expired-at-20",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "approval-expired-at-20 yields Consent(status='expired', expires=20, now=20, executions=0, result='expired')",
+      "found": true
+    },
+    {
+      "id": "m115.member.approval-expired-at-21",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "approval-expired-at-21 yields Consent(status='expired', expires=20, now=21, executions=0, result='expired')",
+      "found": true
+    },
+    {
+      "id": "m115.member.approval-second-request-cannot-claim",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "approval-second-request-cannot-claim yields Consent(status='approved', expires=20, now=10, executions=0, result='not_pending')",
+      "found": true
+    },
+    {
+      "id": "m115.member.approval-rechecks-expiry-after-claim-persistence",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "approval-rechecks-expiry-after-claim-persistence yields Consent(status='expired', expires=20, now=20, executions=0, result='expired')",
+      "found": true
+    },
+    {
+      "id": "m115.member.approval-data-fetch-expired-after-1",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "approval-data-fetch-expired-after-1 yields Consent(status='expired', expires=20, now=20, executions=0, result='expired')",
+      "found": true
+    },
+    {
+      "id": "m115.member.approval-data-fetch-expired-after-2",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "approval-data-fetch-expired-after-2 yields Consent(status='expired', expires=20, now=21, executions=0, result='expired')",
+      "found": true
+    },
+    {
+      "id": "m115.member.action-mismatched-params",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "action-mismatched-params yields Consent(status='denied', expires=20, now=10, executions=0, result='params_tampered')",
+      "found": true
+    },
+    {
+      "id": "m115.member.action-mismatched-account",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "action-mismatched-account yields Consent(status='denied', expires=20, now=10, executions=0, result='params_tampered')",
+      "found": true
+    },
+    {
+      "id": "m115.member.action-missing-connector-releases-claim",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "action-missing-connector-releases-claim yields Consent(status='pending', expires=20, now=10, executions=0, result='no_connector')",
+      "found": true
+    },
+    {
+      "id": "m115.member.action-throw-stores-uncertain-result",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/consentActions.ts",
+      "meaning": "action-throw-stores-uncertain-result yields Consent(status='awaiting_receipt', expires=20, now=10, executions=1, result='uncertain')",
+      "found": true
+    },
+    {
+      "id": "m115.member.consent-card-hides-address",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/consentCardView.ts",
+      "meaning": "consent-card-hides-address yields (7, '（已隐藏地址）')",
+      "found": true
+    },
+    {
+      "id": "m115.member.consent-card-hides-scope",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/consentCardView.ts",
+      "meaning": "consent-card-hides-scope yields (7, '（已隐藏范围）')",
+      "found": true
+    },
+    {
+      "id": "m115.member.consent-card-strips-control",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/consentCardView.ts",
+      "meaning": "consent-card-strips-control yields (3, 'a b')",
+      "found": true
+    },
+    {
+      "id": "m115.member.consent-card-bounds-purpose",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/consentCardView.ts",
+      "meaning": "consent-card-bounds-purpose yields (280, 'aaaaaaaaaaaa')",
+      "found": true
+    },
+    {
+      "id": "m115.member.compose-no-reply-with-model",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/composeReply.ts",
+      "meaning": "compose-no-reply-with-model yields None",
+      "found": true
+    },
+    {
+      "id": "m115.member.compose-no-reply-without-model",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/composeReply.ts",
+      "meaning": "compose-no-reply-without-model yields None",
+      "found": true
+    },
+    {
+      "id": "m115.member.compose-blank-response-uses-fallback",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/composeReply.ts",
+      "meaning": "compose-blank-response-uses-fallback yields '收到，本轮由 Member 处理。'",
+      "found": true
+    },
+    {
+      "id": "m115.member.compose-propagates-completion-rejection",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/composeReply.ts",
+      "meaning": "compose-propagates-completion-rejection yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m115.member.executor-result-summary-control",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/executor.ts",
+      "meaning": "executor-result-summary-control yields (2, 'ab', ())",
+      "found": true
+    },
+    {
+      "id": "m115.member.executor-result-summary-utf16-cap",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/executor.ts",
+      "meaning": "executor-result-summary-utf16-cap yields (1999, 'aaaa', ())",
+      "found": true
+    },
+    {
+      "id": "m115.member.executor-result-evidence-count-cap",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/executor.ts",
+      "meaning": "executor-result-evidence-count-cap yields (2, 'ok', (1, 1, 1, 1, 1, 1, 1, 1, 1, 1))",
+      "found": true
+    },
+    {
+      "id": "m115.member.executor-result-evidence-item-utf16-cap",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/executor.ts",
+      "meaning": "executor-result-evidence-item-utf16-cap yields (2, 'ok', (499,))",
+      "found": true
+    },
+    {
+      "id": "m115.member.executor-task-prompt-escapes-frame-delimiters",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/executor.ts",
+      "meaning": "executor-task-prompt-escapes-frame-delimiters yields ('external', False)",
+      "found": true
+    },
+    {
+      "id": "m115.member.inbound-escapes-frame-delimiters",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/onInboundText.ts",
+      "meaning": "inbound-escapes-frame-delimiters yields ('external', False)",
+      "found": true
+    },
+    {
+      "id": "m115.member.trust-frame-agent-cannot-assert-owner",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "trust-frame-agent-cannot-assert-owner yields ('external', False)",
+      "found": true
+    },
+    {
+      "id": "m115.member.trust-frame-unknown-role-cannot-assert-owner",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "trust-frame-unknown-role-cannot-assert-owner yields ('external', False)",
+      "found": true
+    },
+    {
+      "id": "m115.member.model-key-over-cap",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/modelComplete.ts",
+      "meaning": "model-key-over-cap yields 'key rejected'",
+      "found": true
+    },
+    {
+      "id": "m115.member.model-key-control-character",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/modelComplete.ts",
+      "meaning": "model-key-control-character yields 'key rejected'",
+      "found": true
+    },
+    {
+      "id": "m115.member.model-url-outside-allowed-policy",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/modelComplete.ts",
+      "meaning": "model-url-outside-allowed-policy yields 'url rejected'",
+      "found": true
+    },
+    {
+      "id": "m115.member.model-401-closes-body",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/modelComplete.ts",
+      "meaning": "model-401-closes-body yields 'body closed'",
+      "found": true
+    },
+    {
+      "id": "m115.member.model-500-closes-body",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/modelComplete.ts",
+      "meaning": "model-500-closes-body yields 'body closed'",
+      "found": true
+    },
+    {
+      "id": "m115.member.model-response-missing-text",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/modelComplete.ts",
+      "meaning": "model-response-missing-text yields 'text rejected'",
+      "found": true
+    },
+    {
+      "id": "m115.member.model-response-utf8-cap",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/modelComplete.ts",
+      "meaning": "model-response-utf8-cap yields 65535",
+      "found": true
+    },
+    {
+      "id": "m115.member.engine-deadline-after-0-plus-100",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "engine-deadline-after-0-plus-100 yields (100, 100, 'aborted')",
+      "found": true
+    },
+    {
+      "id": "m115.member.engine-deadline-after-99-plus-1",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "engine-deadline-after-99-plus-1 yields (100, 100, 'aborted')",
+      "found": true
+    },
+    {
+      "id": "m115.member.engine-deadline-after-99-plus-2",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "engine-deadline-after-99-plus-2 yields (100, 100, 'aborted')",
+      "found": true
+    },
+    {
+      "id": "m115.member.engine-parent-cancel",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "engine-parent-cancel yields (5, 100, 'aborted')",
+      "found": true
+    },
+    {
+      "id": "m115.member.room-processing-isolates-envelope-failure",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "room-processing-isolates-envelope-failure yields (('processing_failed', 'sent'), False)",
+      "found": true
+    },
+    {
+      "id": "m115.member.room-processing-isolates-reply-failure",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "room-processing-isolates-reply-failure yields (('processing_failed', 'sent'), False)",
+      "found": true
+    },
+    {
+      "id": "m115.member.owner-note-drops-message-bodies",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/ownerNote.ts",
+      "meaning": "owner-note-drops-message-bodies yields ('blocked', 2, 'scope', ())",
+      "found": true
+    },
+    {
+      "id": "m115.member.owner-note-silent-drops-reason",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/ownerNote.ts",
+      "meaning": "owner-note-silent-drops-reason yields ('silent', 2, None, ())",
+      "found": true
+    },
+    {
+      "id": "m115.member.owner-note-sent-drops-reason",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/ownerNote.ts",
+      "meaning": "owner-note-sent-drops-reason yields ('sent', 2, None, ())",
+      "found": true
+    },
+    {
+      "id": "m115.member.owner-note-bounds-turns--1",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/ownerNote.ts",
+      "meaning": "owner-note-bounds-turns--1 yields ('guard', 0, None, ())",
+      "found": true
+    },
+    {
+      "id": "m115.member.owner-note-bounds-turns-0.5",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/ownerNote.ts",
+      "meaning": "owner-note-bounds-turns-0.5 yields ('guard', 0, None, ())",
+      "found": true
+    },
+    {
+      "id": "m115.member.owner-note-bounds-turns-9007199254740992",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/ownerNote.ts",
+      "meaning": "owner-note-bounds-turns-9007199254740992 yields ('guard', 9007199254740991, None, ())",
+      "found": true
+    },
+    {
+      "id": "m115.member.calendar-clamps-8-12",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/calendar.ts",
+      "meaning": "calendar-clamps-8-12 yields (1, ((10, 12),))",
+      "found": true
+    },
+    {
+      "id": "m115.member.calendar-clamps-12-23",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/calendar.ts",
+      "meaning": "calendar-clamps-12-23 yields (1, ((12, 20),))",
+      "found": true
+    },
+    {
+      "id": "m115.member.calendar-clamps-8-23",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/calendar.ts",
+      "meaning": "calendar-clamps-8-23 yields (1, ((10, 20),))",
+      "found": true
+    },
+    {
+      "id": "m115.member.calendar-omits-private-metadata",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/calendar.ts",
+      "meaning": "calendar-omits-private-metadata yields (1, ((11, 12),))",
+      "found": true
+    },
+    {
+      "id": "m115.member.calendar-excludes-zero-duration",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/calendar.ts",
+      "meaning": "calendar-excludes-zero-duration yields (0, ())",
+      "found": true
+    },
+    {
+      "id": "m115.member.calendar-excludes-reversed-event",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/calendar.ts",
+      "meaning": "calendar-excludes-reversed-event yields (0, ())",
+      "found": true
+    },
+    {
+      "id": "m115.member.calendar-rejects-overflow",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/calendar.ts",
+      "meaning": "calendar-rejects-overflow yields 'overflow'",
+      "found": true
+    },
+    {
+      "id": "m115.member.pointer-reaction-rejects-body",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "pointer-reaction-rejects-body yields None",
+      "found": true
+    },
+    {
+      "id": "m115.member.pointer-reaction-rejects-excerpt",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "pointer-reaction-rejects-excerpt yields None",
+      "found": true
+    },
+    {
+      "id": "m115.member.pointer-reaction-rejects-room_name",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "pointer-reaction-rejects-room_name yields None",
+      "found": true
+    },
+    {
+      "id": "m115.member.pointer-room_pin-rejects-body",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "pointer-room_pin-rejects-body yields None",
+      "found": true
+    },
+    {
+      "id": "m115.member.pointer-room_pin-rejects-excerpt",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "pointer-room_pin-rejects-excerpt yields None",
+      "found": true
+    },
+    {
+      "id": "m115.member.pointer-room_pin-rejects-room_name",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "pointer-room_pin-rejects-room_name yields None",
+      "found": true
+    },
+    {
+      "id": "m115.member.pointer-room_unpin-rejects-body",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "pointer-room_unpin-rejects-body yields None",
+      "found": true
+    },
+    {
+      "id": "m115.member.pointer-room_unpin-rejects-excerpt",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "pointer-room_unpin-rejects-excerpt yields None",
+      "found": true
+    },
+    {
+      "id": "m115.member.pointer-room_unpin-rejects-room_name",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "pointer-room_unpin-rejects-room_name yields None",
+      "found": true
+    },
+    {
+      "id": "m115.member.pointer-reaction-message-id-over-limit",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "pointer-reaction-message-id-over-limit yields None",
+      "found": true
+    },
+    {
+      "id": "m115.member.pointer-reaction-sequence-zero",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "pointer-reaction-sequence-zero yields None",
+      "found": true
+    },
+    {
+      "id": "m115.member.pointer-reaction-sequence-over-limit",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "pointer-reaction-sequence-over-limit yields None",
+      "found": true
+    },
+    {
+      "id": "m115.member.pointer-room_pin-message-id-over-limit",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "pointer-room_pin-message-id-over-limit yields None",
+      "found": true
+    },
+    {
+      "id": "m115.member.pointer-room_pin-sequence-zero",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "pointer-room_pin-sequence-zero yields None",
+      "found": true
+    },
+    {
+      "id": "m115.member.pointer-room_pin-sequence-over-limit",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "pointer-room_pin-sequence-over-limit yields None",
+      "found": true
+    },
+    {
+      "id": "m115.member.pointer-room_unpin-message-id-over-limit",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "pointer-room_unpin-message-id-over-limit yields None",
+      "found": true
+    },
+    {
+      "id": "m115.member.pointer-room_unpin-sequence-zero",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "pointer-room_unpin-sequence-zero yields None",
+      "found": true
+    },
+    {
+      "id": "m115.member.pointer-room_unpin-sequence-over-limit",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "pointer-room_unpin-sequence-over-limit yields None",
+      "found": true
+    },
+    {
+      "id": "m115.member.pointer-reaction-rejects-free-text",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "pointer-reaction-rejects-free-text yields None",
+      "found": true
+    },
+    {
+      "id": "m115.member.pointer-pin-rejects-reaction-glyph",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "pointer-pin-rejects-reaction-glyph yields None",
+      "found": true
+    },
+    {
+      "id": "m115.member.pointer-reducer-foreign-sender",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "pointer-reducer-foreign-sender yields ((('member', (2, 'original')),), ('member', 'peer'), 'not_member')",
+      "found": true
+    },
+    {
+      "id": "m115.member.pointer-reducer-orders-each-sender-independently",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "pointer-reducer-orders-each-sender-independently yields ((('member', (2, 'original')), ('peer', (1, 'other'))), ('member', 'peer'), 'applied')",
+      "found": true
+    },
+    {
+      "id": "m115.member.pointer-reducer-stale",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "pointer-reducer-stale yields ((('member', (2, 'original')),), ('member', 'peer'), 'stale')",
+      "found": true
+    },
+    {
+      "id": "m115.member.pointer-reducer-duplicate",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "pointer-reducer-duplicate yields ((('member', (2, 'original')),), ('member', 'peer'), 'duplicate')",
+      "found": true
+    },
+    {
+      "id": "m115.member.pointer-reducer-conflict",
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "path": "workers/xmtp-member/src/pointerBeacon.ts",
+      "meaning": "pointer-reducer-conflict yields ((('member', (2, 'original')),), ('member', 'peer'), 'conflict')",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -139364,6 +141135,2283 @@
       "states_explored": 4,
       "transitions_explored": 3,
       "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "otp-redis-single-use-after-0-misses yields Otp(attempts=None, now=0, deadline=60, accepted=1, result='missing')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 4,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "otp-memory-single-use-after-0-misses yields Otp(attempts=None, now=0, deadline=60, accepted=1, result='missing')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 4,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "otp-malformed-preserves-attempts-0 yields Otp(attempts=0, now=0, deadline=60, accepted=0, result='malformed')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "otp-redis-single-use-after-1-misses yields Otp(attempts=None, now=0, deadline=60, accepted=1, result='missing')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 4,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "otp-memory-single-use-after-1-misses yields Otp(attempts=None, now=0, deadline=60, accepted=1, result='missing')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 4,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "otp-malformed-preserves-attempts-1 yields Otp(attempts=1, now=0, deadline=60, accepted=0, result='malformed')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "otp-redis-single-use-after-2-misses yields Otp(attempts=None, now=0, deadline=60, accepted=1, result='missing')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 4,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "otp-memory-single-use-after-2-misses yields Otp(attempts=None, now=0, deadline=60, accepted=1, result='missing')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 4,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "otp-malformed-preserves-attempts-2 yields Otp(attempts=2, now=0, deadline=60, accepted=0, result='malformed')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "otp-redis-single-use-after-3-misses yields Otp(attempts=None, now=0, deadline=60, accepted=1, result='missing')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 4,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "otp-memory-single-use-after-3-misses yields Otp(attempts=None, now=0, deadline=60, accepted=1, result='missing')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 4,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "otp-malformed-preserves-attempts-3 yields Otp(attempts=3, now=0, deadline=60, accepted=0, result='malformed')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "otp-redis-single-use-after-4-misses yields Otp(attempts=None, now=0, deadline=60, accepted=1, result='missing')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 4,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "otp-memory-single-use-after-4-misses yields Otp(attempts=None, now=0, deadline=60, accepted=1, result='missing')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 4,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "otp-malformed-preserves-attempts-4 yields Otp(attempts=4, now=0, deadline=60, accepted=0, result='malformed')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "otp-redis-exhaustion-from-0 yields Otp(attempts=None, now=0, deadline=60, accepted=0, result='missing')",
+      "status": "proved",
+      "states_explored": 7,
+      "transitions_explored": 6,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "otp-memory-exhaustion-from-0 yields Otp(attempts=None, now=0, deadline=60, accepted=0, result='missing')",
+      "status": "proved",
+      "states_explored": 7,
+      "transitions_explored": 6,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "otp-redis-exhaustion-from-1 yields Otp(attempts=None, now=0, deadline=60, accepted=0, result='missing')",
+      "status": "proved",
+      "states_explored": 6,
+      "transitions_explored": 5,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "otp-memory-exhaustion-from-1 yields Otp(attempts=None, now=0, deadline=60, accepted=0, result='missing')",
+      "status": "proved",
+      "states_explored": 6,
+      "transitions_explored": 5,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "otp-redis-exhaustion-from-2 yields Otp(attempts=None, now=0, deadline=60, accepted=0, result='missing')",
+      "status": "proved",
+      "states_explored": 5,
+      "transitions_explored": 4,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "otp-memory-exhaustion-from-2 yields Otp(attempts=None, now=0, deadline=60, accepted=0, result='missing')",
+      "status": "proved",
+      "states_explored": 5,
+      "transitions_explored": 4,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "otp-redis-exhaustion-from-3 yields Otp(attempts=None, now=0, deadline=60, accepted=0, result='missing')",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "otp-memory-exhaustion-from-3 yields Otp(attempts=None, now=0, deadline=60, accepted=0, result='missing')",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "otp-redis-exhaustion-from-4 yields Otp(attempts=None, now=0, deadline=60, accepted=0, result='missing')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "otp-memory-exhaustion-from-4 yields Otp(attempts=None, now=0, deadline=60, accepted=0, result='missing')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "otp-memory-expiry-from-59 yields Otp(attempts=None, now=60, deadline=60, accepted=0, result='missing')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "otp-memory-expiry-from-60 yields Otp(attempts=None, now=60, deadline=60, accepted=0, result='missing')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "otp-memory-expiry-from-61 yields Otp(attempts=None, now=61, deadline=60, accepted=0, result='missing')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "email-login-missing-user-consumes-code yields (False, 401)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "email-login-inactive-human-consumes-code yields (False, 401)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "email-login-nonhuman-rejected yields (False, 401)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "email-login-inactive-rejected yields (False, 401)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "google-verified-claim-false yields '401'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "google-verified-claim-string yields '401'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "google-verified-claim-numeric yields '401'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "google-verified-claim-missing yields '401'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "google-rejects-invalid-email yields '401'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "google-linked-missing yields '401'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "google-linked-agent yields '401'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "google-linked-inactive yields '401'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "google-email-agent yields '409'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "google-email-inactive yields '401'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "google-email-unverified yields '409'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "google-email-already-bound yields '409'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "google-email-binding-conflict yields 'rollback 409'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "google-race-inactive-winner yields '401'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "google-race-agent-winner yields 'rollback 409'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "google-race-no-winner yields 'rollback 409'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "google-race-winner-conflict yields 'rollback 409'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "bearer-missing yields 'authentication required'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "bearer-unknown-user yields 'user missing'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "bearer-human-type-mismatch yields 'type mismatch'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "bearer-agent-type-mismatch yields 'type mismatch'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "bearer-inactive-human yields 'inactive'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "bearer-inactive-agent yields 'inactive'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "permission-viewer-below-member yields 'denied'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "permission-viewer-below-owner yields 'denied'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "permission-member-below-owner yields 'denied'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "permission-viewer-other-room yields 'denied'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "permission-viewer-other-user yields 'denied'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "permission-viewer-closed-room yields 'denied'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "permission-member-other-room yields 'denied'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "permission-member-other-user yields 'denied'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "permission-member-closed-room yields 'denied'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "permission-owner-other-room yields 'denied'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "permission-owner-other-user yields 'denied'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "permission-owner-closed-room yields 'denied'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "search-viewer-encrypted-no-query yields ('body_not_on_hub', (), 0)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "search-viewer-encrypted-short-circuits-cleanliness yields ('body_not_on_hub', (), 0)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "search-viewer-same-room-only yields ('queried', ('a', 'b'), 2)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "search-viewer-retention-cutoff yields ('queried', ('b',), 2)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "search-viewer-offset-past-page yields ('queried', (), 2)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "bootstrap-viewer-never-selects-xmtp-task-plaintext yields ('r', False, False, False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "search-member-encrypted-no-query yields ('body_not_on_hub', (), 0)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "search-member-encrypted-short-circuits-cleanliness yields ('body_not_on_hub', (), 0)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "search-member-same-room-only yields ('queried', ('a', 'b'), 2)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "search-member-retention-cutoff yields ('queried', ('b',), 2)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "search-member-offset-past-page yields ('queried', (), 2)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "bootstrap-member-never-selects-xmtp-task-plaintext yields ('r', True, False, False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "search-owner-encrypted-no-query yields ('body_not_on_hub', (), 0)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "search-owner-encrypted-short-circuits-cleanliness yields ('body_not_on_hub', (), 0)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "search-owner-same-room-only yields ('queried', ('a', 'b'), 2)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "search-owner-retention-cutoff yields ('queried', ('b',), 2)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "search-owner-offset-past-page yields ('queried', (), 2)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "bootstrap-owner-never-selects-xmtp-task-plaintext yields ('r', True, True, False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "search-query-rejects-blank yields '422'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "search-query-rejects-control yields '422'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "search-query-rejects-format yields '422'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "search-query-rejects-line-separator yields '422'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "search-query-rejects-paragraph-separator yields '422'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "search-hub-permission-before-response yields 'denied'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "search-xmtp-permission-before-response yields 'denied'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "bootstrap-closed-exact-id-beats-active-name yields '404'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "bootstrap-ambiguous-active-name yields '404'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "bootstrap-invalid-role yields '403'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "bootstrap-viewer-has-no-work-states yields ('r', False, False, True)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "bootstrap-viewer-has-no-invite-redemptions yields ('r', False, False, True)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "bootstrap-member-has-no-invite-redemptions yields ('r', True, False, True)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "repo-log-discards-incomplete-first-record yields (0, None)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "repo-log-discards-incomplete-tail yields (1, 'hash')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "repo-log-stops-at-nonempty-terminator yields (0, None)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "repo-log-clamps-requested-limit yields (50, 'hash')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "repo-stdout-overflow-after-0 yields (65536, 0, 'truncated')",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "repo-stdout-overflow-after-1 yields (65536, 0, 'truncated')",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "repo-stdout-overflow-after-65535 yields (65536, 0, 'truncated')",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "repo-stdout-overflow-after-65536 yields (65536, 0, 'truncated')",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "repo-stderr-cap-after-0 yields (0, 8192, 'running')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "repo-stderr-cap-after-8191 yields (0, 8192, 'running')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "repo-stderr-cap-after-8192 yields (0, 8192, 'running')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "repo-deadline-after-0-stdout-bytes yields (0, 0, 'timed out')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "repo-deadline-after-1-stdout-bytes yields (1, 0, 'timed out')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "repo-deadline-after-65536-stdout-bytes yields (65536, 0, 'timed out')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "repo-discards-partial-line-after-0 yields (0, True)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "repo-discards-partial-line-after-1 yields (1, True)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "repo-discards-partial-line-after-10 yields (10, True)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "repo-discards-partial-line-after-999 yields (999, True)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "repo-file-list-cap-at-1001 yields (1000, True)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "repo-file-list-cap-at-1002 yields (1000, True)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-backend-auth-permissions-repo-search",
+      "invariant": "repo-file-list-cap-at-1200 yields (1000, True)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "account-store-nonarray-preserves-state yields ('corrupt', (('two', 'gmail', 'Work', 'two.json'),))",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "account-store-invalid-first-preserves-state yields ('corrupt', (('two', 'gmail', 'Work', 'two.json'),))",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "account-store-invalid-last-preserves-state yields ('corrupt', (('two', 'gmail', 'Work', 'two.json'),))",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "account-store-duplicate-id-preserves-state yields ('corrupt', (('two', 'gmail', 'Work', 'two.json'),))",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "account-store-projects-allowed-fields yields ('loaded', (('one', 'gmail', 'Inbox', 'one.json'), ('two', 'gmail', 'Work', 'two.json')))",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "account-credential-rejects-invalid_cred_path yields ((('invalid_cred_path', False),), 32, 'invalid_cred_path')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "account-credential-rejects-cred_symlink_escapes_root yields ((('cred_symlink_escapes_root', False),), 32, 'cred_symlink_escapes_root')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "account-credential-rejects-cred_symlink yields ((('cred_symlink', False),), 32, 'cred_symlink')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "account-credential-rejects-cred_not_file yields ((('cred_not_file', False),), 32, 'cred_not_file')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "account-credential-rejects-cred_insecure_mode yields ((('cred_insecure_mode', False),), 32, 'cred_insecure_mode')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "account-credential-rejects-cred_hardlink yields ((('cred_hardlink', False),), 32, 'cred_hardlink')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "account-credential-fstat-cap-65537 yields ((), 65537, 'cred_too_large')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "account-credential-fstat-cap-65538 yields ((), 65538, 'cred_too_large')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "account-credential-growth-after-65534 yields ((), 65534, 'cred_too_large')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "account-credential-growth-after-65535 yields ((), 65535, 'cred_too_large')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "account-credential-growth-after-65536 yields ((), 65536, 'cred_too_large')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "account-credential-invalid-utf8 yields ((), 32, 'cred_invalid_utf8')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "account-credential-json-array yields ((), 32, 'cred_malformed')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "account-credential-json-null yields ((), 32, 'cred_malformed')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "account-credential-json-scalar yields ((), 32, 'cred_malformed')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "account-credential-json-invalid-json yields ((), 32, 'cred_malformed')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "action-rule-cannot-denies-before-queue yields ('denied', False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "action-allow-requires-connector yields ('denied', False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "action-allow-requires-valid-params yields ('denied', False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "action-ask-queues-without-autoapproval yields ('added', False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "action-duplicate-keeps-original-approval yields ('duplicate', False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "policy-unknown-scope-denied yields False",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "policy-task-needs-no-date-window yields True",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "policy-calendar.free_busy-inclusive-window-1 yields False",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "policy-calendar.free_busy-inclusive-window-14 yields False",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "policy-calendar.free_busy-inclusive-window-31 yields False",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "policy-email.receipt-inclusive-window-1 yields False",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "policy-email.receipt-inclusive-window-14 yields False",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "policy-email.receipt-inclusive-window-31 yields False",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "policy-invalid-range-limit-0 yields False",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "policy-invalid-range-limit-32 yields False",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "policy-receipt-query-missing yields False",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "policy-receipt-query-empty yields False",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "policy-receipt-query-too-long yields False",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "policy-calendar-invalid-start yields False",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "policy-calendar-invalid-end yields False",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "policy-calendar-inverted-dates yields False",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "task-rule-explicit-ask yields False",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "task-rule-default-ask yields False",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "task-rule-explicit-cannot yields False",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "consent-duplicate-pending yields Consent(status='pending', expires=20, now=10, executions=0, result='duplicate')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "consent-duplicate-approved yields Consent(status='approved', expires=20, now=10, executions=0, result='duplicate')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "consent-duplicate-executing yields Consent(status='executing', expires=20, now=10, executions=0, result='duplicate')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "consent-duplicate-awaiting_receipt yields Consent(status='awaiting_receipt', expires=20, now=10, executions=0, result='duplicate')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "consent-duplicate-completed yields Consent(status='completed', expires=20, now=10, executions=0, result='duplicate')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "consent-duplicate-denied yields Consent(status='denied', expires=20, now=10, executions=0, result='duplicate')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "consent-duplicate-expired yields Consent(status='expired', expires=20, now=10, executions=0, result='duplicate')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "consent-duplicate-uncertain yields Consent(status='uncertain', expires=20, now=10, executions=0, result='duplicate')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "consent-data-caps-expiry-plus-1 yields 600100",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "consent-data-caps-expiry-plus-1000 yields 600100",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "consent-action-caps-expiry-plus-1 yields 86400100",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "consent-action-caps-expiry-plus-1000 yields 86400100",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "approval-expired-at-20 yields Consent(status='expired', expires=20, now=20, executions=0, result='expired')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "approval-expired-at-21 yields Consent(status='expired', expires=20, now=21, executions=0, result='expired')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "approval-second-request-cannot-claim yields Consent(status='approved', expires=20, now=10, executions=0, result='not_pending')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "approval-rechecks-expiry-after-claim-persistence yields Consent(status='expired', expires=20, now=20, executions=0, result='expired')",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "approval-data-fetch-expired-after-1 yields Consent(status='expired', expires=20, now=20, executions=0, result='expired')",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "approval-data-fetch-expired-after-2 yields Consent(status='expired', expires=20, now=21, executions=0, result='expired')",
+      "status": "proved",
+      "states_explored": 5,
+      "transitions_explored": 4,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "action-mismatched-params yields Consent(status='denied', expires=20, now=10, executions=0, result='params_tampered')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 2,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "action-mismatched-account yields Consent(status='denied', expires=20, now=10, executions=0, result='params_tampered')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 2,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "action-missing-connector-releases-claim yields Consent(status='pending', expires=20, now=10, executions=0, result='no_connector')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "action-throw-stores-uncertain-result yields Consent(status='awaiting_receipt', expires=20, now=10, executions=1, result='uncertain')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "consent-card-hides-address yields (7, '（已隐藏地址）')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "consent-card-hides-scope yields (7, '（已隐藏范围）')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "consent-card-strips-control yields (3, 'a b')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "consent-card-bounds-purpose yields (280, 'aaaaaaaaaaaa')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "compose-no-reply-with-model yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "compose-no-reply-without-model yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "compose-blank-response-uses-fallback yields '收到，本轮由 Member 处理。'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "compose-propagates-completion-rejection yields 'rejected'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "executor-result-summary-control yields (2, 'ab', ())",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "executor-result-summary-utf16-cap yields (1999, 'aaaa', ())",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "executor-result-evidence-count-cap yields (2, 'ok', (1, 1, 1, 1, 1, 1, 1, 1, 1, 1))",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "executor-result-evidence-item-utf16-cap yields (2, 'ok', (499,))",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "inbound-escapes-frame-delimiters yields ('external', False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "executor-task-prompt-escapes-frame-delimiters yields ('external', False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "trust-frame-agent-cannot-assert-owner yields ('external', False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "trust-frame-unknown-role-cannot-assert-owner yields ('external', False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "model-key-over-cap yields 'key rejected'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "model-key-control-character yields 'key rejected'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "model-url-outside-allowed-policy yields 'url rejected'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "model-401-closes-body yields 'body closed'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "model-500-closes-body yields 'body closed'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "model-response-missing-text yields 'text rejected'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "model-response-utf8-cap yields 65535",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "engine-deadline-after-0-plus-100 yields (100, 100, 'aborted')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "engine-deadline-after-99-plus-1 yields (100, 100, 'aborted')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "engine-deadline-after-99-plus-2 yields (100, 100, 'aborted')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "engine-parent-cancel yields (5, 100, 'aborted')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "room-processing-isolates-envelope-failure yields (('processing_failed', 'sent'), False)",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "room-processing-isolates-reply-failure yields (('processing_failed', 'sent'), False)",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "owner-note-drops-message-bodies yields ('blocked', 2, 'scope', ())",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "owner-note-silent-drops-reason yields ('silent', 2, None, ())",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "owner-note-sent-drops-reason yields ('sent', 2, None, ())",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "owner-note-bounds-turns--1 yields ('guard', 0, None, ())",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "owner-note-bounds-turns-0.5 yields ('guard', 0, None, ())",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "owner-note-bounds-turns-9007199254740992 yields ('guard', 9007199254740991, None, ())",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "calendar-clamps-8-12 yields (1, ((10, 12),))",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "calendar-clamps-12-23 yields (1, ((12, 20),))",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "calendar-clamps-8-23 yields (1, ((10, 20),))",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "calendar-omits-private-metadata yields (1, ((11, 12),))",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "calendar-excludes-zero-duration yields (0, ())",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "calendar-excludes-reversed-event yields (0, ())",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "calendar-rejects-overflow yields 'overflow'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "pointer-reaction-rejects-body yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "pointer-reaction-rejects-excerpt yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "pointer-reaction-rejects-room_name yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "pointer-reaction-message-id-over-limit yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "pointer-reaction-sequence-zero yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "pointer-reaction-sequence-over-limit yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "pointer-room_pin-rejects-body yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "pointer-room_pin-rejects-excerpt yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "pointer-room_pin-rejects-room_name yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "pointer-room_pin-message-id-over-limit yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "pointer-room_pin-sequence-zero yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "pointer-room_pin-sequence-over-limit yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "pointer-room_unpin-rejects-body yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "pointer-room_unpin-rejects-excerpt yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "pointer-room_unpin-rejects-room_name yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "pointer-room_unpin-message-id-over-limit yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "pointer-room_unpin-sequence-zero yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "pointer-room_unpin-sequence-over-limit yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "pointer-reaction-rejects-free-text yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "pointer-pin-rejects-reaction-glyph yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "pointer-reducer-foreign-sender yields ((('member', (2, 'original')),), ('member', 'peer'), 'not_member')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "pointer-reducer-orders-each-sender-independently yields ((('member', (2, 'original')), ('peer', (1, 'other'))), ('member', 'peer'), 'applied')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "pointer-reducer-stale yields ((('member', (2, 'original')),), ('member', 'peer'), 'stale')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "pointer-reducer-duplicate yields ((('member', (2, 'original')),), ('member', 'peer'), 'duplicate')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave178a-member-accounts-consent-executor-policy",
+      "invariant": "pointer-reducer-conflict yields ((('member', (2, 'original')),), ('member', 'peer'), 'conflict')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
       "expected": "proved"
     }
   ]
