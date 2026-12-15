@@ -8,8 +8,6 @@ import { helperPackageUrl } from "../lib/localHelper";
 import { CopyButton } from "../components/CopyButton";
 import { HelperIntroDemo } from "../components/HelperIntroDemo";
 import { AppShell } from "../components/layout/AppShell";
-import { Button } from "../components/ui/Button";
-import { GlassCard } from "../components/ui/GlassCard";
 import { usePairingCode } from "../hooks/agents/useLocalAgents";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { useLocalHelper } from "../hooks/useLocalHelper";
@@ -33,61 +31,54 @@ function HelperPageContent() {
   const paired = helper.probe?.state === "running" && helper.probe.hello.paired;
 
   useEffect(() => {
-    ensurePairing(false);
-  }, [ensurePairing]);
+    if (!mobile && !paired) ensurePairing(false);
+  }, [ensurePairing, mobile, paired]);
 
-  return <AppShell>
+  return <AppShell mobileTopbarTitle="电脑助手">
     <div className="helper-page">
       <div className="helper-page__content">
       <header className="helper-page__hero">
         <p className="helper-page__eyebrow">电脑端助手</p>
         <h1>三步，把这台电脑接进来</h1>
-        <p>先在这台电脑运行一段安装指令，再确认配对。完成后，就能让电脑上的助手进房间帮忙。</p>
+        <p>下载并打开电脑助手，配对后就能在房间里 @ 它帮忙。</p>
       </header>
 
-      <ol className="helper-page__steps" aria-label="接入进度">
+      <ol className="helper-page__steps" aria-label={paired ? "接入进度：进房帮忙" : running ? "接入进度：确认配对" : "接入进度：下载并打开"}>
         <li className={running ? "is-done" : "is-current"}>
           <span aria-hidden="true">{running ? <CheckCircle2 size={16} /> : "1"}</span>
-          <strong>安装并启动</strong>
-          <small>{running ? "电脑助手已启动" : "复制指令到电脑"}</small>
+          <strong>下载并打开</strong>
+          <small>{running ? "电脑助手已启动" : "在电脑上操作"}</small>
         </li>
         <li className={paired ? "is-done" : running ? "is-current" : ""}>
           <span aria-hidden="true">{paired ? <CheckCircle2 size={16} /> : "2"}</span>
-          <strong>确认配对</strong>
-          <small>{paired ? "这台电脑已绑定" : "页面会自动确认"}</small>
+          <strong aria-current={running && !paired ? "step" : undefined}>确认配对</strong>
+          <small>{paired ? "这台电脑已绑定" : "复制一次性配对码"}</small>
         </li>
-        <li>
+        <li className={paired ? "is-current" : ""} aria-current={paired ? "step" : undefined}>
           <span aria-hidden="true">3</span>
           <strong>进房帮忙</strong>
-          <small>选择房间和助手</small>
+          <small>进房间后 @ 助手</small>
         </li>
       </ol>
 
-      <GlassCard className="helper-page__card" aria-labelledby="helper-pairing-title">
+      <section className="helper-page__card" aria-labelledby="helper-pairing-title">
         <div className="helper-page__card-head">
           <div>
-            <h2 id="helper-pairing-title">第 1 步：下载并安装电脑助手</h2>
-            <p>{mobile ? "手机和平板不能直接运行这段指令。请把它发到电脑。" : "指令只在这台电脑上运行一次。页面会自动检查进度。"}</p>
+            <h2 id="helper-pairing-title">{mobile ? "先到电脑上继续" : paired ? "这台电脑已配对" : "下载并打开电脑助手"}</h2>
+            <p>{mobile ? "把这一页的链接带到要接入的电脑。" : paired ? "现在可以让电脑上的助手进房帮忙。" : "安装后打开助手。如果需要安装步骤，可以展开下方的安装说明。"}</p>
           </div>
-          {paired ? <span className="helper-page__ready" role="status"><CheckCircle2 size={15} />已配对</span> : null}
         </div>
         {!mobile && (
-          <div className="helper-page__download-first">
-            <a className="ui-button ui-button--primary" href={helperPackageUrl(hubOrigin)} download>
-              下载电脑助手
-            </a>
-            <p>先把助手装到这台电脑上，再在浏览器里给它起个名字并批准。装好后页面会自动接上。</p>
-            <label className="helper-page__name-label" htmlFor="helper-device-name">把这台电脑命名为「」并接入</label>
-            <input id="helper-device-name" className="input" placeholder="比如：我的工作电脑" defaultValue="我的工作电脑" />
+          paired ? null : <div className="helper-page__download-first">
+            <a className="ui-button ui-button--primary" href={helperPackageUrl(hubOrigin)} download>下载电脑助手</a>
             <CopyButton text={helperPackageUrl(hubOrigin)} label="复制下载地址" />
           </div>
         )}
-        <PermissionReceipt context="install" />
         {mobile ? (
           <PairingPhone url={`${hubOrigin}/helper`} />
-        ) : (
+        ) : !paired ? (
           <PairingGuide
-            mobile={mobile}
+            mobile={false}
             running={running}
             pairing={pairing}
             error={pairingError}
@@ -96,12 +87,13 @@ function HelperPageContent() {
             presentation="guided"
             onGenerate={() => ensurePairing(true)}
           />
-        )}
+        ) : null}
         {paired ? <div className="helper-page__next">
-          <p><strong>第 3 步：</strong>这台电脑已经准备好。现在去选房间和助手。</p>
-          <Link className="ui-button ui-button--primary" to="/agents">去选择房间<ArrowRight size={15} /></Link>
+          <p>选好房间，接入助手后，在聊天里 @ 它就能交办。</p>
+          <Link className="ui-button ui-button--primary" to="/agents">去选择房间<ArrowRight size={15} aria-hidden="true" /></Link>
         </div> : null}
-      </GlassCard>
+        {!paired && <PermissionReceipt context="install" />}
+      </section>
 
       <section className="helper-page__card helper-page__demo" aria-labelledby="helper-demo-title">
         <div className="helper-page__card-head">
@@ -113,10 +105,9 @@ function HelperPageContent() {
         <HelperIntroDemo />
       </section>
 
-      <footer className="helper-page__footer">
-        <p>配对完成后，你可以在「接入助手」里选择要帮忙的房间。</p>
-        <Button variant="secondary" onClick={() => { window.location.href = "/agents"; }}>打开接入助手</Button>
-      </footer>
+      {!paired && <footer className="helper-page__footer">
+        <Link className="ui-button ui-button--secondary" to="/agents">打开接入助手</Link>
+      </footer>}
       </div>
     </div>
   </AppShell>;

@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Optional
 from sqlalchemy import String, DateTime, ForeignKey, UniqueConstraint, Index
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.core.database import Base
 
 
@@ -25,3 +25,7 @@ class RoomPermission(Base):
     # owner remove the address from the XMTP group BEFORE deleting this row.
     xmtp_address: Mapped[Optional[str]] = mapped_column(String(42), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+
+    # Optional ORM navigation used only when a boundary query explicitly
+    # joined-loads it; lazy access raises rather than hiding another SELECT.
+    room = relationship("Room", lazy="raise")

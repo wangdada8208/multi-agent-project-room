@@ -61,6 +61,8 @@ export function parseInviteInput(raw: string): { token: string; origin: string |
     const token = (url.searchParams.get("invite") ?? url.searchParams.get("token") ?? "").trim();
     if (token) validInviteToken(token);
     if (token) return { token, origin: url.origin };
+    if (/(?:^|\/)(?:invites?|join)\//i.test(url.pathname) &&
+        !/^\/(invites?|join)\/[^/?#]+$/i.test(url.pathname)) throw new Error("invalid_invite_url");
     const m = url.pathname.match(/\/(invites?|join)\/([^/?#]+)/i);
     if (m?.[2]) {
       try {

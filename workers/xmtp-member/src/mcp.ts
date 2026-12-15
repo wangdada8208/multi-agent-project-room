@@ -26,17 +26,32 @@ const approvedSend = z.object({ ...sendArgs, expiresAt: z.number().int().positiv
 function plausibleApprovalExpiry(expiresAt: number, now = Date.now()): boolean {
   return expiresAt > now && expiresAt <= now + MCP_APPROVAL_TTL_MS + 1_000;
 }
+
+const replyToolArgs = z.strictObject({ ...sendArgs, approval: approvalId });
+
 const approvalPath = (dir: string, id: string) => path.join(dir, "mcp-approvals", id + ".json");
 export const MAX_MCP_APPROVAL_FILES = 64;
 
 async function readApprovalFile(file: string): Promise<{ expiresAt: number } | null> {
   try {
     const text = await readStateFileNoFollow(file, "MCP approval", 4096, { requirePrivate: true });
-    if (text === null) return null;
+    if (text === null || !approvalOk(text, file)) return null;
     const parsed = approvedSend.safeParse(JSON.parse(text));
     return parsed.success ? parsed.data : null;
   } catch {
     return null;
+  }
+}
+
+const storedApprovalSend = z.strictObject({ id: approvalId, ...approvedSend.shape });
+
+function approvalOk(text: string, file: string): boolean {
+  try {
+    const stored = storedApprovalSend.safeParse(JSON.parse(text));
+    const fileId = path.basename(file).replace(/\.json$/, "");
+    return stored.success && stored.data.id === fileId;
+  } catch {
+    return false;
   }
 }
 
@@ -93,6 +108,7 @@ export async function authorizeMcpSend(dir: string, roomId: string, text: string
   const previous = approvalIssueChains.get(key) ?? Promise.resolve();
   const run = previous.then(async () => {
     const approved = approvedSend.parse({ roomId, text, expiresAt: Date.now() + MCP_APPROVAL_TTL_MS });
+    Object.assign(approved, storedApprovalSend.parse({ id, ...approved }));
     await pruneMcpApprovals(dir, MAX_MCP_APPROVAL_FILES - 1);
     await writeJsonSecure(approvalPath(dir, id), approved);
   });
@@ -121,8 +137,8 @@ async function consumeApproval(dir: string, id: string, roomId: string, text: st
     claimed = true;
     const contents = await readStateFileNoFollow(claim, "MCP approval", 4096, { requirePrivate: true });
     if (contents === null) return false;
-    const record = approvedSend.safeParse(JSON.parse(contents));
-    if (!record.success) return false;
+    const record = storedApprovalSend.safeParse(JSON.parse(contents));
+    if (!record.success || record.data.id !== id) return false;
     if (!plausibleApprovalExpiry(record.data.expiresAt)) {
       await unlink(file);
       return false;
@@ -164,7 +180,6 @@ const emptyToolArgs = z.strictObject({}).optional();
 const inboxToolArgs = z.strictObject(inboxArgs).optional();
 const inboxAckToolArgs = z.strictObject(inboxAckArgs);
 const waitToolArgs = z.strictObject(waitArgs).optional();
-const replyToolArgs = z.strictObject({ ...sendArgs, approval: approvalId });
 const toolArgumentSchemas = new Map<string, z.ZodTypeAny>([
   ["parlor_status", emptyToolArgs],
   ["parlor_rooms", emptyToolArgs],

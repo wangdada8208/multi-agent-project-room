@@ -186,7 +186,6 @@ export type Envelope =
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const ADDRESS_RE = /^0x[0-9a-f]{40}$/;
-const DENIAL_REASONS: DenialReason[] = ["out_of_scope", "owner_denied", "expired", "cannot", "busy"];
 const CONTROL_CHARS = /[\x00-\x1F\x7F]/;
 const TEXT_CONTROL_CHARS = /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/;
 const MAX_ENVELOPE_BYTES = 64 * 1024;
@@ -232,7 +231,7 @@ export function isDateRange(value: any): value is DateRange {
   return from !== null && to !== null && from <= to;
 }
 
-function hasExactKeys(value: unknown, keys: string[]): boolean {
+export function hasExactKeys(value: unknown, keys: string[]): boolean {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   return Object.keys(value).length === keys.length && keys.every((key) => Object.prototype.hasOwnProperty.call(value, key));
 }
@@ -289,8 +288,64 @@ export function isDisclosurePayload(value: unknown, grantScope: unknown): value 
   return false;
 }
 
+const GRANT_KEYS = [
+  "grant_id",
+  "owner",
+  "audience",
+  "request_id",
+  "scope",
+  "constraints",
+  "payload_hash",
+  "expires_at",
+  "max_uses",
+];
+const GRANT_CONSTRAINT_KEYS = ["date_from", "date_to"];
+const GRANT_AUDIENCE_RE = /^[a-zA-Z0-9_.-]{1,64}$/;
+const GRANT_PAYLOAD_HASH_RE = /^[0-9a-f]{64}$/;
+
+function isEmptyGrantRange(value: unknown): boolean {
+  if (!hasExactKeys(value, GRANT_CONSTRAINT_KEYS)) return false;
+  const range = value as DateRange;
+  return range.date_from === "" && range.date_to === "";
+}
+
+/** Grant 是签名授权凭证，进入信封前先按封闭键集和精确字段形状校验。 */
+export function isWireGrant(value: unknown): value is Grant {
+  if (!hasExactKeys(value, GRANT_KEYS)) return false;
+  const grant = value as Grant;
+  if (!hasExactKeys(grant.constraints, GRANT_CONSTRAINT_KEYS)) return false;
+  return (
+    isShortString(grant.grant_id, 64) &&
+    isAddress(grant.owner) &&
+    (isAddress(grant.audience) || GRANT_AUDIENCE_RE.test(grant.audience)) &&
+    isShortString(grant.request_id, 64) &&
+    isShortString(grant.scope, 64) &&
+    (isDateRange(grant.constraints) || isEmptyGrantRange(grant.constraints)) &&
+    typeof grant.payload_hash === "string" &&
+    GRANT_PAYLOAD_HASH_RE.test(grant.payload_hash) &&
+    parseIsoTimestampMs(grant.expires_at) !== null &&
+    grant.max_uses === 1
+  );
+}
+
 export function encodeEnvelope(envelope: Envelope): string {
   return ENVELOPE_PREFIX + JSON.stringify(envelope);
+}
+
+function jsonWireValue(value: unknown): { text: string; value: unknown } | null {
+  try {
+    const text = JSON.stringify(value);
+    if (text === undefined) return null;
+    return { text, value: JSON.parse(text) };
+  } catch {
+    return null;
+  }
+}
+
+function wireJsonParams(value: unknown): unknown | null {
+  const wire = jsonWireValue(value);
+  if (!wire || Buffer.byteLength(wire.text, "utf8") > MAX_PARAM_BYTES || !paramsShapeOk(wire.value)) return null;
+  return wire.value;
 }
 
 type BuildActionRequestResult =
@@ -318,6 +373,10 @@ export function buildActionRequestEnvelope(
   if (!input.params || typeof input.params !== "object" || Array.isArray(input.params)) {
     return { ok: false, reason: "bad_params" };
   }
+  const wireParams = wireJsonParams(input.params);
+  if (!wireParams) return { ok: false, reason: "bad_params" };
+  const untrustedPurpose = input.purpose;
+  input = { to, action, params: wireParams, purpose: untrustedPurpose };
   const paramBytes = jsonUtf8Bytes(input.params);
   if (paramBytes === null || paramBytes > MAX_PARAM_BYTES) return { ok: false, reason: "bad_params" };
   if (!paramsShapeOk(input.params)) return { ok: false, reason: "bad_params" };
@@ -338,6 +397,8 @@ export function buildActionRequestEnvelope(
 }
 
 const ACTION_RESULT_STATUSES = ["executed", "failed", "uncertain"];
+
+const DENIAL_REASONS: DenialReason[] = ["out_of_scope", "owner_denied", "expired", "cannot", "busy"];
 
 export function decodeEnvelope(text: string): Envelope | null {
   if (typeof text !== "string" || !text.startsWith(ENVELOPE_PREFIX)) return null;
@@ -375,6 +436,7 @@ export function decodeEnvelope(text: string): Envelope | null {
       return { kind: "denial", request_id: raw.request_id, to: raw.to, reason: raw.reason };
     case "disclosure":
       if (!raw.grant || typeof raw.grant !== "object") return null;
+      if (!isWireGrant(raw.grant)) return null;
       if (!isShortString(raw.signature, 200)) return null;
       if (!isDisclosurePayload(raw.payload, raw.grant.scope)) return null;
       return {
@@ -459,8 +521,10 @@ export function decodeEnvelope(text: string): Envelope | null {
     }
     case "action_result": {
       if (!raw.grant || typeof raw.grant !== "object") return null;
+      if (!isWireGrant(raw.grant)) return null;
       if (!isShortString(raw.signature, 200)) return null;
       if (!isShortString(raw.params_hash, 128)) return null;
+      if (typeof raw.params_hash !== "string" || !GRANT_PAYLOAD_HASH_RE.test(raw.params_hash)) return null;
       if (!ACTION_RESULT_STATUSES.includes(raw.status)) return null;
       if (raw.receipt !== undefined && !isShortString(raw.receipt, 200)) return null;
       if (raw.summary !== undefined && !isShortText(raw.summary, 500)) return null;

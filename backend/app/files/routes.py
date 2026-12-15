@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import logging
+import unicodedata
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
@@ -25,6 +26,7 @@ from app.files.storage import (
 )
 from app.core.database import get_db
 from app.core.pagination import canonical_integer_query_value
+from app.core.text import has_visually_blank_chars, is_invisible_unicode_modifier
 from app.core.security import get_current_user
 from app.models.room import Room
 from app.models.room_permission import RoomPermission
@@ -44,6 +46,41 @@ def _safe_room_upload_dir(room_id: str):
     if not _SAFE_ROOM_STORAGE_ID_RE.fullmatch(room_id):
         raise HTTPException(status_code=400, detail="Invalid room storage path")
     return UPLOAD_DIR / room_id
+
+
+_FILENAME_FORBIDDEN_CATEGORIES = {"Cc", "Cf", "Cs", "Zl", "Zp"}
+_FILENAME_SAFE_OUTPUT_RE = re.compile(r"[^a-zA-Z0-9._\-\u4e00-\u9fff]")
+
+
+def _validate_upload_filename(raw_filename: str) -> str:
+    """Return the storage-safe display name or reject ambiguous metadata.
+
+    Upload filenames are machine-controlled routing metadata before they are
+    user-visible labels. Path separators, control/format Unicode, visually
+    blank characters, variation selectors, non-ASCII whitespace, and padded
+    edges fail closed instead of being silently rewritten into a different
+    name. Ordinary interior spaces remain governed by the safe output
+    substitution below.
+    """
+    if not isinstance(raw_filename, str) or not raw_filename or raw_filename != raw_filename.strip():
+        raise HTTPException(status_code=400, detail="Invalid filename")
+    if any(
+        ch in "/\\"
+        or unicodedata.category(ch) in _FILENAME_FORBIDDEN_CATEGORIES
+        or (ch.isspace() and ch != " ")
+        or is_invisible_unicode_modifier(ch)
+        for ch in raw_filename
+    ) or has_visually_blank_chars(raw_filename):
+        raise HTTPException(status_code=400, detail="Invalid filename")
+
+    clean_name = _FILENAME_SAFE_OUTPUT_RE.sub("_", raw_filename)
+    if (
+        not clean_name
+        or clean_name.startswith(".")
+        or len(clean_name.encode("utf-8")) > MAX_FILENAME_BYTES
+    ):
+        raise HTTPException(status_code=400, detail="Invalid filename")
+    return clean_name
 
 
 def _reject_noncanonical_file_pagination(request: Request, limit: int, offset: int) -> None:
@@ -210,8 +247,10 @@ async def upload_file(
         async for chunk in network_chunks:
             yield chunk
 
-    # Sanitize filename to prevent path traversal, then bound the persisted and
-    # temporary filesystem names so validation fails before either write side.
+    # Validate before the first filesystem write; forbidden metadata fails
+    # closed rather than being silently rewritten into another filename. The
+    # compatibility sanitizer below is still the single canonical output form.
+    _validate_upload_filename(upload_stream.filename)
     clean_name = re.sub(r"[^a-zA-Z0-9._\-\u4e00-\u9fff]", "_", upload_stream.filename)
     if (
         not clean_name
