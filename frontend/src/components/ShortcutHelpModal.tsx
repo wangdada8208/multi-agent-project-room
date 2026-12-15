@@ -53,8 +53,9 @@ const SHORTCUT_GROUPS = [
     title: "房内指挥",
     items: [
       { keys: "⌘ / Ctrl + K", description: "打开命令面板" },
-      { keys: "@", description: "在房间输入框里呼叫助手" },
-      { keys: "/", description: "输入框外找房间；输入框内打开房间动作" },
+      { keys: "/", description: "打开房间快捷动作" },
+      { keys: "@", description: "在房间里喊助手" },
+      { keys: "⌘ / Ctrl + .", description: "打开或收起房间详情" },
       { keys: "Alt + M", description: "在聊天和交办之间切换" },
       { keys: "Esc", description: "关掉当前弹窗" },
     ],

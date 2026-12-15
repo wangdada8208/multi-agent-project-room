@@ -32,7 +32,7 @@ function isRailTarget(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && Boolean(target.closest(".app-rail"));
 }
 
-export function useGlobalShortcuts(actions: GlobalShortcutActions) {
+export function useGlobalShortcuts(actions: GlobalShortcutActions, roomOwnsSlash = false) {
   const actionsRef = useRef(actions);
   const waitingForGRef = useRef(false);
   const gTimerRef = useRef<number | null>(null);
@@ -79,7 +79,7 @@ export function useGlobalShortcuts(actions: GlobalShortcutActions) {
     }
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.isComposing || event.keyCode === 229) return;
+      if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
       const key = event.key.toLowerCase();
       if ((event.metaKey || event.ctrlKey) && key === "k") {
         event.preventDefault();
@@ -150,7 +150,7 @@ export function useGlobalShortcuts(actions: GlobalShortcutActions) {
         event.preventDefault();
         if (key === "arrowdown") actionsRef.current.goNextRoom();
         else actionsRef.current.goPreviousRoom();
-      } else if (event.key === "/") {
+      } else if (event.key === "/" && !roomOwnsSlash) {
         event.preventDefault();
         actionsRef.current.focusRoomSearch();
       } else if (key === "n") {
@@ -167,5 +167,5 @@ export function useGlobalShortcuts(actions: GlobalShortcutActions) {
       window.removeEventListener("keydown", handleKeyDown);
       clearGSequence();
     };
-  }, []);
+  }, [roomOwnsSlash]);
 }

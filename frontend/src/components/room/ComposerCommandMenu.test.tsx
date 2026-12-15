@@ -27,6 +27,8 @@ it("renders plain-Chinese actions as listbox options with the active option link
       expect.stringContaining("切换交办模式"),
     ]);
     expect(document.getElementById(composerCommandOptionId("menu", "search"))?.getAttribute("aria-selected")).toBe("true");
+    expect(host.querySelector("footer")?.textContent).toBe("↑↓ 选择 · Enter 确认 · Esc 关闭");
+    expect(host.querySelector('[role="listbox"] footer')).toBeNull();
     expect(host.textContent).not.toMatch(/slash|command|intent|protocol|XMTP|payload|token|RPC|WebSocket/iu);
 
     const lock = [...host.querySelectorAll<HTMLButtonElement>('[role="option"]')]

@@ -1,6 +1,7 @@
 import { AppQueryProvider } from "../lib/appQueryClient";
 import { subscribeSessionInvalidation } from "../lib/xmtpUnlockSession";
-import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useEffectEvent, useId, useRef, useState, type CSSProperties } from "react";
+import { roomShortcut } from "../lib/domain/roomShortcuts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { AlertCircle, Clock3, RefreshCw, X } from "lucide-react";
@@ -8,7 +9,7 @@ import { ParlorMark } from "../components/BrandMark";
 import { HelperLink } from "../components/HelperLink";
 import { toast } from "../components/ui/Toast";
 import { IconButton } from "../components/ui/IconButton";
-import { Composer } from "../components/room/Composer";
+import { Composer, type ComposerShortcuts } from "../components/room/Composer";
 import { MessageList, MESSAGE_LIST_SCROLL_TO_EVENT } from "../components/room/MessageList";
 import { useRoomPrefs } from "../hooks/useRoomPrefs";
 import {
@@ -292,6 +293,7 @@ function RoomPageContent() {
   const isOwner = workspace.myRoomRole === "owner";
   const [prefill, setPrefill] = useState<{ text: string }>();
   const composerSlot = useRef<HTMLDivElement>(null);
+  const composerShortcuts = useRef<ComposerShortcuts>(null);
   const ownedDomCallbacks = useOwnedDomCallbacks();
   const visibleSearch = search.showSearch && (!isEncrypted || workspace.xmtpPlaintextVisible);
   useEffect(() => subscribeSessionInvalidation(() => setPrefill(undefined)), []);
@@ -374,6 +376,34 @@ function RoomPageContent() {
       ownedDomCallbacks.timeout(restoreTriggerFocus, 80);
     }));
   }
+
+  const handleRoomKey = useEffectEvent((event: KeyboardEvent) => {
+    if (event.key !== "/" && event.key !== "@" && event.key !== ".") return;
+    if (!room || workspace.inviteAccepting || workspace.pendingApproval || workspace.roomError) return;
+    const target = event.composedPath()[0];
+    const active = target instanceof Element ? target : document.activeElement;
+    const editable = active?.closest("[contenteditable]");
+    const action = roomShortcut(event, {
+      editing: Boolean(active?.closest('input, textarea, select, form, [role="textbox"], [role="combobox"], [role="listbox"]')
+        || (editable && editable.getAttribute("contenteditable") !== "false")),
+      overlayOpen: [...document.querySelectorAll('dialog[open], :is([role="dialog"], [role="alertdialog"], [role="menu"]):not(dialog)')]
+        .some((overlay) => !overlay.closest('[hidden], [inert], [aria-hidden="true"], details:not([open])')),
+      canCompose: workspace.canSendNow && !workspace.isObserver,
+    });
+    if (!action) return;
+    if (action === "inspector") {
+      event.preventDefault();
+      if (showInspector) closeInspector();
+      else openPeek();
+    } else if (composerShortcuts.current?.open(action)) {
+      event.preventDefault();
+    }
+  });
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => handleRoomKey(event);
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   function focusChecklist() {
     closeInspector(false);
@@ -744,7 +774,7 @@ function RoomPageContent() {
             >重新核对</button>}
           </div>}
           {(workspace.canSendNow || !isEncrypted) && <div ref={composerSlot} hidden={!workspace.canSendNow}>
-            <Composer disabled={!workspace.canSendNow} candidates={workspace.candidates} seatWorkStates={workStates.bySeatId} onlineAgents={workspace.onlineAgentNames}
+            <Composer disabled={!workspace.canSendNow} ref={composerShortcuts} candidates={workspace.candidates} seatWorkStates={workStates.bySeatId} onlineAgents={workspace.onlineAgentNames}
               encrypted={isEncrypted} onSend={workspace.handleSend} roomId={roomId} prefill={prefill}
               identityAddress={isEncrypted ? myXmtpAddress || null : user?.id}
               draftKeyMaterial={isEncrypted ? workspace.draftKeyMaterial : workspace.unencryptedDraftKeyMaterial} onRequestFocus={focusComposer}

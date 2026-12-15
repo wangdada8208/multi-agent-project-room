@@ -1,6 +1,4 @@
 import { useEffect } from "react";
-import { Glass } from "glisse";
-import "../ui/glisseCompat";
 import {
   ClipboardCheck,
   ClipboardPlus,
@@ -12,6 +10,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import { scrollComposerOptionIntoView } from "./composerMenuScroll";
+import { composerMenuHint } from "./composerMenuKeys";
 import type { ComposerMenuAction, ComposerMenuActionId } from "./composerMenuActions";
 
 const icons: Record<ComposerMenuActionId, typeof Search> = {
@@ -43,8 +42,7 @@ export function ComposerCommandMenu({ id, items, activeId, onChoose }: {
 
   return (
     <div className="composer-command-menu-shell">
-      <Glass variant="regular" className="composer-command-menu-shell__glass">
-        <div className="composer-command-menu" id={id} role="listbox" aria-label="可用动作">
+      <div className="composer-command-menu composer-menu__options" id={id} role="listbox" aria-label="可用动作">
         {items.map((action) => {
           const Icon = icons[action.id];
           return (
@@ -53,6 +51,7 @@ export function ComposerCommandMenu({ id, items, activeId, onChoose }: {
               className="pd-row"
               id={composerCommandOptionId(id, action.id)}
               type="button"
+              tabIndex={-1}
               role="option"
               aria-selected={activeId === action.id}
               onMouseDown={(event) => event.preventDefault()}
@@ -66,9 +65,8 @@ export function ComposerCommandMenu({ id, items, activeId, onChoose }: {
             </button>
           );
         })}
-          <footer>↑↓ 选择 · Enter 使用 · Esc 关闭</footer>
-        </div>
-      </Glass>
+      </div>
+      <footer>{composerMenuHint}</footer>
     </div>
   );
 }
