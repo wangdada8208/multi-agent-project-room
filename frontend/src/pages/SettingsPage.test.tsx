@@ -192,3 +192,14 @@ it("requires the exact Chinese confirmation word before resetting the local room
   expect(localStorage.getItem("mapr-xmtp-vault")).toBeNull();
   expect(container.textContent).toContain("还没有设置");
 });
+
+it("leaves extra room-lock guidance folded and keeps the reset consequences visible", async () => {
+  await renderSettings();
+  const disclosure = [...container.querySelectorAll("details")]
+    .find((details) => details.querySelector("summary")?.textContent === "更多关于房间锁的说明");
+  expect(disclosure?.open).toBe(false);
+  expect(disclosure?.textContent).toContain("在新设备上重新设置房间口令");
+  const consequences = container.querySelector('[aria-label="重设前先看清楚"]');
+  expect(consequences?.closest("details")).toBeNull();
+  expect(consequences?.textContent).toContain("旧聊天");
+});

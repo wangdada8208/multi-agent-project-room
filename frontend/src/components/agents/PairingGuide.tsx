@@ -99,13 +99,59 @@ export function PairingGuide({ mobile, running, secondary, pairing, error, hubOr
     if (retry) void retry().catch(() => undefined);
   }
 
-  return <section className={`wb-pairing${guided ? " wb-pairing--guided" : ""}${highlighted ? " step-one-highlight" : ""}`}>
+  if (guided) {
+    return <section className="wb-pairing wb-pairing--guided" aria-labelledby="wb-guided-pairing-title">
+      <header>
+        <div>
+          <h3 id="wb-guided-pairing-title">用配对码连接这台电脑</h3>
+          <p>打开电脑助手，把配对码粘贴进去。配对完成后，这一页会自动更新。</p>
+        </div>
+      </header>
+      {pairing && <div className="wb-actions wb-pairing__actions">
+        <CopyButton text={pairing.code} label="复制配对码" disabled={expired} />
+        {helperRunning && <HelperLink className="ui-button ui-button--secondary" action="console">打开电脑助手</HelperLink>}
+        {expired && <Button variant="secondary" onClick={onGenerate}>换一个配对码</Button>}
+      </div>}
+      {pairing ? (
+        expired ? <p className="wb-muted" role="status">配对码已过期，请换一个。</p>
+          : <p className="wb-muted" role="timer">{pairingCountdown(pairing.remainingSeconds)}</p>
+      ) : error ? <div className="wb-actions">
+        <p className="wb-error" role="alert">暂时没能生成配对码。</p>
+        <Button variant="secondary" onClick={onGenerate}>重新生成配对码</Button>
+      </div> : <p className="wb-muted" role="status">正在生成配对码…</p>}
+      <details className="wb-pairing__advanced">
+        <summary>安装说明和排查</summary>
+        <div className="wb-pairing__manual">
+          <label>电脑系统 <select aria-label="选择电脑系统" className="input" value={platform}
+            onChange={(event) => setPlatform(event.target.value === "windows" ? "windows" : "unix")}>
+            <option value="unix">macOS / Linux</option>
+            <option value="windows">Windows</option>
+          </select></label>
+          <p>复制安装指令，在电脑的终端粘贴并按回车。指令会下载、安装并配对电脑助手。</p>
+          {command && <>
+            <CopyButton text={command} label={copyLabel} disabled={expired} />
+            <details>
+              <summary>查看完整安装命令</summary>
+              {commandBlock}
+            </details>
+          </>}
+          <div className="wb-pairing-status" role="status">
+            <span>最近一次检查：{helper.manualRetrying ? "正在重新检查…" : probeStatusLabel(helper.probe, true)}</span>
+            <Button variant="ghost" disabled={helper.manualRetrying} onClick={retryDetection}>立即重新检查</Button>
+          </div>
+          {showTroubleshooting && <TroubleshootingCard onGenerate={onGenerate} />}
+        </div>
+      </details>
+    </section>;
+  }
+
+  return <section className={`wb-pairing${highlighted ? " step-one-highlight" : ""}`}>
     <header>
       <div>
-        <h3><Terminal size={17} />{guided ? "在电脑上运行" : helperRunning ? "安装命令与配对码" : secondary ? "连接电脑助手" : "在电脑安装助手"}</h3>
-        <p>{guided ? "点「复制安装指令」，再到这台电脑的「终端」（输入命令的地方）粘贴，按回车。每台电脑只需配对一次。" : "在电脑的终端粘贴配对命令。每台电脑只需配对一次。"}</p>
+        <h3><Terminal size={17} />{helperRunning ? "安装命令与配对码" : secondary ? "连接电脑助手" : "在电脑安装助手"}</h3>
+        <p>在电脑的终端粘贴配对命令。每台电脑只需配对一次。</p>
       </div>
-      <select aria-label={guided ? "选择电脑系统" : "选择操作系统"} className="input" value={platform}
+      <select aria-label="选择操作系统" className="input" value={platform}
         onChange={(event) => setPlatform(event.target.value === "windows" ? "windows" : "unix")}>
         <option value="unix">macOS / Linux</option>
         <option value="windows">Windows</option>
@@ -113,31 +159,24 @@ export function PairingGuide({ mobile, running, secondary, pairing, error, hubOr
     </header>
     {notice && <p className="wb-notice">{notice}</p>}
     {command && pairing ? <>
-      {guided ? (
-        <details className="wb-pairing__advanced">
-          <summary>查看完整安装命令</summary>
-          {commandBlock}
-          <p>这行命令带有只能用一次的配对凭证。复制按钮会复制完整内容，不需要手输。</p>
-        </details>
-      ) : commandBlock}
+      {commandBlock}
       <div className="wb-actions wb-pairing__actions">
         {expired ? (
-          guided ? <Button variant="secondary" size="sm" disabled>复制安装指令</Button>
-            : <Button variant="secondary" size="sm" disabled>一键复制终端配对命令</Button>
-        ) : <CopyButton text={command} label={copyLabel} />}
-        {!expired && !mobile && helperRunning && <HelperLink className="ui-button ui-button--secondary ui-button--sm" action={{ pair: pairing.code }}>{guided ? "打开电脑助手完成配对" : "完成配对"}</HelperLink>}
-        <Button variant={expired ? "primary" : "ghost"} size="sm" onClick={onGenerate}><RefreshCw size={13} />{guided ? "重新生成安装指令" : "重新生成配对码"}</Button>
+          <Button variant="secondary" size="sm" disabled>一键复制终端配对命令</Button>
+        ) : <CopyButton text={command} label="一键复制终端配对命令" />}
+        {!expired && !mobile && helperRunning && <HelperLink className="ui-button ui-button--secondary ui-button--sm" action={{ pair: pairing.code }}>完成配对</HelperLink>}
+        <Button variant={expired ? "primary" : "ghost"} size="sm" onClick={onGenerate}><RefreshCw size={13} />重新生成配对码</Button>
       </div>
-      {expired ? <p className="wb-muted" role="status">{guided ? "当前安装指令已过期，请重新生成" : PAIRING_EXPIRED}</p> : <>
+      {expired ? <p className="wb-muted" role="status">{PAIRING_EXPIRED}</p> : <>
         <p className="wb-muted" role="timer">{pairingCountdown(pairing.remainingSeconds)}</p>
         {!showTroubleshooting && (
-          <p className="wb-muted">{stageHint}{mobile ? "请把安装指令发到电脑，在电脑的「终端」（输入命令的地方）粘贴后按回车。" : guided ? "电脑助手连接后，这个页面会自动更新。" : "正在等待电脑助手连接… 终端命令运行成功后，这个页面会自动更新。"}</p>
+          <p className="wb-muted">{stageHint}{mobile ? "请把安装指令发到电脑，在电脑的「终端」（输入命令的地方）粘贴后按回车。" : "正在等待电脑助手连接… 终端命令运行成功后，这个页面会自动更新。"}</p>
         )}
       </>}
       {!mobile && (
         <div className="wb-pairing-status" role="status">
           <span>已等待 {helper.waitingSeconds} 秒</span>
-          <span>最近一次检查：{helper.manualRetrying ? "正在重新检查…" : probeStatusLabel(helper.probe, guided)}</span>
+          <span>最近一次检查：{helper.manualRetrying ? "正在重新检查…" : probeStatusLabel(helper.probe, false)}</span>
           <Button type="button" variant="ghost" size="sm" disabled={helper.manualRetrying} onClick={retryDetection}>
             {helper.manualRetrying ? "正在检查…" : "立即重新检查"}
           </Button>
@@ -147,7 +186,7 @@ export function PairingGuide({ mobile, running, secondary, pairing, error, hubOr
     </> : error ? <div className="wb-actions">
       <p role="alert" className="wb-error">{error}</p><Button size="sm" variant="secondary" onClick={onGenerate}>重试生成配对命令</Button>
     </div> : <p className="wb-muted">正在生成专属一次性配对命令…</p>}
-    {!mobile && <HelperLink className="wb-pairing__link" action={action ?? (pairing && !expired ? { pair: pairing.code } : "console")}>{guided ? "如果页面一直没有反应，打开电脑助手" : "点此打开电脑助手 →"}<span hidden>点此直接打开本机控制台</span></HelperLink>}
+    {!mobile && <HelperLink className="wb-pairing__link" action={action ?? (pairing && !expired ? { pair: pairing.code } : "console")}>点此打开电脑助手 →<span hidden>点此直接打开本机控制台</span></HelperLink>}
     {demoInDetails ? <details className="wb-pairing__demo">
       <summary>看一遍配对演示</summary>
       <HelperIntroDemo />

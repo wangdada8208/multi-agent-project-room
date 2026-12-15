@@ -23,6 +23,18 @@
   background: transparent; color: var(--text-3); cursor: pointer;
 }
 .pd-kbd-hint__close:hover { background: var(--bg-hover); color: var(--text-1); }
+.pd-kbd-hint__toggle {
+  min-height: 40px;
+  margin-inline-start: auto;
+  padding-inline: var(--s-2);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-md);
+  background: var(--bg-surface);
+  color: var(--text-2);
+  cursor: pointer;
+}
+.pd-kbd-hint__toggle:is(:hover, :active, [aria-pressed="true"]) { background: var(--bg-subtle); }
+.pd-kbd-hint__toggle[aria-pressed="true"] { color: var(--text-1); }
 @media (max-width: 1023px) {
   .pd-kbd-hint__close { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
 }
@@ -240,7 +252,7 @@
 .app-account__theme-label { flex: 1; min-width: 0; text-align: left; }
 .app-account__theme-check { flex: none; }
 .app-account__logout { display: inline-flex; align-items: center; gap: 7px; }
-.app-mobile-tabs { display: none; }
+.app-mobile-tabs, .app-shell__mobile-topbar { display: none; }
 @media (min-width: 768px) and (max-width: 1023px) {
   .app-rail { width: 184px; padding-inline: 8px; }
   .app-rail nav a { min-height: 44px; gap: 8px; padding-inline: 8px; font-size: 13px; }
@@ -428,6 +440,8 @@
   .pd-topbar__actions > button, .pd-topbar__nav, .pd-shell-drawer__close { min-width: 44px; min-height: 44px; }
 }
 @media (max-width: 767px) {
+  .app-shell__mobile-topbar { display: block; flex: none; }
+  .app-shell__mobile-topbar .pd-topbar { position: relative; }
   .pd-topbar__nav { display: grid; }
   .pd-topbar { height: calc(var(--mobile-bar-h) + var(--safe-top)); }
   .pd-topbar .pd-topbar__body { padding: var(--safe-top) 4px 0; gap: 2px; }

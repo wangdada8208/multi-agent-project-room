@@ -48,11 +48,12 @@ function navCurrent(pathname: string, to: string): "page" | undefined {
   return pathname === to || pathname.startsWith(`${to}/`) ? "page" : undefined;
 }
 
-export function AppShell({ children, roomId, pending, topbar, summaryReady }: {
+export function AppShell({ children, roomId, pending, topbar, mobileTopbarTitle, summaryReady }: {
   children: ReactNode;
   roomId?: string;
   pending?: number;
   topbar?: Omit<ShellTopbarProps, "onOpenNav">;
+  mobileTopbarTitle?: string;
   /** 房间页专用：房间可用后才允许外壳列表走「首次操作后」释放；其他页面不传。 */
   summaryReady?: boolean;
 }) {
@@ -194,7 +195,7 @@ export function AppShell({ children, roomId, pending, topbar, summaryReady }: {
     goFirstAttention: () => navigate(workspaceAttention.items[0]?.href ?? "/home"),
     goPreviousRoom: () => goRoom(-1),
     goNextRoom: () => goRoom(1),
-  });
+  }, roomId ? "room" : location.pathname === "/agents" ? "agents" : "workspace");
 
   const account = (mobile: boolean) => {
     if (import.meta.env.MODE === "test") {
@@ -332,7 +333,9 @@ export function AppShell({ children, roomId, pending, topbar, summaryReady }: {
       {sidebar}
       <div className="app-rail__resizer" role="separator" tabIndex={0} aria-label="调整侧栏宽度"
         aria-orientation="vertical" {...separator} />
-      {(!topbar || roomId) && <div className="pd-topbar__mobile-nav">{navButton}</div>}
+      {mobileTopbarTitle ? <div className="app-shell__mobile-topbar">
+        <ShellTopbarSlot title={mobileTopbarTitle} navButton={navButton} />
+      </div> : (!topbar || roomId) && <div className="pd-topbar__mobile-nav">{navButton}</div>}
       <main className="app-shell__main" data-glisse-backdrop="" data-section="main">
         {topbar && !roomId && <ShellTopbarSlot {...topbar} navButton={navButton} />}
         {children}

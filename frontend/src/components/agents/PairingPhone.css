@@ -1,26 +1,17 @@
-.wb-phone-qr {
-  display: grid;
-  gap: var(--s-3);
-  --qr-quiet: var(--bg-surface);
-  --qr-dark: var(--text-1);
-}
-.wb-phone-qr__head { display: flex; align-items: center; gap: 8px; }
-.wb-phone-qr__head h3 { margin: 0; font-size: var(--fs-lg); color: var(--text-1); }
-.wb-phone-qr p { margin: 0; font-size: var(--fs-sm); line-height: var(--lh-sm); color: var(--text-2); }
-.wb-phone-qr__card { display: grid; justify-items: center; gap: var(--s-3); padding: var(--s-4); }
-.wb-phone-qr__svg { width: 168px; height: 168px; image-rendering: pixelated; border-radius: var(--r-sm); background: var(--qr-quiet); }
-.wb-phone-qr .wb-phone-qr__url {
-  max-width: 100%;
-  padding: var(--s-2) var(--s-3);
+.wb-pairing-phone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  min-width: 0;
+  padding: var(--s-3);
+  border: 1px solid var(--border-2);
   border-radius: var(--r-md);
   background: var(--bg-subtle);
-  box-shadow: var(--ring-hair);
-  color: var(--text-1);
-  font: var(--fw-regular) var(--fs-sm)/var(--lh-sm) var(--font-mono);
-  overflow-wrap: anywhere;
-  text-align: center;
 }
-.wb-phone-qr__mail { display: grid; gap: 8px; }
-.wb-phone-qr__mail label { font-size: var(--fs-sm); color: var(--text-1); font-weight: var(--fw-medium); }
-.wb-phone-qr__mail .input { min-height: 44px; }
-.wb-phone-qr__mail .ui-button { min-height: 44px; justify-self: start; }
+.wb-pairing-phone p {
+  margin: 0;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}

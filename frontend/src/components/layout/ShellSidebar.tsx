@@ -101,19 +101,25 @@ function readKeyboardHintDismissed(): boolean {
  * 可关闭的极轻单行键盘提示（Wave 144C §1.4）：只提示本站真实存在的快捷键。
  * J/K 切换、⌘K 打开命令在首页/助手/审批列表真实生效；? 打开快捷键卡片。
  */
-export function KeyboardHintBar({ roomNavigation = false }: { roomNavigation?: boolean }) {
+export function KeyboardHintBar({ roomNavigation = false, assistantShortcuts }: {
+  roomNavigation?: boolean;
+  assistantShortcuts?: { enabled: boolean; onToggle: () => void };
+}) {
   const [dismissed, setDismissed] = useState<boolean>(readKeyboardHintDismissed);
-  if (dismissed) return null;
+  if (dismissed && !assistantShortcuts) return null;
   return (
     <p className="pd-kbd-hint" role="note">
-      {roomNavigation ? (
+      {assistantShortcuts ? (
+        <span>{assistantShortcuts.enabled ? <><kbd className="pd-kbd">/</kbd> 搜助手，<kbd className="pd-kbd">J</kbd>/<kbd className="pd-kbd">K</kbd> 选助手，回车进房</> : "单键快捷键已关闭"}</span>
+      ) : roomNavigation ? (
         <span><kbd className="pd-kbd">↑</kbd>/<kbd className="pd-kbd">↓</kbd> 选房间，<kbd className="pd-kbd">J</kbd>/<kbd className="pd-kbd">K</kbd> 切换，回车进入</span>
       ) : <span><kbd className="pd-kbd">J</kbd>/<kbd className="pd-kbd">K</kbd> 切换</span>}
       <span aria-hidden="true">·</span>
       <span><kbd className="pd-kbd">⌘K</kbd> 打开命令</span>
       <span aria-hidden="true">·</span>
       <span><kbd className="pd-kbd">?</kbd> 查看全部快捷键</span>
-      <button
+      {assistantShortcuts ? <button type="button" className="pd-kbd-hint__toggle"
+        aria-pressed={assistantShortcuts.enabled} onClick={assistantShortcuts.onToggle}>单键快捷键</button> : <button
         type="button"
         className="pd-kbd-hint__close"
         aria-label="关闭键盘提示"
@@ -127,7 +133,7 @@ export function KeyboardHintBar({ roomNavigation = false }: { roomNavigation?: b
         }}
       >
         <X size={14} strokeWidth={2} aria-hidden="true" />
-      </button>
+      </button>}
     </p>
   );
 }
