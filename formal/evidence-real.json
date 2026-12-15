@@ -61328,6 +61328,1693 @@
       "path": "workers/xmtp-member/src/inviteRegistration.ts",
       "meaning": "invite-decode-token yields 'a+b'",
       "found": true
+    },
+    {
+      "id": "m114.backend.daily-slot-crossing-0",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "daily-slot-crossing-0 yields (1440, 540, False, 4860, 6300, True)",
+      "found": true
+    },
+    {
+      "id": "m114.backend.daily-slot-crossing-1",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "daily-slot-crossing-1 yields (1440, 540, False, 4860, 6300, True)",
+      "found": true
+    },
+    {
+      "id": "m114.backend.daily-slot-crossing-2",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "daily-slot-crossing-2 yields (1440, 540, False, 4860, 6300, True)",
+      "found": true
+    },
+    {
+      "id": "m114.backend.weekly-slot-crossing-0",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "weekly-slot-crossing-0 yields (10080, 6300, False, 36540, 46620, True)",
+      "found": true
+    },
+    {
+      "id": "m114.backend.weekly-slot-crossing-1",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "weekly-slot-crossing-1 yields (10080, 6300, False, 36540, 46620, True)",
+      "found": true
+    },
+    {
+      "id": "m114.backend.weekly-slot-crossing-2",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "weekly-slot-crossing-2 yields (10080, 6300, False, 36540, 46620, True)",
+      "found": true
+    },
+    {
+      "id": "m114.backend.interval-slot-crossing-0",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "interval-slot-crossing-0 yields (780, 0, False, 2340, 3120, True)",
+      "found": true
+    },
+    {
+      "id": "m114.backend.interval-slot-crossing-1",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "interval-slot-crossing-1 yields (780, 0, False, 2340, 3120, True)",
+      "found": true
+    },
+    {
+      "id": "m114.backend.interval-slot-crossing-2",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "interval-slot-crossing-2 yields (780, 0, False, 2340, 3120, True)",
+      "found": true
+    },
+    {
+      "id": "m114.backend.weekdays-skip-weekend-day-4",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "weekdays-skip-weekend-day-4 yields (1440, 540, True, 6300, 10620, True)",
+      "found": true
+    },
+    {
+      "id": "m114.backend.weekdays-skip-weekend-day-5",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "weekdays-skip-weekend-day-5 yields (1440, 540, True, 7739, 10620, True)",
+      "found": true
+    },
+    {
+      "id": "m114.backend.weekdays-skip-weekend-day-6",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "weekdays-skip-weekend-day-6 yields (1440, 540, True, 9179, 10620, True)",
+      "found": true
+    },
+    {
+      "id": "m114.backend.weekdays-skip-weekend-day-11",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "weekdays-skip-weekend-day-11 yields (1440, 540, True, 16380, 20700, True)",
+      "found": true
+    },
+    {
+      "id": "m114.backend.weekdays-skip-weekend-day-12",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "weekdays-skip-weekend-day-12 yields (1440, 540, True, 17819, 20700, True)",
+      "found": true
+    },
+    {
+      "id": "m114.backend.weekdays-skip-weekend-day-13",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "weekdays-skip-weekend-day-13 yields (1440, 540, True, 19259, 20700, True)",
+      "found": true
+    },
+    {
+      "id": "m114.backend.scheduled-slot-deduplicates-b-after-a",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "scheduled-slot-deduplicates-b-after-a yields RoomRun(slot_age=0, owner=None, ledger=True, pending=False, dispatched=('a',), notice=('a',))",
+      "found": true
+    },
+    {
+      "id": "m114.backend.scheduled-slot-deduplicates-a-after-b",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "scheduled-slot-deduplicates-a-after-b yields RoomRun(slot_age=0, owner=None, ledger=True, pending=False, dispatched=('b',), notice=('b',))",
+      "found": true
+    },
+    {
+      "id": "m114.backend.dispatch-existing-slot",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "dispatch-existing-slot yields ('duplicate', ())",
+      "found": true
+    },
+    {
+      "id": "m114.backend.dispatch-count-at-cap",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "dispatch-count-at-cap yields ('capped', ())",
+      "found": true
+    },
+    {
+      "id": "m114.backend.dispatch-count-above-cap",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "dispatch-count-above-cap yields ('capped', ())",
+      "found": true
+    },
+    {
+      "id": "m114.backend.dispatch-manual-bypasses-cap",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "dispatch-manual-bypasses-cap yields ('dispatched', ('message', 'prompt-task', 'delivery'))",
+      "found": true
+    },
+    {
+      "id": "m114.backend.dispatch-monitor-without-baseline",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "dispatch-monitor-without-baseline yields ('quiet', ())",
+      "found": true
+    },
+    {
+      "id": "m114.backend.dispatch-monitor-counts-unchanged",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "dispatch-monitor-counts-unchanged yields ('quiet', ())",
+      "found": true
+    },
+    {
+      "id": "m114.backend.dispatch-missing-seat",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "dispatch-missing-seat yields ('skipped', ())",
+      "found": true
+    },
+    {
+      "id": "m114.backend.dispatch-hub-without-sender",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "dispatch-hub-without-sender yields ('skipped', ())",
+      "found": true
+    },
+    {
+      "id": "m114.backend.dispatch-xmtp-empty-task",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "dispatch-xmtp-empty-task yields ('dispatched', ('empty-task',))",
+      "found": true
+    },
+    {
+      "id": "m114.backend.dispatch-delivery-denied-rolls-back-savepoint",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "dispatch-delivery-denied-rolls-back-savepoint yields ('skipped', ())",
+      "found": true
+    },
+    {
+      "id": "m114.backend.cadence-requires-object",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "cadence-requires-object yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m114.backend.cadence-extra-key",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "cadence-extra-key yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m114.backend.cadence-unknown-kind",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "cadence-unknown-kind yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m114.backend.cadence-day-hour-boolean",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "cadence-day-hour-boolean yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m114.backend.cadence-day-hour-negative",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "cadence-day-hour-negative yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m114.backend.cadence-day-hour-over",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "cadence-day-hour-over yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m114.backend.cadence-day-with-weekday",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "cadence-day-with-weekday yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m114.backend.cadence-day-with-interval",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "cadence-day-with-interval yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m114.backend.cadence-weekly-weekday-missing",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "cadence-weekly-weekday-missing yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m114.backend.cadence-weekly-weekday-over",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "cadence-weekly-weekday-over yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m114.backend.cadence-weekly-weekday-string",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "cadence-weekly-weekday-string yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m114.backend.cadence-interval-with-hour",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "cadence-interval-with-hour yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m114.backend.cadence-interval-below-one",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "cadence-interval-below-one yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m114.backend.cadence-interval-over-week",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "cadence-interval-over-week yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m114.backend.cadence-interval-missing",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "cadence-interval-missing yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m114.backend.cadence-daily-hour-allows-0",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "cadence-daily-hour-allows-0 yields 'accepted'",
+      "found": true
+    },
+    {
+      "id": "m114.backend.cadence-weekdays-hour-allows-23",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "cadence-weekdays-hour-allows-23 yields 'accepted'",
+      "found": true
+    },
+    {
+      "id": "m114.backend.cadence-weekly-weekday-allows-0",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "cadence-weekly-weekday-allows-0 yields 'accepted'",
+      "found": true
+    },
+    {
+      "id": "m114.backend.cadence-weekly-weekday-allows-6",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "cadence-weekly-weekday-allows-6 yields 'accepted'",
+      "found": true
+    },
+    {
+      "id": "m114.backend.cadence-interval_hours-interval_hours-allows-1",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "cadence-interval_hours-interval_hours-allows-1 yields 'accepted'",
+      "found": true
+    },
+    {
+      "id": "m114.backend.cadence-interval_hours-interval_hours-allows-168",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "cadence-interval_hours-interval_hours-allows-168 yields 'accepted'",
+      "found": true
+    },
+    {
+      "id": "m114.backend.paused-next-time-null",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/routes.py",
+      "meaning": "paused-next-time-null yields (False, 1, (False,))",
+      "found": true
+    },
+    {
+      "id": "m114.backend.runner-does-not-attempt-paused",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/runner.py",
+      "meaning": "runner-does-not-attempt-paused yields (False, 1, (False,))",
+      "found": true
+    },
+    {
+      "id": "m114.backend.room-lock-preserves-a-commit",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/runner.py",
+      "meaning": "room-lock-preserves-a-commit yields RoomRun(slot_age=0, owner=None, ledger=True, pending=False, dispatched=('a',), notice=('a',))",
+      "found": true
+    },
+    {
+      "id": "m114.backend.room-lock-preserves-b-commit",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/runner.py",
+      "meaning": "room-lock-preserves-b-commit yields RoomRun(slot_age=0, owner=None, ledger=True, pending=False, dispatched=('b',), notice=('b',))",
+      "found": true
+    },
+    {
+      "id": "m114.backend.ten-minute-grace-is-exclusive",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/runner.py",
+      "meaning": "ten-minute-grace-is-exclusive yields RoomRun(slot_age=10, owner=None, ledger=False, pending=False, dispatched=(), notice=())",
+      "found": true
+    },
+    {
+      "id": "m114.backend.failed-room-a-commit-discards-frames",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/runner.py",
+      "meaning": "failed-room-a-commit-discards-frames yields RoomRun(slot_age=0, owner=None, ledger=False, pending=False, dispatched=(), notice=())",
+      "found": true
+    },
+    {
+      "id": "m114.backend.failed-room-b-commit-discards-frames",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/runner.py",
+      "meaning": "failed-room-b-commit-discards-frames yields RoomRun(slot_age=0, owner=None, ledger=False, pending=False, dispatched=(), notice=())",
+      "found": true
+    },
+    {
+      "id": "m114.backend.postgres-room-row-lock-serializes-runner",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/routines/runner.py",
+      "meaning": "postgres-room-row-lock-serializes-runner yields RoomRun(slot_age=0, owner=None, ledger=True, pending=False, dispatched=('a',), notice=('a',))",
+      "found": true
+    },
+    {
+      "id": "m114.backend.writing-paused-definition-twice-keeps-paused",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "writing-paused-definition-twice-keeps-paused yields (False, 3, (False,))",
+      "found": true
+    },
+    {
+      "id": "m114.backend.writing-enabled-definition-twice-keeps-enabled",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "writing-enabled-definition-twice-keeps-enabled yields (True, 3, (True,))",
+      "found": true
+    },
+    {
+      "id": "m114.backend.redis-older-epoch",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_storage.py",
+      "meaning": "redis-older-epoch yields ((2, 1, 3, 'a'), (1, 99, 4, 'a'), 0)",
+      "found": true
+    },
+    {
+      "id": "m114.backend.redis-older-seq",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_storage.py",
+      "meaning": "redis-older-seq yields ((2, 3, 3, 'a'), (2, 2, 4, 'a'), 0)",
+      "found": true
+    },
+    {
+      "id": "m114.backend.redis-newer-epoch",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_storage.py",
+      "meaning": "redis-newer-epoch yields ((3, 1, 2, 'a'), (3, 1, 2, 'a'), 1)",
+      "found": true
+    },
+    {
+      "id": "m114.backend.redis-newer-seq",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_storage.py",
+      "meaning": "redis-newer-seq yields ((2, 2, 2, 'a'), (2, 2, 2, 'a'), 1)",
+      "found": true
+    },
+    {
+      "id": "m114.backend.redis-idempotent",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_storage.py",
+      "meaning": "redis-idempotent yields ((2, 1, 3, 'a'), (2, 1, 4, 'a'), 2)",
+      "found": true
+    },
+    {
+      "id": "m114.backend.redis-fingerprint-conflict",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_storage.py",
+      "meaning": "redis-fingerprint-conflict yields ((2, 1, 3, 'a'), (2, 1, 4, 'b'), 0)",
+      "found": true
+    },
+    {
+      "id": "m114.backend.redis-epoch-decimal-width",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_storage.py",
+      "meaning": "redis-epoch-decimal-width yields ((10, 1, 2, 'b'), (10, 1, 2, 'b'), 1)",
+      "found": true
+    },
+    {
+      "id": "m114.backend.redis-sequence-decimal-width",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_storage.py",
+      "meaning": "redis-sequence-decimal-width yields ((1, 100, 2, 'b'), (1, 100, 2, 'b'), 1)",
+      "found": true
+    },
+    {
+      "id": "m114.backend.redis-legacy-candidate-timestamp-tie",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_storage.py",
+      "meaning": "redis-legacy-candidate-timestamp-tie yields ((None, None, 3, 'b'), (None, None, 3, 'b'), 1)",
+      "found": true
+    },
+    {
+      "id": "m114.backend.redis-legacy-remote-timestamp-tie",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_storage.py",
+      "meaning": "redis-legacy-remote-timestamp-tie yields ((1, 1, 3, 'b'), (1, 1, 3, 'b'), 1)",
+      "found": true
+    },
+    {
+      "id": "m114.backend.redis-both-legacy-timestamp-tie",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_storage.py",
+      "meaning": "redis-both-legacy-timestamp-tie yields ((None, None, 3, 'b'), (None, None, 3, 'b'), 1)",
+      "found": true
+    },
+    {
+      "id": "m114.backend.codec-rejects-wrong-version",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_codec.py",
+      "meaning": "codec-rejects-wrong-version yields None",
+      "found": true
+    },
+    {
+      "id": "m114.backend.codec-rejects-time-zero",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_codec.py",
+      "meaning": "codec-rejects-time-zero yields None",
+      "found": true
+    },
+    {
+      "id": "m114.backend.codec-rejects-time-overflow",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_codec.py",
+      "meaning": "codec-rejects-time-overflow yields None",
+      "found": true
+    },
+    {
+      "id": "m114.backend.codec-rejects-time-boolean",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_codec.py",
+      "meaning": "codec-rejects-time-boolean yields None",
+      "found": true
+    },
+    {
+      "id": "m114.backend.codec-rejects-heartbeat-zero",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_codec.py",
+      "meaning": "codec-rejects-heartbeat-zero yields None",
+      "found": true
+    },
+    {
+      "id": "m114.backend.codec-rejects-heartbeat-string",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_codec.py",
+      "meaning": "codec-rejects-heartbeat-string yields None",
+      "found": true
+    },
+    {
+      "id": "m114.backend.codec-rejects-fingerprint-short",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_codec.py",
+      "meaning": "codec-rejects-fingerprint-short yields None",
+      "found": true
+    },
+    {
+      "id": "m114.backend.codec-rejects-fingerprint-long",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_codec.py",
+      "meaning": "codec-rejects-fingerprint-long yields None",
+      "found": true
+    },
+    {
+      "id": "m114.backend.codec-rejects-epoch-without-seq",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_codec.py",
+      "meaning": "codec-rejects-epoch-without-seq yields None",
+      "found": true
+    },
+    {
+      "id": "m114.backend.codec-rejects-seq-without-epoch",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_codec.py",
+      "meaning": "codec-rejects-seq-without-epoch yields None",
+      "found": true
+    },
+    {
+      "id": "m114.backend.codec-rejects-foreign-seat",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_codec.py",
+      "meaning": "codec-rejects-foreign-seat yields None",
+      "found": true
+    },
+    {
+      "id": "m114.backend.codec-rejects-infinite-json",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_codec.py",
+      "meaning": "codec-rejects-infinite-json yields None",
+      "found": true
+    },
+    {
+      "id": "m114.backend.codec-rejects-invalid-utf8",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_codec.py",
+      "meaning": "codec-rejects-invalid-utf8 yields None",
+      "found": true
+    },
+    {
+      "id": "m114.backend.projection-fallback-blocked",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_projection.py",
+      "meaning": "projection-fallback-blocked yields ('blocked', 'blocked_input', 4, 0, 'A')",
+      "found": true
+    },
+    {
+      "id": "m114.backend.projection-fallback-review",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_projection.py",
+      "meaning": "projection-fallback-review yields ('review', 'awaiting_review', 4, 0, 'A')",
+      "found": true
+    },
+    {
+      "id": "m114.backend.projection-fallback-idle",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_projection.py",
+      "meaning": "projection-fallback-idle yields ('idle', 'idle', 4, 0, 'A')",
+      "found": true
+    },
+    {
+      "id": "m114.backend.projection-fallback-working",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_projection.py",
+      "meaning": "projection-fallback-working yields ('working', None, 4, 0, 'A')",
+      "found": true
+    },
+    {
+      "id": "m114.backend.projection-uses-metadata-over-base",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_projection.py",
+      "meaning": "projection-uses-metadata-over-base yields ('working', 'editing', 3, 2, 'A')",
+      "found": true
+    },
+    {
+      "id": "m114.backend.projection-older-activity-preserves-base-time",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_projection.py",
+      "meaning": "projection-older-activity-preserves-base-time yields ('idle', 'idle', 4, 0, 'A')",
+      "found": true
+    },
+    {
+      "id": "m114.backend.projection-older-activity-preserves-metadata-time",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_projection.py",
+      "meaning": "projection-older-activity-preserves-metadata-time yields ('idle', 'idle', 4, 0, 'A')",
+      "found": true
+    },
+    {
+      "id": "m114.backend.projection-blank-name-fallback",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_projection.py",
+      "meaning": "projection-blank-name-fallback yields ('idle', 'idle', 0, 0, 'Assistant')",
+      "found": true
+    },
+    {
+      "id": "m114.backend.sort-blocked-before-review",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_projection.py",
+      "meaning": "sort-blocked-before-review yields ('a', 'b')",
+      "found": true
+    },
+    {
+      "id": "m114.backend.sort-blocked-before-working",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_projection.py",
+      "meaning": "sort-blocked-before-working yields ('a', 'b')",
+      "found": true
+    },
+    {
+      "id": "m114.backend.sort-blocked-before-idle",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_projection.py",
+      "meaning": "sort-blocked-before-idle yields ('a', 'b')",
+      "found": true
+    },
+    {
+      "id": "m114.backend.sort-review-before-working",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_projection.py",
+      "meaning": "sort-review-before-working yields ('a', 'b')",
+      "found": true
+    },
+    {
+      "id": "m114.backend.sort-review-before-idle",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_projection.py",
+      "meaning": "sort-review-before-idle yields ('a', 'b')",
+      "found": true
+    },
+    {
+      "id": "m114.backend.sort-working-before-idle",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_projection.py",
+      "meaning": "sort-working-before-idle yields ('a', 'b')",
+      "found": true
+    },
+    {
+      "id": "m114.backend.sort-blocked-newest-first",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_projection.py",
+      "meaning": "sort-blocked-newest-first yields ('b', 'a')",
+      "found": true
+    },
+    {
+      "id": "m114.backend.sort-blocked-equal-timestamp-by-id",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_projection.py",
+      "meaning": "sort-blocked-equal-timestamp-by-id yields ('a', 'b')",
+      "found": true
+    },
+    {
+      "id": "m114.backend.sort-review-newest-first",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_projection.py",
+      "meaning": "sort-review-newest-first yields ('b', 'a')",
+      "found": true
+    },
+    {
+      "id": "m114.backend.sort-review-equal-timestamp-by-id",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_projection.py",
+      "meaning": "sort-review-equal-timestamp-by-id yields ('a', 'b')",
+      "found": true
+    },
+    {
+      "id": "m114.backend.sort-working-newest-first",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_projection.py",
+      "meaning": "sort-working-newest-first yields ('b', 'a')",
+      "found": true
+    },
+    {
+      "id": "m114.backend.sort-working-equal-timestamp-by-id",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_projection.py",
+      "meaning": "sort-working-equal-timestamp-by-id yields ('a', 'b')",
+      "found": true
+    },
+    {
+      "id": "m114.backend.sort-idle-newest-first",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_projection.py",
+      "meaning": "sort-idle-newest-first yields ('b', 'a')",
+      "found": true
+    },
+    {
+      "id": "m114.backend.sort-idle-equal-timestamp-by-id",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/activity/workstream_projection.py",
+      "meaning": "sort-idle-equal-timestamp-by-id yields ('a', 'b')",
+      "found": true
+    },
+    {
+      "id": "m114.backend.disconnect-reaps-online",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "disconnect-reaps-online yields SocketRegistries(socket_fields=frozenset(), rooms=(), participant='real')",
+      "found": true
+    },
+    {
+      "id": "m114.backend.disconnect-reaps-authorization",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "disconnect-reaps-authorization yields SocketRegistries(socket_fields=frozenset(), rooms=(), participant='real')",
+      "found": true
+    },
+    {
+      "id": "m114.backend.disconnect-reaps-credential",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "disconnect-reaps-credential yields SocketRegistries(socket_fields=frozenset(), rooms=(), participant='real')",
+      "found": true
+    },
+    {
+      "id": "m114.backend.disconnect-reaps-identity",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "disconnect-reaps-identity yields SocketRegistries(socket_fields=frozenset(), rooms=(), participant='real')",
+      "found": true
+    },
+    {
+      "id": "m114.backend.disconnect-last-prunes-room-registries",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "disconnect-last-prunes-room-registries yields SocketRegistries(socket_fields=frozenset(), rooms=(), participant='real')",
+      "found": true
+    },
+    {
+      "id": "m114.backend.disconnect-real-keeps-peer-and-batch-hook",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "disconnect-real-keeps-peer-and-batch-hook yields SocketRegistries(socket_fields=frozenset(), rooms=(('real', ('peer',), ('peer',), True),), participant='real')",
+      "found": true
+    },
+    {
+      "id": "m114.backend.disconnect-wrong-keeps-peer-and-batch-hook",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "disconnect-wrong-keeps-peer-and-batch-hook yields SocketRegistries(socket_fields=frozenset(), rooms=(('real', ('peer',), ('peer',), True),), participant='real')",
+      "found": true
+    },
+    {
+      "id": "m114.backend.wrong-room-last-peer-prunes-real-room",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "wrong-room-last-peer-prunes-real-room yields SocketRegistries(socket_fields=frozenset(), rooms=(), participant='real')",
+      "found": true
+    },
+    {
+      "id": "m114.backend.disconnect-replay-has-no-participant",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "disconnect-replay-has-no-participant yields SocketRegistries(socket_fields=frozenset(), rooms=(), participant=None)",
+      "found": true
+    },
+    {
+      "id": "m114.backend.ws-rejects-flat-nan",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "ws-rejects-flat-nan yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m114.backend.ws-rejects-nested-nan",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "ws-rejects-nested-nan yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m114.backend.ws-rejects-flat-infinity",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "ws-rejects-flat-infinity yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m114.backend.ws-rejects-nested-infinity",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "ws-rejects-nested-infinity yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m114.backend.ws-rejects-flat-negative-infinity",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "ws-rejects-flat-negative-infinity yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m114.backend.ws-rejects-nested-negative-infinity",
+      "model": "wave177a-backend-routines-workstream-ws",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "ws-rejects-nested-negative-infinity yields 'rejected'",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.file-disabled-file",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "file-disabled-file yields 'ignore'",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.file-disabled-oversize",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "file-disabled-oversize yields 'ignore'",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.file-one-byte-over-cap",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "file-one-byte-over-cap yields 'error without retry'",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.file-double-cap",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "file-double-cap yields 'error without retry'",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.file-exact-cap",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "file-exact-cap yields 'chunked'",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.prepare-cancel-drops-stale-single",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "prepare-cancel-drops-stale-single yields Preparation(generation=2, active=None, phase='idle', prepared=(), registered=())",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.prepare-unmount-drops-stale-single",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "prepare-unmount-drops-stale-single yields Preparation(generation=2, active=None, phase='encrypting', prepared=(), registered=())",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.prepare-new-selection-drops-stale-single",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "prepare-new-selection-drops-stale-single yields Preparation(generation=2, active=2, phase='encrypting', prepared=(), registered=())",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.prepare-cancel-drops-stale-chunked",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "prepare-cancel-drops-stale-chunked yields Preparation(generation=2, active=None, phase='idle', prepared=(), registered=())",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.prepare-unmount-drops-stale-chunked",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "prepare-unmount-drops-stale-chunked yields Preparation(generation=2, active=None, phase='encrypting', prepared=(), registered=())",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.prepare-new-selection-drops-stale-chunked",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "prepare-new-selection-drops-stale-chunked yields Preparation(generation=2, active=2, phase='encrypting', prepared=(), registered=())",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.prepare-cancel-drops-stale-failed",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "prepare-cancel-drops-stale-failed yields Preparation(generation=2, active=None, phase='idle', prepared=(), registered=())",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.prepare-unmount-drops-stale-failed",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "prepare-unmount-drops-stale-failed yields Preparation(generation=2, active=None, phase='encrypting', prepared=(), registered=())",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.prepare-new-selection-drops-stale-failed",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "prepare-new-selection-drops-stale-failed yields Preparation(generation=2, active=2, phase='encrypting', prepared=(), registered=())",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.prepare-older-finally-preserves-new-controller",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "prepare-older-finally-preserves-new-controller yields Preparation(generation=2, active=2, phase='encrypting', prepared=(), registered=())",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.prepare-ignores-aborted-XmtpAttachmentError",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "prepare-ignores-aborted-XmtpAttachmentError yields Preparation(generation=1, active=None, phase='encrypting', prepared=(), registered=())",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.prepare-ignores-aborted-ChunkedAttachmentError",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "prepare-ignores-aborted-ChunkedAttachmentError yields Preparation(generation=1, active=None, phase='encrypting', prepared=(), registered=())",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.prepare-registers-ciphertext-chunks",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "prepare-registers-ciphertext-chunks yields Preparation(generation=1, active=None, phase='idle', prepared=('envelope and key',), registered=('encrypted chunks',))",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.prepare-single-publishes-only-encrypted-transfer",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "prepare-single-publishes-only-encrypted-transfer yields Preparation(generation=1, active=None, phase='idle', prepared=('envelope and key',), registered=())",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.file-exact-single-threshold",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/lib/encryptedAttachmentChunkFormat.ts",
+      "meaning": "file-exact-single-threshold yields 'single'",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.file-first-chunked-byte",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/lib/encryptedAttachmentChunkFormat.ts",
+      "meaning": "file-first-chunked-byte yields 'chunked'",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.file-last-byte-below-cap",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/lib/encryptedAttachmentChunkFormat.ts",
+      "meaning": "file-last-byte-below-cap yields 'chunked'",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.send-1-ciphertext-frames-after-manifest",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
+      "meaning": "send-1-ciphertext-frames-after-manifest yields ((), ('encrypted manifest', 'ciphertext 0'))",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.send-2-ciphertext-frames-after-manifest",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
+      "meaning": "send-2-ciphertext-frames-after-manifest yields ((), ('encrypted manifest', 'ciphertext 0', 'ciphertext 1'))",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.send-3-ciphertext-frames-after-manifest",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/lib/encryptedAttachmentChunkTransfers.ts",
+      "meaning": "send-3-ciphertext-frames-after-manifest yields ((), ('encrypted manifest', 'ciphertext 0', 'ciphertext 1', 'ciphertext 2'))",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.receive-partial",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/EncryptedAttachmentPreview.tsx",
+      "meaning": "receive-partial yields Preview(active=True, phase='receiving', started=0, subscribed=True, controller=True, has_url=False, revoked=0)",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.receive-conflict",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/EncryptedAttachmentPreview.tsx",
+      "meaning": "receive-conflict yields Preview(active=True, phase='error', started=1, subscribed=True, controller=True, has_url=False, revoked=0)",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.receive-full-ignores-later-reception",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/EncryptedAttachmentPreview.tsx",
+      "meaning": "receive-full-ignores-later-reception yields Preview(active=True, phase='decrypting', started=1, subscribed=True, controller=True, has_url=False, revoked=0)",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.receive-conflict-ignores-later-reception",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/EncryptedAttachmentPreview.tsx",
+      "meaning": "receive-conflict-ignores-later-reception yields Preview(active=True, phase='error', started=1, subscribed=True, controller=True, has_url=False, revoked=0)",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.preview-close-ignores-late-success-image",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/EncryptedAttachmentPreview.tsx",
+      "meaning": "preview-close-ignores-late-success-image yields Preview(active=False, phase='idle', started=0, subscribed=False, controller=False, has_url=False, revoked=0)",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.preview-close-ignores-late-success-text",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/EncryptedAttachmentPreview.tsx",
+      "meaning": "preview-close-ignores-late-success-text yields Preview(active=False, phase='idle', started=0, subscribed=False, controller=False, has_url=False, revoked=0)",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.preview-close-ignores-late-decrypt-failure",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/EncryptedAttachmentPreview.tsx",
+      "meaning": "preview-close-ignores-late-decrypt-failure yields Preview(active=False, phase='idle', started=0, subscribed=False, controller=False, has_url=False, revoked=0)",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.preview-close-ignores-late-aborted",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/EncryptedAttachmentPreview.tsx",
+      "meaning": "preview-close-ignores-late-aborted yields Preview(active=False, phase='idle', started=0, subscribed=False, controller=False, has_url=False, revoked=0)",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.preview-cleanup-keep-listener",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/EncryptedAttachmentPreview.tsx",
+      "meaning": "preview-cleanup-keep-listener yields Preview(active=False, phase='idle', started=0, subscribed=False, controller=False, has_url=False, revoked=1)",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.preview-cleanup-keep-controller",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/EncryptedAttachmentPreview.tsx",
+      "meaning": "preview-cleanup-keep-controller yields Preview(active=False, phase='idle', started=0, subscribed=False, controller=False, has_url=False, revoked=1)",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.preview-cleanup-skip-revoke",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/EncryptedAttachmentPreview.tsx",
+      "meaning": "preview-cleanup-skip-revoke yields Preview(active=False, phase='idle', started=0, subscribed=False, controller=False, has_url=False, revoked=1)",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.preview-abort-is-cancelled",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/EncryptedAttachmentPreview.tsx",
+      "meaning": "preview-abort-is-cancelled yields Preview(active=True, phase='cancelled', started=0, subscribed=False, controller=True, has_url=False, revoked=0)",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.preview-decryption-error-exposes-no-bytes",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/EncryptedAttachmentPreview.tsx",
+      "meaning": "preview-decryption-error-exposes-no-bytes yields Preview(active=True, phase='error', started=0, subscribed=False, controller=True, has_url=False, revoked=0)",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.decrypt-rejects-manifest",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "decrypt-rejects-manifest yields 'invalid_manifest'",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.decrypt-rejects-conflict",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "decrypt-rejects-conflict yields 'integrity'",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.decrypt-rejects-count",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "decrypt-rejects-count yields 'incomplete'",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.decrypt-rejects-key",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "decrypt-rejects-key yields 'decryption_failed'",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.decrypt-rejects-chunk-index",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "decrypt-rejects-chunk-index yields 'incomplete'",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.decrypt-rejects-ciphertext-length",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "decrypt-rejects-ciphertext-length yields 'integrity'",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.decrypt-rejects-ciphertext-digest",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "decrypt-rejects-ciphertext-digest yields 'integrity'",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.decrypt-rejects-authentication",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "decrypt-rejects-authentication yields 'integrity'",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.decrypt-rejects-plaintext-length",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "decrypt-rejects-plaintext-length yields 'integrity'",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.decrypt-rejects-plaintext-digest",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/lib/encryptedAttachmentChunkCrypto.ts",
+      "meaning": "decrypt-rejects-plaintext-digest yields 'integrity'",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.message-store-takes-precedence",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/EncryptedAttachmentMessage.tsx",
+      "meaning": "message-store-takes-precedence yields 'stored'",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.message-rejects-text-fallback",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/EncryptedAttachmentMessage.tsx",
+      "meaning": "message-rejects-text-fallback yields None",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.focus-ignores-other-room",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/EncryptedAttachmentMessage.tsx",
+      "meaning": "focus-ignores-other-room yields (False, True, False)",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.focus-ignores-other-attachment",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/EncryptedAttachmentMessage.tsx",
+      "meaning": "focus-ignores-other-attachment yields (True, False, False)",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.message-keyboard-enter",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/EncryptedAttachmentMessage.tsx",
+      "meaning": "message-keyboard-enter yields (True, True, True)",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.message-keyboard-space",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/EncryptedAttachmentMessage.tsx",
+      "meaning": "message-keyboard-space yields (True, True, True)",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.message-keyboard-escape",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/EncryptedAttachmentMessage.tsx",
+      "meaning": "message-keyboard-escape yields (True, True, False)",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.message-keyboard-tab",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/EncryptedAttachmentMessage.tsx",
+      "meaning": "message-keyboard-tab yields (True, True, False)",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.stalled-continue-without-callback-is-inert",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/StalledRecoveryCard.tsx",
+      "meaning": "stalled-continue-without-callback-is-inert yields ((), ())",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.stalled-continue-forwards-each-click",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/StalledRecoveryCard.tsx",
+      "meaning": "stalled-continue-forwards-each-click yields (('continue',), ('continue', 'continue'))",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.stalled-retry-without-callback-is-inert",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/StalledRecoveryCard.tsx",
+      "meaning": "stalled-retry-without-callback-is-inert yields ((), ())",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.stalled-retry-forwards-each-click",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/StalledRecoveryCard.tsx",
+      "meaning": "stalled-retry-forwards-each-click yields (('retry',), ('retry', 'retry'))",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.stalled-switch-without-callback-is-inert",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/StalledRecoveryCard.tsx",
+      "meaning": "stalled-switch-without-callback-is-inert yields ((), ())",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.stalled-switch-forwards-each-click",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/StalledRecoveryCard.tsx",
+      "meaning": "stalled-switch-forwards-each-click yields (('switch',), ('switch', 'switch'))",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.stalled-answer-without-callback-is-inert",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/StalledRecoveryCard.tsx",
+      "meaning": "stalled-answer-without-callback-is-inert yields ((), ())",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.stalled-answer-forwards-each-click",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/StalledRecoveryCard.tsx",
+      "meaning": "stalled-answer-forwards-each-click yields (('answer',), ('answer', 'answer'))",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.stalled-later-without-callback-is-inert",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/StalledRecoveryCard.tsx",
+      "meaning": "stalled-later-without-callback-is-inert yields ((), ())",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.stalled-later-forwards-each-click",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/StalledRecoveryCard.tsx",
+      "meaning": "stalled-later-forwards-each-click yields (('later',), ('later', 'later'))",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.room-stalled-continue-sets-prefill-request",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "room-stalled-continue-sets-prefill-request yields (True, '@A 继续刚才那一步。', 0)",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.room-stalled-continue-without-prefill",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "room-stalled-continue-without-prefill yields (False, 'existing', 0)",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.room-stalled-retry-sets-prefill-request",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "room-stalled-retry-sets-prefill-request yields (True, '@A 重试这一步，刚才停在哪就从哪继续。', 0)",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.room-stalled-retry-without-prefill",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "room-stalled-retry-without-prefill yields (False, 'existing', 0)",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.room-stalled-answer-sets-prefill-request",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "room-stalled-answer-sets-prefill-request yields (True, '@A ', 0)",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.room-stalled-answer-without-prefill",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "room-stalled-answer-without-prefill yields (False, 'existing', 0)",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.room-stalled-later-shows-toast-each-time",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "room-stalled-later-shows-toast-each-time yields (False, 'existing', 2)",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.composer-continue-appends-each-applied-prefill",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "composer-continue-appends-each-applied-prefill yields 'draft\\n@A 继续刚才那一步。\\n@A 继续刚才那一步。'",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.composer-continue-replaces-whitespace-only-draft",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "composer-continue-replaces-whitespace-only-draft yields '@A 继续刚才那一步。'",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.composer-retry-appends-each-applied-prefill",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "composer-retry-appends-each-applied-prefill yields 'draft\\n@A 重试这一步，刚才停在哪就从哪继续。\\n@A 重试这一步，刚才停在哪就从哪继续。'",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.composer-retry-replaces-whitespace-only-draft",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "composer-retry-replaces-whitespace-only-draft yields '@A 重试这一步，刚才停在哪就从哪继续。'",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.composer-answer-appends-each-applied-prefill",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "composer-answer-appends-each-applied-prefill yields 'draft\\n@A \\n@A '",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.composer-answer-replaces-whitespace-only-draft",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "composer-answer-replaces-whitespace-only-draft yields '@A '",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.status-locked-hide-notice",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/RoomStatusCard.tsx",
+      "meaning": "status-locked-hide-notice yields ('unlock', (True,))",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.status-connecting-hide-status",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/RoomStatusCard.tsx",
+      "meaning": "status-connecting-hide-status yields ('connecting', ('status',))",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.status-enableGroup-disable-bind",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/RoomStatusCard.tsx",
+      "meaning": "status-enableGroup-disable-bind yields ('enable', (True, True))",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.status-waitForGroup-enable-for-guest",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/RoomStatusCard.tsx",
+      "meaning": "status-waitForGroup-enable-for-guest yields ('wait', (False, False))",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.status-awaitingApproval-hide-address",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/RoomStatusCard.tsx",
+      "meaning": "status-awaitingApproval-hide-address yields ('approval', (True,))",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.status-awaitingAdd-hide-address",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/RoomStatusCard.tsx",
+      "meaning": "status-awaitingAdd-hide-address yields ('device key', (True,))",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.status-notInGroup-hide-sole-member-hint",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/RoomStatusCard.tsx",
+      "meaning": "status-notInGroup-hide-sole-member-hint yields ('owner rejoin', (True,))",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.status-notInGroup-owner-view-for-guest",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/RoomStatusCard.tsx",
+      "meaning": "status-notInGroup-owner-view-for-guest yields ('guest rejoin', (False,))",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.status-inviteError-hide-invite-retry",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/RoomStatusCard.tsx",
+      "meaning": "status-inviteError-hide-invite-retry yields ('alert', (False, True))",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.status-error-retry-connection-instead",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/RoomStatusCard.tsx",
+      "meaning": "status-error-retry-connection-instead yields ('alert', (True, False))",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.status-error-always-retry-bind",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/RoomStatusCard.tsx",
+      "meaning": "status-error-always-retry-bind yields ('alert', (False, False))",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.status-ready-hide-starters",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/RoomStatusCard.tsx",
+      "meaning": "status-ready-hide-starters yields ('ready', (True,))",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.relay-first-incomplete-000-checking-False",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/RoomStatusCard.tsx",
+      "meaning": "relay-first-incomplete-000-checking-False yields ('waiting', 'future', 'future')",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.relay-first-incomplete-000-checking-True",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/RoomStatusCard.tsx",
+      "meaning": "relay-first-incomplete-000-checking-True yields ('checking', 'future', 'future')",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.relay-first-incomplete-100-checking-False",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/RoomStatusCard.tsx",
+      "meaning": "relay-first-incomplete-100-checking-False yields ('done', 'waiting', 'future')",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.relay-first-incomplete-100-checking-True",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/RoomStatusCard.tsx",
+      "meaning": "relay-first-incomplete-100-checking-True yields ('done', 'checking', 'future')",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.relay-first-incomplete-010-checking-False",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/RoomStatusCard.tsx",
+      "meaning": "relay-first-incomplete-010-checking-False yields ('waiting', 'done', 'future')",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.relay-first-incomplete-010-checking-True",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/RoomStatusCard.tsx",
+      "meaning": "relay-first-incomplete-010-checking-True yields ('checking', 'done', 'future')",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.locked-hides-summary",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/AssistantStatusStrip.tsx",
+      "meaning": "locked-hides-summary yields (True, False, False, 1)",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.connecting-hides-summary",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/AssistantStatusStrip.tsx",
+      "meaning": "connecting-hides-summary yields (True, False, False, 1)",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.manual-lock-overrides-ready-badge",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/AssistantStatusStrip.tsx",
+      "meaning": "manual-lock-overrides-ready-badge yields (True, False, False, 2)",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.peek-fetches-without-unlock",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/AssistantStatusStrip.tsx",
+      "meaning": "peek-fetches-without-unlock yields (False, True, True, 1)",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.legacy-visible-two-of-three",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/AssistantStatusStrip.tsx",
+      "meaning": "legacy-visible-two-of-three yields (False, False, False, 2)",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.legacy-visible-two-of-four",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/AssistantStatusStrip.tsx",
+      "meaning": "legacy-visible-two-of-four yields (False, True, False, 2)",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.assistant-label-working",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/lib/domain/streamItems.ts",
+      "meaning": "assistant-label-working yields ('干活中', '打开现在概览')",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.assistant-label-blocked",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/lib/domain/streamItems.ts",
+      "meaning": "assistant-label-blocked yields ('等你拍板', '定位到最后一条消息')",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.assistant-label-needs_review",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/lib/domain/streamItems.ts",
+      "meaning": "assistant-label-needs_review yields ('等你验收', '去看验收')",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.decision-sync-redemption-trims",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/lib/domain/streamItems.ts",
+      "meaning": "decision-sync-redemption-trims yields True",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.decision-sync-request-id-matches",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/lib/domain/streamItems.ts",
+      "meaning": "decision-sync-request-id-matches yields True",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.decision-sync-display-name-matches",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/lib/domain/streamItems.ts",
+      "meaning": "decision-sync-display-name-matches yields True",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.decision-busy-blocks-approve",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/InlineDecisionCard.tsx",
+      "meaning": "decision-busy-blocks-approve yields (True, True, False, False, ())",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.decision-syncing-blocks-approve",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/InlineDecisionCard.tsx",
+      "meaning": "decision-syncing-blocks-approve yields (True, False, True, False, ())",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.decision-viewer-blocks-approve",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/InlineDecisionCard.tsx",
+      "meaning": "decision-viewer-blocks-approve yields (False, False, False, False, ())",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.decision-busy-blocks-deny",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/InlineDecisionCard.tsx",
+      "meaning": "decision-busy-blocks-deny yields (True, True, False, False, ())",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.decision-syncing-blocks-deny",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/InlineDecisionCard.tsx",
+      "meaning": "decision-syncing-blocks-deny yields (True, False, True, False, ())",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.decision-viewer-blocks-deny",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/InlineDecisionCard.tsx",
+      "meaning": "decision-viewer-blocks-deny yields (False, False, False, False, ())",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.decision-approve-disables-subsequent-deny-when-busy",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/InlineDecisionCard.tsx",
+      "meaning": "decision-approve-disables-subsequent-deny-when-busy yields (True, True, False, True, ('approve',))",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.decision-deny-disables-subsequent-approve-when-busy",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/InlineDecisionCard.tsx",
+      "meaning": "decision-deny-disables-subsequent-approve-when-busy yields (True, True, False, False, ('deny',))",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.decision-denial-clears-matching-marker",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/components/room/InlineDecisionCard.tsx",
+      "meaning": "decision-denial-clears-matching-marker yields (True, False, False, False, ('deny',))",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.decision-room-ref-blocks-first-while-pending",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/hooks/room/useRoomRequestDecisions.ts",
+      "meaning": "decision-room-ref-blocks-first-while-pending yields (frozenset({'room'}), ('first',), ())",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.decision-room-ref-blocks-second-while-pending",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/hooks/room/useRoomRequestDecisions.ts",
+      "meaning": "decision-room-ref-blocks-second-while-pending yields (frozenset({'room'}), ('first',), ())",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.decision-approved-releases-room-ref",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/hooks/room/useRoomRequestDecisions.ts",
+      "meaning": "decision-approved-releases-room-ref yields (frozenset({'room'}), ('first', 'second'), ('first',))",
+      "found": true
+    },
+    {
+      "id": "m114.frontend.decision-failed-releases-room-ref",
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "path": "frontend/src/hooks/room/useRoomRequestDecisions.ts",
+      "meaning": "decision-failed-releases-room-ref yields (frozenset({'room'}), ('first', 'second'), ())",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -135508,6 +137195,2175 @@
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "daily-slot-crossing-0 yields (1440, 540, False, 4860, 6300, True)",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "daily-slot-crossing-1 yields (1440, 540, False, 4860, 6300, True)",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "daily-slot-crossing-2 yields (1440, 540, False, 4860, 6300, True)",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "weekly-slot-crossing-0 yields (10080, 6300, False, 36540, 46620, True)",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "weekly-slot-crossing-1 yields (10080, 6300, False, 36540, 46620, True)",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "weekly-slot-crossing-2 yields (10080, 6300, False, 36540, 46620, True)",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "interval-slot-crossing-0 yields (780, 0, False, 2340, 3120, True)",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "interval-slot-crossing-1 yields (780, 0, False, 2340, 3120, True)",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "interval-slot-crossing-2 yields (780, 0, False, 2340, 3120, True)",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "weekdays-skip-weekend-day-4 yields (1440, 540, True, 6300, 10620, True)",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "weekdays-skip-weekend-day-5 yields (1440, 540, True, 7739, 10620, True)",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "weekdays-skip-weekend-day-6 yields (1440, 540, True, 9179, 10620, True)",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "weekdays-skip-weekend-day-11 yields (1440, 540, True, 16380, 20700, True)",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "weekdays-skip-weekend-day-12 yields (1440, 540, True, 17819, 20700, True)",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "weekdays-skip-weekend-day-13 yields (1440, 540, True, 19259, 20700, True)",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "cadence-requires-object yields 'rejected'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "cadence-extra-key yields 'rejected'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "cadence-unknown-kind yields 'rejected'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "cadence-day-hour-boolean yields 'rejected'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "cadence-day-hour-negative yields 'rejected'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "cadence-day-hour-over yields 'rejected'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "cadence-day-with-weekday yields 'rejected'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "cadence-day-with-interval yields 'rejected'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "cadence-weekly-weekday-missing yields 'rejected'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "cadence-weekly-weekday-over yields 'rejected'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "cadence-weekly-weekday-string yields 'rejected'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "cadence-interval-with-hour yields 'rejected'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "cadence-interval-below-one yields 'rejected'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "cadence-interval-over-week yields 'rejected'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "cadence-interval-missing yields 'rejected'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "cadence-daily-hour-allows-0 yields 'accepted'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "cadence-weekdays-hour-allows-23 yields 'accepted'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "cadence-weekly-weekday-allows-0 yields 'accepted'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "cadence-weekly-weekday-allows-6 yields 'accepted'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "cadence-interval_hours-interval_hours-allows-1 yields 'accepted'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "cadence-interval_hours-interval_hours-allows-168 yields 'accepted'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "paused-next-time-null yields (False, 1, (False,))",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "runner-does-not-attempt-paused yields (False, 1, (False,))",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "writing-paused-definition-twice-keeps-paused yields (False, 3, (False,))",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "writing-enabled-definition-twice-keeps-enabled yields (True, 3, (True,))",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "room-lock-preserves-a-commit yields RoomRun(slot_age=0, owner=None, ledger=True, pending=False, dispatched=('a',), notice=('a',))",
+      "status": "proved",
+      "states_explored": 5,
+      "transitions_explored": 4,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "scheduled-slot-deduplicates-b-after-a yields RoomRun(slot_age=0, owner=None, ledger=True, pending=False, dispatched=('a',), notice=('a',))",
+      "status": "proved",
+      "states_explored": 7,
+      "transitions_explored": 6,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "room-lock-preserves-b-commit yields RoomRun(slot_age=0, owner=None, ledger=True, pending=False, dispatched=('b',), notice=('b',))",
+      "status": "proved",
+      "states_explored": 5,
+      "transitions_explored": 4,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "scheduled-slot-deduplicates-a-after-b yields RoomRun(slot_age=0, owner=None, ledger=True, pending=False, dispatched=('b',), notice=('b',))",
+      "status": "proved",
+      "states_explored": 7,
+      "transitions_explored": 6,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "ten-minute-grace-is-exclusive yields RoomRun(slot_age=10, owner=None, ledger=False, pending=False, dispatched=(), notice=())",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "failed-room-a-commit-discards-frames yields RoomRun(slot_age=0, owner=None, ledger=False, pending=False, dispatched=(), notice=())",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "failed-room-b-commit-discards-frames yields RoomRun(slot_age=0, owner=None, ledger=False, pending=False, dispatched=(), notice=())",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "postgres-room-row-lock-serializes-runner yields RoomRun(slot_age=0, owner=None, ledger=True, pending=False, dispatched=('a',), notice=('a',))",
+      "status": "proved",
+      "states_explored": 6,
+      "transitions_explored": 5,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "dispatch-existing-slot yields ('duplicate', ())",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "dispatch-count-at-cap yields ('capped', ())",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "dispatch-count-above-cap yields ('capped', ())",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "dispatch-manual-bypasses-cap yields ('dispatched', ('message', 'prompt-task', 'delivery'))",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "dispatch-monitor-without-baseline yields ('quiet', ())",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "dispatch-monitor-counts-unchanged yields ('quiet', ())",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "dispatch-missing-seat yields ('skipped', ())",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "dispatch-hub-without-sender yields ('skipped', ())",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "dispatch-xmtp-empty-task yields ('dispatched', ('empty-task',))",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "dispatch-delivery-denied-rolls-back-savepoint yields ('skipped', ())",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "redis-older-epoch yields ((2, 1, 3, 'a'), (1, 99, 4, 'a'), 0)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "redis-older-seq yields ((2, 3, 3, 'a'), (2, 2, 4, 'a'), 0)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "redis-newer-epoch yields ((3, 1, 2, 'a'), (3, 1, 2, 'a'), 1)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "redis-newer-seq yields ((2, 2, 2, 'a'), (2, 2, 2, 'a'), 1)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "redis-idempotent yields ((2, 1, 3, 'a'), (2, 1, 4, 'a'), 2)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "redis-fingerprint-conflict yields ((2, 1, 3, 'a'), (2, 1, 4, 'b'), 0)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "redis-epoch-decimal-width yields ((10, 1, 2, 'b'), (10, 1, 2, 'b'), 1)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "redis-sequence-decimal-width yields ((1, 100, 2, 'b'), (1, 100, 2, 'b'), 1)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "redis-legacy-candidate-timestamp-tie yields ((None, None, 3, 'b'), (None, None, 3, 'b'), 1)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "redis-legacy-remote-timestamp-tie yields ((1, 1, 3, 'b'), (1, 1, 3, 'b'), 1)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "redis-both-legacy-timestamp-tie yields ((None, None, 3, 'b'), (None, None, 3, 'b'), 1)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "codec-rejects-wrong-version yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "codec-rejects-time-zero yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "codec-rejects-time-overflow yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "codec-rejects-time-boolean yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "codec-rejects-heartbeat-zero yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "codec-rejects-heartbeat-string yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "codec-rejects-fingerprint-short yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "codec-rejects-fingerprint-long yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "codec-rejects-epoch-without-seq yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "codec-rejects-seq-without-epoch yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "codec-rejects-foreign-seat yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "codec-rejects-infinite-json yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "codec-rejects-invalid-utf8 yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "projection-fallback-blocked yields ('blocked', 'blocked_input', 4, 0, 'A')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "projection-fallback-review yields ('review', 'awaiting_review', 4, 0, 'A')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "projection-fallback-idle yields ('idle', 'idle', 4, 0, 'A')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "projection-fallback-working yields ('working', None, 4, 0, 'A')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "projection-uses-metadata-over-base yields ('working', 'editing', 3, 2, 'A')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "projection-older-activity-preserves-base-time yields ('idle', 'idle', 4, 0, 'A')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "projection-older-activity-preserves-metadata-time yields ('idle', 'idle', 4, 0, 'A')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "projection-blank-name-fallback yields ('idle', 'idle', 0, 0, 'Assistant')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "sort-blocked-before-review yields ('a', 'b')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "sort-blocked-before-working yields ('a', 'b')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "sort-blocked-before-idle yields ('a', 'b')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "sort-review-before-working yields ('a', 'b')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "sort-review-before-idle yields ('a', 'b')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "sort-working-before-idle yields ('a', 'b')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "sort-blocked-newest-first yields ('b', 'a')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "sort-blocked-equal-timestamp-by-id yields ('a', 'b')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "sort-review-newest-first yields ('b', 'a')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "sort-review-equal-timestamp-by-id yields ('a', 'b')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "sort-working-newest-first yields ('b', 'a')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "sort-working-equal-timestamp-by-id yields ('a', 'b')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "sort-idle-newest-first yields ('b', 'a')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "sort-idle-equal-timestamp-by-id yields ('a', 'b')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "disconnect-reaps-online yields SocketRegistries(socket_fields=frozenset(), rooms=(), participant='real')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "disconnect-reaps-authorization yields SocketRegistries(socket_fields=frozenset(), rooms=(), participant='real')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "disconnect-reaps-credential yields SocketRegistries(socket_fields=frozenset(), rooms=(), participant='real')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "disconnect-reaps-identity yields SocketRegistries(socket_fields=frozenset(), rooms=(), participant='real')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "disconnect-last-prunes-room-registries yields SocketRegistries(socket_fields=frozenset(), rooms=(), participant='real')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "disconnect-real-keeps-peer-and-batch-hook yields SocketRegistries(socket_fields=frozenset(), rooms=(('real', ('peer',), ('peer',), True),), participant='real')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "disconnect-wrong-keeps-peer-and-batch-hook yields SocketRegistries(socket_fields=frozenset(), rooms=(('real', ('peer',), ('peer',), True),), participant='real')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "wrong-room-last-peer-prunes-real-room yields SocketRegistries(socket_fields=frozenset(), rooms=(), participant='real')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "disconnect-replay-has-no-participant yields SocketRegistries(socket_fields=frozenset(), rooms=(), participant=None)",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "ws-rejects-flat-nan yields 'rejected'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "ws-rejects-nested-nan yields 'rejected'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "ws-rejects-flat-infinity yields 'rejected'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "ws-rejects-nested-infinity yields 'rejected'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "ws-rejects-flat-negative-infinity yields 'rejected'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-backend-routines-workstream-ws",
+      "invariant": "ws-rejects-nested-negative-infinity yields 'rejected'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "file-disabled-file yields 'ignore'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "file-disabled-oversize yields 'ignore'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "file-one-byte-over-cap yields 'error without retry'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "file-double-cap yields 'error without retry'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "file-exact-cap yields 'chunked'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "file-exact-single-threshold yields 'single'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "file-first-chunked-byte yields 'chunked'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "file-last-byte-below-cap yields 'chunked'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "prepare-cancel-drops-stale-single yields Preparation(generation=2, active=None, phase='idle', prepared=(), registered=())",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "prepare-unmount-drops-stale-single yields Preparation(generation=2, active=None, phase='encrypting', prepared=(), registered=())",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "prepare-new-selection-drops-stale-single yields Preparation(generation=2, active=2, phase='encrypting', prepared=(), registered=())",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "prepare-cancel-drops-stale-chunked yields Preparation(generation=2, active=None, phase='idle', prepared=(), registered=())",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "prepare-unmount-drops-stale-chunked yields Preparation(generation=2, active=None, phase='encrypting', prepared=(), registered=())",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "prepare-new-selection-drops-stale-chunked yields Preparation(generation=2, active=2, phase='encrypting', prepared=(), registered=())",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "prepare-cancel-drops-stale-failed yields Preparation(generation=2, active=None, phase='idle', prepared=(), registered=())",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "prepare-unmount-drops-stale-failed yields Preparation(generation=2, active=None, phase='encrypting', prepared=(), registered=())",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "prepare-new-selection-drops-stale-failed yields Preparation(generation=2, active=2, phase='encrypting', prepared=(), registered=())",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "prepare-older-finally-preserves-new-controller yields Preparation(generation=2, active=2, phase='encrypting', prepared=(), registered=())",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "prepare-ignores-aborted-XmtpAttachmentError yields Preparation(generation=1, active=None, phase='encrypting', prepared=(), registered=())",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "prepare-ignores-aborted-ChunkedAttachmentError yields Preparation(generation=1, active=None, phase='encrypting', prepared=(), registered=())",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "prepare-registers-ciphertext-chunks yields Preparation(generation=1, active=None, phase='idle', prepared=('envelope and key',), registered=('encrypted chunks',))",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "prepare-single-publishes-only-encrypted-transfer yields Preparation(generation=1, active=None, phase='idle', prepared=('envelope and key',), registered=())",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "send-1-ciphertext-frames-after-manifest yields ((), ('encrypted manifest', 'ciphertext 0'))",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "send-2-ciphertext-frames-after-manifest yields ((), ('encrypted manifest', 'ciphertext 0', 'ciphertext 1'))",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "send-3-ciphertext-frames-after-manifest yields ((), ('encrypted manifest', 'ciphertext 0', 'ciphertext 1', 'ciphertext 2'))",
+      "status": "proved",
+      "states_explored": 5,
+      "transitions_explored": 4,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "receive-partial yields Preview(active=True, phase='receiving', started=0, subscribed=True, controller=True, has_url=False, revoked=0)",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "receive-conflict yields Preview(active=True, phase='error', started=1, subscribed=True, controller=True, has_url=False, revoked=0)",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "receive-full-ignores-later-reception yields Preview(active=True, phase='decrypting', started=1, subscribed=True, controller=True, has_url=False, revoked=0)",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "receive-conflict-ignores-later-reception yields Preview(active=True, phase='error', started=1, subscribed=True, controller=True, has_url=False, revoked=0)",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "preview-close-ignores-late-success-image yields Preview(active=False, phase='idle', started=0, subscribed=False, controller=False, has_url=False, revoked=0)",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "preview-close-ignores-late-success-text yields Preview(active=False, phase='idle', started=0, subscribed=False, controller=False, has_url=False, revoked=0)",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "preview-close-ignores-late-decrypt-failure yields Preview(active=False, phase='idle', started=0, subscribed=False, controller=False, has_url=False, revoked=0)",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "preview-close-ignores-late-aborted yields Preview(active=False, phase='idle', started=0, subscribed=False, controller=False, has_url=False, revoked=0)",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "preview-cleanup-keep-listener yields Preview(active=False, phase='idle', started=0, subscribed=False, controller=False, has_url=False, revoked=1)",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "preview-cleanup-keep-controller yields Preview(active=False, phase='idle', started=0, subscribed=False, controller=False, has_url=False, revoked=1)",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "preview-cleanup-skip-revoke yields Preview(active=False, phase='idle', started=0, subscribed=False, controller=False, has_url=False, revoked=1)",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "preview-abort-is-cancelled yields Preview(active=True, phase='cancelled', started=0, subscribed=False, controller=True, has_url=False, revoked=0)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "preview-decryption-error-exposes-no-bytes yields Preview(active=True, phase='error', started=0, subscribed=False, controller=True, has_url=False, revoked=0)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "decrypt-rejects-manifest yields 'invalid_manifest'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "decrypt-rejects-conflict yields 'integrity'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "decrypt-rejects-count yields 'incomplete'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "decrypt-rejects-key yields 'decryption_failed'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "decrypt-rejects-chunk-index yields 'incomplete'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "decrypt-rejects-ciphertext-length yields 'integrity'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "decrypt-rejects-ciphertext-digest yields 'integrity'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "decrypt-rejects-authentication yields 'integrity'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "decrypt-rejects-plaintext-length yields 'integrity'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "decrypt-rejects-plaintext-digest yields 'integrity'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "message-store-takes-precedence yields 'stored'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "message-rejects-text-fallback yields None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "focus-ignores-other-room yields (False, True, False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "focus-ignores-other-attachment yields (True, False, False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "message-keyboard-enter yields (True, True, True)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "message-keyboard-space yields (True, True, True)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "message-keyboard-escape yields (True, True, False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "message-keyboard-tab yields (True, True, False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "stalled-continue-without-callback-is-inert yields ((), ())",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "stalled-continue-forwards-each-click yields (('continue',), ('continue', 'continue'))",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "stalled-retry-without-callback-is-inert yields ((), ())",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "stalled-retry-forwards-each-click yields (('retry',), ('retry', 'retry'))",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "stalled-switch-without-callback-is-inert yields ((), ())",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "stalled-switch-forwards-each-click yields (('switch',), ('switch', 'switch'))",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "stalled-answer-without-callback-is-inert yields ((), ())",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "stalled-answer-forwards-each-click yields (('answer',), ('answer', 'answer'))",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "stalled-later-without-callback-is-inert yields ((), ())",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "stalled-later-forwards-each-click yields (('later',), ('later', 'later'))",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "room-stalled-continue-sets-prefill-request yields (True, '@A 继续刚才那一步。', 0)",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "room-stalled-continue-without-prefill yields (False, 'existing', 0)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "composer-continue-appends-each-applied-prefill yields 'draft\\n@A 继续刚才那一步。\\n@A 继续刚才那一步。'",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "composer-continue-replaces-whitespace-only-draft yields '@A 继续刚才那一步。'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "room-stalled-retry-sets-prefill-request yields (True, '@A 重试这一步，刚才停在哪就从哪继续。', 0)",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "room-stalled-retry-without-prefill yields (False, 'existing', 0)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "composer-retry-appends-each-applied-prefill yields 'draft\\n@A 重试这一步，刚才停在哪就从哪继续。\\n@A 重试这一步，刚才停在哪就从哪继续。'",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "composer-retry-replaces-whitespace-only-draft yields '@A 重试这一步，刚才停在哪就从哪继续。'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "room-stalled-answer-sets-prefill-request yields (True, '@A ', 0)",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "room-stalled-answer-without-prefill yields (False, 'existing', 0)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "composer-answer-appends-each-applied-prefill yields 'draft\\n@A \\n@A '",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "composer-answer-replaces-whitespace-only-draft yields '@A '",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "room-stalled-later-shows-toast-each-time yields (False, 'existing', 2)",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "status-locked-hide-notice yields ('unlock', (True,))",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "status-connecting-hide-status yields ('connecting', ('status',))",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "status-enableGroup-disable-bind yields ('enable', (True, True))",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "status-waitForGroup-enable-for-guest yields ('wait', (False, False))",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "status-awaitingApproval-hide-address yields ('approval', (True,))",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "status-awaitingAdd-hide-address yields ('device key', (True,))",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "status-notInGroup-hide-sole-member-hint yields ('owner rejoin', (True,))",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "status-notInGroup-owner-view-for-guest yields ('guest rejoin', (False,))",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "status-inviteError-hide-invite-retry yields ('alert', (False, True))",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "status-error-retry-connection-instead yields ('alert', (True, False))",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "status-error-always-retry-bind yields ('alert', (False, False))",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "status-ready-hide-starters yields ('ready', (True,))",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "relay-first-incomplete-000-checking-False yields ('waiting', 'future', 'future')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "relay-first-incomplete-000-checking-True yields ('checking', 'future', 'future')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "relay-first-incomplete-100-checking-False yields ('done', 'waiting', 'future')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "relay-first-incomplete-100-checking-True yields ('done', 'checking', 'future')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "relay-first-incomplete-010-checking-False yields ('waiting', 'done', 'future')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "relay-first-incomplete-010-checking-True yields ('checking', 'done', 'future')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "locked-hides-summary yields (True, False, False, 1)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "connecting-hides-summary yields (True, False, False, 1)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "manual-lock-overrides-ready-badge yields (True, False, False, 2)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "peek-fetches-without-unlock yields (False, True, True, 1)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "legacy-visible-two-of-three yields (False, False, False, 2)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "legacy-visible-two-of-four yields (False, True, False, 2)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "assistant-label-working yields ('干活中', '打开现在概览')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "assistant-label-blocked yields ('等你拍板', '定位到最后一条消息')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "assistant-label-needs_review yields ('等你验收', '去看验收')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "decision-sync-redemption-trims yields True",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "decision-sync-request-id-matches yields True",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "decision-sync-display-name-matches yields True",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "decision-busy-blocks-approve yields (True, True, False, False, ())",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "decision-syncing-blocks-approve yields (True, False, True, False, ())",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "decision-viewer-blocks-approve yields (False, False, False, False, ())",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "decision-busy-blocks-deny yields (True, True, False, False, ())",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "decision-syncing-blocks-deny yields (True, False, True, False, ())",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "decision-viewer-blocks-deny yields (False, False, False, False, ())",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "decision-approve-disables-subsequent-deny-when-busy yields (True, True, False, True, ('approve',))",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "decision-deny-disables-subsequent-approve-when-busy yields (True, True, False, False, ('deny',))",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "decision-denial-clears-matching-marker yields (True, False, False, False, ('deny',))",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "decision-room-ref-blocks-first-while-pending yields (frozenset({'room'}), ('first',), ())",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "decision-room-ref-blocks-second-while-pending yields (frozenset({'room'}), ('first',), ())",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "decision-approved-releases-room-ref yields (frozenset({'room'}), ('first', 'second'), ('first',))",
+      "status": "proved",
+      "states_explored": 5,
+      "transitions_explored": 4,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave177a-frontend-attachment-draft-recovery",
+      "invariant": "decision-failed-releases-room-ref yields (frozenset({'room'}), ('first', 'second'), ())",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
       "expected": "proved"
     }
   ]
