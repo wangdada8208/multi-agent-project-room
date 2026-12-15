@@ -371,7 +371,7 @@ def menu_step(state, action, mutation):
     else:
         items = state.items
     enabled = [item for item in items if not item[2] or mutation == "include disabled"]
-    if action == "complete":
+    if action in ("confirm", "complete"):
         if not enabled:
             return state
         return replace(state, active=enabled[state.index % len(enabled)][0])
@@ -424,10 +424,10 @@ def menu_cases():
          ('role="option"', "aria-selected={activeId === item.id} disabled={item.disabled}")),
         ("ArrowDown", Menu("mention"), (0, ""), "move empty menu", COMPOSER,
          ("if (selectable.length > 0) {", "moveComposerOption(index, selectable.length, action)")),
-        ("ArrowDown", Menu("command", (("a", "command", False), ("b", "command", False)), 1),
+        ("ArrowDown", Menu("command", (("a", "command", False), ("b", "command", False)), 1, "/search", 7),
          (0, "a"), "clamp at edge", COMPOSER,
          ("setCommandActiveIndex((commandActiveIndex + direction + commandMatches.length) % commandMatches.length);",)),
-        ("ArrowUp", Menu("command", (("a", "command", False), ("b", "command", False))),
+        ("ArrowUp", Menu("command", (("a", "command", False), ("b", "command", False)), 0, "/search", 7),
          (1, "b"), "clamp at edge", COMMAND_MENU,
          ("items.map((action)", "tabIndex={-1}", "aria-selected={activeId === action.id}")),
     ):
@@ -453,7 +453,7 @@ def menu_cases():
          "move cursor", True, "suppress forever", ("const commandSuppressed = commandDismissed ||", suppression)),
         ("command-text-change-reopens", Menu("command", text="/搜", cursor=2, snapshot=("/", 1)),
          "type", True, "keep dismissal after edit", clearing),
-        ("mention-text-change-reopens", Menu("mention", text="@name more", cursor=10,
+        ("mention-text-change-reopens", Menu("mention", text="@namex", cursor=6,
                                              snapshot=("@name", 5), mention_dismissed=True),
          "type", True, "keep dismissal after edit", clearing),
         ("mention-cursor-change-stays-dismissed", Menu("mention", text="@name", cursor=4,

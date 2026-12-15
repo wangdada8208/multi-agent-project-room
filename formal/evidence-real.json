@@ -58694,7 +58694,7 @@
       "id": "m112.room.command-arrowdown-clamp-at-edge",
       "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts",
       "path": "frontend/src/components/room/Composer.tsx",
-      "meaning": "command-arrowdown-clamp-at-edge yields Menu(kind='command', items=(('a', 'command', False), ('b', 'command', False)), index=0, text='@name', cursor=5, snapshot=None, mention_dismissed=False, active='a')",
+      "meaning": "command-arrowdown-clamp-at-edge yields Menu(kind='command', items=(('a', 'command', False), ('b', 'command', False)), index=0, text='/search', cursor=7, snapshot=None, mention_dismissed=False, active='a')",
       "found": true
     },
     {
@@ -58918,7 +58918,7 @@
       "id": "m112.room.command-arrowup-clamp-at-edge",
       "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts",
       "path": "frontend/src/components/room/ComposerCommandMenu.tsx",
-      "meaning": "command-arrowup-clamp-at-edge yields Menu(kind='command', items=(('a', 'command', False), ('b', 'command', False)), index=1, text='@name', cursor=5, snapshot=None, mention_dismissed=False, active='b')",
+      "meaning": "command-arrowup-clamp-at-edge yields Menu(kind='command', items=(('a', 'command', False), ('b', 'command', False)), index=1, text='/search', cursor=7, snapshot=None, mention_dismissed=False, active='b')",
       "found": true
     },
     {
@@ -130793,7 +130793,7 @@
     },
     {
       "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts",
-      "invariant": "command-arrowdown-clamp-at-edge yields Menu(kind='command', items=(('a', 'command', False), ('b', 'command', False)), index=0, text='@name', cursor=5, snapshot=None, mention_dismissed=False, active='a')",
+      "invariant": "command-arrowdown-clamp-at-edge yields Menu(kind='command', items=(('a', 'command', False), ('b', 'command', False)), index=0, text='/search', cursor=7, snapshot=None, mention_dismissed=False, active='a')",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -130802,7 +130802,7 @@
     },
     {
       "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts",
-      "invariant": "command-arrowup-clamp-at-edge yields Menu(kind='command', items=(('a', 'command', False), ('b', 'command', False)), index=1, text='@name', cursor=5, snapshot=None, mention_dismissed=False, active='b')",
+      "invariant": "command-arrowup-clamp-at-edge yields Menu(kind='command', items=(('a', 'command', False), ('b', 'command', False)), index=1, text='/search', cursor=7, snapshot=None, mention_dismissed=False, active='b')",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,

@@ -58694,7 +58694,7 @@
       "id": "m112.room.command-arrowdown-clamp-at-edge",
       "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts",
       "path": "frontend/src/components/room/Composer.tsx",
-      "meaning": "command-arrowdown-clamp-at-edge yields Menu(kind='command', items=(('a', 'command', False), ('b', 'command', False)), index=0, text='@name', cursor=5, snapshot=None, mention_dismissed=False, active='a')",
+      "meaning": "command-arrowdown-clamp-at-edge yields Menu(kind='command', items=(('a', 'command', False), ('b', 'command', False)), index=0, text='/search', cursor=7, snapshot=None, mention_dismissed=False, active='a')",
       "found": true
     },
     {
@@ -58918,7 +58918,7 @@
       "id": "m112.room.command-arrowup-clamp-at-edge",
       "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts",
       "path": "frontend/src/components/room/ComposerCommandMenu.tsx",
-      "meaning": "command-arrowup-clamp-at-edge yields Menu(kind='command', items=(('a', 'command', False), ('b', 'command', False)), index=1, text='@name', cursor=5, snapshot=None, mention_dismissed=False, active='b')",
+      "meaning": "command-arrowup-clamp-at-edge yields Menu(kind='command', items=(('a', 'command', False), ('b', 'command', False)), index=1, text='/search', cursor=7, snapshot=None, mention_dismissed=False, active='b')",
       "found": true
     },
     {
@@ -186354,12 +186354,12 @@
     },
     {
       "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts/command-arrowdown-clamp-at-edge-mutant",
-      "invariant": "command-arrowdown-clamp-at-edge yields Menu(kind='command', items=(('a', 'command', False), ('b', 'command', False)), index=0, text='@name', cursor=5, snapshot=None, mention_dismissed=False, active='a')",
+      "invariant": "command-arrowdown-clamp-at-edge yields Menu(kind='command', items=(('a', 'command', False), ('b', 'command', False)), index=0, text='/search', cursor=7, snapshot=None, mention_dismissed=False, active='a')",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. next  →  Menu(kind='command', items=(('a', 'command', False), ('b', 'command', False)), index=1, text='@name', cursor=5, snapshot=None, mention_dismissed=False, active='b')\nviolation-state: Menu(kind='command', items=(('a', 'command', False), ('b', 'command', False)), index=1, text='@name', cursor=5, snapshot=None, mention_dismissed=False, active='b')",
+      "shortest_counterexample": "1. next  →  Menu(kind='command', items=(('a', 'command', False), ('b', 'command', False)), index=1, text='/search', cursor=7, snapshot=None, mention_dismissed=False, active='b')\nviolation-state: Menu(kind='command', items=(('a', 'command', False), ('b', 'command', False)), index=1, text='/search', cursor=7, snapshot=None, mention_dismissed=False, active='b')",
       "counterexample_actions": [
         "next"
       ],
@@ -186367,12 +186367,12 @@
     },
     {
       "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts/command-arrowup-clamp-at-edge-mutant",
-      "invariant": "command-arrowup-clamp-at-edge yields Menu(kind='command', items=(('a', 'command', False), ('b', 'command', False)), index=1, text='@name', cursor=5, snapshot=None, mention_dismissed=False, active='b')",
+      "invariant": "command-arrowup-clamp-at-edge yields Menu(kind='command', items=(('a', 'command', False), ('b', 'command', False)), index=1, text='/search', cursor=7, snapshot=None, mention_dismissed=False, active='b')",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. previous  →  Menu(kind='command', items=(('a', 'command', False), ('b', 'command', False)), index=0, text='@name', cursor=5, snapshot=None, mention_dismissed=False, active='a')\nviolation-state: Menu(kind='command', items=(('a', 'command', False), ('b', 'command', False)), index=0, text='@name', cursor=5, snapshot=None, mention_dismissed=False, active='a')",
+      "shortest_counterexample": "1. previous  →  Menu(kind='command', items=(('a', 'command', False), ('b', 'command', False)), index=0, text='/search', cursor=7, snapshot=None, mention_dismissed=False, active='a')\nviolation-state: Menu(kind='command', items=(('a', 'command', False), ('b', 'command', False)), index=0, text='/search', cursor=7, snapshot=None, mention_dismissed=False, active='a')",
       "counterexample_actions": [
         "previous"
       ],
