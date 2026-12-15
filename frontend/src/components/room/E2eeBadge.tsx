@@ -113,7 +113,7 @@ export function EncryptionDetails({ ready, connecting, groupId, address, onLock 
     <ul>
       <li><Check size={14} />只有房间里的人能解开，平台看不到聊天内容。</li>
       <li><Check size={14} />图片和文件也会先在这台设备上加锁，再发给房间里的人。</li>
-      <li><Check size={14} />新成员或助手进入前，需要房主同意。</li>
+      <li><Check size={14} />新成员或助手进入前，需要房主邀请。</li>
     </ul>
     {address && onLock && <div className="wb-privacy__session">
       <span>此标签页已解锁</span>

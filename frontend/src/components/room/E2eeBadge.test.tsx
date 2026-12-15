@@ -110,7 +110,7 @@ describe("EncryptionDetails", () => {
     expect(popover?.textContent).toContain("这间房已端到端加密");
     expect(popover?.textContent).toContain("只有房间里的人能解开，平台看不到聊天内容。");
     expect(popover?.textContent).toContain("图片和文件也会先在这台设备上加锁，再发给房间里的人。");
-    expect(popover?.textContent).toContain("新成员或助手进入前，需要房主同意。");
+    expect(popover?.textContent).toContain("新成员或助手进入前，需要房主邀请。");
     expect(popover?.textContent).not.toContain(groupId);
     expect(popover?.textContent).not.toContain(ADDRESS);
     expect(popover?.textContent).not.toMatch(/XMTP|MLS|AES|EIP-191|cipher|0x/iu);
