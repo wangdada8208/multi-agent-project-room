@@ -312,6 +312,8 @@ import model110_member170d_cli_engines_consent_atomic_bounds as m110_member  # n
 import model110_backend_rooms_home_search_bootstrap_bounds as m110_backend  # noqa: E402
 import model111_backend169b_approval_helper_ratelimit_bounds as m111_backend  # noqa: E402
 import model111_frontend170c_triage_focus_plainstatus_bounds as m111_frontend  # noqa: E402
+import model112_backend170b_frontend171c_invite_room_shortcuts_bounds as m112_room  # noqa: E402
+import model112_member171d_store_ledger_rules_atomic_bounds as m112_member  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -629,6 +631,8 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m110_backend.run_checks(mutate=mutate))
     checks.extend(m111_backend.run_checks(mutate=mutate))
     checks.extend(m111_frontend.run_checks(mutate=mutate))
+    checks.extend(m112_room.run_checks(mutate=mutate))
+    checks.extend(m112_member.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
