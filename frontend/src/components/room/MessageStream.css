@@ -618,7 +618,7 @@
   grid-template-columns: 24px minmax(0, 1fr);
 }
 
-.wb-paper-room .wb-chat .wb-message--me {
+.wb-room.wb-paper-room .wb-chat .wb-message--me {
   grid-template-columns: minmax(0, 1fr) 24px;
   padding-block: 2px;
 }

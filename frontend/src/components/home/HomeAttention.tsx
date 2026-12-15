@@ -5,7 +5,7 @@ import type { AttentionDecisionState, AttentionItemVm } from "../../lib/domain/a
 import type { HomeCompletionItem, HomeWorkingAssistantItem } from "../../lib/domain/homeTriage";
 import { formatRelativeTime } from "../rooms/templateMeta";
 import { MorphingSurface, SpringPresence, SPRING_GENTLE, SPRING_SNAPPY, WorkspaceMotion } from "../motion";
-import { homeAttentionItemCopy } from "./plainStatus";
+import { HOME_STATUS_LABELS, homeAttentionItemCopy } from "./plainStatus";
 import { Avatar } from "../ui/Avatar";
 import { Button } from "../ui/Button";
 import { PaperIcon } from "../ui/PaperIcon";
@@ -59,9 +59,9 @@ export function HomeTriagePulse({
           <div className="wb-attention-triage__lane-head"><span className="wb-attention-triage__lane-label"><StatusDot kind="attention" />等你拍板</span><strong>{waitingCount}</strong></div>
           <p>{waitingTitle || "现在没有等你拍板的事。"}</p>
         </section>
-        <section className="wb-attention-triage__lane wb-attention-triage__lane--working pd-card" aria-label="正在干活的助手">
-          <div className="wb-attention-triage__lane-head"><span className="wb-attention-triage__lane-label"><StatusDot kind="working" />正在干活的助手</span><strong>{workingItems.length}</strong></div>
-          {workingItems.length === 0 ? <p>现在没有助手在干活。</p> : (
+        <section className="wb-attention-triage__lane wb-attention-triage__lane--working pd-card" aria-label="正在处理的助手">
+          <div className="wb-attention-triage__lane-head"><span className="wb-attention-triage__lane-label"><StatusDot kind={workingItems.length ? "working" : "idle"} />{HOME_STATUS_LABELS.working}</span><strong>{workingItems.length}</strong></div>
+          {workingItems.length === 0 ? <p>目前没有助手在处理事项。</p> : (
             <ul>
               {workingItems.slice(0, 2).map((item) => (
                 <li key={item.id}>

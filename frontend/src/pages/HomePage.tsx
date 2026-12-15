@@ -955,13 +955,17 @@ function HomePageContent() {
       setHighlightedAttentionId(activeAttentionItems[nextIndex].id);
     }
 
-    function moveRoomHighlight(delta: 1 | -1) {
+    function moveRoomHighlight(delta: 1 | -1, currentRoomId = highlightedRoomId) {
       if (filteredRooms.length === 0) return;
-      const currentIndex = filteredRooms.findIndex((room) => room.id === highlightedRoomId);
+      const currentIndex = filteredRooms.findIndex((room) => room.id === currentRoomId);
       const nextIndex = currentIndex === -1
         ? (delta === 1 ? 0 : filteredRooms.length - 1)
         : (currentIndex + delta + filteredRooms.length) % filteredRooms.length;
-      setHighlightedRoomId(filteredRooms[nextIndex].id);
+      const nextRoomId = filteredRooms[nextIndex].id;
+      const shell = roomCardShellRefs.current.get(nextRoomId);
+      setHighlightedRoomId(nextRoomId);
+      shell?.scrollIntoView?.({ block: "nearest" });
+      shell?.querySelector<HTMLAnchorElement>(".wb-room-card__row")?.focus({ preventScroll: true });
     }
 
     function openRoomFromKeyboard() {
@@ -988,6 +992,9 @@ function HomePageContent() {
         return;
       }
       if (isEditableShortcutTarget(event.target) || homeDialogIsOpen()) return;
+      const focusedRoomId = event.target instanceof HTMLElement
+        ? event.target.closest(".wb-room-card__row")?.closest<HTMLElement>("[data-room-card-shell]")?.dataset.roomCardShell
+        : undefined;
       if (key === "escape" && attentionSelectionMode) {
         markHandled(event);
         changeAttentionSelectionMode(false);
@@ -1030,14 +1037,15 @@ function HomePageContent() {
         return;
       }
       if (key === "arrowdown" || key === "arrowup") {
+        if (filteredRooms.length === 0) return;
         markHandled(event);
-        moveRoomHighlight(key === "arrowdown" ? 1 : -1);
+        moveRoomHighlight(key === "arrowdown" ? 1 : -1, focusedRoomId);
         return;
       }
       if (key === "j" || key === "k") {
         markHandled(event);
         const delta = key === "j" ? 1 : -1;
-        if (highlightedRoomId || activeAttentionItems.length === 0) moveRoomHighlight(delta);
+        if (focusedRoomId || highlightedRoomId || activeAttentionItems.length === 0) moveRoomHighlight(delta, focusedRoomId);
         else moveAttentionHighlight(delta);
         return;
       }
@@ -1072,15 +1080,6 @@ function HomePageContent() {
       current && filteredRooms.some((room) => room.id === current) ? current : null
     ));
   }, [filteredRooms]);
-
-  useEffect(() => {
-    if (!highlightedRoomId) return;
-    const shell = roomCardShellRefs.current.get(highlightedRoomId);
-    if (shell && typeof shell.scrollIntoView === "function") {
-      shell.scrollIntoView({ block: "nearest" });
-    }
-    shell?.querySelector<HTMLAnchorElement>(".wb-room-card__row")?.focus({ preventScroll: true });
-  }, [highlightedRoomId]);
 
   async function handleDeleteRoom(room: Room) {
     setActionError("");
@@ -1280,7 +1279,7 @@ function HomePageContent() {
             </div>
 
             <p className="wb-home-local-rule">{UNREAD_LOCAL_RULE}，刷新或换设备都不会跟着走。</p>
-            <KeyboardHintBar />
+            <KeyboardHintBar roomNavigation />
             {laterEntries.length > 0 && (
               <section className="wb-home-later" aria-label="稍后清单">
                 <h3>稍后清单</h3>

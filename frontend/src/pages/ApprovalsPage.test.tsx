@@ -289,7 +289,7 @@ describe("ApprovalsPage", () => {
     expect(container.querySelector('[data-testid="location"]')?.textContent).toBe("/approvals");
     await vi.waitFor(() => expect(document.title).toBe("待你拍板 · Parlor"), { timeout: 1000, interval: 20 });
     expect(container.textContent).toContain("先看清楚谁想进哪个房间、同意后会发生什么");
-    expect(container.textContent).toContain("现在没有等你处理的事");
+    expect(container.textContent).toContain("目前没有等你拍板的事项");
   });
 
   it("answers who is coming, what approval means, and what rejection means in plain language", async () => {
@@ -360,7 +360,7 @@ describe("ApprovalsPage", () => {
     expect(denyRedemption).toHaveBeenCalledWith("room-b", "join-2");
     expect(cardContaining("申请接入助手").textContent).toContain("已拒绝");
     await flushDecisionExit();
-    expect(container.textContent).toContain("现在没有等你处理的事");
+    expect(container.textContent).toContain("目前没有等你拍板的事项");
   });
 
   it("cancelling the five-second undo sends no request and restores the row", async () => {
@@ -429,7 +429,7 @@ describe("ApprovalsPage", () => {
     expect(cached?.room_summaries["room-a"].pending_redemption_count).toBe(0);
     expect(cached?.room_summaries["room-a"].pending_redemptions).toEqual([]);
     await flushDecisionExit();
-    expect(container.textContent).toContain("现在没有等你处理的事");
+    expect(container.textContent).toContain("目前没有等你拍板的事项");
   });
 
   it("rolls a failed submission back into place with a plain-language error", async () => {
@@ -477,7 +477,7 @@ describe("ApprovalsPage", () => {
     expect(approveRedemption).toHaveBeenCalledWith("room-a", "batch-2");
     expect(approveRedemption).toHaveBeenCalledTimes(2);
     await flushDecisionExit();
-    expect(container.textContent).toContain("现在没有等你处理的事");
+    expect(container.textContent).toContain("目前没有等你拍板的事项");
   });
 
   it("moves focus to the next approval card after deciding one request", async () => {
@@ -535,7 +535,7 @@ describe("ApprovalsPage", () => {
     await flushQueries();
     expect(card.textContent).toContain("已同意");
     await flushDecisionExit();
-    expect(container.textContent).toContain("现在没有等你处理的事");
+    expect(container.textContent).toContain("目前没有等你拍板的事项");
   });
 
   it("names the applicant in approve and reject controls for fast accessible triage", async () => {
@@ -550,8 +550,8 @@ describe("ApprovalsPage", () => {
     const card = cardContaining("林小满");
     expect(buttonIn(card, "同意").getAttribute("aria-label")).toBe("同意林小满加入");
     expect(buttonIn(card, "拒绝").getAttribute("aria-label")).toBe("拒绝林小满加入");
-    expect(buttonIn(card, "同意").getAttribute("aria-keyshortcuts")).toBe("a");
-    expect(buttonIn(card, "拒绝").getAttribute("aria-keyshortcuts")).toBe("r");
+    expect(buttonIn(card, "同意").getAttribute("aria-keyshortcuts")).toBe("a 1");
+    expect(buttonIn(card, "拒绝").getAttribute("aria-keyshortcuts")).toBe("r 2");
     expect(card.querySelector('[data-triage-level="status"]')).not.toBeNull();
     expect(card.querySelector('[data-triage-level="scan"]')?.textContent).toContain("速览");
     expect(card.querySelector('[data-triage-level="focus"]')).not.toBeNull();
@@ -567,12 +567,12 @@ describe("ApprovalsPage", () => {
     await renderApp();
 
     expect(container.textContent).toContain("J / K 切换");
-    expect(container.textContent).toContain("A 同意");
-    expect(container.textContent).toContain("R 拒绝");
+    expect(container.textContent).toContain("1 同意");
+    expect(container.textContent).toContain("2 拒绝");
     const firstCard = cardContaining("林小满");
     const secondCard = cardContaining("阿澄");
-    expect(firstCard.textContent).toContain("键盘选中");
-    expect(secondCard.textContent).not.toContain("键盘选中");
+    expect(firstCard.getAttribute("data-triage-active")).toBe("true");
+    expect(secondCard.hasAttribute("data-triage-active")).toBe(false);
     expect(container.querySelector(".approvals-kbd-hints__position")?.textContent).toContain("第 1 / 2 条");
 
     await pressKey("j");
@@ -591,6 +591,48 @@ describe("ApprovalsPage", () => {
     expect(approveRedemption).not.toHaveBeenCalled();
     expect(document.activeElement).toBe(firstCard);
     expect(container.querySelector('[data-testid="location"]')?.textContent).toBe("/approvals");
+  });
+
+  it("queues 1 and 2 once per keypress, advances focus, and clears the receipt after 3.5 seconds", async () => {
+    rowsByRoom.set("room-a", [
+      redemption({ id: "rapid-1", token: "invite-rapid-1", redeemer_display_name: "第一位" }),
+      redemption({ id: "rapid-2", token: "invite-rapid-2", redeemer_display_name: "第二位" }),
+    ]);
+    await renderApp();
+    vi.useFakeTimers();
+
+    const firstCard = cardContaining("第一位");
+    const secondCard = cardContaining("第二位");
+    const notice = container.querySelector(".approvals-notice");
+    await pressKey("1");
+    expect(document.activeElement).toBe(secondCard);
+    expect(firstCard.textContent).toContain("即将同意");
+    expect(notice?.textContent).toBe("已选择同意，5 秒内可撤销");
+
+    await pressKey("1", secondCard, { repeat: true });
+    expect(buttonIn(secondCard, "同意")).toBeTruthy();
+    await pressKey("k", secondCard);
+    expect(document.activeElement).toBe(secondCard);
+    await pressKey("2", secondCard);
+    expect(secondCard.textContent).toContain("即将拒绝");
+    expect(notice?.textContent).toBe("已选择拒绝，5 秒内可撤销");
+    expect(container.querySelectorAll("[data-approval-item-id]")).toHaveLength(2);
+
+    await act(async () => vi.advanceTimersByTimeAsync(3499));
+    expect(notice?.textContent).toContain("已选择拒绝");
+    await act(async () => vi.advanceTimersByTimeAsync(1));
+    expect(notice?.textContent).toBe("");
+    expect(approveRedemption).not.toHaveBeenCalled();
+    expect(denyRedemption).not.toHaveBeenCalled();
+
+    await act(async () => vi.advanceTimersByTimeAsync(1500));
+    await flushQueries();
+    expect(approveRedemption).toHaveBeenCalledExactlyOnceWith("room-a", "rapid-1");
+    expect(denyRedemption).toHaveBeenCalledExactlyOnceWith("room-a", "rapid-2");
+    await flushDecisionExit();
+    expect(container.querySelectorAll("[data-approval-item-id]")).toHaveLength(0);
+    expect(document.activeElement).toBe(container.querySelector(".approvals-empty"));
+    expect(container.querySelector(".approvals-empty h2")?.textContent).toBe("目前没有等你拍板的事项");
   });
 
   it("focuses the rejection consequence with R and confirms rejection with Enter", async () => {
@@ -636,6 +678,29 @@ describe("ApprovalsPage", () => {
     expect(cardContaining("林小满").textContent).not.toContain("即将同意");
     expect(cardContaining("阿澄").textContent).not.toContain("即将同意");
     expect(approveRedemption).not.toHaveBeenCalled();
+    expect(denyRedemption).not.toHaveBeenCalled();
+  });
+
+  it("does not turn Enter on the cancel button into a rejection", async () => {
+    rowsByRoom.set("room-a", [redemption({
+      id: "kbd-reject-cancel-button",
+      token: "invite-kbd-reject-cancel-button",
+      redeemer_display_name: "林小满",
+    })]);
+    await renderApp();
+
+    await pressKey("r");
+    const confirmation = container.querySelector<HTMLElement>('[data-reject-confirm-for="kbd-reject-cancel-button"]');
+    expect(confirmation).not.toBeNull();
+    const cancel = buttonIn(confirmation as HTMLElement, "取消");
+
+    await pressKey("Enter", cancel);
+    expect(cardContaining("林小满").textContent).not.toContain("即将拒绝");
+    expect(denyRedemption).not.toHaveBeenCalled();
+
+    await act(async () => cancel.click());
+    expect(container.querySelector('[data-reject-confirm-for="kbd-reject-cancel-button"]')).toBeNull();
+    expect(cardContaining("林小满").textContent).not.toContain("即将拒绝");
     expect(denyRedemption).not.toHaveBeenCalled();
   });
 
@@ -695,12 +760,11 @@ describe("ApprovalsPage", () => {
     expect(denyRedemption).not.toHaveBeenCalled();
   });
 
-  it("never treats J/K/A/R typed inside inputs as approval shortcuts", async () => {
-    rowsByRoom.set("room-a", [redemption({
-      id: "kbd-input",
-      token: "invite-kbd-input",
-      redeemer_display_name: "林小满",
-    })]);
+  it("keeps focus and never queues decisions while typing shortcut keys in an input", async () => {
+    rowsByRoom.set("room-a", [
+      redemption({ id: "kbd-input", token: "invite-kbd-input", redeemer_display_name: "林小满" }),
+      redemption({ id: "kbd-next", token: "invite-kbd-next", redeemer_display_name: "阿澄" }),
+    ]);
     await renderApp();
 
     const input = document.createElement("input");
@@ -708,14 +772,16 @@ describe("ApprovalsPage", () => {
     document.body.appendChild(input);
     input.focus();
     try {
-      for (const keyName of ["j", "k", "a", "r"]) {
+      for (const keyName of ["j", "k", "ArrowDown", "ArrowUp", "a", "r", "1", "2"]) {
         await pressKey(keyName, input);
+        expect(document.activeElement).toBe(input);
       }
     } finally {
       input.remove();
     }
 
     const card = cardContaining("林小满");
+    expect(card.getAttribute("data-triage-active")).toBe("true");
     expect(card.textContent).not.toContain("即将同意");
     expect(card.textContent).not.toContain("即将拒绝");
     expect(container.querySelector('[data-reject-confirm-for="kbd-input"]')).toBeNull();
@@ -728,7 +794,7 @@ describe("ApprovalsPage", () => {
     await renderApp();
 
     expect(container.querySelector('[data-testid="location"]')?.textContent).toBe("/approvals");
-    expect(container.textContent).toContain("现在没有等你处理的事");
+    expect(container.textContent).toContain("目前没有等你拍板的事项");
     const back = [...container.querySelectorAll<HTMLAnchorElement>("a")]
       .find((link) => link.textContent?.trim() === "回到首页看房间");
     expect(back?.getAttribute("href")).toBe("/home");
@@ -766,7 +832,7 @@ describe("ApprovalsPage", () => {
     ));
     await act(async () => reload?.click());
     await flushQueries(3);
-    expect(container.textContent).toContain("现在没有等你处理的事");
+    expect(container.textContent).toContain("目前没有等你拍板的事项");
     expect(fetchRooms).not.toHaveBeenCalled();
     expect(listRoomRedemptions).not.toHaveBeenCalled();
   });

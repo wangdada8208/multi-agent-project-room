@@ -101,12 +101,14 @@ function readKeyboardHintDismissed(): boolean {
  * 可关闭的极轻单行键盘提示（Wave 144C §1.4）：只提示本站真实存在的快捷键。
  * J/K 切换、⌘K 打开命令在首页/助手/审批列表真实生效；? 打开快捷键卡片。
  */
-export function KeyboardHintBar() {
+export function KeyboardHintBar({ roomNavigation = false }: { roomNavigation?: boolean }) {
   const [dismissed, setDismissed] = useState<boolean>(readKeyboardHintDismissed);
   if (dismissed) return null;
   return (
     <p className="pd-kbd-hint" role="note">
-      <span><kbd className="pd-kbd">J</kbd>/<kbd className="pd-kbd">K</kbd> 切换</span>
+      {roomNavigation ? (
+        <span><kbd className="pd-kbd">↑</kbd>/<kbd className="pd-kbd">↓</kbd> 选房间，<kbd className="pd-kbd">J</kbd>/<kbd className="pd-kbd">K</kbd> 切换，回车进入</span>
+      ) : <span><kbd className="pd-kbd">J</kbd>/<kbd className="pd-kbd">K</kbd> 切换</span>}
       <span aria-hidden="true">·</span>
       <span><kbd className="pd-kbd">⌘K</kbd> 打开命令</span>
       <span aria-hidden="true">·</span>

@@ -1,5 +1,5 @@
 import { AppQueryProvider } from "../lib/appQueryClient";
-import { Check, Clock3, Hand, LoaderCircle } from "lucide-react";
+import { Check, Clock3, LoaderCircle } from "lucide-react";
 import { SegmentedControl } from "glisse";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -115,10 +115,8 @@ function LoadingSkeleton() {
 
 function EmptyState() {
   return (
-    <section className="approvals-empty pd-card" tabIndex={-1}>
-      <span className="approvals-empty__icon" aria-hidden="true"><Hand size={22} strokeWidth={1.7} /></span>
-      <h2>现在没有等你处理的事</h2>
-      <p>你不需要做任何事。可以回首页继续看房间，也可以先接入一个助手；有新的申请时会出现在这里。</p>
+    <section className="approvals-empty" tabIndex={-1}>
+      <h2>目前没有等你拍板的事项</h2>
       <div className="approvals-empty__actions">
         <Link className="ui-button ui-button--primary" to="/home">回到首页看房间</Link>
         <Link className="ui-button ui-button--secondary" to="/agents">去接助手</Link>
@@ -243,9 +241,8 @@ function ApprovalRow({
       <div className="approval-item__copy">
         <div className="approval-item__titleline" data-triage-level="status">
           <strong id={`approval-${item.id}-name`}>{displayName}</strong>
-          <span className="approval-item__state">等你拍板</span>
+          {!entry && <span className="approval-item__state">等你拍板</span>}
           <Tag tone={item.kind === "agent" ? "cloud" : "neutral"} className="approval-item__kind">{item.kind === "agent" ? "云端助手" : "协作者"}</Tag>
-          {keyboardActive && <span className="approval-item__kbd-focus">键盘选中</span>}
         </div>
         <small>
           {item.actionLabel}
@@ -272,7 +269,7 @@ function ApprovalRow({
         </div>
         <div className="approval-item__context" data-triage-level="focus">
           <Link className="approval-item__room-link" to={roomPath}>进入房间查看</Link>
-          <span className="approval-item__peek-hint">速览（Space）</span>
+          <span className="approval-item__peek-hint">空格键速览</span>
           <details className="approval-item__details">
             <summary>做决定前看一眼</summary>
             <p>{answers.detail}</p>
@@ -283,8 +280,8 @@ function ApprovalRow({
         <span className="approval-item__actions-label" aria-hidden="true">专注处理</span>
         {!entry && (
           <>
-            <Button variant="ghost" className="approval-item__reject" aria-label={`拒绝${displayName}${actionWord}`} aria-keyshortcuts="r" onClick={() => onDecide(item, "reject")}>拒绝</Button>
-            <Button variant="primary" className="approval-item__approve" aria-label={`同意${displayName}${actionWord}`} aria-keyshortcuts="a" onClick={() => onDecide(item, "approve")}>同意</Button>
+            <Button variant="ghost" className="approval-item__reject" aria-label={`拒绝${displayName}${actionWord}`} aria-keyshortcuts="r 2" onClick={() => onDecide(item, "reject")}>拒绝</Button>
+            <Button variant="primary" className="approval-item__approve" aria-label={`同意${displayName}${actionWord}`} aria-keyshortcuts="a 1" onClick={() => onDecide(item, "approve")}>同意</Button>
           </>
         )}
         {inlineUndo && entry && (
@@ -318,8 +315,9 @@ function ApprovalRow({
           data-reject-confirm-for={item.id}
           onKeyDown={(event) => {
             if (event.key === "Enter") {
+              if (event.target !== event.currentTarget) return;
               event.preventDefault();
-              onConfirmReject(item);
+              if (!event.repeat) onConfirmReject(item);
             } else if (event.key === "Escape") {
               event.preventDefault();
               event.stopPropagation();
@@ -347,7 +345,7 @@ function ApprovalsPageContent() {
   useDocumentTitle("待你拍板 · Parlor");
   const center = useApprovalCenter({ metadataOnly: false });
   const decisionQueue = useApprovalDecisionQueue();
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ text: string } | null>(null);
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(() => new Set());
   const [filter, setFilter] = useState<ApprovalFilter>("all");
   const [triage, setTriage] = useState<ApprovalTriageState>({ mode: "browse", itemId: null });
@@ -355,7 +353,7 @@ function ApprovalsPageContent() {
 
   useEffect(() => {
     if (!notice) return;
-    const timer = setTimeout(() => setNotice(null), 3200);
+    const timer = setTimeout(() => setNotice(null), 3500);
     return () => clearTimeout(timer);
   }, [notice]);
 
@@ -475,7 +473,8 @@ function ApprovalsPageContent() {
   const multiUndoBatches = undoBatches.filter((batch) => batch.items.length > 1);
 
   function handleDecide(item: ApprovalCenterItem, action: ApprovalDecisionAction) {
-    decisionQueue.schedule(item, action);
+    if (!decisionQueue.schedule(item, action)) return;
+    setNotice({ text: `已选择${approvalDecisionActionLabel(action)}，5 秒内可撤销` });
     moveToNextActionableAfter(item.id);
   }
 
@@ -484,14 +483,14 @@ function ApprovalsPageContent() {
   }
 
   function moveTriage(delta: -1 | 1) {
-    if (filteredItems.length === 0) return;
+    if (selectableItems.length === 0) return;
     const currentIndex = triage.itemId
-      ? filteredItems.findIndex((item) => item.id === triage.itemId)
+      ? selectableItems.findIndex((item) => item.id === triage.itemId)
       : -1;
     const nextIndex = currentIndex >= 0
-      ? (currentIndex + delta + filteredItems.length) % filteredItems.length
-      : delta === 1 ? 0 : filteredItems.length - 1;
-    const next = filteredItems[nextIndex];
+      ? (currentIndex + delta + selectableItems.length) % selectableItems.length
+      : delta === 1 ? 0 : selectableItems.length - 1;
+    const next = selectableItems[nextIndex];
     setTriage({ mode: "browse", itemId: next.id });
     focusApprovalCard(next.id);
   }
@@ -555,6 +554,10 @@ function ApprovalsPageContent() {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (isInteractiveApprovalTarget(event.target)) return;
       const key = event.key.toLowerCase();
+      if (event.repeat && ["a", "r", "1", "2"].includes(key)) {
+        swallow(event);
+        return;
+      }
       if (triage.mode === "confirm-reject" && (key === "j" || key === "k" || key === "arrowdown" || key === "arrowup" || key === "a")) {
         swallow(event);
         return;
@@ -579,6 +582,10 @@ function ApprovalsPageContent() {
       } else if (key === "r") {
         swallow(event);
         requestRejectCurrent();
+      } else if (key === "1" || key === "2") {
+        swallow(event);
+        const current = itemById(triage.itemId);
+        if (triage.mode === "browse" && current) handleDecide(current, key === "1" ? "approve" : "reject");
       } else if (event.key === "Escape" && triage.mode === "confirm-reject") {
         swallow(event);
         cancelRejectPreview();
@@ -600,7 +607,7 @@ function ApprovalsPageContent() {
   function handleUndo(batchId: string, count: number) {
     const ids = approvalBatchItemIds(decisionQueue.entries, batchId);
     decisionQueue.undo(batchId);
-    setNotice(count === 1 ? "已撤销，未处理这条申请" : `已撤销，未处理这 ${count} 条申请`);
+    setNotice({ text: count === 1 ? "已撤销，未处理这条申请" : `已撤销，未处理这 ${count} 条申请` });
     focusRestoredApproval(ids);
   }
 
@@ -660,7 +667,7 @@ function ApprovalsPageContent() {
 
         {!center.isPending && !center.isError && visibleItems.length > 0 && (
           <p className="approvals-kbd-hints" aria-label="审批键盘提示">
-            <kbd>J</kbd> / <kbd>K</kbd> 切换 · <kbd>A</kbd> 同意 · <kbd>R</kbd> 拒绝 · <kbd>?</kbd> 快捷键
+            <kbd>J</kbd> / <kbd>K</kbd> 切换 · <kbd>1</kbd> 同意 · <kbd>2</kbd> 拒绝 · <kbd>?</kbd> 快捷键
             {activeTriageIndex >= 0 && <span className="approvals-kbd-hints__position" aria-live="polite">第 {activeTriageIndex + 1} / {filteredItems.length} 条</span>}
           </p>
         )}
@@ -697,8 +704,6 @@ function ApprovalsPageContent() {
             </div>
           </section>
         )}
-
-        {notice && <p className="approvals-notice" role="status">{notice}</p>}
 
         {batchMode && (
           <section className="approvals-batch pd-card" aria-label="批量处理">
@@ -788,6 +793,7 @@ function ApprovalsPageContent() {
             })}
           </div>
         )}
+        <p className="approvals-notice" role="status">{notice?.text}</p>
       </div>
       <PeekDrawer
         open={Boolean(peekItem)}

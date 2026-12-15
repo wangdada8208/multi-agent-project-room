@@ -216,8 +216,12 @@
   color: var(--text-1);
   transition: background-color var(--dur-1) var(--ease-pop);
 }
-.wb-room-card__row:hover, .wb-room-card-shell--keyboard-active .wb-room-card__row { background: var(--bg-row-hover); }
-.wb-room-card-shell--keyboard-active .wb-room-card__row { box-shadow: var(--focus-field); }
+.wb-room-card__row:hover { background: var(--bg-row-hover); }
+.wb-room-card-shell--keyboard-active .wb-room-card__row {
+  outline: none;
+  background: var(--bg-subtle);
+  box-shadow: inset 2px 0 var(--text-2);
+}
 .wb-room-card__dot { width: 8px; height: 8px; }
 .wb-room-card__heading { display: flex; align-items: center; gap: 6px; color: var(--text-3); }
 .wb-rooms-page .wb-room-card__title,
