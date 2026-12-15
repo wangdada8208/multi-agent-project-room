@@ -50807,6 +50807,1133 @@
       "path": "backend/app/gateway/routes.py",
       "meaning": "W168A model105 backend files knowledge repository gateway boundary for gateway health is static readiness returns exact 200 or 503 shapes and details expose a sanitized public URL with bounded service and database metadata: the anchored production guard preserves the modeled boundary (backend/app/gateway/routes.py)",
       "found": true
+    },
+    {
+      "id": "m106.backend.username-invisible-input",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "Registration rejects an invisible character in the raw username",
+      "found": true
+    },
+    {
+      "id": "m106.backend.username-invisible-canonical",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "Registration rejects a username whose casefolded form contains invisible characters",
+      "found": true
+    },
+    {
+      "id": "m106.backend.username-punctuation-only",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "A raw username must contain a letter or digit",
+      "found": true
+    },
+    {
+      "id": "m106.backend.username-visible-alnum-after-casefold",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "At least one canonical alphanumeric character must have visible ink",
+      "found": true
+    },
+    {
+      "id": "m106.backend.username-key-expansion",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "Both normalized keys must fit the 64-character storage limit",
+      "found": true
+    },
+    {
+      "id": "m106.backend.password-registration-username-grammar",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "Password registration bounds username length and rejects whitespace outside the name grammar",
+      "found": true
+    },
+    {
+      "id": "m106.backend.password-registration-username-guard",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "Password registration invokes the shared storable-username check",
+      "found": true
+    },
+    {
+      "id": "m106.backend.password-registration-display-name-guard",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "Password registration rejects a display name with no normalized visible text",
+      "found": true
+    },
+    {
+      "id": "m106.backend.email-registration-username-guard",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "Email registration validates a supplied username with the same storage rules",
+      "found": true
+    },
+    {
+      "id": "m106.backend.email-registration-optional-username",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "An omitted email-registration username stays absent",
+      "found": true
+    },
+    {
+      "id": "m106.backend.blank-glyph-not-visible-ink",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "Explicitly blank Unicode glyphs do not satisfy the visible-ink predicate",
+      "found": true
+    },
+    {
+      "id": "m106.backend.blank-glyph-not-storable-identity",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "Explicitly blank glyphs are rejected even in otherwise visible usernames",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-invite-one-query",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_basic.py",
+      "meaning": "The invite list loads permission, room and invites with one execute",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-invite-empty-room-row",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_basic.py",
+      "meaning": "The owner permission row survives when the room has no invites",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-invite-room-scope",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_basic.py",
+      "meaning": "Invite rows are joined to the requested room",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-invite-user-scope",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_basic.py",
+      "meaning": "The invite list matches the current user's permission row",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-invite-newest-first",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_basic.py",
+      "meaning": "Invites are ordered by descending creation time",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-invite-no-access-row",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_basic.py",
+      "meaning": "An absent permission row causes an access denial",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-invite-authorize-before-projection",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_basic.py",
+      "meaning": "The shared owner-role policy runs before invite serialization",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-invite-projection",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_basic.py",
+      "meaning": "Only non-null invite rows are serialized through RoomInviteView",
+      "found": true
+    },
+    {
+      "id": "m106.backend.nonce-address-before-existence",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_basic.py",
+      "meaning": "Address normalization runs before either target lookup",
+      "found": true
+    },
+    {
+      "id": "m106.backend.nonce-invite-target",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_basic.py",
+      "meaning": "Invite redemption looks up the exact invite token",
+      "found": true
+    },
+    {
+      "id": "m106.backend.nonce-agent-registration-target",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_basic.py",
+      "meaning": "Agent registration uses the invite token as its target",
+      "found": true
+    },
+    {
+      "id": "m106.backend.nonce-bind-room-target",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_basic.py",
+      "meaning": "Address binding looks up the exact room ID",
+      "found": true
+    },
+    {
+      "id": "m106.backend.nonce-missing-invite-no-write",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_basic.py",
+      "meaning": "A missing invite returns 404 with no nonce issuance or commit",
+      "found": true
+    },
+    {
+      "id": "m106.backend.nonce-missing-room-no-write",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_basic.py",
+      "meaning": "A missing room returns 404 with no nonce issuance or commit",
+      "found": true
+    },
+    {
+      "id": "m106.backend.nonce-normalized-persistence",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_basic.py",
+      "meaning": "The nonce issuer receives the validated action, resource and normalized address",
+      "found": true
+    },
+    {
+      "id": "m106.backend.nonce-response-after-commit",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_basic.py",
+      "meaning": "A nonce response reports the committed nonce, message and ISO expiry",
+      "found": true
+    },
+    {
+      "id": "m106.backend.nonce-request-action-set",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "The request schema restricts actions to invite redeem, agent register and address bind",
+      "found": true
+    },
+    {
+      "id": "m106.backend.nonce-request-resource-validation",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "Noncanonical resource identifiers are rejected at request parsing",
+      "found": true
+    },
+    {
+      "id": "m106.backend.nonce-invalid-address-422",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "Invalid Ethereum or XMTP address syntax returns 422",
+      "found": true
+    },
+    {
+      "id": "m106.backend.nonce-address-lowercase",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/core/eip191.py",
+      "meaning": "A validated address is normalized to lowercase",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-queue-one-query",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "The redemption queue loads authorization, invitation, redemption and redeemer data with one execute",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-queue-status-on-outer-join",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "The optional status condition is applied to the outer join so an empty match preserves the owner row",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-queue-exact-invite-token",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "Redemptions link through the invite's exact token",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-queue-room-and-user-scope",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "The queue joins invites for the requested room and checks the current user permission",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-queue-optional-redeemer",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "A missing redeemer user keeps the redemption row",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-queue-stable-order",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "The queue orders by descending creation time with ID as a tie-breaker",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-queue-no-access-row",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "A missing permission row denies access before any queue projection",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-queue-authorize-before-projection",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "The shared owner-role policy runs before queue serialization",
+      "found": true
+    },
+    {
+      "id": "m106.backend.owner-queue-null-row-and-safe-fields",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "Null redemption rows are omitted and actual rows get redeemer display name and username",
+      "found": true
+    },
+    {
+      "id": "m106.backend.joined-owner-read-active-room",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "The shared role helper denies access when the room is inactive",
+      "found": true
+    },
+    {
+      "id": "m106.backend.joined-owner-read-role-floor",
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "The shared helper enforces the minimum role against the stored permission",
+      "found": true
+    },
+    {
+      "id": "m106.member.diagnostics-short-secrets",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "Diagnostics replace nonempty sensitive environment values even below four characters",
+      "found": true
+    },
+    {
+      "id": "m106.member.diagnostics-redaction-order",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "Longer environment secrets are replaced before shorter overlapping values",
+      "found": true
+    },
+    {
+      "id": "m106.member.diagnostics-url-metadata",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "URL queries and user information are redacted",
+      "found": true
+    },
+    {
+      "id": "m106.member.diagnostics-github-provider-token",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "GitHub provider token forms are redacted",
+      "found": true
+    },
+    {
+      "id": "m106.member.diagnostics-gitlab-provider-token",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "GitLab provider tokens are redacted",
+      "found": true
+    },
+    {
+      "id": "m106.member.diagnostics-npm-provider-token",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "npm provider tokens are redacted",
+      "found": true
+    },
+    {
+      "id": "m106.member.diagnostics-control-text",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "Unicode controls and separators become spaces while tab, newline and carriage return remain",
+      "found": true
+    },
+    {
+      "id": "m106.member.hub-timeout-default",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "Invalid and nonpositive timeouts use the fifteen-second default",
+      "found": true
+    },
+    {
+      "id": "m106.member.hub-timeout-floor",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "A positive fractional timeout normalizes to at least one millisecond",
+      "found": true
+    },
+    {
+      "id": "m106.member.hub-timeout-ceiling",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "Oversized timeouts remain bounded by the default",
+      "found": true
+    },
+    {
+      "id": "m106.member.hub-response-cap-default",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "An invalid or nonpositive cap uses the one-MiB response limit",
+      "found": true
+    },
+    {
+      "id": "m106.member.hub-response-cap-floor",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "Positive fractions below one permit a one-byte response",
+      "found": true
+    },
+    {
+      "id": "m106.member.hub-response-cap-ceiling",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "A requested cap is bounded by the response maximum",
+      "found": true
+    },
+    {
+      "id": "m106.member.hub-abort-signal-composition",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "The request respects caller, lifetime and normalized timeout signals",
+      "found": true
+    },
+    {
+      "id": "m106.member.hub-no-redirect",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "Hub fetch refuses redirects even with caller-provided RequestInit",
+      "found": true
+    },
+    {
+      "id": "m106.member.hub-declared-cap-cancels",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "A declared over-budget response is cancelled before its stream is read",
+      "found": true
+    },
+    {
+      "id": "m106.member.hub-streaming-cap-cancels",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "Actual response bytes are counted and overflow cancels before appending the chunk",
+      "found": true
+    },
+    {
+      "id": "m106.member.hub-reader-cleanup",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "Read failures cancel the stream and the reader lock is released on exit",
+      "found": true
+    },
+    {
+      "id": "m106.member.hub-fatal-utf8",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "The complete bounded byte buffer is decoded with fatal UTF-8",
+      "found": true
+    },
+    {
+      "id": "m106.member.hub-json-no-parser-message",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "Malformed JSON raises the stable HubResponseBadJsonError without the body excerpt",
+      "found": true
+    },
+    {
+      "id": "m106.member.hub-rethrow-other-errors",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "Non-SyntaxError failures retain their original identity",
+      "found": true
+    },
+    {
+      "id": "m106.member.identity-constructor-size-ceiling",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/identityCache.ts",
+      "meaning": "The cache constructor rejects an entry limit above 4096",
+      "found": true
+    },
+    {
+      "id": "m106.member.identity-constructor-positive-integer",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/identityCache.ts",
+      "meaning": "The cache rejects fractional, non-finite and nonpositive limits",
+      "found": true
+    },
+    {
+      "id": "m106.member.identity-key-control-before-lookup",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/identityCache.ts",
+      "meaning": "A key with Unicode control or separator text is rejected before any cache or network lookup",
+      "found": true
+    },
+    {
+      "id": "m106.member.identity-key-runtime-type",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/identityCache.ts",
+      "meaning": "Non-string and empty keys return empty before cache access",
+      "found": true
+    },
+    {
+      "id": "m106.member.identity-hit-refreshes-lru",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/identityCache.ts",
+      "meaning": "A cache hit makes that key most recently used without calling lookup",
+      "found": true
+    },
+    {
+      "id": "m106.member.identity-value-before-insertion",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/identityCache.ts",
+      "meaning": "A control-bearing, empty or non-string lookup result is not cached",
+      "found": true
+    },
+    {
+      "id": "m106.member.identity-oversize-value-not-cached",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/identityCache.ts",
+      "meaning": "An oversized valid key or value bypasses cache insertion while returning the resolved result",
+      "found": true
+    },
+    {
+      "id": "m106.member.identity-replacement-byte-accounting",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/identityCache.ts",
+      "meaning": "An overlapping replacement subtracts the previous entry's bytes before counting the new value",
+      "found": true
+    },
+    {
+      "id": "m106.member.identity-entry-budget-evicts-oldest",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/identityCache.ts",
+      "meaning": "The oldest entries are evicted until the configured entry limit is restored",
+      "found": true
+    },
+    {
+      "id": "m106.member.identity-total-size-budget",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/identityCache.ts",
+      "meaning": "The oldest entries are evicted until the byte size is at most 256 KiB",
+      "found": true
+    },
+    {
+      "id": "m106.member.owner-note-excludes-private-body",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/ownerNote.ts",
+      "meaning": "The note projects only self name, turn count, action and block reason",
+      "found": true
+    },
+    {
+      "id": "m106.member.owner-note-block-reason-gating",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/ownerNote.ts",
+      "meaning": "Only a blocked action can include a block reason",
+      "found": true
+    },
+    {
+      "id": "m106.member.owner-note-action-allowlist",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/ownerNote.ts",
+      "meaning": "Unsupported action strings become silent",
+      "found": true
+    },
+    {
+      "id": "m106.member.owner-note-name-bound",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/ownerNote.ts",
+      "meaning": "The name is sanitized with a 128-code-point limit and a member fallback",
+      "found": true
+    },
+    {
+      "id": "m106.member.owner-note-reason-bound",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/ownerNote.ts",
+      "meaning": "A provided reason is sanitized with a 160-code-point limit",
+      "found": true
+    },
+    {
+      "id": "m106.member.owner-note-invalid-turn-count",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/ownerNote.ts",
+      "meaning": "Non-numeric or non-finite turn counts become zero",
+      "found": true
+    },
+    {
+      "id": "m106.member.owner-note-safe-turn-count",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/ownerNote.ts",
+      "meaning": "A finite turn count is floored and clamped to a nonnegative safe integer",
+      "found": true
+    },
+    {
+      "id": "m106.member.scoreboard-invalid-peer",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/scoreboard.ts",
+      "meaning": "Only nonempty string peers without whitespace or controls enter aggregation",
+      "found": true
+    },
+    {
+      "id": "m106.member.scoreboard-peer-byte-cap",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/scoreboard.ts",
+      "meaning": "A peer above 256 UTF-8 bytes is skipped",
+      "found": true
+    },
+    {
+      "id": "m106.member.scoreboard-verdict-entries-only",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/scoreboard.ts",
+      "meaning": "Only sent verdicts are counted",
+      "found": true
+    },
+    {
+      "id": "m106.member.scoreboard-case-insensitive-peer",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/scoreboard.ts",
+      "meaning": "Valid peers aggregate under their lowercase key",
+      "found": true
+    },
+    {
+      "id": "m106.member.scoreboard-outcome-counting",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/scoreboard.ts",
+      "meaning": "Accepted and rejected verdicts increment their corresponding counts",
+      "found": true
+    },
+    {
+      "id": "m106.member.scoreboard-acceptance-order",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/scoreboard.ts",
+      "meaning": "High acceptance counts sort first",
+      "found": true
+    },
+    {
+      "id": "m106.member.scoreboard-rejection-tie-break",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/scoreboard.ts",
+      "meaning": "Equal acceptance counts sort by increasing rejection count",
+      "found": true
+    },
+    {
+      "id": "m106.member.scoreboard-peer-tie-break",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/scoreboard.ts",
+      "meaning": "The final peer comparison uses deterministic string order",
+      "found": true
+    },
+    {
+      "id": "m106.member.scoreboard-result-bound",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/scoreboard.ts",
+      "meaning": "At most 512 peers are returned after sorting",
+      "found": true
+    },
+    {
+      "id": "m106.member.display-name-runtime-type",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/helper/displayName.ts",
+      "meaning": "Non-string display names return null",
+      "found": true
+    },
+    {
+      "id": "m106.member.display-name-cap-normalization",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/helper/displayName.ts",
+      "meaning": "A positive cap is floored to at least one and invalid caps use 64",
+      "found": true
+    },
+    {
+      "id": "m106.member.display-name-control-cleanup",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/helper/displayName.ts",
+      "meaning": "NFKC normalization and control replacement yield a single cleaned name",
+      "found": true
+    },
+    {
+      "id": "m106.member.display-name-empty-rejected",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/helper/displayName.ts",
+      "meaning": "Names with no sanitized text return null",
+      "found": true
+    },
+    {
+      "id": "m106.member.display-name-sanitized-fallback",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/helper/displayName.ts",
+      "meaning": "Custom and default display fallbacks pass through the same sanitizer and cap",
+      "found": true
+    },
+    {
+      "id": "m106.member.http-error-hub-status-range",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/helper/errorBoundary.ts",
+      "meaning": "Hub status accepts safe integers from 0 through 599 and otherwise returns 0",
+      "found": true
+    },
+    {
+      "id": "m106.member.http-error-helper-status-range",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/helper/errorBoundary.ts",
+      "meaning": "Helper status accepts safe integers from 400 through 599 and otherwise returns 500",
+      "found": true
+    },
+    {
+      "id": "m106.member.http-error-invalid-message-fallback",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/helper/errorBoundary.ts",
+      "meaning": "Missing, non-string or blank messages use the caller's fixed fallback",
+      "found": true
+    },
+    {
+      "id": "m106.member.http-error-redaction-and-controls",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/helper/errorBoundary.ts",
+      "meaning": "Error messages redact sensitive text and normalize control and whitespace runs",
+      "found": true
+    },
+    {
+      "id": "m106.member.http-error-code-point-limit",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/helper/errorBoundary.ts",
+      "meaning": "Sanitized messages are capped at 240 code points and empty cleaned messages fall back",
+      "found": true
+    },
+    {
+      "id": "m106.member.helper-http-error-constructor-guards",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/helper/helperHttpError.ts",
+      "meaning": "HelperHttpError applies both shared guards with the helper_error fallback",
+      "found": true
+    },
+    {
+      "id": "m106.member.hub-error-constructor-guards",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/helper/hubError.ts",
+      "meaning": "HubError applies the message boundary and the zero-permitting status policy",
+      "found": true
+    },
+    {
+      "id": "m106.member.hub-error-revocation-boolean",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/helper/hubError.ts",
+      "meaning": "HubError records revocation only for boolean true",
+      "found": true
+    },
+    {
+      "id": "m106.member.trust-utf8-code-point-prefix",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "UTF-8 prefix truncation advances by complete code points while counting bytes",
+      "found": true
+    },
+    {
+      "id": "m106.member.trust-invalid-cap",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "Nonfinite and negative byte caps throw and fractional caps are floored",
+      "found": true
+    },
+    {
+      "id": "m106.member.trust-tiny-cap",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "A truncated prefix under the marker size omits the marker",
+      "found": true
+    },
+    {
+      "id": "m106.member.trust-marker-budget",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "The truncation marker consumes space inside the byte budget",
+      "found": true
+    },
+    {
+      "id": "m106.member.trust-owner-exact-pretruncate-identity",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "Only the exact verified human sender within the byte bound gets the owner frame",
+      "found": true
+    },
+    {
+      "id": "m106.member.trust-source-field-bounds",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "The serialized sender, seat, room and timestamp fields are byte-bounded",
+      "found": true
+    },
+    {
+      "id": "m106.member.trust-message-body-bound",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "The JSON payload bounds message text to 16 KiB before escaping",
+      "found": true
+    },
+    {
+      "id": "m106.member.trust-unicode-and-delimiter-escape",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "Control characters and NFKC delimiter lookalikes are escaped as UTF-16 units",
+      "found": true
+    },
+    {
+      "id": "m106.member.trust-del-escaped",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "ASCII DEL is escaped before wrapping the payload",
+      "found": true
+    },
+    {
+      "id": "m106.member.trust-frame-balanced-marker",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "Both frame boundaries use the same trust label around the payload",
+      "found": true
+    },
+    {
+      "id": "m106.member.work-state-runtime-enum",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workState.ts",
+      "meaning": "IPC encoding rejects values outside the four seat states",
+      "found": true
+    },
+    {
+      "id": "m106.member.work-state-fallback-mapping",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workState.ts",
+      "meaning": "An absent workstream event resolves to the event corresponding to the current state",
+      "found": true
+    },
+    {
+      "id": "m106.member.work-state-string-event-gate",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workState.ts",
+      "meaning": "Invalid string events fall back to the state's fixed event kind",
+      "found": true
+    },
+    {
+      "id": "m106.member.work-state-object-event-gate",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workState.ts",
+      "meaning": "Object events are parsed before being reduced to kind and optional artifact",
+      "found": true
+    },
+    {
+      "id": "m106.member.work-state-ipc-frame-validation",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workState.ts",
+      "meaning": "IPC decoding requires the frame tag and a recognized seat state",
+      "found": true
+    },
+    {
+      "id": "m106.member.work-state-ipc-event-fallback",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workState.ts",
+      "meaning": "A valid state with an absent or invalid IPC event returns its fallback event",
+      "found": true
+    },
+    {
+      "id": "m106.member.work-state-optional-ipc-emission",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workState.ts",
+      "meaning": "A missing or failing IPC channel does not interrupt execution",
+      "found": true
+    },
+    {
+      "id": "m106.member.work-state-working-emitter-isolation",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workState.ts",
+      "meaning": "A failed working event emission leaves the underlying completion callable",
+      "found": true
+    },
+    {
+      "id": "m106.member.work-state-original-error-preserved",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workState.ts",
+      "meaning": "A failed blocked emission leaves the original completion error intact",
+      "found": true
+    },
+    {
+      "id": "m106.member.work-state-fixed-error-metadata",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workState.ts",
+      "meaning": "Failure reports use the blocked state and fixed processing_failed kind",
+      "found": true
+    },
+    {
+      "id": "m106.member.heartbeat-one-letter-url-schemes",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workstreamHeartbeat.ts",
+      "meaning": "The user-information detector includes one-letter URL schemes",
+      "found": true
+    },
+    {
+      "id": "m106.member.heartbeat-cap-normalization",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workstreamHeartbeat.ts",
+      "meaning": "Positive fractional caps round down to a minimum of one and invalid caps use 120",
+      "found": true
+    },
+    {
+      "id": "m106.member.heartbeat-code-point-truncation",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workstreamHeartbeat.ts",
+      "meaning": "The heartbeat truncates by Unicode code points without splitting a surrogate pair",
+      "found": true
+    },
+    {
+      "id": "m106.member.heartbeat-clean-text",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workstreamHeartbeat.ts",
+      "meaning": "Control text is normalized and empty visible output is dropped while meaningful joiners are preserved",
+      "found": true
+    },
+    {
+      "id": "m106.member.heartbeat-screen-before-and-after-truncation",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workstreamHeartbeat.ts",
+      "meaning": "Heartbeat text is checked for secret-like material before truncation and again after truncation",
+      "found": true
+    },
+    {
+      "id": "m106.member.heartbeat-event-artifact-projection",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workstreamHeartbeat.ts",
+      "meaning": "Parsed event objects require an allowed kind and project object artifacts to kind and id",
+      "found": true
+    },
+    {
+      "id": "m106.member.heartbeat-artifact-reference",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workstreamHeartbeat.ts",
+      "meaning": "Heartbeat artifact references require a known kind and safe ID with fixed labels",
+      "found": true
+    },
+    {
+      "id": "m106.member.heartbeat-seat-id-and-clock",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/workstreamHeartbeat.ts",
+      "meaning": "A heartbeat requires a safe seat ID and positive safe-integer epoch and sequence",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-bounded-id",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "An oversized inbox ID maps to a deterministic bounded SHA-256 key",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-archive-valid-clock",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Encrypted archive naming rejects invalid clock readings before renaming",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-monotone-retention-clock",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "A backwards raw wall clock does not lower the observed high-water mark",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-retention-clock-invalid",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Inbox retention rejects nonfinite or negative clock readings",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-live-timestamp-before-projection",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "An invalid source timestamp is rejected before bounding and storing a message",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-loaded-timestamp-validation",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "A loaded inbox message with an invalid timestamp is corrupt",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-claim-precedes-dispatch",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Live routing dispatches an automatic reply only after a successful claim and only in active mode",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-snapshot-version",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "The snapshot loader accepts only versions two and three",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-snapshot-cursor-window",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Restored cursor bounds enforce base no later than next and ack no later than delivered no later than next",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-snapshot-dedupe-tuple-shape",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Snapshot dedupe entries must be two-element tuples with boolean handled flags",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-snapshot-duplicate-dedupe-key",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "A duplicate bounded dedupe key is rejected before insertion",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-snapshot-sequence-window",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Every stored message sequence is unique and falls inside the snapshot cursor window",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-snapshot-sequence-monotonicity",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Restored messages are strictly increasing in sequence order",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-snapshot-unique-message-id",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "The snapshot rejects repeated message IDs independently of sequence uniqueness",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-snapshot-message-id-consistency",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Each retained message ID agrees with the outer row ID",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-snapshot-dedupe-cross-reference",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Each retained message matches an existing dedupe record and sequence",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-legacy-duplicate-dedupe-key",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "The legacy loader rejects duplicate bounded dedupe keys",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-legacy-message-id-consistency",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Legacy messages match their containing entry ID before insertion",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-claim-id-before-durable-write",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "The bounded claim ID must match the message ID before the event is persisted",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-claim-once",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "An already handled claim returns false and does not append a second event",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-restore-bounded-dedupe-batch",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Restore caps the batch and deduplicates across existing IDs and the incoming batch",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-restore-cursor-advance",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Restore appends a sync cursor only when it advances",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-negative-cursor",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "A negative cursor is excluded from stale acknowledgement recovery and rejected",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-stale-ack-validated",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "A stale acknowledged cursor returns an empty page only after validating limit and peek/ack flags",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-peek-does-not-mutate",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Peek reads never persist delivery or acknowledgement advancement",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-ack-bounded-monotone",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Acknowledgement stays at or below delivered and advances monotonically",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-wait-timer-safe-bound",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Wait requires an integral millisecond timeout from zero through the signed 32-bit timer maximum",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-wait-monotonic-deadline",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Wait scheduling and expiry use elapsed monotonic time",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-wait-cancel-before-read",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "An aborted wait fails before reading messages",
+      "found": true
+    },
+    {
+      "id": "m106.member.inbox-wait-cleans-listeners",
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Every wait iteration clears the timer and removes abort and inbox listeners on exit",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -161621,6 +162748,2099 @@
       "shortest_counterexample": "1. commit the modeled Wave 168A model105 backend files knowledge repository gateway boundary  →  wave168a-backend-files-knowledge-repo-gateway-boundary[gateway-health-readiness-details-safe-projection, facts=('guard-broken:gateway-health-readiness-details-safe-projection', 'risk:boundary-broken'), outcome=mutation]\nviolation-state: wave168a-backend-files-knowledge-repo-gateway-boundary[gateway-health-readiness-details-safe-projection, facts=('guard-broken:gateway-health-readiness-details-safe-projection', 'risk:boundary-broken'), outcome=mutation]",
       "counterexample_actions": [
         "commit the modeled Wave 168A model105 backend files knowledge repository gateway boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/username-invisible-input-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Registration rejects an invisible character in the raw username",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  username-invisible-input: The raw invisible character reaches account storage\nviolation-state: username-invisible-input: The raw invisible character reaches account storage",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/username-invisible-canonical-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Registration rejects a username whose casefolded form contains invisible characters",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  username-invisible-canonical: Canonical invisible characters reach the account key\nviolation-state: username-invisible-canonical: Canonical invisible characters reach the account key",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/username-punctuation-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A raw username must contain a letter or digit",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  username-punctuation-only: A punctuation-only username passes storage validation\nviolation-state: username-punctuation-only: A punctuation-only username passes storage validation",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/username-visible-alnum-after-casefold-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: At least one canonical alphanumeric character must have visible ink",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  username-visible-alnum-after-casefold: A blank alphanumeric glyph satisfies the username check\nviolation-state: username-visible-alnum-after-casefold: A blank alphanumeric glyph satisfies the username check",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/username-key-expansion-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Both normalized keys must fit the 64-character storage limit",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  username-key-expansion: Casefold or comparison expansion creates an oversized storage key\nviolation-state: username-key-expansion: Casefold or comparison expansion creates an oversized storage key",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/password-registration-username-grammar-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Password registration bounds username length and rejects whitespace outside the name grammar",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  password-registration-username-grammar: A whitespace-only username passes request validation\nviolation-state: password-registration-username-grammar: A whitespace-only username passes request validation",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/password-registration-username-guard-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Password registration invokes the shared storable-username check",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  password-registration-username-guard: Password registration bypasses storage validation\nviolation-state: password-registration-username-guard: Password registration bypasses storage validation",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/password-registration-display-name-guard-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Password registration rejects a display name with no normalized visible text",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  password-registration-display-name-guard: A blank display name is accepted\nviolation-state: password-registration-display-name-guard: A blank display name is accepted",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/email-registration-username-guard-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Email registration validates a supplied username with the same storage rules",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  email-registration-username-guard: Email registration accepts a provided unvalidated name\nviolation-state: email-registration-username-guard: Email registration accepts a provided unvalidated name",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/email-registration-optional-username-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: An omitted email-registration username stays absent",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  email-registration-optional-username: An omitted name is passed to the mandatory username validator\nviolation-state: email-registration-optional-username: An omitted name is passed to the mandatory username validator",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/blank-glyph-not-visible-ink-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Explicitly blank Unicode glyphs do not satisfy the visible-ink predicate",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  blank-glyph-not-visible-ink: A blank glyph is counted as visible ink\nviolation-state: blank-glyph-not-visible-ink: A blank glyph is counted as visible ink",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/blank-glyph-not-storable-identity-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Explicitly blank glyphs are rejected even in otherwise visible usernames",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  blank-glyph-not-storable-identity: A mixed username retains a blank identity glyph\nviolation-state: blank-glyph-not-storable-identity: A mixed username retains a blank identity glyph",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/owner-invite-one-query-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The invite list loads permission, room and invites with one execute",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  owner-invite-one-query: The invite list performs a separate authorization query\nviolation-state: owner-invite-one-query: The invite list performs a separate authorization query",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/owner-invite-empty-room-row-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The owner permission row survives when the room has no invites",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  owner-invite-empty-room-row: An owner gets an access denial for an empty invite list\nviolation-state: owner-invite-empty-room-row: An owner gets an access denial for an empty invite list",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/owner-invite-room-scope-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Invite rows are joined to the requested room",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  owner-invite-room-scope: A different room supplies invite tokens\nviolation-state: owner-invite-room-scope: A different room supplies invite tokens",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/owner-invite-user-scope-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The invite list matches the current user's permission row",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  owner-invite-user-scope: Another user's permission authorizes the request\nviolation-state: owner-invite-user-scope: Another user's permission authorizes the request",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/owner-invite-newest-first-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Invites are ordered by descending creation time",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  owner-invite-newest-first: The oldest invites appear first\nviolation-state: owner-invite-newest-first: The oldest invites appear first",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/owner-invite-no-access-row-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: An absent permission row causes an access denial",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  owner-invite-no-access-row: A request with no room permission is returned as a successful empty list\nviolation-state: owner-invite-no-access-row: A request with no room permission is returned as a successful empty list",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/owner-invite-authorize-before-projection-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The shared owner-role policy runs before invite serialization",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  owner-invite-authorize-before-projection: A lower-role member can receive invite tokens\nviolation-state: owner-invite-authorize-before-projection: A lower-role member can receive invite tokens",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/owner-invite-projection-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Only non-null invite rows are serialized through RoomInviteView",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  owner-invite-projection: A null outer-join row is exposed as an invite\nviolation-state: owner-invite-projection: A null outer-join row is exposed as an invite",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/nonce-address-before-existence-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Address normalization runs before either target lookup",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  nonce-address-before-existence: A request with both a malformed address and an absent target returns 404 instead of 422\nviolation-state: nonce-address-before-existence: A request with both a malformed address and an absent target returns 404 instead of 422",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/nonce-invite-target-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Invite redemption looks up the exact invite token",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  nonce-invite-target: Invite redemption consults the room table\nviolation-state: nonce-invite-target: Invite redemption consults the room table",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/nonce-agent-registration-target-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Agent registration uses the invite token as its target",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  nonce-agent-registration-target: Agent registration resolves its token in the room table\nviolation-state: nonce-agent-registration-target: Agent registration resolves its token in the room table",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/nonce-bind-room-target-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Address binding looks up the exact room ID",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  nonce-bind-room-target: Address binding resolves the room ID in the invite table\nviolation-state: nonce-bind-room-target: Address binding resolves the room ID in the invite table",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/nonce-missing-invite-no-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A missing invite returns 404 with no nonce issuance or commit",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  nonce-missing-invite-no-write: Nonce issuance writes a challenge for a missing invite\nviolation-state: nonce-missing-invite-no-write: Nonce issuance writes a challenge for a missing invite",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/nonce-missing-room-no-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A missing room returns 404 with no nonce issuance or commit",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  nonce-missing-room-no-write: Nonce issuance writes a challenge for a missing room\nviolation-state: nonce-missing-room-no-write: Nonce issuance writes a challenge for a missing room",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/nonce-normalized-persistence-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The nonce issuer receives the validated action, resource and normalized address",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  nonce-normalized-persistence: The nonce issuer receives the original address instead of the normalized value\nviolation-state: nonce-normalized-persistence: The nonce issuer receives the original address instead of the normalized value",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/nonce-response-after-commit-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A nonce response reports the committed nonce, message and ISO expiry",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  nonce-response-after-commit: The challenge is returned without committing its row\nviolation-state: nonce-response-after-commit: The challenge is returned without committing its row",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/nonce-request-action-set-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The request schema restricts actions to invite redeem, agent register and address bind",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  nonce-request-action-set: An unknown action reaches target selection\nviolation-state: nonce-request-action-set: An unknown action reaches target selection",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/nonce-request-resource-validation-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Noncanonical resource identifiers are rejected at request parsing",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  nonce-request-resource-validation: An invalid resource reaches the database lookup\nviolation-state: nonce-request-resource-validation: An invalid resource reaches the database lookup",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/nonce-invalid-address-422-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Invalid Ethereum or XMTP address syntax returns 422",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  nonce-invalid-address-422: An invalid address reaches target lookup\nviolation-state: nonce-invalid-address-422: An invalid address reaches target lookup",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/nonce-address-lowercase-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A validated address is normalized to lowercase",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  nonce-address-lowercase: Mixed-case input is used as the nonce identity\nviolation-state: nonce-address-lowercase: Mixed-case input is used as the nonce identity",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/owner-queue-one-query-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The redemption queue loads authorization, invitation, redemption and redeemer data with one execute",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  owner-queue-one-query: The queue makes an additional authorization query\nviolation-state: owner-queue-one-query: The queue makes an additional authorization query",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/owner-queue-status-on-outer-join-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The optional status condition is applied to the outer join so an empty match preserves the owner row",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  owner-queue-status-on-outer-join: An empty filtered queue drops the owner row and denies access\nviolation-state: owner-queue-status-on-outer-join: An empty filtered queue drops the owner row and denies access",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/owner-queue-exact-invite-token-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Redemptions link through the invite's exact token",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  owner-queue-exact-invite-token: Unrelated redemption rows are associated with a room invite\nviolation-state: owner-queue-exact-invite-token: Unrelated redemption rows are associated with a room invite",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/owner-queue-room-and-user-scope-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The queue joins invites for the requested room and checks the current user permission",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  owner-queue-room-and-user-scope: A different room or user's permission contributes queue rows\nviolation-state: owner-queue-room-and-user-scope: A different room or user's permission contributes queue rows",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/owner-queue-optional-redeemer-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A missing redeemer user keeps the redemption row",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  owner-queue-optional-redeemer: A missing user silently removes the redemption from the queue\nviolation-state: owner-queue-optional-redeemer: A missing user silently removes the redemption from the queue",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/owner-queue-stable-order-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The queue orders by descending creation time with ID as a tie-breaker",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  owner-queue-stable-order: Equal creation times produce an unstable queue order\nviolation-state: owner-queue-stable-order: Equal creation times produce an unstable queue order",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/owner-queue-no-access-row-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A missing permission row denies access before any queue projection",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  owner-queue-no-access-row: A no-access request silently succeeds with an empty queue\nviolation-state: owner-queue-no-access-row: A no-access request silently succeeds with an empty queue",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/owner-queue-authorize-before-projection-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The shared owner-role policy runs before queue serialization",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  owner-queue-authorize-before-projection: A non-owner receives redemption details\nviolation-state: owner-queue-authorize-before-projection: A non-owner receives redemption details",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/owner-queue-null-row-and-safe-fields-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Null redemption rows are omitted and actual rows get redeemer display name and username",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  owner-queue-null-row-and-safe-fields: An empty outer-join row enters the redemption list\nviolation-state: owner-queue-null-row-and-safe-fields: An empty outer-join row enters the redemption list",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/joined-owner-read-active-room-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The shared role helper denies access when the room is inactive",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  joined-owner-read-active-room: The joined owner projection exposes data for an inactive room\nviolation-state: joined-owner-read-active-room: The joined owner projection exposes data for an inactive room",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-backend166b-auth-nonce-invite-queue-boundary/joined-owner-read-role-floor-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The shared helper enforces the minimum role against the stored permission",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 43,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  joined-owner-read-role-floor: A lower stored role passes an owner check\nviolation-state: joined-owner-read-role-floor: A lower stored role passes an owner check",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/diagnostics-short-secrets-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Diagnostics replace nonempty sensitive environment values even below four characters",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  diagnostics-short-secrets: Short sensitive environment values remain in diagnostic output\nviolation-state: diagnostics-short-secrets: Short sensitive environment values remain in diagnostic output",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/diagnostics-redaction-order-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Longer environment secrets are replaced before shorter overlapping values",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  diagnostics-redaction-order: The unredacted suffix of a longer secret remains\nviolation-state: diagnostics-redaction-order: The unredacted suffix of a longer secret remains",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/diagnostics-url-metadata-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: URL queries and user information are redacted",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  diagnostics-url-metadata: URL user information or a query value reaches diagnostics\nviolation-state: diagnostics-url-metadata: URL user information or a query value reaches diagnostics",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/diagnostics-github-provider-token-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: GitHub provider token forms are redacted",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  diagnostics-github-provider-token: GitHub provider token text remains in diagnostics\nviolation-state: diagnostics-github-provider-token: GitHub provider token text remains in diagnostics",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/diagnostics-gitlab-provider-token-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: GitLab provider tokens are redacted",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  diagnostics-gitlab-provider-token: GitLab provider token text remains in diagnostics\nviolation-state: diagnostics-gitlab-provider-token: GitLab provider token text remains in diagnostics",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/diagnostics-npm-provider-token-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: npm provider tokens are redacted",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  diagnostics-npm-provider-token: npm provider token text remains in diagnostics\nviolation-state: diagnostics-npm-provider-token: npm provider token text remains in diagnostics",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/diagnostics-control-text-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Unicode controls and separators become spaces while tab, newline and carriage return remain",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  diagnostics-control-text: An unsafe control character is retained in diagnostic output\nviolation-state: diagnostics-control-text: An unsafe control character is retained in diagnostic output",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/hub-timeout-default-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Invalid and nonpositive timeouts use the fifteen-second default",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  hub-timeout-default: A malformed timeout reaches AbortSignal.timeout\nviolation-state: hub-timeout-default: A malformed timeout reaches AbortSignal.timeout",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/hub-timeout-floor-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A positive fractional timeout normalizes to at least one millisecond",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  hub-timeout-floor: A positive timeout becomes zero milliseconds\nviolation-state: hub-timeout-floor: A positive timeout becomes zero milliseconds",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/hub-timeout-ceiling-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Oversized timeouts remain bounded by the default",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  hub-timeout-ceiling: The request lives longer than the timeout ceiling\nviolation-state: hub-timeout-ceiling: The request lives longer than the timeout ceiling",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/hub-response-cap-default-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: An invalid or nonpositive cap uses the one-MiB response limit",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  hub-response-cap-default: An invalid cap disables the response budget\nviolation-state: hub-response-cap-default: An invalid cap disables the response budget",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/hub-response-cap-floor-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Positive fractions below one permit a one-byte response",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  hub-response-cap-floor: Positive fractions reject even a one-byte response\nviolation-state: hub-response-cap-floor: Positive fractions reject even a one-byte response",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/hub-response-cap-ceiling-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A requested cap is bounded by the response maximum",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  hub-response-cap-ceiling: An oversized caller budget permits excess response bytes\nviolation-state: hub-response-cap-ceiling: An oversized caller budget permits excess response bytes",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/hub-abort-signal-composition-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The request respects caller, lifetime and normalized timeout signals",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  hub-abort-signal-composition: A caller or lifetime cancellation is ignored\nviolation-state: hub-abort-signal-composition: A caller or lifetime cancellation is ignored",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/hub-no-redirect-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Hub fetch refuses redirects even with caller-provided RequestInit",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  hub-no-redirect: RequestInit enables a redirect\nviolation-state: hub-no-redirect: RequestInit enables a redirect",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/hub-declared-cap-cancels-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A declared over-budget response is cancelled before its stream is read",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  hub-declared-cap-cancels: An oversized declared response enters the reader loop\nviolation-state: hub-declared-cap-cancels: An oversized declared response enters the reader loop",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/hub-streaming-cap-cancels-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Actual response bytes are counted and overflow cancels before appending the chunk",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  hub-streaming-cap-cancels: An over-budget chunk is buffered\nviolation-state: hub-streaming-cap-cancels: An over-budget chunk is buffered",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/hub-reader-cleanup-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Read failures cancel the stream and the reader lock is released on exit",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  hub-reader-cleanup: A failed read leaves the body locked\nviolation-state: hub-reader-cleanup: A failed read leaves the body locked",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/hub-fatal-utf8-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The complete bounded byte buffer is decoded with fatal UTF-8",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  hub-fatal-utf8: Malformed bytes become replacement text and reach the JSON parser\nviolation-state: hub-fatal-utf8: Malformed bytes become replacement text and reach the JSON parser",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/hub-json-no-parser-message-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Malformed JSON raises the stable HubResponseBadJsonError without the body excerpt",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  hub-json-no-parser-message: The raw JSON exception exposes response text\nviolation-state: hub-json-no-parser-message: The raw JSON exception exposes response text",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/hub-rethrow-other-errors-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Non-SyntaxError failures retain their original identity",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  hub-rethrow-other-errors: A stream or size failure is reported as malformed JSON\nviolation-state: hub-rethrow-other-errors: A stream or size failure is reported as malformed JSON",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/identity-constructor-size-ceiling-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The cache constructor rejects an entry limit above 4096",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  identity-constructor-size-ceiling: A caller can configure an oversized cache\nviolation-state: identity-constructor-size-ceiling: A caller can configure an oversized cache",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/identity-constructor-positive-integer-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The cache rejects fractional, non-finite and nonpositive limits",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  identity-constructor-positive-integer: A malformed limit reaches eviction logic\nviolation-state: identity-constructor-positive-integer: A malformed limit reaches eviction logic",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/identity-key-control-before-lookup-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A key with Unicode control or separator text is rejected before any cache or network lookup",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  identity-key-control-before-lookup: A control-bearing key reaches cache and lookup\nviolation-state: identity-key-control-before-lookup: A control-bearing key reaches cache and lookup",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/identity-key-runtime-type-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Non-string and empty keys return empty before cache access",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  identity-key-runtime-type: A non-string key enters the cache\nviolation-state: identity-key-runtime-type: A non-string key enters the cache",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/identity-hit-refreshes-lru-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A cache hit makes that key most recently used without calling lookup",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  identity-hit-refreshes-lru: A hit bypasses recency tracking and can evict a hot entry\nviolation-state: identity-hit-refreshes-lru: A hit bypasses recency tracking and can evict a hot entry",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/identity-value-before-insertion-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A control-bearing, empty or non-string lookup result is not cached",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  identity-value-before-insertion: A malformed lookup result poisons a later lookup\nviolation-state: identity-value-before-insertion: A malformed lookup result poisons a later lookup",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/identity-oversize-value-not-cached-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: An oversized valid key or value bypasses cache insertion while returning the resolved result",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  identity-oversize-value-not-cached: An oversized identity consumes cache capacity\nviolation-state: identity-oversize-value-not-cached: An oversized identity consumes cache capacity",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/identity-replacement-byte-accounting-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: An overlapping replacement subtracts the previous entry's bytes before counting the new value",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  identity-replacement-byte-accounting: Concurrent resolutions double-count bytes for one key\nviolation-state: identity-replacement-byte-accounting: Concurrent resolutions double-count bytes for one key",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/identity-entry-budget-evicts-oldest-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The oldest entries are evicted until the configured entry limit is restored",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  identity-entry-budget-evicts-oldest: The cache exceeds the configured entry limit\nviolation-state: identity-entry-budget-evicts-oldest: The cache exceeds the configured entry limit",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/identity-total-size-budget-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The oldest entries are evicted until the byte size is at most 256 KiB",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  identity-total-size-budget: The identity cache exceeds its total byte budget\nviolation-state: identity-total-size-budget: The identity cache exceeds its total byte budget",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/owner-note-excludes-private-body-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The note projects only self name, turn count, action and block reason",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  owner-note-excludes-private-body: Inbound or model text is serialized in an owner note\nviolation-state: owner-note-excludes-private-body: Inbound or model text is serialized in an owner note",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/owner-note-block-reason-gating-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Only a blocked action can include a block reason",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  owner-note-block-reason-gating: A nonblocked owner note includes stale reason text\nviolation-state: owner-note-block-reason-gating: A nonblocked owner note includes stale reason text",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/owner-note-action-allowlist-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Unsupported action strings become silent",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  owner-note-action-allowlist: Unrecognized action appears in the note\nviolation-state: owner-note-action-allowlist: Unrecognized action appears in the note",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/owner-note-name-bound-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The name is sanitized with a 128-code-point limit and a member fallback",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  owner-note-name-bound: An invisible or oversized name enters the owner note\nviolation-state: owner-note-name-bound: An invisible or oversized name enters the owner note",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/owner-note-reason-bound-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A provided reason is sanitized with a 160-code-point limit",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  owner-note-reason-bound: A control-bearing or oversized reason enters the note\nviolation-state: owner-note-reason-bound: A control-bearing or oversized reason enters the note",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/owner-note-invalid-turn-count-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Non-numeric or non-finite turn counts become zero",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  owner-note-invalid-turn-count: A malformed turn count reaches serialization\nviolation-state: owner-note-invalid-turn-count: A malformed turn count reaches serialization",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/owner-note-safe-turn-count-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A finite turn count is floored and clamped to a nonnegative safe integer",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  owner-note-safe-turn-count: A fractional, negative or unsafe turn count is emitted\nviolation-state: owner-note-safe-turn-count: A fractional, negative or unsafe turn count is emitted",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/scoreboard-invalid-peer-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Only nonempty string peers without whitespace or controls enter aggregation",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  scoreboard-invalid-peer: A malformed peer reaches aggregation\nviolation-state: scoreboard-invalid-peer: A malformed peer reaches aggregation",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/scoreboard-peer-byte-cap-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A peer above 256 UTF-8 bytes is skipped",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  scoreboard-peer-byte-cap: An oversized peer becomes a scoreboard key\nviolation-state: scoreboard-peer-byte-cap: An oversized peer becomes a scoreboard key",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/scoreboard-verdict-entries-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Only sent verdicts are counted",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  scoreboard-verdict-entries-only: Unrelated ledger events enter the scoreboard\nviolation-state: scoreboard-verdict-entries-only: Unrelated ledger events enter the scoreboard",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/scoreboard-case-insensitive-peer-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Valid peers aggregate under their lowercase key",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  scoreboard-case-insensitive-peer: Case variants produce separate rows\nviolation-state: scoreboard-case-insensitive-peer: Case variants produce separate rows",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/scoreboard-outcome-counting-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Accepted and rejected verdicts increment their corresponding counts",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  scoreboard-outcome-counting: A rejected verdict increments the acceptance count\nviolation-state: scoreboard-outcome-counting: A rejected verdict increments the acceptance count",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/scoreboard-acceptance-order-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: High acceptance counts sort first",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  scoreboard-acceptance-order: Low acceptance counts sort first\nviolation-state: scoreboard-acceptance-order: Low acceptance counts sort first",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/scoreboard-rejection-tie-break-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Equal acceptance counts sort by increasing rejection count",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  scoreboard-rejection-tie-break: More rejected peers precede less rejected peers on a tie\nviolation-state: scoreboard-rejection-tie-break: More rejected peers precede less rejected peers on a tie",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/scoreboard-peer-tie-break-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The final peer comparison uses deterministic string order",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  scoreboard-peer-tie-break: Peer ties depend on the host locale\nviolation-state: scoreboard-peer-tie-break: Peer ties depend on the host locale",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/scoreboard-result-bound-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: At most 512 peers are returned after sorting",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  scoreboard-result-bound: The response includes all accumulated peers\nviolation-state: scoreboard-result-bound: The response includes all accumulated peers",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/display-name-runtime-type-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Non-string display names return null",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  display-name-runtime-type: Invalid runtime types enter Unicode normalization\nviolation-state: display-name-runtime-type: Invalid runtime types enter Unicode normalization",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/display-name-cap-normalization-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A positive cap is floored to at least one and invalid caps use 64",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  display-name-cap-normalization: A fractional or invalid cap produces an empty name\nviolation-state: display-name-cap-normalization: A fractional or invalid cap produces an empty name",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/display-name-control-cleanup-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: NFKC normalization and control replacement yield a single cleaned name",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  display-name-control-cleanup: Extended invisible characters remain in the returned name\nviolation-state: display-name-control-cleanup: Extended invisible characters remain in the returned name",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/display-name-empty-rejected-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Names with no sanitized text return null",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  display-name-empty-rejected: A blank string becomes the effective display name\nviolation-state: display-name-empty-rejected: A blank string becomes the effective display name",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/display-name-sanitized-fallback-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Custom and default display fallbacks pass through the same sanitizer and cap",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  display-name-sanitized-fallback: The raw custom fallback escapes cleaning\nviolation-state: display-name-sanitized-fallback: The raw custom fallback escapes cleaning",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/http-error-hub-status-range-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Hub status accepts safe integers from 0 through 599 and otherwise returns 0",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  http-error-hub-status-range: An out-of-range or fractional Hub status is exposed\nviolation-state: http-error-hub-status-range: An out-of-range or fractional Hub status is exposed",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/http-error-helper-status-range-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Helper status accepts safe integers from 400 through 599 and otherwise returns 500",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  http-error-helper-status-range: A success or malformed status escapes the Helper error boundary\nviolation-state: http-error-helper-status-range: A success or malformed status escapes the Helper error boundary",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/http-error-invalid-message-fallback-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Missing, non-string or blank messages use the caller's fixed fallback",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  http-error-invalid-message-fallback: An unusable message reaches public error output\nviolation-state: http-error-invalid-message-fallback: An unusable message reaches public error output",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/http-error-redaction-and-controls-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Error messages redact sensitive text and normalize control and whitespace runs",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  http-error-redaction-and-controls: Error output retains sensitive or control-bearing text\nviolation-state: http-error-redaction-and-controls: Error output retains sensitive or control-bearing text",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/http-error-code-point-limit-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Sanitized messages are capped at 240 code points and empty cleaned messages fall back",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  http-error-code-point-limit: An oversized or empty cleaned message reaches the caller\nviolation-state: http-error-code-point-limit: An oversized or empty cleaned message reaches the caller",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/helper-http-error-constructor-guards-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: HelperHttpError applies both shared guards with the helper_error fallback",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  helper-http-error-constructor-guards: The constructor exposes its raw message or status\nviolation-state: helper-http-error-constructor-guards: The constructor exposes its raw message or status",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/hub-error-constructor-guards-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: HubError applies the message boundary and the zero-permitting status policy",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  hub-error-constructor-guards: The constructor exposes its raw message or status\nviolation-state: hub-error-constructor-guards: The constructor exposes its raw message or status",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/hub-error-revocation-boolean-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: HubError records revocation only for boolean true",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  hub-error-revocation-boolean: A truthy non-boolean value marks the Hub error revoked\nviolation-state: hub-error-revocation-boolean: A truthy non-boolean value marks the Hub error revoked",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/trust-utf8-code-point-prefix-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: UTF-8 prefix truncation advances by complete code points while counting bytes",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  trust-utf8-code-point-prefix: A prefix splits a multibyte character or crosses the byte limit\nviolation-state: trust-utf8-code-point-prefix: A prefix splits a multibyte character or crosses the byte limit",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/trust-invalid-cap-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Nonfinite and negative byte caps throw and fractional caps are floored",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  trust-invalid-cap: An invalid byte cap reaches the prefix scan\nviolation-state: trust-invalid-cap: An invalid byte cap reaches the prefix scan",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/trust-tiny-cap-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A truncated prefix under the marker size omits the marker",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  trust-tiny-cap: The marker itself exceeds a tiny byte cap\nviolation-state: trust-tiny-cap: The marker itself exceeds a tiny byte cap",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/trust-marker-budget-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The truncation marker consumes space inside the byte budget",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  trust-marker-budget: A marker is appended after using the full byte budget\nviolation-state: trust-marker-budget: A marker is appended after using the full byte budget",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/trust-owner-exact-pretruncate-identity-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Only the exact verified human sender within the byte bound gets the owner frame",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  trust-owner-exact-pretruncate-identity: A nonhuman, oversized or nonmatching sender is promoted\nviolation-state: trust-owner-exact-pretruncate-identity: A nonhuman, oversized or nonmatching sender is promoted",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/trust-source-field-bounds-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The serialized sender, seat, room and timestamp fields are byte-bounded",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  trust-source-field-bounds: Oversized source metadata reaches the frame\nviolation-state: trust-source-field-bounds: Oversized source metadata reaches the frame",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/trust-message-body-bound-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The JSON payload bounds message text to 16 KiB before escaping",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  trust-message-body-bound: Unbounded message text enters the trust frame\nviolation-state: trust-message-body-bound: Unbounded message text enters the trust frame",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/trust-unicode-and-delimiter-escape-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Control characters and NFKC delimiter lookalikes are escaped as UTF-16 units",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  trust-unicode-and-delimiter-escape: An unsafe delimiter lookalike or raw control reaches the JSON line\nviolation-state: trust-unicode-and-delimiter-escape: An unsafe delimiter lookalike or raw control reaches the JSON line",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/trust-del-escaped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: ASCII DEL is escaped before wrapping the payload",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  trust-del-escaped: A raw DEL remains in the frame\nviolation-state: trust-del-escaped: A raw DEL remains in the frame",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/trust-frame-balanced-marker-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Both frame boundaries use the same trust label around the payload",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  trust-frame-balanced-marker: The closing marker does not match the opening trust label\nviolation-state: trust-frame-balanced-marker: The closing marker does not match the opening trust label",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/work-state-runtime-enum-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: IPC encoding rejects values outside the four seat states",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  work-state-runtime-enum: An arbitrary runtime state is sent by IPC\nviolation-state: work-state-runtime-enum: An arbitrary runtime state is sent by IPC",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/work-state-fallback-mapping-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: An absent workstream event resolves to the event corresponding to the current state",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  work-state-fallback-mapping: An absent event produces the wrong state transition label\nviolation-state: work-state-fallback-mapping: An absent event produces the wrong state transition label",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/work-state-string-event-gate-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Invalid string events fall back to the state's fixed event kind",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  work-state-string-event-gate: An unrecognized string event is sent through IPC\nviolation-state: work-state-string-event-gate: An unrecognized string event is sent through IPC",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/work-state-object-event-gate-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Object events are parsed before being reduced to kind and optional artifact",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  work-state-object-event-gate: An arbitrary object or unknown event kind reaches IPC\nviolation-state: work-state-object-event-gate: An arbitrary object or unknown event kind reaches IPC",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/work-state-ipc-frame-validation-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: IPC decoding requires the frame tag and a recognized seat state",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  work-state-ipc-frame-validation: An unrelated IPC message becomes seat work state\nviolation-state: work-state-ipc-frame-validation: An unrelated IPC message becomes seat work state",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/work-state-ipc-event-fallback-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A valid state with an absent or invalid IPC event returns its fallback event",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  work-state-ipc-event-fallback: An invalid IPC event propagates to the workstream\nviolation-state: work-state-ipc-event-fallback: An invalid IPC event propagates to the workstream",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/work-state-optional-ipc-emission-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A missing or failing IPC channel does not interrupt execution",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  work-state-optional-ipc-emission: A disconnected status channel aborts the member operation\nviolation-state: work-state-optional-ipc-emission: A disconnected status channel aborts the member operation",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/work-state-working-emitter-isolation-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A failed working event emission leaves the underlying completion callable",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  work-state-working-emitter-isolation: A status emission error prevents completion from running\nviolation-state: work-state-working-emitter-isolation: A status emission error prevents completion from running",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/work-state-original-error-preserved-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A failed blocked emission leaves the original completion error intact",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  work-state-original-error-preserved: The telemetry error replaces the original completion failure\nviolation-state: work-state-original-error-preserved: The telemetry error replaces the original completion failure",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/work-state-fixed-error-metadata-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Failure reports use the blocked state and fixed processing_failed kind",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  work-state-fixed-error-metadata: Completion error text is included in the state emission\nviolation-state: work-state-fixed-error-metadata: Completion error text is included in the state emission",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/heartbeat-one-letter-url-schemes-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The user-information detector includes one-letter URL schemes",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  heartbeat-one-letter-url-schemes: A one-letter scheme hides user information from heartbeat filtering\nviolation-state: heartbeat-one-letter-url-schemes: A one-letter scheme hides user information from heartbeat filtering",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/heartbeat-cap-normalization-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Positive fractional caps round down to a minimum of one and invalid caps use 120",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  heartbeat-cap-normalization: A malformed cap results in an empty or overlong heartbeat field\nviolation-state: heartbeat-cap-normalization: A malformed cap results in an empty or overlong heartbeat field",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/heartbeat-code-point-truncation-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The heartbeat truncates by Unicode code points without splitting a surrogate pair",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  heartbeat-code-point-truncation: A truncated supplementary character is cut in half\nviolation-state: heartbeat-code-point-truncation: A truncated supplementary character is cut in half",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/heartbeat-clean-text-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Control text is normalized and empty visible output is dropped while meaningful joiners are preserved",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  heartbeat-clean-text: A control-only field without meaningful joiners survives normalization\nviolation-state: heartbeat-clean-text: A control-only field without meaningful joiners survives normalization",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/heartbeat-screen-before-and-after-truncation-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Heartbeat text is checked for secret-like material before truncation and again after truncation",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  heartbeat-screen-before-and-after-truncation: Truncation hides a secret match or produces an unchecked prefix\nviolation-state: heartbeat-screen-before-and-after-truncation: Truncation hides a secret match or produces an unchecked prefix",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/heartbeat-event-artifact-projection-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Parsed event objects require an allowed kind and project object artifacts to kind and id",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  heartbeat-event-artifact-projection: Arbitrary artifact object properties reach work-state IPC\nviolation-state: heartbeat-event-artifact-projection: Arbitrary artifact object properties reach work-state IPC",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/heartbeat-artifact-reference-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Heartbeat artifact references require a known kind and safe ID with fixed labels",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  heartbeat-artifact-reference: Caller-supplied artifact metadata becomes a public label\nviolation-state: heartbeat-artifact-reference: Caller-supplied artifact metadata becomes a public label",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/heartbeat-seat-id-and-clock-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A heartbeat requires a safe seat ID and positive safe-integer epoch and sequence",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  heartbeat-seat-id-and-clock: Invalid identity or sequencing enters the heartbeat payload\nviolation-state: heartbeat-seat-id-and-clock: Invalid identity or sequencing enters the heartbeat payload",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/inbox-bounded-id-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: An oversized inbox ID maps to a deterministic bounded SHA-256 key",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbox-bounded-id: An unbounded ID enters the dedupe map\nviolation-state: inbox-bounded-id: An unbounded ID enters the dedupe map",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/inbox-archive-valid-clock-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Encrypted archive naming rejects invalid clock readings before renaming",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbox-archive-valid-clock: A nonsensical clock value is used to rename state files\nviolation-state: inbox-archive-valid-clock: A nonsensical clock value is used to rename state files",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/inbox-monotone-retention-clock-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A backwards raw wall clock does not lower the observed high-water mark",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbox-monotone-retention-clock: Retention time moves backwards\nviolation-state: inbox-monotone-retention-clock: Retention time moves backwards",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/inbox-retention-clock-invalid-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Inbox retention rejects nonfinite or negative clock readings",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbox-retention-clock-invalid: Invalid clock readings enter retention decisions\nviolation-state: inbox-retention-clock-invalid: Invalid clock readings enter retention decisions",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/inbox-live-timestamp-before-projection-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: An invalid source timestamp is rejected before bounding and storing a message",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbox-live-timestamp-before-projection: Malformed timestamp metadata enters the durable inbox\nviolation-state: inbox-live-timestamp-before-projection: Malformed timestamp metadata enters the durable inbox",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/inbox-loaded-timestamp-validation-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A loaded inbox message with an invalid timestamp is corrupt",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbox-loaded-timestamp-validation: A persisted malformed timestamp survives restore\nviolation-state: inbox-loaded-timestamp-validation: A persisted malformed timestamp survives restore",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/inbox-claim-precedes-dispatch-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Live routing dispatches an automatic reply only after a successful claim and only in active mode",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbox-claim-precedes-dispatch: An unclaimed message or a watch seat triggers an automatic reply\nviolation-state: inbox-claim-precedes-dispatch: An unclaimed message or a watch seat triggers an automatic reply",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/inbox-snapshot-version-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The snapshot loader accepts only versions two and three",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbox-snapshot-version: An unsupported snapshot version reaches state restoration\nviolation-state: inbox-snapshot-version: An unsupported snapshot version reaches state restoration",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/inbox-snapshot-cursor-window-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Restored cursor bounds enforce base no later than next and ack no later than delivered no later than next",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbox-snapshot-cursor-window: An inconsistent cursor window is loaded\nviolation-state: inbox-snapshot-cursor-window: An inconsistent cursor window is loaded",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/inbox-snapshot-dedupe-tuple-shape-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Snapshot dedupe entries must be two-element tuples with boolean handled flags",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbox-snapshot-dedupe-tuple-shape: Malformed entries reach the dedupe map\nviolation-state: inbox-snapshot-dedupe-tuple-shape: Malformed entries reach the dedupe map",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/inbox-snapshot-duplicate-dedupe-key-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A duplicate bounded dedupe key is rejected before insertion",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbox-snapshot-duplicate-dedupe-key: A duplicate dedupe key silently replaces the first record\nviolation-state: inbox-snapshot-duplicate-dedupe-key: A duplicate dedupe key silently replaces the first record",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/inbox-snapshot-sequence-window-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Every stored message sequence is unique and falls inside the snapshot cursor window",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbox-snapshot-sequence-window: A duplicate or out-of-window sequence is loaded\nviolation-state: inbox-snapshot-sequence-window: A duplicate or out-of-window sequence is loaded",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/inbox-snapshot-sequence-monotonicity-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Restored messages are strictly increasing in sequence order",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbox-snapshot-sequence-monotonicity: An out-of-order message is accepted\nviolation-state: inbox-snapshot-sequence-monotonicity: An out-of-order message is accepted",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/inbox-snapshot-unique-message-id-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The snapshot rejects repeated message IDs independently of sequence uniqueness",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbox-snapshot-unique-message-id: Two retained messages share the same ID\nviolation-state: inbox-snapshot-unique-message-id: Two retained messages share the same ID",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/inbox-snapshot-message-id-consistency-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Each retained message ID agrees with the outer row ID",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbox-snapshot-message-id-consistency: A message is retained under another message's dedupe identity\nviolation-state: inbox-snapshot-message-id-consistency: A message is retained under another message's dedupe identity",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/inbox-snapshot-dedupe-cross-reference-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Each retained message matches an existing dedupe record and sequence",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbox-snapshot-dedupe-cross-reference: A message with a missing or mismatched dedupe pointer survives load\nviolation-state: inbox-snapshot-dedupe-cross-reference: A message with a missing or mismatched dedupe pointer survives load",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/inbox-legacy-duplicate-dedupe-key-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The legacy loader rejects duplicate bounded dedupe keys",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbox-legacy-duplicate-dedupe-key: Legacy dedupe silently drops the earlier entry\nviolation-state: inbox-legacy-duplicate-dedupe-key: Legacy dedupe silently drops the earlier entry",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/inbox-legacy-message-id-consistency-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Legacy messages match their containing entry ID before insertion",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbox-legacy-message-id-consistency: Legacy migration inserts a message under a different ID\nviolation-state: inbox-legacy-message-id-consistency: Legacy migration inserts a message under a different ID",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/inbox-claim-id-before-durable-write-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: The bounded claim ID must match the message ID before the event is persisted",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbox-claim-id-before-durable-write: A mismatched message reaches durable claim events\nviolation-state: inbox-claim-id-before-durable-write: A mismatched message reaches durable claim events",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/inbox-claim-once-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: An already handled claim returns false and does not append a second event",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbox-claim-once: A handled message is claimed a second time\nviolation-state: inbox-claim-once: A handled message is claimed a second time",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/inbox-restore-bounded-dedupe-batch-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Restore caps the batch and deduplicates across existing IDs and the incoming batch",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbox-restore-bounded-dedupe-batch: A duplicate or oversized restore batch is appended\nviolation-state: inbox-restore-bounded-dedupe-batch: A duplicate or oversized restore batch is appended",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/inbox-restore-cursor-advance-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Restore appends a sync cursor only when it advances",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbox-restore-cursor-advance: An older sync cursor overwrites the current position\nviolation-state: inbox-restore-cursor-advance: An older sync cursor overwrites the current position",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/inbox-negative-cursor-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A negative cursor is excluded from stale acknowledgement recovery and rejected",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbox-negative-cursor: A negative cursor returns an idempotent success page\nviolation-state: inbox-negative-cursor: A negative cursor returns an idempotent success page",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/inbox-stale-ack-validated-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: A stale acknowledged cursor returns an empty page only after validating limit and peek/ack flags",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbox-stale-ack-validated: Invalid read options bypass validation through a stale cursor\nviolation-state: inbox-stale-ack-validated: Invalid read options bypass validation through a stale cursor",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/inbox-peek-does-not-mutate-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Peek reads never persist delivery or acknowledgement advancement",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbox-peek-does-not-mutate: A peek changes durable cursor state\nviolation-state: inbox-peek-does-not-mutate: A peek changes durable cursor state",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/inbox-ack-bounded-monotone-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Acknowledgement stays at or below delivered and advances monotonically",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbox-ack-bounded-monotone: An acknowledgement advances beyond delivered or moves backwards\nviolation-state: inbox-ack-bounded-monotone: An acknowledgement advances beyond delivered or moves backwards",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/inbox-wait-timer-safe-bound-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Wait requires an integral millisecond timeout from zero through the signed 32-bit timer maximum",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbox-wait-timer-safe-bound: An invalid timeout schedules a wait\nviolation-state: inbox-wait-timer-safe-bound: An invalid timeout schedules a wait",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/inbox-wait-monotonic-deadline-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Wait scheduling and expiry use elapsed monotonic time",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbox-wait-monotonic-deadline: A wall-clock adjustment extends or shortens a wait\nviolation-state: inbox-wait-monotonic-deadline: A wall-clock adjustment extends or shortens a wait",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/inbox-wait-cancel-before-read-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: An aborted wait fails before reading messages",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbox-wait-cancel-before-read: A cancelled wait reads the inbox\nviolation-state: inbox-wait-cancel-before-read: A cancelled wait reads the inbox",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave169a-member167d-workstate-trust-inbox-boundary/inbox-wait-cleans-listeners-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: Every wait iteration clears the timer and removes abort and inbox listeners on exit",
+      "status": "counterexample",
+      "states_explored": 236,
+      "transitions_explored": 118,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled production boundary transition  →  inbox-wait-cleans-listeners: A completed wait leaves listeners or a timer armed\nviolation-state: inbox-wait-cleans-listeners: A completed wait leaves listeners or a timer armed",
+      "counterexample_actions": [
+        "commit the modeled production boundary transition"
       ],
       "expected": "counterexample"
     }
