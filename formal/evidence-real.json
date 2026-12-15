@@ -51934,6 +51934,1266 @@
       "path": "workers/xmtp-member/src/roomInbox.ts",
       "meaning": "Every wait iteration clears the timer and removes abort and inbox listeners on exit",
       "found": true
+    },
+    {
+      "id": "m107.backend.feed-canonical-limit",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/activity/routes.py",
+      "meaning": "Activity feed requires a canonical limit before querying",
+      "found": true
+    },
+    {
+      "id": "m107.backend.feed-single-time-parameter",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/activity/routes.py",
+      "meaning": "Activity feed rejects repeated since or until keys",
+      "found": true
+    },
+    {
+      "id": "m107.backend.feed-utc-normalization",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/activity/routes.py",
+      "meaning": "Activity feed normalizes both bounds before comparing them",
+      "found": true
+    },
+    {
+      "id": "m107.backend.feed-invalid-time-translation",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/activity/routes.py",
+      "meaning": "Invalid and overflowing UTC conversions yield a client error",
+      "found": true
+    },
+    {
+      "id": "m107.backend.feed-reversed-time",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/activity/routes.py",
+      "meaning": "Activity feed rejects a reversed normalized time window",
+      "found": true
+    },
+    {
+      "id": "m107.backend.feed-filter-validation",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/activity/routes.py",
+      "meaning": "Activity metadata filters are validated before the merged read",
+      "found": true
+    },
+    {
+      "id": "m107.backend.activity-filter-categories",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "Activity identifiers reject controls, surrogates, and separators",
+      "found": true
+    },
+    {
+      "id": "m107.backend.activity-filter-blank-glyphs",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "Activity identifiers reject visually blank glyphs",
+      "found": true
+    },
+    {
+      "id": "m107.backend.mirror-reconcile-seat",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/activity/workstream.py",
+      "meaning": "Mirror reconciliation validates Redis records against the mirrored seat",
+      "found": true
+    },
+    {
+      "id": "m107.backend.mirror-reconcile-live",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/activity/workstream.py",
+      "meaning": "A reconciled remote mirror must still be live",
+      "found": true
+    },
+    {
+      "id": "m107.backend.batch-seat-association",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/activity/workstream.py",
+      "meaning": "The batch read validates each Redis value against its own requested seat",
+      "found": true
+    },
+    {
+      "id": "m107.backend.batch-admits-validated-rows",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/activity/workstream.py",
+      "meaning": "Only validated Redis rows enter the authoritative batch map",
+      "found": true
+    },
+    {
+      "id": "m107.backend.heartbeat-duplicate-read-seat",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/activity/workstream.py",
+      "meaning": "A duplicate Redis outcome uses the writing seat to validate the replacement",
+      "found": true
+    },
+    {
+      "id": "m107.backend.heartbeat-stale-read-seat",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/activity/workstream.py",
+      "meaning": "A stale write validates the remote seat before restoring a live fallback",
+      "found": true
+    },
+    {
+      "id": "m107.backend.heartbeat-stale-clears-fallback",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/activity/workstream.py",
+      "meaning": "Stale writes discard the fallback if there is no valid live remote record",
+      "found": true
+    },
+    {
+      "id": "m107.backend.stored-timestamp-integer",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/activity/workstream_codec.py",
+      "meaning": "Stored timestamps are strict positive signed 64-bit integers",
+      "found": true
+    },
+    {
+      "id": "m107.backend.stored-collapse-count",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/activity/workstream_codec.py",
+      "meaning": "Stored collapsed heartbeat counts are strict positive integers",
+      "found": true
+    },
+    {
+      "id": "m107.backend.stored-epoch-bound",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/activity/workstream_codec.py",
+      "meaning": "A supplied stored epoch respects the shared ordering integer bounds",
+      "found": true
+    },
+    {
+      "id": "m107.backend.stored-seq-bound",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/activity/workstream_codec.py",
+      "meaning": "A supplied stored sequence respects the shared ordering integer bounds",
+      "found": true
+    },
+    {
+      "id": "m107.backend.stored-ordering-pair",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/activity/workstream_codec.py",
+      "meaning": "The stored epoch and sequence are present or absent together",
+      "found": true
+    },
+    {
+      "id": "m107.backend.stored-text-validation",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/activity/workstream_codec.py",
+      "meaning": "All three stored status text fields use the short metadata validator",
+      "found": true
+    },
+    {
+      "id": "m107.backend.stored-finite-json",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/activity/workstream_codec.py",
+      "meaning": "Stored records reject nonfinite JSON before decoding",
+      "found": true
+    },
+    {
+      "id": "m107.backend.stored-seat-identity",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/activity/workstream_codec.py",
+      "meaning": "A decoded Redis object has to identify the requested seat",
+      "found": true
+    },
+    {
+      "id": "m107.backend.stored-schema-validation",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/activity/workstream_codec.py",
+      "meaning": "Stored records pass wire schema validation before conversion",
+      "found": true
+    },
+    {
+      "id": "m107.backend.heartbeat-raw-text-guard",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/activity/workstream_models.py",
+      "meaning": "Workstream text rejects invisible metadata before normalizing it",
+      "found": true
+    },
+    {
+      "id": "m107.backend.heartbeat-normalized-visible",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/activity/workstream_models.py",
+      "meaning": "Present workstream text must normalize to visible content",
+      "found": true
+    },
+    {
+      "id": "m107.backend.feed-viewer-before-projection",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "Activity feed checks viewer rights before choosing a projection",
+      "found": true
+    },
+    {
+      "id": "m107.backend.feed-encrypted-title-projection",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "Approval titles are added to the feed query only for plaintext rooms",
+      "found": true
+    },
+    {
+      "id": "m107.backend.routine-joiner-exception",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "Routine text preserves meaningful joiners and allows line breaks only when requested",
+      "found": true
+    },
+    {
+      "id": "m107.backend.routine-control-categories",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "Routine metadata rejects forbidden Unicode categories",
+      "found": true
+    },
+    {
+      "id": "m107.backend.routine-blank-glyphs",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/routines/schemas.py",
+      "meaning": "Routine metadata checks for blank glyphs after the category scan",
+      "found": true
+    },
+    {
+      "id": "m107.backend.routine-state-viewer",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/routines/routes.py",
+      "meaning": "Routine state requires a room viewer permission",
+      "found": true
+    },
+    {
+      "id": "m107.backend.routine-state-reuses-room",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/routines/routes.py",
+      "meaning": "Routine state reuses the room loaded by the access check",
+      "found": true
+    },
+    {
+      "id": "m107.backend.routine-state-active-room",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/routines/routes.py",
+      "meaning": "Routine state fails closed for inactive or missing authorized rooms",
+      "found": true
+    },
+    {
+      "id": "m107.backend.routine-seat-same-room-permission",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "The correlated seat membership query checks the seat's room",
+      "found": true
+    },
+    {
+      "id": "m107.backend.routine-seat-same-user-permission",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "The correlated seat membership query checks the seat's agent",
+      "found": true
+    },
+    {
+      "id": "m107.backend.routine-seat-membership-roles",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "The correlated membership predicate requires owner or member",
+      "found": true
+    },
+    {
+      "id": "m107.backend.routine-seat-inline-membership",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "The seat lookup selects its membership flag in the same joined query",
+      "found": true
+    },
+    {
+      "id": "m107.backend.routine-seat-live-room-scope",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "Seat selection is scoped by room and excludes removed seats",
+      "found": true
+    },
+    {
+      "id": "m107.backend.routine-seat-fresh-state",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "Seat resolution refreshes the joined ORM rows before using them",
+      "found": true
+    },
+    {
+      "id": "m107.backend.routine-seat-exact-reference",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "A resolved seat must exactly match the requested ID, agent key, or user ID",
+      "found": true
+    },
+    {
+      "id": "m107.backend.routine-seat-unique-reference",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "Seat resolution requires exactly one match",
+      "found": true
+    },
+    {
+      "id": "m107.backend.routine-seat-live-membership",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "Paused seats and agents without current membership cannot dispatch",
+      "found": true
+    },
+    {
+      "id": "m107.backend.routine-monitor-approval-room",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "Monitor approvals are counted in the requested room",
+      "found": true
+    },
+    {
+      "id": "m107.backend.routine-monitor-approval-time",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "Monitor approval counts exclude future entries and entries decided by the snapshot",
+      "found": true
+    },
+    {
+      "id": "m107.backend.routine-monitor-redemption-room",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "Monitor redemptions are joined to invites for the requested room",
+      "found": true
+    },
+    {
+      "id": "m107.backend.routine-monitor-redemption-time",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "Monitor redemptions count only entries created and undecided at the snapshot",
+      "found": true
+    },
+    {
+      "id": "m107.backend.routine-monitor-redemption-expiry",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "Expired redemptions are excluded at the snapshot timestamp",
+      "found": true
+    },
+    {
+      "id": "m107.backend.routine-monitor-activity-scope",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "Monitor activity is room-scoped and excludes future events and routine runs",
+      "found": true
+    },
+    {
+      "id": "m107.backend.routine-monitor-one-statement",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "All three counts are returned by one SQL statement",
+      "found": true
+    },
+    {
+      "id": "m107.backend.routine-monitor-count-projection",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "Monitor counts are exposed as integers under their matching fields",
+      "found": true
+    },
+    {
+      "id": "m107.backend.routine-dispatch-agent-type",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "Dispatch requires a resolved seat and an active agent user",
+      "found": true
+    },
+    {
+      "id": "m107.backend.routine-xmtp-empty-task-query",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "XMTP routine tasks persist an empty Hub query",
+      "found": true
+    },
+    {
+      "id": "m107.backend.routine-xmtp-no-hub-message",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/routines/engine.py",
+      "meaning": "The Hub source message is written on the non-XMTP branch only",
+      "found": true
+    },
+    {
+      "id": "m107.backend.agent-route-capability-service-check",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/agent/routes.py",
+      "meaning": "The registration request delegates to the shared capability validator",
+      "found": true
+    },
+    {
+      "id": "m107.backend.agent-list-canonical-limit",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/agent/routes.py",
+      "meaning": "The list route rejects a noncanonical limit value",
+      "found": true
+    },
+    {
+      "id": "m107.backend.agent-list-canonical-offset",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/agent/routes.py",
+      "meaning": "The list route rejects a noncanonical offset value",
+      "found": true
+    },
+    {
+      "id": "m107.backend.agent-list-pagination-order",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/agent/routes.py",
+      "meaning": "Agent pagination validates both arguments before fetching a bounded lookahead row",
+      "found": true
+    },
+    {
+      "id": "m107.backend.agent-metadata-exact-whitespace",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/agent/service.py",
+      "meaning": "Machine metadata must retain its exact form after trimming",
+      "found": true
+    },
+    {
+      "id": "m107.backend.agent-metadata-visible",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/agent/service.py",
+      "meaning": "Machine metadata requires visible ink",
+      "found": true
+    },
+    {
+      "id": "m107.backend.agent-metadata-unicode",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/agent/service.py",
+      "meaning": "Machine metadata rejects control text and invisible metadata characters",
+      "found": true
+    },
+    {
+      "id": "m107.backend.skill-recurses-mapping",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/agent/service.py",
+      "meaning": "Skill validation covers both mapping keys and nested values",
+      "found": true
+    },
+    {
+      "id": "m107.backend.skill-recurses-list",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/agent/service.py",
+      "meaning": "Skill validation recurses through list elements",
+      "found": true
+    },
+    {
+      "id": "m107.backend.capability-item-shape",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/agent/service.py",
+      "meaning": "Capability entries must be short strings with exact visible metadata",
+      "found": true
+    },
+    {
+      "id": "m107.backend.skill-finite-serialization",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/agent/service.py",
+      "meaning": "Skill serialization rejects nonfinite JSON numbers",
+      "found": true
+    },
+    {
+      "id": "m107.backend.skill-byte-budget",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/agent/service.py",
+      "meaning": "Skill size is checked in encoded UTF-8 bytes",
+      "found": true
+    },
+    {
+      "id": "m107.backend.skill-encoded-tree-validation",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/agent/service.py",
+      "meaning": "Skills are dictionaries and their serialized metadata is recursively checked",
+      "found": true
+    },
+    {
+      "id": "m107.backend.agent-service-validates-before-query",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/agent/service.py",
+      "meaning": "Registration validates supplied capabilities and skills before issuing the card query",
+      "found": true
+    },
+    {
+      "id": "m107.backend.binding-target-exact-text",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "Binding target IDs and names reject blank, padded, or invisible text",
+      "found": true
+    },
+    {
+      "id": "m107.backend.binding-one-target-field",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "A binding invite can designate only one target field",
+      "found": true
+    },
+    {
+      "id": "m107.backend.binding-issuer-human",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "Invitation issuance requires a human issuer on either database path",
+      "found": true
+    },
+    {
+      "id": "m107.backend.binding-postgres-row-lock",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "PostgreSQL locks only the exact human issuer before issuance counting",
+      "found": true
+    },
+    {
+      "id": "m107.backend.binding-missing-locked-issuer",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "A missing PostgreSQL issuer row rejects issuance",
+      "found": true
+    },
+    {
+      "id": "m107.backend.binding-issuer-window",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "The issuance count is scoped to the issuer and ten-minute window",
+      "found": true
+    },
+    {
+      "id": "m107.backend.binding-target-agent",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "A specified binding target must resolve to an agent",
+      "found": true
+    },
+    {
+      "id": "m107.backend.binding-reuses-name-query",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "A username-target invitation reuses the original match result",
+      "found": true
+    },
+    {
+      "id": "m107.backend.binding-target-canonical-identity",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "Canonical matching must return one row matching the exact target ID",
+      "found": true
+    },
+    {
+      "id": "m107.backend.binding-invite-digest-at-rest",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "Invitation rows store a salted digest in the token hash field",
+      "found": true
+    },
+    {
+      "id": "m107.backend.binding-invite-no-store",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "Issuance marks responses containing a code as non-cacheable",
+      "found": true
+    },
+    {
+      "id": "m107.backend.template-note-text",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "House rule notes reject invalid metadata while allowing supported line breaks",
+      "found": true
+    },
+    {
+      "id": "m107.backend.template-note-visible",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "House rule notes require visible content without blank glyphs",
+      "found": true
+    },
+    {
+      "id": "m107.backend.template-advisory-scopes",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "House rule scope decisions are restricted to advisory decisions",
+      "found": true
+    },
+    {
+      "id": "m107.backend.template-correction-title",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "Correction titles reject blank glyphs after other metadata checks",
+      "found": true
+    },
+    {
+      "id": "m107.backend.template-correction-text",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "Correction rule text rejects blank glyphs while accepting supported line breaks",
+      "found": true
+    },
+    {
+      "id": "m107.backend.template-correction-author",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "Correction author IDs are exact clean visible references",
+      "found": true
+    },
+    {
+      "id": "m107.backend.template-correction-reference",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "Optional correction references reject padded or invisible values",
+      "found": true
+    },
+    {
+      "id": "m107.backend.template-correction-timestamp",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "Correction timestamp strings are parsed and passed to the client timestamp validator",
+      "found": true
+    },
+    {
+      "id": "m107.backend.template-correction-timestamp-error",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "Invalid or overflowing correction timestamps become a 422 response",
+      "found": true
+    },
+    {
+      "id": "m107.backend.template-room-name",
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "Room creation from a template validates the raw name as clean visible metadata",
+      "found": true
+    },
+    {
+      "id": "m107.member.runtime-room-dot-segments",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/runtime/config.ts",
+      "meaning": "Hub room identifiers reject standalone dot segments",
+      "found": true
+    },
+    {
+      "id": "m107.member.runtime-origin-exact-shape",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/runtime/config.ts",
+      "meaning": "The runtime validates Hub origins with the shared origin parser",
+      "found": true
+    },
+    {
+      "id": "m107.member.runtime-name-validation",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/runtime/config.ts",
+      "meaning": "Both configured self-name and participant text reject hidden characters",
+      "found": true
+    },
+    {
+      "id": "m107.member.runtime-env-origin-validation",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/runtime/config.ts",
+      "meaning": "The resolved Hub environment origin is validated before exposure in runtime config",
+      "found": true
+    },
+    {
+      "id": "m107.member.runtime-env-token-validation",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/runtime/config.ts",
+      "meaning": "The resolved Hub environment token is validated before exposure in runtime config",
+      "found": true
+    },
+    {
+      "id": "m107.member.runtime-binding-room-validation",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/runtime/config.ts",
+      "meaning": "Binding validates its room ID before building the request",
+      "found": true
+    },
+    {
+      "id": "m107.member.runtime-binding-group-validation",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/runtime/config.ts",
+      "meaning": "Binding validates the group ID before sending it to the Hub",
+      "found": true
+    },
+    {
+      "id": "m107.member.runtime-binding-credentials",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/runtime/config.ts",
+      "meaning": "Binding validates its token and origin before choosing the fetch implementation",
+      "found": true
+    },
+    {
+      "id": "m107.member.lease-shutdown-before-fetch",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/runtime/lease.ts",
+      "meaning": "A guarded fetch checks lifetime cancellation when the runtime is stopping",
+      "found": true
+    },
+    {
+      "id": "m107.member.lease-request-signal",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/runtime/lease.ts",
+      "meaning": "Guarded fetch preserves a Request signal when init leaves it unspecified",
+      "found": true
+    },
+    {
+      "id": "m107.member.lease-combined-signal",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/runtime/lease.ts",
+      "meaning": "Guarded fetch combines scoped operation and caller cancellation",
+      "found": true
+    },
+    {
+      "id": "m107.member.lease-shutdown-signal-priority",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/runtime/lease.ts",
+      "meaning": "Shutdown overrides the exposed operation signal",
+      "found": true
+    },
+    {
+      "id": "m107.member.lease-shutdown-aborts-lifetime",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/runtime/lease.ts",
+      "meaning": "Beginning shutdown immediately aborts the lifetime signal",
+      "found": true
+    },
+    {
+      "id": "m107.member.room-events-load-current-state",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "Inbound text starts from the current loop state",
+      "found": true
+    },
+    {
+      "id": "m107.member.room-events-save-before-publish",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "The persisted next loop state becomes the in-memory state only after saving succeeds",
+      "found": true
+    },
+    {
+      "id": "m107.member.room-events-check-signal-at-send",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "A live reply checks the operation signal immediately before sending",
+      "found": true
+    },
+    {
+      "id": "m107.member.room-events-inbound-envelope-fence",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "Envelope-prefixed text is excluded before normal inbound processing",
+      "found": true
+    },
+    {
+      "id": "m107.member.history-poison-future-bound",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "A poison timestamp over the skew budget cannot advance the cursor",
+      "found": true
+    },
+    {
+      "id": "m107.member.history-poison-preserve-no-candidate",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "A poison record without a candidate preserves the current watermark",
+      "found": true
+    },
+    {
+      "id": "m107.member.history-poison-preserve-max",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "A poison timestamp candidate cannot lower the current page maximum",
+      "found": true
+    },
+    {
+      "id": "m107.member.history-poison-dedupe",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "A poison item is marked as seen before its cursor decision",
+      "found": true
+    },
+    {
+      "id": "m107.member.history-poison-preserve-id",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "An unchanged poison watermark keeps its current cursor ID",
+      "found": true
+    },
+    {
+      "id": "m107.member.history-page-limit",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "History sync validates the per-page fetch limit",
+      "found": true
+    },
+    {
+      "id": "m107.member.history-max-pages",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "History sync validates the page budget",
+      "found": true
+    },
+    {
+      "id": "m107.member.history-resume-cursor-id",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "A resume starts with the persisted cursor message in the dedupe set",
+      "found": true
+    },
+    {
+      "id": "m107.member.history-request-watermark",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "History fetches forward with the current time watermark and page cap",
+      "found": true
+    },
+    {
+      "id": "m107.member.history-reject-oversized-response",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "History rejects batches larger than the requested cap before processing records",
+      "found": true
+    },
+    {
+      "id": "m107.member.history-propagate-unrelated-errors",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "History skips only recognized malformed timestamp errors",
+      "found": true
+    },
+    {
+      "id": "m107.member.history-page-order",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "History checks each valid timestamp against page ordering before recording the maximum",
+      "found": true
+    },
+    {
+      "id": "m107.member.history-reject-before-watermark",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "A history entry older than the requested watermark cannot be restored",
+      "found": true
+    },
+    {
+      "id": "m107.member.history-nonconversation-items",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "History filters self messages, nontext content, and envelopes before extracting text",
+      "found": true
+    },
+    {
+      "id": "m107.member.history-cancel-before-inbox-restore",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "History checks cancellation before persisting messages and their cursor",
+      "found": true
+    },
+    {
+      "id": "m107.member.history-tie-budget",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "Tied history timestamps can grow the request only up to the tie cap",
+      "found": true
+    },
+    {
+      "id": "m107.member.history-watermark-monotone",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "The next SDK lower bound never moves before the previous lower bound",
+      "found": true
+    },
+    {
+      "id": "m107.member.inbox-retention-cutoff",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Only messages at or after the cutoff with finite timestamps remain",
+      "found": true
+    },
+    {
+      "id": "m107.member.inbox-retention-two-limits",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Retained messages fit both message retention and dedupe budgets",
+      "found": true
+    },
+    {
+      "id": "m107.member.inbox-retention-base-cursor",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "The base cursor follows the oldest retained message or the next insertion cursor",
+      "found": true
+    },
+    {
+      "id": "m107.member.inbox-retention-preserve-dedupe",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Dedupe pruning retains the identifiers of currently retained messages",
+      "found": true
+    },
+    {
+      "id": "m107.member.inbox-retention-stop-at-budget",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "Dedupe pruning stops once the configured budget is satisfied",
+      "found": true
+    },
+    {
+      "id": "m107.member.inbox-retention-change-persisted",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "A change to message or ID retention marks state for rewriting",
+      "found": true
+    },
+    {
+      "id": "m107.member.attachment-id-exact",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "Inline attachment IDs reject hidden characters",
+      "found": true
+    },
+    {
+      "id": "m107.member.attachment-size-bound",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "Inline attachment byte counts are bounded safe integers",
+      "found": true
+    },
+    {
+      "id": "m107.member.attachment-timestamp-strict",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "A supplied inline attachment timestamp must pass strict parsing",
+      "found": true
+    },
+    {
+      "id": "m107.member.sender-roster-monotonic-eviction",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "Sender authorization evicts a roster at its monotonic deadline",
+      "found": true
+    },
+    {
+      "id": "m107.member.sender-force-refresh-skips-cache",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "Forced refresh cannot accept a cached sender or use stale fallback",
+      "found": true
+    },
+    {
+      "id": "m107.member.sender-stale-epoch-check",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "A failed refresh considers stale data only while its epoch remains current",
+      "found": true
+    },
+    {
+      "id": "m107.member.sender-stale-restore-required",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "A failed refresh returns stale members only when restoration succeeds",
+      "found": true
+    },
+    {
+      "id": "m107.member.sender-fresh-cache-version",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "Only the current refresh may cache a nonempty roster",
+      "found": true
+    },
+    {
+      "id": "m107.member.sender-fresh-deadline",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "A freshly cached roster gets a monotonic TTL",
+      "found": true
+    },
+    {
+      "id": "m107.member.sender-fresh-return-version",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "Fresh refresh results require the same epoch and refresh version to reach the caller",
+      "found": true
+    },
+    {
+      "id": "m107.member.sender-stale-wall-deadline",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "Stale restoration still requires a live wall-clock snapshot",
+      "found": true
+    },
+    {
+      "id": "m107.member.sender-stale-version",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "Stale restoration rejects a superseded refresh version",
+      "found": true
+    },
+    {
+      "id": "m107.member.sender-stale-monotonic-deadline",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "Stale restoration requires a live monotonic deadline",
+      "found": true
+    },
+    {
+      "id": "m107.member.sender-stale-grace-capped",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "Stale grace expires within half a TTL and never beyond the original monotonic deadline",
+      "found": true
+    },
+    {
+      "id": "m107.member.sender-revocation-recheck",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "Sender authorization rechecks the group's epoch after asynchronous revocation removal",
+      "found": true
+    },
+    {
+      "id": "m107.member.turn-hidden-mention-boundary",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/turnPolicy.ts",
+      "meaning": "Hidden identifier characters are replaced before mention detection while whitespace delimiters remain",
+      "found": true
+    },
+    {
+      "id": "m107.member.turn-safe-index-required",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/turnPolicy.ts",
+      "meaning": "Round-robin replies require a nonnegative safe integer index",
+      "found": true
+    },
+    {
+      "id": "m107.member.policy-canonical-actor",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/policy.ts",
+      "meaning": "Policy allow entries use canonical lowercase hexadecimal addresses",
+      "found": true
+    },
+    {
+      "id": "m107.member.policy-ambiguous-actor",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/policy.ts",
+      "meaning": "Repeated canonical actors lose their grant",
+      "found": true
+    },
+    {
+      "id": "m107.member.policy-scope-shape",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/policy.ts",
+      "meaning": "Policy allow scopes are normalized from string elements only",
+      "found": true
+    },
+    {
+      "id": "m107.member.policy-known-scope-required",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/policy.ts",
+      "meaning": "Unknown scopes are denied before scope-specific exceptions apply",
+      "found": true
+    },
+    {
+      "id": "m107.member.policy-exact-range-cap",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/policy.ts",
+      "meaning": "Constraint evaluation denies unsafe or out-of-range policy day caps",
+      "found": true
+    },
+    {
+      "id": "m107.member.policy-inclusive-range-cap",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/policy.ts",
+      "meaning": "Scope ranges count both endpoints against the configured cap",
+      "found": true
+    },
+    {
+      "id": "m107.member.secure-file-fatal-utf8",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "Bounded state reads decode UTF-8 in fatal mode",
+      "found": true
+    },
+    {
+      "id": "m107.member.secure-file-partial-opt-in",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "Recovery is limited to opt-in reads of an unterminated record",
+      "found": true
+    },
+    {
+      "id": "m107.member.secure-file-partial-prefix",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "Recovery strictly decodes the complete-line prefix and marks the removed tail",
+      "found": true
+    },
+    {
+      "id": "m107.member.secure-file-corruption-error",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "UTF-8 errors outside successful tail recovery fail the read",
+      "found": true
+    },
+    {
+      "id": "m107.member.secure-file-nofollow-read",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "State reads open the file with no-follow semantics",
+      "found": true
+    },
+    {
+      "id": "m107.member.secure-file-parent-link",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "The immediate state parent is checked for symlink status before reading",
+      "found": true
+    },
+    {
+      "id": "m107.member.secure-file-regular-open-inode",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "Secure state reads check that the opened inode is a regular file",
+      "found": true
+    },
+    {
+      "id": "m107.member.secure-file-private-mode",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "Private state reads reject group or world permission bits",
+      "found": true
+    },
+    {
+      "id": "m107.member.secure-file-bounded-growth",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "The bounded reread rejects size overrun or inconsistent nonempty snapshots",
+      "found": true
+    },
+    {
+      "id": "m107.member.secure-file-grown-fatal-decode",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "A bounded reread uses the same UTF-8 decoder and recovery option",
+      "found": true
+    },
+    {
+      "id": "m107.member.secure-file-initial-fatal-decode",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "A bounded initial read uses the configured UTF-8 recovery mode",
+      "found": true
+    },
+    {
+      "id": "m107.member.jsonl-tail-recovery-opt-in",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/boundedJsonl.ts",
+      "meaning": "Bounded JSONL explicitly enables incomplete final line recovery",
+      "found": true
+    },
+    {
+      "id": "m107.member.invite-call-valid-origin",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "A Hub invite request validates the origin before sending it",
+      "found": true
+    },
+    {
+      "id": "m107.member.invite-input-length-and-text",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "Invite input length and hidden characters are checked before trimming",
+      "found": true
+    },
+    {
+      "id": "m107.member.invite-url-authority",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "Invite URLs require a valid authority and no fragment",
+      "found": true
+    },
+    {
+      "id": "m107.member.invite-url-single-token",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "Invite URLs reject multiple token parameters across both aliases",
+      "found": true
+    },
+    {
+      "id": "m107.member.invite-challenge-size-and-grammar",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "A registration challenge has bounded length and strict token and nonce syntax",
+      "found": true
+    },
+    {
+      "id": "m107.member.invite-challenge-strict-expiry",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "Registration challenge expiry must be a valid strict ISO timestamp",
+      "found": true
+    },
+    {
+      "id": "m107.member.pairing-reject-invalid-encoding",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "Pairing environment reads reject UTF-8 replacement characters before returning contents",
+      "found": true
+    },
+    {
+      "id": "m107.member.pairing-rotation-ascii",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "A replacement pairing token must be bounded printable ASCII",
+      "found": true
+    },
+    {
+      "id": "m107.member.pairing-rotation-token-syntax",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "Rotation rejects characters that would alter environment-file quoting or comments",
+      "found": true
+    },
+    {
+      "id": "m107.member.pairing-rotation-seat-ownership",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "Token rotation requires the stored seat to match the requested seat",
+      "found": true
+    },
+    {
+      "id": "m107.member.pairing-rotation-current-token",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "Token rotation requires the expected previous token unless already rotated",
+      "found": true
+    },
+    {
+      "id": "m107.member.completion-key-before-fetch",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/modelComplete.ts",
+      "meaning": "Model completion validates the bearer token before constructing a request",
+      "found": true
+    },
+    {
+      "id": "m107.member.completion-url-transport",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/modelComplete.ts",
+      "meaning": "Model completion accepts only the shared HTTPS or loopback HTTP policy",
+      "found": true
+    },
+    {
+      "id": "m107.member.completion-no-redirect",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/modelComplete.ts",
+      "meaning": "Completion requests fail on redirects",
+      "found": true
+    },
+    {
+      "id": "m107.member.completion-response-bounded",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/modelComplete.ts",
+      "meaning": "Model completion parses the response through the bounded reader",
+      "found": true
+    },
+    {
+      "id": "m107.member.completion-text-boundary",
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "path": "workers/xmtp-member/src/modelComplete.ts",
+      "meaning": "Model completion verifies response text type before truncating its bytes",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -114035,6 +115295,1626 @@
       "status": "proved",
       "states_explored": 236,
       "transitions_explored": 118,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Activity feed requires a canonical limit before querying",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Activity feed rejects repeated since or until keys",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Activity feed normalizes both bounds before comparing them",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Invalid and overflowing UTC conversions yield a client error",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Activity feed rejects a reversed normalized time window",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Activity metadata filters are validated before the merged read",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Activity identifiers reject controls, surrogates, and separators",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Activity identifiers reject visually blank glyphs",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Mirror reconciliation validates Redis records against the mirrored seat",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "A reconciled remote mirror must still be live",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "The batch read validates each Redis value against its own requested seat",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Only validated Redis rows enter the authoritative batch map",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "A duplicate Redis outcome uses the writing seat to validate the replacement",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "A stale write validates the remote seat before restoring a live fallback",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Stale writes discard the fallback if there is no valid live remote record",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Stored timestamps are strict positive signed 64-bit integers",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Stored collapsed heartbeat counts are strict positive integers",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "A supplied stored epoch respects the shared ordering integer bounds",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "A supplied stored sequence respects the shared ordering integer bounds",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "The stored epoch and sequence are present or absent together",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "All three stored status text fields use the short metadata validator",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Stored records reject nonfinite JSON before decoding",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "A decoded Redis object has to identify the requested seat",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Stored records pass wire schema validation before conversion",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Workstream text rejects invisible metadata before normalizing it",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Present workstream text must normalize to visible content",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Activity feed checks viewer rights before choosing a projection",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Approval titles are added to the feed query only for plaintext rooms",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Routine text preserves meaningful joiners and allows line breaks only when requested",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Routine metadata rejects forbidden Unicode categories",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Routine metadata checks for blank glyphs after the category scan",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Routine state requires a room viewer permission",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Routine state reuses the room loaded by the access check",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Routine state fails closed for inactive or missing authorized rooms",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "The correlated seat membership query checks the seat's room",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "The correlated seat membership query checks the seat's agent",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "The correlated membership predicate requires owner or member",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "The seat lookup selects its membership flag in the same joined query",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Seat selection is scoped by room and excludes removed seats",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Seat resolution refreshes the joined ORM rows before using them",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "A resolved seat must exactly match the requested ID, agent key, or user ID",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Seat resolution requires exactly one match",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Paused seats and agents without current membership cannot dispatch",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Monitor approvals are counted in the requested room",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Monitor approval counts exclude future entries and entries decided by the snapshot",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Monitor redemptions are joined to invites for the requested room",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Monitor redemptions count only entries created and undecided at the snapshot",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Expired redemptions are excluded at the snapshot timestamp",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Monitor activity is room-scoped and excludes future events and routine runs",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "All three counts are returned by one SQL statement",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Monitor counts are exposed as integers under their matching fields",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Dispatch requires a resolved seat and an active agent user",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "XMTP routine tasks persist an empty Hub query",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "The Hub source message is written on the non-XMTP branch only",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "The registration request delegates to the shared capability validator",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "The list route rejects a noncanonical limit value",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "The list route rejects a noncanonical offset value",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Agent pagination validates both arguments before fetching a bounded lookahead row",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Machine metadata must retain its exact form after trimming",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Machine metadata requires visible ink",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Machine metadata rejects control text and invisible metadata characters",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Skill validation covers both mapping keys and nested values",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Skill validation recurses through list elements",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Capability entries must be short strings with exact visible metadata",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Skill serialization rejects nonfinite JSON numbers",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Skill size is checked in encoded UTF-8 bytes",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Skills are dictionaries and their serialized metadata is recursively checked",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Registration validates supplied capabilities and skills before issuing the card query",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Binding target IDs and names reject blank, padded, or invisible text",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "A binding invite can designate only one target field",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Invitation issuance requires a human issuer on either database path",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "PostgreSQL locks only the exact human issuer before issuance counting",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "A missing PostgreSQL issuer row rejects issuance",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "The issuance count is scoped to the issuer and ten-minute window",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "A specified binding target must resolve to an agent",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "A username-target invitation reuses the original match result",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Canonical matching must return one row matching the exact target ID",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Invitation rows store a salted digest in the token hash field",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Issuance marks responses containing a code as non-cacheable",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "House rule notes reject invalid metadata while allowing supported line breaks",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "House rule notes require visible content without blank glyphs",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "House rule scope decisions are restricted to advisory decisions",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Correction titles reject blank glyphs after other metadata checks",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Correction rule text rejects blank glyphs while accepting supported line breaks",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Correction author IDs are exact clean visible references",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Optional correction references reject padded or invisible values",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Correction timestamp strings are parsed and passed to the client timestamp validator",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Invalid or overflowing correction timestamps become a 422 response",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-backend167b-activity-routines-bindings-boundary",
+      "invariant": "Room creation from a template validates the raw name as clean visible metadata",
+      "status": "proved",
+      "states_explored": 178,
+      "transitions_explored": 89,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Hub room identifiers reject standalone dot segments",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "The runtime validates Hub origins with the shared origin parser",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Both configured self-name and participant text reject hidden characters",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "The resolved Hub environment origin is validated before exposure in runtime config",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "The resolved Hub environment token is validated before exposure in runtime config",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Binding validates its room ID before building the request",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Binding validates the group ID before sending it to the Hub",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Binding validates its token and origin before choosing the fetch implementation",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "A guarded fetch checks lifetime cancellation when the runtime is stopping",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Guarded fetch preserves a Request signal when init leaves it unspecified",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Guarded fetch combines scoped operation and caller cancellation",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Shutdown overrides the exposed operation signal",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Beginning shutdown immediately aborts the lifetime signal",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Inbound text starts from the current loop state",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "The persisted next loop state becomes the in-memory state only after saving succeeds",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "A live reply checks the operation signal immediately before sending",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Envelope-prefixed text is excluded before normal inbound processing",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "A poison timestamp over the skew budget cannot advance the cursor",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "A poison record without a candidate preserves the current watermark",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "A poison timestamp candidate cannot lower the current page maximum",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "A poison item is marked as seen before its cursor decision",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "An unchanged poison watermark keeps its current cursor ID",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "History sync validates the per-page fetch limit",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "History sync validates the page budget",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "A resume starts with the persisted cursor message in the dedupe set",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "History fetches forward with the current time watermark and page cap",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "History rejects batches larger than the requested cap before processing records",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "History skips only recognized malformed timestamp errors",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "History checks each valid timestamp against page ordering before recording the maximum",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "A history entry older than the requested watermark cannot be restored",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "History filters self messages, nontext content, and envelopes before extracting text",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "History checks cancellation before persisting messages and their cursor",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Tied history timestamps can grow the request only up to the tie cap",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "The next SDK lower bound never moves before the previous lower bound",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Only messages at or after the cutoff with finite timestamps remain",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Retained messages fit both message retention and dedupe budgets",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "The base cursor follows the oldest retained message or the next insertion cursor",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Dedupe pruning retains the identifiers of currently retained messages",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Dedupe pruning stops once the configured budget is satisfied",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "A change to message or ID retention marks state for rewriting",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Inline attachment IDs reject hidden characters",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Inline attachment byte counts are bounded safe integers",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "A supplied inline attachment timestamp must pass strict parsing",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Sender authorization evicts a roster at its monotonic deadline",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Forced refresh cannot accept a cached sender or use stale fallback",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "A failed refresh considers stale data only while its epoch remains current",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "A failed refresh returns stale members only when restoration succeeds",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Only the current refresh may cache a nonempty roster",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "A freshly cached roster gets a monotonic TTL",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Fresh refresh results require the same epoch and refresh version to reach the caller",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Stale restoration still requires a live wall-clock snapshot",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Stale restoration rejects a superseded refresh version",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Stale restoration requires a live monotonic deadline",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Stale grace expires within half a TTL and never beyond the original monotonic deadline",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Sender authorization rechecks the group's epoch after asynchronous revocation removal",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Hidden identifier characters are replaced before mention detection while whitespace delimiters remain",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Round-robin replies require a nonnegative safe integer index",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Policy allow entries use canonical lowercase hexadecimal addresses",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Repeated canonical actors lose their grant",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Policy allow scopes are normalized from string elements only",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Unknown scopes are denied before scope-specific exceptions apply",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Constraint evaluation denies unsafe or out-of-range policy day caps",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Scope ranges count both endpoints against the configured cap",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Bounded state reads decode UTF-8 in fatal mode",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Recovery is limited to opt-in reads of an unterminated record",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Recovery strictly decodes the complete-line prefix and marks the removed tail",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "UTF-8 errors outside successful tail recovery fail the read",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "State reads open the file with no-follow semantics",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "The immediate state parent is checked for symlink status before reading",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Secure state reads check that the opened inode is a regular file",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Private state reads reject group or world permission bits",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "The bounded reread rejects size overrun or inconsistent nonempty snapshots",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "A bounded reread uses the same UTF-8 decoder and recovery option",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "A bounded initial read uses the configured UTF-8 recovery mode",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Bounded JSONL explicitly enables incomplete final line recovery",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "A Hub invite request validates the origin before sending it",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Invite input length and hidden characters are checked before trimming",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Invite URLs require a valid authority and no fragment",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Invite URLs reject multiple token parameters across both aliases",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "A registration challenge has bounded length and strict token and nonce syntax",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Registration challenge expiry must be a valid strict ISO timestamp",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Pairing environment reads reject UTF-8 replacement characters before returning contents",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "A replacement pairing token must be bounded printable ASCII",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Rotation rejects characters that would alter environment-file quoting or comments",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Token rotation requires the stored seat to match the requested seat",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Token rotation requires the expected previous token unless already rotated",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Model completion validates the bearer token before constructing a request",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Model completion accepts only the shared HTTPS or loopback HTTP policy",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Completion requests fail on redirects",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Model completion parses the response through the bounded reader",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave170a-member168d-runtime-history-policy-securefile-boundary",
+      "invariant": "Model completion verifies response text type before truncating its bytes",
+      "status": "proved",
+      "states_explored": 182,
+      "transitions_explored": 91,
       "max_depth": 1,
       "expected": "proved"
     }
