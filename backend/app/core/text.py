@@ -134,6 +134,8 @@ def message_text_is_clean(value: object) -> bool:
     for char in value:
         if char in _MEANINGFUL_JOINERS or char in _MESSAGE_TEXT_WHITESPACE:
             continue
+        if char in _VISUALLY_BLANK_CHARS:
+            return False
         if unicodedata.category(char) in _MESSAGE_TEXT_FORBIDDEN_CATEGORIES:
             return False
     return True

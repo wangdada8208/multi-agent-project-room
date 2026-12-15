@@ -117,6 +117,7 @@ async def list_messages(
         select(Message)
         .where(
             Message.room_id == room_id,
+            Message.room.has(Room.transport == "hub"),
             Message.created_at >= retention_cutoff(),
         )
         .order_by(Message.room_seq.desc())

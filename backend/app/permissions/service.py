@@ -46,6 +46,7 @@ async def get_room_access(
             ),
         )
         .where(Room.id == room_id)
+        .execution_options(populate_existing=True)
     )).first()
     if row is None:
         return None, None

@@ -161,6 +161,8 @@ class TaskReconciler:
                     ) if validation_candidates else {}
                     for row in rows:
                         task = row_tasks.get(row.task_id)
+                        if task and row.target_room != task.room_id:
+                            continue
                         base = {"v": 1, "task_id": row.task_id, "delivery_id": row.delivery_id,
                                 "attempt": row.attempt, "origin_room": row.target_room}
                         # Revocation removes execution/data access, not the ability

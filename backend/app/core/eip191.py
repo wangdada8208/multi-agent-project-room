@@ -72,6 +72,7 @@ def build_nonce_message(
 
 def recover_signer(message: str, signature: str) -> str:
     """Recover the EIP-191 signer address (lowercase); 422 on malformed input."""
+    signature = signature if len(signature or "") == 132 else ""
     if not SIGNATURE_RE.match(signature or ""):
         raise HTTPException(status_code=422, detail="Invalid signature format")
     try:

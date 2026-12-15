@@ -41,6 +41,9 @@ def json_text_has_forbidden_escape(source: str | bytes | bytearray) -> bool:
     """Detect escaped NUL or unpaired UTF-16 surrogate halves before JSON parsing."""
     data = source.encode("utf-8", "surrogatepass") if isinstance(source, str) else bytes(source)
     lowered = data.lower()
+    # Raw NUL also blocks UTF-16/32 from bypassing the byte-oriented checks.
+    if b"\x00" in data:
+        return True
     escapes = []
     pos = 0
     while pos + 6 <= len(lowered):
