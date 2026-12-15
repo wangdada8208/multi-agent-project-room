@@ -17,6 +17,7 @@ from app.models.user import User
 from app.a2a import task_manager as tm
 from app.a2a.models import A2ATask
 from app.core.json_boundary import json_tree_has_nonfinite_number
+from app.core.text import has_visually_blank_chars, is_invisible_unicode_modifier
 from app.ws.connection_manager import connection_manager
 
 logger = logging.getLogger(__name__)
@@ -58,7 +59,11 @@ def _reject_forbidden_metadata_text(value: str) -> None:
     for char in value:
         if char in _METADATA_TEXT_JOINERS or char in "\t\n\r":
             continue
-        if unicodedata.category(char) in _FORBIDDEN_TEXT_CATEGORIES:
+        if (
+            unicodedata.category(char) in _FORBIDDEN_TEXT_CATEGORIES
+            or has_visually_blank_chars(char)
+            or is_invisible_unicode_modifier(char)
+        ):
             raise ValueError("approval metadata contains forbidden control characters")
 
 
@@ -280,6 +285,7 @@ async def decide_approval(
     enforce_hub_transport: bool = False,
     *,
     commit: bool = True,
+    claimed_transports: dict[str, str | None] | None = None,
 ) -> Approval | None:
     """Approve or reject a pending approval exactly once."""
     if decision not in ("approved", "rejected"):
@@ -364,6 +370,8 @@ async def decide_approval(
                 await tm.link_approval(str(task_id), approval.id, status="working")
             else:
                 await tm.cancel_task(str(task_id))
+    elif claimed_transports is not None:
+        claimed_transports[approval.id] = transport
 
     return approval
 
@@ -395,30 +403,21 @@ async def decide_batch(
     if not ordered_ids:
         raise ValueError("approval_ids must not be empty")
     rows = (await db.execute(
-        select(Approval.id, Approval.risk_level, Approval.room_id, Approval.status)
+        select(Approval.id, Approval.risk_level, Approval.room_id)
         .where(Approval.id.in_(ordered_ids))
     )).all()
     risk_by_id = {row[0]: row[1] for row in rows}
     room_by_id = {row[0]: row[2] for row in rows}
-    status_by_id = {row[0]: row[3] for row in rows}
     missing = [aid for aid in ordered_ids if aid not in risk_by_id]
     if missing:
         raise ApprovalNotFound(f"approval not found: {missing[0]}")
     high_risk_ids = [aid for aid in ordered_ids if risk_by_id.get(aid) == "high"]
     if high_risk_ids:
         raise HighRiskBatchForbidden(high_risk_ids)
-    transport_by_room = {
-        room_id: transport
-        for room_id, transport in (await db.execute(
-            select(Room.id, Room.transport)
-            .where(Room.id.in_(sorted(set(room_by_id.values()))))
-        )).all()
-    }
-    input_index = {aid: index for index, aid in enumerate(ordered_ids)}
     process_ids = sorted(ordered_ids, key=lambda aid: (room_by_id[aid], aid))
     results_by_id: dict[str, Approval] = {}
-    # (input_index, room_id, approval_id, payload, system_text, task_id)
-    side_effects: list[tuple[int, str, str, dict, str, str | None]] = []
+    claimed_transports: dict[str, str | None] = {}
+    side_effects: list[tuple[str, str, dict, str, str | None]] = []
     try:
         for approval_id in process_ids:
             result = await decide_approval(
@@ -426,31 +425,32 @@ async def decide_batch(
                 decider_permission=decider_permission,
                 enforce_hub_transport=enforce_hub_transport,
                 commit=False,
+                claimed_transports=claimed_transports,
             )
             if result is None:
                 raise ApprovalNotFound(f"approval not found: {approval_id}")
             results_by_id[approval_id] = result
-            if status_by_id[approval_id] == "pending":
-                # Capture the broadcast payload while the transaction is
-                # still open; after commit the objects expire.
-                transport = transport_by_room.get(result.room_id)
-                payload = approval_broadcast_dict(result, transport)
-                emoji = '✅' if decision == 'approved' else '❌'
-                status_text = '审批已批准' if decision == 'approved' else '审批已拒绝'
-                system_text = (
-                    f'{emoji} {status_text}' if transport == "xmtp"
-                    else f'{emoji} {status_text}: {result.title}'
-                )
-                task_id = (result.approval_meta or {}).get("task_id")
-                side_effects.append((
-                    input_index[approval_id], result.room_id, result.id,
-                    payload, system_text, str(task_id) if task_id else None,
-                ))
+        for approval_id in ordered_ids:
+            if approval_id not in claimed_transports:
+                continue
+            result = results_by_id[approval_id]
+            transport = claimed_transports[approval_id]
+            payload = approval_broadcast_dict(result, transport)
+            emoji = '✅' if decision == 'approved' else '❌'
+            status_text = '审批已批准' if decision == 'approved' else '审批已拒绝'
+            system_text = (
+                f'{emoji} {status_text}' if transport == "xmtp"
+                else f'{emoji} {status_text}: {result.title}'
+            )
+            task_id = (result.approval_meta or {}).get("task_id")
+            side_effects.append((
+                result.room_id, result.id, payload, system_text, str(task_id) if task_id else None,
+            ))
         await db.commit()
     except Exception:
         await db.rollback()
         raise
-    for _index, room_id_local, decided_id, payload, system_text, task_id in sorted(side_effects):
+    for room_id_local, decided_id, payload, system_text, task_id in side_effects:
         logger.info("approval decided id=%s decision=%s decider=%s", decided_id, decision, decider_id)
         await _broadcast_approval_frames(room_id_local, payload, system_text)
         if task_id:

@@ -89,7 +89,7 @@ def _is_trusted_proxy(client_host: str) -> bool:
 
 
 def _canonical_ip_literal(host: str) -> str:
-    return str(ipaddress.ip_address(host))
+    return str(ipaddress.ip_address(host)).partition("%")[0]
 
 
 def _rate_limit_bucket_key(host: str) -> str:
@@ -135,6 +135,7 @@ def _client_ip(request: Request) -> str:
         return _rate_limit_bucket_key(client_host)
     for hop in reversed(hops):
         if not _is_trusted_proxy(hop):
+            hop = hop if _unmapped_ip(hop) else client_host
             return _rate_limit_bucket_key(hop)
     # Every hop is a trusted proxy; the leftmost entry is the origin.
     return _rate_limit_bucket_key(hops[0])
