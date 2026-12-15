@@ -90,6 +90,9 @@ describe("LandingPage", () => {
       expect(footerLink?.textContent).toBe("给助手的接入指南");
       expect(footerLink?.rel).toBe("noreferrer");
       expect(host.querySelector(".lp-final .ui-button--primary")?.getAttribute("href")).toBe("/login?mode=register");
+      const css = await textSource("../components/landing/Landing.css");
+      expect(css).toMatch(/\.lp-pill\s*\{[^}]*min-height:\s*40px/u);
+      expect(css).toMatch(/@media \(max-width: 640px\)[\s\S]*?\.lp-pill\s*\{[^}]*min-height:\s*44px/u);
     } finally {
       unmount();
     }
@@ -130,7 +133,7 @@ describe("LandingPage", () => {
           act(() => target?.click());
           checkCopy();
         }
-      }), { numRuns: 12 });
+      }), { seed: 1741605, numRuns: 12 });
     } finally {
       unmount();
     }
