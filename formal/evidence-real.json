@@ -56421,6 +56421,1483 @@
       "path": "backend/app/core/timestamps.py",
       "meaning": "Successful client timestamp validation returns the original aware value rather than silently normalizing or dropping zone information",
       "found": true
+    },
+    {
+      "id": "m111.backend.create-title-over-256",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "create-title-over-256: 422 precedes accept request",
+      "found": true
+    },
+    {
+      "id": "m111.backend.create-title-empty",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "create-title-empty: 422 precedes accept request",
+      "found": true
+    },
+    {
+      "id": "m111.backend.create-description-over-4096",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "create-description-over-4096: 422 precedes accept request",
+      "found": true
+    },
+    {
+      "id": "m111.backend.create-task-id-over-100",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "create-task-id-over-100: 422 precedes accept request",
+      "found": true
+    },
+    {
+      "id": "m111.backend.create-requested-action-over-256",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "create-requested-action-over-256: 422 precedes accept request",
+      "found": true
+    },
+    {
+      "id": "m111.backend.create-risk-summary-over-1024",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "create-risk-summary-over-1024: 422 precedes accept request",
+      "found": true
+    },
+    {
+      "id": "m111.backend.create-risk-unsupported",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "create-risk-unsupported: 422 precedes accept request",
+      "found": true
+    },
+    {
+      "id": "m111.backend.create-finite-metadata-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "create-finite-metadata-false: 422 precedes accept request",
+      "found": true
+    },
+    {
+      "id": "m111.backend.create-metadata-byte-cap-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "create-metadata-byte-cap-false: 422 precedes accept request",
+      "found": true
+    },
+    {
+      "id": "m111.backend.text-unicode-category-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "text-unicode-category-false: 422 precedes retain text",
+      "found": true
+    },
+    {
+      "id": "m111.backend.text-visually-blank-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "text-visually-blank-false: 422 precedes retain text",
+      "found": true
+    },
+    {
+      "id": "m111.backend.text-invisible-modifier-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "text-invisible-modifier-false: 422 precedes retain text",
+      "found": true
+    },
+    {
+      "id": "m111.backend.single-request-decision-invalid",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "single-request-decision-invalid: 422 precedes accept decision",
+      "found": true
+    },
+    {
+      "id": "m111.backend.single-request-decision-empty",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "single-request-decision-empty: 422 precedes accept decision",
+      "found": true
+    },
+    {
+      "id": "m111.backend.batch-request-id-count-empty",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "batch-request-id-count-empty: 422 precedes accept batch",
+      "found": true
+    },
+    {
+      "id": "m111.backend.batch-request-id-count-over-100",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "batch-request-id-count-over-100: 422 precedes accept batch",
+      "found": true
+    },
+    {
+      "id": "m111.backend.batch-request-item-id-blank",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "batch-request-item-id-blank: 422 precedes accept batch",
+      "found": true
+    },
+    {
+      "id": "m111.backend.batch-request-item-id-over-36",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "batch-request-item-id-over-36: 422 precedes accept batch",
+      "found": true
+    },
+    {
+      "id": "m111.backend.room-list-authorized-room-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "room-list-authorized-room-false: room unavailable precedes read requested room",
+      "found": true
+    },
+    {
+      "id": "m111.backend.room-list-authorized-role-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "room-list-authorized-role-false: room unavailable precedes read requested room",
+      "found": true
+    },
+    {
+      "id": "m111.backend.approval-metadata-object-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval-metadata-object-false: invalid metadata precedes accept metadata",
+      "found": true
+    },
+    {
+      "id": "m111.backend.approval-metadata-bounded-identifiers-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval-metadata-bounded-identifiers-false: invalid metadata precedes accept metadata",
+      "found": true
+    },
+    {
+      "id": "m111.backend.approval-metadata-identifier-control-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval-metadata-identifier-control-false: invalid metadata precedes accept metadata",
+      "found": true
+    },
+    {
+      "id": "m111.backend.approval-metadata-params-type-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval-metadata-params-type-false: invalid metadata precedes accept metadata",
+      "found": true
+    },
+    {
+      "id": "m111.backend.approval-metadata-bounded-task-id-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval-metadata-bounded-task-id-false: invalid metadata precedes accept metadata",
+      "found": true
+    },
+    {
+      "id": "m111.backend.approval-metadata-recursive-text-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval-metadata-recursive-text-false: invalid metadata precedes accept metadata",
+      "found": true
+    },
+    {
+      "id": "m111.backend.approval-metadata-finite-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval-metadata-finite-false: invalid metadata precedes accept metadata",
+      "found": true
+    },
+    {
+      "id": "m111.backend.approval-metadata-byte-cap-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval-metadata-byte-cap-false: invalid metadata precedes accept metadata",
+      "found": true
+    },
+    {
+      "id": "m111.backend.decision-valid-decision-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "decision-valid-decision-false: invalid decision precedes claim pending approval",
+      "found": true
+    },
+    {
+      "id": "m111.backend.decision-approval-present-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "decision-approval-present-false: not found precedes claim pending approval",
+      "found": true
+    },
+    {
+      "id": "m111.backend.decision-provided-room-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "decision-provided-room-false: permission denied precedes claim pending approval",
+      "found": true
+    },
+    {
+      "id": "m111.backend.decision-provided-user-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "decision-provided-user-false: permission denied precedes claim pending approval",
+      "found": true
+    },
+    {
+      "id": "m111.backend.decision-provided-role-viewer",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "decision-provided-role-viewer: permission denied precedes claim pending approval",
+      "found": true
+    },
+    {
+      "id": "m111.backend.decision-provided-role-absent",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "decision-provided-role-absent: permission denied precedes claim pending approval",
+      "found": true
+    },
+    {
+      "id": "m111.backend.decision-active-room-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "decision-active-room-false: permission denied precedes claim pending approval",
+      "found": true
+    },
+    {
+      "id": "m111.backend.decision-active-user-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "decision-active-user-false: permission denied precedes claim pending approval",
+      "found": true
+    },
+    {
+      "id": "m111.backend.decision-user-type-agent",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "decision-user-type-agent: permission denied precedes claim pending approval",
+      "found": true
+    },
+    {
+      "id": "m111.backend.decision-fresh-role-viewer",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "decision-fresh-role-viewer: permission denied precedes claim pending approval",
+      "found": true
+    },
+    {
+      "id": "m111.backend.decision-fresh-role-absent",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "decision-fresh-role-absent: permission denied precedes claim pending approval",
+      "found": true
+    },
+    {
+      "id": "m111.backend.decision-hub-transport-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "decision-hub-transport-false: transport conflict precedes claim pending approval",
+      "found": true
+    },
+    {
+      "id": "m111.backend.decision-snapshot-status-opposite-terminal",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "decision-snapshot-status-opposite-terminal: decision conflict precedes claim pending approval",
+      "found": true
+    },
+    {
+      "id": "m111.backend.decision-approved-metadata-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "decision-approved-metadata-false: invalid metadata precedes claim pending approval",
+      "found": true
+    },
+    {
+      "id": "m111.backend.decision-still-pending-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "decision-still-pending-false: claim lost precedes claim pending approval",
+      "found": true
+    },
+    {
+      "id": "m111.backend.batch-preflight-valid-decision-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "batch-preflight-valid-decision-false: invalid decision precedes start claims",
+      "found": true
+    },
+    {
+      "id": "m111.backend.batch-preflight-nonempty-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "batch-preflight-nonempty-false: invalid batch precedes start claims",
+      "found": true
+    },
+    {
+      "id": "m111.backend.batch-preflight-all-present-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "batch-preflight-all-present-false: not found precedes start claims",
+      "found": true
+    },
+    {
+      "id": "m111.backend.batch-preflight-no-high-risk-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "batch-preflight-no-high-risk-false: individual confirmation required precedes start claims",
+      "found": true
+    },
+    {
+      "id": "m111.backend.merged-read-binds-permission-to-room",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "merged-read-binds-permission-to-room: observed outcome is ApprovalWrite(permissions=(('other-room', 'decider', 'owner'),), room='approval-room', actor='decider', status='pending', writes=0, result='permission denied')",
+      "found": true
+    },
+    {
+      "id": "m111.backend.merged-read-binds-permission-to-user",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "merged-read-binds-permission-to-user: observed outcome is ApprovalWrite(permissions=(('approval-room', 'other-user', 'owner'),), room='approval-room', actor='decider', status='pending', writes=0, result='permission denied')",
+      "found": true
+    },
+    {
+      "id": "m111.backend.merged-read-after-terminal-approved",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "merged-read-after-terminal-approved: observed outcome is ApprovalWrite(permissions=(('approval-room', 'decider', 'owner'),), room='approval-room', actor='decider', status='rejected', writes=1, result='decision conflict')",
+      "found": true
+    },
+    {
+      "id": "m111.backend.merged-read-after-terminal-rejected",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "merged-read-after-terminal-rejected: observed outcome is ApprovalWrite(permissions=(('approval-room', 'decider', 'owner'),), room='approval-room', actor='decider', status='rejected', writes=1, result='idempotent')",
+      "found": true
+    },
+    {
+      "id": "m111.backend.batch-lock-order-is-room-then-approval",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "batch-lock-order-is-room-then-approval: observed outcome is Batch(requested=('B/1', 'A/2'), committed=(), staged=('A/2', 'B/1'), response=(), broadcast=())",
+      "found": true
+    },
+    {
+      "id": "m111.backend.later-failure-rolls-back-earlier-claim",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "later-failure-rolls-back-earlier-claim: observed outcome is Batch(requested=('B/1', 'A/2'), committed=(), staged=(), response=(), broadcast=())",
+      "found": true
+    },
+    {
+      "id": "m111.backend.batch-output-keeps-deduplicated-input-order",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "batch-output-keeps-deduplicated-input-order: observed outcome is Batch(requested=('B/1', 'A/2', 'B/1'), committed=('A/2', 'B/1'), staged=('A/2', 'B/1'), response=('B/1', 'A/2'), broadcast=('B/1', 'A/2'))",
+      "found": true
+    },
+    {
+      "id": "m111.backend.pair-consumption-known-code-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_pairing.py",
+      "meaning": "pair-consumption-known-code-false: invalid pair precedes mint helper token",
+      "found": true
+    },
+    {
+      "id": "m111.backend.pair-consumption-active-human-owner-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_pairing.py",
+      "meaning": "pair-consumption-active-human-owner-false: invalid pair precedes mint helper token",
+      "found": true
+    },
+    {
+      "id": "m111.backend.pair-consumption-pair-kind-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_pairing.py",
+      "meaning": "pair-consumption-pair-kind-false: consumption lost precedes mint helper token",
+      "found": true
+    },
+    {
+      "id": "m111.backend.pair-consumption-unused-code-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_pairing.py",
+      "meaning": "pair-consumption-unused-code-false: consumption lost precedes mint helper token",
+      "found": true
+    },
+    {
+      "id": "m111.backend.pair-consumption-unexpired-code-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_pairing.py",
+      "meaning": "pair-consumption-unexpired-code-false: consumption lost precedes mint helper token",
+      "found": true
+    },
+    {
+      "id": "m111.backend.pair-consumption-claimed-once-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_pairing.py",
+      "meaning": "pair-consumption-claimed-once-false: consumption lost precedes mint helper token",
+      "found": true
+    },
+    {
+      "id": "m111.backend.helper-room-list-locked-helper-exists-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_pairing.py",
+      "meaning": "helper-room-list-locked-helper-exists-false: 401 precedes return room",
+      "found": true
+    },
+    {
+      "id": "m111.backend.helper-room-list-locked-helper-live-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_pairing.py",
+      "meaning": "helper-room-list-locked-helper-live-false: 401 precedes return room",
+      "found": true
+    },
+    {
+      "id": "m111.backend.helper-room-list-locked-owner-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_pairing.py",
+      "meaning": "helper-room-list-locked-owner-false: omit room precedes return room",
+      "found": true
+    },
+    {
+      "id": "m111.backend.helper-room-list-active-room-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_pairing.py",
+      "meaning": "helper-room-list-active-room-false: omit room precedes return room",
+      "found": true
+    },
+    {
+      "id": "m111.backend.seat-status-locked-helper-live-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "seat-status-locked-helper-live-false: 401 precedes return seat status",
+      "found": true
+    },
+    {
+      "id": "m111.backend.seat-status-seat-present-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "seat-status-seat-present-false: 404 precedes return seat status",
+      "found": true
+    },
+    {
+      "id": "m111.backend.seat-status-own-seat-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "seat-status-own-seat-false: 404 precedes return seat status",
+      "found": true
+    },
+    {
+      "id": "m111.backend.refresh-token-locked-helper-present-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "refresh-token-locked-helper-present-false: 401 precedes mint seat token",
+      "found": true
+    },
+    {
+      "id": "m111.backend.refresh-token-locked-helper-live-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "refresh-token-locked-helper-live-false: 401 precedes mint seat token",
+      "found": true
+    },
+    {
+      "id": "m111.backend.refresh-token-seat-present-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "refresh-token-seat-present-false: 404 precedes mint seat token",
+      "found": true
+    },
+    {
+      "id": "m111.backend.refresh-token-initial-seat-owner-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "refresh-token-initial-seat-owner-false: 404 precedes mint seat token",
+      "found": true
+    },
+    {
+      "id": "m111.backend.refresh-token-initial-not-removed-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "refresh-token-initial-not-removed-false: 409 removed precedes mint seat token",
+      "found": true
+    },
+    {
+      "id": "m111.backend.refresh-token-initial-not-paused-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "refresh-token-initial-not-paused-false: 409 paused precedes mint seat token",
+      "found": true
+    },
+    {
+      "id": "m111.backend.refresh-token-fresh-seat-owner-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "refresh-token-fresh-seat-owner-false: 404 precedes mint seat token",
+      "found": true
+    },
+    {
+      "id": "m111.backend.refresh-token-fresh-not-removed-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "refresh-token-fresh-not-removed-false: 409 removed precedes mint seat token",
+      "found": true
+    },
+    {
+      "id": "m111.backend.refresh-token-fresh-not-paused-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "refresh-token-fresh-not-paused-false: 409 paused precedes mint seat token",
+      "found": true
+    },
+    {
+      "id": "m111.backend.refresh-token-fresh-sponsor-role-viewer",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "refresh-token-fresh-sponsor-role-viewer: 403 precedes mint seat token",
+      "found": true
+    },
+    {
+      "id": "m111.backend.refresh-token-fresh-sponsor-role-absent",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "refresh-token-fresh-sponsor-role-absent: 403 precedes mint seat token",
+      "found": true
+    },
+    {
+      "id": "m111.backend.joined-sponsor-same-room-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_common.py",
+      "meaning": "joined-sponsor-same-room-false: 403 precedes accept sponsor",
+      "found": true
+    },
+    {
+      "id": "m111.backend.joined-sponsor-same-user-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_common.py",
+      "meaning": "joined-sponsor-same-user-false: 403 precedes accept sponsor",
+      "found": true
+    },
+    {
+      "id": "m111.backend.joined-sponsor-room-active-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_common.py",
+      "meaning": "joined-sponsor-room-active-false: 403 precedes accept sponsor",
+      "found": true
+    },
+    {
+      "id": "m111.backend.joined-sponsor-current-role-viewer",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_common.py",
+      "meaning": "joined-sponsor-current-role-viewer: 403 precedes accept sponsor",
+      "found": true
+    },
+    {
+      "id": "m111.backend.joined-sponsor-current-role-absent",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_common.py",
+      "meaning": "joined-sponsor-current-role-absent: 403 precedes accept sponsor",
+      "found": true
+    },
+    {
+      "id": "m111.backend.report-locked-helper-live-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "report-locked-helper-live-false: 401 precedes store work state",
+      "found": true
+    },
+    {
+      "id": "m111.backend.report-active-owner-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "report-active-owner-false: 403 precedes store work state",
+      "found": true
+    },
+    {
+      "id": "m111.backend.report-initial-role-viewer",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "report-initial-role-viewer: 403 precedes store work state",
+      "found": true
+    },
+    {
+      "id": "m111.backend.report-initial-role-absent",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "report-initial-role-absent: 403 precedes store work state",
+      "found": true
+    },
+    {
+      "id": "m111.backend.report-initial-helper-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "report-initial-helper-false: 404 precedes store work state",
+      "found": true
+    },
+    {
+      "id": "m111.backend.report-room-active-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "report-room-active-false: 403 precedes store work state",
+      "found": true
+    },
+    {
+      "id": "m111.backend.report-fresh-seat-exists-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "report-fresh-seat-exists-false: 404 precedes store work state",
+      "found": true
+    },
+    {
+      "id": "m111.backend.report-fresh-room-match-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "report-fresh-room-match-false: 404 precedes store work state",
+      "found": true
+    },
+    {
+      "id": "m111.backend.report-fresh-helper-match-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "report-fresh-helper-match-false: 404 precedes store work state",
+      "found": true
+    },
+    {
+      "id": "m111.backend.report-fresh-not-removed-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "report-fresh-not-removed-false: 409 removed precedes store work state",
+      "found": true
+    },
+    {
+      "id": "m111.backend.report-fresh-not-paused-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "report-fresh-not-paused-false: 409 paused precedes store work state",
+      "found": true
+    },
+    {
+      "id": "m111.backend.report-fresh-role-viewer",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "report-fresh-role-viewer: 403 precedes store work state",
+      "found": true
+    },
+    {
+      "id": "m111.backend.report-fresh-role-absent",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "report-fresh-role-absent: 403 precedes store work state",
+      "found": true
+    },
+    {
+      "id": "m111.backend.work-state-record-wire-type-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "work-state-record-wire-type-false: ignore record precedes read stored work state",
+      "found": true
+    },
+    {
+      "id": "m111.backend.work-state-record-json-object-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "work-state-record-json-object-false: ignore record precedes read stored work state",
+      "found": true
+    },
+    {
+      "id": "m111.backend.work-state-record-exact-keys-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "work-state-record-exact-keys-false: ignore record precedes read stored work state",
+      "found": true
+    },
+    {
+      "id": "m111.backend.work-state-record-work-state-unknown",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "work-state-record-work-state-unknown: ignore record precedes read stored work state",
+      "found": true
+    },
+    {
+      "id": "m111.backend.work-state-record-work-state-oversize",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "work-state-record-work-state-oversize: ignore record precedes read stored work state",
+      "found": true
+    },
+    {
+      "id": "m111.backend.work-state-record-timestamp-type-boolean",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "work-state-record-timestamp-type-boolean: ignore record precedes read stored work state",
+      "found": true
+    },
+    {
+      "id": "m111.backend.work-state-record-timestamp-type-string",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "work-state-record-timestamp-type-string: ignore record precedes read stored work state",
+      "found": true
+    },
+    {
+      "id": "m111.backend.work-state-record-timestamp-range-zero",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "work-state-record-timestamp-range-zero: ignore record precedes read stored work state",
+      "found": true
+    },
+    {
+      "id": "m111.backend.work-state-record-timestamp-range-negative",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "work-state-record-timestamp-range-negative: ignore record precedes read stored work state",
+      "found": true
+    },
+    {
+      "id": "m111.backend.work-state-record-timestamp-range-over-int64",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "work-state-record-timestamp-range-over-int64: ignore record precedes read stored work state",
+      "found": true
+    },
+    {
+      "id": "m111.backend.work-state-record-ordering-valid-false",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "work-state-record-ordering-valid-false: ignore record precedes read stored work state",
+      "found": true
+    },
+    {
+      "id": "m111.backend.direct-peer-owns-key",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "direct-peer-owns-key: observed outcome is '192.0.2.4'",
+      "found": true
+    },
+    {
+      "id": "m111.backend.empty-chain-uses-direct-peer",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "empty-chain-uses-direct-peer: observed outcome is '10.0.0.1'",
+      "found": true
+    },
+    {
+      "id": "m111.backend.nearest-untrusted-hop-wins",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "nearest-untrusted-hop-wins: observed outcome is '192.0.2.4'",
+      "found": true
+    },
+    {
+      "id": "m111.backend.malformed-hop-uses-direct-peer",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "malformed-hop-uses-direct-peer: observed outcome is '10.0.0.1'",
+      "found": true
+    },
+    {
+      "id": "m111.backend.malformed-hop-stops-chain",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "malformed-hop-stops-chain: observed outcome is '10.0.0.1'",
+      "found": true
+    },
+    {
+      "id": "m111.backend.control-containing-hop-uses-direct-peer",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "control-containing-hop-uses-direct-peer: observed outcome is '10.0.0.1'",
+      "found": true
+    },
+    {
+      "id": "m111.backend.mapped-ip-collapses-into-ipv4",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "mapped-ip-collapses-into-ipv4: observed outcome is '192.0.2.4'",
+      "found": true
+    },
+    {
+      "id": "m111.backend.trusted-only-chain-uses-origin",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "trusted-only-chain-uses-origin: observed outcome is '10.0.0.1'",
+      "found": true
+    },
+    {
+      "id": "m111.backend.in-window-reservations-accumulate",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "in-window-reservations-accumulate: observed outcome is Window(attempts=(0, 0), now=0, blocked_until=0, response=200)",
+      "found": true
+    },
+    {
+      "id": "m111.backend.threshold-rejects-before-reserving",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "threshold-rejects-before-reserving: observed outcome is Window(attempts=(0, 0), now=0, blocked_until=3, response=429)",
+      "found": true
+    },
+    {
+      "id": "m111.backend.window-trims-cutoff-inclusively",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "window-trims-cutoff-inclusively: observed outcome is Window(attempts=(2,), now=2, blocked_until=0, response=200)",
+      "found": true
+    },
+    {
+      "id": "m111.backend.fallback-reserves-in-same-lock",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "fallback-reserves-in-same-lock: observed outcome is Window(attempts=(0, 0), now=0, blocked_until=0, response=200)",
+      "found": true
+    },
+    {
+      "id": "m111.backend.fallback-lockout-denies-before-trim",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "fallback-lockout-denies-before-trim: observed outcome is Window(attempts=(0, 0), now=2, blocked_until=3, response=429)",
+      "found": true
+    },
+    {
+      "id": "m111.backend.required-redis-fails-closed",
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "required-redis-fails-closed: observed outcome is Window(attempts=(), now=0, blocked_until=0, response=503)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-ime-blocks-1",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-ime-blocks-1: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='ime', effect='')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-ime-blocks-2",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-ime-blocks-2: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='ime', effect='')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-ime-229-blocks-1",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-ime-229-blocks-1: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='ime-229', effect='')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-ime-229-blocks-2",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-ime-229-blocks-2: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='ime-229', effect='')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-editable-blocks-1",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-editable-blocks-1: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='editable', effect='')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-editable-blocks-2",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-editable-blocks-2: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='editable', effect='')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-modal-blocks-1",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-modal-blocks-1: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='modal', effect='')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-modal-blocks-2",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-modal-blocks-2: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='modal', effect='')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-meta-blocks-1",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-meta-blocks-1: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='meta', effect='')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-meta-blocks-2",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-meta-blocks-2: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='meta', effect='')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-control-blocks-1",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-control-blocks-1: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='control', effect='')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-control-blocks-2",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-control-blocks-2: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='control', effect='')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-alt-blocks-1",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-alt-blocks-1: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='alt', effect='')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-alt-blocks-2",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-alt-blocks-2: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='alt', effect='')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-button-blocks-1",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-button-blocks-1: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='button', effect='')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-button-blocks-2",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-button-blocks-2: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='button', effect='')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-repeat-blocks-1",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-repeat-blocks-1: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='repeat', effect='')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-repeat-blocks-2",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-repeat-blocks-2: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='repeat', effect='')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-confirmation-blocks-1",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-confirmation-blocks-1: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='confirm-reject', target='card', blocked_by='', effect='')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-confirmation-blocks-2",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-confirmation-blocks-2: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='confirm-reject', target='card', blocked_by='', effect='')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-j-wraps",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-j-wraps: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='', effect='')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-arrowdown-wraps",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-arrowdown-wraps: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='', effect='')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-k-wraps",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-k-wraps: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='c', queued=(), mode='browse', target='card', blocked_by='', effect='')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-arrowup-wraps",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-arrowup-wraps: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='c', queued=(), mode='browse', target='card', blocked_by='', effect='')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-backward-without-focus-starts-at-end",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-backward-without-focus-starts-at-end: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='c', queued=(), mode='browse', target='card', blocked_by='', effect='')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-navigation-skips-queued-item",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-navigation-skips-queued-item: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='c', queued=('b',), mode='browse', target='card', blocked_by='', effect='')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-advance-skips-queued-candidate",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-advance-skips-queued-candidate: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=('c', 'b'), mode='browse', target='card', blocked_by='', effect='approve')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-advance-searches-before-current",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-advance-searches-before-current: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=('c',), mode='browse', target='card', blocked_by='', effect='reject')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-last-decision-retains-receipt-then-focuses-empty-state",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-last-decision-retains-receipt-then-focuses-empty-state: observed outcome is ApprovalFocus(visible=(), focused=None, queued=('a',), mode='browse', target='card', blocked_by='', effect='focus empty state')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-scheduling-failure-does-not-advance-focus",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-scheduling-failure-does-not-advance-focus: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=('a',), mode='browse', target='card', blocked_by='', effect='')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-confirmation-owns-navigation",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-confirmation-owns-navigation: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='confirm-reject', target='card', blocked_by='', effect='')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-confirmation-cancel-button-owns-enter",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-confirmation-cancel-button-owns-enter: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='cancel', blocked_by='', effect='cancel')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-confirmation-confirm-button-owns-enter",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-confirmation-confirm-button-owns-enter: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='b', queued=('a',), mode='browse', target='confirm', blocked_by='', effect='native reject click')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-confirmation-repeated-enter-does-not-queue",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-confirmation-repeated-enter-does-not-queue: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='confirm-reject', target='group', blocked_by='', effect='')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.approval-confirmation-escape-cancels",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "approval-confirmation-escape-cancels: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='group', blocked_by='', effect='cancel')",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.home-composition-preserves-j",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "home-composition-preserves-j: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='composition', opened=None, handled=False)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.home-composition-preserves-k",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "home-composition-preserves-k: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='composition', opened=None, handled=False)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.home-composition-preserves-enter",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "home-composition-preserves-enter: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='composition', opened=None, handled=False)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.home-legacy-ime-preserves-j",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "home-legacy-ime-preserves-j: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='legacy-ime', opened=None, handled=False)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.home-legacy-ime-preserves-k",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "home-legacy-ime-preserves-k: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='legacy-ime', opened=None, handled=False)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.home-legacy-ime-preserves-enter",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "home-legacy-ime-preserves-enter: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='legacy-ime', opened=None, handled=False)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.home-editable-preserves-j",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "home-editable-preserves-j: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='editable', opened=None, handled=False)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.home-editable-preserves-k",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "home-editable-preserves-k: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='editable', opened=None, handled=False)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.home-editable-preserves-enter",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "home-editable-preserves-enter: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='editable', opened=None, handled=False)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.home-dialog-preserves-j",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "home-dialog-preserves-j: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='dialog', opened=None, handled=False)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.home-dialog-preserves-k",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "home-dialog-preserves-k: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='dialog', opened=None, handled=False)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.home-dialog-preserves-enter",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "home-dialog-preserves-enter: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='dialog', opened=None, handled=False)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.home-meta-preserves-j",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "home-meta-preserves-j: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='meta', opened=None, handled=False)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.home-meta-preserves-k",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "home-meta-preserves-k: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='meta', opened=None, handled=False)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.home-meta-preserves-enter",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "home-meta-preserves-enter: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='meta', opened=None, handled=False)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.home-ctrl-preserves-j",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "home-ctrl-preserves-j: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='ctrl', opened=None, handled=False)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.home-ctrl-preserves-k",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "home-ctrl-preserves-k: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='ctrl', opened=None, handled=False)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.home-ctrl-preserves-enter",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "home-ctrl-preserves-enter: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='ctrl', opened=None, handled=False)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.home-alt-preserves-j",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "home-alt-preserves-j: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='alt', opened=None, handled=False)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.home-alt-preserves-k",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "home-alt-preserves-k: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='alt', opened=None, handled=False)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.home-alt-preserves-enter",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "home-alt-preserves-enter: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='alt', opened=None, handled=False)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.home-j-starts-from-focused-room",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "home-j-starts-from-focused-room: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='one', focused_room='one', attention=False, blocked_by='', opened=None, handled=True)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.home-arrowdown-starts-from-focused-room",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "home-arrowdown-starts-from-focused-room: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='one', focused_room='one', attention=False, blocked_by='', opened=None, handled=True)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.home-filter-clears-removed-highlight",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "home-filter-clears-removed-highlight: observed outcome is RoomFocus(rooms=('one', 'three'), highlighted=None, focused_room=None, attention=False, blocked_by='', opened=None, handled=False)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.home-enter-after-filter-opens-first-visible-room",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "home-enter-after-filter-opens-first-visible-room: observed outcome is RoomFocus(rooms=('one', 'three'), highlighted=None, focused_room=None, attention=False, blocked_by='', opened='one', handled=True)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.home-enter-belongs-to-focused-interactive-target",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "home-enter-belongs-to-focused-interactive-target: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='interactive-enter', opened=None, handled=False)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.home-empty-room-list-does-not-consume-arrow",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "home-empty-room-list-does-not-consume-arrow: observed outcome is RoomFocus(rooms=(), highlighted=None, focused_room=None, attention=False, blocked_by='', opened=None, handled=False)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.home-j-navigates-attention-before-a-room-is-highlighted",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "home-j-navigates-attention-before-a-room-is-highlighted: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted=None, focused_room=None, attention=True, blocked_by='', opened=None, handled=True)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.plain-status-label-for-decide",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/components/home/plainStatus.ts",
+      "meaning": "plain-status-label-for-decide: observed outcome is ('decide', '等你拍板', 3)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.plain-status-label-for-blocked",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/components/home/plainStatus.ts",
+      "meaning": "plain-status-label-for-blocked: observed outcome is ('decide', '等你拍板', 3)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.plain-status-label-for-review",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/components/home/plainStatus.ts",
+      "meaning": "plain-status-label-for-review: observed outcome is ('review', '已完成', 3)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.plain-status-label-for-working",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/components/home/plainStatus.ts",
+      "meaning": "plain-status-label-for-working: observed outcome is ('working', '正在处理', 3)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.plain-status-label-for-idle",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/components/home/plainStatus.ts",
+      "meaning": "plain-status-label-for-idle: observed outcome is ('idle', '空闲', 0)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.plain-idle-count-is-zero",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/components/home/plainStatus.ts",
+      "meaning": "plain-idle-count-is-zero: observed outcome is ('idle', '空闲', 0)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.search-review-accepts-visible-label",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/components/home/roomSearch.ts",
+      "meaning": "search-review-accepts-visible-label: observed outcome is True",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.search-review-retains-legacy-label",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/components/home/roomSearch.ts",
+      "meaning": "search-review-retains-legacy-label: observed outcome is True",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.search-seat-needs_review-reuses-status-phrases",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/components/home/roomSearch.ts",
+      "meaning": "search-seat-needs_review-reuses-status-phrases: observed outcome is True",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.search-working-accepts-visible-label",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/components/home/roomSearch.ts",
+      "meaning": "search-working-accepts-visible-label: observed outcome is True",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.search-working-retains-legacy-label",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/components/home/roomSearch.ts",
+      "meaning": "search-working-retains-legacy-label: observed outcome is True",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.search-seat-working-reuses-status-phrases",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/components/home/roomSearch.ts",
+      "meaning": "search-seat-working-reuses-status-phrases: observed outcome is True",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.empty-pulse-is-absent",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/components/home/HomeAttention.tsx",
+      "meaning": "empty-pulse-is-absent: observed outcome is None",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.empty-working-lane-uses-idle-dot",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/components/home/HomeAttention.tsx",
+      "meaning": "empty-working-lane-uses-idle-dot: observed outcome is ('idle', '正在处理', 0)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.working-lane-uses-shared-label",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/components/home/HomeAttention.tsx",
+      "meaning": "working-lane-uses-shared-label: observed outcome is ('working', '正在处理', 1)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.working-count-includes-items-outside-preview",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/components/home/HomeAttention.tsx",
+      "meaning": "working-count-includes-items-outside-preview: observed outcome is ('working', '正在处理', 3)",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.pending-only-counts-visible-requests",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "pending-only-counts-visible-requests: observed outcome is 3",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.pending-count-filters-other-request-kinds",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "pending-count-filters-other-request-kinds: observed outcome is 3",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.pending-count-is-limited-to-owned-rooms",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "pending-count-is-limited-to-owned-rooms: observed outcome is 3",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.pending-room-hint-replaces-fetched-count",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "pending-room-hint-replaces-fetched-count: observed outcome is 5",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.zero-pending-room-hint-is-an-override",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "zero-pending-room-hint-is-an-override: observed outcome is 1",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.desktop-approval-badge-uses-center-count",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/components/layout/AppShell.tsx",
+      "meaning": "desktop-approval-badge-uses-center-count: observed outcome is '2'",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.zero-approval-count-hides-desktop-badge",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/components/layout/AppShell.tsx",
+      "meaning": "zero-approval-count-hides-desktop-badge: observed outcome is None",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.mobile-approval-badge-caps-visible-copy",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/components/layout/AppShell.tsx",
+      "meaning": "mobile-approval-badge-caps-visible-copy: observed outcome is '99+'",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.room-unread-remains-independent-of-pending",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/components/layout/ShellSidebar.tsx",
+      "meaning": "room-unread-remains-independent-of-pending: observed outcome is '2'",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.room-unread-hides-zero",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/components/layout/ShellSidebar.tsx",
+      "meaning": "room-unread-hides-zero: observed outcome is None",
+      "found": true
+    },
+    {
+      "id": "m111.frontend.room-unread-caps-visible-number",
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "path": "frontend/src/components/layout/ShellSidebar.tsx",
+      "meaning": "room-unread-caps-visible-number: observed outcome is '99+'",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -124291,6 +125768,1905 @@
       "status": "proved",
       "states_explored": 120,
       "transitions_explored": 60,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "create-title-over-256: 422 precedes accept request",
+      "status": "proved",
+      "states_explored": 10,
+      "transitions_explored": 9,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "create-title-empty: 422 precedes accept request",
+      "status": "proved",
+      "states_explored": 10,
+      "transitions_explored": 9,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "create-description-over-4096: 422 precedes accept request",
+      "status": "proved",
+      "states_explored": 10,
+      "transitions_explored": 9,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "create-task-id-over-100: 422 precedes accept request",
+      "status": "proved",
+      "states_explored": 10,
+      "transitions_explored": 9,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "create-requested-action-over-256: 422 precedes accept request",
+      "status": "proved",
+      "states_explored": 10,
+      "transitions_explored": 9,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "create-risk-summary-over-1024: 422 precedes accept request",
+      "status": "proved",
+      "states_explored": 10,
+      "transitions_explored": 9,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "create-risk-unsupported: 422 precedes accept request",
+      "status": "proved",
+      "states_explored": 10,
+      "transitions_explored": 9,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "create-finite-metadata-false: 422 precedes accept request",
+      "status": "proved",
+      "states_explored": 10,
+      "transitions_explored": 9,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "create-metadata-byte-cap-false: 422 precedes accept request",
+      "status": "proved",
+      "states_explored": 10,
+      "transitions_explored": 9,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "text-unicode-category-false: 422 precedes retain text",
+      "status": "proved",
+      "states_explored": 5,
+      "transitions_explored": 4,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "text-visually-blank-false: 422 precedes retain text",
+      "status": "proved",
+      "states_explored": 5,
+      "transitions_explored": 4,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "text-invisible-modifier-false: 422 precedes retain text",
+      "status": "proved",
+      "states_explored": 5,
+      "transitions_explored": 4,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "approval-metadata-object-false: invalid metadata precedes accept metadata",
+      "status": "proved",
+      "states_explored": 10,
+      "transitions_explored": 9,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "approval-metadata-bounded-identifiers-false: invalid metadata precedes accept metadata",
+      "status": "proved",
+      "states_explored": 10,
+      "transitions_explored": 9,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "approval-metadata-identifier-control-false: invalid metadata precedes accept metadata",
+      "status": "proved",
+      "states_explored": 10,
+      "transitions_explored": 9,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "approval-metadata-params-type-false: invalid metadata precedes accept metadata",
+      "status": "proved",
+      "states_explored": 10,
+      "transitions_explored": 9,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "approval-metadata-bounded-task-id-false: invalid metadata precedes accept metadata",
+      "status": "proved",
+      "states_explored": 10,
+      "transitions_explored": 9,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "approval-metadata-recursive-text-false: invalid metadata precedes accept metadata",
+      "status": "proved",
+      "states_explored": 10,
+      "transitions_explored": 9,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "approval-metadata-finite-false: invalid metadata precedes accept metadata",
+      "status": "proved",
+      "states_explored": 10,
+      "transitions_explored": 9,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "approval-metadata-byte-cap-false: invalid metadata precedes accept metadata",
+      "status": "proved",
+      "states_explored": 10,
+      "transitions_explored": 9,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "single-request-decision-invalid: 422 precedes accept decision",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "single-request-decision-empty: 422 precedes accept decision",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "batch-request-id-count-empty: 422 precedes accept batch",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "batch-request-id-count-over-100: 422 precedes accept batch",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "batch-request-item-id-blank: 422 precedes accept batch",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "batch-request-item-id-over-36: 422 precedes accept batch",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "room-list-authorized-room-false: room unavailable precedes read requested room",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "room-list-authorized-role-false: room unavailable precedes read requested room",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "decision-valid-decision-false: invalid decision precedes claim pending approval",
+      "status": "proved",
+      "states_explored": 15,
+      "transitions_explored": 14,
+      "max_depth": 14,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "decision-approval-present-false: not found precedes claim pending approval",
+      "status": "proved",
+      "states_explored": 15,
+      "transitions_explored": 14,
+      "max_depth": 14,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "decision-provided-room-false: permission denied precedes claim pending approval",
+      "status": "proved",
+      "states_explored": 15,
+      "transitions_explored": 14,
+      "max_depth": 14,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "decision-provided-user-false: permission denied precedes claim pending approval",
+      "status": "proved",
+      "states_explored": 15,
+      "transitions_explored": 14,
+      "max_depth": 14,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "decision-provided-role-viewer: permission denied precedes claim pending approval",
+      "status": "proved",
+      "states_explored": 15,
+      "transitions_explored": 14,
+      "max_depth": 14,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "decision-provided-role-absent: permission denied precedes claim pending approval",
+      "status": "proved",
+      "states_explored": 15,
+      "transitions_explored": 14,
+      "max_depth": 14,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "decision-active-room-false: permission denied precedes claim pending approval",
+      "status": "proved",
+      "states_explored": 15,
+      "transitions_explored": 14,
+      "max_depth": 14,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "decision-active-user-false: permission denied precedes claim pending approval",
+      "status": "proved",
+      "states_explored": 15,
+      "transitions_explored": 14,
+      "max_depth": 14,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "decision-user-type-agent: permission denied precedes claim pending approval",
+      "status": "proved",
+      "states_explored": 15,
+      "transitions_explored": 14,
+      "max_depth": 14,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "decision-fresh-role-viewer: permission denied precedes claim pending approval",
+      "status": "proved",
+      "states_explored": 15,
+      "transitions_explored": 14,
+      "max_depth": 14,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "decision-fresh-role-absent: permission denied precedes claim pending approval",
+      "status": "proved",
+      "states_explored": 15,
+      "transitions_explored": 14,
+      "max_depth": 14,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "decision-hub-transport-false: transport conflict precedes claim pending approval",
+      "status": "proved",
+      "states_explored": 15,
+      "transitions_explored": 14,
+      "max_depth": 14,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "decision-snapshot-status-opposite-terminal: decision conflict precedes claim pending approval",
+      "status": "proved",
+      "states_explored": 15,
+      "transitions_explored": 14,
+      "max_depth": 14,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "decision-approved-metadata-false: invalid metadata precedes claim pending approval",
+      "status": "proved",
+      "states_explored": 15,
+      "transitions_explored": 14,
+      "max_depth": 14,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "decision-still-pending-false: claim lost precedes claim pending approval",
+      "status": "proved",
+      "states_explored": 15,
+      "transitions_explored": 14,
+      "max_depth": 14,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "batch-preflight-valid-decision-false: invalid decision precedes start claims",
+      "status": "proved",
+      "states_explored": 6,
+      "transitions_explored": 5,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "batch-preflight-nonempty-false: invalid batch precedes start claims",
+      "status": "proved",
+      "states_explored": 6,
+      "transitions_explored": 5,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "batch-preflight-all-present-false: not found precedes start claims",
+      "status": "proved",
+      "states_explored": 6,
+      "transitions_explored": 5,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "batch-preflight-no-high-risk-false: individual confirmation required precedes start claims",
+      "status": "proved",
+      "states_explored": 6,
+      "transitions_explored": 5,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "pair-consumption-known-code-false: invalid pair precedes mint helper token",
+      "status": "proved",
+      "states_explored": 8,
+      "transitions_explored": 7,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "pair-consumption-active-human-owner-false: invalid pair precedes mint helper token",
+      "status": "proved",
+      "states_explored": 8,
+      "transitions_explored": 7,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "pair-consumption-pair-kind-false: consumption lost precedes mint helper token",
+      "status": "proved",
+      "states_explored": 8,
+      "transitions_explored": 7,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "pair-consumption-unused-code-false: consumption lost precedes mint helper token",
+      "status": "proved",
+      "states_explored": 8,
+      "transitions_explored": 7,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "pair-consumption-unexpired-code-false: consumption lost precedes mint helper token",
+      "status": "proved",
+      "states_explored": 8,
+      "transitions_explored": 7,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "pair-consumption-claimed-once-false: consumption lost precedes mint helper token",
+      "status": "proved",
+      "states_explored": 8,
+      "transitions_explored": 7,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "helper-room-list-locked-helper-exists-false: 401 precedes return room",
+      "status": "proved",
+      "states_explored": 6,
+      "transitions_explored": 5,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "helper-room-list-locked-helper-live-false: 401 precedes return room",
+      "status": "proved",
+      "states_explored": 6,
+      "transitions_explored": 5,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "helper-room-list-locked-owner-false: omit room precedes return room",
+      "status": "proved",
+      "states_explored": 6,
+      "transitions_explored": 5,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "helper-room-list-active-room-false: omit room precedes return room",
+      "status": "proved",
+      "states_explored": 6,
+      "transitions_explored": 5,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "seat-status-locked-helper-live-false: 401 precedes return seat status",
+      "status": "proved",
+      "states_explored": 5,
+      "transitions_explored": 4,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "seat-status-seat-present-false: 404 precedes return seat status",
+      "status": "proved",
+      "states_explored": 5,
+      "transitions_explored": 4,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "seat-status-own-seat-false: 404 precedes return seat status",
+      "status": "proved",
+      "states_explored": 5,
+      "transitions_explored": 4,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "refresh-token-locked-helper-present-false: 401 precedes mint seat token",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 11,
+      "max_depth": 11,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "refresh-token-locked-helper-live-false: 401 precedes mint seat token",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 11,
+      "max_depth": 11,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "refresh-token-seat-present-false: 404 precedes mint seat token",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 11,
+      "max_depth": 11,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "refresh-token-initial-seat-owner-false: 404 precedes mint seat token",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 11,
+      "max_depth": 11,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "refresh-token-initial-not-removed-false: 409 removed precedes mint seat token",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 11,
+      "max_depth": 11,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "refresh-token-initial-not-paused-false: 409 paused precedes mint seat token",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 11,
+      "max_depth": 11,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "refresh-token-fresh-seat-owner-false: 404 precedes mint seat token",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 11,
+      "max_depth": 11,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "refresh-token-fresh-not-removed-false: 409 removed precedes mint seat token",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 11,
+      "max_depth": 11,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "refresh-token-fresh-not-paused-false: 409 paused precedes mint seat token",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 11,
+      "max_depth": 11,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "refresh-token-fresh-sponsor-role-viewer: 403 precedes mint seat token",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 11,
+      "max_depth": 11,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "refresh-token-fresh-sponsor-role-absent: 403 precedes mint seat token",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 11,
+      "max_depth": 11,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "joined-sponsor-same-room-false: 403 precedes accept sponsor",
+      "status": "proved",
+      "states_explored": 6,
+      "transitions_explored": 5,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "joined-sponsor-same-user-false: 403 precedes accept sponsor",
+      "status": "proved",
+      "states_explored": 6,
+      "transitions_explored": 5,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "joined-sponsor-room-active-false: 403 precedes accept sponsor",
+      "status": "proved",
+      "states_explored": 6,
+      "transitions_explored": 5,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "joined-sponsor-current-role-viewer: 403 precedes accept sponsor",
+      "status": "proved",
+      "states_explored": 6,
+      "transitions_explored": 5,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "joined-sponsor-current-role-absent: 403 precedes accept sponsor",
+      "status": "proved",
+      "states_explored": 6,
+      "transitions_explored": 5,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "report-locked-helper-live-false: 401 precedes store work state",
+      "status": "proved",
+      "states_explored": 13,
+      "transitions_explored": 12,
+      "max_depth": 12,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "report-active-owner-false: 403 precedes store work state",
+      "status": "proved",
+      "states_explored": 13,
+      "transitions_explored": 12,
+      "max_depth": 12,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "report-initial-role-viewer: 403 precedes store work state",
+      "status": "proved",
+      "states_explored": 13,
+      "transitions_explored": 12,
+      "max_depth": 12,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "report-initial-role-absent: 403 precedes store work state",
+      "status": "proved",
+      "states_explored": 13,
+      "transitions_explored": 12,
+      "max_depth": 12,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "report-initial-helper-false: 404 precedes store work state",
+      "status": "proved",
+      "states_explored": 13,
+      "transitions_explored": 12,
+      "max_depth": 12,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "report-room-active-false: 403 precedes store work state",
+      "status": "proved",
+      "states_explored": 13,
+      "transitions_explored": 12,
+      "max_depth": 12,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "report-fresh-seat-exists-false: 404 precedes store work state",
+      "status": "proved",
+      "states_explored": 13,
+      "transitions_explored": 12,
+      "max_depth": 12,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "report-fresh-room-match-false: 404 precedes store work state",
+      "status": "proved",
+      "states_explored": 13,
+      "transitions_explored": 12,
+      "max_depth": 12,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "report-fresh-helper-match-false: 404 precedes store work state",
+      "status": "proved",
+      "states_explored": 13,
+      "transitions_explored": 12,
+      "max_depth": 12,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "report-fresh-not-removed-false: 409 removed precedes store work state",
+      "status": "proved",
+      "states_explored": 13,
+      "transitions_explored": 12,
+      "max_depth": 12,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "report-fresh-not-paused-false: 409 paused precedes store work state",
+      "status": "proved",
+      "states_explored": 13,
+      "transitions_explored": 12,
+      "max_depth": 12,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "report-fresh-role-viewer: 403 precedes store work state",
+      "status": "proved",
+      "states_explored": 13,
+      "transitions_explored": 12,
+      "max_depth": 12,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "report-fresh-role-absent: 403 precedes store work state",
+      "status": "proved",
+      "states_explored": 13,
+      "transitions_explored": 12,
+      "max_depth": 12,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "work-state-record-wire-type-false: ignore record precedes read stored work state",
+      "status": "proved",
+      "states_explored": 9,
+      "transitions_explored": 8,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "work-state-record-json-object-false: ignore record precedes read stored work state",
+      "status": "proved",
+      "states_explored": 9,
+      "transitions_explored": 8,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "work-state-record-exact-keys-false: ignore record precedes read stored work state",
+      "status": "proved",
+      "states_explored": 9,
+      "transitions_explored": 8,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "work-state-record-work-state-unknown: ignore record precedes read stored work state",
+      "status": "proved",
+      "states_explored": 9,
+      "transitions_explored": 8,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "work-state-record-work-state-oversize: ignore record precedes read stored work state",
+      "status": "proved",
+      "states_explored": 9,
+      "transitions_explored": 8,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "work-state-record-timestamp-type-boolean: ignore record precedes read stored work state",
+      "status": "proved",
+      "states_explored": 9,
+      "transitions_explored": 8,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "work-state-record-timestamp-type-string: ignore record precedes read stored work state",
+      "status": "proved",
+      "states_explored": 9,
+      "transitions_explored": 8,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "work-state-record-timestamp-range-zero: ignore record precedes read stored work state",
+      "status": "proved",
+      "states_explored": 9,
+      "transitions_explored": 8,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "work-state-record-timestamp-range-negative: ignore record precedes read stored work state",
+      "status": "proved",
+      "states_explored": 9,
+      "transitions_explored": 8,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "work-state-record-timestamp-range-over-int64: ignore record precedes read stored work state",
+      "status": "proved",
+      "states_explored": 9,
+      "transitions_explored": 8,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "work-state-record-ordering-valid-false: ignore record precedes read stored work state",
+      "status": "proved",
+      "states_explored": 9,
+      "transitions_explored": 8,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "merged-read-binds-permission-to-room: observed outcome is ApprovalWrite(permissions=(('other-room', 'decider', 'owner'),), room='approval-room', actor='decider', status='pending', writes=0, result='permission denied')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "merged-read-binds-permission-to-user: observed outcome is ApprovalWrite(permissions=(('approval-room', 'other-user', 'owner'),), room='approval-room', actor='decider', status='pending', writes=0, result='permission denied')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "merged-read-after-terminal-approved: observed outcome is ApprovalWrite(permissions=(('approval-room', 'decider', 'owner'),), room='approval-room', actor='decider', status='rejected', writes=1, result='decision conflict')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "merged-read-after-terminal-rejected: observed outcome is ApprovalWrite(permissions=(('approval-room', 'decider', 'owner'),), room='approval-room', actor='decider', status='rejected', writes=1, result='idempotent')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "direct-peer-owns-key: observed outcome is '192.0.2.4'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "empty-chain-uses-direct-peer: observed outcome is '10.0.0.1'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "nearest-untrusted-hop-wins: observed outcome is '192.0.2.4'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "malformed-hop-uses-direct-peer: observed outcome is '10.0.0.1'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "malformed-hop-stops-chain: observed outcome is '10.0.0.1'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "control-containing-hop-uses-direct-peer: observed outcome is '10.0.0.1'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "mapped-ip-collapses-into-ipv4: observed outcome is '192.0.2.4'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "trusted-only-chain-uses-origin: observed outcome is '10.0.0.1'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "in-window-reservations-accumulate: observed outcome is Window(attempts=(0, 0), now=0, blocked_until=0, response=200)",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "threshold-rejects-before-reserving: observed outcome is Window(attempts=(0, 0), now=0, blocked_until=3, response=429)",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "window-trims-cutoff-inclusively: observed outcome is Window(attempts=(2,), now=2, blocked_until=0, response=200)",
+      "status": "proved",
+      "states_explored": 5,
+      "transitions_explored": 4,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "fallback-reserves-in-same-lock: observed outcome is Window(attempts=(0, 0), now=0, blocked_until=0, response=200)",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "fallback-lockout-denies-before-trim: observed outcome is Window(attempts=(0, 0), now=2, blocked_until=3, response=429)",
+      "status": "proved",
+      "states_explored": 6,
+      "transitions_explored": 5,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "required-redis-fails-closed: observed outcome is Window(attempts=(), now=0, blocked_until=0, response=503)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "batch-lock-order-is-room-then-approval: observed outcome is Batch(requested=('B/1', 'A/2'), committed=(), staged=('A/2', 'B/1'), response=(), broadcast=())",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "later-failure-rolls-back-earlier-claim: observed outcome is Batch(requested=('B/1', 'A/2'), committed=(), staged=(), response=(), broadcast=())",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-backend169b-approval-helper-ratelimit-boundary",
+      "invariant": "batch-output-keeps-deduplicated-input-order: observed outcome is Batch(requested=('B/1', 'A/2', 'B/1'), committed=('A/2', 'B/1'), staged=('A/2', 'B/1'), response=('B/1', 'A/2'), broadcast=('B/1', 'A/2'))",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-ime-blocks-1: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='ime', effect='')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-ime-blocks-2: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='ime', effect='')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-ime-229-blocks-1: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='ime-229', effect='')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-ime-229-blocks-2: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='ime-229', effect='')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-editable-blocks-1: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='editable', effect='')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-editable-blocks-2: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='editable', effect='')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-modal-blocks-1: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='modal', effect='')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-modal-blocks-2: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='modal', effect='')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-meta-blocks-1: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='meta', effect='')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-meta-blocks-2: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='meta', effect='')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-control-blocks-1: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='control', effect='')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-control-blocks-2: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='control', effect='')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-alt-blocks-1: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='alt', effect='')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-alt-blocks-2: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='alt', effect='')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-button-blocks-1: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='button', effect='')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-button-blocks-2: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='button', effect='')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-repeat-blocks-1: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='repeat', effect='')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-repeat-blocks-2: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='repeat', effect='')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-confirmation-blocks-1: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='confirm-reject', target='card', blocked_by='', effect='')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-confirmation-blocks-2: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='confirm-reject', target='card', blocked_by='', effect='')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-j-wraps: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='', effect='')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-arrowdown-wraps: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='card', blocked_by='', effect='')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-k-wraps: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='c', queued=(), mode='browse', target='card', blocked_by='', effect='')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-arrowup-wraps: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='c', queued=(), mode='browse', target='card', blocked_by='', effect='')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-backward-without-focus-starts-at-end: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='c', queued=(), mode='browse', target='card', blocked_by='', effect='')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-navigation-skips-queued-item: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='c', queued=('b',), mode='browse', target='card', blocked_by='', effect='')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-advance-skips-queued-candidate: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=('c', 'b'), mode='browse', target='card', blocked_by='', effect='approve')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-advance-searches-before-current: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=('c',), mode='browse', target='card', blocked_by='', effect='reject')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-last-decision-retains-receipt-then-focuses-empty-state: observed outcome is ApprovalFocus(visible=(), focused=None, queued=('a',), mode='browse', target='card', blocked_by='', effect='focus empty state')",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 4,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-scheduling-failure-does-not-advance-focus: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=('a',), mode='browse', target='card', blocked_by='', effect='')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-confirmation-owns-navigation: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='confirm-reject', target='card', blocked_by='', effect='')",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-confirmation-cancel-button-owns-enter: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='cancel', blocked_by='', effect='cancel')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-confirmation-confirm-button-owns-enter: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='b', queued=('a',), mode='browse', target='confirm', blocked_by='', effect='native reject click')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-confirmation-repeated-enter-does-not-queue: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='confirm-reject', target='group', blocked_by='', effect='')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "approval-confirmation-escape-cancels: observed outcome is ApprovalFocus(visible=('a', 'b', 'c'), focused='a', queued=(), mode='browse', target='group', blocked_by='', effect='cancel')",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "home-composition-preserves-j: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='composition', opened=None, handled=False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "home-composition-preserves-k: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='composition', opened=None, handled=False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "home-composition-preserves-enter: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='composition', opened=None, handled=False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "home-legacy-ime-preserves-j: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='legacy-ime', opened=None, handled=False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "home-legacy-ime-preserves-k: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='legacy-ime', opened=None, handled=False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "home-legacy-ime-preserves-enter: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='legacy-ime', opened=None, handled=False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "home-editable-preserves-j: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='editable', opened=None, handled=False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "home-editable-preserves-k: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='editable', opened=None, handled=False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "home-editable-preserves-enter: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='editable', opened=None, handled=False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "home-dialog-preserves-j: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='dialog', opened=None, handled=False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "home-dialog-preserves-k: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='dialog', opened=None, handled=False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "home-dialog-preserves-enter: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='dialog', opened=None, handled=False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "home-meta-preserves-j: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='meta', opened=None, handled=False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "home-meta-preserves-k: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='meta', opened=None, handled=False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "home-meta-preserves-enter: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='meta', opened=None, handled=False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "home-ctrl-preserves-j: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='ctrl', opened=None, handled=False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "home-ctrl-preserves-k: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='ctrl', opened=None, handled=False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "home-ctrl-preserves-enter: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='ctrl', opened=None, handled=False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "home-alt-preserves-j: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='alt', opened=None, handled=False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "home-alt-preserves-k: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='alt', opened=None, handled=False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "home-alt-preserves-enter: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='alt', opened=None, handled=False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "home-j-starts-from-focused-room: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='one', focused_room='one', attention=False, blocked_by='', opened=None, handled=True)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "home-arrowdown-starts-from-focused-room: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='one', focused_room='one', attention=False, blocked_by='', opened=None, handled=True)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "home-filter-clears-removed-highlight: observed outcome is RoomFocus(rooms=('one', 'three'), highlighted=None, focused_room=None, attention=False, blocked_by='', opened=None, handled=False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "home-enter-after-filter-opens-first-visible-room: observed outcome is RoomFocus(rooms=('one', 'three'), highlighted=None, focused_room=None, attention=False, blocked_by='', opened='one', handled=True)",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "home-enter-belongs-to-focused-interactive-target: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted='two', focused_room=None, attention=False, blocked_by='interactive-enter', opened=None, handled=False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "home-empty-room-list-does-not-consume-arrow: observed outcome is RoomFocus(rooms=(), highlighted=None, focused_room=None, attention=False, blocked_by='', opened=None, handled=False)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "home-j-navigates-attention-before-a-room-is-highlighted: observed outcome is RoomFocus(rooms=('one', 'two', 'three'), highlighted=None, focused_room=None, attention=True, blocked_by='', opened=None, handled=True)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "plain-status-label-for-decide: observed outcome is ('decide', '等你拍板', 3)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "plain-status-label-for-blocked: observed outcome is ('decide', '等你拍板', 3)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "plain-status-label-for-review: observed outcome is ('review', '已完成', 3)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "plain-status-label-for-working: observed outcome is ('working', '正在处理', 3)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "plain-status-label-for-idle: observed outcome is ('idle', '空闲', 0)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "plain-idle-count-is-zero: observed outcome is ('idle', '空闲', 0)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "search-review-accepts-visible-label: observed outcome is True",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "search-review-retains-legacy-label: observed outcome is True",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "search-seat-needs_review-reuses-status-phrases: observed outcome is True",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "search-working-accepts-visible-label: observed outcome is True",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "search-working-retains-legacy-label: observed outcome is True",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "search-seat-working-reuses-status-phrases: observed outcome is True",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "empty-pulse-is-absent: observed outcome is None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "empty-working-lane-uses-idle-dot: observed outcome is ('idle', '正在处理', 0)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "working-lane-uses-shared-label: observed outcome is ('working', '正在处理', 1)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "working-count-includes-items-outside-preview: observed outcome is ('working', '正在处理', 3)",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "pending-only-counts-visible-requests: observed outcome is 3",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "pending-count-filters-other-request-kinds: observed outcome is 3",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "pending-count-is-limited-to-owned-rooms: observed outcome is 3",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "pending-room-hint-replaces-fetched-count: observed outcome is 5",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "zero-pending-room-hint-is-an-override: observed outcome is 1",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "desktop-approval-badge-uses-center-count: observed outcome is '2'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "zero-approval-count-hides-desktop-badge: observed outcome is None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "mobile-approval-badge-caps-visible-copy: observed outcome is '99+'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "room-unread-remains-independent-of-pending: observed outcome is '2'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "room-unread-hides-zero: observed outcome is None",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave174a-frontend170c-triage-focus-plainstatus-boundary",
+      "invariant": "room-unread-caps-visible-number: observed outcome is '99+'",
+      "status": "proved",
+      "states_explored": 2,
+      "transitions_explored": 1,
       "max_depth": 1,
       "expected": "proved"
     }
