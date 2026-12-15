@@ -413,22 +413,23 @@ def menu_cases():
                        None, menu_key, name)
     items = (("human", "human", False), ("paused", "cloud", True), ("all", "shortcut", False),
              ("ready", "local", False))
+    command_items = tuple((action, "command", False) for action in ("checklist", "search", "invite", "lock", "handoff"))
     for key, initial, expected, mutation, path, fragments in (
-        ("ArrowDown", Menu("mention", items), (1, "ready"), "include disabled", COMPOSER,
+        ("ArrowDown", Menu("mention", items, text="@", cursor=1), (1, "ready"), "include disabled", COMPOSER,
          ("groupMentionCandidates(matches)", "group.items.filter((item) => !item.disabled)")),
-        ("ArrowUp", Menu("mention", items), (2, "human"), "clamp at edge", MENU_KEYS,
+        ("ArrowUp", Menu("mention", items, text="@", cursor=1), (2, "human"), "clamp at edge", MENU_KEYS,
          ('export function moveComposerOption(', "index % count", "count - 1")),
-        ("Tab", Menu("mention", items), (0, "all"), "use input order", MENTION_PICKER,
+        ("Tab", Menu("mention", items, text="@", cursor=1), (0, "all"), "use input order", MENTION_PICKER,
          ('item.actor === "shortcut"', 'item.actor === "human"', "items.filter(matches)")),
-        ("Tab", Menu("mention", (("paused", "cloud", True),)), (0, ""), "include disabled", MENTION_PICKER,
+        ("Tab", Menu("mention", (("paused", "cloud", True),), text="@", cursor=1), (0, ""), "include disabled", MENTION_PICKER,
          ('role="option"', "aria-selected={activeId === item.id} disabled={item.disabled}")),
         ("ArrowDown", Menu("mention"), (0, ""), "move empty menu", COMPOSER,
          ("if (selectable.length > 0) {", "moveComposerOption(index, selectable.length, action)")),
-        ("ArrowDown", Menu("command", (("a", "command", False), ("b", "command", False)), 1, "/search", 7),
-         (0, "a"), "clamp at edge", COMPOSER,
+        ("ArrowDown", Menu("command", command_items, 4, "/", 1),
+         (0, "checklist"), "clamp at edge", COMPOSER,
          ("setCommandActiveIndex((commandActiveIndex + direction + commandMatches.length) % commandMatches.length);",)),
-        ("ArrowUp", Menu("command", (("a", "command", False), ("b", "command", False)), 0, "/search", 7),
-         (1, "b"), "clamp at edge", COMMAND_MENU,
+        ("ArrowUp", Menu("command", command_items, 0, "/", 1),
+         (4, "handoff"), "clamp at edge", COMMAND_MENU,
          ("items.map((action)", "tabIndex={-1}", "aria-selected={activeId === action.id}")),
     ):
         yield case(f"{initial.kind}-{key.lower()}-{mutation.replace(' ', '-')}", path, fragments,

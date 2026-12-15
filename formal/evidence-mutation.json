@@ -58680,7 +58680,7 @@
       "id": "m112.room.mention-arrowdown-include-disabled",
       "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts",
       "path": "frontend/src/components/room/Composer.tsx",
-      "meaning": "mention-arrowdown-include-disabled yields Menu(kind='mention', items=(('human', 'human', False), ('paused', 'cloud', True), ('all', 'shortcut', False), ('ready', 'local', False)), index=1, text='@name', cursor=5, snapshot=None, mention_dismissed=False, active='ready')",
+      "meaning": "mention-arrowdown-include-disabled yields Menu(kind='mention', items=(('human', 'human', False), ('paused', 'cloud', True), ('all', 'shortcut', False), ('ready', 'local', False)), index=1, text='@', cursor=1, snapshot=None, mention_dismissed=False, active='ready')",
       "found": true
     },
     {
@@ -58694,7 +58694,7 @@
       "id": "m112.room.command-arrowdown-clamp-at-edge",
       "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts",
       "path": "frontend/src/components/room/Composer.tsx",
-      "meaning": "command-arrowdown-clamp-at-edge yields Menu(kind='command', items=(('a', 'command', False), ('b', 'command', False)), index=0, text='/search', cursor=7, snapshot=None, mention_dismissed=False, active='a')",
+      "meaning": "command-arrowdown-clamp-at-edge yields Menu(kind='command', items=(('checklist', 'command', False), ('search', 'command', False), ('invite', 'command', False), ('lock', 'command', False), ('handoff', 'command', False)), index=0, text='/', cursor=1, snapshot=None, mention_dismissed=False, active='checklist')",
       "found": true
     },
     {
@@ -58897,28 +58897,28 @@
       "id": "m112.room.mention-arrowup-clamp-at-edge",
       "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts",
       "path": "frontend/src/components/room/composerMenuKeys.ts",
-      "meaning": "mention-arrowup-clamp-at-edge yields Menu(kind='mention', items=(('human', 'human', False), ('paused', 'cloud', True), ('all', 'shortcut', False), ('ready', 'local', False)), index=2, text='@name', cursor=5, snapshot=None, mention_dismissed=False, active='human')",
+      "meaning": "mention-arrowup-clamp-at-edge yields Menu(kind='mention', items=(('human', 'human', False), ('paused', 'cloud', True), ('all', 'shortcut', False), ('ready', 'local', False)), index=2, text='@', cursor=1, snapshot=None, mention_dismissed=False, active='human')",
       "found": true
     },
     {
       "id": "m112.room.mention-tab-use-input-order",
       "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts",
       "path": "frontend/src/components/room/MentionPicker.tsx",
-      "meaning": "mention-tab-use-input-order yields Menu(kind='mention', items=(('human', 'human', False), ('paused', 'cloud', True), ('all', 'shortcut', False), ('ready', 'local', False)), index=0, text='@name', cursor=5, snapshot=None, mention_dismissed=False, active='all')",
+      "meaning": "mention-tab-use-input-order yields Menu(kind='mention', items=(('human', 'human', False), ('paused', 'cloud', True), ('all', 'shortcut', False), ('ready', 'local', False)), index=0, text='@', cursor=1, snapshot=None, mention_dismissed=False, active='all')",
       "found": true
     },
     {
       "id": "m112.room.mention-tab-include-disabled",
       "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts",
       "path": "frontend/src/components/room/MentionPicker.tsx",
-      "meaning": "mention-tab-include-disabled yields Menu(kind='mention', items=(('paused', 'cloud', True),), index=0, text='@name', cursor=5, snapshot=None, mention_dismissed=False, active='')",
+      "meaning": "mention-tab-include-disabled yields Menu(kind='mention', items=(('paused', 'cloud', True),), index=0, text='@', cursor=1, snapshot=None, mention_dismissed=False, active='')",
       "found": true
     },
     {
       "id": "m112.room.command-arrowup-clamp-at-edge",
       "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts",
       "path": "frontend/src/components/room/ComposerCommandMenu.tsx",
-      "meaning": "command-arrowup-clamp-at-edge yields Menu(kind='command', items=(('a', 'command', False), ('b', 'command', False)), index=1, text='/search', cursor=7, snapshot=None, mention_dismissed=False, active='b')",
+      "meaning": "command-arrowup-clamp-at-edge yields Menu(kind='command', items=(('checklist', 'command', False), ('search', 'command', False), ('invite', 'command', False), ('lock', 'command', False), ('handoff', 'command', False)), index=4, text='/', cursor=1, snapshot=None, mention_dismissed=False, active='handoff')",
       "found": true
     },
     {
@@ -186289,12 +186289,12 @@
     },
     {
       "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts/mention-arrowdown-include-disabled-mutant",
-      "invariant": "mention-arrowdown-include-disabled yields Menu(kind='mention', items=(('human', 'human', False), ('paused', 'cloud', True), ('all', 'shortcut', False), ('ready', 'local', False)), index=1, text='@name', cursor=5, snapshot=None, mention_dismissed=False, active='ready')",
+      "invariant": "mention-arrowdown-include-disabled yields Menu(kind='mention', items=(('human', 'human', False), ('paused', 'cloud', True), ('all', 'shortcut', False), ('ready', 'local', False)), index=1, text='@', cursor=1, snapshot=None, mention_dismissed=False, active='ready')",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. next  →  Menu(kind='mention', items=(('human', 'human', False), ('paused', 'cloud', True), ('all', 'shortcut', False), ('ready', 'local', False)), index=1, text='@name', cursor=5, snapshot=None, mention_dismissed=False, active='paused')\nviolation-state: Menu(kind='mention', items=(('human', 'human', False), ('paused', 'cloud', True), ('all', 'shortcut', False), ('ready', 'local', False)), index=1, text='@name', cursor=5, snapshot=None, mention_dismissed=False, active='paused')",
+      "shortest_counterexample": "1. next  →  Menu(kind='mention', items=(('human', 'human', False), ('paused', 'cloud', True), ('all', 'shortcut', False), ('ready', 'local', False)), index=1, text='@', cursor=1, snapshot=None, mention_dismissed=False, active='paused')\nviolation-state: Menu(kind='mention', items=(('human', 'human', False), ('paused', 'cloud', True), ('all', 'shortcut', False), ('ready', 'local', False)), index=1, text='@', cursor=1, snapshot=None, mention_dismissed=False, active='paused')",
       "counterexample_actions": [
         "next"
       ],
@@ -186302,12 +186302,12 @@
     },
     {
       "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts/mention-arrowup-clamp-at-edge-mutant",
-      "invariant": "mention-arrowup-clamp-at-edge yields Menu(kind='mention', items=(('human', 'human', False), ('paused', 'cloud', True), ('all', 'shortcut', False), ('ready', 'local', False)), index=2, text='@name', cursor=5, snapshot=None, mention_dismissed=False, active='human')",
+      "invariant": "mention-arrowup-clamp-at-edge yields Menu(kind='mention', items=(('human', 'human', False), ('paused', 'cloud', True), ('all', 'shortcut', False), ('ready', 'local', False)), index=2, text='@', cursor=1, snapshot=None, mention_dismissed=False, active='human')",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. previous  →  Menu(kind='mention', items=(('human', 'human', False), ('paused', 'cloud', True), ('all', 'shortcut', False), ('ready', 'local', False)), index=0, text='@name', cursor=5, snapshot=None, mention_dismissed=False, active='all')\nviolation-state: Menu(kind='mention', items=(('human', 'human', False), ('paused', 'cloud', True), ('all', 'shortcut', False), ('ready', 'local', False)), index=0, text='@name', cursor=5, snapshot=None, mention_dismissed=False, active='all')",
+      "shortest_counterexample": "1. previous  →  Menu(kind='mention', items=(('human', 'human', False), ('paused', 'cloud', True), ('all', 'shortcut', False), ('ready', 'local', False)), index=0, text='@', cursor=1, snapshot=None, mention_dismissed=False, active='all')\nviolation-state: Menu(kind='mention', items=(('human', 'human', False), ('paused', 'cloud', True), ('all', 'shortcut', False), ('ready', 'local', False)), index=0, text='@', cursor=1, snapshot=None, mention_dismissed=False, active='all')",
       "counterexample_actions": [
         "previous"
       ],
@@ -186315,12 +186315,12 @@
     },
     {
       "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts/mention-tab-use-input-order-mutant",
-      "invariant": "mention-tab-use-input-order yields Menu(kind='mention', items=(('human', 'human', False), ('paused', 'cloud', True), ('all', 'shortcut', False), ('ready', 'local', False)), index=0, text='@name', cursor=5, snapshot=None, mention_dismissed=False, active='all')",
+      "invariant": "mention-tab-use-input-order yields Menu(kind='mention', items=(('human', 'human', False), ('paused', 'cloud', True), ('all', 'shortcut', False), ('ready', 'local', False)), index=0, text='@', cursor=1, snapshot=None, mention_dismissed=False, active='all')",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. complete  →  Menu(kind='mention', items=(('human', 'human', False), ('paused', 'cloud', True), ('all', 'shortcut', False), ('ready', 'local', False)), index=0, text='@name', cursor=5, snapshot=None, mention_dismissed=False, active='human')\nviolation-state: Menu(kind='mention', items=(('human', 'human', False), ('paused', 'cloud', True), ('all', 'shortcut', False), ('ready', 'local', False)), index=0, text='@name', cursor=5, snapshot=None, mention_dismissed=False, active='human')",
+      "shortest_counterexample": "1. complete  →  Menu(kind='mention', items=(('human', 'human', False), ('paused', 'cloud', True), ('all', 'shortcut', False), ('ready', 'local', False)), index=0, text='@', cursor=1, snapshot=None, mention_dismissed=False, active='human')\nviolation-state: Menu(kind='mention', items=(('human', 'human', False), ('paused', 'cloud', True), ('all', 'shortcut', False), ('ready', 'local', False)), index=0, text='@', cursor=1, snapshot=None, mention_dismissed=False, active='human')",
       "counterexample_actions": [
         "complete"
       ],
@@ -186328,12 +186328,12 @@
     },
     {
       "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts/mention-tab-include-disabled-mutant",
-      "invariant": "mention-tab-include-disabled yields Menu(kind='mention', items=(('paused', 'cloud', True),), index=0, text='@name', cursor=5, snapshot=None, mention_dismissed=False, active='')",
+      "invariant": "mention-tab-include-disabled yields Menu(kind='mention', items=(('paused', 'cloud', True),), index=0, text='@', cursor=1, snapshot=None, mention_dismissed=False, active='')",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. complete  →  Menu(kind='mention', items=(('paused', 'cloud', True),), index=0, text='@name', cursor=5, snapshot=None, mention_dismissed=False, active='paused')\nviolation-state: Menu(kind='mention', items=(('paused', 'cloud', True),), index=0, text='@name', cursor=5, snapshot=None, mention_dismissed=False, active='paused')",
+      "shortest_counterexample": "1. complete  →  Menu(kind='mention', items=(('paused', 'cloud', True),), index=0, text='@', cursor=1, snapshot=None, mention_dismissed=False, active='paused')\nviolation-state: Menu(kind='mention', items=(('paused', 'cloud', True),), index=0, text='@', cursor=1, snapshot=None, mention_dismissed=False, active='paused')",
       "counterexample_actions": [
         "complete"
       ],
@@ -186354,12 +186354,12 @@
     },
     {
       "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts/command-arrowdown-clamp-at-edge-mutant",
-      "invariant": "command-arrowdown-clamp-at-edge yields Menu(kind='command', items=(('a', 'command', False), ('b', 'command', False)), index=0, text='/search', cursor=7, snapshot=None, mention_dismissed=False, active='a')",
+      "invariant": "command-arrowdown-clamp-at-edge yields Menu(kind='command', items=(('checklist', 'command', False), ('search', 'command', False), ('invite', 'command', False), ('lock', 'command', False), ('handoff', 'command', False)), index=0, text='/', cursor=1, snapshot=None, mention_dismissed=False, active='checklist')",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. next  →  Menu(kind='command', items=(('a', 'command', False), ('b', 'command', False)), index=1, text='/search', cursor=7, snapshot=None, mention_dismissed=False, active='b')\nviolation-state: Menu(kind='command', items=(('a', 'command', False), ('b', 'command', False)), index=1, text='/search', cursor=7, snapshot=None, mention_dismissed=False, active='b')",
+      "shortest_counterexample": "1. next  →  Menu(kind='command', items=(('checklist', 'command', False), ('search', 'command', False), ('invite', 'command', False), ('lock', 'command', False), ('handoff', 'command', False)), index=4, text='/', cursor=1, snapshot=None, mention_dismissed=False, active='handoff')\nviolation-state: Menu(kind='command', items=(('checklist', 'command', False), ('search', 'command', False), ('invite', 'command', False), ('lock', 'command', False), ('handoff', 'command', False)), index=4, text='/', cursor=1, snapshot=None, mention_dismissed=False, active='handoff')",
       "counterexample_actions": [
         "next"
       ],
@@ -186367,12 +186367,12 @@
     },
     {
       "model": "wave175a-backend170b-frontend171c-invite-room-shortcuts/command-arrowup-clamp-at-edge-mutant",
-      "invariant": "command-arrowup-clamp-at-edge yields Menu(kind='command', items=(('a', 'command', False), ('b', 'command', False)), index=1, text='/search', cursor=7, snapshot=None, mention_dismissed=False, active='b')",
+      "invariant": "command-arrowup-clamp-at-edge yields Menu(kind='command', items=(('checklist', 'command', False), ('search', 'command', False), ('invite', 'command', False), ('lock', 'command', False), ('handoff', 'command', False)), index=4, text='/', cursor=1, snapshot=None, mention_dismissed=False, active='handoff')",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. previous  →  Menu(kind='command', items=(('a', 'command', False), ('b', 'command', False)), index=0, text='/search', cursor=7, snapshot=None, mention_dismissed=False, active='a')\nviolation-state: Menu(kind='command', items=(('a', 'command', False), ('b', 'command', False)), index=0, text='/search', cursor=7, snapshot=None, mention_dismissed=False, active='a')",
+      "shortest_counterexample": "1. previous  →  Menu(kind='command', items=(('checklist', 'command', False), ('search', 'command', False), ('invite', 'command', False), ('lock', 'command', False), ('handoff', 'command', False)), index=0, text='/', cursor=1, snapshot=None, mention_dismissed=False, active='checklist')\nviolation-state: Menu(kind='command', items=(('checklist', 'command', False), ('search', 'command', False), ('invite', 'command', False), ('lock', 'command', False), ('handoff', 'command', False)), index=0, text='/', cursor=1, snapshot=None, mention_dismissed=False, active='checklist')",
       "counterexample_actions": [
         "previous"
       ],
