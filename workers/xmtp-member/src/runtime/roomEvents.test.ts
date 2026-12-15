@@ -317,7 +317,7 @@ test("room runtime rechecks authorization before reading content and rejects con
       message: { id: "control", content: "@Codex confidential\u202e", sentAt: new Date() },
     });
     await runtime.inbound();
-    assert.doesNotMatch(await diskText(dir), /confidential/);
+    assert.deepEqual((await inbox.read({ peek: true })).messages, []);
     assert.equal(prompts.length, 0);
   });
 });
