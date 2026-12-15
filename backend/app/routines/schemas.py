@@ -12,7 +12,7 @@ import unicodedata
 
 from fastapi import HTTPException
 
-from app.core.text import has_visually_blank_chars
+from app.core.text import has_invisible_metadata_chars, has_visually_blank_chars
 
 MAX_ROUTINES_PER_ROOM = 4
 MAX_ROUTINE_ID_CHARS = 36
@@ -81,6 +81,7 @@ def _is_clean_identifier(value, max_chars: int) -> bool:
         and value == value.strip()
         and len(value) <= max_chars
         and not _has_forbidden_control(value)
+        and not has_invisible_metadata_chars(value)
     )
 
 

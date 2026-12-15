@@ -19,7 +19,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.core.security import get_current_user
-from app.core.text import has_visually_blank_chars, metadata_text_is_clean, normalize_visible_name
+from app.core.text import (
+    has_invisible_metadata_chars,
+    has_visually_blank_chars,
+    metadata_text_is_clean,
+    normalize_visible_name,
+)
 from app.core.timestamps import validate_client_timestamp
 from app.models.room import Room
 from app.models.room_template import RoomTemplate
@@ -261,6 +266,7 @@ def _validate_house_rules(value) -> dict:
                 author_id != author_id.strip()
                 or not metadata_text_is_clean(author_id)
                 or has_visually_blank_chars(author_id)
+                or has_invisible_metadata_chars(author_id)
             ):
                 raise HTTPException(status_code=422, detail="correction author_id is invalid")
             for optional in ("source_approval_id", "doc_id"):
@@ -271,6 +277,7 @@ def _validate_house_rules(value) -> dict:
                     opt != opt.strip()
                     or not metadata_text_is_clean(opt)
                     or has_visually_blank_chars(opt)
+                    or has_invisible_metadata_chars(opt)
                 ):
                     raise HTTPException(status_code=422, detail=f"correction {optional} is invalid")
             created = entry.get("created_at")

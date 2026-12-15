@@ -43,7 +43,7 @@ test("ledger entry has only metadata fields", () => {
   assert.equal(entry.request_id, null);
 });
 
-test("append then read round-trips and skips broken lines", async () => {
+test("append refuses to extend a ledger after a malformed committed line", async () => {
   const dir = await mkdtemp(path.join(os.tmpdir(), "ledger-"));
   const file = path.join(dir, "ledger.jsonl");
   assert.deepEqual(await readLedger(file), []);
@@ -51,9 +51,9 @@ test("append then read round-trips and skips broken lines", async () => {
   await appendLedger(file, e);
   const { appendFile } = await import("node:fs/promises");
   await appendFile(file, "not json\n", "utf8");
-  await appendLedger(file, e);
+  await assert.rejects(appendLedger(file, e), /corrupt committed line/);
   const all = await readLedger(file);
-  assert.equal(all.length, 2);
+  assert.equal(all.length, 1);
   assert.equal(all[0].request_id, "r1");
 });
 
@@ -212,19 +212,22 @@ test("history rewritten after an anchor is caught by anchor_hash_mismatch", asyn
   assert.ok(anchored.issues.some((i) => i.code === "anchor_hash_mismatch"));
 });
 
-test("malformed and partially-chained lines are reported, not silently skipped", async () => {
+test("malformed and partially-chained lines are reported and cannot be extended", async () => {
   const file = await tmpLedger();
   await appendLedger(file, entry("2026-10-01T00:00:00Z", "request_sent", "r1"));
   await appendFile(file, "not json\n", "utf8");
   const partial = { ...entry("2026-10-01T00:01:00Z"), seq: 99 };
   await appendFile(file, JSON.stringify(partial) + "\n", "utf8");
-  await appendLedger(file, entry("2026-10-01T00:02:00Z", "request_sent", "r2"));
+  await assert.rejects(
+    appendLedger(file, entry("2026-10-01T00:02:00Z", "request_sent", "r2")),
+    /corrupt committed line/,
+  );
   const result = await verifyLedger(file);
   assert.equal(result.ok, false);
   assert.ok(result.issues.some((i) => i.code === "malformed_line"));
   assert.ok(result.issues.some((i) => i.code === "chain_fields_incomplete"));
   assert.equal(result.malformed_lines, 1);
-  assert.equal(result.chained_entries, 2);
+  assert.equal(result.chained_entries, 1);
 });
 
 test("concurrent appends to the same file never fork the chain", async () => {
@@ -285,7 +288,7 @@ test("compaction refuses a corrupted chain before appending more entries", async
   await writeFile(file, `${JSON.stringify(tampered)}\n${lines[1]}\n`, "utf8");
   await assert.rejects(
     appendLedger(file, entry("2026-10-01T00:02:00Z", "request_sent", "r3"), { maxEntries: 2, keepEntries: 1, baseSignerKey: key }),
-    /ledger_compaction_refused_unverified_chain/,
+    /corrupt committed line/,
   );
   assert.equal((await readLedger(file)).length, 2);
 });

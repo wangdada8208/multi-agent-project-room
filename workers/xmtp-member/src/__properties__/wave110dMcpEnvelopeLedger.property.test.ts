@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { appendFile, readdir, readFile, writeFile } from "node:fs/promises";
+import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 import * as fc from "fast-check";
@@ -221,14 +221,14 @@ test("property: ledger verification reports real file line numbers across malfor
           kind: "request_sent",
           requestId: "line-1",
         }));
-        await appendFile(file, `\n${corruptLine}\n`, "utf8");
         await appendLedger(file, buildLedgerEntry({
           now: new Date("2026-10-01T00:01:00Z"),
           kind: "request_sent",
           requestId: "line-3",
         }));
 
-        const lines = (await readFile(file, "utf8")).trim().split("\n");
+        const validLines = (await readFile(file, "utf8")).trim().split("\n");
+        const lines = [validLines[0], "", corruptLine, validLines[1]];
         const tampered = JSON.parse(lines[3]);
         tampered.reason = "forged";
         lines[3] = JSON.stringify(tampered);

@@ -128,6 +128,7 @@ export async function appendJsonLineBounded(
   if (typeof serialized !== "string") throw new Error("invalid_bounded_jsonl_value");
   const record = `${serialized}\n`;
   const recordBytes = Buffer.byteLength(record, "utf8");
+  if (recordBytes > maxBytes) throw new Error("bounded_jsonl_record_too_large");
   const key = path.resolve(filePath);
   const previous = writeChains.get(key) ?? Promise.resolve();
   const current = previous.then(async () => {

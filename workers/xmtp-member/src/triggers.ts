@@ -14,7 +14,7 @@ import { buildLedgerEntry, type LedgerEntry } from "./ledger.ts";
 import type { Policy } from "./policy.ts";
 import { decide, effectiveRules } from "./rulesEngine.ts";
 import { DEFAULT_STATE_FILE_MAX_BYTES, readStateFileNoFollow as readStateFileNoFollowWithLimit, writeJsonSecure } from "./secureFile.ts";
-import { strictIsoTimestampMs } from "./textBoundary.ts";
+import { hasUnicodeControlText, isPrintableAsciiText, strictIsoTimestampMs } from "./textBoundary.ts";
 
 /**
  * Gmail 增量事件触发器（WP7）：
@@ -93,6 +93,7 @@ export function validateTriggerConfig(raw: any): TriggerValidation {
   if (typeof raw.query !== "string" || raw.query.length > 200 || /[\x00-\x1F\x7F]/.test(raw.query)) {
     return fail("invalid_query");
   }
+  if (hasUnicodeControlText(raw.query)) return fail("invalid_query");
   if (typeof raw.action !== "string") return fail("invalid_action");
   const action = normalizeScope(raw.action);
   const template = raw.action_params_template;
@@ -264,23 +265,25 @@ export class TriggerStore {
   }
 
   async load(): Promise<void> {
-    const text = await readStateFileNoFollow(this.file, "Triggers store");
-    if (text === null) return;
-    let raw: any;
-    try {
-      raw = JSON.parse(text);
-    } catch {
-      throw new Error("Triggers store is corrupt; refusing to load");
-    }
-    if (!Array.isArray(raw)) throw new Error("Triggers store is corrupt; refusing to load");
-    const items = raw.flatMap((t) => {
-      const n = normalizeState(t);
-      return n ? [n] : [];
+    return this.enqueue(async () => {
+      const text = await readStateFileNoFollow(this.file, "Triggers store");
+      if (text === null) return;
+      let raw: any;
+      try {
+        raw = JSON.parse(text);
+      } catch {
+        throw new Error("Triggers store is corrupt; refusing to load");
+      }
+      if (!Array.isArray(raw)) throw new Error("Triggers store is corrupt; refusing to load");
+      const items = raw.flatMap((t) => {
+        const n = normalizeState(t);
+        return n ? [n] : [];
+      });
+      if (items.length !== raw.length) throw new Error("Triggers store is corrupt; refusing to load");
+      if (new Set(items.map((item) => item.id)).size !== items.length) throw new Error("Triggers store is corrupt; refusing to load");
+      this.items = items.slice(-this.maxTriggers);
+      if (items.length > this.maxTriggers) await writeJsonSecure(this.file, this.items);
     });
-    if (items.length !== raw.length) throw new Error("Triggers store is corrupt; refusing to load");
-    if (new Set(items.map((item) => item.id)).size !== items.length) throw new Error("Triggers store is corrupt; refusing to load");
-    this.items = items.slice(-this.maxTriggers);
-    if (items.length > this.maxTriggers) await writeJsonSecure(this.file, this.items);
   }
 
   list(): TriggerState[] {
@@ -373,6 +376,15 @@ interface GmailListResult {
   historyId?: string;
 }
 
+function assertGmailWireId(value: string, maxLength: number): void {
+  if (!isPrintableAsciiText(value, maxLength)) throw new Error("gmail_invalid_response_id");
+}
+
+function assertGmailListResultShape(result: GmailListResult): void {
+  for (const id of result.ids) assertGmailWireId(id, 128);
+  if (result.historyId !== undefined) assertGmailWireId(result.historyId, 128);
+}
+
 async function gmailGet(fetchImpl: typeof fetch, url: string, token: string): Promise<any> {
   const res = await fetchImpl(url, {
     headers: { Authorization: `Bearer ${token}` },
@@ -409,15 +421,23 @@ async function listNewFromHistory(
         const id = added?.message?.id;
         if (typeof id === "string" && id.length > 0 && id.length <= 128) ids.push(id);
       }
+      if (recordId) assertGmailWireId(recordId, 64);
       if (recordId) lastProcessedHistoryId = recordId;
     }
     pageToken = typeof data?.nextPageToken === "string" ? data.nextPageToken : undefined;
+    if (pageToken) assertGmailWireId(pageToken, 1024);
     if (!pageToken) break;
   }
   // 页数上限截断时不能把响应尾部的 mailbox historyId 当游标：那会跳过未拉取的后续页。
   // 下轮从最后一条已处理 history record 之后继续；缺 record id 时保守不推进。
+  if (pageToken) {
+    const truncated = { ids, historyId: lastProcessedHistoryId };
+    assertGmailListResultShape(truncated);
+  }
   if (pageToken) return { ids, historyId: lastProcessedHistoryId };
-  return { ids, historyId };
+  const result = { ids, historyId };
+  assertGmailListResultShape(result);
+  return result;
 }
 
 /** messages.list 是 Gmail 查询语义的权威边界；history.list 本身不理解 q。 */
@@ -438,9 +458,11 @@ async function listQueryMatchingIds(
       if (typeof id === "string" && id.length > 0 && id.length <= 128) ids.add(id);
     }
     pageToken = typeof data?.nextPageToken === "string" ? data.nextPageToken : undefined;
+    if (pageToken) assertGmailWireId(pageToken, 1024);
     if (!pageToken) break;
   }
   if (pageToken) throw new Error("gmail_query_pagination_truncated");
+  for (const id of ids) assertGmailWireId(id, 128);
   return ids;
 }
 
@@ -468,7 +490,9 @@ async function listNewFromMessages(
       // 拿不到游标不致命——去重集合仍兜底；下一轮继续 messages.list。
     }
   }
-  return { ids, historyId };
+  const result = { ids, historyId };
+  assertGmailListResultShape(result);
+  return result;
 }
 
 // ── 引擎 ────────────────────────────────────────────────────────
@@ -513,7 +537,9 @@ export class TriggerEngine {
     this.deps = deps;
     this.fetchImpl = deps.fetchImpl ?? fetch;
     this.now = deps.now ?? (() => new Date());
-    this.tickMs = deps.tickMs ?? 15_000;
+    this.tickMs = Number.isSafeInteger(deps.tickMs) && (deps.tickMs as number) >= 1 && (deps.tickMs as number) <= 2_147_483_647
+      ? deps.tickMs as number
+      : 15_000;
   }
 
   /** 只有存在启用中的触发器才值得起定时器；重复调用幂等。 */
