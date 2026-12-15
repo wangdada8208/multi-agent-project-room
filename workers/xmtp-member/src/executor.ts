@@ -48,7 +48,7 @@ export function buildResult(
     evidence = [];
   }
 
-  return {
+  const result: ResultEnvelope = {
     kind: "result",
     request_id: task.request_id,
     to: toAddress.toLowerCase(),
@@ -56,4 +56,6 @@ export function buildResult(
     summary: boundedModelText(summary, 2000),
     evidence: evidence.slice(0, 10).map((e) => boundedModelText(e, 500)),
   };
+  if (!/^0x[0-9a-f]{40}$/.test(toAddress.toLowerCase())) throw new Error("invalid_result_recipient");
+  return result;
 }

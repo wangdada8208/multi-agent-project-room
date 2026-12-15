@@ -147,13 +147,9 @@ export function RoomStatusCard({ view, address, roomId, accepted, binding, canBi
     }
     case "ready":
       return <section className="wb-status wb-welcome">
-        <svg className="wb-welcome__scene" width="120" height="84" viewBox="0 0 120 84"
-          fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M23 50v-8a9 9 0 0 1 9-9h41a9 9 0 0 1 9 9v8M23 68v6m59-6v6M26 53h52" />
-          <path d="M26 49v5h52v-5a7 7 0 0 1 14 0v13a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6V49a7 7 0 0 1 14 0Z" />
-          <path d="M79 11h23a6 6 0 0 1 6 6v9a6 6 0 0 1-6 6H91l-8 6v-6h-4a6 6 0 0 1-6-6v-9a6 6 0 0 1 6-6Zm3 10h17" />
-          <circle className="wb-welcome__pulse" cx="83" cy="38" r="2.5" fill="var(--attn-dot)" stroke="none" />
-        </svg>
+        <span className="wb-welcome__mark" aria-hidden="true">
+          <LockKeyhole size={24} strokeWidth={1.7} />
+        </span>
         <strong>端到端加密对话已就绪</strong>
         <p>1. 接入电脑端或云端助手，或直接发消息交代任务</p>
         <p>2. 需要协作时随时点右上角「邀请」拉同事入房</p>

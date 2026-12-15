@@ -10,10 +10,10 @@ from dataclasses import dataclass
 from types import SimpleNamespace
 from typing import Literal, Mapping, Optional
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import Integer, case, func, select, union_all
+from sqlalchemy import Boolean, Integer, and_, case, func, select, union_all
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
@@ -51,6 +51,7 @@ _HOME_CORE_COLUMNS = union_column_types(
     ("room_xmtp_group_id", Room.xmtp_group_id.type),
     ("room_settings_version", Room.settings_version.type),
     ("room_created_at", Room.created_at.type),
+    ("has_pending_redemptions", Boolean()),
     ("human_count", Integer()),
     ("seat_id", AgentSeat.id.type),
     ("seat_agent_user_id", AgentSeat.agent_user_id.type),
@@ -181,11 +182,14 @@ def _aggregate_seat_work_states(
 
 @router.get("/api/v1/home-summary", response_model=HomeSummaryResponse)
 async def home_summary(
+    request: Request,
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_current_user),
     cursor: RoomCursor = None,
 ) -> HomeSummaryResponse | JSONResponse:
     """One bounded, constant-query summary of a page of rooms this user may read."""
+    if len(request.query_params.getlist("cursor")) > 1:
+        raise HTTPException(422, "Invalid room cursor")
     accessible_room_candidates = (
         select(
             Room.id.label("room_id"),
@@ -214,6 +218,12 @@ async def home_summary(
         accessible_room_candidates.c.sort_order <= ROOM_PAGE_SIZE
     ).cte("home_accessible_rooms")
 
+    has_pending_redemptions = select(1).select_from(RoomInvite).join(
+        RoomInviteRedemption, RoomInviteRedemption.token == RoomInvite.token
+    ).where(
+        RoomInvite.room_id == accessible_room_candidates.c.room_id,
+        RoomInviteRedemption.status == "pending",
+    ).exists()
     room_select = tagged_select(_HOME_CORE_COLUMNS, "room", {
         "sort_order": accessible_room_candidates.c.sort_order,
         "room_id": accessible_room_candidates.c.room_id,
@@ -226,6 +236,10 @@ async def home_summary(
         "room_xmtp_group_id": accessible_room_candidates.c.room_xmtp_group_id,
         "room_settings_version": accessible_room_candidates.c.room_settings_version,
         "room_created_at": accessible_room_candidates.c.room_created_at,
+        "has_pending_redemptions": case((and_(
+            accessible_room_candidates.c.role == "owner",
+            accessible_room_candidates.c.sort_order <= ROOM_PAGE_SIZE,
+        ), has_pending_redemptions), else_=False),
     })
     human_count_select = tagged_select(_HOME_CORE_COLUMNS, "member_count", {
         "room_id": RoomPermission.room_id,
@@ -311,6 +325,7 @@ async def home_summary(
     )
     has_more = len(room_rows) > ROOM_PAGE_SIZE
     room_rows = room_rows[:ROOM_PAGE_SIZE]
+    has_pending = any(row["has_pending_redemptions"] for row in room_rows)
     rooms = [
         SimpleNamespace(
             id=row["room_id"],
@@ -399,7 +414,7 @@ async def home_summary(
         room_id: [] for room_id in room_ids
     }
     redemption_totals_by_room = {room_id: 0 for room_id in room_ids}
-    if owned_room_ids:
+    if has_pending:
         ranked_redemptions = select(
             RoomInviteRedemption,
             User.display_name.label("display_name"),

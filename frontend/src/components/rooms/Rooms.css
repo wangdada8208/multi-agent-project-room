@@ -689,7 +689,9 @@
   width: 760px;
   max-width: 100%;
   padding: 28px;
+  border: 1px solid var(--border-2);
   border-radius: var(--r-2xl);
+  box-shadow: var(--sh-card);
 }
 
 .wb-onb--embedded {
@@ -875,7 +877,9 @@
 .wb-onb-next {
   margin: 0 0 18px;
   padding: 14px 16px;
+  border: 1px solid var(--border-2);
   border-radius: var(--r-xl);
+  box-shadow: var(--sh-card);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1003,9 +1007,9 @@
   align-items: center;
   gap: 10px;
   padding: 14px 16px;
+  border: 1px solid var(--border-1);
   border-radius: 14px;
-  background: var(--bg-surface);
-  box-shadow: var(--ring-hair);
+  background: var(--bg-subtle);
   font-size: 13.5px;
   color: var(--text-2);
 }
@@ -1019,10 +1023,9 @@
   min-width: 0;
   height: 40px;
   padding: 0 12px;
-  border: 0;
+  border: 1px solid var(--border-2);
   border-radius: var(--r-md);
   background: var(--bg-surface);
-  box-shadow: var(--ring-hair-strong);
   color: var(--text-1);
   font-size: var(--fs-body);
 }
@@ -1177,6 +1180,12 @@
   .wb-onb-invite__input {
     flex-basis: 100%;
     font-size: 16px;
+  }
+  .wb-onb {
+    padding: 20px;
+  }
+  .wb-onb-invite .ui-button {
+    width: 100%;
   }
 }
 

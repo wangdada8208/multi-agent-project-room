@@ -1,7 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Eye, EyeOff, KeyRound, Lock, ShieldCheck } from "lucide-react";
-import { Glass } from "glisse";
-import "./ui/glisseCompat";
+import "./ui/surfaces.css";
 import "./XmtpUnlock.css";
 import { generatePrivateKey } from "viem/accounts";
 import {
@@ -274,6 +273,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
 
   const prewarmStarted = useRef(false);
   const unlockAttempt = useRef<UnlockAttempt | null>(null);
+  const unlockInFlight = useRef(false);
   const attemptSequence = useRef(0);
   const activeHandoff = useRef<XmtpUnlockHandoff | null>(null);
   const passwordInputRef = useRef<HTMLInputElement | null>(null);
@@ -303,6 +303,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
   useEffect(() => subscribeSessionInvalidation(() => {
     attemptSequence.current += 1;
     unlockAttempt.current = null;
+    unlockInFlight.current = false;
     activeHandoff.current = null;
     setPassword("");
     setConfirmation("");
@@ -311,6 +312,22 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
     setWaitingDraft("");
     setWorkState({ kind: "idle" });
   }), []);
+
+  useEffect(() => {
+    if (!confirmingReset && workState.kind === "idle") return undefined;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.isComposing || event.keyCode === 229) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (confirmingReset) {
+        cancelReset();
+        return;
+      }
+      cancelUnlock();
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [confirmingReset, workState]);
 
   useEffect(() => {
     const currentVisibleError = error || (workState.kind === "failed" ? workState.message : "");
@@ -360,7 +377,9 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
     setWaitingDraft("");
   }
 
-  async function performUnlock() {
+  async function performUnlock({ force = false }: { force?: boolean } = {}) {
+    if (unlockInFlight.current && !force) return;
+    unlockInFlight.current = true;
     const attemptId = attemptSequence.current + 1;
     attemptSequence.current = attemptId;
     const isCurrent = () => attemptSequence.current === attemptId;
@@ -456,6 +475,8 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
         setError(message);
       }
       setWorkState({ kind: "idle" });
+    } finally {
+      if (isCurrent()) unlockInFlight.current = false;
     }
   }
 
@@ -481,12 +502,13 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
   function retryUnlock() {
     activeHandoff.current?.cancel();
     activeHandoff.current = null;
-    void performUnlock();
+    void performUnlock({ force: true });
   }
 
   function cancelUnlock() {
     if (workState.kind === "working") finishXmtpUnlockTiming(workState.stage, "cancelled");
     attemptSequence.current += 1;
+    unlockInFlight.current = false;
     activeHandoff.current?.cancel();
     activeHandoff.current = null;
     setError("");
@@ -550,8 +572,8 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
       <Suspense fallback={null}>
         <AtmosphereWallpaper mode="auth" seed={roomIdFromLocation() ?? "parlor-lock"} dormant={!pending} />
       </Suspense>
-      <Glass variant="regular" className="unlock-card unlock-card--glass">
-        <h3>
+      <section className="unlock-card unlock-card--paper pd-paper-lift" aria-labelledby="xmtp-unlock-title">
+        <h3 id="xmtp-unlock-title">
           {creating ? (
             <KeyRound size={18} strokeWidth={1.9} />
           ) : (
@@ -561,8 +583,8 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
         </h3>
         {!pending && (
           <div id="unlock-passphrase-help" className="unlock-desc">
-            <p>聊天只在成员设备上解开，平台看不到内容。</p>
-            <p>口令不会发给服务器，只在这台设备使用。忘记口令无法找回，请记在安全的地方。</p>
+            <p>输入口令后只在这台设备上解锁，平台看不到聊天内容。</p>
+            <p>口令不会发给服务器。忘记口令无法找回，请记在安全的地方。</p>
             {migrating && <p>请先保存口令，再刷新或退出，以保留原来的房间身份。</p>}
           </div>
         )}
@@ -725,7 +747,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
             {pending ? "正在进入…" : creating ? "保存并进入" : "解锁"}
           </button>
         </form>
-      </Glass>
+      </section>
     </div>
   );
 }

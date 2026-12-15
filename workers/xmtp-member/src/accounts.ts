@@ -34,7 +34,7 @@ function isAccountService(value: unknown): value is AccountService {
 export const CRED_FILE_RE = /^[a-zA-Z0-9._-]{1,128}\.json$/;
 
 const LABEL_MAX = 64;
-const LABEL_CONTROL_CHARS = /[\x00-\x1F\x7F]/;
+const LABEL_CONTROL_CHARS = /[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u;
 const CREDENTIAL_FILE_MAX_BYTES = 64 * 1024;
 const CREDENTIAL_READ_CHUNK_BYTES = 8192;
 const ACCOUNTS_STORE_MAX_BYTES = 8 * 1024 * 1024;

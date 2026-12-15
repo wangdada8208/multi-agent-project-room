@@ -163,10 +163,10 @@ class RoomBootstrapResponse(_StrictOut):
     tasks: list[BootstrapTask]
 
 
-async def _raise_room_access_error(db: AsyncSession, room: Room, user: User) -> NoReturn:
+def _pending_room_approval(room: type[Room], user: User):
     now = datetime.now(timezone.utc)
-    pending = (await db.execute(
-        select(RoomInviteRedemption)
+    return (
+        select(1).select_from(RoomInviteRedemption)
         .join(RoomInvite, RoomInvite.token == RoomInviteRedemption.token)
         .where(
             RoomInvite.room_id == room.id,
@@ -174,8 +174,11 @@ async def _raise_room_access_error(db: AsyncSession, room: Room, user: User) -> 
             RoomInviteRedemption.status == "pending",
             (RoomInviteRedemption.expires_at.is_(None)) | (RoomInviteRedemption.expires_at > now),
         )
-    )).scalars().first()
-    if pending is not None:
+    ).exists()
+
+
+def _raise_room_access_error(pending: bool) -> NoReturn:
+    if pending:
         raise HTTPException(status_code=403, detail={
             "code": "pending_approval",
             "message": "已提交加入申请，等待房主批准",
@@ -189,8 +192,12 @@ async def room_bootstrap(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> RoomBootstrapResponse:
+    pending_approval = case(
+        (and_(Room.is_active, RoomPermission.id.is_(None)), _pending_room_approval(Room, current_user)),
+        else_=False,
+    )
     room_rows = (await db.execute(
-        select(Room, RoomPermission)
+        select(Room, RoomPermission, pending_approval)
         .select_from(Room)
         .outerjoin(
             RoomPermission,
@@ -211,12 +218,12 @@ async def room_bootstrap(
         room_row = room_rows[0]
     elif len(room_rows) == 1:
         room_row = room_rows[0]
-    room, permission = room_row if room_row is not None else (None, None)
+    room, permission, pending = room_row if room_row is not None else (None, None, False)
     if room is None or not room.is_active:
         raise HTTPException(status_code=404, detail="房间不存在或已关闭")
 
     if permission is None:
-        await _raise_room_access_error(db, room, current_user)
+        _raise_room_access_error(pending)
     if permission.role not in ("owner", "member", "viewer"):
         raise HTTPException(status_code=403, detail="你还没有这个房间的访问权限")
     role = permission.role

@@ -2,6 +2,7 @@ import { normalizeScope } from "./canonical.ts";
 import { KNOWN_SCOPES } from "./envelope.ts";
 import { normalizeRules, type RulesConfig } from "./rulesEngine.ts";
 import { readStateFileNoFollow } from "./secureFile.ts";
+import { hasUnicodeControlText } from "./textBoundary.ts";
 
 export interface Policy {
   allow: Record<string, string[]>;
@@ -77,7 +78,8 @@ export function checkScopeConstraints(
     if (
       typeof request.constraints.query !== "string" ||
       request.constraints.query.length === 0 ||
-      request.constraints.query.length > 200
+      request.constraints.query.length > 200 ||
+      hasUnicodeControlText(request.constraints.query)
     ) {
       return denied;
     }

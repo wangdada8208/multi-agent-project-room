@@ -24,6 +24,7 @@ import httpx
 
 from app.auth import redis_settings
 from app.config import Settings
+from app.core.text import has_invisible_metadata_chars, metadata_text_is_clean
 
 logger = logging.getLogger(__name__)
 
@@ -183,7 +184,7 @@ def normalize_and_validate_email(raw: str) -> tuple[str, str]:
     """Validate an email address and return ``(cleaned_email, normalized_email)``."""
     if not isinstance(raw, str):
         raise HTTPException(status_code=422, detail="请输入有效的邮箱地址")
-    if any(ord(ch) < 32 or ord(ch) == 127 for ch in raw):
+    if not metadata_text_is_clean(raw) or has_invisible_metadata_chars(raw):
         raise HTTPException(status_code=422, detail="邮箱包含非法控制字符")
 
     cleaned = unicodedata.normalize("NFKC", raw).strip()

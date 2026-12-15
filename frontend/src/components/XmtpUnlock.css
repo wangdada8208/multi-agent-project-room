@@ -201,7 +201,7 @@
   width: min(100%, 440px);
   margin: var(--s-12) auto 24px;
   border-radius: var(--r-xl);
-  background: var(--grain-image), var(--bg-canvas);
+  background: var(--bg-canvas);
 }
 
 .unlock-wrap > .pd-atmo {
@@ -362,10 +362,10 @@ body.parlor-room-locking .wb-assistant-strip {
 .unlock-card .input:focus-visible{outline:none;box-shadow:var(--focus-field)}
 
 /* Touch targets. */
-.unlock-card.unlock-card--glass {
+.unlock-card.unlock-card--paper {
   box-sizing: border-box;
   width: min(100%, 440px);
-  padding: clamp(16px, 5vw, 24px);
+  padding: clamp(18px, 5vw, 26px);
   border-radius: var(--r-xl);
 }
 .unlock-card .unlock-field {
