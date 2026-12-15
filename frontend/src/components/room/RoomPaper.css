@@ -251,13 +251,22 @@
 .wb-paper-room .wb-room-head__title { flex-direction: column; align-items: flex-start; gap: 0; }
 .wb-paper-room .wb-room-head__title h1 { max-width: 100%; font-size: var(--fs-lg); line-height: 22px; font-weight: var(--fw-semibold); }
 .wb-paper-room .wb-room-head__title .wb-encryption__badge {
-  min-height: 24px;
+  min-width: 40px;
+  min-height: 40px;
+  margin-block: -8px;
   margin-left: -4px;
   padding: 0 4px;
   border-radius: var(--r-sm);
   color: var(--text-3);
   font-size: var(--fs-caption);
   font-weight: var(--fw-regular);
+}
+@media (max-width: 1023px) {
+  .wb-paper-room .wb-room-head__title .wb-encryption__badge {
+    min-width: 44px;
+    min-height: 44px;
+    margin-block: -10px;
+  }
 }
 .wb-paper-room .wb-room-head__actions { gap: 4px; }
 .wb-paper-room .wb-room-head__actions .ui-glisse-button.ui-button--secondary.wb-room-info,

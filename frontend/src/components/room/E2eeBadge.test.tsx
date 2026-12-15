@@ -96,7 +96,7 @@ describe("EncryptionDetails", () => {
     unmount(root, host);
   });
 
-  it("opens the plain-language card, keeps technical details collapsed, and truncates identifiers", async () => {
+  it("opens the plain-language paper card and folds full identifiers into the advanced area", async () => {
     const { host, root } = mount();
     const groupId = "room-secret-group-abcdef0123456789";
     act(() => root.render(<E2eeBadge ready groupId={groupId} address={ADDRESS} onLock={() => {}} />));
@@ -105,24 +105,26 @@ describe("EncryptionDetails", () => {
     await openPopover(host);
     const popover = host.querySelector<HTMLElement>(".wb-encryption__popover");
     expect(popover?.getAttribute("role")).toBe("dialog");
-    expect(popover?.textContent).toContain("消息只在你和成员设备上解开，服务器看不见内容。");
-    expect(popover?.textContent).toContain("附件也在你的设备上加密后才发出。");
-    expect(popover?.textContent).toContain("只有本房间现有成员与已授权助手能解开。");
+    expect(popover?.classList.contains("pd-paper-lift")).toBe(true);
+    expect(popover?.classList.contains("lg-glass")).toBe(false);
+    expect(popover?.textContent).toContain("这间房已端到端加密");
+    expect(popover?.textContent).toContain("只有房间里的人能解开，平台看不到聊天内容。");
+    expect(popover?.textContent).toContain("图片和文件也会先在这台设备上加锁，再发给房间里的人。");
+    expect(popover?.textContent).toContain("新成员或助手进入前，需要房主同意。");
     expect(popover?.textContent).not.toContain(groupId);
     expect(popover?.textContent).not.toContain(ADDRESS);
-    expect(popover?.textContent).not.toMatch(/XMTP|MLS|AES|EIP-191|cipher/iu);
+    expect(popover?.textContent).not.toMatch(/XMTP|MLS|AES|EIP-191|cipher|0x/iu);
 
     const toggle = [...host.querySelectorAll<HTMLButtonElement>("button")]
-      .find((button) => button.textContent === "查看技术细节");
+      .find((button) => button.textContent === "高级：完整标识");
     expect(toggle?.getAttribute("aria-expanded")).toBe("false");
-    expect(popover?.textContent).not.toContain("房间加密编号");
+    expect(popover?.textContent).not.toContain("房间完整标识");
     await act(async () => toggle?.click());
     expect(toggle?.getAttribute("aria-expanded")).toBe("true");
-    expect(popover?.textContent).toContain("房间加密编号");
-    expect(popover?.textContent).toContain("room…6789");
-    expect(popover?.textContent).toContain("0x11…1111");
-    expect(popover?.textContent).not.toContain(groupId);
-    expect(popover?.textContent).not.toContain(ADDRESS);
+    expect(popover?.textContent).toContain("房间完整标识");
+    expect(popover?.textContent).toContain("这台设备完整标识");
+    expect(popover?.textContent).toContain(groupId);
+    expect(popover?.textContent).toContain(ADDRESS);
     unmount(root, host);
   });
 

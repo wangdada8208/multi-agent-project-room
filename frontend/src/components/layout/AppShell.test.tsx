@@ -317,7 +317,7 @@ describe("AppShell approvals navigation", () => {
     });
 
     const createCommand = [...document.querySelectorAll<HTMLButtonElement>(".command-palette [role=option]")]
-      .find((button) => button.textContent?.includes("新建加密房间"));
+      .find((button) => button.textContent?.includes("新建房间"));
     if (!createCommand) throw new Error("missing create room command");
     await act(async () => createCommand.click());
     await vi.waitFor(() => expect(document.querySelector("dialog.wb-create-drawer")?.hasAttribute("open")).toBe(true));

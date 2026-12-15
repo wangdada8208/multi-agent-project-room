@@ -8,6 +8,7 @@ import {
   FilePlus2,
   Folder,
   Hand,
+  House,
   Keyboard,
   LockKeyhole,
   Monitor,
@@ -57,6 +58,7 @@ import "./CommandPalette.css";
 import "../ui/glisseCompat";
 
 type PaletteCommandId =
+  | "home"
   | "create-room"
   | "agents"
   | "approvals"
@@ -121,12 +123,75 @@ function globalCommandEntries({
   return [
     {
       kind: "command",
+      key: "command:home",
+      id: "home",
+      label: "去首页",
+      hint: "回到房间总览",
+      keywords: "去首页 首页 房间总览 回家 quzhuye qzy zhuye zy fangjianzonglan fjzl home",
+      priority: 0,
+    },
+    {
+      kind: "command",
+      key: "command:create-room",
+      id: "create-room",
+      label: "新建房间",
+      hint: "开一个协作房间",
+      keywords: "新建房间 新建加密房间 新建 创建 房间 xinjianfangjian xjfj xinjianjiamifangjian xjjmfj create room n",
+      priority: 1,
+    },
+    {
+      kind: "command",
+      key: "command:needs-you",
+      id: "needs-you",
+      label: "去等你处理",
+      hint: "审批、卡住和待验收",
+      keywords: "去等你处理 等你处理 等 审批 卡住 验收 需要 处理 qudengnichuli qdncl dengnichuli dncl chakanxuyaonichulideshi ckxynclds xuyaonichuli xyncl attention",
+      priority: 2,
+    },
+    {
+      kind: "command",
+      key: "command:agents",
+      id: "agents",
+      label: "去助手页",
+      hint: "管理云端和电脑助手",
+      keywords: "去助手页 助手页 助手 接入 agents quzhushouye qzsy zhushouye zsy qujieruzhushou qjrzs jieruzhushou jrzs",
+      priority: 3,
+    },
+    {
+      kind: "command",
+      key: "command:pairing-guide",
+      id: "pairing-guide",
+      label: "去电脑助手接入",
+      hint: "打开安装指引和配对码",
+      keywords: "去电脑助手接入 电脑助手 接入 配对 指引 安装 命令 qudiannaozhushoujieru qdnzsjr diannaozhushou dnzs jieru jr peidui pd pairing guide install",
+      priority: 4,
+    },
+    {
+      kind: "command",
+      key: "command:settings",
+      id: "settings",
+      label: "打开设置",
+      hint: "管理账号、安全和外观",
+      keywords: "打开设置 设置 账号 安全 外观 dakaishezhi dksz shezhi sz zhanghao anquan waiguan settings preferences",
+      priority: 5,
+    },
+    {
+      kind: "command",
+      key: "command:shortcuts",
+      id: "shortcuts",
+      label: "打开快捷键说明",
+      hint: "查看键盘操作",
+      keywords: "打开快捷键说明 查看快捷键说明 快捷键 键盘 说明 dakaikuaijiejianshuoming dkkjjjsm chakankuaijiejianshuoming ckkjjsm kuaijie kj shortcuts keyboard ?",
+      priority: 6,
+    },
+    {
+      kind: "command",
       key: "command:approvals",
       id: "approvals",
       label: pendingApprovalCount > 0 ? `待我拍板 ${pendingApprovalCount} 条` : "待我拍板",
       hint: pendingApprovalCount > 0 ? "看看有哪些申请等你决定" : "现在没有等你拍板的申请",
       keywords: "待我拍板 审批 拍板 批准 拒绝 等你处理 daiwopaiban dwpb shenpi sp paiban pb approvals approve reject",
-      priority: 0,
+      priority: 7,
     },
     {
       kind: "command",
@@ -135,16 +200,7 @@ function globalCommandEntries({
       label: workingCount > 0 ? `正在干活的助手 ${workingCount} 位` : "正在干活的助手",
       hint: firstWorking ? `${firstWorking.seatName} 在「${firstWorking.roomName}」干活` : "现在没有正在干活的助手",
       keywords: "正在干活的助手 助手 干活 协作 zhengzaiganhuodezhushou zzghdzs zhushou zs working assistants agents",
-      priority: 1,
-    },
-    {
-      kind: "command",
-      key: "command:create-room",
-      id: "create-room",
-      label: "新建加密房间",
-      hint: "开一个协作房间",
-      keywords: "新建加密房间 新建 创建 加密 房间 xinjianjiamifangjian xjjmfj create encrypted room n",
-      priority: 2,
+      priority: 8,
     },
     {
       kind: "command",
@@ -153,70 +209,19 @@ function globalCommandEntries({
       label: themeLabel,
       hint: "立即切换外观",
       keywords: "切换 深色 浅色 主题 外观 qiehuanqianseshensewaiguan qhqssswg qiehuandaoshensewaiguan qhdsswg qiehuandaoqiansewaiguan qhdqswg waiguan wg theme light dark",
-      priority: 3,
-    },
-    {
-      kind: "command",
-      key: "command:shortcuts",
-      id: "shortcuts",
-      label: "查看快捷键说明",
-      hint: "打开快捷键卡片",
-      keywords: "查看快捷键说明 快捷键 键盘 说明 chakankuaijiejianshuoming ckkjjjsm kuaijie kj shortcuts keyboard ?",
-      priority: 4,
+      priority: 9,
     },
     {
       kind: "command",
       key: "command:rescan-assistants",
       id: "rescan-assistants",
-      label: "去接入页重扫电脑助手",
+      label: "重扫电脑助手",
       hint: "重新查找这台电脑上的助手",
-      keywords: "重新扫描 本电脑 连接程序 重扫 扫描 接入 qujieruyechongsaodiannaozhushou qjrycsdnzs chongsaodiannaozhushou csdnzs chongxinsaomiao cxsm rescan",
-      priority: 5,
-    },
-    {
-      kind: "command",
-      key: "command:needs-you",
-      id: "needs-you",
-      label: "查看需要你处理的事",
-      hint: "审批、卡住和待验收",
-      keywords: "等 审批 卡住 验收 需要 处理 chakanxuyaonichulideshi ckxynclds xuyaonichuli xyncl attention",
-      priority: 8,
-    },
-    {
-      kind: "command",
-      key: "command:agents",
-      id: "agents",
-      label: "去接入助手",
-      hint: "打开助手接入页",
-      keywords: "助手 接入 agents qujieruzhushou qjrzs jieruzhushou jrzs 钉住 dingzhi dz 稍后 shaohou sh",
-      priority: 9,
-    },
-    {
-      kind: "command",
-      key: "command:pairing-guide",
-      id: "pairing-guide",
-      label: "打开电脑配对指引",
-      hint: "直接跳到安装命令和配对码",
-      keywords: "配对 指引 安装 命令 电脑 助手 peidui pd zhuyin anzhuang mingling diannao pairing guide install",
+      keywords: "重扫电脑助手 重新扫描 本电脑 连接程序 重扫 扫描 接入 chongsaodiannaozhushou csdnzs chongxinsaomiao cxsm qujieruyechongsaodiannaozhushou qjrycsdnzs rescan",
       priority: 10,
-    },
-    {
-      kind: "command",
-      key: "command:settings",
-      id: "settings",
-      label: "打开设置",
-      hint: "管理账号、安全和外观",
-      keywords: "设置 账号 安全 外观 shezhi sz zhanghao anquan waiguan settings preferences",
-      priority: 11,
     },
   ];
 }
-
-const WAVE121C_ENTRIES: readonly Extract<PaletteEntry, { kind: "command" }>[] = [
-  { kind: "command", key: "cmd:pin", id: "needs-you", label: "钉住/置顶到首页", hint: "把房间钉在首页最上面（只对我）", keywords: "钉住 置顶 dingzhi dz 首页 zhiding zhuyeqian pin", priority: 1 },
-  { kind: "command", key: "cmd:later", id: "needs-you", label: "稍后清单", hint: "看稍后再看的那几条", keywords: "稍后 shaohou sh 稍后清单 later", priority: 1 },
-  { kind: "command", key: "cmd:mentions", id: "needs-you", label: "@我的消息", hint: "跳到第一条点名你的消息", keywords: "@我 提及 mention atwo", priority: 1 },
-];
 
 const THEME_ENTRIES: readonly Extract<PaletteEntry, { kind: "theme" }>[] = [
   { kind: "theme", key: "theme:light", theme: "light", label: "浅色模式", hint: "立即切换外观", keywords: "主题 外观 浅色 qiansemoshi qsms light theme" },
@@ -558,6 +563,7 @@ function EntryIcon({ entry }: { entry: PaletteEntry }) {
     if (entry.id === "room-rules") return <ScrollText size={16} strokeWidth={1.8} />;
     return <Activity size={16} strokeWidth={1.8} />;
   }
+  if (entry.id === "home") return <House size={16} strokeWidth={1.8} />;
   if (entry.id === "create-room") return <FilePlus2 size={16} strokeWidth={1.8} />;
   if (entry.id === "agents" || entry.id === "working-assistants") return <Bot size={16} strokeWidth={1.8} />;
   if (entry.id === "rescan-assistants") return <RefreshCw size={16} strokeWidth={1.8} />;
@@ -646,7 +652,7 @@ export function CommandPalette({
   const currentRoom = currentRoomId ? paletteRooms.find((room) => room.id === currentRoomId) ?? null : null;
 
   const allEntries = useMemo<PaletteEntry[]>(() => [
-      ...WAVE121C_ENTRIES, ...visibleAttentionItems.map(attentionEntry),
+      ...visibleAttentionItems.map(attentionEntry),
       ...(currentRoom ? roomActionEntries(currentRoom) : []),
       ...commandEntries,
       ...roomEntries(paletteRooms, workspaceAttention?.byRoomId),
@@ -905,6 +911,9 @@ export function CommandPalette({
 
   function executeCommand(entry: Extract<PaletteEntry, { kind: "command" }>) {
     switch (entry.id) {
+      case "home":
+        navigate("/home");
+        return;
       case "create-room":
         continueAfterClose(onCreateRoom);
         return;
@@ -1165,10 +1174,13 @@ export function CommandPalette({
         )}
         <footer className="command-palette__footer">
           <div className="command-palette__hints" aria-label="当前可用快捷键">
-            {footerModel.hints.map((hint) => (
-              <span className="command-palette__hint" key={`${hint.key}-${hint.label}`}>
-                <kbd className="pd-kbd">{hint.key}</kbd>
-                <span>{hint.label}</span>
+            {footerModel.hints.map((hint, index) => (
+              <span className="command-palette__hint-group" key={`${hint.key}-${hint.label}`}>
+                {index > 0 && <span className="command-palette__hint-separator" aria-hidden="true"> · </span>}
+                <span className="command-palette__hint">
+                  <kbd className="pd-kbd">{hint.key}</kbd>
+                  <span>{" "}{hint.label}</span>
+                </span>
               </span>
             ))}
           </div>

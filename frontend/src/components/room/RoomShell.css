@@ -19,7 +19,6 @@
 .wb-chat { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg-surface); }
 .wb-encryption { min-width: 0; flex: none; }
 .wb-encryption__badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; font-size: 11.5px; line-height: 18px; border-radius: var(--r-full); border: 1px solid var(--ok-border); background: var(--ok-bg); color: var(--ok); cursor: pointer; }
-.wb-encryption__popover { position: fixed; inset: calc(var(--header-h) + 8px) auto auto min(clamp(16px, 35vw, 520px), calc(100vw - 376px)); margin: 0; padding: 16px; width: 360px; max-width: calc(100vw - 24px); border: 0; border-radius: var(--r-lg); background: var(--bg-raised); color: var(--text-1); box-shadow: var(--sh-pop); }
 .wb-privacy h4 { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
 .wb-privacy ul { display: grid; gap: 8px; margin-top: 10px; list-style: none; }
 .wb-privacy li { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 20px; color: var(--text-2); }
@@ -191,7 +190,6 @@
   .wb-head-members-mobile { position: relative; }
   .wb-head-members-mobile .workbench-count { position: absolute; top: -3px; right: -1px; pointer-events: none; }
   .wb-encryption__badge { border: 0; padding: 0; background: transparent; white-space: nowrap; }
-  .wb-encryption__popover { inset: calc(var(--safe-top) + 60px) 12px auto; width: auto; }
   .wb-stream__inner { padding-inline: 12px; }
   .wb-message { grid-template-columns: 32px minmax(0, 1fr); padding: 8px; gap: 10px; }
   .wb-message > .ui-avatar { --avatar-size: 32px; }
@@ -1022,10 +1020,8 @@
   padding: 16px;
   overflow: auto;
   overscroll-behavior: contain;
-  border: 0;
-  border-radius: 20px;
+  border-radius: 18px;
   color: var(--text-1);
-  box-shadow: var(--sh-pop);
 }
 
 .wb-privacy h4 {
@@ -1380,13 +1376,6 @@
 
 .wb-encryption__badge[data-state="ready"] svg {
   color: var(--jade);
-}
-
-.wb-encryption__popover {
-  border: 0;
-  border-radius: 16px;
-  background: var(--bg-raised);
-  box-shadow: var(--rim-top), var(--sh-lift);
 }
 
 /* Single-Ring Clean Room Search */

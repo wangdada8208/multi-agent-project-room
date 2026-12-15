@@ -1,8 +1,7 @@
 import { Check, LockKeyhole, ShieldCheck } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { Glass } from "glisse";
-import "../ui/glisseCompat";
 import { Button } from "../ui/Button";
+import "../ui/surfaces.css";
 import { toast } from "../ui/Toast";
 
 type EncryptionReadyState =
@@ -89,12 +88,14 @@ export function useTactileLock(onLock: (() => void) | undefined, address: string
   return { beginLock, sealing };
 }
 
-function identifierPreview(value: string | null | undefined, emptyText: string): string {
-  const compact = (value ?? "").replace(/\s+/gu, "");
-  if (!compact) return emptyText;
-  const chars = [...compact];
-  if (chars.length <= 4) return "已生成，完整值不展示";
-  return `${chars.slice(0, 4).join("")}…${chars.slice(-4).join("")}`;
+function encryptionTrustTitle({ ready, connecting }: Pick<EncryptionDetailsProps, "ready" | "connecting">): string {
+  if (ready) return "这间房已端到端加密";
+  if (connecting) return "正在连接加密";
+  return "加密还未解锁";
+}
+
+function fullIdentifier(value: string | null | undefined, emptyText: string): string {
+  return value?.trim() || emptyText;
 }
 
 function sessionKeyState({ ready, connecting }: Pick<EncryptionDetailsProps, "ready" | "connecting">): string {
@@ -108,11 +109,11 @@ export function EncryptionDetails({ ready, connecting, groupId, address, onLock 
   const [technicalOpen, setTechnicalOpen] = useState(false);
   const state = { ready, connecting } as Pick<EncryptionDetailsProps, "ready" | "connecting">;
   return <div className="wb-privacy">
-    <h4><ShieldCheck size={17} />{encryptionStatusLabel(state)}</h4>
+    <h4><ShieldCheck size={17} />{encryptionTrustTitle(state)}</h4>
     <ul>
-      <li><Check size={14} />消息只在你和成员设备上解开，服务器看不见内容。</li>
-      <li><Check size={14} />附件也在你的设备上加密后才发出。</li>
-      <li><Check size={14} />只有本房间现有成员与已授权助手能解开。</li>
+      <li><Check size={14} />只有房间里的人能解开，平台看不到聊天内容。</li>
+      <li><Check size={14} />图片和文件也会先在这台设备上加锁，再发给房间里的人。</li>
+      <li><Check size={14} />新成员或助手进入前，需要房主同意。</li>
     </ul>
     {address && onLock && <div className="wb-privacy__session">
       <span>此标签页已解锁</span>
@@ -121,12 +122,12 @@ export function EncryptionDetails({ ready, connecting, groupId, address, onLock 
     <div className="wb-privacy__technical">
       <button type="button" className="wb-privacy__tech-toggle" aria-expanded={technicalOpen} aria-controls={detailsId}
         onClick={() => setTechnicalOpen((current) => !current)}>
-        查看技术细节
+        高级：完整标识
       </button>
       {technicalOpen && <dl id={detailsId}>
-        <dt>房间加密编号</dt><dd>{identifierPreview(groupId, "尚未生成")}</dd>
-        <dt>本机入场身份</dt><dd>{identifierPreview(address, "尚未解锁")}</dd>
-        <dt>会话钥匙状态</dt><dd>{sessionKeyState(state)}</dd>
+        <dt>房间完整标识</dt><dd>{fullIdentifier(groupId, "尚未生成")}</dd>
+        <dt>这台设备完整标识</dt><dd>{fullIdentifier(address, "尚未解锁")}</dd>
+        <dt>解锁状态</dt><dd>{sessionKeyState(state)}</dd>
       </dl>}
     </div>
   </div>;
@@ -199,9 +200,9 @@ export function E2eeBadge({ roomHeader, ...details }: EncryptionDetailsProps & {
       <span className="wb-encryption__label-full">{roomHeader && details.ready ? "只有房间里的人能看到" : label}</span>
       <span className="wb-encryption__label-short">{shortLabel}</span>
     </Button>
-    {open && <Glass variant="regular" id={id} role="dialog" aria-label="加密说明" className="wb-encryption__popover">
+    {open && <div id={id} role="dialog" aria-label="加密说明" className="wb-encryption__popover pd-paper-lift">
       <EncryptionDetails {...lockDetails} />
       {sealing && <span className="sr-only" role="status">正在上锁</span>}
-    </Glass>}
+    </div>}
   </div>;
 }
