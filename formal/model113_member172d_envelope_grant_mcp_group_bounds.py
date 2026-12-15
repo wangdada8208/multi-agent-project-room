@@ -143,7 +143,7 @@ def action_result_hash(digest, _, mutation):
 
 
 def wire_params(state, _, mutation):
-    original, wire, serialized_bytes, bounded_shape = state
+    wire_projection, wire, serialized_bytes, bounded_shape = state
     if wire == "failed":
         return "raw input" if mutation == "use unserialized object" else "bad_params"
     if wire != "object" and mutation != "check only original shape":
@@ -152,7 +152,7 @@ def wire_params(state, _, mutation):
         return "bad_params"
     if not bounded_shape and mutation != "ignore wire shape budget":
         return "bad_params"
-    return "raw input" if mutation == "use unserialized object" else original
+    return "raw input" if mutation == "use unserialized object" else wire_projection
 
 
 def envelope_cases():
@@ -177,7 +177,7 @@ def envelope_cases():
 
 @dataclass(frozen=True)
 class Approval:
-    keys: frozenset[str] = APPROVAL_KEYS
+    keys: tuple[str, ...] = tuple(sorted(APPROVAL_KEYS))
     record_id: str = "approval-a"
     room: str = "room-a"
     text: str = "message a"
@@ -195,7 +195,7 @@ def consume_approval(state, action, mutation):
     if not state.readable_file or (not state.claim_available and mutation != "ignore claim failure"):
         return state
     claimed = mutation == "leave claim"
-    if state.keys != APPROVAL_KEYS and mutation != "skip strict record shape":
+    if frozenset(state.keys) != APPROVAL_KEYS and mutation != "skip strict record shape":
         return replace(state, claimed=claimed)
     if state.record_id != "approval-a" and mutation != "skip record id":
         return replace(state, claimed=claimed)
@@ -227,7 +227,7 @@ def approval_cases():
                    (APPROVAL_KEYS - {key}, "approval-a", "approval-a"), False,
                    approval_file, "relax strict schema")
     for key in ("extra", "taskId", "request_id"):
-        state = Approval(keys=APPROVAL_KEYS | {key})
+        state = Approval(keys=tuple(sorted(APPROVAL_KEYS | {key})))
         yield case(f"approval-consume-rejects-extra-{key}", MCP, strict, state, state,
                    consume_approval, "skip strict record shape", actions=("match",))
     for name, state, mutation, guard in (
