@@ -48,7 +48,7 @@ export function structuredErrorInfo(
 ): StructuredErrorInfo {
   return {
     errorCode,
-    exitCode: options.exitCode ?? null,
+    exitCode: typeof options.exitCode === "number" && Number.isSafeInteger(options.exitCode) ? options.exitCode : null,
     occurredAt: (options.occurredAt ?? new Date()).toISOString(),
     requestId: options.requestId ?? randomUUID(),
     message: SAFE_MESSAGES[errorCode],

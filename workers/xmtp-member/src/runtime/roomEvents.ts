@@ -7,8 +7,9 @@ import { buildLedgerEntry, type LedgerEntry } from "../ledger.ts";
 import { ingest, saveLoopState, type LocalLoopState } from "../localLoop.ts";
 import { onInboundText } from "../onInboundText.ts";
 import { appendOwnerNote } from "./config.ts";
-import { authorizeInboundSender, ingressSkipLog } from "../roomIngress.ts";
+import { admitConversation, authorizeInboundSender, ingressSkipLog } from "../roomIngress.ts";
 import { routeLiveMessage, type RoomInbox } from "../roomInbox.ts";
+import { hasInvisibleUnicodeControlText } from "../textBoundary.ts";
 import { roomTextForProcessing } from "../roomText.ts";
 import type { GroupMemberCache } from "../senderPolicy.ts";
 import type { MessageSource } from "../trustFrame.ts";
@@ -122,8 +123,17 @@ export function createRoomEventRuntime<TContext extends RoomEventContext>(
       }
       return;
     }
+    const currentBinding = admitConversation({
+      ...admissionProbe,
+      seatAvailable: !deps.seatUnavailable(),
+      activeGroupId: deps.activeGroupId(),
+      conversationActive: ctx.conversation.isActive,
+    });
+    if (currentBinding.kind === "drop" || currentBinding.channel !== admission.channel) return;
+    if (admission.channel === "bound-group" && deps.activeGroupTerminal?.()) return;
     const extracted = roomTextForProcessing(ctx.message.content);
     const text = extracted.text;
+    if (hasInvisibleUnicodeControlText(text, { allowJoiners: true })) return;
     const isRoom = admission.channel === "bound-group";
     const source = deps.messageSource(sender, isRoom ? deps.config.hubRoomId || ctx.conversation.id : ctx.conversation.id,
       ctx.message.sentAt);

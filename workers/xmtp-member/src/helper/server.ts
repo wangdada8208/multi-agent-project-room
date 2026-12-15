@@ -1,8 +1,9 @@
 import http from "node:http";
 import type { Socket } from "node:net";
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { hostnameFromHostHeader, isLoopbackHostname } from "../localGuard.ts";
+import { hostnameFromHostHeader, isLoopbackHostname, parseHttpOrigin } from "../localGuard.ts";
 import { sanitizeAssistantDiscoveryReport, type AssistantDiscoveryReport } from "./discoverAssistants.ts";
+import { HIDDEN_IDENTIFIER_RE } from "../textBoundary.ts";
 import { HelperHttpError } from "./helperHttpError.ts";
 import { HubError } from "./hubError.ts";
 import type { HubClient } from "./hubClient.ts";
@@ -52,17 +53,6 @@ export interface GuardInput {
 }
 
 type GuardResult = { ok: true; corsOrigin: string | null } | { ok: false; status: 403 };
-
-function parseHttpOrigin(origin: string): URL | null {
-  if (!origin || /[\s\x00-\x1f\x7f]/.test(origin)) return null;
-  try {
-    const url = new URL(origin);
-    if (url.username || url.password || url.pathname !== "/" || url.search || url.hash) return null;
-    return url;
-  } catch {
-    return null;
-  }
-}
 
 function isLoopbackOrigin(origin: string): boolean {
   const url = parseHttpOrigin(origin);
@@ -236,7 +226,6 @@ const MAX_CONNECTIONS = 64;
 const HEADERS_TIMEOUT_MS = 2_000;
 const REQUEST_TIMEOUT_MS = 10_000;
 const DISCOVER_CACHE_TTL_MS = 3_000;
-const STRICT_UTF8 = new TextDecoder("utf-8", { fatal: true });
 
 function parseContentLength(value: string): number | null {
   const trimmed = value.trim();
@@ -245,8 +234,10 @@ function parseContentLength(value: string): number | null {
   return digits.length > String(MAX_BODY).length ? MAX_BODY + 1 : Number(digits);
 }
 
-function readBody(req: http.IncomingMessage): Promise<unknown> {
-  return new Promise((resolve, reject) => {
+const STRICT_UTF8 = new TextDecoder("utf-8", { fatal: true });
+
+function readBody(req: http.IncomingMessage): Promise<Record<string, unknown>> {
+  return new Promise<unknown>((resolve, reject) => {
     let size = 0;
     const chunks: Buffer[] = [];
     req.on("data", (chunk: Buffer) => {
@@ -267,6 +258,20 @@ function readBody(req: http.IncomingMessage): Promise<unknown> {
       }
     });
     req.on("error", reject);
+  }).then((body) => {
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      throw new HelperHttpError(400, "bad_json");
+    }
+    // A legal JSON literal such as 1e309 can decode to a non-finite number.
+    const pending: unknown[] = [body];
+    while (pending.length) {
+      const value = pending.pop();
+      if (typeof value === "number" && !Number.isFinite(value)) {
+        throw new HelperHttpError(400, "bad_json");
+      }
+      if (value !== null && typeof value === "object") pending.push(...Object.values(value));
+    }
+    return body as Record<string, unknown>;
   });
 }
 
@@ -276,6 +281,12 @@ function decodeSegment(raw: string): string {
   } catch {
     throw new HelperHttpError(400, "bad_uri_segment");
   }
+}
+
+function decodeIdentifier(raw: string): string {
+  const value = decodeSegment(raw);
+  if (HIDDEN_IDENTIFIER_RE.test(value)) throw new HelperHttpError(400, "bad_uri_segment");
+  return value;
 }
 
 /** 路由 → 请求类别；"seat-write" 要看过 body.via 才能定 ticket-write 还是 owner-write。 */
@@ -460,6 +471,10 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
     // POST /api/seats 的类别取决于 body.via，必须先读体再定。
     let body: unknown;
     if (requestClass === "seat-write") {
+      if (!guardHelperRequest({ method, host, origin, ownerHeader, hubOrigin, requestClass: "ticket-write" }).ok) {
+        rejectBodyAndClose(403, "forbidden");
+        return;
+      }
       try {
         body = await readBody(req);
       } catch (err) {
@@ -612,14 +627,14 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
       if (method === "GET" && snippetMatch) {
         if (!deps.agentIntegrations) throw new HelperHttpError(501, "not_implemented");
         privateResponse();
-        send(200, await deps.agentIntegrations.snippet(decodeSegment(snippetMatch[1])));
+        send(200, await deps.agentIntegrations.snippet(decodeIdentifier(snippetMatch[1])));
         return;
       }
       const integrationMatch = url.pathname.match(/^\/api\/agent-integrations\/([^/]+)\/(install-mcp|remove-mcp|probe)$/);
       if (method === "POST" && integrationMatch) {
         if (!deps.agentIntegrations) throw new HelperHttpError(501, "not_implemented");
         requireLocalSession();
-        const integrationKey = decodeSegment(integrationMatch[1]);
+        const integrationKey = decodeIdentifier(integrationMatch[1]);
         const action = integrationMatch[2];
         const input = await readBody(req);
         privateResponse();
@@ -653,7 +668,7 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
         return;
       }
       if (method === "POST" && url.pathname === "/api/pair") {
-        const b = (await readBody(req)) as Record<string, unknown>;
+        const b = await readBody(req);
         const code = typeof b?.code === "string" ? b.code.trim() : "";
         if (!code) throw new HelperHttpError(400, "code_required");
         // Wave 133D P0-4②：可选 device_label（≤24 字白话名）；传了但不合法 → 400，
@@ -713,14 +728,14 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
       const testMatch = url.pathname.match(/^\/api\/agents\/([^/]+)\/test$/);
       if (method === "POST" && testMatch) {
         if (!deps.testAgent) throw new HelperHttpError(501, "not_implemented");
-        const agentKey = decodeSegment(testMatch[1]);
+        const agentKey = decodeIdentifier(testMatch[1]);
         send(200, await deps.testAgent(agentKey));
         return;
       }
       const delManual = url.pathname.match(/^\/api\/agents\/manual\/([^/]+)$/);
       if (method === "DELETE" && delManual) {
         if (!deps.removeManualAgent) throw new HelperHttpError(501, "not_implemented");
-        const agentKey = decodeSegment(delManual[1]);
+        const agentKey = decodeIdentifier(delManual[1]);
         await deps.removeManualAgent(agentKey);
         send(200, { ok: true });
         return;
@@ -732,7 +747,7 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
       }
       const modeMatch = url.pathname.match(/^\/api\/seats\/([^/]+)\/mode$/);
       if (method === "POST" && modeMatch) {
-        const seatId = decodeSegment(modeMatch[1]);
+        const seatId = decodeIdentifier(modeMatch[1]);
         const body = await readBody(req);
         const capability = /^(\d{10})\.([a-f0-9]{64})$/.exec(capabilityHeaders[0] ?? "");
         const hubSession = !pairing && cfg?.helperToken && deps.config()?.helperToken === cfg.helperToken &&
@@ -749,7 +764,7 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
       const pauseMatch = url.pathname.match(/^\/api\/seats\/([^/]+)\/pause$/);
       if (method === "POST" && pauseMatch) {
         requireLocalSession();
-        const seatId = decodeSegment(pauseMatch[1]);
+        const seatId = decodeIdentifier(pauseMatch[1]);
         const { pauseSeat } = await loadSeatRoutes();
         send(200, await pauseSeat(deps, seatId));
         return;
@@ -757,7 +772,7 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
       const resumeMatch = url.pathname.match(/^\/api\/seats\/([^/]+)\/resume$/);
       if (method === "POST" && resumeMatch) {
         requireLocalSession();
-        const seatId = decodeSegment(resumeMatch[1]);
+        const seatId = decodeIdentifier(resumeMatch[1]);
         const { resumeSeat } = await loadSeatRoutes();
         send(200, await resumeSeat(deps, seatId));
         return;
@@ -765,7 +780,7 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
       const del = url.pathname.match(/^\/api\/seats\/([^/]+)$/);
       if (method === "DELETE" && del) {
         requireLocalSession();
-        const seatId = decodeSegment(del[1]);
+        const seatId = decodeIdentifier(del[1]);
         const { deleteSeat } = await loadSeatRoutes();
         await deleteSeat(deps, seatId);
         send(200, { ok: true });

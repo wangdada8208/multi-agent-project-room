@@ -387,12 +387,14 @@ test("testAgent：探测本机 CLI 登录态、验证手动 Agent 连通性并�
     };
 
     let failFetchWithSecret = false;
+    let returnRateLimit = false;
     const fakeFetch: typeof fetch = async (input, init) => {
       const url = String(input);
       if (failFetchWithSecret) {
-        throw new Error(`connect refused with Authorization: ${String((init?.headers as any)?.Authorization)} and sk-super-secret-token`);
+        throw new Error(`connect refused with Authorization: ${String((init?.headers as any)?.Authorization)} and sk-super-secret-token and private-probe-error`);
       }
       if (url.endsWith("/chat/completions")) {
+        if (returnRateLimit) return new Response("third-party private response", { status: 429 });
         return new Response(
           JSON.stringify({ choices: [{ message: { content: "OK" } }] }),
           { status: 200, headers: { "Content-Type": "application/json" } }
@@ -439,13 +441,17 @@ test("testAgent：探测本机 CLI 登录态、验证手动 Agent 连通性并�
     });
     const oaiOk = await rt.deps.testAgent!(oai.key);
     assert.equal(oaiOk.ok, true);
-    assert.match(oaiOk.detail, /OK/);
+    assert.equal(oaiOk.detail, "连接正常");
 
     failFetchWithSecret = true;
     const oaiFail = await rt.deps.testAgent!(oai.key);
     assert.equal(oaiFail.ok, false);
-    assert.ok(!oaiFail.detail.includes("sk-super-secret-token"), `secret leaked in error detail: ${oaiFail.detail}`);
+    assert.equal(oaiFail.detail, "连接测试失败");
     failFetchWithSecret = false;
+    returnRateLimit = true;
+    const limited = await rt.deps.testAgent!(oai.key);
+    assert.equal(limited.detail, "连接测试失败（HTTP 429）");
+    returnRateLimit = false;
 
     const wh = await rt.deps.addManualAgent!({
       kind: "webhook",
@@ -455,7 +461,7 @@ test("testAgent：探测本机 CLI 登录态、验证手动 Agent 连通性并�
     });
     const whOk = await rt.deps.testAgent!(wh.key);
     assert.equal(whOk.ok, true);
-    assert.match(whOk.detail, /OK from bridge/);
+    assert.equal(whOk.detail, "连接正常");
 
     await assert.rejects(
       () => rt.deps.testAgent!("manual:nonexistent"),

@@ -1,4 +1,5 @@
 import { readStateFileNoFollow, writeJsonSecure } from "./secureFile.ts";
+import { HIDDEN_IDENTIFIER_RE } from "./textBoundary.ts";
 import { decideReply } from "./turnPolicy.ts";
 
 /** 连续只看 Agent 发言达到此数后暂停接话（借鉴 agentchattr 的 loop guard；人类发言随时重置）。 */
@@ -143,6 +144,8 @@ export async function loadLoopState(file: string): Promise<LocalLoopState> {
     !Array.isArray(parsed.participants) ||
     !parsed.participants.every((p: unknown) => typeof p === "string") ||
     typeof parsed.selfName !== "string" ||
+    HIDDEN_IDENTIFIER_RE.test(parsed.selfName) ||
+    parsed.participants.some((name: string) => HIDDEN_IDENTIFIER_RE.test(name)) ||
     !Number.isSafeInteger(parsed.turnIndex) || parsed.turnIndex < 0 ||
     !Number.isSafeInteger(parsed.turnsSeen) || parsed.turnsSeen < 0 ||
     parsed.status !== "active" ||

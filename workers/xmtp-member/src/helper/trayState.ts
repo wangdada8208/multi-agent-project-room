@@ -46,7 +46,7 @@ export function deriveTrayState(input: TraySignals): TraySnapshot {
       ? Math.max(0, input.seatHeartbeatAgeSeconds)
       : input.seatHeartbeatAgeSeconds,
     pendingDecisions: Number.isFinite(input.pendingDecisions)
-      ? input.pendingDecisions
+      ? Math.min(input.pendingDecisions, Number.MAX_SAFE_INTEGER)
       : input.pendingDecisions > 0
         ? Number.MAX_SAFE_INTEGER
         : 0,

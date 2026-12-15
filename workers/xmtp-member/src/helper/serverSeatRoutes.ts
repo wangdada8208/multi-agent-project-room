@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { HelperHttpError } from "./helperHttpError.ts";
+import { HIDDEN_IDENTIFIER_RE as CONTROL_CHARS } from "../textBoundary.ts";
 import { HubError } from "./hubError.ts";
 import { serializedSeatLifecycle } from "./seatLifecycleLock.ts";
 import type { HelperServerDeps } from "./server.ts";
@@ -15,8 +16,6 @@ import type {
 function httpError(status: number, reason: string): never {
   throw new HelperHttpError(status, reason);
 }
-
-const CONTROL_CHARS = /[\p{Cc}\p{Cs}]/u;
 
 function boundedWireText(value: string, maxChars: number): boolean {
   return value.length <= maxChars && !CONTROL_CHARS.test(value);
@@ -70,6 +69,9 @@ async function handleCreateSeatUnlocked(deps: HelperServerDeps, body: unknown): 
   const b = (body ?? {}) as Record<string, unknown>;
   const via = b.via;
   if (via !== "ticket" && via !== "local") httpError(400, "invalid_via");
+  if (typeof b.agent_key === "string" && CONTROL_CHARS.test(b.agent_key)) httpError(400, "invalid_agent_key");
+  if (via === "local" && typeof b.room_id === "string" && CONTROL_CHARS.test(b.room_id)) httpError(400, "invalid_room_id");
+  if (via === "ticket" && typeof b.ticket === "string" && CONTROL_CHARS.test(b.ticket)) httpError(400, "invalid_ticket");
   const agentKey = typeof b.agent_key === "string" ? b.agent_key.trim() : "";
   if (!agentKey) httpError(400, "agent_key_required");
   if (!boundedWireText(agentKey, 256)) httpError(400, "invalid_agent_key");

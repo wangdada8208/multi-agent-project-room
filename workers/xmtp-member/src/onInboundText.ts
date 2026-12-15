@@ -1,3 +1,4 @@
+import { hasInvisibleUnicodeControlText } from "./textBoundary.ts";
 import { composeReply } from "./composeReply.ts";
 import { ingest, type LocalLoopState } from "./localLoop.ts";
 import { filterOutbound } from "./outboundFilter.ts";
@@ -28,6 +29,7 @@ export interface OnInboundTextInput {
 }
 
 export async function onInboundText(input: OnInboundTextInput): Promise<LocalLoopState> {
+  if (hasInvisibleUnicodeControlText(input.text, { allowJoiners: true })) return input.state;
   const result = ingest(input.state, input.text, {
     senderIsAgent: input.senderIsAgent,
     peerNames: input.peerNames,
