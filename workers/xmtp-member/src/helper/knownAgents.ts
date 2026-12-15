@@ -3,6 +3,7 @@ import { constants, readdirSync } from "node:fs";
 import { access, lstat, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { stripVTControlCharacters } from "node:util";
 import { redactSecrets } from "../connectors/redact.ts";
 import { CLI_AGENT_SPECS } from "../engines/cliAgentSpecs.ts";
 import { readStateFileNoFollow } from "../secureFile.ts";
@@ -266,8 +267,9 @@ async function mapWithConcurrency<T, R>(
 }
 
 /** 探测输出进入本机页面与 Hub 心跳前一律降敏：控制字符折叠、密钥模式遮盖、绝对路径整条丢弃。 */
-export function sanitizeDiscoveredText(value: unknown, maxLength = 80): string | undefined {
-  if (typeof value !== "string") return undefined;
+export function sanitizeDiscoveredText(input: unknown, maxLength = 80): string | undefined {
+  if (typeof input !== "string") return undefined;
+  const value = stripVTControlCharacters(input);
   const cleaned = cleanDisplayName(redactSecrets(value), maxLength);
   if (!cleaned) return undefined;
   if (/(^|[^\p{L}\p{N}_./\\-])(?:\/+|~[\\/]|[A-Za-z]:[\\/]|\\\\)/u.test(cleaned)) return undefined;

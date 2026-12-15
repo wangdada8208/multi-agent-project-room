@@ -10,23 +10,6 @@ import { buildLedgerEntry, type LedgerEntry } from "./ledger.ts";
 /** 回执重发上限——超过后保留 awaiting_receipt 由人工处理，不再每轮硬发。 */
 export const MAX_RECEIPT_RESENDS = MAX_RECEIPT_RESEND_COUNT;
 
-const receiptResendFlights = new WeakMap<ConsentQueue, Map<string, Promise<ActionResult>>>();
-const RECEIPT_RESEND_BASE_BACKOFF_MS = 30_000;
-const RECEIPT_RESEND_MAX_BACKOFF_MS = 10 * 60_000;
-
-function receiptRetryDelayMs(resendCount: number): number {
-  const exponent = Math.max(0, Math.min(20, Math.floor(resendCount) - 1));
-  return Math.min(RECEIPT_RESEND_BASE_BACKOFF_MS * 2 ** exponent, RECEIPT_RESEND_MAX_BACKOFF_MS);
-}
-
-function receiptBackoffDue(item: PendingConsent, now: Date): boolean {
-  const count = item.resend_count ?? 0;
-  if (count <= 0) return true;
-  const lastAttemptMs = Date.parse(item.receipt_retry_at ?? item.decided_at ?? item.outbox_at ?? item.created_at);
-  if (!Number.isFinite(lastAttemptMs)) return true;
-  return lastAttemptMs + receiptRetryDelayMs(count) <= now.getTime();
-}
-
 export interface ConsentActionDeps {
   selfAddress: string;
   privateKey: string;
@@ -72,6 +55,7 @@ export async function approveConsent(requestId: string, deps: ConsentActionDeps)
   // approved → 已批准未开始执行；后续每一步状态都落盘，崩溃后能分清停在哪。
   const item = await deps.queue.claim(requestId, "approved", deps.now());
   if (!item) return { ok: false, reason: "not_pending" };
+  if (expiresAt(item) <= deps.now().getTime()) return expireApproval(requestId, deps);
   if (item.kind === "action") return runApprovedAction(item, deps);
   const now = deps.now();
 
@@ -91,6 +75,7 @@ export async function approveConsent(requestId: string, deps: ConsentActionDeps)
     return { ok: false, reason: "no_connector" };
   }
 
+  if (expiresAt(item) <= deps.now().getTime()) return expireApproval(requestId, deps);
   const grant = buildGrant({
     owner: deps.selfAddress,
     audience: item.requester,
@@ -245,6 +230,23 @@ async function runApprovedAction(item: PendingConsent, deps: ConsentActionDeps):
     })
   );
   return { ok: true };
+}
+
+const receiptResendFlights = new WeakMap<ConsentQueue, Map<string, Promise<ActionResult>>>();
+const RECEIPT_RESEND_BASE_BACKOFF_MS = 30_000;
+const RECEIPT_RESEND_MAX_BACKOFF_MS = 10 * 60_000;
+
+function receiptRetryDelayMs(resendCount: number): number {
+  const exponent = Math.max(0, Math.min(20, Math.floor(resendCount) - 1));
+  return Math.min(RECEIPT_RESEND_BASE_BACKOFF_MS * 2 ** exponent, RECEIPT_RESEND_MAX_BACKOFF_MS);
+}
+
+function receiptBackoffDue(item: PendingConsent, now: Date): boolean {
+  const count = item.resend_count ?? 0;
+  if (count <= 0) return true;
+  const lastAttemptMs = Date.parse(item.receipt_retry_at ?? item.decided_at ?? item.outbox_at ?? item.created_at);
+  if (!Number.isFinite(lastAttemptMs)) return true;
+  return lastAttemptMs + receiptRetryDelayMs(count) <= now.getTime();
 }
 
 /** 回执内嵌 grant 距离到期不足这个余量就重签——陈旧回执发出去对方也只会按 expired 拒。 */
@@ -485,6 +487,11 @@ export async function denyConsent(
     })
   );
   return { ok: true };
+}
+
+async function expireApproval(requestId: string, deps: ConsentActionDeps): Promise<ActionResult> {
+  await denyConsent(requestId, "expired", deps);
+  return { ok: false, reason: "expired" };
 }
 
 export async function expireDue(deps: ConsentActionDeps): Promise<number> {

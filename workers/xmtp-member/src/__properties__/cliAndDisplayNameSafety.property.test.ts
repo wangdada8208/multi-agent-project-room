@@ -11,7 +11,7 @@ import type { HelperConfig } from "../helper/types.ts";
 import { PROPERTY_RUNS, propertySeed, stringOf, unicodeText, withTmp } from "./propertyTestUtils.ts";
 
 const shellChars = [
-  "a", "b", "X", "0", " ", "\t", ";", "|", "$", "(", ")", "`", "'", "\"", "\\", "&", "<", ">", "*", "?", "[", "]", "{", "}",
+  "a", "b", "X", "0", " ", ";", "|", "$", "(", ")", "`", "'", "\"", "\\", "&", "<", ">", "*", "?", "[", "]", "{", "}",
 ];
 const shellFragmentArb = stringOf(fc.constantFrom(...shellChars), { minLength: 1, maxLength: 18 });
 

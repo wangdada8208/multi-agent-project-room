@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { isUtf8 } from "node:buffer";
 import { spawn, type ChildProcess } from "node:child_process";
 import { constants, watch, type FSWatcher } from "node:fs";
 import { chmod, lstat, mkdir, open, opendir, rename, rm, stat } from "node:fs/promises";
@@ -12,8 +13,10 @@ import { generatePrivateKey, privateKeyToAccount, type LocalAccount } from "viem
 import { appendJsonLineBounded } from "./boundedJsonl.ts";
 import { startCloudSeatPolling, type CloudSeatPoller } from "./helper/cloudSeat.ts";
 import { cleanDisplayName } from "./helper/displayName.ts";
-import { xmtpDbDirectory } from "./helper/seats.ts";
+import { SEAT_ID_RE, xmtpDbDirectory } from "./helper/seats.ts";
 import { joinHubCall, parseInviteInput, signedProof } from "./inviteRegistration.ts";
+import { isXmtpGroupId } from "./groupPlan.ts";
+import { HIDDEN_IDENTIFIER_RE, isPrintableAsciiText, stripUnicodeControlText } from "./textBoundary.ts";
 import { writeJsonSecure, writeTextSecureExclusive } from "./secureFile.ts";
 import { OutboxRetryPolicy } from "./outboxRetry.ts";
 import { roomTextForProcessing } from "./roomText.ts";
@@ -143,9 +146,13 @@ export function parseBridgeArgs(argv: string[], env: NodeJS.ProcessEnv = process
     waitSec: 600,
   };
   for (let i = 0; i < argv.length; i++) {
+    const displayName = argv[i] === "--name";
     const next = () => {
       const value = argv[++i];
       if (!value || value.startsWith("--")) throw new BridgeUsageError("参数缺少值");
+      if (value.includes("\0") || (!displayName && HIDDEN_IDENTIFIER_RE.test(value))) {
+        throw new BridgeUsageError("参数包含无效字符");
+      }
       return value;
     };
     switch (argv[i]) {
@@ -168,6 +175,7 @@ export function parseBridgeArgs(argv: string[], env: NodeJS.ProcessEnv = process
       case "--group":
         args.group = next().trim();
         if (!args.group) throw new BridgeUsageError("群 ID 不能为空");
+        if (!isXmtpGroupId(args.group)) throw new BridgeUsageError("群 ID 格式无效");
         break;
       case "--name": args.name = cleanDisplayName(next(), 64) ?? "bot"; break;
       case "--state-dir": args.stateDir = next(); break;
@@ -259,6 +267,7 @@ async function readState(file: string): Promise<Record<string, unknown> | undefi
       total += bytesRead;
     }
     if (total > 64 * 1024) throw new BridgeError("本机桥接状态过大");
+    if (!isUtf8(bytes.subarray(0, total))) throw new BridgeError("无法读取本机桥接状态");
     return jsonObject(JSON.parse(bytes.toString("utf8", 0, total)));
   } catch (error) {
     if (error instanceof BridgeError) throw error;
@@ -288,10 +297,18 @@ export async function loadOrCreateIdentity(stateDir: string): Promise<BridgeIden
   return id;
 }
 
+function validBridgeSeatFields(input: { room_id: string; seat_id: string; agent_token: string; agent_user_id: unknown }): boolean {
+  const userId = input.agent_user_id;
+  return SEAT_ID_RE.test(input.seat_id) && isPrintableAsciiText(input.room_id, 128) &&
+    isPrintableAsciiText(input.agent_token, 2048) &&
+    (userId === undefined || userId === null || (typeof userId === "string" && isPrintableAsciiText(userId, 256)));
+}
+
 function parseSeat(data: Record<string, unknown>, origin: string, address: string): BridgeSeat | undefined {
   const { room_id, seat_id, agent_token, agent_user_id } = data;
   if (typeof room_id !== "string" || !room_id || typeof seat_id !== "string" || !seat_id ||
       typeof agent_token !== "string" || !agent_token) return;
+  if (!validBridgeSeatFields({ room_id, seat_id, agent_token, agent_user_id })) return;
   return {
     hub_origin: origin,
     room_id,
@@ -441,7 +458,12 @@ async function registerInvite(
   if (body.status !== "consumed" && body.status !== "approved") throw new BridgeError("Hub 未完成席位注册");
   const seat = parseSeat(body, args.hub, address);
   if (!seat) throw new BridgeError("Hub 返回的席位凭证不完整");
-  const groupId = typeof body.xmtp_group_id === "string" ? body.xmtp_group_id || undefined : undefined;
+  const rawGroupId = body.xmtp_group_id;
+  if (rawGroupId !== undefined && rawGroupId !== null && typeof rawGroupId !== "string") {
+    throw new BridgeError("Hub 返回的加密群 ID 无效");
+  }
+  const groupId = typeof rawGroupId === "string" && rawGroupId ? rawGroupId : undefined;
+  if (groupId && !isXmtpGroupId(groupId)) throw new BridgeError("Hub 返回的加密群 ID 无效");
   return { seat, groupId };
 }
 
@@ -673,6 +695,11 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
   if (!Number.isInteger(maxPendingEvents) || maxPendingEvents < 1 || maxPendingEvents > 1024) {
     throw new BridgeUsageError("待处理群消息上限必须是 1 到 1024 的整数");
   }
+  const output = io;
+  io = {
+    ...output,
+    stdout: (message) => output.stdout(stripUnicodeControlText(message.replace(/\r?\n/g, "\\n"), { allowJoiners: true })),
+  };
   const key = args.wakeKeyEnv ? process.env[args.wakeKeyEnv] : undefined;
   if (args.wakeKeyEnv && !key) throw new BridgeUsageError("唤醒密钥环境变量未设置或为空");
 
@@ -768,6 +795,10 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
           }, signal);
         if (result.status === 200) {
           const candidate = jsonObject(result.body?.room).xmtp_group_id;
+          if (candidate !== undefined && candidate !== null &&
+              (typeof candidate !== "string" || (candidate !== "" && !isXmtpGroupId(candidate)))) {
+            throw new BridgeError("Hub 返回的加密群 ID 无效");
+          }
           if (typeof candidate === "string" && candidate) groupId = candidate;
         }
         if (groupId) break;

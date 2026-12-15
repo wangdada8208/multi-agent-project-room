@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { constants } from "node:fs";
+import { constants, type Stats } from "node:fs";
 import { lstat, mkdir, open, rename, rm, type FileHandle } from "node:fs/promises";
 import path from "node:path";
 import { ConfigWriteError } from "./types.ts";
@@ -172,6 +172,12 @@ async function purgeConfigBackups(file: string): Promise<void> {
   }
 }
 
+function sameFileVersion(before: Stats | null, after: Stats | null): boolean {
+  if (!before || !after) return before === after;
+  return before.dev === after.dev && before.ino === after.ino && before.size === after.size &&
+    before.mtimeMs === after.mtimeMs && before.ctimeMs === after.ctimeMs;
+}
+
 async function atomicEditUnlocked(
   file: string,
   editor: (current: string | null) => Promise<AtomicEditDecision> | AtomicEditDecision,
@@ -182,6 +188,7 @@ async function atomicEditUnlocked(
   const st = await validateRegular(file);
   const current = st ? await readConfigTextIfSafe(file) : null;
   const decision = await editor(current);
+  if (!sameFileVersion(st, await validateRegular(file))) throw new ConfigWriteError("config_changed");
   if (decision.action === "noop") {
     if (options.purgeBackupsAfterSuccess) await purgeConfigBackups(file);
     return false;
