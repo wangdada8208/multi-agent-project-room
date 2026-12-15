@@ -65,6 +65,15 @@ describe("Wave 14C visual polish contracts", () => {
     expect(rooms).not.toMatch(/\.wb-onb-scenario[^{]*\{[^}]*text-overflow/u);
   });
 
+  it("keeps embedded onboarding compact overrides at the base selector specificity", async () => {
+    const rooms = await cssSource("../components/rooms/Rooms.css");
+    expect(rooms).toMatch(/\.wb-onb\s*\{[^}]*border:\s*1px solid var\(--border-2\)/u);
+    expect(rooms).toMatch(/\.wb-onb--embedded\s*\{[^}]*padding:\s*18px/u);
+    expect(rooms).toMatch(/\.wb-onb-next\s*\{[^}]*box-shadow:\s*var\(--sh-card\)/u);
+    expect(rooms).not.toContain(".wb-onb.pd-card");
+    expect(rooms).not.toContain(".wb-onb-next.pd-card");
+  });
+
 describe("Wave 30B focus and calm interaction contracts", () => {
   it("keeps focus rings monochrome and crisp in explicit light, explicit dark, and system dark themes", async () => {
     const tokens = await cssSource("./tokens.css");

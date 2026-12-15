@@ -685,7 +685,7 @@
   padding: 20px 20px 64px;
 }
 
-.wb-onb.pd-card {
+.wb-onb {
   width: 760px;
   max-width: 100%;
   padding: 28px;
@@ -874,7 +874,7 @@
   min-width: min(320px, 100%);
 }
 
-.wb-onb-next.pd-card {
+.wb-onb-next {
   margin: 0 0 18px;
   padding: 14px 16px;
   border: 1px solid var(--border-2);
@@ -1181,7 +1181,7 @@
     flex-basis: 100%;
     font-size: 16px;
   }
-  .wb-onb.pd-card {
+  .wb-onb {
     padding: 20px;
   }
   .wb-onb-invite .ui-button {
