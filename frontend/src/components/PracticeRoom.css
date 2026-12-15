@@ -1,8 +1,14 @@
 .wb-practice {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   padding: 18px;
   border-radius: var(--r-xl);
+}
+
+.wb-practice > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .wb-practice__head h2 {

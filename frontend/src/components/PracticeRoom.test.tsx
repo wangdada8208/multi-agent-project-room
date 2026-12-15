@@ -87,4 +87,13 @@ describe("PracticeRoom", () => {
     expect(source).toMatch(/\.wb-practice__input \{[^}]*min-width:\s*0/);
     expect(source).toMatch(/\.wb-practice__send \{[^}]*flex:\s*none[^}]*white-space:\s*nowrap/);
   });
+
+  it("constrains every direct practice-card row inside the card padding on narrow screens", async () => {
+    const source = await practiceCssSource();
+    const childRule = source.match(/\.wb-practice\s*>\s*\*\s*\{([^}]*)\}/);
+
+    expect(source).toMatch(/\.wb-practice\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+    expect(childRule?.[1]).toMatch(/min-width:\s*0/);
+    expect(childRule?.[1]).toMatch(/max-width:\s*100%/);
+  });
 });

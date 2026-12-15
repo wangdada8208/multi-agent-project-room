@@ -1565,9 +1565,23 @@
 .wb-paper-room .wb-welcome { margin-block: auto; }
 .wb-paper-room .wb-welcome strong { font-size: var(--fs-h3); font-weight: var(--fw-semibold); }
 .wb-paper-room .wb-welcome p { margin: 0; font-size: var(--fs-sm); line-height: var(--lh-sm); }
-.wb-paper-room .wb-welcome__scene { color: var(--text-3); height: clamp(52px, 10vh, 84px); }
-.wb-welcome__pulse { animation: wb-welcome-breathe 2.2s ease-in-out infinite; }
-@keyframes wb-welcome-breathe { 50% { opacity: .35; } }
+.wb-paper-room .wb-welcome__mark {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 4px;
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-full);
+  background: var(--bg-surface);
+  box-shadow: var(--sh-card);
+  color: var(--text-2);
+}
+
+.wb-welcome__mark svg {
+  width: 24px;
+  height: 24px;
+}
 
 .wb-welcome__suggestions { display: grid; gap: 2px; width: min(100%, 23rem); }
 .wb-suggestion { width: 100%; text-align: start; }
@@ -1578,10 +1592,6 @@
 @media (max-width: 767px) {
   .wb-paper-room .wb-welcome { padding-inline: 0; }
   .wb-paper-room .wb-welcome .wb-status__first-actions { width: auto; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .wb-welcome__pulse { animation: none; }
 }
 
 .wb-paper-room .wb-inspector {
