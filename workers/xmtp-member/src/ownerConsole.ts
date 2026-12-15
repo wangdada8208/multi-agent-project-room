@@ -283,6 +283,8 @@ function readJson(req: http.IncomingMessage): Promise<any> {
     req.on("end", () => {
       if (chunks.length === 0) return resolve({});
       try {
+        const bytes = Buffer.concat(chunks);
+        new TextDecoder("utf-8", { fatal: true }).decode(bytes);
         resolve(JSON.parse(Buffer.concat(chunks).toString("utf8")));
       } catch {
         reject(new Error("bad json"));

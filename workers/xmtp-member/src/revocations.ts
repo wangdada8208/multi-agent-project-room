@@ -50,6 +50,7 @@ export class RevocationStore {
   private overflowAll: string | null = null;
   private readonly file: string;
   private readonly maxEntries: number;
+  private operations: Promise<void> = Promise.resolve();
 
   constructor(file: string, options: { maxEntries?: number } = {}) {
     this.file = file;
@@ -57,49 +58,82 @@ export class RevocationStore {
     if (!Number.isInteger(this.maxEntries) || this.maxEntries <= 0) throw new Error("invalid_revocation_store_max_entries");
   }
 
+  private enqueue<T>(operation: () => Promise<T>): Promise<T> {
+    const run = this.operations.then(operation);
+    this.operations = run.then(
+      () => undefined,
+      () => undefined
+    );
+    return run;
+  }
+
+  private snapshotState(): {
+    entries: Map<string, RevokedEntry>;
+    overflowConversations: Map<string, string>;
+    overflowAll: string | null;
+  } {
+    return {
+      entries: new Map(this.entries),
+      overflowConversations: new Map(this.overflowConversations),
+      overflowAll: this.overflowAll,
+    };
+  }
+
+  private restoreState(snapshot: {
+    entries: Map<string, RevokedEntry>;
+    overflowConversations: Map<string, string>;
+    overflowAll: string | null;
+  }): void {
+    this.entries = snapshot.entries;
+    this.overflowConversations = snapshot.overflowConversations;
+    this.overflowAll = snapshot.overflowAll;
+  }
+
   private key(address: string, conversationId: string): string {
     return `${conversationId}:${address.toLowerCase()}`;
   }
 
   async load(): Promise<void> {
-    const text = await readStateFileNoFollow(this.file, "Revocation store");
-    if (text === null) return;
-    let raw: any;
-    try {
-      raw = JSON.parse(text);
-    } catch {
-      throw new Error("Revocation store is corrupt; refusing to load");
-    }
-    if (!Array.isArray(raw)) throw new Error("Revocation store is corrupt; refusing to load");
-    const entries = new Map<string, RevokedEntry>();
-    const overflow = new Map<string, string>();
-    let overflowAll: string | null = null;
-    for (const e of raw) {
-      if (isOverflowMarker(e)) {
-        if (e.conversation_id === OVERFLOW_ALL) overflowAll = typeof e.at === "string" ? e.at : "";
-        else overflow.set(e.conversation_id, typeof e.at === "string" ? e.at : "");
-        continue;
-      }
-      if (!e || typeof e.address !== "string" || !/^0x[0-9a-f]{40}$/.test(e.address)
-        || typeof e.conversation_id !== "string" || e.conversation_id.length === 0) {
+    return this.enqueue(async () => {
+      const text = await readStateFileNoFollow(this.file, "Revocation store");
+      if (text === null) return;
+      let raw: any;
+      try {
+        raw = JSON.parse(text);
+      } catch {
         throw new Error("Revocation store is corrupt; refusing to load");
       }
-      const entry = {
-        address: e.address,
-        at: typeof e.at === "string" ? e.at : "",
-        sender: typeof e.sender === "string" ? e.sender : "",
-        conversation_id: e.conversation_id,
-      };
-      const key = this.key(entry.address, entry.conversation_id);
-      if (entries.has(key)) throw new Error("Revocation store is corrupt; refusing to load");
-      entries.set(key, entry);
-    }
-    this.entries = entries;
-    this.overflowConversations = overflow;
-    this.overflowAll = overflowAll;
-    const beforeTrim = this.entries.size;
-    this.evictExactEntries(false);
-    if (beforeTrim > this.maxEntries || raw.length !== this.persisted().length) await writeJsonSecure(this.file, this.persisted());
+      if (!Array.isArray(raw)) throw new Error("Revocation store is corrupt; refusing to load");
+      const entries = new Map<string, RevokedEntry>();
+      const overflow = new Map<string, string>();
+      let overflowAll: string | null = null;
+      for (const e of raw) {
+        if (isOverflowMarker(e)) {
+          if (e.conversation_id === OVERFLOW_ALL) overflowAll = typeof e.at === "string" ? e.at : "";
+          else overflow.set(e.conversation_id, typeof e.at === "string" ? e.at : "");
+          continue;
+        }
+        if (!e || typeof e.address !== "string" || !/^0x[0-9a-f]{40}$/.test(e.address)
+          || typeof e.conversation_id !== "string" || e.conversation_id.length === 0) {
+          throw new Error("Revocation store is corrupt; refusing to load");
+        }
+        const entry = {
+          address: e.address,
+          at: typeof e.at === "string" ? e.at : "",
+          sender: typeof e.sender === "string" ? e.sender : "",
+          conversation_id: e.conversation_id,
+        };
+        const key = this.key(entry.address, entry.conversation_id);
+        if (entries.has(key)) throw new Error("Revocation store is corrupt; refusing to load");
+        entries.set(key, entry);
+      }
+      this.entries = entries;
+      this.overflowConversations = overflow;
+      this.overflowAll = overflowAll;
+      const beforeTrim = this.entries.size;
+      this.evictExactEntries(false);
+      if (beforeTrim > this.maxEntries || raw.length !== this.persisted().length) await writeJsonSecure(this.file, this.persisted());
+    });
   }
 
   private markOverflow(conversationId: string): void {
@@ -141,22 +175,34 @@ export class RevocationStore {
   }
 
   async add(entry: RevokedEntry): Promise<void> {
-    const key = this.key(entry.address, entry.conversation_id);
-    if (!this.entries.has(key)) this.evictExactEntries();
-    this.entries.set(key, entry);
-    await writeJsonSecure(this.file, this.persisted());
+    return this.enqueue(async () => {
+      const previous = this.snapshotState();
+      const key = this.key(entry.address, entry.conversation_id);
+      if (!this.entries.has(key)) this.evictExactEntries();
+      this.entries.set(key, entry);
+      try {
+        await writeJsonSecure(this.file, this.persisted());
+      } catch (error) {
+        this.restoreState(previous);
+        throw error;
+      }
+    });
   }
 
   async remove(address: string, conversationId: string): Promise<void> {
-    const key = this.key(address, conversationId);
-    const removed = this.entries.get(key);
-    if (!removed || !this.entries.delete(key)) return;
-    try {
-      await writeJsonSecure(this.file, this.persisted());
-    } catch (error) {
-      if (!this.entries.has(key)) this.entries.set(key, removed);
-      throw error;
-    }
+    return this.enqueue(async () => {
+      const previous = this.snapshotState();
+      const key = this.key(address, conversationId);
+      const removed = this.entries.get(key);
+      if (!removed || !this.entries.delete(key)) return;
+      try {
+        await writeJsonSecure(this.file, this.persisted());
+      } catch (error) {
+        if (!this.entries.has(key)) this.entries.set(key, removed);
+        this.restoreState(previous);
+        throw error;
+      }
+    });
   }
 }
 

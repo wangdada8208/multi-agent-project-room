@@ -49,6 +49,7 @@ function ownRule<T>(record: Record<string, T>, key: string): T | undefined {
 }
 
 function validRuleScope(scope: string): boolean {
+  if (hasUnicodeControlText(scope)) return false;
   const normalized = normalizeScope(scope);
   if (hasUnicodeControlText(normalized)) return false;
   return scope.length <= MAX_RULE_SCOPE_CHARS && normalized.length > 0 && !isObjectMagicKey(normalized);
@@ -103,10 +104,13 @@ export function decide(
   input: { actor: string; kind: RequestKind; scope: string }
 ): RuleHit {
   const actor = input.actor.toLowerCase();
+  if (hasUnicodeControlText(input.scope) || hasUnicodeControlText(input.actor)) {
+    return { decision: "cannot", rule: "invalid_rule_key:control_text" };
+  }
   // scope 规范化后才比对——"PAYMENT.send"/" payment.x" 不能绕过硬禁区。
   const scope = normalizeScope(input.scope);
   if (hasUnicodeControlText(scope) || hasUnicodeControlText(actor)) {
-    return { decision: "cannot", rule: `invalid_rule_key:${scope}` };
+    return { decision: "cannot", rule: "invalid_rule_key:control_text" };
   }
   if (isObjectMagicKey(scope) || isObjectMagicKey(actor)) {
     return { decision: "cannot", rule: `invalid_rule_key:${scope}` };
