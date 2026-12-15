@@ -57,6 +57,7 @@ export function buildPointerBeacon(
   input: { kind: PointerBeaconKind; messageId: string; glyph?: string; convSeq: number },
   addr: { requestId: string; to: string },
 ): PointerBeaconEnvelope {
+  if (!isPointerBeaconKind(input.kind)) throw new Error("pointer_beacon_bad_kind");
   if (!MESSAGE_ID_RE.test(input.messageId)) throw new Error("pointer_beacon_bad_message_id");
   if (!Number.isInteger(input.convSeq) || input.convSeq < 1 || input.convSeq > MAX_CONV_SEQ) {
     throw new Error("pointer_beacon_bad_conv_seq");
@@ -81,6 +82,10 @@ export function buildPointerBeacon(
     conv_seq: input.convSeq,
     beacon_kind: input.kind,
   };
+}
+
+function isPointerBeaconKind(value: unknown): value is PointerBeaconKind {
+  return value === "reaction" || value === "room_pin" || value === "room_unpin";
 }
 
 export function encodePointerBeacon(envelope: PointerBeaconEnvelope): string {
@@ -156,6 +161,8 @@ export class PointerBeaconReducer {
   apply(input: { sender: string; beacon: PointerBeacon }): PointerApplyOutcome {
     const sender = input.sender.toLowerCase();
     const beacon = input.beacon;
+    if (!isPointerBeaconKind(beacon.kind)) return "invalid";
+    if (beacon.kind !== "reaction" && beacon.glyph !== undefined) return "invalid";
     if (!/^0x[0-9a-f]{40}$/.test(sender)) return "invalid";
     if (!MESSAGE_ID_RE.test(beacon.message_id)) return "invalid";
     if (!Number.isInteger(beacon.conv_seq) || beacon.conv_seq < 1 || beacon.conv_seq > MAX_CONV_SEQ) return "invalid";

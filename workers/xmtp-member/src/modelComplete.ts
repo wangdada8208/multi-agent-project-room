@@ -1,7 +1,18 @@
-import { closeResponseBody, HubResponseTooLargeError, readJsonResponseBounded } from "./hubHttp.ts";
+import { closeResponseBody, HubResponseTooLargeError, hubRequestInit, readJsonResponseBounded } from "./hubHttp.ts";
 import { isAllowedHttpsOrLoopbackHttpUrl } from "./engines/httpUrlPolicy.ts";
 import { truncateUtf8Bytes } from "./engines/types.ts";
-import { isPrintableAsciiText } from "./textBoundary.ts";
+import { hasInvisibleUnicodeControlText, isPrintableAsciiText, stripInvisibleUnicodeControlText } from "./textBoundary.ts";
+
+const MAX_MODEL_PROMPT_BYTES = 64 * 1024;
+
+function validModelPrompt(prompt: unknown): prompt is string {
+  return (
+    typeof prompt === "string" &&
+    prompt.length > 0 &&
+    Buffer.byteLength(prompt, "utf8") <= MAX_MODEL_PROMPT_BYTES &&
+    !hasInvisibleUnicodeControlText(prompt, { allowJoiners: true })
+  );
+}
 
 export interface CompleteWithFetchInput {
   apiKey: string;
@@ -12,12 +23,14 @@ export interface CompleteWithFetchInput {
 
 export async function completeWithFetch(input: CompleteWithFetchInput): Promise<string> {
   if (!isPrintableAsciiText(input.apiKey, 4096)) throw new Error("invalid_model_api_key");
+  if (!validModelPrompt(input.prompt)) throw new Error("invalid_model_prompt");
   if (!isAllowedHttpsOrLoopbackHttpUrl(input.url)) {
     throw new Error("model url must be https or loopback http");
   }
   const fetchFn = input.fetchImpl ?? fetch;
   const res = await fetchFn(input.url, {
     redirect: "error",
+    ...hubRequestInit({}),
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -43,5 +56,6 @@ export async function completeWithFetch(input: CompleteWithFetchInput): Promise<
     throw new Error(`Model response missing text field with status: ${res.status}`);
   }
 
+  data.text = stripInvisibleUnicodeControlText(data.text, { allowJoiners: true });
   return truncateUtf8Bytes(data.text);
 }

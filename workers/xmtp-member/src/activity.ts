@@ -343,25 +343,30 @@ export interface LocalActivityQueryResult {
 }
 
 const MAX_ACTIVITY_FILTER_VALUES = 32;
-const MAX_ACTIVITY_QUERY_LIMIT = 5000;
 
 function activityFilterArrayOk(value: unknown): boolean {
   return !Array.isArray(value) || value.length <= MAX_ACTIVITY_FILTER_VALUES;
 }
 
-function activityTimeMs(value: string | undefined, name: "since" | "until"): number | undefined {
+function activityTimeMs(value: unknown, name: "since" | "until"): number | undefined {
   if (value === undefined) return undefined;
+  if (typeof value !== "string") throw new Error(`invalid_${name}`);
   if (value.length === 0 || value.length > 64 || hasUnicodeControlText(value)) throw new Error(`invalid_${name}`);
   const parsed = strictIsoTimestampMs(value);
   if (parsed === null) throw new Error(`invalid_${name}`);
   return parsed;
 }
 
+const MAX_ACTIVITY_QUERY_LIMIT = 5000;
+
 export function queryLocalActivity(
   entries: LedgerEntry[],
   filter?: LocalActivityFilter,
   opts?: { anchoredCheckpoint?: LedgerAnchor; verification?: LedgerVerifyResult },
 ): LocalActivityQueryResult {
+  const sinceMs = activityTimeMs(filter?.since, "since");
+  const untilMs = activityTimeMs(filter?.until, "until");
+  if (sinceMs !== undefined && untilMs !== undefined && sinceMs > untilMs) throw new Error("invalid_time_range");
   if (filter?.actor !== undefined) {
     if (
       typeof filter.actor !== "string" ||
@@ -370,16 +375,18 @@ export function queryLocalActivity(
       hasUnicodeControlText(filter.actor)
     ) throw new Error("invalid_actor");
   }
-  if (!activityFilterArrayOk(filter?.kind) || !activityFilterArrayOk(filter?.status)) {
+  if (
+    !activityFilterArrayOk(filter?.kind) ||
+    !activityFilterArrayOk(filter?.status) ||
+    !activityFilterValuesOk(filter?.kind, LOCAL_ACTIVITY_KINDS) ||
+    !activityFilterValuesOk(filter?.status, LOCAL_ACTIVITY_STATUSES)
+  ) {
     throw new Error("invalid_activity_filter");
   }
   if (
     filter?.limit !== undefined &&
     (!Number.isInteger(filter.limit) || filter.limit < 0 || filter.limit > MAX_ACTIVITY_QUERY_LIMIT)
   ) throw new Error("invalid_limit");
-  const sinceMs = activityTimeMs(filter?.since, "since");
-  const untilMs = activityTimeMs(filter?.until, "until");
-  if (sinceMs !== undefined && untilMs !== undefined && sinceMs > untilMs) throw new Error("invalid_time_range");
   const actor = filter?.actor?.toLowerCase();
   const kinds = filter?.kind === undefined ? null : new Set(Array.isArray(filter.kind) ? filter.kind : [filter.kind]);
   const statuses =
@@ -402,4 +409,13 @@ export function queryLocalActivity(
   const integrity =
     opts?.verification ?? verifyLedgerEntries(entries, { anchoredCheckpoint: opts?.anchoredCheckpoint });
   return { entries: matched, total: entries.length, integrity };
+}
+
+const LOCAL_ACTIVITY_KINDS = new Set(Object.keys(STATUS_BY_KIND));
+const LOCAL_ACTIVITY_STATUSES = new Set(["pending", "ok", "denied", "failed", "expired", "uncertain"]);
+
+function activityFilterValuesOk(value: unknown, closed: Set<string>): boolean {
+  if (value === undefined) return true;
+  const values = Array.isArray(value) ? value : [value];
+  return values.every((entry) => typeof entry === "string" && closed.has(entry));
 }

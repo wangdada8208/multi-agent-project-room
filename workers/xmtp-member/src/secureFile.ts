@@ -76,8 +76,25 @@ interface SecureWriteOptions {
   tightenDirectory?: boolean;
 }
 
+async function assertNoSymlinkedPathComponents(dir: string, failure: () => Error): Promise<void> {
+  let current = path.resolve(dir);
+  for (;;) {
+    const st = await lstat(current).catch((error) => {
+      if (errnoCode(error) === "ENOENT") return null;
+      throw error;
+    });
+    if (st?.isSymbolicLink() || (st && !st.isDirectory())) throw failure();
+    const parent = path.dirname(current);
+    if (parent === current) break;
+    current = parent;
+  }
+}
+
 async function prepareWriteDirectory(dir: string, options: SecureWriteOptions): Promise<void> {
+  const unsafe = () => new Error("unsafe_write_directory");
+  await assertNoSymlinkedPathComponents(dir, unsafe);
   await mkdir(dir, { recursive: true, mode: 0o700 });
+  await assertNoSymlinkedPathComponents(dir, unsafe);
   const st = await lstat(dir);
   if (st.isSymbolicLink() || !st.isDirectory()) throw new Error("unsafe_write_directory");
   if (options.tightenDirectory !== false) {
@@ -203,6 +220,10 @@ export async function readStateFileNoFollow(
   maxBytes?: number,
   options: { requirePrivate?: boolean; recoverPartialLine?: boolean } = {},
 ): Promise<string | null> {
+  await assertNoSymlinkedPathComponents(
+    path.dirname(file),
+    () => new Error(`${label} path contains a symlink; refusing to load`),
+  );
   if (maxBytes !== undefined && (!Number.isInteger(maxBytes) || maxBytes < 1)) throw new Error("invalid_state_file_max_bytes");
   if (options.requirePrivate && maxBytes === undefined) throw new Error("invalid_state_file_max_bytes");
   let handle;
