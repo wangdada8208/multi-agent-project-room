@@ -432,6 +432,7 @@ async def test_wave152b_ws_invalid_explicit_version_cannot_downgrade_to_legacy_f
 async def test_wave152b_routine_dispatch_sql_count_ratchet(db):
     owner, room = await _seed_room(db, prefix="w152sql")
     _agent, _helper, seat = await _seed_seat(db, owner, room)
+    db.add(RoomPermission(room_id=room.id, user_id=_agent.id, role="member", invited_by=owner.id))
     routine = _routine("w152-routine", seat_ref=seat.id)
     room.settings_json = {"routines": [routine]}
     await db.commit()

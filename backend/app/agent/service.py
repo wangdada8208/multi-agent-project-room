@@ -17,6 +17,11 @@ from app.agent.identity import (
 )
 
 from app.core.json_boundary import json_tree_has_nonfinite_number
+from app.core.text import (
+    has_invisible_metadata_chars,
+    has_visible_text,
+    metadata_text_is_clean,
+)
 from app.models.agent_card import AgentCardRecord
 from app.models.user import User
 from app.a2a.url_policy import validate_agent_card_url
@@ -173,16 +178,49 @@ def _agent_to_dict(record: AgentCardRecord) -> dict:
     }
 
 
+def _metadata_text_is_exact(value: object) -> bool:
+    return (
+        isinstance(value, str)
+        and value == value.strip()
+        and has_visible_text(value)
+        and metadata_text_is_clean(value)
+        and not has_invisible_metadata_chars(value)
+    )
+
+
+def _json_tree_has_unclean_metadata_text(value: object) -> bool:
+    if isinstance(value, str):
+        return not _metadata_text_is_exact(value)
+    if isinstance(value, dict):
+        return any(
+            not _metadata_text_is_exact(key) or _json_tree_has_unclean_metadata_text(item)
+            for key, item in value.items()
+        )
+    if isinstance(value, list):
+        return any(_json_tree_has_unclean_metadata_text(item) for item in value)
+    return False
+
+
+def validate_capability_entries(value: list[str]) -> list[str]:
+    for capability in value:
+        if not isinstance(capability, str) or len(capability) > 128 or not _metadata_text_is_exact(capability):
+            raise ValueError("capabilities entries must be exact visible metadata")
+    return value
+
+
 def validate_skill_entries(value: list[dict]) -> list[dict]:
     for skill in value:
         if json_tree_has_nonfinite_number(skill):
             raise ValueError("skills entries must contain only finite JSON numbers")
         try:
             encoded = json.dumps(skill, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+            encoded_bytes = encoded.encode("utf-8")
         except (TypeError, ValueError, RecursionError):
             raise ValueError("skills entries must be JSON-serializable") from None
-        if len(encoded.encode("utf-8")) > 1024:
+        if len(encoded_bytes) > 1024:
             raise ValueError("skills entries must serialize to at most 1024 bytes")
+        if not isinstance(skill, dict) or _json_tree_has_unclean_metadata_text(json.loads(encoded)):
+            raise ValueError("skills entries must contain exact visible metadata text")
     return value
 
 
@@ -199,6 +237,7 @@ async def register_agent(
     if agent_user_id is not None and not preauthorized:
         actor = await db.get(User, agent_user_id, populate_existing=True)
         await authorize_agent_registration(db, actor, name)
+    capabilities = validate_capability_entries(capabilities) if capabilities is not None else None
     skills = validate_skill_entries(skills) if skills is not None else None
     result = await db.execute(
         select(AgentCardRecord).where(AgentCardRecord.agent_name == name)

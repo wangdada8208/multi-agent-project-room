@@ -220,7 +220,7 @@ async def _sync_mirrored_keys(client: Any, keys: list[str], now_ns: int) -> None
         if current == mirrored and written == 1:
             _fallback[key] = replace(mirrored, dirty=False)
         elif current == mirrored and written in (0, 2):
-            remote = _parse_stored(await client.get(key))
+            remote = _parse_stored(await client.get(key), mirrored.seat_id)
             if remote is not None and _is_live(remote, now_ns):
                 _fallback[key] = replace(remote, dirty=False)
 
@@ -262,8 +262,8 @@ async def read_workstream_metadata_batch(
         try:
             await _sync_mirrored_keys(client, keys, now_ns)
             values = await client.mget(keys)
-            for key, raw in zip(keys, values):
-                parsed = _parse_stored(raw)
+            for seat_id, key, raw in zip(unique_ids, keys, values):
+                parsed = _parse_stored(raw, seat_id)
                 if parsed is not None:
                     remote_by_key[key] = parsed
             remote_authoritative = True
@@ -313,12 +313,12 @@ async def write_workstream_heartbeat(
             _fallback[key] = replace(record, dirty=False)
         return True
     if status == 2:
-        remote = _parse_stored(await client.get(key))
+        remote = _parse_stored(await client.get(key), seat_id)
         if remote is not None:
             _fallback[key] = replace(remote, dirty=False)
         return False
 
-    remote = _parse_stored(await client.get(key))
+    remote = _parse_stored(await client.get(key), seat_id)
     if remote is not None and _is_live(remote, now_ns):
         _fallback[key] = replace(remote, dirty=False)
     else:

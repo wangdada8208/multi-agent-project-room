@@ -198,9 +198,15 @@ async def resolve_room_seat(db: AsyncSession, room_id: str, seat_ref: str) -> Ag
 async def _resolve_room_seat_agent(
     db: AsyncSession, room_id: str, seat_ref: str,
 ) -> tuple[AgentSeat | None, User | None]:
+    agent_member_exists = select(RoomPermission.id).where(
+        RoomPermission.room_id == AgentSeat.room_id,
+        RoomPermission.user_id == AgentSeat.agent_user_id,
+        RoomPermission.role.in_(("owner", "member")),
+    ).correlate(AgentSeat).exists()
     rows = (await db.execute(
         select(AgentSeat, User)
         .outerjoin(User, User.id == AgentSeat.agent_user_id)
+        .add_columns(agent_member_exists)
         .where(
             AgentSeat.room_id == room_id,
             AgentSeat.removed_at.is_(None),
@@ -211,13 +217,16 @@ async def _resolve_room_seat_agent(
             ),
         ).execution_options(populate_existing=True)
     )).all()
-    matches = {
-        seat.id: (seat, agent) for seat, agent in rows
+    matches = [
+        (seat, agent, is_room_member) for seat, agent, is_room_member in rows
         if seat_ref in (seat.id, seat.agent_key, seat.agent_user_id)
-    }
+    ]
     if len(matches) != 1:
         return None, None
-    return next(iter(matches.values()))
+    seat, agent, is_room_member = matches[0]
+    if seat.paused_at is not None or not is_room_member:
+        return None, None
+    return seat, agent
 
 
 async def _eligible_human_sender(
@@ -268,34 +277,33 @@ async def _eligible_human_sender(
 
 async def monitor_counts(db: AsyncSession, room_id: str, at: datetime) -> dict:
     at = _aware(at)
-    pending_approvals = await db.scalar(
-        select(func.count()).select_from(Approval).where(
-            Approval.room_id == room_id,
-            Approval.created_at <= at,
-            (Approval.decided_at.is_(None)) | (Approval.decided_at > at),
-        )
-    ) or 0
-    pending_applications = await db.scalar(
-        select(func.count()).select_from(RoomInviteRedemption)
-        .join(RoomInvite, RoomInvite.token == RoomInviteRedemption.token)
-        .where(
-            RoomInvite.room_id == room_id,
-            RoomInviteRedemption.created_at <= at,
-            (RoomInviteRedemption.decided_at.is_(None)) | (RoomInviteRedemption.decided_at > at),
-            (RoomInviteRedemption.expires_at.is_(None)) | (RoomInviteRedemption.expires_at > at),
-        )
-    ) or 0
-    activity_count = await db.scalar(
-        select(func.count()).select_from(ActivityEvent).where(
-            ActivityEvent.room_id == room_id,
-            ActivityEvent.created_at <= at,
-            ActivityEvent.kind != "routine_run",
-        )
-    ) or 0
+    pending_approvals_query = select(func.count()).select_from(Approval).where(
+        Approval.room_id == room_id,
+        Approval.created_at <= at,
+        (Approval.decided_at.is_(None)) | (Approval.decided_at > at),
+    ).scalar_subquery()
+    pending_applications_query = select(func.count()).select_from(RoomInviteRedemption).join(
+        RoomInvite, RoomInvite.token == RoomInviteRedemption.token,
+    ).where(
+        RoomInvite.room_id == room_id,
+        RoomInviteRedemption.created_at <= at,
+        (RoomInviteRedemption.decided_at.is_(None)) | (RoomInviteRedemption.decided_at > at),
+        (RoomInviteRedemption.expires_at.is_(None)) | (RoomInviteRedemption.expires_at > at),
+    ).scalar_subquery()
+    activity_count_query = select(func.count()).select_from(ActivityEvent).where(
+        ActivityEvent.room_id == room_id,
+        ActivityEvent.created_at <= at,
+        ActivityEvent.kind != "routine_run",
+    ).scalar_subquery()
+    row = (await db.execute(select(
+        pending_approvals_query,
+        pending_applications_query,
+        activity_count_query,
+    ))).one()
     return {
-        "pending_approvals": int(pending_approvals),
-        "pending_applications": int(pending_applications),
-        "activity_count": int(activity_count),
+        "pending_approvals": int(row[0] or 0),
+        "pending_applications": int(row[1] or 0),
+        "activity_count": int(row[2] or 0),
     }
 
 
