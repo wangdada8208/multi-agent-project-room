@@ -216331,7 +216331,7 @@
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  (<object object at 0x7f923fb946d0>, 1, None, 'Codex')\nviolation-state: (<object object at 0x7f923fb946d0>, 1, None, 'Codex')",
+      "shortest_counterexample": "1. evaluate  →  (<object object at 0x7f23a2ba46d0>, 1, None, 'Codex')\nviolation-state: (<object object at 0x7f23a2ba46d0>, 1, None, 'Codex')",
       "counterexample_actions": [
         "evaluate"
       ],
