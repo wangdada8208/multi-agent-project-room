@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import re
 import logging
 import unicodedata
@@ -157,6 +158,9 @@ async def _recheck_upload_membership(
         if room.transport == "xmtp":
             raise HTTPException(status_code=409, detail="body_not_on_hub")
     except Exception:
+        temp_path.unlink(missing_ok=True)
+        raise
+    except asyncio.CancelledError:
         temp_path.unlink(missing_ok=True)
         raise
 
