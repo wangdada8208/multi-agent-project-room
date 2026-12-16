@@ -34,6 +34,8 @@ import model116_frontend173c_e2ee_palette_onboarding_bounds as m116_frontend
 import model116_member173d_compose_consent_calendar_beacon_bounds as m116_member
 import model117_frontend174c_login_connect_shared_bounds as m117_frontend
 import model117_backend_rooms_files_invites_bindings_bounds as m117_backend
+import model118_backend_knowledge_a2a_helper_approval_bounds as m118_backend
+import model118_frontend_approvals_agents_helper_settings_bounds as m118_frontend
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -15466,7 +15468,12 @@ for prefix, module in (
     )
 
 
-for prefix, module in (("m117.frontend", m117_frontend), ("m117.backend", m117_backend)):
+for prefix, module in (
+    ("m117.frontend", m117_frontend),
+    ("m117.backend", m117_backend),
+    ("m118.backend", m118_backend),
+    ("m118.frontend", m118_frontend),
+):
     ANCHORS.extend(
         A(f"{prefix}.{case.name}", module.MODEL, path,
           _seq(*case.fragments, gap=case.gap), case.invariant)
