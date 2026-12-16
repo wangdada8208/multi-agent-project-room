@@ -116,6 +116,30 @@ describe("MessageItem", () => {
     }
   });
 
+  it("announces a clipboard rejection without claiming the result was copied", async () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const writeText = vi.fn().mockRejectedValue(new Error("Clipboard unavailable"));
+    const clipboard = Object.getOwnPropertyDescriptor(window.navigator, "clipboard");
+    Object.defineProperty(window.navigator, "clipboard", { configurable: true, value: { writeText } });
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+
+    try {
+      act(() => root.render(<MessageItem message={fixture("修改已经整理好了")} />));
+      await act(async () => host.querySelector<HTMLButtonElement>('[aria-label="复制消息"]')?.click());
+      expect(writeText).toHaveBeenCalledWith("修改已经整理好了");
+      expect(host.querySelector('[role="status"]')?.textContent).toBe("没能复制，请重试");
+      expect(host.textContent).not.toContain("已复制");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+      vi.unstubAllGlobals();
+      if (clipboard) Object.defineProperty(window.navigator, "clipboard", clipboard);
+      else Reflect.deleteProperty(window.navigator, "clipboard");
+    }
+  });
+
   it("offers a quiet remember-as-todo action without sending anything", () => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     const host = document.createElement("div");

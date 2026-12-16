@@ -1,7 +1,8 @@
-import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Fragment, useId, useState, type ReactNode } from "react";
 import { Check, ChevronDown, ChevronUp, Copy } from "lucide-react";
 import type { MentionCandidate } from "../../lib/domain/mentions";
 import { describeEnvelope } from "../../lib/envelopeView";
+import { useCopyFeedback } from "./useCopyFeedback";
 
 type InlineNode =
   | { kind: "text"; text: string }
@@ -475,6 +476,8 @@ const LANGUAGE_LABELS: Record<string, string> = {
   ts: "TypeScript",
   tsx: "React TSX",
   typescript: "TypeScript",
+  text: "纯文本",
+  plaintext: "纯文本",
   yaml: "YAML 配置",
   yml: "YAML 配置",
 };
@@ -529,32 +532,17 @@ function DiffCodeLines({ lines }: { lines: readonly string[] }) {
 }
 
 function CodeCopyButton({ text }: { text: string }) {
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  const copy = () => {
-    try {
-      const writing = navigator.clipboard.writeText(text);
-      window.clearTimeout(timer.current);
-      setCopied(true);
-      timer.current = window.setTimeout(() => setCopied(false), 2000);
-      void writing.catch(() => {
-        window.clearTimeout(timer.current);
-        setCopied(false);
-      });
-    } catch {
-    }
-  };
+  const { feedback, copy } = useCopyFeedback(text, 2000);
+  const copied = feedback === "copied";
 
   return (
     <>
       <button type="button" className={`wb-code-copy${copied ? " wb-code-copy--copied" : ""}`}
-        aria-label={copied ? "已复制代码" : "复制代码"} onClick={copy}>
+        aria-label={copied ? "已复制代码" : feedback === "failed" ? "重试复制代码" : "复制代码"} onClick={() => void copy()}>
         {copied ? <Check size={13} strokeWidth={2.2} aria-hidden="true" /> : <Copy size={13} strokeWidth={1.9} aria-hidden="true" />}
-        <span>{copied ? "已复制 ✓" : "复制代码"}</span>
+        <span>{copied ? "已复制 ✓" : feedback === "failed" ? "重试复制" : "复制代码"}</span>
       </button>
-      <span className="sr-only" role="status">{copied ? "代码已复制" : ""}</span>
+      <span className="sr-only" role="status">{copied ? "代码已复制" : feedback === "failed" ? "没能复制，请重试" : ""}</span>
     </>
   );
 }
