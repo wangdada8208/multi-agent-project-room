@@ -221,14 +221,14 @@
 .wb-code {
   max-width: 100%;
   min-width: 0;
-  margin-block: 8px 4px;
+  margin-block: 10px 6px;
   border-color: var(--code-border);
   background: var(--code-bg);
 }
 
 .wb-room .wb-chat .wb-code > header {
   min-height: 32px;
-  padding: 2px 6px 2px 12px;
+  padding: 3px 6px 3px 12px;
   color: var(--text-2);
   background: var(--code-header-bg);
 }
@@ -384,7 +384,7 @@
 .wb-room .wb-chat .wb-code pre {
   max-width: 100%;
   margin: 0;
-  padding: 10px 12px;
+  padding: 12px;
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
@@ -409,15 +409,6 @@
   min-width: 0;
 }
 
-.wb-composer {
-  transition: border-color var(--dur-2) var(--ease-standard), box-shadow var(--dur-2) var(--ease-standard), background-color var(--dur-2) var(--ease-standard);
-}
-
-.wb-composer:focus-within {
-  border-color: var(--border-3);
-  box-shadow: var(--sh-1);
-}
-
 .wb-composer .wb-composer__input {
   overflow-x: hidden;
   scrollbar-width: thin;
@@ -427,7 +418,7 @@
 }
 
 .wb-send {
-  transition: background-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard), opacity var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-standard);
+  transition: background-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard), opacity var(--dur-1) var(--ease-standard);
 }
 
 .wb-composer .wb-send--empty,
@@ -446,11 +437,6 @@
 
 .wb-composer .wb-send--ready:not(:disabled):hover {
   background: var(--accent-hover);
-  transform: translateY(-1px);
-}
-
-.wb-composer .wb-send--ready:not(:disabled):active {
-  transform: scale(0.96);
 }
 
 .wb-composer .wb-send--sending,
@@ -634,7 +620,7 @@
   grid-column: 1;
   grid-row: 1;
   justify-self: end;
-  min-width: fit-content;
+  min-width: 0;
   max-width: min(100%, 64ch);
   padding: 8px 14px;
   border-radius: 15px;
