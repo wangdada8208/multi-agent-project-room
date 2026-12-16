@@ -65,6 +65,9 @@ async def set_seat_work_state_by_helper(db: AsyncSession, helper: HelperDevice, 
     room = await db.get(Room, room_id, populate_existing=True)
     if room is None or not room.is_active:
         raise HTTPException(403, "Requires owner or member role")
+    owner = await db.get(User, locked_helper.owner_user_id, populate_existing=True, with_for_update=True)
+    if owner is None or not owner.is_active:
+        raise HTTPException(403, "Seat owner unavailable")
     seat = await db.get(AgentSeat, seat_id, populate_existing=True)
     if seat is None or seat.room_id != room_id or seat.helper_id != locked_helper.id:
         raise HTTPException(404, "Seat not found")

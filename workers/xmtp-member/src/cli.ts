@@ -14,6 +14,7 @@ export type CliOutputMode = "human" | "json";
 export interface JoinDeps {
   fetchImpl?: typeof fetch;
   sleep?: (ms: number) => Promise<void>;
+  now?: () => number;
 }
 
 interface CliDeps {

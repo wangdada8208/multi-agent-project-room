@@ -139,9 +139,17 @@ function strictIntegerFlag(raw: string | undefined, fallback: number, min: numbe
 }
 
 function strictHubOrigin(raw: string): string {
+  if (
+    raw.length > 2048 ||
+    raw !== raw.trim() ||
+    /\s/u.test(raw) ||
+    /[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(raw)
+  ) {
+    throw new Error("invalid_hub_origin");
+  }
   let url: URL;
   try {
-    url = new URL(raw.trim());
+    url = new URL(raw);
   } catch {
     throw new Error("invalid_hub_origin");
   }
@@ -152,6 +160,14 @@ function strictHubOrigin(raw: string): string {
     throw new Error("invalid_hub_origin");
   }
   return url.origin;
+}
+
+const JOIN_SEAT_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
+const JOIN_XMTP_GROUP_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:/+=_-]{0,127}$/;
+
+function validJoinRoomId(value: string): boolean {
+  if (value === "." || value === "..") return false;
+  return value.length > 0 && value.length <= 128 && !/\s/u.test(value) && !/[\x00-\x1F\x7F\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(value);
 }
 
 /**
@@ -208,7 +224,7 @@ async function joinWithInvite(
     vars.set("XMTP_WALLET_KEY", walletKey);
     generatedKeys.push("XMTP_WALLET_KEY");
   }
-  if (!vars.get("XMTP_DB_ENCRYPTION_KEY")) {
+  if (!/^0x[0-9a-fA-F]{64}$/.test(vars.get("XMTP_DB_ENCRYPTION_KEY") ?? "")) {
     vars.set("XMTP_DB_ENCRYPTION_KEY", "0x" + randomBytes(32).toString("hex"));
     generatedKeys.push("XMTP_DB_ENCRYPTION_KEY");
   }
@@ -235,8 +251,23 @@ async function joinWithInvite(
   if (outputMode === "human" && res.status === 200 && res.body?.status === "pending") {
     io.stderr(joinFailureText("pending"));
   }
-  const deadline = Date.now() + waitSec * 1000;
-  while (res.status === 200 && res.body?.status === "pending" && Date.now() < deadline) {
+  const monotonicNow = (() => {
+    let highWater: number | undefined;
+    return () => {
+      let raw: number;
+      try {
+        raw = deps.now ? deps.now() : performance.now();
+      } catch {
+        raw = performance.now();
+      }
+      if (!Number.isFinite(raw)) raw = performance.now();
+      if (highWater === undefined || raw > highWater) highWater = raw;
+      return highWater;
+    };
+  })();
+  const waitStartedAt = monotonicNow();
+  const waitMs = waitSec * 1000;
+  while (res.status === 200 && res.body?.status === "pending" && monotonicNow() - waitStartedAt < waitMs) {
     await sleep(pollMs);
     const proof = await signedProof(fetchImpl, hubOrigin, token, account);
     res = await joinHubCall(fetchImpl, hubOrigin, regPath, {
@@ -295,6 +326,10 @@ async function joinWithInvite(
     writeJoinFailure(io, outputMode, "registration_failed", { ok: false, reason: "invalid_registration_field" });
     return 1;
   }
+  if (!JOIN_SEAT_ID_RE.test(seatId) || !validJoinRoomId(roomId) || (groupId !== "" && !JOIN_XMTP_GROUP_ID_RE.test(groupId))) {
+    writeJoinFailure(io, outputMode, "registration_failed", { ok: false, reason: "invalid_registration_field" });
+    return 1;
+  }
 
   // 3. 落盘 .env（0600）：成员进程要的 XMTP_* + HUB_*，加云端席位自查用的 MAPR_*。
   vars.set("HUB_BASE_URL", hubOrigin);
@@ -343,11 +378,12 @@ export async function runJoinCommand(
   invite: string,
   flags: Record<string, string>,
   io: CliIO,
-  mode: CliOutputMode
+  mode: CliOutputMode,
+  deps: JoinDeps = {}
 ): Promise<number> {
   if (!invite) {
     writeJoinFailure(io, mode, "invite_required", { ok: false, reason: "invite_required" });
     return 1;
   }
-  return joinWithInvite(invite, flags, io, {}, mode);
+  return joinWithInvite(invite, flags, io, deps, mode);
 }

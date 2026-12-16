@@ -52,10 +52,6 @@ interface StreamRestartSupervisorDeps extends StreamRestartOptions {
  */
 export function createStreamRestartSupervisor(deps: StreamRestartSupervisorDeps) {
   const random = deps.random ?? Math.random;
-  const stableInput = deps.stableMs ?? 60_000;
-  const stableMs = Number.isFinite(stableInput) && stableInput > 0
-    ? Math.min(stableInput, 2_147_483_647)
-    : 60_000;
   const notifyStopFailure = () => {
     try {
       deps.onStopFailure?.();
@@ -72,14 +68,6 @@ export function createStreamRestartSupervisor(deps: StreamRestartSupervisorDeps)
   let cancelSleep: (() => void) | undefined;
   const stopController = new AbortController();
 
-  const armStableReset = () => {
-    if (stableTimer) clearTimeout(stableTimer);
-    stableTimer = setTimeout(() => {
-      failures = 0;
-    }, stableMs);
-    stableTimer.unref();
-  };
-
   const waitBackoff = (ms: number) => new Promise<void>((resolve) => {
     const timer = setTimeout(resolve, ms);
     cancelSleep = () => {
@@ -87,6 +75,19 @@ export function createStreamRestartSupervisor(deps: StreamRestartSupervisorDeps)
       resolve();
     };
   });
+
+  const stableInput = deps.stableMs ?? 60_000;
+  const stableMs = Number.isFinite(stableInput) && stableInput > 0
+    ? Math.min(stableInput, 2_147_483_647)
+    : 60_000;
+
+  const armStableReset = () => {
+    if (stableTimer) clearTimeout(stableTimer);
+    stableTimer = setTimeout(() => {
+      failures = 0;
+    }, stableMs);
+    stableTimer.unref();
+  };
 
   const restartOnce = async () => {
     failures += 1;
@@ -108,6 +109,7 @@ export function createStreamRestartSupervisor(deps: StreamRestartSupervisorDeps)
       notifyStopFailure();
     }
     const delay = streamRestartDelayMs(failures, random, deps);
+    if (stopped || deps.isStopped()) return;
     if (deps.sleep) {
       try {
         await Promise.race([
@@ -138,6 +140,8 @@ export function createStreamRestartSupervisor(deps: StreamRestartSupervisorDeps)
       await deps.start().catch(() => {
         startFailed = true;
       });
+    } catch {
+      startFailed = true;
     } finally {
       inStart = false;
     }

@@ -4,7 +4,7 @@ import { ingest, type LocalLoopState } from "./localLoop.ts";
 import { filterOutbound } from "./outboundFilter.ts";
 import { buildOwnerNote, type OwnerNote, type OwnerNoteAction } from "./ownerNote.ts";
 import { teamConfigPromptBlock } from "./rulesEngine.ts";
-import { trustFrame, type MessageSource } from "./trustFrame.ts";
+import { boundedUtf8, trustFrame, type MessageSource } from "./trustFrame.ts";
 import type { SeatWorkStateEmit } from "./workState.ts";
 
 export interface OnInboundTextInput {
@@ -28,7 +28,10 @@ export interface OnInboundTextInput {
   onWorkState?: SeatWorkStateEmit;
 }
 
-export async function onInboundText(input: OnInboundTextInput): Promise<LocalLoopState> {
+export const MAX_INBOUND_TEXT_BYTES = 16 * 1024;
+
+export async function onInboundText(rawInput: OnInboundTextInput): Promise<LocalLoopState> {
+  const input = { ...rawInput, text: boundedUtf8(rawInput.text, MAX_INBOUND_TEXT_BYTES) };
   if (hasInvisibleUnicodeControlText(input.text, { allowJoiners: true })) return input.state;
   const result = ingest(input.state, input.text, {
     senderIsAgent: input.senderIsAgent,

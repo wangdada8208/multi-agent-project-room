@@ -296,7 +296,7 @@ function silentIO(): { io: { stdout: (m: string) => void; stderr: (m: string) =>
   return { io: { stdout: (m) => out.push(m), stderr: (m) => err.push(m) }, out, err };
 }
 
-test("固定种子属性：join 对超界/控制字符注册字段 fail-closed，合法字段照常落盘", async () => {
+test("固定种子属性：join 对超界/控制字符/跨层形状不符的注册字段 fail-closed，合法字段照常落盘", async () => {
   await fc.assert(
     fc.asyncProperty(
       fc.record({
@@ -323,7 +323,12 @@ test("固定种子属性：join 对超界/控制字符注册字段 fail-closed�
             const printable = (v: string) => v.length <= 2048 && !/[^\x21-\x7E]/.test(v);
             const envFile = path.join(dir, ".env");
             const envText = await readFile(envFile, "utf8").catch(() => "");
-            const fieldsOk = [agentToken, seatId, roomId, groupId].every((v) => printable(v) && !/[\r\n\0]/.test(v));
+            const validSeat = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(seatId);
+            const validRoom = roomId !== "." && roomId !== ".." && roomId.length > 0 && roomId.length <= 128 &&
+              !/\s/u.test(roomId) && !/[\x00-\x1F\x7F\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(roomId);
+            const validGroup = groupId === "" || /^[A-Za-z0-9][A-Za-z0-9._:/+=_-]{0,127}$/.test(groupId);
+            const fieldsOk = [agentToken, seatId, roomId, groupId].every((v) => printable(v) && !/[\r\n\0]/.test(v)) &&
+              validSeat && validRoom && validGroup;
             if (!fieldsOk) {
               assert.equal(code, 1, "超界/控制字符字段必须失败");
               assert.equal(envText.includes(`HUB_TOKEN=${agentToken}\n`), false, "恶意 token 绝不可落盘");
