@@ -18,6 +18,11 @@ import { EncryptedAttachmentMessage } from "./EncryptedAttachmentMessage";
 import { useCopyFeedback } from "./useCopyFeedback";
 import "./MessageStream.css";
 
+export interface MessageSearchHighlight {
+  messageId: string;
+  query: string;
+}
+
 function MessageCopyButton({ text }: { text: string }) {
   const { feedback, copy } = useCopyFeedback(text, 1500);
   const copied = feedback === "copied";
@@ -61,7 +66,7 @@ function readableMessageBody(content: string): { text: string; isAttachment: boo
   return { text: content, isAttachment: false };
 }
 
-export function MessageItem({ message, replyTo, owner, candidates, onReply, onPrefill, onAddToChecklist, onPin, onLater, pinned = false, continued = false, nextContinued = false }: {
+export function MessageItem({ message, replyTo, owner, candidates, onReply, onPrefill, onAddToChecklist, onPin, onLater, pinned = false, continued = false, nextContinued = false, searchHighlightQuery }: {
   message: DisplayMessage;
   replyTo?: DisplayMessage;
   owner?: boolean;
@@ -74,6 +79,7 @@ export function MessageItem({ message, replyTo, owner, candidates, onReply, onPr
   pinned?: boolean;
   continued?: boolean;
   nextContinued?: boolean;
+  searchHighlightQuery?: string;
 }) {
   const [menu, setMenu] = useState(false);
   const [laterOpen, setLaterOpen] = useState(false);
@@ -134,7 +140,7 @@ export function MessageItem({ message, replyTo, owner, candidates, onReply, onPr
         {message.replyToId && <div className="wb-quote">↩ 回复 {replyTo ? `${replyTo.sender_name || "一条消息"}：${replyExcerpt}` : "一条消息"}</div>}
         {conclusion
           ? <ConclusionCard content={body.text} author={name} candidates={candidates} onPrefill={onPrefill} />
-          : (!body.isAttachment || body.text.trim()) && <StreamMarkdown text={body.text} candidates={candidates} />}
+          : (!body.isAttachment || body.text.trim()) && <StreamMarkdown text={body.text} candidates={candidates} highlightQuery={searchHighlightQuery} />}
         <EncryptedAttachmentMessage message={message} senderLabel={name} />
         {conflicts.length > 0 && <Tag tone="warn">显式分歧标记</Tag>}
       </div>
@@ -173,18 +179,20 @@ export interface StreamItemDecisionActions {
   onDecide: (request: PendingRequest, allow: boolean) => void;
 }
 
-type MessageActionProps = Omit<ComponentProps<typeof MessageItem>, "message" | "replyTo" | "continued" | "nextContinued">;
+type MessageActionProps = Omit<ComponentProps<typeof MessageItem>, "message" | "replyTo" | "continued" | "nextContinued" | "searchHighlightQuery">;
 
-export function StreamItemView({ item, continued, nextContinued, replyTo, decisionActions, onAssistantStatusSelect, ...messageActions }: MessageActionProps & {
+export function StreamItemView({ item, continued, nextContinued, replyTo, decisionActions, onAssistantStatusSelect, searchHighlight, ...messageActions }: MessageActionProps & {
   item: StreamItem;
   continued: boolean;
   nextContinued?: boolean;
   replyTo?: DisplayMessage;
   decisionActions?: StreamItemDecisionActions;
   onAssistantStatusSelect?: (row: AssistantStatusRow) => void;
+  searchHighlight?: MessageSearchHighlight;
 }) {
   if (item.type === "message") {
-    return <MessageItem message={item.message} continued={continued} nextContinued={nextContinued} replyTo={replyTo} {...messageActions} />;
+    return <MessageItem message={item.message} continued={continued} nextContinued={nextContinued} replyTo={replyTo}
+      searchHighlightQuery={searchHighlight?.messageId === item.message.id ? searchHighlight.query : undefined} {...messageActions} />;
   }
   if (item.type === "decision") {
     return <InlineDecisionCard request={item.request} canDecide={item.canDecide} syncingName={item.syncingName}

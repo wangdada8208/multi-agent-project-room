@@ -180,6 +180,27 @@ describe("RoomChecklistCard", () => {
     expect(host.textContent).not.toContain("中文输入确认后收尾");
   });
 
+
+  it("shows a deterministic completion percentage beside the fixed-seed progress count", async () => {
+    expect(await saveEncryptedRoomChecklist({
+      roomId,
+      identityAddress,
+      keyMaterial,
+      items: [
+        storedItem({ id: "fixed-doing", title: "固定种子待办", status: "doing" }),
+        storedItem({ id: "fixed-done", title: "固定种子已完成", status: "done" }),
+      ],
+    })).toBe(true);
+
+    act(() => root.render(<Probe />));
+    await flushUntil(() => host.textContent?.includes("固定种子待办") === true, "fixed-seed checklist items");
+
+    expect(host.querySelector(".wb-checklist-card__count")?.textContent).toBe("1/2 · 50%");
+    const progress = host.querySelector<HTMLProgressElement>('progress[aria-label="清单完成进度"]');
+    expect(progress?.value).toBe(1);
+    expect(progress?.max).toBe(2);
+  });
+
   it("shows only a locked quiet card without exposing stored plaintext", async () => {
     expect(await saveEncryptedRoomChecklist({
       roomId, identityAddress, keyMaterial, items: [storedItem({ title: "锁住以后不能显示" })],

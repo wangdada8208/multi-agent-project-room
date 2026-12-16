@@ -58,6 +58,7 @@ export function createSeatLease({
       const current = now();
       if (!Number.isFinite(verifiedAt) || !Number.isFinite(current)) return;
       if (state === "revoked" || verifiedAt > current || verifiedAt + SEAT_LEASE_MS <= current) return;
+      if (verifiedAt + SEAT_LEASE_MS <= deadline) return;
       deadline = verifiedAt + SEAT_LEASE_MS;
       clearTimeout(expiry);
       expiry = setTimeout(expire, Math.ceil(deadline - now()));

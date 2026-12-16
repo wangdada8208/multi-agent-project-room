@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, Fra
 import type { DisplayMessage } from "../../lib/domain/displayMessages";
 import type { StreamItem } from "../../lib/domain/streamItems";
 import { Button } from "../ui/Button";
-import { MessageItem, StreamItemView, type StreamItemDecisionActions } from "./MessageItem";
+import { MessageItem, StreamItemView, type MessageSearchHighlight, type StreamItemDecisionActions } from "./MessageItem";
 import { XMTP_LOAD_OLDER_MESSAGES_EVENT } from "../../hooks/room/useXmtpMessages";
 import "./MessageStream.css";
 
@@ -122,7 +122,7 @@ function StaticMessageList({ streamItems, notice, renderItem, decisionCount, jum
   </div>;
 }
 
-export function MessageList({ roomId, messages, byId, notice, items, decisionActions, onAssistantStatusSelect, ...actions }: Omit<ComponentProps<typeof MessageItem>, "message" | "replyTo" | "continued"> & {
+export function MessageList({ roomId, messages, byId, notice, items, decisionActions, onAssistantStatusSelect, searchHighlight, ...actions }: Omit<ComponentProps<typeof MessageItem>, "message" | "replyTo" | "continued" | "searchHighlightQuery"> & {
   roomId: string;
   messages: DisplayMessage[];
   byId: ReadonlyMap<string, DisplayMessage>;
@@ -130,6 +130,7 @@ export function MessageList({ roomId, messages, byId, notice, items, decisionAct
   items?: StreamItem[];
   decisionActions?: StreamItemDecisionActions;
   onAssistantStatusSelect?: ComponentProps<typeof StreamItemView>["onAssistantStatusSelect"];
+  searchHighlight?: MessageSearchHighlight;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
@@ -196,9 +197,9 @@ export function MessageList({ roomId, messages, byId, notice, items, decisionAct
         continued={Boolean(!dateLabel && message && previousMessage && isContinuation(message, previousMessage))}
         nextContinued={nextContinued}
         replyTo={message?.replyToId ? byId.get(message.replyToId) : undefined}
-        decisionActions={decisionActions} onAssistantStatusSelect={onAssistantStatusSelect} {...actions} />
+        decisionActions={decisionActions} onAssistantStatusSelect={onAssistantStatusSelect} searchHighlight={searchHighlight} {...actions} />
     </Fragment>;
-  }, [byId, dateLabels, decisionActions, onAssistantStatusSelect, actions]);
+  }, [byId, dateLabels, decisionActions, onAssistantStatusSelect, searchHighlight, actions]);
 
   const updateViewport = useCallback((el: HTMLDivElement) => {
     setViewport((current) => {

@@ -6,6 +6,7 @@ import type { OwnerNote } from "../ownerNote.ts";
 import { parseAllowedSenders } from "../senderPolicy.ts";
 import { HUB_REQUEST_TIMEOUT_MS, closeResponseBody, hubRequestInit, isHttpOrigin } from "../hubHttp.ts";
 import { HIDDEN_IDENTIFIER_RE, isPrintableAsciiText } from "../textBoundary.ts";
+import { isAllowedHttpsOrLoopbackHttpUrl } from "../engines/httpUrlPolicy.ts";
 
 export interface MemberConfig {
   selfName?: string;
@@ -39,7 +40,7 @@ export function normalizeOwnerNotesPort(raw: string | undefined): string {
 
 function validHubRoomId(value: string): boolean {
   if (value === "." || value === "..") return false;
-  return value.length > 0 && value.length <= 128 && !/\s/u.test(value) && !/[\x00-\x1F\x7F\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(value);
+  return value.length > 0 && value.length <= 128 && !/[\x00-\x1F\x7F\s]/u.test(value) && !HIDDEN_IDENTIFIER_RE.test(value);
 }
 
 const XMTP_GROUP_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:/+=_-]{0,127}$/;
@@ -97,6 +98,14 @@ export function loadConfigFromEnv(env: NodeJS.ProcessEnv = process.env): MemberC
   const hubToken = env.HUB_TOKEN || env.MAPR_AGENT_TOKEN || undefined;
   if (hubBaseUrl !== undefined && !validHubBindingOrigin(hubBaseUrl)) throw new Error("invalid_hub_base_url");
   if (hubToken !== undefined && !validHubBindingToken(hubToken)) throw new Error("invalid_hub_token");
+  if (env.HUB_ROOM_ID && !validHubRoomId(env.HUB_ROOM_ID)) throw new Error("invalid_hub_room_id");
+  if (env.XMTP_GROUP_ID && !XMTP_GROUP_ID_RE.test(env.XMTP_GROUP_ID)) throw new Error("invalid_xmtp_group_id");
+  const memberModelUrl = env.MEMBER_MODEL_URL?.trim();
+  if (memberModelUrl && (
+    memberModelUrl.length > 2048 || /[\s\\]/u.test(memberModelUrl) ||
+    HIDDEN_IDENTIFIER_RE.test(env.MEMBER_MODEL_URL ?? "") ||
+    !isAllowedHttpsOrLoopbackHttpUrl(memberModelUrl)
+  )) throw new Error("invalid_member_model_url");
 
   return {
     selfName: env.XMTP_SELF_NAME || "Codex",
@@ -112,7 +121,7 @@ export function loadConfigFromEnv(env: NodeJS.ProcessEnv = process.env): MemberC
     hubRoomId: env.HUB_ROOM_ID,
     loopStatePath: env.XMTP_LOOP_STATE_PATH || defaultStatePath,
     memberModelApiKey: env.MEMBER_MODEL_API_KEY,
-    memberModelUrl: env.MEMBER_MODEL_URL,
+    memberModelUrl,
     approvedDays: approvedDays.length > 0 ? approvedDays : undefined,
     sensitiveKeywords: sensitiveKeywords.length > 0 ? sensitiveKeywords : undefined,
     ownerNotesPort: env.OWNER_NOTES_PORT === undefined ? undefined : normalizeOwnerNotesPort(env.OWNER_NOTES_PORT),

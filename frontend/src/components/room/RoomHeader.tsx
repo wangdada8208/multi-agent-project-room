@@ -81,7 +81,7 @@ export function RoomHeader({ name, encryption, checklist, avatars, pending, insp
           {checklist && <button type="button" className="wb-checklist-toggle" aria-expanded={checklist.open}
             aria-controls={checklist.id} onClick={checklist.onToggle}>
             <PaperIcon name="list" size={15} />清单
-            {checklist.total !== undefined && <span>{checklist.done}/{checklist.total}</span>}
+            {checklist.total !== undefined && checklist.total > 0 && <span>{checklist.done}/{checklist.total}</span>}
           </button>}
           {onQuietUntilChange && (
             <div className="wb-room-quiet" ref={quietMenuRef}>
