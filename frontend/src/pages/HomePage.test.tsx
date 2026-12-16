@@ -235,8 +235,8 @@ describe("Q07 homepage onboarding visibility", () => {
     await renderHome();
     await flushQueries();
 
-    expect(container.textContent).toContain("新建端到端加密房间");
-    expect(container.textContent).toContain("接入电脑端或云端助手");
+    expect(container.textContent).toContain("开一间加密房间");
+    expect(container.textContent).toContain("请助手进房间");
     expect(container.querySelector(".agent-prompt-setup")).toBeNull();
   });
 
@@ -245,9 +245,9 @@ describe("Q07 homepage onboarding visibility", () => {
     await renderHome();
     await flushQueries();
 
-    expect(container.textContent).toContain("继续完成新手设置 · 两步开始");
-    expect(container.textContent).toContain("新建端到端加密房间");
-    expect(container.textContent).toContain("接入电脑端或云端助手");
+    expect(container.textContent).toContain("房间开好了，下一步接助手");
+    expect(container.textContent).toContain("开一间加密房间");
+    expect(container.textContent).toContain("请助手进房间");
     expect(container.querySelector("details.wb-onb-collapsible")).toBeNull();
   });
 

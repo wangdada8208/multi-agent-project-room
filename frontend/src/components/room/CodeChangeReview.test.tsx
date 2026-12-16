@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parseUnifiedPatch, type AttachmentChecklistDraft } from "../../lib/domain/attachmentReview";
 import type { CodeChangeRequestContext } from "./CodeChangeReview";
@@ -59,7 +60,7 @@ describe("CodeChangeReview", () => {
     renderReview();
     expect(host.textContent).toContain("这份代码变更涉及 1 个文件，新增 1 行，删除 1 行。");
     expect(host.textContent).toContain("src/price.ts");
-    expect(host.textContent).toContain("新增 1 行 · 删除 1 行");
+    expect(host.querySelector(".code-change-review__file-stats")?.getAttribute("aria-label")).toBe("新增 1 行，删除 1 行");
     expect(host.textContent).toContain("原来的内容");
     expect(host.textContent).toContain("现在的内容");
     expect(host.textContent).toContain("const shipping = 8;");
@@ -128,9 +129,54 @@ describe("CodeChangeReview", () => {
     expect(host.textContent).toContain("主要改在「function total」附近。");
     expect(host.textContent).toContain("新增 1 行 · 删除 1 行 · 改了 1 处");
     const link = tourItem?.querySelector<HTMLAnchorElement>("a");
-    expect(link?.getAttribute("href")).toBe("#code-change-file-0");
-    expect(host.querySelector("#code-change-file-0")).not.toBeNull();
+    expect(document.getElementById(link?.hash.slice(1) ?? "")?.querySelector("summary")?.textContent).toContain("src/price.ts");
     expect(host.textContent).not.toMatch(/diff|hunk/iu);
+  });
+
+  it("opens and focuses the right file from a tour link even with two reviews mounted", () => {
+    const secondFile = parseUnifiedPatch(patchText).files[0];
+    fc.assert(fc.property(fc.integer({ min: 1, max: 999 }), (seed) => {
+      const parsed = parseUnifiedPatch(patchText);
+      const displayPath = `例子/${seed}/第二份文件.txt`;
+      const files = [...parsed.files, { ...secondFile, displayPath }];
+      const props = { patchText, byteSize: patchText.length, files };
+      act(() => root.render(<>
+        <CodeChangeReview key={`first-${seed}`} fileName="第一份改动" {...props} />
+        <CodeChangeReview key={`second-${seed}`} fileName="第二份改动" {...props} />
+      </>));
+      const reviews = host.querySelectorAll("article");
+      const targets = [...reviews].map((review) => {
+        const link = review.querySelectorAll<HTMLAnchorElement>(".code-change-review__tour-list a")[1];
+        const file = document.getElementById(link.hash.slice(1));
+        if (!(file instanceof HTMLDetailsElement)) throw new Error("Missing linked file");
+        expect(file.open).toBe(false);
+        expect(file.querySelector("summary")?.textContent).toContain(displayPath);
+        return { file, link };
+      });
+      act(() => targets[1].link.click());
+      expect(targets[0].file.open).toBe(false);
+      expect(targets[1].file.open).toBe(true);
+      expect(document.activeElement).toBe(targets[1].file.querySelector("summary"));
+    }), { seed: 178031, numRuns: 12 });
+  });
+
+  it("lets the user retry after a failed checklist write", async () => {
+    const onAddToChecklist = vi.fn<() => boolean>().mockReturnValueOnce(false).mockReturnValueOnce(true);
+    renderReview({ onAddToChecklist });
+    const add = [...host.querySelectorAll("button")].find((button) => button.textContent === "加入核对清单");
+    await act(async () => add?.click());
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe("还没有加入，请稍后再试。");
+    expect(add?.disabled).toBe(false);
+    await act(async () => add?.click());
+    expect(host.querySelector('[role="status"]')?.textContent).toBe("已加入核对清单。");
+    expect(onAddToChecklist).toHaveBeenCalledTimes(2);
+  });
+
+  it("explains if there is no readable file to compare", () => {
+    renderReview({ files: [], truncated: true });
+    expect(host.querySelector('[role="note"]')?.textContent).toContain("只显示前一部分");
+    expect(host.textContent).toContain("没有识别出可以逐行对照的代码变更");
+    expect(host.querySelector("table")).toBeNull();
   });
 
   it("builds tour reasons for added and deleted files without reading code", async () => {
