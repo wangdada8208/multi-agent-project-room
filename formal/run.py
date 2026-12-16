@@ -334,6 +334,8 @@ import model121_backend175b_frontend177c_routines_invites_search_checklist_bound
 import model121_member176d_runtime_lease_maintenance_capabilities_bounds as m121_member  # noqa: E402
 import model122_backend_auth_rooms_helper_sessions_bounds as m122_backend  # noqa: E402
 import model122_frontend_login_connect_shared_member_policy_bounds as m122_frontend  # noqa: E402
+import model123_frontend178c_review_workstream_shortcuts_home_bounds as m123_frontend  # noqa: E402
+import model123_member177d_discovery_bridge_ledger_history_bounds as m123_member  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -673,6 +675,8 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m121_member.run_checks(mutate=mutate))
     checks.extend(m122_backend.run_checks(mutate=mutate))
     checks.extend(m122_frontend.run_checks(mutate=mutate))
+    checks.extend(m123_frontend.run_checks(mutate=mutate))
+    checks.extend(m123_member.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
