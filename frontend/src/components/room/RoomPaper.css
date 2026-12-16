@@ -142,18 +142,6 @@
   border: 0;
   background: transparent;
 }
-.wb-paper-room .wb-chat .wb-composer {
-  display: block;
-  border: 0;
-  border-radius: var(--r-2xl);
-  overflow: visible;
-  box-shadow: var(--elev-raised);
-}
-.wb-paper-room .pd-composer::after {
-  background: none;
-  opacity: 1;
-  box-shadow: inset 0 0 0 0.5px var(--border-2);
-}
 .wb-paper-room .wb-composer .composer-attachment-dock__note { display: none; }
 .wb-paper-room .wb-composer .wb-composer__input { display: block; width: 100%; min-height: calc(2lh + 8px); max-height: 13rem; height: auto; padding: 12px 14px 0; line-height: var(--lh-chat); }
 .wb-paper-room .wb-composer__bar { display: flex; flex-wrap: nowrap; min-width: 0; gap: 3px; padding: 5px 10px 8px; }
@@ -185,12 +173,9 @@
 .wb-paper-room .wb-composer .wb-send {
   flex: none;
   margin-inline-start: auto;
-  border-radius: var(--r-md);
-  background: var(--key-bg);
-  color: var(--accent-fg);
-  box-shadow: var(--key-shadow);
+  border-radius: var(--composer-send-radius, var(--r-full));
+  box-shadow: none;
 }
-.wb-paper-room .wb-composer .wb-send:disabled { opacity: 0.7; }
 .wb-paper-room .wb-composer .wb-send svg { color: inherit; }
 .wb-paper-room .wb-composer__bar { container-type: inline-size; }
 .wb-paper-room .wb-composer__hint { margin-inline-start: auto; white-space: nowrap; font-size: 12px; }
@@ -286,12 +271,8 @@
 .wb-paper-room .wb-room-dock { background: transparent; }
 .wb-paper-room .wb-chat .wb-composer {
   max-width: var(--composer-max);
-  border: 0;
   border-radius: 26px;
-  background: var(--bg-surface);
-  box-shadow: inset 0 0 0 1px var(--border-1), var(--sh-pill);
 }
-.wb-paper-room .wb-chat .wb-composer:focus-within { box-shadow: inset 0 0 0 1px var(--border-3), var(--sh-pill); }
 .wb-paper-room .wb-composer__bar .ui-icon-button,
 .wb-paper-room .wb-composer__bar .wb-mention-trigger { border-radius: var(--r-full); }
 

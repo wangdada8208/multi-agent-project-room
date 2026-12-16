@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from fastapi import HTTPException
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.invites_support import _require_role_for_update
 from app.knowledge.models import KnowledgeDoc
 from app.models.user import User
+from app.permissions.service import PermissionDenied
 
 
 def _snippet(content: str, query: str, size: int = 120) -> str:
@@ -19,6 +21,15 @@ def _snippet(content: str, query: str, size: int = 120) -> str:
     prefix = "..." if start > 0 else ""
     suffix = "..." if end < len(content) else ""
     return f"{prefix}{content[start:end]}{suffix}"
+
+
+async def _enforce_doc_write_boundaries(db: AsyncSession, room, author_id: str) -> None:
+    """Close the write serialization gap after the room/member lock is held."""
+    if room.transport == "xmtp":
+        raise HTTPException(status_code=409, detail="body_not_on_hub")
+    locked_author = await db.get(User, author_id, populate_existing=True, with_for_update=True)
+    if locked_author is None or not locked_author.is_active:
+        raise PermissionDenied("No access to this room")
 
 
 async def create_doc(
@@ -35,7 +46,8 @@ async def create_doc(
     author = await db.get(User, author_id)
     if author is None:
         raise ValueError("knowledge document author does not exist")
-    await _require_role_for_update(db, room_id, author, min_role="member")
+    room, _permission = await _require_role_for_update(db, room_id, author, min_role="member")
+    await _enforce_doc_write_boundaries(db, room, author_id)
     doc = KnowledgeDoc(
         room_id=room_id,
         title=title,

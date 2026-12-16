@@ -574,7 +574,7 @@ async def test_ws_positive_cursor_still_validates_room_high_water_before_accept(
 
 
 @pytest.mark.asyncio
-async def test_ws_cancel_reuses_locked_room_row_and_uses_exactly_eighteen_row_reads(db, monkeypatch):
+async def test_ws_cancel_reuses_locked_room_row_and_uses_exactly_seventeen_row_reads(db, monkeypatch):
     _require_postgresql(db)
     monkeypatch.setattr(connection_manager, "room_sync", None)
     _owner, owner_token, _agent, _token, room, task, _delivery, _raw = await setup_delivery(db)
@@ -589,7 +589,8 @@ async def test_ws_cancel_reuses_locked_room_row_and_uses_exactly_eighteen_row_re
     )
     reads = _row_reads(statements)
     # Pre-fix PG17 baseline: 20 row reads across connect plus cancellation.  The
-    # zero-cursor re-read and the locked-room re-read were one extra round trip
-    # each; both are measured here because cancellation happens on a fresh socket.
-    assert len(reads) == 18, reads
-    assert len(reads) == WS_CANCEL_PRE_FIX_ROW_READS - 2, reads
+    # zero-cursor re-read, the locked-room re-read, and the terminal CAS reload
+    # were one extra round trip each; all are measured here because cancellation
+    # happens on a fresh socket.
+    assert len(reads) == 17, reads
+    assert len(reads) == WS_CANCEL_PRE_FIX_ROW_READS - 3, reads
