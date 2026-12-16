@@ -284,19 +284,19 @@ function SettingsPageContent() {
                 <div className="settings-card__head">
                   <div>
                     <h2 id="settings-encryption-title"><KeyRound size={17} aria-hidden="true" />加密恢复</h2>
-                    <p>房间锁的口令只保存在这台设备上。忘记口令时，平台无法替你找回。</p>
+                    <p>房间锁保护这台设备上的聊天。把口令备份在安全的地方，忘记口令时平台无法替你找回。</p>
                   </div>
                 </div>
                 <div className="settings-fact-list">
                   <div><span>这台设备的房间锁</span><strong>{vaultExists ? "已设置" : "还没有设置"}</strong></div>
-                  <div><span>当前状态</span><strong>{unlocked ? "本页已打开" : "还没打开"}</strong></div>
+                  <div><span>当前状态</span><strong>{unlocked ? "已解锁" : "未解锁"}</strong></div>
                 </div>
                 <Suspense fallback={null}><RecoveryDrill identityAddress={user?.id ?? null} passedAtMs={recoveryPassedAt} onPassedAtChange={setRecoveryPassedAt} onSaved={() => undefined} onTryPassed={() => undefined} onFamilyConfirmed={() => undefined} /></Suspense>
                 <div className="settings-reset-preview" aria-label="重设前先看清楚">
                   <h3>重设前先看清楚</h3>
                   <dl>
-                    <div><dt>会失去</dt><dd>这台设备上没有另行备份的旧聊天，逐台设备列明后只影响这一台。</dd></div>
-                    <div><dt>不会影响</dt><dd>其他设备和之后的新消息不受影响，照常能用。</dd></div>
+                    <div><dt>会失去</dt><dd>这台设备上没有备份的旧聊天。</dd></div>
+                    <div><dt>不会影响</dt><dd>其他设备和之后的新消息照常可用。</dd></div>
                   </dl>
                 </div>
                 {!confirmingReset ? (
@@ -339,7 +339,7 @@ function SettingsPageContent() {
                 <div className="settings-card__head">
                   <div>
                     <h2 id="settings-sessions-title"><MonitorSmartphone size={17} aria-hidden="true" />登录设备</h2>
-                    <p>管理接入的电脑，或退出已登录的浏览器。</p>
+                    <p>查看已连接的电脑，或让已登录的浏览器退出。</p>
                   </div>
                 </div>
                 <Suspense fallback={null}><PairedDevices /></Suspense>

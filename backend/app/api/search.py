@@ -11,7 +11,7 @@ from app.chat import service as chat_service
 from app.core.database import get_db
 from app.core.pagination import canonical_integer_query_value
 from app.core.security import get_current_user
-from app.core.text import has_visible_text
+from app.core.text import has_visible_text, has_visually_blank_chars
 from app.chat.models import Message
 from app.models.user import User
 
@@ -27,7 +27,7 @@ _SEARCH_ALLOWED_JOINERS = frozenset({"\u200c", "\u200d"})
 def _search_query_is_clean(q: str) -> bool:
     if not q.strip():
         return False
-    return has_visible_text(q) and all(
+    return has_visible_text(q) and not has_visually_blank_chars(q) and all(
         ch in _SEARCH_ALLOWED_JOINERS or unicodedata.category(ch) not in _SEARCH_FORBIDDEN_CATEGORIES
         for ch in q
     )

@@ -5,6 +5,8 @@ import { ActivityPanel } from "../../panels/ActivityPanel";
 import { TasksPanel } from "../../panels/TasksPanel";
 import { OwnerApprovalPanel } from "../../panels/OwnerApprovalPanel";
 import { DialoguePanel } from "../../panels/DialoguePanel";
+import type { DisplayMessage } from "../../../lib/domain/displayMessages";
+import { EncryptedFilesPanel } from "../../panels/EncryptedFilesPanel";
 import { FilesPanel } from "../../panels/FilesPanel";
 
 const filters = [
@@ -12,12 +14,18 @@ const filters = [
   { id: "dialogue", label: "助手对话" }, { id: "files", label: "文件" },
 ] as const;
 
-export function ActivityTab({ roomId, encrypted, tasks, agents }: { roomId: string; encrypted: boolean; tasks: RoomTask[]; agents: string[] }) {
+export function ActivityTab({ roomId, encrypted, tasks, agents, attachmentMessages }: {
+  roomId: string; encrypted: boolean; tasks: RoomTask[]; agents: string[];
+  attachmentMessages?: readonly DisplayMessage[];
+}) {
   const [selected, setSelected] = useState<(typeof filters)[number]["id"]>("all");
-  const filter = filterVisibleInRoom(selected, encrypted) ? selected : "all";
+  const filesAvailable = !encrypted || attachmentMessages !== undefined;
+  const isVisible = (id: (typeof filters)[number]["id"]) =>
+    id === "files" ? filesAvailable : filterVisibleInRoom(id, encrypted);
+  const filter = isVisible(selected) ? selected : "all";
   return <div className="wb-tab-content">
     <div className="wb-filters" aria-label="动态筛选">
-      {filters.filter(({ id }) => filterVisibleInRoom(id, encrypted)).map(({ id, label }) => (
+      {filters.filter(({ id }) => isVisible(id)).map(({ id, label }) => (
         <button type="button" key={id} aria-pressed={id === filter} onClick={() => setSelected(id)}>{label}</button>
       ))}
     </div>
@@ -25,6 +33,8 @@ export function ActivityTab({ roomId, encrypted, tasks, agents }: { roomId: stri
     {filter === "tasks" && <TasksPanel tasks={tasks} />}
     {filter === "approvals" && <OwnerApprovalPanel roomId={roomId} />}
     {filter === "dialogue" && <DialoguePanel roomId={roomId} onlineAgents={agents} />}
-    {filter === "files" && <FilesPanel roomId={roomId} />}
+    {filter === "files" && (encrypted
+      ? <EncryptedFilesPanel key={roomId} roomId={roomId} messages={attachmentMessages ?? []} />
+      : <FilesPanel key={roomId} roomId={roomId} />)}
   </div>;
 }

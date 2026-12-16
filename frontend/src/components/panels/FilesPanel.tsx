@@ -122,27 +122,29 @@ export function FilesPanel({ roomId }: { roomId: string }) {
   }
 
   return (
-    <div className="panel-section">
+    <section className="panel-section wb-files" aria-labelledby="room-files-title">
+      <h3 id="room-files-title">房间文件</h3>
+      <p className="wb-files__intro">将需要一起查看的文件放在这里，房间成员可以下载。</p>
       <input
         ref={inputRef}
         type="file"
         multiple
-        style={{ display: "none" }}
+        hidden
         onChange={(e) => handleUpload(e.target.files)}
       />
       <button
         type="button"
-        className="btn btn-primary"
+        className="btn btn-primary wb-files__upload"
         onClick={() => inputRef.current?.click()}
         disabled={uploading}
       >
         <Upload size={15} strokeWidth={1.9} />
         <span>{uploading ? "上传中..." : "上传文件"}</span>
       </button>
-      {error && <p className="panel-error">{error}</p>}
+      {error && <p className="panel-error" role="alert">{error}</p>}
 
       {files.length === 0 ? (
-        <p className="panel-empty">暂无文件</p>
+        <p className="wb-files__empty">还没有共享文件。上传后会显示在这里。</p>
       ) : (
         files.map((f) => {
           const previewable = isPreviewableTextFile(f.filename, f.size);
@@ -151,7 +153,7 @@ export function FilesPanel({ roomId }: { roomId: string }) {
           return (
             <div key={f.id} className="file-entry">
               <div className="file-row pd-row">
-                <FileText size={16} strokeWidth={1.8} style={{ color: "var(--text-2)", flexShrink: 0 }} />
+                <FileText size={18} strokeWidth={1.8} aria-hidden="true" className="file-row__icon" />
                 <div className="file-row__info">
                   <span className="file-row__name">{f.filename}</span>
                   <small>{artifactKindLabel(f.filename)} · {formatSize(f.size)} · {artifactSourceLabel({ actorName: f.uploaded_by, uploadedAt: f.uploaded_at })}</small>
@@ -174,7 +176,7 @@ export function FilesPanel({ roomId }: { roomId: string }) {
                   title="下载"
                   onClick={() => void handleDownload(f)}
                 >
-                  <Download size={15} strokeWidth={1.85} style={{ color: "var(--text-3)", flexShrink: 0 }} />
+                  <Download size={16} strokeWidth={1.85} aria-hidden="true" />
                 </button>
               </div>
               {previewable && previewOpen && (
@@ -200,6 +202,6 @@ export function FilesPanel({ roomId }: { roomId: string }) {
           );
         })
       )}
-    </div>
+    </section>
   );
 }
