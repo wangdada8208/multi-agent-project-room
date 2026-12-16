@@ -383,15 +383,14 @@ class TaskService:
                 result=result_data,
                 completed_at=now,
             )
+            .returning(A2ATask)
         )
         if json_tree_has_nonfinite_number(result_data):
             raise ValueError("Task result must contain only finite JSON numbers")
         res = await session.execute(stmt)
-        if res.rowcount == 1:
+        task = res.scalars().first()
+        if task is not None:
             await session.flush()
-            task = await session.get(A2ATask, task_id)
-            if task:
-                await session.refresh(task)
             event = await _append_event(
                 session,
                 task_id=task_id,
@@ -467,13 +466,12 @@ class TaskService:
                 result={"error": error},
                 completed_at=now,
             )
+            .returning(A2ATask)
         )
         res = await session.execute(stmt)
-        if res.rowcount == 1:
+        task = res.scalars().first()
+        if task is not None:
             await session.flush()
-            task = await session.get(A2ATask, task_id)
-            if task:
-                await session.refresh(task)
             event = await _append_event(
                 session,
                 task_id=task_id,
@@ -524,13 +522,12 @@ class TaskService:
                 status="canceled",
                 completed_at=now,
             )
+            .returning(A2ATask)
         )
         res = await session.execute(stmt)
-        if res.rowcount == 1:
+        task = res.scalars().first()
+        if task is not None:
             await session.flush()
-            task = await session.get(A2ATask, task_id)
-            if task:
-                await session.refresh(task)
             event = await _append_event(
                 session,
                 task_id=task_id,

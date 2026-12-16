@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from sqlalchemy import and_, case, or_, select, update
+from sqlalchemy import and_, case, or_, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
@@ -621,6 +621,31 @@ class XmtpBindingRequest(BaseModel):
     _check_group_id = field_validator("xmtp_group_id")(validate_xmtp_group_id)
 
 
+async def _xmtp_group_is_unclaimed(db: AsyncSession, group_id: str, room_id: str) -> bool:
+    """Serialize same-group claims on PostgreSQL, then reject active occupants.
+
+    There is deliberately no schema change here: the transaction-scoped advisory
+    lock is the cross-room serialization point, and the locked transaction then
+    checks for another live XMTP room before its conditional first-claim UPDATE.
+    """
+    if db.get_bind().dialect.name == "postgresql":
+        await db.execute(
+            text("SELECT pg_advisory_xact_lock(hashtextextended(:group_id, 0))"),
+            {"group_id": group_id},
+        )
+    holder_id = await db.scalar(
+        select(Room.id)
+        .where(
+            Room.transport == "xmtp",
+            Room.is_active == True,  # noqa: E712
+            Room.xmtp_group_id == group_id,
+            Room.id != room_id,
+        )
+        .limit(1)
+    )
+    return holder_id is None
+
+
 def _xmtp_binding_conflict() -> HTTPException:
     return HTTPException(
         status_code=409,
@@ -646,6 +671,8 @@ async def bind_xmtp_group(
     if room.xmtp_group_id:
         if room.xmtp_group_id == payload.xmtp_group_id:
             return room.to_dict()
+        raise _xmtp_binding_conflict()
+    if not await _xmtp_group_is_unclaimed(db, payload.xmtp_group_id, room_id):
         raise _xmtp_binding_conflict()
 
     # The first binding is claimed in one database statement.  PostgreSQL's row

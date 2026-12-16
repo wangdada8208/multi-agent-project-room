@@ -180,7 +180,9 @@ async def claim_invitation(payload: ClaimRequest, db: AsyncSession = Depends(get
         )).scalar_one_or_none()
     else:
         owner = await db.get(User, owner_id, populate_existing=True)
-    if owner is None or owner.user_type != "human" or not owner.is_active:
+    if owner is None or owner.user_type != "human":
+        _reject_claim()
+    if not owner.is_active:
         _reject_claim()
     now = datetime.now(timezone.utc)
     consumed = await db.execute(update(AgentBindingInvite).where(
