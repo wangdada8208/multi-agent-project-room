@@ -71,6 +71,10 @@
   border-radius: inherit;
 }
 
+.wb-assistant-workstream__content > .wb-stalled {
+  margin: var(--s-3);
+}
+
 .wb-assistant-workstream__lanes:last-child {
   border-radius: 0 0 var(--r-xl) var(--r-xl);
   overflow: clip;
