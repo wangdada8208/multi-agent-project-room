@@ -159,8 +159,12 @@ export class PointerBeaconReducer {
   }
 
   apply(input: { sender: string; beacon: PointerBeacon }): PointerApplyOutcome {
-    const sender = input.sender.toLowerCase();
-    const beacon = input.beacon;
+    if (!input || typeof input !== "object") return "invalid";
+    const senderInput = (input as { sender?: unknown }).sender;
+    const beaconInput = (input as { beacon?: unknown }).beacon;
+    if (typeof senderInput !== "string" || !beaconInput || typeof beaconInput !== "object" || Array.isArray(beaconInput)) return "invalid";
+    const sender = senderInput.toLowerCase();
+    const beacon = beaconInput as PointerBeacon;
     if (!isPointerBeaconKind(beacon.kind)) return "invalid";
     if (beacon.kind !== "reaction" && beacon.glyph !== undefined) return "invalid";
     if (!/^0x[0-9a-f]{40}$/.test(sender)) return "invalid";

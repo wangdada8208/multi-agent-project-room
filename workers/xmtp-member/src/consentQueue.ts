@@ -195,25 +195,27 @@ export class ConsentQueue {
   }
 
   async load(): Promise<void> {
-    const text = await readStateFileNoFollow(this.file, "Consent queue");
-    if (text === null) return;
-    let raw: any;
-    try {
-      raw = JSON.parse(text);
-    } catch {
-      throw new Error("Consent queue is corrupt; refusing to load");
-    }
-    if (!Array.isArray(raw)) throw new Error("Consent queue is corrupt; refusing to load");
-    const items = raw.flatMap((i) => {
-      const n = normalize(i);
-      return n ? [n] : [];
+    return this.enqueue(async () => {
+      const text = await readStateFileNoFollow(this.file, "Consent queue");
+      if (text === null) return;
+      let raw: any;
+      try {
+        raw = JSON.parse(text);
+      } catch {
+        throw new Error("Consent queue is corrupt; refusing to load");
+      }
+      if (!Array.isArray(raw)) throw new Error("Consent queue is corrupt; refusing to load");
+      const items = raw.flatMap((i) => {
+        const n = normalize(i);
+        return n ? [n] : [];
+      });
+      if (items.length !== raw.length) throw new Error("Consent queue is corrupt; refusing to load");
+      if (items.length > MAX_QUEUE_ITEMS) throw new Error("Consent queue is corrupt; refusing to load");
+      if (new Set(items.map((item) => item.request_id)).size !== items.length) {
+        throw new Error("Consent queue is corrupt; refusing to load");
+      }
+      this.items = items;
     });
-    if (items.length !== raw.length) throw new Error("Consent queue is corrupt; refusing to load");
-    if (items.length > MAX_QUEUE_ITEMS) throw new Error("Consent queue is corrupt; refusing to load");
-    if (new Set(items.map((item) => item.request_id)).size !== items.length) {
-      throw new Error("Consent queue is corrupt; refusing to load");
-    }
-    this.items = items;
   }
 
   list(): PendingConsent[] {
@@ -280,8 +282,9 @@ export class ConsentQueue {
       const found = this.items.find((i) => i.request_id === requestId);
       if (!found || !TRANSITIONS[found.status].includes(to)) return null;
       const previous = this.snapshot();
+      const decidedAt = now.toISOString();
       found.status = to;
-      found.decided_at = now.toISOString();
+      found.decided_at = decidedAt;
       if (patch) {
         for (const [key, value] of Object.entries(patch)) {
           if (value === undefined) delete (found as any)[key];
@@ -312,8 +315,9 @@ export class ConsentQueue {
       const found = this.items.find((i) => i.request_id === requestId);
       if (!found || !TRANSITIONS[found.status].includes(status)) return null;
       const previous = this.snapshot();
+      const decidedAt = now.toISOString();
       found.status = status;
-      found.decided_at = now.toISOString();
+      found.decided_at = decidedAt;
       try {
         await this.save();
         return copy(found);
@@ -386,6 +390,7 @@ export class ConsentQueue {
       if (!validConsentPatch(patch)) throw new Error("invalid_consent_patch");
       const found = this.items.find((i) => i.request_id === requestId);
       if (!found || found.status !== "uncertain") return null;
+      assertValidConsentClock(now);
       const previous = this.snapshot();
       for (const [key, value] of Object.entries(patch)) {
         if (value === undefined) delete (found as any)[key];
@@ -407,11 +412,12 @@ export class ConsentQueue {
     return this.enqueue(async () => {
       const ids: string[] = [];
       const previous = this.snapshot();
+      const decidedAt = now.toISOString();
       for (const item of this.items) {
         if ((item.status === "pending" || item.status === "approved")
           && item.requester === requester && item.conversation_id === conversationId) {
           item.status = "denied";
-          item.decided_at = now.toISOString();
+          item.decided_at = decidedAt;
           ids.push(item.request_id);
         }
       }
@@ -541,9 +547,30 @@ function validConsentConstraints(value: unknown): value is DateRange {
   return isDateRange(range);
 }
 
+function exactJsonValue(value: unknown, seen = new Set<object>()): boolean {
+  if (value === null || typeof value === "string" || typeof value === "boolean") return true;
+  if (typeof value === "number") return Number.isFinite(value);
+  if (!value || typeof value !== "object" || seen.has(value)) return false;
+  seen.add(value);
+  try {
+    if (Array.isArray(value)) {
+      if (Object.keys(value).length !== value.length) return false;
+      for (let index = 0; index < value.length; index += 1) {
+        if (!Object.prototype.hasOwnProperty.call(value, index) || !exactJsonValue(value[index], seen)) return false;
+      }
+      return true;
+    }
+    const prototype = Object.getPrototypeOf(value);
+    if (prototype !== Object.prototype && prototype !== null) return false;
+    return Object.values(value).every((entry) => exactJsonValue(entry, seen));
+  } finally {
+    seen.delete(value);
+  }
+}
+
 function validConsentParams(value: unknown): boolean {
   if (value === undefined) return true;
-  if (!paramsShapeOk(value)) return false;
+  if (!paramsShapeOk(value) || !exactJsonValue(value)) return false;
   const bytes = jsonUtf8Bytes(value);
   return bytes !== null && bytes <= MAX_PARAM_BYTES;
 }
@@ -597,6 +624,10 @@ function validConsentShape(raw: any): boolean {
 }
 
 const CONSENT_PATCH_KEYS = new Set(["attempt_at", "outbox", "outbox_at", "resend_count", "result_status", "result_receipt", "result_summary"]);
+
+function assertValidConsentClock(now: Date): void {
+  now.toISOString();
+}
 
 function validConsentPatch(patch: Record<string, unknown>): boolean {
   for (const [key, value] of Object.entries(patch)) {
