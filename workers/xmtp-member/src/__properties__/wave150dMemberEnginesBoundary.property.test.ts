@@ -1,7 +1,7 @@
 import { HIDDEN_IDENTIFIER_RE } from "../textBoundary.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { rm, symlink, writeFile } from "node:fs/promises";
+import { chmod, rm, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 import * as fc from "fast-check";
@@ -176,7 +176,8 @@ test("wave150d property: 房间设置版本只接受有界普通 JSON，符号�
     const file = path.join(dir, "settings.json");
     await fc.assert(
       fc.asyncProperty(fc.integer({ min: -20, max: 2_147_483_670 }), async (version) => {
-        await writeFile(file, JSON.stringify({ settings_version: version, settings_json: null }), "utf8");
+        await writeFile(file, JSON.stringify({ settings_version: version, settings_json: null }), { encoding: "utf8", mode: 0o600 });
+        await chmod(file, 0o600);
         const expected = Number.isInteger(version) && version >= 0 && version <= 2_147_483_647 ? version : -1;
         assert.equal(await readRoomSettingsVersion(file), expected);
       }),
