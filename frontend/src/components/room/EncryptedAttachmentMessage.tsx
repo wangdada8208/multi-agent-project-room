@@ -34,23 +34,24 @@ function AttachmentIcon({ attachment }: { attachment: XmtpAttachmentTransfer }) 
   return <FileText size={19} strokeWidth={1.9} aria-hidden />;
 }
 
-function resolveAttachment(message: DisplayMessage): XmtpAttachmentTransfer | null {
+export function resolveAttachment(message: DisplayMessage): XmtpAttachmentTransfer | null {
   const stored = encryptedAttachmentForMessage(message.id);
   if (stored) return stored;
   const parsed = parseEncryptedAttachmentMessage(message.content);
   return parsed.kind === "attachment" ? parsed.message.attachment : null;
 }
 
-export function EncryptedAttachmentMessage({ message, senderLabel }: {
+export function EncryptedAttachmentMessage({ message, senderLabel, inFileList = false }: {
   message: DisplayMessage;
   senderLabel: string;
+  inFileList?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const attachment = useMemo(() => resolveAttachment(message), [message]);
 
   useEffect(() => {
-    if (!attachment) return undefined;
+    if (!attachment || inFileList) return undefined;
     const onFocus = (event: Event) => {
       const detail = (event as CustomEvent<{ roomId?: string; attachmentId?: string }>).detail;
       if (detail?.roomId !== message.room_id || detail.attachmentId !== attachment.id) return;
@@ -59,7 +60,7 @@ export function EncryptedAttachmentMessage({ message, senderLabel }: {
     };
     window.addEventListener(ROOM_ATTACHMENT_FOCUS_EVENT, onFocus);
     return () => window.removeEventListener(ROOM_ATTACHMENT_FOCUS_EVENT, onFocus);
-  }, [attachment, message.room_id]);
+  }, [attachment, inFileList, message.room_id]);
 
   if (!attachment) return null;
   const typeLabel = attachmentTypeLabel(attachment);

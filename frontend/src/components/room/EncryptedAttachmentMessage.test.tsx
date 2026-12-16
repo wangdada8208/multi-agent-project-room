@@ -14,6 +14,7 @@ import { useRoomChecklist, type RoomChecklistController } from "../../hooks/room
 import { Composer } from "./Composer";
 import { ROOM_ATTACHMENT_FOCUS_EVENT } from "./roomAttachmentFocus";
 import { MessageItem } from "./MessageItem";
+import { EncryptedFilesPanel } from "../panels/EncryptedFilesPanel";
 import { EncryptedAttachmentMessage } from "./EncryptedAttachmentMessage";
 import { RoomChecklistCard, useRoomChecklistEditorState } from "./RoomChecklistCard";
 
@@ -124,9 +125,7 @@ describe("EncryptedAttachmentMessage", () => {
     expect(host.querySelector(".encrypted-attachment-message__secure svg")).not.toBeNull();
 
     const css = await attachmentCssSource();
-    expect(css).toMatch(/\.encrypted-attachment-message__copy strong,[\s\S]*?\{[^}]*overflow:\s*hidden;[^}]*text-overflow:\s*ellipsis;[^}]*white-space:\s*nowrap/u);
-    const strongBlock = css.match(/\.encrypted-attachment-message__copy strong\s*\{([^}]*)\}/u)?.[1] ?? "";
-    expect(strongBlock).not.toContain("white-space: normal");
+    expect(css).toMatch(/\.encrypted-attachment-message__copy strong,[\s\S]*?\{[^}]*overflow-wrap:\s*anywhere/u);
     expect(css).toContain("border: 1px solid var(--border-2)");
   });
 
@@ -225,4 +224,25 @@ describe("EncryptedAttachmentMessage", () => {
       return textarea?.value.includes("请修改这份代码变更：change.diff") === true;
     }, "request changes composer draft");
   });
+});
+
+it("lists only received attachments belonging to the current encrypted room", () => {
+  fc.assert(fc.property(fc.integer({ min: 1, max: 48 }), (length) => {
+    const fileName = `${"档".repeat(length)}.pdf`;
+    const current = message(fixedAttachmentContent(fileName));
+    const other = { ...message(fixedAttachmentContent("别的房间.pdf")), id: "other", room_id: "another-room" };
+    const chat = { ...message("聊天正文"), id: "text" };
+    act(() => root.render(<EncryptedFilesPanel roomId={current.room_id} messages={[other, chat, current]} />));
+    expect([...host.querySelectorAll("li button")].map((button) => button.getAttribute("aria-label")))
+      .toEqual([`打开附件 ${fileName}`]);
+    expect(host.textContent).not.toContain("聊天正文");
+    expect(host.textContent).not.toContain("别的房间");
+  }), { seed: 179_301, numRuns: 16 });
+});
+
+it("shows the encrypted empty state with only ordinary chat messages", () => {
+  const chat = message("聊天正文");
+  act(() => root.render(<EncryptedFilesPanel roomId={chat.room_id} messages={[chat]} />));
+  expect(host.textContent).toContain("还没有收到附件");
+  expect(host.querySelector("button")).toBeNull();
 });

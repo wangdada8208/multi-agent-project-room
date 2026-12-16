@@ -799,7 +799,8 @@ function RoomPageContent() {
         {tab === "rules" && <RulesTab permissions={permissions} encryption={encryption} seats={seats} onLeave={() => navigate("/home")}
           onDelete={() => deleteRoom.mutate()} deleting={deleteRoom.isPending} error={deleteRoom.error?.message ?? ""} />}
         {tab === "activity" && room && <ActivityTab roomId={roomId} encrypted={isEncrypted}
-          tasks={workspace.tasks.filter((task) => !task.room_id || task.room_id === roomId)} agents={workspace.onlineAgentNames} />}
+          tasks={workspace.tasks.filter((task) => !task.room_id || task.room_id === roomId)} agents={workspace.onlineAgentNames}
+          attachmentMessages={workspace.xmtpPlaintextVisible ? workspace.displayMessages : undefined} />}
       </RoomInspector>}
     />
   );
