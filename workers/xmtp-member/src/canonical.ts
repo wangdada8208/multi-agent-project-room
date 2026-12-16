@@ -41,7 +41,7 @@ export function canonicalStringify(value: unknown): string {
       try {
         const items: string[] = [];
         for (let index = 0; index < value.length; index += 1) {
-          items.push(serializeCanonicalValue(value[index]) ?? "null");
+          items.push(Object.hasOwn(value, index) ? serializeCanonicalValue(value[index]) ?? "null" : "null");
         }
         return `[${items.join(",")}]`;
       } finally {

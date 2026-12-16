@@ -86,3 +86,48 @@ test("peer refresh timer is returned so shutdown can clear it", async (t) => {
   assert.ok(peerTimer, "Hub seat peer refresh timer must have an owner");
   clearInterval(peerTimer);
 });
+
+test("room history never forwards a non-address SDK identity into message attribution", async (t) => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "room-connection-identity-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const sentAt = new Date();
+  const conversation = {
+    id: "group-1", isActive: true, sync: async () => {},
+    messages: async () => [{ id: "message-1", senderInboxId: "peer-inbox", content: "sample", sentAt }],
+  };
+  const agent = {
+    client: {
+      conversations: { sync: async () => {} },
+      preferences: { getInboxStates: async () => [{ identifiers: [{ identifier: "not-an-address" }] }] },
+      inboxId: "own-inbox",
+    },
+    getConversationContext: async () => ({ isGroup: () => true, conversation }),
+    on: () => {},
+  } as unknown as Agent;
+  const attributed: string[] = [];
+  const runtime = await connectRoomRuntime({
+    agent,
+    config: { xmtpEnv: "dev", xmtpGroupId: "group-1" } as RoomConnectionDeps["config"],
+    access: { mode: "watch", caps: new Set() } as RoomConnectionDeps["access"],
+    captureRoom: true,
+    managedSeatId: "seat",
+    selfAddress: "0x" + "2".repeat(40),
+    stateDir: dir,
+    currentHubToken: () => "",
+    activeGroupId: () => "group-1",
+    setActiveGroupId: () => {},
+    seatUnavailable: () => false,
+    seatSignal: () => new AbortController().signal,
+    seatPeerAddresses: new Set(),
+    seatNamesByAddress: new Map(),
+    setSeatPeerNames: () => {},
+    messageSource: (sender, roomId, date) => {
+      attributed.push(sender);
+      return { sender, role: "unknown", roomId, sentAt: date.toISOString() };
+    },
+    emitWorkState: () => {},
+  });
+  t.after(() => clearInterval(runtime.historyTimer));
+  await runtime.restoreInbox();
+  assert.deepEqual(attributed, [""]);
+});

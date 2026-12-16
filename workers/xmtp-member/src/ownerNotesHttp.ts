@@ -12,6 +12,7 @@ export function allowOwnerNotesOrigin(origin: string | undefined | null): string
   try {
     const url = new URL(origin);
     const hostname = url.hostname.replace(/^\[|\]$/g, "");
+    if (url.origin !== origin) return null;
     const canonical = url.protocol === "http:" || url.protocol === "https:";
     if (canonical && isLoopbackHostname(hostname) && !url.username && !url.password &&
         url.pathname === "/" && !url.search && !url.hash) {

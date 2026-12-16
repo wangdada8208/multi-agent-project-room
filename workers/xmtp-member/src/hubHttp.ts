@@ -20,13 +20,6 @@ export class HubResponseTooLargeError extends Error {
   }
 }
 
-export class HubResponseBadJsonError extends Error {
-  constructor() {
-    super("hub_response_bad_json");
-    this.name = "HubResponseBadJsonError";
-  }
-}
-
 function safeTimeoutMs(timeoutMs: number): number {
   if (typeof timeoutMs !== "number" || !Number.isFinite(timeoutMs) || timeoutMs <= 0) return HUB_REQUEST_TIMEOUT_MS;
   timeoutMs = Math.max(1, Math.floor(timeoutMs));
@@ -58,6 +51,10 @@ async function readTextBounded(response: Response, maxBytes: number): Promise<st
     await response.body?.cancel().catch(() => {});
     throw new HubResponseTooLargeError();
   }
+  if (declared === Infinity) {
+    void closeResponseBody(response);
+    throw new HubResponseTooLargeError();
+  }
   if (!response.body) return "";
   const reader = response.body.getReader();
   const chunks: Uint8Array[] = [];
@@ -87,6 +84,13 @@ async function readTextBounded(response: Response, maxBytes: number): Promise<st
     offset += chunk.byteLength;
   }
   return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+}
+
+export class HubResponseBadJsonError extends Error {
+  constructor() {
+    super("hub_response_bad_json");
+    this.name = "HubResponseBadJsonError";
+  }
 }
 
 export async function readJsonResponseBounded(

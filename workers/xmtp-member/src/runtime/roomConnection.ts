@@ -257,9 +257,9 @@ export async function connectRoomRuntime(deps: RoomConnectionDeps) {
           sourceFor: (sender, item) => deps.messageSource(sender, room.id, item.sentAt),
           verifiedOwner: deps.ownerAddress,
           isEnvelope: (text) => text.startsWith(ENVELOPE_PREFIX),
-          resolveSender: (inboxId) => senderIdentities.resolve(inboxId, async (id) => {
+          resolveSender: (inboxId) => senderIdentities.resolveXmtpAddress(inboxId, async (id) => {
             const [state] = await agent.client.preferences.getInboxStates([id]).catch(() => []);
-            return state?.identifiers[0]?.identifier.toLowerCase() || "";
+            return state?.identifiers[0]?.identifier;
           }),
           signal: syncSignal,
         });

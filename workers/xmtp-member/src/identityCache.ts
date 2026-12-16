@@ -1,3 +1,5 @@
+import { isXmtpPeerAddress } from "./groupMembers.ts";
+
 export const IDENTITY_CACHE_MAX_KEY_BYTES = 1024;
 export const IDENTITY_CACHE_MAX_VALUE_BYTES = 1024;
 export const IDENTITY_CACHE_MAX_TOTAL_BYTES = 256 * 1024;
@@ -69,4 +71,29 @@ export class BoundedIdentityCache {
     }
     return value;
   }
+
+  async resolveXmtpAddress(inboxId: string, lookup: (inboxId: string) => Promise<unknown>): Promise<string> {
+    const window = this.currentWindow();
+    const resolved = await this.resolve(inboxId, async (id) => {
+      const value = await lookup(id);
+      if (window !== this.currentWindow()) return "";
+      const address = typeof value === "string" ? value.toLowerCase() : "";
+      return isXmtpPeerAddress(address) ? address : "";
+    });
+    return isXmtpPeerAddress(resolved) ? resolved : "";
+  }
+
+  private windowStart = 0;
+
+  private currentWindow(): number {
+    const time = performance.now();
+    if (Number.isFinite(time) && time - this.windowStart >= IDENTITY_CACHE_TTL_MS) {
+      this.windowStart = time;
+      this.values.clear();
+      this.byteSize = 0;
+    }
+    return this.windowStart;
+  }
 }
+
+export const IDENTITY_CACHE_TTL_MS = 60_000;
