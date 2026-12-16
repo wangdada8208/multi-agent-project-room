@@ -11,7 +11,7 @@ import { closeResponseBody } from "../hubHttp.ts";
 import { redactSensitiveText } from "../diagnostics.ts";
 import { isAllowedHttpsOrLoopbackHttpUrl } from "../engines/httpUrlPolicy.ts";
 import { strictIsoTimestampMs } from "../textBoundary.ts";
-import { MAX_HUB_ROOM_SETTINGS_BYTES } from "../rulesEngine.ts";
+import { MAX_HUB_ROOM_SETTINGS_BYTES, normalizeHubRoomSettings } from "../rulesEngine.ts";
 import { HubError } from "./hubError.ts";
 import { createHubClient, createSeatLease, SEAT_POLL_INTERVAL_MS, type HubClient, type LeaseState } from "./hubClient.ts";
 import {
@@ -145,17 +145,18 @@ async function syncRoomSettings(rootDir: string, store: SeatStore, rooms: Heartb
       const file = path.join(rootDir, "seats", seat.seatId, "state", ROOM_SETTINGS_FILENAME);
       const currentVersion = await readRoomSettingsVersion(file);
       if (currentVersion >= room.settings_version) continue;
-      await writeJsonSecure(file, {
-        settings_version: room.settings_version,
-        settings_json: room.settings_json ?? null,
-      });
+      try {
+        await writeJsonSecure(file, boundedRoomSettingsPayload(room.settings_version, room.settings_json));
+      } catch (error) {
+        console.warn(`[helper] room settings sync failed for seat ${seat.seatId}: ${messageOf(error)}`);
+      }
     }
   }
 }
 
 export async function readRoomSettingsVersion(file: string): Promise<number> {
   try {
-    const text = await readStateFileNoFollow(file, "hub room settings", MAX_HUB_ROOM_SETTINGS_BYTES);
+    const text = await readStateFileNoFollow(file, "hub room settings", MAX_HUB_ROOM_SETTINGS_BYTES, { requirePrivate: true });
     if (text === null) return -1;
     const current: unknown = JSON.parse(text);
     if (current && typeof current === "object" && "settings_version" in current &&
@@ -224,6 +225,45 @@ async function readJsonSecure(file: string, maxBytes = HELPER_JSON_MAX_BYTES): P
   } catch {
     throw new Error("helper_config_malformed");
   }
+}
+
+function roomSettingsStorageBytes(payload: unknown): number {
+  return Buffer.byteLength(`${JSON.stringify(payload, null, 2)}\n`, "utf8");
+}
+
+/**
+ * 心跳里的 settings_json 是跨边界数据。小副本原样保留；超出本地读取上限时，
+ * 只保留成员实际消费的规范化安全字段，仍装不下就以 null 失败关闭。
+ */
+function normalizedRoomSettingsProjection(settingsVersion: number, settingsJson: unknown): Record<string, unknown> | null {
+  if (!settingsJson || typeof settingsJson !== "object" || Array.isArray(settingsJson)) return null;
+  const normalized = normalizeHubRoomSettings({ settings_version: settingsVersion, settings_json: settingsJson });
+  if (!normalized) return null;
+  const source = settingsJson as Record<string, unknown>;
+  const projected: Record<string, unknown> = {};
+  if (normalized.templateKey !== undefined) projected.template_key = normalized.templateKey;
+  if (source.house_rules && typeof source.house_rules === "object" && !Array.isArray(source.house_rules)) {
+    const sourceRules = source.house_rules as Record<string, unknown>;
+    const rules: Record<string, unknown> = {};
+    if ("scopes" in sourceRules) rules.scopes = normalized.houseRules.scopes;
+    if ("notes" in sourceRules) rules.notes = normalized.houseRules.notes;
+    projected.house_rules = rules;
+  }
+  if (normalized.teamConfigMarkdown !== undefined) projected.team_config_markdown = normalized.teamConfigMarkdown;
+  if (normalized.defaultMaxRounds !== undefined) projected.default_max_rounds = normalized.defaultMaxRounds;
+  return Object.keys(projected).length > 0 ? projected : null;
+}
+
+function boundedRoomSettingsPayload(settingsVersion: number, settingsJson: Record<string, unknown> | null): {
+  settings_version: number;
+  settings_json: Record<string, unknown> | null;
+} {
+  const verbatim = { settings_version: settingsVersion, settings_json: settingsJson ?? null };
+  if (roomSettingsStorageBytes(verbatim) <= MAX_HUB_ROOM_SETTINGS_BYTES) return verbatim;
+  const projected = normalizedRoomSettingsProjection(settingsVersion, settingsJson);
+  const bounded = { settings_version: settingsVersion, settings_json: projected };
+  if (roomSettingsStorageBytes(bounded) <= MAX_HUB_ROOM_SETTINGS_BYTES) return bounded;
+  return { settings_version: settingsVersion, settings_json: null };
 }
 
 /**
@@ -567,6 +607,7 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     if (kind !== "openai-compatible" && kind !== "webhook") throw new HelperHttpError(400, "invalid_kind");
     const displayName = normalizeDisplayName(b.displayName);
 
+    if (cfg.manualAgents.length >= 64) throw new HelperHttpError(409, "manual_agent_limit_reached");
     const key = `manual:${randomUUID()}`;
     let manual: ManualAgent;
     let secretBody: Record<string, string>;
@@ -593,6 +634,7 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
       manual = { key, kind, displayName, url };
       secretBody = { secret };
     }
+    if (!validManualAgent(manual)) throw new HelperHttpError(400, "invalid_manual_agent");
 
     const agentsDir = path.join(rootDir, "agents");
     await mkdir(agentsDir, { recursive: true, mode: 0o700 });
@@ -626,8 +668,8 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     }
     const idx = cfg.manualAgents.findIndex((m) => m.key === key);
     if (idx < 0) throw new HelperHttpError(404, "agent_not_found");
-    cfg.manualAgents.splice(idx, 1);
-    await writeConfig(cfg);
+    const manualAgents = cfg.manualAgents.filter((_, index) => index !== idx);
+    await writeConfig({ ...cfg, manualAgents });
     await rm(secretFileFor(rootDir, key), { force: true });
   };
 
