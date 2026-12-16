@@ -43,9 +43,14 @@ from app.core.security import (
     session_claims_revoked,
     ws_ticket_session_expired,
 )
+from app.agent.service import agent_card_account_is_live
 from app.chat import service as chat_service
 from app.a2a import task_manager as tm
-from app.ws.connection_manager import ConnectionLimitExceeded, connection_manager
+from app.ws.connection_manager import (
+    ConnectionLimitExceeded,
+    MAX_OUTBOUND_FRAME_BYTES,
+    connection_manager,
+)
 from app.models.room import Room
 from app.models.agent_card import AgentCardRecord
 from app.models.user import User
@@ -153,6 +158,64 @@ async def _load_live_actor_state(db, room_id: str, user_id: str, user_type: str,
     return valid, role
 
 
+def _json_payload_fits_outbound_frame(payload: dict) -> bool:
+    try:
+        encoded = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return len(encoded) <= MAX_OUTBOUND_FRAME_BYTES
+
+
+def _chat_message_fits_outbound_frame(content: str, sender_name: str, msg_type: str, parent_id: str | None) -> bool:
+    probe = {
+        "type": "message",
+        "message": {
+            "id": "0" * 36,
+            "room_seq": 2**63 - 1,
+            "room_id": "0" * 36,
+            "sender_id": "0" * 36,
+            "sender_type": "0" * 16,
+            "sender_name": sender_name,
+            "content": content,
+            "msg_type": msg_type,
+            "parent_id": parent_id if parent_id is not None else "0" * 36,
+            "created_at": "0" * 32,
+        },
+    }
+    return _json_payload_fits_outbound_frame(probe)
+
+
+def _completed_task_update_fits_outbound_frame(content: str, msg_type: str, task: A2ATask) -> bool:
+    probe_task = task.to_dict()
+    probe_task.update({
+        "context_id": "0" * 36,
+        "status": "completed",
+        "result": [{"type": msg_type, "content": content}],
+        "approval_id": "0" * 36,
+        "event_seq": 2**31 - 1,
+        "created_at": "0" * 32,
+        "completed_at": "0" * 32,
+    })
+    return _json_payload_fits_outbound_frame({"type": "task_update", "task": probe_task})
+
+
+async def _reject_oversized_message(
+    websocket,
+    content: str,
+    sender_name: str,
+    msg_type: str,
+    parent_id: str | None,
+    completed_task: A2ATask | None = None,
+) -> bool:
+    fits = _chat_message_fits_outbound_frame(content, sender_name, msg_type, parent_id)
+    if fits and completed_task is not None:
+        fits = _completed_task_update_fits_outbound_frame(content, msg_type, completed_task)
+    if fits:
+        return False
+    await connection_manager.send_checked(websocket, {"type": "error", "code": "frame_too_large"})
+    return True
+
+
 def _agent_slug(value: str) -> str:
     """Normalize an account/Agent name for the private channel convention."""
     return re.sub(r"\s+", "_", value.strip().casefold())
@@ -185,7 +248,8 @@ async def _get_active_agent_names(room_id: str | None = None) -> set[str]:
             active_names.update(names)
         result = await db.execute(
             select(AgentCardRecord.agent_name).where(
-                AgentCardRecord.is_active == True
+                AgentCardRecord.is_active == True,
+                agent_card_account_is_live(),
             )
         )
         for row in result.fetchall():
@@ -313,12 +377,13 @@ async def cancel_task_for_authorized_room(room_id: str, actor_user_id: str, task
     cancel_frames = []
     async with async_session() as db:
         if db.get_bind().dialect.name == "postgresql":
-            await db.execute(select(Room.id).where(Room.id == room_id).with_for_update())
-        room = await db.get(Room, room_id, populate_existing=True)
+            room = (await db.execute(select(Room).where(Room.id == room_id)
+                .with_for_update().execution_options(populate_existing=True))).scalar_one_or_none()
+        else:
+            room = await db.get(Room, room_id, populate_existing=True)
         actor = await db.get(User, actor_user_id, populate_existing=True)
         permission = (await db.execute(select(RoomPermission).where(
-            RoomPermission.room_id == room_id,
-            RoomPermission.user_id == actor_user_id,
+            RoomPermission.room_id == room_id, RoomPermission.user_id == actor_user_id
         ))).scalar_one_or_none()
         task = await db.get(A2ATask, str(task_id), populate_existing=True)
         source = await db.get(Message, task.source_message_id) if task and task.source_message_id else None
@@ -578,7 +643,7 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
         initial_cursor = int(message_cursor)
         if initial_cursor < 0 or initial_cursor > 2**63 - 1:
             raise ValueError()
-        if not is_agent_channel:
+        if initial_cursor > 0 and not is_agent_channel:
             async with async_session() as db:
                 cursor_room = await db.get(Room, room_id)
                 if not cursor_room or initial_cursor > cursor_room.message_seq:
@@ -831,7 +896,8 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
                     message_kind = raw.get("msg_type")
                     if message_kind not in {"report", "text"}:
                         message_kind = "report"
-                if is_agent_channel:
+                    if await _reject_oversized_message(websocket, content, authenticated_sender_name, message_kind, "0" * 36, task):
+                        continue
                     async with async_session() as db:
                         delivery = (await db.execute(select(AgentTaskDelivery).where(
                             AgentTaskDelivery.task_id == str(task_id)
@@ -859,6 +925,8 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
                 client_key = raw.get("client_message_id")
                 if client_key is not None and (not isinstance(client_key, str) or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,128}", client_key)):
                     await connection_manager.send_checked(websocket, {"type": "error", "code": "invalid_message_key"})
+                    continue
+                if await _reject_oversized_message(websocket, content, authenticated_sender_name, message_kind, raw.get("parent_id")):
                     continue
                 parent_id = raw.get("parent_id")
                 if parent_id is not None and (not isinstance(parent_id, str) or not 1 <= len(parent_id) <= 128):

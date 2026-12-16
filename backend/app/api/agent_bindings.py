@@ -59,7 +59,7 @@ def _digest(code: str, salt: str) -> str:
 
 async def _human(db: AsyncSession, user: User) -> User:
     stored = await db.get(User, user.id, populate_existing=True)
-    if stored is None or stored.user_type != "human":
+    if stored is None or stored.user_type != "human" or not stored.is_active:
         raise HTTPException(403, "Human account required")
     return stored
 
@@ -111,6 +111,7 @@ async def issue_invitation(payload: InvitationRequest, response: Response, db: A
     # PostgreSQL row locks serialize issuance counts across workers without a dead-tuple write.
     if postgres:
         lock_statement = select(User.id).where(User.id == owner.id, User.user_type == "human").with_for_update()
+        lock_statement = lock_statement.where(User.is_active.is_(True))
         if (await db.execute(lock_statement)).scalar_one_or_none() is None:
             raise HTTPException(403, "Owner unavailable")
     else:
@@ -136,6 +137,9 @@ async def issue_invitation(payload: InvitationRequest, response: Response, db: A
         if matches is None:
             matches = await find_username_matches(db, target.username)
         if len(matches) != 1 or matches[0].id != target.id:
+            await db.rollback()
+            raise HTTPException(403, "Target unavailable")
+        if not target.is_active:
             await db.rollback()
             raise HTTPException(403, "Target unavailable")
     invite_id = str(uuid.uuid4())
@@ -167,8 +171,16 @@ async def claim_invitation(payload: ClaimRequest, db: AsyncSession = Depends(get
         _reject_claim()
     # Owner identity is derived exclusively from the persisted invitation.
     owner_id = invite.issuer_user_id
-    owner = await db.get(User, owner_id, populate_existing=True)
-    if owner is None or owner.user_type != "human":
+    if db.get_bind().dialect.name == "postgresql":
+        owner = (await db.execute(
+            select(User)
+            .where(User.id == owner_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )).scalar_one_or_none()
+    else:
+        owner = await db.get(User, owner_id, populate_existing=True)
+    if owner is None or owner.user_type != "human" or not owner.is_active:
         _reject_claim()
     now = datetime.now(timezone.utc)
     consumed = await db.execute(update(AgentBindingInvite).where(
