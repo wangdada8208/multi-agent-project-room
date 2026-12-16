@@ -299,7 +299,7 @@ async def test_delivery_lock_and_validate_select_budget(db):
         with count_selects() as statements:
             validated = await deliveries.validate_task(checkout, task, agent.id, lock_rooms=True)
         assert validated[0].id == agent.id
-    assert len(statements) == 6, statements
+    assert len(statements) == 5, statements
     assert sum("FOR UPDATE" in sql for sql in statements) == 1
 
 

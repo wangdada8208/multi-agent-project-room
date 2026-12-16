@@ -57,6 +57,7 @@ def _validate_loaded_task(task, agent_id, agent, identities, sources, rooms, use
             and slug(task.target_agent) == slug(agent.username)
             and source and source.room_id == task.room_id and source.sender_type == "human"
             and owner and owner.user_type == "human" and permission and permission.role in {"owner", "member"}
+            and owner.is_active
             and room and room.is_active and room.transport == "hub"):
         raise DeliveryDenied()
     return agent, source
@@ -96,15 +97,15 @@ async def validate_tasks_batch(db, tasks, agent_id, lock_rooms=False):
     if agent and agent.owner_user_id:
         user_ids.add(agent.owner_user_id)
     users = {}
-    if user_ids:
-        rows = (await db.execute(select(User).where(User.id.in_(list(user_ids))).execution_options(populate_existing=True))).scalars().all()
-        users = {row.id: row for row in rows}
-    permission_user_ids = set(user_ids)
     permissions = {}
-    if room_ids and permission_user_ids:
-        rows = (await db.execute(select(RoomPermission).where(
-            RoomPermission.room_id.in_(room_ids), RoomPermission.user_id.in_(list(permission_user_ids))
-        ).execution_options(populate_existing=True))).scalars().all()
+    if user_ids:
+        stmt = select(User, RoomPermission).outerjoin(
+            RoomPermission,
+            (RoomPermission.user_id == User.id) & RoomPermission.room_id.in_(room_ids),
+        ).where(User.id.in_(user_ids)).execution_options(populate_existing=True)
+        accounts_and_grants = (await db.execute(stmt)).all()
+        users = {user.id: user for user, _ in accounts_and_grants}
+        rows = [permission for _, permission in accounts_and_grants if permission is not None]
         permissions = {(row.room_id, row.user_id): row for row in rows}
     validated = {}
     for task in tasks:

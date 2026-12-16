@@ -58,7 +58,7 @@ async def list_messages(
         if after_seq > room.message_seq:
             raise HTTPException(status_code=400, detail="Invalid message cursor")
         rows = list((await db.execute(select(Message).join(Message.room).where(
-            Message.room_id == room.id, Room.transport == "hub",
+            Message.room_id == room.id, Room.transport == "hub", Room.is_active.is_(True),
             Message.room_seq > after_seq, Message.created_at >= chat_service.retention_cutoff())
             .order_by(Message.room_seq).limit(limit + 1))).scalars())
         messages = rows[:limit]

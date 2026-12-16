@@ -19,6 +19,7 @@ from datetime import datetime, timedelta, timezone
 from fastapi import HTTPException
 from sqlalchemy import case, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
 from app.activity.models import ActivityEvent
 from app.approval.models import Approval
@@ -203,6 +204,17 @@ async def _resolve_room_seat_agent(
         RoomPermission.user_id == AgentSeat.agent_user_id,
         RoomPermission.role.in_(("owner", "member")),
     ).correlate(AgentSeat).exists()
+    sponsor = aliased(User)
+    sponsor_member_exists = select(RoomPermission.id).join(
+        sponsor, sponsor.id == RoomPermission.user_id,
+    ).where(
+        RoomPermission.room_id == AgentSeat.room_id,
+        RoomPermission.user_id == User.owner_user_id,
+        RoomPermission.role.in_(("owner", "member")),
+        sponsor.user_type == "human",
+        sponsor.is_active.is_(True),
+    ).correlate(AgentSeat, User).exists()
+    agent_member_exists = agent_member_exists & (User.owner_user_id.is_(None) | sponsor_member_exists)
     rows = (await db.execute(
         select(AgentSeat, User)
         .outerjoin(User, User.id == AgentSeat.agent_user_id)

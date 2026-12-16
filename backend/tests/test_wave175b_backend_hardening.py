@@ -455,7 +455,7 @@ async def test_routine_state_hot_path_uses_exactly_three_selects_pg(client, db):
 
 @pytest.mark.asyncio
 @POSTGRES_ONLY
-async def test_manual_routine_run_hot_path_uses_exactly_twenty_selects_pg(client, db):
+async def test_manual_routine_run_hot_path_uses_exactly_eighteen_selects_pg(client, db):
     owner = await _user(db, "manual-owner")
     agent = await _user(db, "manual-agent", user_type="agent")
     agent_key = "w175-" + uuid.uuid4().hex[:10]
@@ -477,7 +477,7 @@ async def test_manual_routine_run_hot_path_uses_exactly_twenty_selects_pg(client
     assert response.status_code == 200, response.text
     assert response.json()["status"] == "dispatched"
     selects = _selects(statements)
-    assert len(selects) == 20, "\n---\n".join(selects)
+    assert len(selects) == 18, "\n---\n".join(selects)
 
 
 @pytest.mark.asyncio

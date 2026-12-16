@@ -420,7 +420,10 @@ async def test_wave165b_reconciler_agent_validation_is_batched_per_page(db):
         len(_table_reads(statements, "rooms")),
         len(_table_reads(statements, "room_permissions")),
     )
-    assert read_counts == (3, 1, 1, 1)
+    assert read_counts == (3, 1, 1, 0)
+    assert sum(
+        "JOIN room_permissions" in statement for statement in _table_reads(statements, "users")
+    ) == 1
 
 
 @pytest.mark.asyncio
