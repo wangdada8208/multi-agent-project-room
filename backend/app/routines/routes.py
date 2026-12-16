@@ -34,6 +34,11 @@ router = APIRouter(prefix="/api/v1/rooms/{room_id}", tags=["routines"])
 
 async def _lock_room(db: AsyncSession, room_id: str) -> Room | None:
     if db.get_bind().dialect.name == "postgresql":
+        lock_record = (db.info.get("mapr_room_write_locks") or {}).get(room_id)
+        if lock_record is not None:
+            locked_room, lock_transaction = lock_record
+            if lock_transaction is not None and lock_transaction is db.sync_session.get_transaction():
+                return locked_room
         return (await db.execute(
             select(Room).where(Room.id == room_id).with_for_update()
         )).scalars().first()
@@ -54,10 +59,8 @@ async def routine_state(
     now = datetime.now(timezone.utc)
     day_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
     routines = parse_routines(room)
-    # Constant SQL for every room: one ranked latest-per-routine query and
-    # one grouped today-count query replace the former two queries *per
-    # routine* (the room cap keeps this at <=4 routines, but the state
-    # endpoint is read on every room open).
+    # Fetch the latest event and today's count together for all routines.
+    # Both values use the same statement snapshot during a concurrent run.
     latest_by_id: dict[str, tuple[object, datetime]] = {}
     runs_by_id: dict[str, int] = {}
     if routines:
@@ -82,25 +85,35 @@ async def routine_state(
             )
             .subquery()
         )
-        for subject_id, status, created_at in (await db.execute(
+        latest_rows = (
             select(ranked.c.subject_id, ranked.c.status, ranked.c.created_at)
             .where(ranked.c.rn == 1)
+            .subquery("routine_latest_rows")
+        )
+        today_counts = (
+            select(ActivityEvent.subject_id, func.count())
+            .where(
+                ActivityEvent.room_id == room.id,
+                ActivityEvent.kind == "routine_run",
+                ActivityEvent.subject_id.in_(routine_ids),
+                ActivityEvent.created_at >= day_start,
+                ActivityEvent.created_at < day_start + timedelta(days=1),
+            )
+            .group_by(ActivityEvent.subject_id)
+            .subquery("routine_today_counts")
+        )
+        for subject_id, status, created_at, runs_today in (await db.execute(
+            select(
+                latest_rows.c.subject_id,
+                latest_rows.c.status,
+                latest_rows.c.created_at,
+                func.coalesce(today_counts.c.count, 0),
+            )
+            .select_from(latest_rows)
+            .outerjoin(today_counts, today_counts.c.subject_id == latest_rows.c.subject_id)
         )).all():
             latest_by_id[subject_id] = (status, created_at)
-        runs_by_id = {
-            subject_id: int(count)
-            for subject_id, count in (await db.execute(
-                select(ActivityEvent.subject_id, func.count())
-                .where(
-                    ActivityEvent.room_id == room.id,
-                    ActivityEvent.kind == "routine_run",
-                    ActivityEvent.subject_id.in_(routine_ids),
-                    ActivityEvent.created_at >= day_start,
-                    ActivityEvent.created_at < day_start + timedelta(days=1),
-                )
-                .group_by(ActivityEvent.subject_id)
-            )).all()
-        }
+            runs_by_id[subject_id] = int(runs_today or 0)
     items = []
     for routine in routines:
         latest_status, latest_created_at = latest_by_id.get(

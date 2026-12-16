@@ -152,7 +152,7 @@ async def test_wave167b_monitor_counts_uses_one_select(db):
 
 
 @pytest.mark.asyncio
-async def test_wave167b_routine_state_select_count_is_four(client, db):
+async def test_wave167b_routine_state_select_count_is_three(client, db):
     owner, room = await _seed_room(db, prefix="w167state")
     agent, _helper, seat = await _seed_seat(db, owner, room)
     db.add(RoomPermission(room_id=room.id, user_id=agent.id, role="member", invited_by=owner.id))
@@ -168,7 +168,7 @@ async def test_wave167b_routine_state_select_count_is_four(client, db):
     assert response.status_code == 200, response.text
     assert response.json()["routines"][0]["id"] == "w167-routine"
     selects = _select_statements(statements)
-    assert len(selects) == 4, selects
+    assert len(selects) == 3, selects
 
 
 @pytest.mark.asyncio

@@ -235,6 +235,9 @@ async def _require_role_for_update(
     if row is None:
         raise PermissionDenied("No access to this room")
     room, permission = row
+    if db.get_bind().dialect.name == "postgresql":
+        locked_rooms = db.info.setdefault("mapr_room_write_locks", {})
+        locked_rooms[room_id] = (room, db.sync_session.get_transaction())
     return room, ensure_room_role(room, permission, min_role)
 
 def _invite_state(invite: RoomInvite, now: datetime) -> str:
