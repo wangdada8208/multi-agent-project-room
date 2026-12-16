@@ -75,7 +75,7 @@ def pg_cluster():
 
     env = {**os.environ, "LD_LIBRARY_PATH": str(binary.parent.parent.parent / "x86_64-linux-gnu")}
 
-    with tempfile.TemporaryDirectory(prefix="mapr-audit-e-pg-", dir="/tmp") as directory:
+    with tempfile.TemporaryDirectory(prefix="mapr-audit-e-pg-") as directory:
         directory = Path(directory)
         data, sock = directory / "data", directory / "socket"
         sock.mkdir()
