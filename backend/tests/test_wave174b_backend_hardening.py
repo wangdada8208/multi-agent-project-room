@@ -493,7 +493,7 @@ async def test_complete_task_cas_hot_path_uses_exactly_two_data_selects_pg(db, m
 
 @pytest.mark.asyncio
 @POSTGRES_ONLY
-async def test_fail_task_cas_hot_path_uses_exactly_two_data_selects_pg(db, monkeypatch):
+async def test_fail_task_cas_hot_path_uses_exactly_one_data_select_pg(db, monkeypatch):
     owner = await _user(db, "task-fail-sql")
     room = await _room(db, owner, "task-fail-sql")
     task = await _seed_task(db, room)
@@ -508,9 +508,8 @@ async def test_fail_task_cas_hot_path_uses_exactly_two_data_selects_pg(db, monke
 
     assert result["status"] == "failed", result
     selects = _selects(statements)
-    assert len(selects) == 2, selects
-    assert sum("FROM A2A_TASKS" in statement.upper() for statement in selects) == 1
-    assert sum("FROM ROOMS" in statement.upper() for statement in selects) == 1
+    assert len(selects) == 1, selects
+    assert "FROM ROOMS" in selects[0].upper()
 
 
 @pytest.mark.asyncio
