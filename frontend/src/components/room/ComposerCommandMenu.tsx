@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { scrollComposerOptionIntoView } from "./composerMenuScroll";
 import { composerMenuHint } from "./composerMenuKeys";
-import type { ComposerMenuAction, ComposerMenuActionId } from "./composerMenuActions";
+import { composerActionGroup, type ComposerMenuAction, type ComposerMenuActionId } from "./composerMenuActions";
 
 const icons: Record<ComposerMenuActionId, typeof Search> = {
   progress: MessagesSquare,
@@ -26,6 +26,17 @@ const icons: Record<ComposerMenuActionId, typeof Search> = {
 
 export function composerCommandOptionId(menuId: string, actionId: string): string {
   return `${menuId}-${encodeURIComponent(actionId)}`;
+}
+
+function groupComposerActions(items: readonly ComposerMenuAction[]) {
+  const groups: { label: string; items: ComposerMenuAction[] }[] = [];
+  for (const item of items) {
+    const label = composerActionGroup[item.id];
+    const current = groups.at(-1);
+    if (current?.label === label) current.items.push(item);
+    else groups.push({ label, items: [item] });
+  }
+  return groups;
 }
 
 export function ComposerCommandMenu({ id, items, activeId, onChoose }: {
@@ -43,28 +54,33 @@ export function ComposerCommandMenu({ id, items, activeId, onChoose }: {
   return (
     <div className="composer-command-menu-shell">
       <div className="composer-command-menu composer-menu__options" id={id} role="listbox" aria-label="可用动作">
-        {items.map((action) => {
-          const Icon = icons[action.id];
-          return (
-            <button
-              key={action.id}
-              className="pd-row"
-              id={composerCommandOptionId(id, action.id)}
-              type="button"
-              tabIndex={-1}
-              role="option"
-              aria-selected={activeId === action.id}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => onChoose(action)}
-            >
-              <span className="composer-command-menu__icon" aria-hidden="true"><Icon size={17} strokeWidth={1.9} /></span>
-              <span className="composer-command-menu__copy">
-                <strong>{action.label}</strong>
-                <small>{action.hint}</small>
-              </span>
-            </button>
-          );
-        })}
+        {groupComposerActions(items).map(({ label, items }, index) => (
+          <div key={index} role="group" aria-label={label}>
+            <div className="composer-menu__group-label" aria-hidden="true">{label}</div>
+            {items.map((action) => {
+              const Icon = icons[action.id];
+              return (
+                <button
+                  key={action.id}
+                  className="pd-row"
+                  id={composerCommandOptionId(id, action.id)}
+                  type="button"
+                  tabIndex={-1}
+                  role="option"
+                  aria-selected={activeId === action.id}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => onChoose(action)}
+                >
+                  <span className="composer-command-menu__icon" aria-hidden="true"><Icon size={17} strokeWidth={1.9} /></span>
+                  <span className="composer-command-menu__copy">
+                    <strong>{action.label}</strong>
+                    <small>{action.hint}</small>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        ))}
       </div>
       <footer>{composerMenuHint}</footer>
     </div>

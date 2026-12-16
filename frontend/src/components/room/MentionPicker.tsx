@@ -9,7 +9,7 @@ import { Avatar } from "../ui/Avatar";
 const groups = [
   { label: "快捷", matches: (item: MentionCandidate) => item.actor === "shortcut" },
   { label: "助手", matches: (item: MentionCandidate) => item.actor === "cloud" || item.actor === "local" },
-  { label: "人类", matches: (item: MentionCandidate) => item.actor === "human" },
+  { label: "成员", matches: (item: MentionCandidate) => item.actor === "human" },
 ];
 
 export function groupMentionCandidates(items: readonly MentionCandidate[]) {
@@ -46,6 +46,7 @@ function isBusyWorkState(state: string | undefined): boolean {
 }
 
 function mentionWorkLabel(state: string | undefined): string | null {
+  if (state === "idle") return "空闲";
   if (state === "working") return "正在干活";
   if (state === "blocked") return "等你拍板";
   if (state === "needs_review") return "等你验收";
@@ -62,7 +63,7 @@ export function mentionBusyHint(
   items: readonly MentionCandidate[],
   workStates?: MentionWorkStateMap,
 ): MentionBusyHint | null {
-  if (!active || active.actor === "shortcut" || active.actor === "human" || active.disabled) return null;
+  if (!active || active.status === "待入群" || active.actor === "shortcut" || active.actor === "human" || active.disabled) return null;
   const state = workStateOf(workStates, active);
   if (!isBusyWorkState(state)) return null;
   const substitute = items.find((item) =>
@@ -70,6 +71,7 @@ export function mentionBusyHint(
     && item.actor !== "shortcut"
     && item.actor !== "human"
     && !item.disabled
+    && item.status !== "待入群"
     && !isBusyWorkState(workStateOf(workStates, item)));
   return {
     text: state === "blocked"
@@ -102,16 +104,27 @@ export function MentionPicker({ id, groups, activeId, onChoose, seatWorkStates }
         {groups.map(({ label, items: group }) =>
           group.length > 0 && (
             <div key={label} role="group" aria-label={label}>
-              <h6>{label}</h6>
-              {group.map((item) => (
-                <button key={item.id} id={mentionOptionId(id, item.id)} type="button" tabIndex={-1} role="option" className="pd-row"
-                  aria-selected={activeId === item.id} disabled={item.disabled}
-                  onMouseDown={(event) => event.preventDefault()} onClick={() => onChoose(item)}>
-                  {item.actor === "shortcut" ? <AtSign size={19} /> : <Avatar actor={item.actor} name={item.name} size="sm" />}
-                  <span>{item.name}{item.actor === "shortcut" ? "助手" : ""}</span>
-                  {item.actor !== "shortcut" && item.actor !== "human" && <small>{item.disabled ? "已暂停" : mentionWorkLabel(workStateOf(seatWorkStates, item)) ?? (item.status === "待入群" ? item.status : "在线")}</small>}
-                </button>
-              ))}
+              <div className="composer-menu__group-label" aria-hidden="true">{label}</div>
+              {group.map((item) => {
+                const isAssistant = item.actor === "local" || item.actor === "cloud";
+                const state = workStateOf(seatWorkStates, item);
+                const status = item.disabled ? "已暂停" : item.status === "待入群" ? "待入群" : mentionWorkLabel(state) ?? "可呼叫";
+                const tone = item.disabled || item.status === "待入群" ? "neutral" : isBusyWorkState(state) || state === "needs_review" ? "attention" : "ready";
+                return (
+                  <button key={item.id} id={mentionOptionId(id, item.id)} type="button" tabIndex={-1} role="option" className="pd-row"
+                    aria-selected={activeId === item.id} disabled={item.disabled}
+                    onMouseDown={(event) => event.preventDefault()} onClick={() => onChoose(item)}>
+                    {item.actor === "shortcut"
+                      ? <span className="composer-command-menu__icon"><AtSign aria-hidden="true" size={17} /></span>
+                      : <Avatar actor={item.actor} name={item.name} size="sm" />}
+                    <span className="composer-command-menu__copy">
+                      <strong>{item.name}{item.actor === "shortcut" ? "助手" : ""}</strong>
+                      {isAssistant && <small>{item.actor === "local" ? "本机助手" : "远程助手"}</small>}
+                    </span>
+                    {isAssistant && <small className={`wb-mentions__status wb-mentions__status--${tone}`}>{status}</small>}
+                  </button>
+                );
+              })}
             </div>
           ),
         )}

@@ -116,12 +116,8 @@
 .wb-mention-trigger { color: var(--text-2); }
 .wb-send { margin-left: auto; background: var(--accent); color: var(--accent-fg); }
 .wb-send:disabled { opacity: .35; cursor: default; }
-.wb-mentions h6 { font-size: 11.5px; font-weight: 600; color: var(--text-3); padding: 7px 10px 4px; letter-spacing: .01em; }
-.wb-mentions button { font-size: 13.5px; }
-.wb-mentions button .ui-avatar, .wb-mentions button > svg { flex: none; }
-.wb-mentions button > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wb-mentions button > small { margin-left: auto; color: var(--text-2); font-size: 11.5px; white-space: nowrap; }
-.wb-mentions__busy { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 4px 10px 8px; font-size: 12.5px; color: var(--text-2); }
+.wb-mentions button .ui-avatar { flex: none; }
+.wb-mentions__busy { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; overflow-wrap: anywhere; padding: 4px 10px 8px; font-size: 12.5px; color: var(--text-2); }
 .wb-mentions__busy .wb-mentions__busy-switch { width: auto; min-height: 44px; padding: 4px 10px; border-radius: var(--r-md); background: var(--bg-pressed); color: var(--text-1); font-size: 12.5px; font-weight: var(--fw-medium); cursor: pointer; }
 .wb-mentions__busy .wb-mentions__busy-switch:hover { background: var(--bg-muted); }
 .chat-input__reply-banner, .chat-input__send-error { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 6px 10px; border-radius: var(--r-md); background: var(--info-bg); border: 1px solid var(--info-border); font-size: 12.5px; color: var(--text-2); }
@@ -1673,6 +1669,13 @@
   border: 0;
   background: var(--bg-hover);
   box-shadow: var(--ring-hair);
+}
+
+.wb-paper-room .wb-filters button[aria-pressed="true"],
+.wb-inspector-dialog .wb-filters button[aria-pressed="true"] {
+  color: var(--text-1);
+  background: var(--bg-muted);
+  box-shadow: inset 0 0 0 1px var(--border-3);
 }
 
 /* 房间头邀请钮降权为 ghost 观感（文案与回调不变） */

@@ -2,13 +2,24 @@
   position: relative;
   min-height: 44px;
   color: var(--text-1);
-  background: var(--lg-glass);
-  box-shadow: var(--sh-pop), var(--rim-top);
-  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(1.5);
-  backdrop-filter: blur(var(--lg-blur)) saturate(1.5);
+  border-color: var(--border-2);
+  background: var(--bg-surface);
+  box-shadow: 0 6px 20px var(--border-1);
 }
 
+.ui-toast__mark {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-full);
+  background: var(--warn);
+}
+
+.ui-toast--ok .ui-toast__mark { background: var(--ok); }
+.ui-toast--danger .ui-toast__mark { background: var(--danger); }
+
 .ui-toast-list .ui-toast__message {
+  flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
   font-size: var(--fs-body);
@@ -37,7 +48,7 @@
 }
 
 .ui-toast-list .ui-toast__close:active {
-  background: var(--lg-selection);
+  background: var(--bg-muted);
 }
 
 .ui-toast-list .ui-toast__close:focus-visible {
@@ -49,21 +60,7 @@
   display: block;
 }
 
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .ui-toast-list .ui-toast.ui-toast {
-    background: var(--bg-raised);
-  }
-}
-
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .ui-toast-list .ui-toast.ui-toast {
-    background: var(--bg-raised);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-
-@media (max-width: 640px) {
+@media (max-width: 767px) {
   .ui-toast-list .ui-toast__close {
     width: 44px;
     height: 44px;
