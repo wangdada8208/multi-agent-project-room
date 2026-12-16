@@ -116,16 +116,18 @@
 .app-rail__rooms h2 {
   flex: none;
   justify-content: space-between;
-  margin: 8px 0 0;
+  margin: 8px 0 4px;
   padding: 12px 9px 6px;
   background: transparent;
 }
 .app-rail__rooms h2 .pd-row__actions {
-  inset-inline-end: 2px;
-  padding-inline-start: 16px;
-  background: var(--pd-row-fill, var(--bg-side));
+  inset-inline-end: 9px;
+  padding-inline-start: 0;
+  background: transparent;
 }
-.app-rail__rooms h2 a { display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border-radius: var(--r-sm); color: var(--text-3); }
+.app-rail__rooms h2 a { display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: var(--r-md); background: transparent; color: var(--text-3); transition: background var(--dur-3) var(--ease-paper), color var(--dur-3) var(--ease-paper); }
+.app-rail__rooms h2 a:is(:hover, :focus-visible) { background: var(--bg-hover); color: var(--text-1); }
+.app-rail__rooms h2 a:active { background: var(--bg-pressed); color: var(--text-1); }
 .app-rail__rooms strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: inherit; }
 .app-rail__rooms > a { flex: none; }
 .app-rail__empty { padding: 8px 4px; }
@@ -460,7 +462,7 @@
   }
   .pd-navdrawer__overlay { z-index: calc(var(--z-popover) - 1); }
   .pd-shell-drawer { z-index: var(--z-popover); }
-  .pd-shell-drawer .pd-navdrawer__surface { display: flex; flex-direction: column; }
+  .pd-shell-drawer.pd-navdrawer__surface { display: flex; flex-direction: column; }
   .pd-shell-drawer__body { display: flex; flex: 1; min-height: 0; }
   .pd-shell-drawer .pd-navdrawer__title { padding-inline-end: 56px; }
   .pd-shell-drawer .app-rail {
@@ -473,7 +475,10 @@
   }
   .pd-shell-drawer .app-rail a { text-decoration: none; }
   .pd-shell-drawer .app-rail nav a, .pd-shell-drawer .app-rail__quick-jump,
-  .pd-shell-drawer .app-account.lg-menu > button.lg-button { min-height: 44px; }
+  .pd-shell-drawer .app-account.lg-menu > button.lg-button,
+  .pd-shell-drawer .app-rail__brand, .pd-shell-drawer .app-rail__new,
+  .pd-shell-drawer .app-rail__rooms h2 a { min-height: 44px; }
+  .pd-shell-drawer .app-rail__rooms h2 a { width: 44px; height: 44px; }
   .pd-shell-drawer__close { position: absolute; inset: calc(var(--safe-top) + 4px) 8px auto auto; z-index: 1; }
 }
 @media (hover: none) {

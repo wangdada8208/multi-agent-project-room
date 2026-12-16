@@ -12,6 +12,9 @@
   align-items: center;
   gap: 12px;
   cursor: pointer;
+  appearance: none;
+  font: inherit;
+  text-align: left;
   touch-action: manipulation;
 }
 
@@ -46,8 +49,7 @@
 }
 
 .encrypted-attachment-message__copy strong {
-  overflow-wrap: anywhere;
-  white-space: normal;
+  max-width: 100%;
   color: var(--text-1);
   font-size: 13.5px;
   line-height: 18px;
@@ -90,24 +92,18 @@
 
 .encrypted-attachment-message__card {
   padding: 11px 13px;
-  border: 0;
+  border: 1px solid var(--border-2);
   border-radius: 14px;
   background: var(--bg-surface);
-  box-shadow: var(--rim-top), var(--sh-1);
+  box-shadow: var(--sh-card);
   color: var(--text-1);
   transition: border-color 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.encrypted-attachment-message__card::before,
-.encrypted-attachment-message__card::after,
-.encrypted-attachment-message__card > .lg-drawn {
-  display: none;
 }
 
 .encrypted-attachment-message__card:hover {
   border-color: var(--border-2);
   transform: translateY(-1px);
-  box-shadow: var(--rim-top), var(--sh-card);
+  box-shadow: var(--sh-lift);
 }
 
 .encrypted-attachment-message__card:focus-visible {
@@ -130,6 +126,24 @@
 
 .encrypted-attachment-message__copy small {
   color: var(--text-3);
+}
+
+.encrypted-attachment-message__secure {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.encrypted-attachment-message__secure > svg {
+  flex: none;
+  color: var(--ok);
+}
+
+.encrypted-attachment-message__secure > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 @media (max-width: 767px) {

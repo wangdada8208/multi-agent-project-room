@@ -1,8 +1,6 @@
 import { StatusDot } from "../ui/StatusDot";
 import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { LockKeyhole, LockKeyholeOpen, X } from "lucide-react";
-import { Glass } from "glisse";
-import "../ui/glisseCompat";
 import { useViewportWidth } from "../../hooks/useViewportWidth";
 import { useRestoreFocus } from "../ui/useRestoreFocus";
 import {
@@ -46,7 +44,6 @@ export interface InspectorPeekModel {
 export function InspectorStatusPill({ text, onOpen }: { text: string | null; onOpen: () => void }) {
   if (!text) return null;
   return <span className="wb-inspector-status-pill-wrap">
-    <Glass variant="regular" className="wb-inspector-status-pill__glass" aria-hidden />
     <button type="button" className="wb-inspector-status-pill" onClick={onOpen}
       aria-label={`${text}，打开现在概览`}>
       <span className="wb-inspector-status-pill__mark" aria-hidden="true" />

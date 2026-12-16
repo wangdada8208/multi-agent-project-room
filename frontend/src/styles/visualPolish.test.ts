@@ -56,7 +56,6 @@ describe("Wave 14C visual polish contracts", () => {
   });
 });
 
-
   it("keeps onboarding scenario choices touch-sized and naturally wrapped", async () => {
     const rooms = await cssSource("../components/rooms/Rooms.css");
     expect(rooms).toMatch(/\.wb-onb-scenario\s*\{[^}]*min-height:\s*40px/u);
@@ -219,7 +218,6 @@ describe("Wave 90B modal separation contracts", () => {
   });
 });
 
-
 describe("Wave 110C composer mobile contracts", () => {
   it("keeps the floating dock above the software keyboard and sizes stream clearance from the real dock", async () => {
     const roomShell = await cssSource("../components/room/RoomShell.css");
@@ -253,13 +251,42 @@ describe("Wave 110C composer mobile contracts", () => {
 });
 
 describe("Wave 117C settings, helper, and login polish contracts", () => {
-  it("keeps shared glass cards as a single Glass that carries its own content", async () => {
-    const component = await cssSource("../components/ui/GlassCard.tsx");
-    const css = await cssSource("../components/ui/GlassCard.css");
-    expect(component).toMatch(/<Glass variant="regular" className="ui-card__glass">\{children\}<\/Glass>/u);
-    expect(component).not.toContain('aria-hidden="true"');
-    expect(css).not.toMatch(/\.ui-card\s*\{[^}]*overflow:\s*hidden/u);
-    expect(css).not.toMatch(/\.ui-card\s*\{[^}]*border:\s*1px/u);
+  it("keeps the retired shared glass card deleted and room overlays on warm paper", async () => {
+    const nodeFsSpecifier = ["node", "fs"].join(":");
+    const fs = await import(nodeFsSpecifier);
+    expect(fs.existsSync(new URL("../components/ui/GlassCard.tsx", import.meta.url))).toBe(false);
+    expect(fs.existsSync(new URL("../components/ui/GlassCard.css", import.meta.url))).toBe(false);
+
+    for (const path of [
+      "../components/ui/NavDrawer.tsx",
+      "../components/room/MobileCommandDeck.tsx",
+      "../components/room/RoomInspector.tsx",
+      "../components/room/EncryptedAttachmentMessage.tsx",
+    ]) {
+      expect(await cssSource(path)).not.toContain("<Glass");
+    }
+
+    const navDrawer = await cssSource("../components/ui/NavDrawer.css");
+    const mobileDeck = await cssSource("../components/room/MobileCommandDeck.css");
+    const roomShell = await cssSource("../components/room/RoomShell.css");
+    const attachment = await cssSource("../components/room/EncryptedAttachmentMessage.css");
+    const roomPaper = await cssSource("../components/room/RoomPaper.css");
+    const appShell = await cssSource("../components/layout/AppShell.css");
+    expect(navDrawer).toContain("background: var(--bg-surface)");
+    expect(navDrawer).toContain("border-right: 1px solid var(--border-2)");
+    expect(appShell).toContain(".pd-shell-drawer.pd-navdrawer__surface { display: flex; flex-direction: column; }");
+    expect(mobileDeck).toContain("background: var(--bg-surface)");
+    expect(mobileDeck).not.toContain("wb-mobile-command-deck__glass");
+    expect(roomShell).not.toContain("wb-inspector-status-pill__glass");
+    expect(attachment).toContain("border: 1px solid var(--border-2)");
+    expect(roomPaper).not.toMatch(/encrypted-attachment-message__card\s*\{[^}]*border:\s*0/u);
+    expect(appShell).toMatch(/\.pd-shell-drawer \.app-rail__brand,[^;]*min-height:\s*44px/u);
+    expect(appShell).toMatch(/\.pd-shell-drawer \.app-rail__new,[^;]*min-height:\s*44px/u);
+    expect(appShell).toMatch(/\.app-rail__rooms h2 \.pd-row__actions\s*\{[^}]*background:\s*transparent/u);
+    expect(appShell).toMatch(/\.app-rail__rooms h2 a\s*\{[^}]*background:\s*transparent/u);
+    expect(appShell).toContain(".app-rail__rooms h2 a:is(:hover, :focus-visible) { background: var(--bg-hover); color: var(--text-1); }");
+    expect(appShell).toContain(".app-rail__rooms h2 a:active { background: var(--bg-pressed); color: var(--text-1); }");
+    expect(appShell).toMatch(/\.app-rail__rooms h2\s*\{[^}]*margin:\s*8px 0 4px/u);
   });
 
   it("keeps the login card centered in one column and the page scrollable on small screens", async () => {
