@@ -165,7 +165,7 @@ export function PracticeRoom({ onComplete }: { onComplete?: () => void }) {
               className="wb-practice__input"
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
-              placeholder="输入一句话，看看演示助手怎么回"
+              placeholder="输入一句话试试"
               aria-describedby="practice-disclaimer-note"
             />
             <button type="submit" className="wb-practice__send" aria-label="发送练习消息" disabled={!draft.trim()}>

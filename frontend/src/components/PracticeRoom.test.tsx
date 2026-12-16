@@ -16,6 +16,16 @@ function clickButton(text: string) {
   return button;
 }
 
+async function practiceCssSource(): Promise<string> {
+  const nodeFsSpecifier = ["node", "fs"].join(":");
+  const fs = await import(nodeFsSpecifier);
+  const processLike = (globalThis as { process?: { cwd(): string } }).process;
+  if (!processLike) throw new Error("missing node process");
+  const source: unknown = fs.readFileSync(`${processLike.cwd()}/src/components/PracticeRoom.css`, "utf8");
+  if (typeof source !== "string") throw new Error("could not read PracticeRoom.css");
+  return source;
+}
+
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   host = document.createElement("div");
@@ -69,5 +79,21 @@ describe("PracticeRoom", () => {
     localStorage.setItem("mapr-practice-done-v1", "1");
     act(() => root.render(<MemoryRouter><PracticeRoom onComplete={vi.fn()} /></MemoryRouter>));
     expect(host.textContent).toContain("已完成一次对话");
+  });
+
+  it("keeps the narrow-screen input flexible and the send label on one line", async () => {
+    const source = await practiceCssSource();
+
+    expect(source).toMatch(/\.wb-practice__input \{[^}]*min-width:\s*0/);
+    expect(source).toMatch(/\.wb-practice__send \{[^}]*flex:\s*none[^}]*white-space:\s*nowrap/);
+  });
+
+  it("constrains every direct practice-card row inside the card padding on narrow screens", async () => {
+    const source = await practiceCssSource();
+    const childRule = source.match(/\.wb-practice\s*>\s*\*\s*\{([^}]*)\}/);
+
+    expect(source).toMatch(/\.wb-practice\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+    expect(childRule?.[1]).toMatch(/min-width:\s*0/);
+    expect(childRule?.[1]).toMatch(/max-width:\s*100%/);
   });
 });

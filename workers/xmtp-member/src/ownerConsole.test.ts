@@ -9,6 +9,7 @@ import { AccountStore } from "./accounts.ts";
 import { checkpointFromVerification, signLedgerCheckpoint } from "./activity.ts";
 import { ConsentQueue } from "./consentQueue.ts";
 import { denyConsent } from "./consentActions.ts";
+import { hashPayload } from "./grant.ts";
 import { appendLedger, buildLedgerEntry, verifyLedger } from "./ledger.ts";
 import { createOwnerConsoleServer, type OwnerConsoleDeps } from "./ownerConsole.ts";
 import { normalizePolicy } from "./policy.ts";
@@ -231,7 +232,7 @@ test("/api/state redacts action params; detail endpoint needs the owner header",
     created_at: new Date().toISOString(),
     kind: "action",
     params: { to: ["boss@x.com"], subject: "汇报", body: "秘密正文内容" },
-    params_hash: "abc",
+    params_hash: hashPayload({ to: ["boss@x.com"], subject: "汇报", body: "秘密正文内容" }),
     rule_hit: "house:gmail.send=ask",
   });
   const { server, base } = await startOwnerConsole(queue);
@@ -276,7 +277,7 @@ test("/api/state previews only lengths for sensitive-named params (token/code ke
     created_at: new Date().toISOString(),
     kind: "action",
     params: { api_token: "tok-live-1234567890", verification_code: "987654", note: "visible-note" },
-    params_hash: "abc",
+    params_hash: hashPayload({ api_token: "tok-live-1234567890", verification_code: "987654", note: "visible-note" }),
   });
   const { server, base } = await startOwnerConsole(queue);
   try {

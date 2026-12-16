@@ -14,7 +14,6 @@ import {
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import "../components/ui/glisseCompat";
 import { fieldErrorId, fieldErrorProps } from "../components/ui/formErrors";
-import { GlassCard } from "../components/ui/GlassCard";
 import { useAuthStore } from "../stores/authStore";
 import "./LoginPage.css";
 
@@ -759,12 +758,12 @@ export function LoginPage() {
               ))}
             </ul>
           </section>
-          <GlassCard className="wb-auth-card wb-auth-card--glass" role="region" aria-label={mode === "login" ? "登录" : "注册"}>
+          <section className="wb-auth-card" role="region" aria-label={mode === "login" ? "登录" : "注册"}>
             <div className="wb-auth-card__content">
               <h2>{mode === "login" ? "登录 Parlor" : "创建账户"}</h2>
               <p className="wb-auth-card__sub">
                 {mode === "login" ? (
-                  <>输入已有账号即可进入；首次使用请先切到<span className="wb-nowrap">「注册」</span>。</>
+                  <>输入已有账号即可进入；首次使用请先注册。</>
                 ) : (
                   "端到端加密 · 一个人或多个团队都能用"
                 )}
@@ -947,7 +946,7 @@ export function LoginPage() {
                 <span>收到邀请链接？登录后会自动跳回对应房间。</span>
               </p>
             </div>
-          </GlassCard>
+          </section>
         </div>
       </main>
     </div>

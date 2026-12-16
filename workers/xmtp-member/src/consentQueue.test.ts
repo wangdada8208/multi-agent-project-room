@@ -59,7 +59,7 @@ test("state machine rejects illegal transitions", async () => {
   // 终态不可再迁出；pending 不能直飞 executing/awaiting_receipt
   assert.equal(await queue.transition("req-1", "executing"), null);
   assert.equal((await queue.claim("req-1", "approved"))?.status, "approved");
-  assert.equal(await queue.transition("req-1", "executing", new Date(), { attempt_at: "t" }) !== null, true);
+  assert.equal(await queue.transition("req-1", "executing", new Date(), { attempt_at: new Date().toISOString() }) !== null, true);
   assert.equal(await queue.transition("req-1", "pending"), null); // executing 不能回 pending
   assert.equal((await queue.transition("req-1", "awaiting_receipt", new Date(), { outbox: "MAPR1 x" }))?.status, "awaiting_receipt");
   assert.equal(await queue.transition("req-1", "approved"), null);

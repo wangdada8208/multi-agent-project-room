@@ -99,10 +99,10 @@
 
 .connect-demo-page .card,
 .connect-demo__card {
-  border: 0;
+  border: 1px solid var(--border-2);
   border-radius: var(--r-lg);
   background: var(--bg-surface);
-  box-shadow: var(--ring-hair-strong);
+  box-shadow: var(--sh-card);
 }
 
 .connect-demo__card {

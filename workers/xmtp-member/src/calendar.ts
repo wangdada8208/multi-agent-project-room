@@ -1,5 +1,6 @@
 import { isDateRange, MAX_BUSY_SLOTS, type DateRange, type FreeBusyPayload } from "./envelope.ts";
 import { readStateFileNoFollow } from "./secureFile.ts";
+import { hasUnicodeControlText, strictIsoTimestampMs } from "./textBoundary.ts";
 
 export interface CalendarEvent {
   start: string;
@@ -9,7 +10,34 @@ export interface CalendarEvent {
   attendees?: string[];
 }
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+const CALENDAR_TITLE_MAX_CHARS = 200;
+const CALENDAR_NOTES_MAX_CHARS = 500;
+const CALENDAR_ATTENDEE_MAX_CHARS = 254;
+const CALENDAR_ATTENDEES_MAX_COUNT = 20;
+
+function validCalendarText(value: unknown, maxChars: number): boolean {
+  return (
+    value === undefined ||
+    (typeof value === "string" && value.length <= maxChars && !hasUnicodeControlText(value, { allowJoiners: true }))
+  );
+}
+
+function validCalendarEvent(event: unknown): event is CalendarEvent {
+  if (!event || typeof event !== "object" || Array.isArray(event)) return false;
+  const record = event as Record<string, unknown>;
+  if (!Object.keys(record).every((key) => key === "start" || key === "end" || key === "title" || key === "notes" || key === "attendees")) return false;
+  if (typeof record.start !== "string" || typeof record.end !== "string") return false;
+  const start = strictIsoTimestampMs(record.start);
+  const end = strictIsoTimestampMs(record.end);
+  if (start === null || end === null || end <= start) return false;
+  if (!validCalendarText(record.title, CALENDAR_TITLE_MAX_CHARS) || !validCalendarText(record.notes, CALENDAR_NOTES_MAX_CHARS)) return false;
+  if (record.attendees !== undefined) {
+    if (!Array.isArray(record.attendees) || record.attendees.length > CALENDAR_ATTENDEES_MAX_COUNT) return false;
+    if (!record.attendees.every((attendee) => validCalendarText(attendee, CALENDAR_ATTENDEE_MAX_CHARS) && typeof attendee === "string" && attendee.length > 0)) return false;
+  }
+  return true;
+}
+
 const MAX_CALENDAR_FILE_BYTES = 1024 * 1024;
 
 export async function loadCalendar(file: string): Promise<CalendarEvent[]> {
@@ -21,8 +49,10 @@ export async function loadCalendar(file: string): Promise<CalendarEvent[]> {
     (e: any): e is CalendarEvent =>
       e &&
       typeof e.start === "string" && typeof e.end === "string"
-  );
+  ).filter(validCalendarEvent);
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function freeBusy(events: CalendarEvent[], range: DateRange): FreeBusyPayload {
   if (!Array.isArray(events)) throw new Error("invalid_calendar_events");
@@ -31,7 +61,7 @@ export function freeBusy(events: CalendarEvent[], range: DateRange): FreeBusyPay
   const to = Date.parse(`${range.date_to}T00:00:00Z`) + DAY_MS;
   const overlapping = events
     .filter((e): e is CalendarEvent => Boolean(e) && typeof e.start === "string" && typeof e.end === "string")
-    .map((e) => ({ s: Date.parse(e.start), e: Date.parse(e.end) }))
+    .map((e) => ({ s: strictIsoTimestampMs(e.start) ?? Number.NaN, e: strictIsoTimestampMs(e.end) ?? Number.NaN }))
     .filter((x) => Number.isFinite(x.s) && Number.isFinite(x.e) && x.s < to && x.e > from)
     .filter((x) => x.s < x.e);
   if (overlapping.length > MAX_BUSY_SLOTS) throw new Error("calendar_busy_overflow");

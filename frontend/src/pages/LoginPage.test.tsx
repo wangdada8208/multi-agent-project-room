@@ -113,7 +113,7 @@ describe("LoginPage", () => {
     const { host, unmount } = mountLogin("/login");
     try {
       await flush();
-      expect(host.textContent).toContain("输入已有账号即可进入；首次使用请先切到「注册」。");
+      expect(host.textContent).toContain("输入已有账号即可进入；首次使用请先注册。");
       expect(host.textContent).not.toContain("首次登录会自动为你创建账户");
     } finally {
       unmount();
@@ -137,19 +137,24 @@ describe("LoginPage", () => {
       const wallpaper = host.querySelector("main.wb-auth__center")?.firstElementChild;
       expect(wallpaper?.matches('.pd-atmo[data-atmo-mode="auth"]')).toBe(true);
       expect(wallpaper?.textContent).toBe("");
-      expect(host.querySelector(".wb-auth-card > .ui-card__glass .wb-auth-card__content")).not.toBeNull();
+      expect(host.querySelector(".wb-auth-card")?.tagName).toBe("SECTION");
+      expect(host.querySelector(".wb-auth-card > .wb-auth-card__content")).not.toBeNull();
+      expect(host.querySelector(".wb-auth-card .ui-card__glass")).toBeNull();
     } finally {
       unmount();
     }
   });
 
-  it("uses the 400px glass layout without the previous backdrop geometry", async () => {
+  it("uses the 400px warm-surface layout without the previous backdrop geometry", async () => {
     const loginCss = await readLoginSource("./LoginPage.css");
     const loginSource = await readLoginSource("./LoginPage.tsx");
     expect(loginCss).toMatch(/\.wb-auth-card\s*\{[^}]*width:\s*min\(400px, 100%\)/u);
+    expect(loginCss).toMatch(/\.wb-auth-card\s*\{[^}]*border:\s*1px solid var\(--border-2\);[^}]*background:\s*var\(--bg-surface\);[^}]*box-shadow:\s*var\(--sh-lift\);/u);
     expect(loginCss).not.toContain("--gallery");
     expect(loginCss).not.toContain("wb-auth__backdrop-geometry");
     expect(loginSource).not.toContain("wb-auth__backdrop-geometry");
+    expect(loginSource).not.toContain("GlassCard");
+    expect(loginSource).not.toContain("wb-auth-card--glass");
   });
 
   it("opens the register form directly at /register", async () => {
@@ -424,7 +429,86 @@ describe("LoginPage", () => {
           await act(async () => setInputValue(cells[index]!, String(replacement)));
           expect(cells.map((cell) => cell.value)).toEqual(initial.map((digit, i) => String(i === index ? replacement : digit)));
         },
-      ));
+      ), { seed: 1741601, numRuns: 12 });
+    } finally {
+      unmount();
+    }
+  });
+
+  it("filters noisy pasted digits into the six OTP cells with a fixed seed", async () => {
+    mockProviders(fetcher);
+    const { host, unmount } = mountLogin("/login");
+    try {
+      await flush();
+      const cells = [...host.querySelectorAll<HTMLInputElement>(".wb-otp-cell")];
+      await fc.assert(fc.asyncProperty(
+        fc.array(fc.integer({ min: 0, max: 9 }), { minLength: 6, maxLength: 6 }),
+        fc.integer({ min: 0, max: 5 }),
+        fc.constantFrom(" ", "-", "A", "汉"),
+        async (digits, index, noise) => {
+          const paste = new Event("paste", { bubbles: true, cancelable: true });
+          const noisy = `${noise}${digits.map((digit) => String.fromCharCode(0xff10 + digit)).join(noise)}${noise}`;
+          Object.defineProperty(paste, "clipboardData", { value: { getData: () => noisy } });
+          await act(async () => { cells[index]!.dispatchEvent(paste); });
+          expect(cells.map((cell) => cell.value)).toEqual(digits.map(String));
+        },
+      ), { seed: 1741602, numRuns: 12 });
+    } finally {
+      unmount();
+    }
+  });
+
+  it("moves backspace from an empty OTP cell to the previous cell with a fixed seed", async () => {
+    mockProviders(fetcher);
+    const { host, unmount } = mountLogin("/login");
+    try {
+      await flush();
+      const cells = [...host.querySelectorAll<HTMLInputElement>(".wb-otp-cell")];
+      await fc.assert(fc.asyncProperty(
+        fc.array(fc.integer({ min: 0, max: 9 }), { minLength: 6, maxLength: 6 }),
+        fc.integer({ min: 1, max: 5 }),
+        async (digits, index) => {
+          const paste = new Event("paste", { bubbles: true, cancelable: true });
+          Object.defineProperty(paste, "clipboardData", { value: { getData: () => digits.join("") } });
+          await act(async () => { cells[0]!.dispatchEvent(paste); });
+          await act(async () => setInputValue(cells[index]!, ""));
+          cells[index]!.focus();
+          await act(async () => {
+            cells[index]!.dispatchEvent(new KeyboardEvent("keydown", { key: "Backspace", bubbles: true, cancelable: true }));
+          });
+          expect(cells.map((cell) => cell.value)).toEqual(digits.map((digit, i) => (i === index || i === index - 1 ? "" : String(digit))));
+          expect(document.activeElement).toBe(cells[index - 1]);
+        },
+      ), { seed: 1741603, numRuns: 12 });
+    } finally {
+      unmount();
+    }
+  });
+
+  it("clears leftover validation alerts across seeded login and registration switches", async () => {
+    mockProviders(fetcher);
+    const { host, unmount } = mountLogin("/login");
+    try {
+      await flush();
+      await act(async () => buttonByText(host, "改用密码登录").click());
+      await act(async () => host.querySelector<HTMLButtonElement>('button[type="submit"]')?.click());
+      expect(host.querySelectorAll('[role="alert"]').length).toBeGreaterThan(0);
+
+      const radios = [...host.querySelectorAll<HTMLInputElement>('input[name="auth-mode"]')];
+      fc.assert(fc.property(
+        fc.array(fc.constantFrom("login", "register"), { minLength: 1, maxLength: 6 }),
+        (sequence) => {
+          for (const choice of ["register", ...sequence]) {
+            const target = choice === "login" ? radios[0] : radios[1];
+            if (!target || target.checked) continue;
+            act(() => host.querySelector<HTMLButtonElement>('button[type="submit"]')?.click());
+            expect(host.querySelectorAll('[role="alert"]').length).toBeGreaterThan(0);
+            act(() => target.click());
+            expect(host.querySelectorAll('[role="alert"]')).toHaveLength(0);
+            expect(host.querySelector(".wb-auth-error")).toBeNull();
+          }
+        },
+      ), { seed: 1741604, numRuns: 12 });
     } finally {
       unmount();
     }

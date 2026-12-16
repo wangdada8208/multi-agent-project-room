@@ -17,6 +17,15 @@
 
 .pd-card { background: var(--bg-surface); box-shadow: var(--elev-raised); border-radius: var(--r-lg); }
 
+.pd-paper-lift {
+  border: 1px solid var(--border-2);
+  background: var(--bg-surface);
+  box-shadow: var(--sh-lift);
+  color: var(--text-1);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 .pd-fade-y {
   --pd-fade-top: calc(var(--topbar-h) + 0px);
   --pd-fade-bottom: var(--wb-composer-clearance, 0px);
@@ -49,7 +58,7 @@
 }
 
 .pd-kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px;
-  border-radius: var(--r-xs); font: var(--fw-medium) var(--fs-micro)/20px var(--font-sans); color: var(--text-3);
+  border-radius: var(--r-xs); font: var(--fw-medium) var(--fs-micro)/20px var(--font-sans); color: var(--text-2);
   background: var(--bg-hover); box-shadow: var(--ring-hair); text-align: center; }
 
 .pd-shimmer { position: relative; display: inline-block; color: var(--text-3); }

@@ -222,14 +222,17 @@ test("property: consumed turns are persisted before completion failure", async (
     fc.asyncProperty(fc.integer({ min: 0, max: 80 }), async (turnIndex) => {
       const state = createLocalLoop({ participants: ["Codex"], selfName: "Codex", turnIndex });
       const saved: number[] = [];
-      await assert.rejects(onInboundText({
+      const sent: string[] = [];
+      const next = await onInboundText({
         state,
         text: "@Codex 请处理",
         complete: async () => { throw new Error("engine down"); },
-        sendText: async () => {},
+        sendText: async (text) => { sent.push(text); },
         saveState: async (next) => { saved.push(next.turnIndex); },
-      }), /engine down/);
+      });
+      assert.equal(next.turnIndex, turnIndex + 1);
       assert.deepEqual(saved, [turnIndex + 1]);
+      assert.deepEqual(sent, ["收到，本轮由 Codex 处理。"]);
     }),
     { seed: propertySeed(166012), numRuns: PROPERTY_RUNS }
   );

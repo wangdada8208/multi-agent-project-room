@@ -337,7 +337,7 @@
 
 .lp-pill {
   flex: none;
-  min-height: 36px;
+  min-height: 40px;
   padding: 0 16px;
   border: 0;
   border-radius: var(--r-full);

@@ -4,6 +4,7 @@ import test from "node:test";
 import * as fc from "fast-check";
 import { resendReceipt, type ConsentActionDeps } from "../consentActions.ts";
 import { ConsentQueue } from "../consentQueue.ts";
+import { hashPayload } from "../grant.ts";
 import { readJsonResponseBounded } from "../hubHttp.ts";
 import { handleCreateSeat, type HelperServerDeps } from "../helper/server.ts";
 import type { HubClient } from "../helper/hubClient.ts";
@@ -28,7 +29,7 @@ async function queueWithPersistedReceipt(dir: string, requestId: string): Promis
     created_at: created,
     kind: "action",
     params: {},
-    params_hash: "fixed",
+    params_hash: hashPayload({}),
   });
   assert.equal(added, "added");
   assert.ok(await queue.claim(requestId, "approved", new Date(created)));

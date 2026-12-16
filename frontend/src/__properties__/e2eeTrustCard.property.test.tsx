@@ -5,16 +5,17 @@ import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { RoomHeader } from "../components/room/RoomHeader";
-import { ethAddress, PROPERTY_RUNS, printableUnicodeText, unicodeText } from "./propertyTestUtils";
+import { ethAddress, PROPERTY_RUNS, printableUnicodeText, propertySeed, unicodeText } from "./propertyTestUtils";
 
 const fixedEncryptionCopy = [
   "已端到端加密",
   "正在连接加密…",
   "加密未解锁",
-  "消息只在你和成员设备上解开，服务器看不见内容。",
-  "附件也在你的设备上加密后才发出。",
-  "只有本房间现有成员与已授权助手能解开。",
-  "查看技术细节",
+  "这间房已端到端加密",
+  "只有房间里的人能解开，平台看不到聊天内容。",
+  "图片和文件也会先在这台设备上加锁，再发给房间里的人。",
+  "新成员或助手进入前，需要房主邀请。",
+  "高级：完整标识",
 ].join("\n");
 
 const longHex = fc.uint8Array({ minLength: 16, maxLength: 32 })
@@ -72,7 +73,7 @@ describe("E2EE trust card plain-language properties", () => {
             if (compactValue.length >= 6) expect(text).not.toContain(compactValue);
           }
           const toggle = [...host.querySelectorAll<HTMLButtonElement>("button")]
-            .find((button) => button.textContent === "查看技术细节");
+            .find((button) => button.textContent === "高级：完整标识");
           expect(toggle?.getAttribute("aria-expanded")).toBe("false");
           expect(host.querySelector(".wb-encryption dl")).toBeNull();
         } finally {
@@ -80,12 +81,12 @@ describe("E2EE trust card plain-language properties", () => {
           host.remove();
         }
       }),
-      { numRuns: PROPERTY_RUNS },
+      { seed: propertySeed(91), numRuns: PROPERTY_RUNS },
     );
     vi.unstubAllGlobals();
   }, 20000);
 
-  it("opening technical details under arbitrary metadata still shows only truncated metadata and never key-like strings", () => {
+  it("opening the advanced area under arbitrary metadata reveals complete identifiers without leaking them into the default card", () => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     fc.assert(
       fc.property(metadataText, metadataText, fc.boolean(), fc.boolean(), (groupId, address, ready, connectingInput) => {
@@ -100,22 +101,24 @@ describe("E2EE trust card plain-language properties", () => {
           act(() => root.render(<MemoryRouter><RoomHeader name="普通房间" encryption={encryption} {...headerProps} /></MemoryRouter>));
           act(() => host.querySelector<HTMLButtonElement>(".wb-encryption__badge")?.click());
           const toggle = [...host.querySelectorAll<HTMLButtonElement>("button")]
-            .find((button) => button.textContent === "查看技术细节");
+            .find((button) => button.textContent === "高级：完整标识");
           expect(toggle).toBeDefined();
           act(() => toggle?.click());
           const text = host.querySelector(".wb-encryption")?.textContent ?? "";
-          expect(text).toContain("房间加密编号");
-          expectNoJargonOrSecrets(text);
-          for (const value of [groupId, address]) {
-            const compactValue = compact(value);
-            if (compactValue.length >= 8 && !compactValue.includes("…")) expect(text).not.toContain(compactValue);
-          }
+          expect(text).toContain("房间完整标识");
+          expect(text).toContain("这台设备完整标识");
+          const values = [...host.querySelectorAll<HTMLElement>(".wb-privacy__technical dd")].map((item) => item.textContent);
+          expect(values[0]).toBe(groupId.trim() || "尚未生成");
+          expect(values[1]).toBe(address.trim() || "尚未解锁");
+          const clone = host.querySelector(".wb-encryption")?.cloneNode(true) as HTMLElement | undefined;
+          clone?.querySelector(".wb-privacy__technical")?.remove();
+          expectNoJargonOrSecrets(clone?.textContent ?? "");
         } finally {
           act(() => root.unmount());
           host.remove();
         }
       }),
-      { numRuns: PROPERTY_RUNS },
+      { seed: propertySeed(92), numRuns: PROPERTY_RUNS },
     );
     vi.unstubAllGlobals();
   }, 20000);
