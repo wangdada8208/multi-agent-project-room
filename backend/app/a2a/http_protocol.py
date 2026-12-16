@@ -26,6 +26,7 @@ from sse_starlette.sse import EventSourceResponse, SendTimeoutError
 from sqlalchemy import and_, false, func, or_, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 from functools import wraps
 from a2a.auth.user import User as SDKUser
 from a2a.server.context import ServerCallContext
@@ -42,6 +43,7 @@ from a2a.server.request_handlers.response_helpers import build_error_response
 from a2a.utils import error_handlers as a2a_error_handlers
 from app.core.json_boundary import json_depth_exceeded, json_text_has_forbidden_escape, json_text_has_nonfinite_number
 from app.core.pagination import is_canonical_integer_text
+from app.permissions.service import get_room_access
 from app.core.text import message_text_is_clean
 from app.core.security import decode_access_token, validate_session_claims
 from app.models.user import User
@@ -249,9 +251,7 @@ async def stream_access(request, db, task_id):
 
 
 async def room_role(db, room_id, user):
-    room = await db.get(Room, room_id) if room_id else None
-    perm = (await db.execute(select(RoomPermission).where(
-        RoomPermission.room_id == room_id, RoomPermission.user_id == user.id))).scalar_one_or_none()
+    room, perm = await get_room_access(room_id, user, db)
     if not room or not room.is_active or not perm or perm.role not in ('owner', 'member', 'viewer'):
         raise HTTPException(403, 'Access denied')
     return room, perm.role
@@ -316,13 +316,18 @@ async def check_task(db, task_id, user, cancel=False):
         from app.chat.delivery_service import slug
         target_slug = slug(task.target_agent) if task.target_agent else ""
         target_clean = task.target_agent.strip().lower() if task.target_agent else ""
-        stmt = select(User).where(
+        sponsor = aliased(User)
+        stmt = select(User, sponsor).select_from(User).outerjoin(
+            sponsor, sponsor.id == user.owner_user_id,
+        ).where(
             (User.id == task.target_agent)
             | (func.lower(User.username) == target_clean)
             | (func.lower(func.replace(User.username, " ", "_")) == target_slug)
             | (User.id == user.id)
         )
-        targets = (await db.execute(stmt)).scalars().all()
+        # Keep the sponsor row in the identity map through the owner check.
+        target_rows = (await db.execute(stmt.execution_options(populate_existing=True))).all()
+        targets = [candidate for candidate, _sponsor in target_rows]
         matches = [u for u in targets if task.target_agent == u.id or (task.target_agent and slug(task.target_agent) == slug(u.username))]
         if len(matches) != 1 or matches[0].id != user.id or not user.owner_user_id or role == 'viewer':
             raise HTTPException(403, 'Access denied')
@@ -703,7 +708,6 @@ class SQLRequestHandler(DefaultRequestHandler):
                 # than one exact database representation.
                 stmt = stmt.where(RoomPermission.role.in_(('owner', 'member')))
                 if user.owner_user_id:
-                    from sqlalchemy.orm import aliased
                     OwnerPermission = aliased(RoomPermission)
                     OwnerUser = aliased(User)
                     stmt = (
