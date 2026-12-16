@@ -149,18 +149,16 @@
 .wb-auth-card {
   position: relative;
   width: min(400px, 100%);
+  border: 1px solid var(--border-2);
   border-radius: var(--r-2xl);
-  background: transparent;
-}
-
-.wb-auth-card > .ui-card__glass {
-  padding: 0;
+  background: var(--bg-surface);
+  box-shadow: var(--sh-lift);
 }
 
 .wb-auth-card__content {
   display: flex;
   flex-direction: column;
-  padding: 32px 32px 28px;
+  padding: 28px 31px 22px;
 }
 
 .wb-auth-card h2 {
@@ -177,10 +175,6 @@
   color: var(--text-2);
   font-size: var(--fs-body);
   line-height: 22px;
-}
-
-.wb-nowrap {
-  white-space: nowrap;
 }
 
 .wb-auth-mode {
@@ -714,7 +708,7 @@
   }
 
   .wb-auth-card__content {
-    padding: 24px 18px 20px;
+    padding: 24px 17px 20px;
   }
 
   .wb-auth-input {
@@ -728,7 +722,7 @@
   }
 
   .wb-auth-card__content {
-    padding-inline: 14px;
+    padding-inline: 13px;
   }
 
   .wb-auth-intro h1,
@@ -767,7 +761,16 @@
     flex-wrap: wrap;
     justify-content: center;
     gap: 6px 18px;
-    margin-top: 18px;
+    margin-top: 12px;
+  }
+  .wb-auth__stage { gap: 20px; }
+  .wb-auth-mode,
+  .wb-auth-google { margin-top: 14px; }
+  .wb-auth-or { margin: 10px 0; }
+  .wb-auth-form { gap: 10px; }
+  .wb-auth-foot {
+    margin-top: 12px;
+    padding-top: 12px;
   }
   .wb-auth-intro__facts li {
     display: inline-flex;
@@ -787,4 +790,3 @@
   .wb-auth-intro__facts strong { color: var(--text-2); font-weight: var(--fw-medium); }
   .wb-auth-intro__facts span { display: none; }
 }
-.wb-auth-card { box-shadow: inset 0 0 0 1px var(--border-1), var(--sh-card); }
