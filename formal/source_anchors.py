@@ -36,6 +36,8 @@ import model117_frontend174c_login_connect_shared_bounds as m117_frontend
 import model117_backend_rooms_files_invites_bindings_bounds as m117_backend
 import model118_backend_knowledge_a2a_helper_approval_bounds as m118_backend
 import model118_frontend_approvals_agents_helper_settings_bounds as m118_frontend
+import model119_backend173b_frontend175c_ws_share_room_surface_bounds as m119_surface
+import model119_member174d_jsonl_outbox_http_identity_group_bounds as m119_member
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -15473,6 +15475,8 @@ for prefix, module in (
     ("m117.backend", m117_backend),
     ("m118.backend", m118_backend),
     ("m118.frontend", m118_frontend),
+    ("m119.surface", m119_surface),
+    ("m119.member", m119_member),
 ):
     ANCHORS.extend(
         A(f"{prefix}.{case.name}", module.MODEL, path,
