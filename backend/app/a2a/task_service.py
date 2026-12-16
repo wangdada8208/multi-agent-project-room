@@ -138,7 +138,7 @@ def _scrub_text(val: str) -> str:
     if "authorization" in lowered:
         val = AUTHORIZATION_HEADER_PATTERN.sub(r"\1[REDACTED]", val)
         val = DIGEST_HEADER_PATTERN.sub(r"\1[REDACTED]", val)
-        val = AUTH_SCHEME_PATTERN.sub(r"\1 [REDACTED]", val)
+    val = AUTH_SCHEME_PATTERN.sub(r"\1 [REDACTED]", val)
     if "bearer" in val.lower():
         val = BEARER_PATTERN.sub(r"\1[REDACTED]", val)
     val = COOKIE_HEADER_PATTERN.sub(r"\1[REDACTED]", val)
@@ -341,13 +341,12 @@ class TaskService:
                 A2ATask.status.in_(("submitted", "queued", "input_required")),
             )
             .values(status="working")
+            .returning(A2ATask)
+            .execution_options(populate_existing=True)
         )
-        res = await session.execute(stmt)
-        if res.rowcount == 1:
+        task = (await session.execute(stmt)).scalars().first()
+        if task is not None:
             await session.flush()
-            task = await session.get(A2ATask, task_id)
-            if task:
-                await session.refresh(task)
             event = await _append_event(
                 session,
                 task_id=task_id,

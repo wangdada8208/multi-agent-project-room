@@ -102,12 +102,14 @@ async function assertSafeBoundedJsonlDirectory(key: string): Promise<void> {
 
 async function boundedJsonlStateBeforeAppend(key: string): Promise<RollingJsonlState> {
   let state = cachedFileState(key);
-  let diskBytes = 0;
+  let disk: Stats | undefined, diskBytes = 0;
   try {
     diskBytes = (await lstat(key)).size;
+    disk = await lstat(key);
   } catch {
-    diskBytes = 0;
+    disk = undefined;
   }
+  if (disk && (!disk.isFile() || disk.nlink !== 1)) throw new Error("unsafe_bounded_jsonl_file");
   if (state && diskBytes === state.bytes) {
     const previous = state.stat;
     const current = await lstat(key).catch(() => undefined);

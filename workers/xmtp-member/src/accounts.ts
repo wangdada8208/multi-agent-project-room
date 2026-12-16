@@ -1,7 +1,7 @@
 import { constants } from "node:fs";
 import { open, realpath, unlink, type FileHandle } from "node:fs/promises";
 import path from "node:path";
-import { errnoCode, readStateFileNoFollow as readStateFileNoFollowWithLimit, writeJsonSecure } from "./secureFile.ts";
+import { assertNoSymlinkedPathComponents, errnoCode, readStateFileNoFollow as readStateFileNoFollowWithLimit, writeJsonSecure } from "./secureFile.ts";
 
 /**
  * 多外部账户登记（WP7）：.state/accounts.json 只保存账户元数据
@@ -58,6 +58,8 @@ function normalizeEntry(raw: any): AccountEntry | null {
   // 只保留白名单四字段——就算有人往 accounts.json 里塞 token，load/add 都会把它剥掉。
   return { id: raw.id, service: raw.service, label: raw.label, cred_path: raw.cred_path };
 }
+
+const ACCOUNT_METADATA_KEYS = new Set(["id", "service", "label", "cred_path"]);
 
 /**
  * cred_path 的安全解析：resolve 后必须严格落在 credDir 内；
@@ -136,6 +138,7 @@ export async function readCredentialFileNoFollow(file: string): Promise<string> 
 
 async function openVerifiedCredential(credDir: string, credPath: string): Promise<{ resolved: string; handle: FileHandle }> {
   const resolved = resolveCredentialPath(credDir, credPath);
+  await assertNoSymlinkedPathComponents(path.resolve(credDir), () => new Error("cred_symlinked_root"));
   const rootReal = await realpath(path.resolve(credDir));
   const real = await realpath(resolved); // 文件不存在时此处先抛 ENOENT
   if (!real.startsWith(rootReal + path.sep)) throw new Error("cred_symlink_escapes_root");
@@ -201,18 +204,21 @@ export class AccountStore {
         throw new Error("Accounts store is corrupt; refusing to load");
       }
       if (!Array.isArray(raw)) throw new Error("Accounts store is corrupt; refusing to load");
+      let scrub = false;
+      const seen = new Set<string>();
       const items = raw.flatMap((e) => {
         const n = normalizeEntry(e);
+        if (n && Object.keys(e).some((key) => !ACCOUNT_METADATA_KEYS.has(key))) scrub = true;
         return n ? [n] : [];
       });
       if (items.length !== raw.length) throw new Error("Accounts store is corrupt; refusing to load");
-      const seen = new Set<string>();
       for (const item of items) {
         if (seen.has(item.id)) throw new Error("Accounts store is corrupt; refusing to load");
         seen.add(item.id);
       }
       const next = items.slice(-this.maxAccounts);
       if (items.length > this.maxAccounts) await writeJsonSecure(this.file, next);
+      else if (scrub) await writeJsonSecure(this.file, next);
       this.items = next;
     });
   }
@@ -273,6 +279,7 @@ export class AccountStore {
 export async function removeCredentialFile(credDir: string, credPath: string): Promise<void> {
   try {
     const resolved = resolveCredentialPath(credDir, credPath);
+    await assertNoSymlinkedPathComponents(path.resolve(credDir), () => new Error("cred_symlinked_root"));
     const rootReal = await realpath(path.resolve(credDir));
     const real = await realpath(resolved).catch(() => null);
     if (real === null || !real.startsWith(rootReal + path.sep)) return;

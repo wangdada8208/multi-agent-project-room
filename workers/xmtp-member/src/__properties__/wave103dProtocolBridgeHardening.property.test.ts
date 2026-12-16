@@ -9,7 +9,7 @@ import { ConsentQueue } from "../consentQueue.ts";
 import { decodeEnvelope, encodeEnvelope } from "../envelope.ts";
 import { createConsentLifecycleReconciler } from "../runtime/maintenance.ts";
 import { createStreamRestartSupervisor } from "../runtime/streamRestart.ts";
-import { PROPERTY_RUNS, flushMicrotasks, propertySeed, withTmp } from "./propertyTestUtils.ts";
+import { PROPERTY_RUNS, flushMicrotasks, propertySeed, signedDisclosureOutbox, TEST_OWNER_ADDRESS, TEST_OWNER_KEY, withTmp } from "./propertyTestUtils.ts";
 
 const TO = "0x70997970c51812dc3a010c7d01b50e0d17dc79c8";
 
@@ -51,8 +51,14 @@ test("property: concurrent consent lifecycle reconciliation never duplicates a p
           created_at: "2026-10-01T00:00:00.000Z",
         });
         await queue.claim("receipt-pbt", "approved", new Date("2026-10-01T00:00:01Z"));
+        const receiptOutbox = await signedDisclosureOutbox({
+          requestId: "receipt-pbt",
+          requester: "0x1111111111111111111111111111111111111111",
+          constraints: { date_from: "2026-10-01", date_to: "2026-10-02" },
+          now: new Date("2026-10-01T00:00:02Z"),
+        });
         await queue.transition("receipt-pbt", "awaiting_receipt", new Date("2026-10-01T00:00:02Z"), {
-          outbox: "persisted receipt",
+          outbox: receiptOutbox,
           outbox_at: "2026-10-01T00:00:02.000Z",
           result_status: "executed",
         });
@@ -62,8 +68,8 @@ test("property: concurrent consent lifecycle reconciliation never duplicates a p
         const sends: string[] = [];
         const reconcile = createConsentLifecycleReconciler({
           actionDeps: {
-            selfAddress: "0x2222222222222222222222222222222222222222",
-            privateKey: "0x0000000000000000000000000000000000000000000000000000000000000001",
+            selfAddress: TEST_OWNER_ADDRESS,
+            privateKey: TEST_OWNER_KEY,
             queue,
             send: async (_conversation, text) => { sends.push(text); await gate; },
             appendLedger: async () => {},

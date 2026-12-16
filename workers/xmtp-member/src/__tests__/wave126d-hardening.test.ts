@@ -10,7 +10,7 @@ import { handleCreateSeat, type HelperServerDeps } from "../helper/server.ts";
 import type { HubClient } from "../helper/hubClient.ts";
 import type { SeatStore, SeatSupervisor } from "../helper/seats.ts";
 import type { HelperConfig, LocalAgent, SeatGrant, SeatRecord } from "../helper/types.ts";
-import { flushMicrotasks, propertySeed, withTmp } from "../__properties__/propertyTestUtils.ts";
+import { flushMicrotasks, propertySeed, signedActionReceiptOutbox, TEST_OWNER_ADDRESS, TEST_OWNER_KEY, withTmp } from "../__properties__/propertyTestUtils.ts";
 
 const WAVE126D_SEED = 12600;
 const OWNER = "0x" + "a".repeat(40);
@@ -25,7 +25,7 @@ async function queueWithPersistedReceipt(dir: string, requestId: string): Promis
     conversation_id: "conversation-fixed",
     scope: "gmail.send",
     purpose: "wave126d fixed seed",
-    constraints: { date_from: "2026-12-01", date_to: "2026-12-01" },
+    constraints: { date_from: "", date_to: "" },
     created_at: created,
     kind: "action",
     params: {},
@@ -33,8 +33,14 @@ async function queueWithPersistedReceipt(dir: string, requestId: string): Promis
   });
   assert.equal(added, "added");
   assert.ok(await queue.claim(requestId, "approved", new Date(created)));
+  const outbox = await signedActionReceiptOutbox({
+    requestId,
+    requester: OWNER,
+    params: {},
+    now: new Date(created),
+  });
   assert.ok(await queue.transition(requestId, "awaiting_receipt", new Date(created), {
-    outbox: "fixed-persisted-receipt",
+    outbox,
     outbox_at: created,
     result_status: "executed",
   }));
@@ -51,8 +57,8 @@ test("固定种子属性：离线回执重发在并发调用间去重，同一�
         let releaseSend!: () => void;
         const sendGate = new Promise<void>((resolve) => { releaseSend = resolve; });
         const deps: ConsentActionDeps = {
-          selfAddress: "0x" + "b".repeat(40),
-          privateKey: "0x" + "01".repeat(32),
+          selfAddress: TEST_OWNER_ADDRESS,
+          privateKey: TEST_OWNER_KEY,
           queue,
           send: async (_conversationId, text) => {
             sends.push(text);

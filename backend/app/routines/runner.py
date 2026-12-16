@@ -61,6 +61,7 @@ class RoutineRunner:
 
         for room_id, _version in rows:
             frames: list = []
+            outcomes: dict[str, int] = {}
             try:
                 async with self._lock_for(room_id):
                     async with self.session_factory() as db:
@@ -85,9 +86,11 @@ class RoutineRunner:
                             outcome = await process_routine(
                                 db, room, routine, now=stamp, slot=slot,
                             )
-                            summary[outcome.status] = summary.get(outcome.status, 0) + 1
+                            outcomes[outcome.status] = outcomes.get(outcome.status, 0) + 1
                             frames.extend(outcome.frames)
                         await db.commit()
+                        for status, count in outcomes.items():
+                            summary[status] = summary.get(status, 0) + count
                         self._cache[room_id] = pending_cache
                         if due_any:
                             summary["rooms"] += 1

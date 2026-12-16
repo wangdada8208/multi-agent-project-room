@@ -7,6 +7,11 @@ from app.a2a.url_policy import safe_agent_http_request
 from app.core.json_boundary import json_tree_has_nonfinite_number
 
 
+REMOTE_TASK_STATUSES = frozenset({
+    "submitted", "working", "input_required", "completed", "failed", "canceled",
+})
+
+
 class A2AClient:
     """JSON-RPC client for a remote A2A agent."""
 
@@ -25,7 +30,11 @@ class A2AClient:
         if not isinstance(value, dict):
             return None
         if "message" in value:
+            if "task" in value:
+                return None
             message = value["message"]
+            if not isinstance(message, dict):
+                return None
             return {"id": message.get("taskId") or fallback_id,
                     "status":"completed", "artifacts":[{"parts":message.get("parts", [])}]}
         task = dict(value.get("task", value))
@@ -56,7 +65,10 @@ class A2AClient:
             if json_tree_has_nonfinite_number(result):
                 return {"id": tid, "status": "failed", "error": "Agent endpoint returned invalid JSON numbers"}
             value = result.get("result", {"id": tid, "status": "failed"})
-            return self._legacy_task(value, tid)
+            task = self._legacy_task(value, tid)
+            if task and task.get("status") in REMOTE_TASK_STATUSES:
+                return task
+            return {"id": tid, "status": "failed", "error": "Agent endpoint returned an invalid task"}
         except Exception:
             return {"id": tid, "status": "failed", "error": "Agent endpoint is disallowed or unavailable"}
 

@@ -185,7 +185,7 @@ async def test_client_legacy_signatures_standard_requests(monkeypatch):
     requests=[]
     async def fake(base,suffix,**kw):
         requests.append((base,suffix,kw))
-        return httpx.Response(200,json={'result':{'task':{'id':'remote'}} if kw['json_body']['method']=='SendMessage' else {'id':'remote'}},request=httpx.Request('POST','https://public.example'))
+        return httpx.Response(200,json={'result':{'task':{'id':'remote','status':{'state':'TASK_STATE_SUBMITTED'}}} if kw['json_body']['method']=='SendMessage' else {'id':'remote','status':'submitted'}},request=httpx.Request('POST','https://public.example'))
     monkeypatch.setattr('app.a2a.client.safe_agent_http_request',fake)
     c=A2AClient('https://public.example',token='synthetic',room_id='room',target_agent='agent')
     assert (await c.send_task('hello','legacy-id'))['id']=='remote'
