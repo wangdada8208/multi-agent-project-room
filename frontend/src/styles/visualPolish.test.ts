@@ -262,6 +262,7 @@ describe("Wave 117C settings, helper, and login polish contracts", () => {
       "../components/room/MobileCommandDeck.tsx",
       "../components/room/RoomInspector.tsx",
       "../components/room/EncryptedAttachmentMessage.tsx",
+      "../components/room/Composer.tsx",
     ]) {
       expect(await cssSource(path)).not.toContain("<Glass");
     }
@@ -335,10 +336,20 @@ describe("Wave 118C composer and unlock polish contracts", () => {
   it("keeps handoff send rectangular while chat send stays a pill and intent uses checked state", async () => {
     const composer = await cssSource("../components/room/Composer.css");
     expect(composer).toContain(".wb-composer .wb-send--handoff");
-    expect(composer).toMatch(/\.wb-composer \.wb-send--handoff\s*\{[^}]*border-radius:\s*10px/u);
+    expect(composer).toMatch(/\.wb-composer \.wb-send--handoff\s*\{[^}]*border-radius:\s*var\(--composer-send-radius, 10px\)/u);
     expect(composer).toMatch(/\.composer-intent button\[aria-checked="true"\]/u);
-    expect(composer).toMatch(/\.wb-composer--handoff\s*\{/u);
-    expect(composer).toMatch(/\.wb-composer--handoff\s*\{/u);
+    expect(composer).toMatch(/\.wb-composer--handoff\s*\{[^}]*--composer-send-radius:\s*10px/u);
+  });
+
+  it("uses solid paper and only the field ring when the composer has focus", async () => {
+    const composer = await cssSource("../components/room/Composer.css");
+    expect(composer).toMatch(/\.wb-chat \.wb-composer\s*\{[^}]*border:\s*1px solid var\(--border-2\);[^}]*background:\s*var\(--bg-surface\);[^}]*box-shadow:\s*none;/u);
+    expect(composer).toMatch(/\.wb-chat \.wb-composer:focus-within\s*\{[^}]*box-shadow:\s*var\(--focus-field\);/u);
+  });
+
+  it("keeps a long unbroken message within its reading column", async () => {
+    const stream = await cssSource("../components/room/MessageStream.css");
+    expect(stream).toMatch(/\.wb-message--me > \.wb-message__content\s*\{[^}]*min-width:\s*0;[^}]*max-width:\s*min\(100%, 64ch\);/u);
   });
 
   it("links unlock errors to fields and marks invalid inputs with the danger token", async () => {

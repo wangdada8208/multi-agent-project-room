@@ -15,29 +15,22 @@ import { ConclusionCard } from "./ConclusionCard";
 import { InlineDecisionCard } from "./InlineDecisionCard";
 import { StreamMarkdown } from "./StreamMarkdown";
 import { EncryptedAttachmentMessage } from "./EncryptedAttachmentMessage";
+import { useCopyFeedback } from "./useCopyFeedback";
 import "./MessageStream.css";
 
 function MessageCopyButton({ text }: { text: string }) {
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-      window.clearTimeout(timer.current);
-      setCopied(true);
-      timer.current = window.setTimeout(() => setCopied(false), 1500);
-    } catch {
-    }
-  };
+  const { feedback, copy } = useCopyFeedback(text, 1500);
+  const copied = feedback === "copied";
 
   return (
-    <button type="button" className={`wb-message-copy${copied ? " wb-message-copy--copied" : ""}`}
-      aria-label={copied ? "已复制" : "复制消息"} onClick={() => void copy()}>
-      {copied ? <Check size={13} strokeWidth={2.2} /> : <Copy size={13} strokeWidth={1.9} />}
-      <span>{copied ? "已复制" : "复制"}</span>
-    </button>
+    <>
+      <button type="button" className={`wb-message-copy${copied ? " wb-message-copy--copied" : ""}`}
+        aria-label={copied ? "已复制" : feedback === "failed" ? "重试复制消息" : "复制消息"} onClick={() => void copy()}>
+        {copied ? <Check size={13} strokeWidth={2.2} /> : <Copy size={13} strokeWidth={1.9} />}
+        <span>{copied ? "已复制" : feedback === "failed" ? "重试复制" : "复制"}</span>
+      </button>
+      <span className="sr-only" role="status">{copied ? "消息已复制" : feedback === "failed" ? "没能复制，请重试" : ""}</span>
+    </>
   );
 }
 

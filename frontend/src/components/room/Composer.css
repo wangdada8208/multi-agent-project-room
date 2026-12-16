@@ -493,15 +493,18 @@
 
 
 .wb-chat .wb-composer {
+  display: block;
+  overflow: visible;
+  border: 1px solid var(--border-2);
   border-radius: var(--r-2xl);
-  background: transparent;
-  box-shadow: var(--rim-top), var(--sh-lift);
-  transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  background: var(--bg-surface);
+  box-shadow: none;
+  transition: box-shadow var(--dur-2) var(--ease-standard);
 }
 
 .wb-chat .wb-composer:focus-within {
   border-color: var(--border-2);
-  box-shadow: var(--rim-top), var(--focus-field), var(--sh-lift);
+  box-shadow: var(--focus-field);
 }
 
 .wb-composer .wb-composer__input {
@@ -527,10 +530,9 @@
   font-size: 12px;
 }
 
-.wb-composer__bar kbd {
+.wb-composer__bar .pd-kbd {
   border: 0;
-  padding: 0;
-  background: transparent;
+  box-shadow: none;
   color: var(--text-2);
   font-weight: 500;
 }
@@ -548,7 +550,7 @@
 }
 
 .wb-composer--handoff {
-  box-shadow: var(--rim-top), var(--key-shadow, var(--sh-lift));
+  --composer-send-radius: 10px;
 }
 
 .composer-intent button {
@@ -588,7 +590,7 @@
 }
 
 .wb-composer .wb-send--handoff {
-  border-radius: 10px;
+  border-radius: var(--composer-send-radius, 10px);
 }
 
 .wb-composer .wb-send--empty,

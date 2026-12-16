@@ -84,6 +84,12 @@ describe("attemptSend", () => {
 });
 
 describe("Composer static markup", () => {
+  it("renders the input paper without a glass wrapper", () => {
+    const html = renderToStaticMarkup(<Composer disabled={false} onlineAgents={[]} onSend={() => true} />);
+    expect(html).toContain('<div class="wb-composer">');
+    expect(html).not.toContain("data-glass-scope");
+  });
+
   it("renders a multiline textarea instead of a single-line input", () => {
     const html = renderToStaticMarkup(
       <Composer disabled={false} onlineAgents={[]} onSend={() => true} />,
@@ -1015,6 +1021,24 @@ describe("Composer Wave118C keyboard polish", () => {
       expect(input.value).toBe(before);
       expect(send).not.toHaveBeenCalled();
       expect(host.querySelector(".composer-command-menu")).not.toBeNull();
+    } finally { act(() => root.unmount()); host.remove(); }
+  });
+
+  it.each([
+    { name: "Enter", options: { shiftKey: true }, label: "Shift+Enter" },
+    { name: "Enter", options: { isComposing: true }, label: "Enter during composition" },
+    { name: "Escape", options: {}, label: "Escape without a menu" },
+  ])("keeps the handoff draft and focus on $label", ({ name, options }) => {
+    const { host, root, input, send } = render118();
+    try {
+      input.focus();
+      act(() => key118(input, "m", { code: "KeyM", altKey: true }));
+      typeText(input, "请再核对手机上的登录提示");
+      act(() => key118(input, name, options));
+      expect(send).not.toHaveBeenCalled();
+      expect(input.value).toBe("请再核对手机上的登录提示");
+      expect(document.activeElement).toBe(input);
+      expect(host.querySelector('[role="status"]')?.textContent).toBe("当前是交办方式");
     } finally { act(() => root.unmount()); host.remove(); }
   });
 });

@@ -53,10 +53,25 @@ async def _seat_owner_user_id(db: AsyncSession, seat: AgentSeat) -> str | None:
     return agent.owner_user_id if agent is not None else None
 
 
+async def _live_actor_room(db: AsyncSession, room_id: str, user_id: str) -> bool:
+    """Revalidate the open room and live actor at the locked write point."""
+    statement = (
+        select(Room.is_active, User.is_active)
+        .select_from(Room)
+        .join(User, User.id == user_id)
+        .where(Room.id == room_id)
+        .with_for_update(of=(Room, User))
+    )
+    row = (await db.execute(statement)).first()
+    return row is not None and bool(row[0]) and bool(row[1])
+
+
 async def _can_manage_seat(db: AsyncSession, seat: AgentSeat, user: User) -> bool:
     """Room seat management gate."""
     await _lock_room_for_seat_lifecycle(db, seat.room_id)
     perm = await _room_permission(db, seat.room_id, user.id)
+    if perm is not None and not await _live_actor_room(db, seat.room_id, user.id):
+        return False
     if perm is not None and perm.role == "owner":
         return True
     return perm is not None and perm.role == "member" and (await _seat_owner_user_id(db, seat)) == user.id

@@ -176,7 +176,7 @@ describe("MarkdownLite safe rich inline rendering", () => {
     expect(doc.querySelector('[data-diff-kind="context"]')?.textContent).toBe(" export const ready = true;");
   });
 
-  it("copies the exact code block text with instant feedback that resets after two seconds", async () => {
+  it("confirms the exact code was copied after the clipboard write and resets after two seconds", async () => {
     vi.useFakeTimers();
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     const writeText = vi.fn(() => Promise.resolve());
@@ -191,10 +191,10 @@ describe("MarkdownLite safe rich inline rendering", () => {
       const button = host.querySelector<HTMLButtonElement>('button[aria-label="复制代码"]');
       if (!button) throw new Error("Missing code copy button");
 
-      act(() => {
-        button.click();
-      });
+      act(() => button.click());
       expect(writeText).toHaveBeenCalledWith(code);
+      expect(button.textContent).toContain("复制代码");
+      await act(async () => {});
       expect(button.textContent).toContain("已复制 ✓");
       expect(host.querySelector('[role="status"]')?.textContent).toBe("代码已复制");
 

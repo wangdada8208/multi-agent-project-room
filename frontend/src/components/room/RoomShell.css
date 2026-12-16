@@ -275,7 +275,6 @@
 .wb-message:not(.wb-message--me){background:transparent;border:0}
 .wb-message:not(.wb-message--me):hover{background:var(--bg-hover)}
 .wb-code{background:var(--code-bg);border:1px solid var(--code-border);border-radius:8px}
-.wb-composer{border-radius:18px;background:transparent;border-color:var(--border-2);box-shadow:var(--rim-top), var(--sh-lift)}
 .wb-composer__bar svg{color:var(--text-3)}.wb-composer__bar .wb-send svg{color:var(--accent-fg)}
 .wb-inspector{width:280px;background:var(--bg-canvas);border-left-color:var(--border-1)}
 .wb-inspector__tabs{background:transparent;padding:0;margin:0;border-bottom:1px solid var(--border-1);border-radius:0}
@@ -591,23 +590,6 @@
 
 .wb-composer-wrap {
   padding-top: 4px;
-}
-
-.wb-composer {
-  overflow: visible;
-  border-color: var(--border-2);
-  background: transparent;
-  box-shadow: var(--rim-top), var(--sh-lift);
-}
-
-.wb-composer > :not(.lg-drawn, .composer-command-menu-shell) {
-  position: relative;
-  z-index: 1;
-}
-
-.wb-composer:focus-within {
-  border-color: var(--border-2);
-  box-shadow: var(--rim-top), var(--focus-field), var(--sh-lift);
 }
 
 .wb-assistant-strip {
@@ -1271,12 +1253,6 @@
   .wb-chat--editing .wb-room-dock,
   .wb-chat--searching .wb-room-dock {
     padding-bottom: 0;
-  }
-
-  .wb-chat .wb-composer {
-    display: block;
-    background: transparent;
-    color: var(--text-1);
   }
 
   .wb-chat .wb-composer > .wb-mention-trigger {
