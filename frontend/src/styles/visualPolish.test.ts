@@ -263,6 +263,9 @@ describe("Wave 117C settings, helper, and login polish contracts", () => {
       "../components/room/RoomInspector.tsx",
       "../components/room/EncryptedAttachmentMessage.tsx",
       "../components/room/Composer.tsx",
+      "../components/HelperIntroDemo.tsx",
+      "../components/layout/AppShell.tsx",
+      "../components/layout/ShellTopbar.tsx",
     ]) {
       expect(await cssSource(path)).not.toContain("<Glass");
     }
@@ -366,5 +369,33 @@ describe("Wave 118C composer and unlock polish contracts", () => {
     const composer = await cssSource("../components/room/Composer.css");
     expect(paper).toMatch(/@media \(max-width:\s*767px\)[\s\S]*?\.wb-composer__hint\s*\{[^}]*display:\s*none/u);
     expect(composer).toMatch(/\.composer-mode-note\s*\{[^}]*white-space:\s*nowrap/u);
+  });
+});
+
+describe("Wave 177C Direction C search, invite, and checklist polish contracts", () => {
+  it("keeps search match cycling, tokenized invite feedback, and mobile checklist touch floors in source", async () => {
+    const roomShell = await cssSource("../components/room/RoomShell.css");
+    const roomSearch = await cssSource("../components/room/RoomSearch.tsx");
+    const invite = await cssSource("../components/panels/PermissionsInviteSection.tsx");
+    const inviteCss = await cssSource("../components/panels/PermissionsPanel.css");
+    const checklistCss = await cssSource("../components/room/RoomChecklistCard.css");
+    const glisseCompat = await cssSource("../components/ui/glisse-compat.css");
+
+    expect(roomSearch).toContain('stepResult(event.shiftKey ? -1 : 1)');
+    expect(roomSearch).toContain('aria-current={active ? "location" : undefined}');
+    expect(roomShell).toContain(".wb-search .search-result--active");
+    expect(roomShell).toContain(".wb-search-mark");
+    expect(roomShell).toMatch(/@media \(max-width:\s*767px\)[\s\S]*?\.wb-search \.search-bar \.input\s*\{[^}]*min-height:\s*44px/u);
+
+    expect(invite).not.toContain("style={{");
+    expect(invite).toContain("permissions-invite__generated--copied");
+    expect(inviteCss).toContain("border-color: var(--ok-border);");
+    expect(inviteCss).toMatch(/\.permissions-invite__reveal\s*\{[^}]*min-height:\s*40px/u);
+    expect(inviteCss).toMatch(/@media \(max-width:\s*1023px\)[\s\S]*?\.permissions-invite__role,[\s\S]*?min-height:\s*44px/u);
+    expect(glisseCompat).toMatch(/\.lg-sheet-panel\.lg-glass,\s*\.lg-modal-card\.lg-glass,\s*\.lg-dialog-card\.lg-glass\s*\{[^}]*background-image:\s*none[^}]*backdrop-filter:\s*none/u);
+
+    expect(checklistCss).toContain("min-width: 44px;");
+    expect(checklistCss).toMatch(/\.wb-checklist-item__actions\s*\{[^}]*overflow:\s*hidden/u);
+    expect(checklistCss).toContain("box-shadow: var(--focus-ring);");
   });
 });

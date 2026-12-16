@@ -296,6 +296,10 @@ function RoomPageContent() {
   const composerShortcuts = useRef<ComposerShortcuts>(null);
   const ownedDomCallbacks = useOwnedDomCallbacks();
   const visibleSearch = search.showSearch && (!isEncrypted || workspace.xmtpPlaintextVisible);
+  const [searchHighlight, setSearchHighlight] = useState<{ roomId: string; messageId: string; query: string } | null>(null);
+  useEffect(() => {
+    if (!visibleSearch) setSearchHighlight(null);
+  }, [visibleSearch]);
   useEffect(() => subscribeSessionInvalidation(() => setPrefill(undefined)), []);
   const lockRoom = workspace.lock;
   const focusComposer = useCallback(() => {
@@ -583,8 +587,9 @@ function RoomPageContent() {
     else openPeek();
   }
 
-  function jumpToMessage(messageId: string) {
+  function jumpToMessage(messageId: string, query = "") {
     if (!renderedMessages.some((message) => message.id === messageId)) return;
+    setSearchHighlight(query.trim() ? { roomId, messageId, query: query.trim() } : null);
     const inner = document.querySelector<HTMLElement>(".wb-stream__inner");
     const target = inner ? [...inner.querySelectorAll<HTMLElement>("[data-message-id]")]
       .find((element) => element.dataset.messageId === messageId) : undefined;
@@ -698,6 +703,7 @@ function RoomPageContent() {
         ? <RoomSearch search={search} encrypted={isEncrypted} onSelectMessage={jumpToMessage} onClose={closeRoomSearch} />
         : null}
       messages={<MessageList roomId={roomId} messages={renderedMessages} items={streamItems} byId={workspace.displayMessageById} owner={isOwner} candidates={workspace.candidates}
+        searchHighlight={visibleSearch && searchHighlight?.roomId === roomId ? { messageId: searchHighlight.messageId, query: searchHighlight.query } : undefined}
         decisionActions={{ busy: requestActions.busy, encrypted: isEncrypted, error: requestActions.error, onDecide: requestActions.onDecide }}
         onAssistantStatusSelect={handleAssistantStatusSelect}
         onPrefill={onPrefill} onAddToChecklist={onAddToChecklist} onPin={(message) => {

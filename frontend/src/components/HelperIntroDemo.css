@@ -4,7 +4,7 @@
 .helper-intro__copy h4 { margin: 0 0 4px; font-size: var(--fs-lg); line-height: var(--lh-lg); font-weight: var(--fw-semibold); letter-spacing: var(--tracking-tight); }
 .helper-intro__copy p { max-width: 64ch; margin: 0; color: var(--text-2); font-size: var(--fs-sm); line-height: var(--lh-sm); }
 
-.helper-intro__scene.lg-glass { display: grid; padding: var(--s-3); border-radius: var(--r-xl); grid-template-columns: minmax(0, 1.06fr) 46px minmax(0, 0.94fr); align-items: stretch; min-height: 282px; margin-top: 12px; }
+.helper-intro__scene { display: grid; padding: var(--s-3); border-radius: var(--r-xl); grid-template-columns: minmax(0, 1.06fr) 46px minmax(0, 0.94fr); align-items: stretch; min-height: 282px; margin-top: 12px; background: var(--bg-canvas); box-shadow: var(--ring-hair); }
 .helper-intro__panel { position: relative; min-width: 0; overflow: hidden; border-radius: var(--r-lg); background: color-mix(in srgb, var(--bg-surface) 88%, transparent); box-shadow: var(--ring-hair); }
 .helper-intro__panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 38px; padding: 0 11px; box-shadow: inset 0 -0.5px 0 var(--border-1); background: var(--bg-raised); }
 .helper-intro__panel-title, .helper-intro__panel-meta { display: inline-flex; align-items: center; min-width: 0; font-size: 12px; line-height: 16px; white-space: nowrap; }
@@ -93,7 +93,7 @@
 @media (max-width: 680px) {
   .helper-intro { margin-top: 10px; }
   .helper-intro__copy { min-height: 88px; }
-  .helper-intro__scene.lg-glass { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .helper-intro__scene { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .helper-intro__connector { height: 34px; }
   .helper-intro__connector::before { width: 1px; height: 24px; }
   .helper-intro__scene[data-step="pair"] .helper-intro__connector-dot { animation-name: helper-intro-connector-y; }
@@ -123,9 +123,4 @@
   position: relative;
   overflow: hidden;
   border-radius: var(--r-xl);
-}
-
-.helper-intro__card > :not(.agent-glass-backdrop) {
-  position: relative;
-  z-index: 1;
 }

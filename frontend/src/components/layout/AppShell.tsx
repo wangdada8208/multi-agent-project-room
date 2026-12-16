@@ -1,5 +1,5 @@
 import { Check, LogOut, Monitor, MonitorSmartphone, Moon, Settings as SettingsIcon, Sun, User, X } from "lucide-react";
-import { Glass, Menu } from "glisse";
+import { Menu } from "glisse";
 import { useQuery } from "@tanstack/react-query";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -374,7 +374,6 @@ export function AppShell({ children, roomId, pending, topbar, mobileTopbarTitle,
       <SignOutOtherBrowsersDialog open={signoutOtherBrowsersOpen} onClose={() => setSignoutOtherBrowsersOpen(false)} />
       <CreateRoomDrawer open={createRoomOpen} onClose={closeCreateRoom} />
       {!roomId && <nav className="app-mobile-tabs" aria-label="主导航" data-glass-scope="chrome">
-        <Glass variant="regular" className="app-mobile-tabs__glass" aria-hidden="true" />
         <Link to="/home" aria-current={navCurrent(location.pathname, "/home")}><PaperIcon name="home" size={20} /><span>首页</span></Link>
         <Link to="/approvals" aria-label={count > 0 ? `等你处理，${count} 件` : undefined} aria-current={navCurrent(location.pathname, "/approvals")} onPointerEnter={prefetchRoute("approvals")} onFocus={prefetchRoute("approvals")}>
           <span className="app-mobile-tabs__icon" aria-hidden="true">

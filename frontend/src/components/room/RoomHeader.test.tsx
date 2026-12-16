@@ -1,9 +1,10 @@
+import type { ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { RoomHeader } from "./RoomHeader";
 
-function renderHeader() {
+function renderHeader(extraProps: Partial<ComponentProps<typeof RoomHeader>> = {}) {
   return renderToStaticMarkup(<MemoryRouter><RoomHeader
     name="产品讨论"
     avatars={[]}
@@ -16,6 +17,7 @@ function renderHeader() {
     onInvite={vi.fn()}
     onMembers={vi.fn()}
     onInspector={vi.fn()}
+    {...extraProps}
   /></MemoryRouter>);
 }
 
@@ -54,6 +56,13 @@ describe("RoomHeader pointer ergonomics", () => {
     for (const label of ["返回房间", "打开成员", "搜索消息", "开启助手回复通知", "邀请成员或助手", "更多房间操作"]) {
       expect(html).toContain(`aria-label="${label}"`);
     }
+  });
+
+  it("keeps an empty checklist quiet instead of showing a zero-over-zero count", () => {
+    const html = renderHeader({ checklist: { open: false, id: "room-checklist", done: 0, total: 0, onToggle: vi.fn() } });
+
+    expect(html).toContain("清单");
+    expect(html).not.toContain("0/0");
   });
 
   it("keeps desktop header controls at least 40px and mobile controls at least 44px", async () => {
