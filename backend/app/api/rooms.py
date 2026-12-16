@@ -565,7 +565,7 @@ async def get_shared_room_messages(
     from app.chat.service import list_messages
     messages = [] if room.transport == "xmtp" else await list_messages(db, share.room_id, page=1, limit=100)
     return {
-        "room_name": room.name if room else "Room",
+        "room_name": "Room" if room.transport == "xmtp" else room.name,
         "messages": [m.to_dict() for m in messages],
     }
 

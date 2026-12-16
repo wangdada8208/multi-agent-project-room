@@ -141,6 +141,21 @@ def message_text_is_clean(value: object) -> bool:
     return True
 
 
+def machine_id_text_is_exact(value: object, *, max_length: int = 36) -> bool:
+    """Whether a machine identifier is exact, visible, non-whitespace text."""
+    return (
+        isinstance(value, str)
+        and bool(value)
+        and len(value) <= max_length
+        and value == value.strip()
+        and all(
+            char_has_visible_ink(ch)
+            and unicodedata.category(ch) not in _METADATA_TEXT_FORBIDDEN_CATEGORIES
+            for ch in value
+        )
+    )
+
+
 _XMTP_GROUP_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/+=_-]{0,127}$")
 
 
