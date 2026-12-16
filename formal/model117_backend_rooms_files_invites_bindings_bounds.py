@@ -588,7 +588,13 @@ def binding_cases():
     yield from cases(BINDINGS, "binding-claim-auth", binding, (
         'await authorize_agent_registration(db, user, user.username)',
         'if invite is None or not hmac.compare_digest(_digest(code, invite.token_salt), invite.token_hash):',
-        'owner_id = invite.issuer_user_id', 'if owner is None or owner.user_type != "human":',
+        'owner_id = invite.issuer_user_id',
+        'if db.get_bind().dialect.name == "postgresql":',
+        'select(User)\n            .where(User.id == owner_id)\n            .with_for_update()',
+        '.execution_options(populate_existing=True)',
+        'else:\n        owner = await db.get(User, owner_id, populate_existing=True)',
+        'if owner is None or owner.user_type != "human" or not owner.is_active:\n        _reject_claim()',
+        'consumed = await db.execute(update(AgentBindingInvite).where(',
     ), (
         ("incorrect-code-cannot-claim-open-invitation", Binding(), ("bad-secret:agent-a:9",), Binding(outcome=409), "ignore code digest"),
         ("incorrect-code-cannot-claim-targeted-invitation", Binding(target="agent-a"), ("bad-secret:agent-a:9",), Binding(target="agent-a", outcome=409), "ignore code digest"),

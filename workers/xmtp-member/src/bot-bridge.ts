@@ -17,7 +17,7 @@ import { SEAT_ID_RE, xmtpDbDirectory } from "./helper/seats.ts";
 import { joinHubCall, parseInviteInput, signedProof } from "./inviteRegistration.ts";
 import { isXmtpGroupId } from "./groupPlan.ts";
 import { HIDDEN_IDENTIFIER_RE, isPrintableAsciiText, stripUnicodeControlText } from "./textBoundary.ts";
-import { writeJsonSecure, writeTextSecureExclusive } from "./secureFile.ts";
+import { errnoCode, writeJsonSecure, writeTextSecureExclusive } from "./secureFile.ts";
 import { OutboxRetryPolicy } from "./outboxRetry.ts";
 import { roomTextForProcessing } from "./roomText.ts";
 import { createStreamRestartSupervisor } from "./runtime/streamRestart.ts";
@@ -963,6 +963,23 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
     io.stdout(`[bot-bridge] 已进群 ${roomGroup}，开始收发`);
 
     let flushing = false;
+    let pendingArchive: string | undefined;
+    const archiveDelivered = async () => {
+      if (!pendingArchive) return;
+      const src = pendingArchive;
+      try {
+        await rename(src, path.join(sentDir, `${Date.now()}-${path.basename(src)}`));
+      } catch (error) {
+        if (errnoCode(error) !== "ENOENT") throw error;
+        // A missing archive directory is retryable while the delivered source still exists.
+        const entry = await lstat(src).catch((statError) => {
+          if (errnoCode(statError) !== "ENOENT") throw statError;
+          return null;
+        });
+        if (entry) throw error;
+      }
+      pendingArchive = undefined;
+    };
     const outboxRetry = new OutboxRetryPolicy({
       baseDelayMs: deps.outboxRetryBaseDelayMs,
       random: deps.outboxRetryRandom,
@@ -973,6 +990,7 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
       flushing = true;
       let failed = false;
       try {
+        await archiveDelivered();
         const outbox = await opendir(outboxDir);
         try {
           for await (const dirent of outbox) {
@@ -1000,7 +1018,9 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
             if (active.aborted || signal.aborted) break;
             try {
               await send(text, active);
+              pendingArchive = src;
               await rename(src, path.join(sentDir, `${Date.now()}-${file}`));
+              pendingArchive = undefined;
             } catch {
               failed = true;
               if (!active.aborted && !signal.aborted) io.stderr("[bot-bridge] 发送发件箱消息失败");

@@ -1,6 +1,7 @@
 import os from "node:os";
 import { appendJsonLineBounded } from "./boundedJsonl.ts";
 const SENSITIVE_KEY_RE = /(KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL|PRIVATE|COOKIE|SESSION)/i;
+const PRIVATE_FIELD_RE = /^(?:authorization|proxy[-_]?authorization|output[-_]?tail|(?:message|request|response)[-_]?body|body)$/i;
 const URL_USERINFO_RE = /^((?:https?|wss?):\/\/)[^\s/@]+@/i;
 const URL_TEXT_RE = /\b(?:https?|wss?):\/\/[^\s"'<>]+/gi;
 function secretValues(env: NodeJS.ProcessEnv): string[] {
@@ -65,6 +66,10 @@ function redactValue(value: unknown, env: NodeJS.ProcessEnv, depth = 0): unknown
     if (depth >= 3) return "[truncated]";
     const out: Record<string, unknown> = {};
     for (const [key, item] of Object.entries(value).slice(0, 40)) {
+      if (PRIVATE_FIELD_RE.test(key)) {
+        out[key] = "[redacted]";
+        continue;
+      }
       out[key] = SENSITIVE_KEY_RE.test(key) ? "[redacted]" : redactValue(item, env, depth + 1);
     }
     return out;
