@@ -28,7 +28,7 @@ import { AssistantStatusStrip } from "../components/room/AssistantStatusStrip";
 import { RoomSearch } from "../components/room/RoomSearch";
 import { SeatGuardNotice } from "../components/room/SeatGuardNotice";
 import { RoomShell } from "../components/room/RoomShell";
-import { RoomStatusCard } from "../components/room/RoomStatusCard";
+import { RoomQuickstart, RoomStatusCard } from "../components/room/RoomStatusCard";
 import { ActivityTab } from "../components/room/tabs/ActivityTab";
 import { InviteTab } from "../components/room/tabs/InviteTab";
 import { MembersTab } from "../components/room/tabs/MembersTab";
@@ -765,7 +765,12 @@ function RoomPageContent() {
               <button type="button" className="btn btn-secondary" onClick={() => void workspace.messagesQuery.refetch()}>重新加载</button>
             </div>
           </div>}
-          {!isEncrypted && workspace.messagesQuery.isSuccess && !workspace.displayMessages.length && <p className="wb-status wb-welcome__plain">对话已就绪</p>}
+          {!isEncrypted && workspace.messagesQuery.isSuccess && !workspace.messagesQuery.isError
+            && !workspace.displayMessages.length && (
+              onPrefill ? <RoomQuickstart roomId={roomId} onInvite={() => openFocus("invite")}
+                starters={workspace.starterChips.length ? workspace.starterChips : undefined} onStarter={onPrefill} />
+                : <p className="wb-status wb-welcome__plain">对话已就绪</p>
+            )}
         </>} />}
       status={<AssistantStatusStrip rows={assistantRows} onSelect={handleAssistantStatusSelect} onStalledAction={(lane, action) => { if (action === "later") toast("先放一放，30 分钟后我再提醒你。", "ok"); else if (action === "continue") onPrefill?.(`@${lane.seatName} 继续刚才那一步。`); else if (action === "retry") onPrefill?.(`@${lane.seatName} 重试这一步，刚才停在哪就从哪继续。`); else if (action === "answer") onPrefill?.(`@${lane.seatName} `); }} />}
       composer={workspace.isObserver ? <div className="wb-composer-notice">当前为只读观察者模式，仅可旁听工作过程。</div>

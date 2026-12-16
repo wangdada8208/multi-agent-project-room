@@ -233,7 +233,7 @@ export function HomeAttention({
                     <div
                       className="wb-attention__row pd-row"
                       onClick={(event) => {
-                        if (event.target instanceof HTMLElement && event.target.closest("button, a, input, label, summary")) return;
+                        if (event.target instanceof Element && event.target.closest("button, a, input, label, summary")) return;
                         if (selectionMode && selectable) onToggleSelection(item);
                         else if (!selectionMode) toggle();
                       }}
@@ -276,10 +276,23 @@ export function HomeAttention({
                             <span>正在提交「{decisionName(decisionState)}」…</span>
                           </div>
                         ) : (
-                          copy.detail && <small>{item.kind === "blocked" && "等你拍板 · "}{copy.detail}</small>
+                          <small>
+                            {item.kind === "needsReview" ? "等你验收" : "等你拍板"}
+                            {copy.detail && ` · ${copy.detail}`}
+                          </small>
                         )}
                       </div>
                       {time && <span className="wb-attention__time">{time}</span>}
+                      {!selectionMode && item.kind !== "approval" && (
+                        <button
+                          type="button"
+                          className="wb-attention__snooze wb-text-button"
+                          aria-label={`${copy.title}，稍后提醒`}
+                          onClick={() => onSnooze(item)}
+                        >
+                          稍后
+                        </button>
+                      )}
                       {!selectionMode && (
                         <button
                           type="button"
@@ -346,20 +359,9 @@ export function HomeAttention({
                                   )}
                                 </>
                               ) : (
-                                <>
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    className="wb-attention__snooze"
-                                    aria-label={`${copy.title}，稍后提醒`}
-                                    onClick={() => onSnooze(item)}
-                                  >
-                                    稍后
-                                  </Button>
-                                  <Link className="ui-button ui-button--primary ui-button--sm wb-attention__action" to={item.href}>
-                                    {item.primaryLabel}
-                                  </Link>
-                                </>
+                                <Link className="ui-button ui-button--primary ui-button--sm wb-attention__action" to={item.href}>
+                                  {item.primaryLabel}
+                                </Link>
                               )}
                             </div>
                           </div>
