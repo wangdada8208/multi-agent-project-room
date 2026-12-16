@@ -1,5 +1,5 @@
+import { ChevronDown, ChevronRight } from "lucide-react";
 import { StatusDot, type StatusKind } from "../ui/StatusDot";
-import { TextShimmer } from "../ui/TextShimmer";
 import {
   assistantWorkstreamLaneView,
   rhythmStripLanes,
@@ -11,7 +11,7 @@ import { StalledRecoveryCard } from "./StalledRecoveryCard";
 
 const workstreamStatus = {
   blocked: "attention",
-  review: "attention",
+  review: "done",
   working: "working",
   idle: "idle",
 } satisfies Record<AssistantWorkstreamRow["workState"], StatusKind>;
@@ -31,19 +31,21 @@ export function AssistantWorkstream({ lanes, onOpenLane, onAskLane, nowMs, onSta
   const hidden = activeLanes.slice(MAX_VISIBLE_LANES);
 
   return <section className="wb-assistant-workstream" aria-label="助手进度">
-    <div className="wb-assistant-workstream__content">
-      <header className="wb-assistant-workstream__head">
-        <span className="wb-assistant-workstream__eyebrow">助手进度</span>
-        <strong>{workstreamOverviewText(activeLanes)}</strong>
-      </header>
+    <details className="wb-assistant-workstream__content" open>
+      <summary className="wb-assistant-workstream__head">
+        <strong>助手进度</strong>
+        <span>{workstreamOverviewText(activeLanes)}</span>
+        <ChevronDown size={16} aria-hidden />
+      </summary>
       <div className="wb-assistant-workstream__lanes">
         {visible.map((lane) => {
           const view = assistantWorkstreamLaneView(lane, nowMs);
           const directive = view.blockedHelpText ?? `下一步：${view.nextStepText}`;
           const canAsk = lane.workState === "blocked" || lane.workState === "working";
-          const ctaLabel = canAsk ? "去问一句" : view.ctaLabel;
+          const ctaLabel = canAsk && onAskLane ? "去问一句" : view.ctaLabel;
           const ariaLabel = [
             `${view.seatName}，${view.stateLabel}`,
+            view.phaseLabel !== view.stateLabel && view.phaseLabel,
             `正在做：${view.currentActionText}`,
             directive,
             view.relativeUpdatedAt,
@@ -58,15 +60,18 @@ export function AssistantWorkstream({ lanes, onOpenLane, onAskLane, nowMs, onSta
             <span className="wb-assistant-workstream__topline">
               <StatusDot kind={workstreamStatus[lane.workState]} />
               <strong className="wb-assistant-workstream__name">{view.seatName}</strong>
-              <span className="wb-assistant-workstream__state"><TextShimmer text={view.stateLabel} active={lane.workState === "working"} /></span>
-              {view.phaseLabel !== view.stateLabel && <span className="wb-assistant-workstream__phase">{view.phaseLabel}</span>}
-              <span className="wb-assistant-workstream__time">{view.relativeUpdatedAt}</span>
+              <span className="wb-assistant-workstream__state">{view.stateLabel}</span>
             </span>
             <span className="wb-assistant-workstream__action">正在做：{view.currentActionText}</span>
             <span className="wb-assistant-workstream__nextline">
               <span className="wb-assistant-workstream__directive">{directive}</span>
               {view.collapsedText && <span className="wb-assistant-workstream__collapsed">{view.collapsedText}</span>}
-              <span className="wb-assistant-workstream__cta">{ctaLabel} ›</span>
+            </span>
+            <span className="wb-assistant-workstream__footer">
+              <span className="wb-assistant-workstream__time">
+                {view.phaseLabel !== view.stateLabel && `${view.phaseLabel} · `}{view.relativeUpdatedAt}
+              </span>
+              <span className="wb-assistant-workstream__cta">{ctaLabel}<ChevronRight size={14} aria-hidden /></span>
             </span>
           </button>;
         })}
@@ -80,10 +85,10 @@ export function AssistantWorkstream({ lanes, onOpenLane, onAskLane, nowMs, onSta
           onLater={() => onStalledAction(lane, "later")} />
       ))}
       {hidden.length > 0 && <button type="button" className="wb-assistant-workstream__more"
-        aria-label={`还有 ${hidden.length} 位助手，打开现在概览`}
+        aria-label={`还有 ${hidden.length} 位助手，打开进度总览`}
         onClick={() => onOpenLane(hidden[0] ?? activeLanes[0])}>
         还有 {hidden.length} 位
       </button>}
-    </div>
+    </details>
   </section>;
 }

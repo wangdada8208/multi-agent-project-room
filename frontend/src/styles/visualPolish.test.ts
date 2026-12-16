@@ -209,12 +209,19 @@ describe("Wave 90B tablet touch boundary contracts", () => {
     expect(tablet).toMatch(/\.ui-glisse-button\.ui-button[^\{]*\{[^}]*min-height:\s*44px/u);
     expect(tablet).toMatch(/\.lg-sheet-close[^\{]*\{[^}]*width:\s*44px;[^}]*min-width:\s*44px;[^}]*min-height:\s*44px/u);
   });
+
+  it("keeps filled primary buttons on Direction C foreground tokens in light and dark themes", async () => {
+    const glisse = await cssSource("../components/ui/glisse-compat.css");
+    expect(glisse).toMatch(/\.ui-glisse-button\.ui-button--primary\[data-variant="filled"\],\s*\.ui-glisse-button\.ui-button--primary\[data-variant="filled"\]:disabled\s*\{[^}]*color:\s*var\(--accent-fg\);[^}]*background-color:\s*var\(--key-bg\);/u);
+    expect(glisse).toMatch(/\.ui-glisse-button\.ui-button--primary\[data-variant="filled"\]:hover:not\(:disabled\),\s*\.ui-glisse-button\.ui-button--primary\[data-variant="filled"\]:active:not\(:disabled\)\s*\{[^}]*background-color:\s*var\(--key-bg-hover\);/u);
+  });
 });
 
 describe("Wave 90B modal separation contracts", () => {
-  it("keeps shortcut-help content below its overlaying modal header", async () => {
-    const css = await cssSource("../components/layout/CommandPalette.css");
-    expect(css).toMatch(/\.shortcut-help\.lg-dialog \.lg-modal-card:has\(> \.lg-modal-bar\) \.lg-modal-body\s*\{[^}]*padding:\s*96px var\(--s-5\) var\(--s-5\)[^}]*scroll-padding-top:\s*96px/u);
+  it("keeps the shortcut header before the scrollable body in the layout", async () => {
+    const css = await cssSource("../components/ShortcutHelpModal.css");
+    expect(css).toMatch(/\.lg-modal-bar\.shortcut-help__header\s*\{[^}]*position:\s*static;[^}]*order:\s*-1;/u);
+    expect(css).toMatch(/\.lg-modal-body\.shortcut-help__body\s*\{[^}]*padding:\s*var\(--s-4\) var\(--s-5\);[^}]*scroll-padding-top:\s*var\(--s-4\)/u);
   });
 });
 

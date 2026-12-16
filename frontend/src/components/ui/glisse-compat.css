@@ -39,6 +39,17 @@
     transform var(--dur-1) var(--ease-standard);
 }
 
+.ui-glisse-button.ui-button--primary[data-variant="filled"],
+.ui-glisse-button.ui-button--primary[data-variant="filled"]:disabled {
+  color: var(--accent-fg);
+  background-color: var(--key-bg);
+}
+
+.ui-glisse-button.ui-button--primary[data-variant="filled"]:hover:not(:disabled),
+.ui-glisse-button.ui-button--primary[data-variant="filled"]:active:not(:disabled) {
+  background-color: var(--key-bg-hover);
+}
+
 .ui-glisse-button.ui-button--ghost {
   color: var(--text-2);
   background-color: transparent;

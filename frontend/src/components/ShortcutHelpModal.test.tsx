@@ -32,13 +32,13 @@ describe("ShortcutHelpModal", () => {
     render();
     const text = host.textContent ?? "";
 
-    expect(text).toContain("全局跳转");
-    expect(text).toContain("快速切房");
-    expect(text).toContain("分区导航");
+    expect(text).toContain("常去的地方");
+    expect(text).toContain("换房间");
+    expect(text).toContain("在页面里移动");
     expect(text).toContain("F6 / Shift + F6");
-    expect(text).toContain("在左栏、主区和面板区之间移动");
-    expect(text).toContain("房内指挥");
-    expect(text).toContain("审批分诊");
+    expect(text).toContain("在左栏、页面中间和右栏之间移动");
+    expect(text).toContain("在房间里");
+    expect(text).toContain("处理审批");
     expect(text).toContain("G 然后 H");
     expect(text).toContain("回到房间首页");
     expect(text).toContain("G 然后 P");
@@ -47,14 +47,39 @@ describe("ShortcutHelpModal", () => {
     expect(text).toContain("J 或 ]");
     expect(text).toContain("K 或 [");
     expect(text).toContain("Alt + ↓");
-    expect(text).toContain("左栏里 ↑ / ↓");
+    expect(text).toContain("在左栏选房间");
     expect(text).toContain("⌘ / Ctrl + K");
     expect(text).toContain("Alt + M");
-    expect(text).toContain("审批页里 J 或 ↓");
-    expect(text).toContain("审批页里 K 或 ↑");
-    expect(text).toContain("审批页里 A");
-    expect(text).toContain("审批页里 R");
-    expect(text).toContain("正在打字或中文输入过程中");
+    expect(text).toContain("J 或 ↓");
+    expect(text).toContain("K 或 ↑");
+    expect(text).toContain("同意当前选中的申请");
+    expect(text).toContain("先看拒绝后果，再确认拒绝");
+    expect(text).toContain("打字时，换房间和页面跳转的按键会暂停");
+  });
+
+  it("shows sending and inserting a new line as distinct key combinations", () => {
+    render();
+    const room = [...host.querySelectorAll("section")].find((group) => group.querySelector("h3")?.textContent === "在房间里");
+    expect(room).toBeDefined();
+    const shortcuts = new Map([...room?.querySelectorAll("li") ?? []].map((row) => [
+      row.querySelector("kbd")?.textContent,
+      row.querySelector("span")?.textContent,
+    ]));
+    expect(shortcuts.get("Enter")).toBe("发送消息");
+    expect(shortcuts.get("Shift + Enter")).toBe("换一行");
+    expect(shortcuts.get("@")).toBe("写消息时选一位助手");
+    expect(shortcuts.get("Esc")).toBe("关掉当前弹窗");
+  });
+
+  it.each([
+    ["常去的地方", "/", "在首页找房间"],
+    ["在房间里", "/", "查看房间里能做的事"],
+    ["查找助手", "/", "在助手页搜索"],
+  ])("describes / in the context of %s", (title, key, description) => {
+    render();
+    const group = [...host.querySelectorAll("section")].find((section) => section.querySelector("h3")?.textContent === title);
+    const row = [...(group?.querySelectorAll("li") ?? [])].find((item) => item.querySelector("kbd")?.textContent === key);
+    expect(row?.querySelector("span")?.textContent).toBe(description);
   });
 
   it("avoids engineering jargon in the visible copy", () => {
@@ -106,7 +131,7 @@ describe("ShortcutHelpModal", () => {
     const source: unknown = fs.readFileSync("src/components/ShortcutHelpModal.css", "utf8");
     if (typeof source !== "string") throw new Error("could not read ShortcutHelpModal.css");
 
-    expect(source).toMatch(/\.shortcut-help \.shortcut-help__item\{[^}]*min-height:44px/);
+    expect(source).toMatch(/@media \(max-width: 640px\)[\s\S]*\.shortcut-help \.shortcut-help__item\s*\{[^}]*min-height:\s*44px/);
     expect(source).toContain(".shortcut-help__groups");
     expect(source).toContain(".shortcut-help__close");
   });
