@@ -1417,8 +1417,7 @@ describe("Wave 63C bounded legacy home", () => {
     await renderHome();
     await flushQueries(8);
 
-    expect(container.textContent).toContain("兼容模式");
-    expect(container.textContent).toContain("详情请求已限制为最多 8 个房间");
+    expect(container.querySelector(".wb-home-legacy-notice")?.textContent).toBe("这里只显示部分房间动态。打开房间即可查看详情。");
     expect(vi.mocked(listRoomSeats)).toHaveBeenCalledTimes(8);
     expect(vi.mocked(fetchHubActivity)).toHaveBeenCalledTimes(8);
     const permissionRoomIds = new Set(fetcher.mock.calls.map(([input]) => String(input))

@@ -3,7 +3,7 @@ import "../components/ui/glisseCompat";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowUp, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { PaperIcon } from "../components/ui/PaperIcon";
 import { AppShell } from "../components/layout/AppShell";
 import { HomeAttention, HomeTriagePulse } from "../components/home/HomeAttention";
@@ -439,6 +439,7 @@ function HomePageContent() {
     [attentionItems, attentionSnoozes],
   );
   const activeAttentionItems = attentionTriage.activeItems;
+  const waitingAttentionItems = activeAttentionItems.filter((item) => item.kind !== "needsReview");
   const snoozedAttentionItems = attentionTriage.snoozedItems;
   const workingAssistantItems = useMemo(() => buildWorkingAssistantItems(homeSummary), [homeSummary]);
   const recentRoomActivityItems = useMemo(() => buildHomeRoomPulseItems(homeSummary), [homeSummary]);
@@ -1142,17 +1143,13 @@ function HomePageContent() {
             </p>
           </div>
           {!showFirstTimeOnboarding && <button type="button" className="wb-home-ask" onClick={openCreateRoom}>
-            <span className="wb-home-ask__hint">说说你想做的事，Parlor 会帮你开一个房间…</span>
-            <span className="wb-home-ask__bar">
-              <span className="wb-home-ask__chip"><PaperIcon name="plus" size={14} />新建房间</span>
-              <span className="wb-home-ask__send" aria-hidden="true"><ArrowUp size={16} strokeWidth={2.2} /></span>
-            </span>
+            <PaperIcon name="plus" size={16} />新建房间
           </button>}
         </header>
 
         <HomeTriagePulse
-          waitingCount={activeAttentionItems.length}
-          waitingTitle={activeAttentionItems[0]?.title ?? null}
+          waitingCount={waitingAttentionItems.length}
+          waitingTitle={waitingAttentionItems[0]?.title ?? null}
           workingItems={workingAssistantItems}
           completedItems={recentRoomActivityItems}
         />
@@ -1179,8 +1176,7 @@ function HomePageContent() {
         />
         {useLegacyHome && !roomsLoading && !roomsError && (
           <div className="wb-home-legacy-notice" role="status">
-            <strong>兼容模式</strong>
-            <span>服务端还没有批量首页。详情请求已限制为最多 {LEGACY_DETAIL_ROOM_BUDGET} 个房间、每 30 秒一轮；其余房间进入后再加载。</span>
+            <span>这里只显示部分房间动态。打开房间即可查看详情。</span>
           </div>
         )}
 

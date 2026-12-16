@@ -180,10 +180,10 @@ export function CreateRoomDrawer({ open, onClose, onCreated }: CreateRoomDrawerP
         <div className="wb-create-drawer__scroll">
           <div className="wb-create-drawer__privacy">
             <Lock size={15} strokeWidth={2} aria-hidden="true" />
-            <span><strong>私密房间</strong><small>聊天只在成员设备上解开，平台看不到内容。创建后先设置这间房间的口令。</small></span>
+            <span><strong>私密房间</strong><small>创建后，先给房间设一个口令，再邀请同事或助手。</small></span>
           </div>
           <div className="wb-create-drawer__field">
-            <span className="wb-create-drawer__label">选择模板</span>
+            <span className="wb-create-drawer__label">从空白开始，或选一个模板</span>
             {templatesQuery.isLoading ? (
               <TemplatePickerSkeleton />
             ) : (
