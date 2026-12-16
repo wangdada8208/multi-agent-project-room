@@ -27,12 +27,15 @@ const displayMessage: DisplayMessage = {
   xmtpSenderInboxId: "sender-inbox",
 };
 
-function Harness({ onSelectMessage, messages = rawMessages, transport = "xmtp" }: {
-  onSelectMessage: (messageId: string) => void;
+const defaultDisplayMessages = [displayMessage];
+
+function Harness({ onSelectMessage, messages = rawMessages, transport = "xmtp", displayMessages = defaultDisplayMessages }: {
+  onSelectMessage: (messageId: string, query?: string) => void;
   messages?: RawXmtpMessage[];
   transport?: "hub" | "xmtp";
+  displayMessages?: DisplayMessage[];
 }) {
-  const displayById = useMemo(() => new Map([[displayMessage.id, displayMessage]]), []);
+  const displayById = useMemo(() => new Map(displayMessages.map((message) => [message.id, message])), [displayMessages]);
   const search = useMessageSearch({
     roomId: "room", transport, groupId: "group", rawMessages: messages, displayById,
   });
@@ -117,7 +120,7 @@ describe("RoomSearch mobile structure and result actions", () => {
     expect(result?.tagName).toBe("BUTTON");
     expect(result?.textContent).toContain("这里有一条 needle 消息");
     await act(async () => result?.click());
-    expect(onSelectMessage).toHaveBeenCalledWith("message-1");
+    expect(onSelectMessage).toHaveBeenCalledWith("message-1", "needle");
   });
 
   it("paginates earlier matches and clears the count and results immediately on blank input", async () => {
@@ -191,6 +194,83 @@ describe("RoomSearch mobile structure and result actions", () => {
 
     await act(async () => input?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true, cancelable: true })));
     expect(document.activeElement).toBe(result);
+  });
+
+  it("marks the fixed-seed match inside the compact result excerpt", async () => {
+    await renderSearch();
+    await typeSearch("needle");
+
+    const result = host.querySelector<HTMLButtonElement>(".search-result");
+    const marks = [...(result?.querySelectorAll("mark.wb-search-mark") ?? [])];
+    expect(marks).toHaveLength(1);
+    expect(marks[0]?.textContent).toBe("needle");
+    expect(host.textContent).toContain("Enter 下一条");
+  });
+
+  it("cycles fixed-seed results forward and backward with Enter and Shift+Enter", async () => {
+    const fixedMessages = [
+      { id: "fixed-newest", senderInboxId: "sender-inbox", content: "needle 最新", createdAt: "2026-11-29T10:00:00.000Z" },
+      { id: "fixed-middle", senderInboxId: "sender-inbox", content: "needle 中间", createdAt: "2026-11-29T09:00:00.000Z" },
+      { id: "fixed-oldest", senderInboxId: "sender-inbox", content: "needle 最早", createdAt: "2026-11-29T08:00:00.000Z" },
+    ];
+    const fixedDisplay = fixedMessages.map((message, index) => ({
+      ...displayMessage,
+      id: message.id,
+      content: message.content,
+      created_at: message.createdAt,
+      sender_name: `固定成员${index + 1}`,
+    }));
+    const onSelectMessage = vi.fn();
+    await act(async () => root.render(<Harness onSelectMessage={onSelectMessage} messages={fixedMessages} displayMessages={fixedDisplay} />));
+    await typeSearch("needle");
+    const input = host.querySelector<HTMLInputElement>('input[aria-label="搜索消息"]');
+    expect(input).not.toBeNull();
+
+    await act(async () => input?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })));
+    expect(onSelectMessage).toHaveBeenNthCalledWith(1, "fixed-newest", "needle");
+    expect(host.querySelector('.search-result[aria-current="location"]')?.textContent).toContain("needle 最新");
+
+    await act(async () => input?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })));
+    expect(onSelectMessage).toHaveBeenNthCalledWith(2, "fixed-middle", "needle");
+
+    await act(async () => input?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", shiftKey: true, bubbles: true, cancelable: true })));
+    expect(onSelectMessage).toHaveBeenNthCalledWith(3, "fixed-newest", "needle");
+    expect(host.textContent).toContain("第 1 条");
+  });
+
+  it("moves to the previous fixed-seed result relative to a focused result with Shift+Enter", async () => {
+    const fixedMessages = [
+      { id: "fixed-newest", senderInboxId: "sender-inbox", content: "needle 最新", createdAt: "2026-11-29T10:00:00.000Z" },
+      { id: "fixed-middle", senderInboxId: "sender-inbox", content: "needle 中间", createdAt: "2026-11-29T09:00:00.000Z" },
+      { id: "fixed-oldest", senderInboxId: "sender-inbox", content: "needle 最早", createdAt: "2026-11-29T08:00:00.000Z" },
+    ];
+    const fixedDisplay = fixedMessages.map((message) => ({
+      ...displayMessage,
+      id: message.id,
+      content: message.content,
+      created_at: message.createdAt,
+    }));
+    const onSelectMessage = vi.fn();
+    await act(async () => root.render(<Harness onSelectMessage={onSelectMessage} messages={fixedMessages} displayMessages={fixedDisplay} />));
+    await typeSearch("needle");
+    const middle = host.querySelectorAll<HTMLButtonElement>(".search-result")[1];
+
+    await act(async () => middle?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", shiftKey: true, bubbles: true, cancelable: true })));
+
+    expect(onSelectMessage).toHaveBeenCalledWith("fixed-newest", "needle");
+    expect(host.querySelector('.search-result[aria-current="location"]')?.textContent).toContain("needle 最新");
+  });
+
+  it("closes from the input with Escape without clearing results first", async () => {
+    const closeSearch = vi.fn();
+    const search = staticSearch({ searchQuery: "needle", searchResults: [displayMessage], closeSearch });
+    await act(async () => root.render(<RoomSearch search={search} encrypted={true} onSelectMessage={vi.fn()} />));
+    const input = host.querySelector<HTMLInputElement>('input[aria-label="搜索消息"]');
+
+    await act(async () => input?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })));
+
+    expect(closeSearch).toHaveBeenCalledTimes(1);
+    expect(host.querySelector(".search-result")).not.toBeNull();
   });
 
 });

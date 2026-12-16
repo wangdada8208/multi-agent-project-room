@@ -332,6 +332,17 @@ describe("PermissionsPanel invite link card", () => {
     expect(buttonWithText("查看完整链接").getAttribute("aria-expanded")).toBe("false");
   });
 
+
+  it("keeps the invite card on tokenized classes without inline layout styles", async () => {
+    await renderAndGenerateInvite();
+
+    const invite = host.querySelector(".permissions-invite-card");
+    expect(invite).not.toBeNull();
+    expect(invite?.querySelector("[style]")).toBeNull();
+    expect(invite?.querySelector(".permissions-invite__generated--copied")).not.toBeNull();
+    expect(invite?.querySelector('[role="status"]')?.textContent).toContain("已复制");
+  });
+
   it("writes the complete usable invite link when the copy button is clicked", async () => {
     await renderAndGenerateInvite();
     writeText.mockClear();
