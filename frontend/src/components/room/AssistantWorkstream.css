@@ -4,6 +4,7 @@
   margin: 0 auto var(--s-2);
   border: 1px solid var(--border-2);
   border-radius: var(--r-xl);
+  overflow: hidden;
   background: var(--bg-surface);
   color: var(--text-1);
 }
