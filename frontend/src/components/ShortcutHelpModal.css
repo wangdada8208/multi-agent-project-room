@@ -1,19 +1,138 @@
-.shortcut-help.lg-dialog .lg-dialog-card{--lg-modal-width:760px;width:min(calc(100% - 32px),var(--lg-modal-width))}
-.shortcut-help.lg-dialog .lg-modal-body.shortcut-help__body{padding-inline:var(--s-5);padding-bottom:var(--s-5)}
-.shortcut-help .shortcut-help__groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-3);align-items:start}
-.shortcut-help .shortcut-help__group{min-width:0}
-.shortcut-help .shortcut-help__group-title{margin:0 0 var(--s-2);color:var(--text-2);font-size:var(--fs-sm);font-weight:var(--fw-medium)}
-.shortcut-help .shortcut-help__list{display:grid;gap:6px;margin:0;padding:0;list-style:none}
-.shortcut-help .shortcut-help__item{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);min-width:0;min-height:44px;padding:8px 10px}
-.shortcut-help .shortcut-help__keys{flex:none;white-space:nowrap}
-.shortcut-help .shortcut-help__description{min-width:0;text-align:right;line-height:var(--lh-sm)}
-.shortcut-help .shortcut-help__close{flex:none;margin-left:auto;width:40px;height:40px;min-width:40px;min-height:40px}
-@media (max-width:1023px){
-.shortcut-help .shortcut-help__close{width:44px;height:44px;min-width:44px;min-height:44px}
+.shortcut-help.lg-dialog .lg-dialog-card.lg-glass {
+  --lg-rim: none;
+  width: min(calc(100% - 32px), 980px);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-xl);
+  background: var(--bg-surface);
+  color: var(--text-1);
 }
-@media (max-width:640px){
-.shortcut-help .shortcut-help__groups{grid-template-columns:minmax(0,1fr)}
+
+.shortcut-help .lg-modal-bar.shortcut-help__header {
+  position: static;
+  order: -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-5);
+  border-bottom: 1px solid var(--border-2);
+  background: var(--bg-surface);
 }
-.shortcut-help .shortcut-help__header{box-sizing:border-box}
-.shortcut-help__header-copy{min-width:0}
-.shortcut-help__header-copy > p{margin:2px 0 0}
+
+.shortcut-help .shortcut-help__header .lg-sheet-title:not(:has(> :is(.lg-glass, .lg-segmented))) {
+  margin: 0;
+  color: var(--text-1);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-h2);
+  letter-spacing: var(--tracking-tight);
+}
+
+.shortcut-help .shortcut-help__close {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+}
+
+.shortcut-help .shortcut-help__close:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.shortcut-help .lg-modal-card:has(> .shortcut-help__header) .lg-modal-scroll {
+  --lg-edge-top-size: 0px;
+}
+
+.shortcut-help .lg-modal-card:has(> .shortcut-help__header) .lg-modal-body.shortcut-help__body {
+  padding: var(--s-4) var(--s-5);
+  scroll-padding-top: var(--s-4);
+}
+
+.shortcut-help__groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--s-4) var(--s-5);
+}
+
+.shortcut-help__group {
+  min-width: 0;
+}
+
+.shortcut-help__group-title {
+  margin: 0 0 var(--s-1);
+  color: var(--text-1);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
+}
+
+.shortcut-help__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shortcut-help .shortcut-help__item {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-height: 40px;
+  padding-block: var(--s-1);
+  border-bottom: 1px solid var(--border-1);
+}
+
+.shortcut-help__description {
+  min-width: 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+  overflow-wrap: anywhere;
+}
+
+.shortcut-help__keys {
+  flex: none;
+  max-width: 56%;
+  padding: 2px var(--s-2);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-sm);
+  background: var(--bg-subtle);
+  color: var(--text-1);
+  font: var(--fs-caption)/var(--lh-caption) var(--font-mono-compact);
+  text-align: center;
+}
+
+.shortcut-help__note {
+  margin: var(--s-4) 0 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+}
+
+@media (max-width: 1023px) {
+  .shortcut-help .shortcut-help__close {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 820px) {
+  .shortcut-help__groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .shortcut-help__groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shortcut-help .shortcut-help__item {
+    min-height: 44px;
+  }
+}

@@ -302,13 +302,21 @@ test("wave154d property: activity upload drops malformed chain rows and hides un
             ledgerFile,
             buildLedgerEntry({ now: new Date("2026-10-01T00:00:00.000Z"), kind: "request_sent", requestId }),
           );
-          const manual: any = {
-            ...buildLedgerEntry({ now: new Date("2026-10-01T01:00:00.000Z"), kind: "request_denied", requestId: "req-bad" }),
-            at: mutation === "bad_timestamp" ? "2026-02-31T00:00:00.000Z" : "2026-10-01T01:00:00.000Z",
-            seq: mutation === "seq_overflow" ? 2_147_483_648 : 2,
-            entry_hash: mutation === "bad_hash" ? "not-hex" : "0".repeat(64),
-          };
-          await appendFile(ledgerFile, `${JSON.stringify(manual)}\n`, "utf8");
+          const subjectMutation = mutation.startsWith("subject_");
+          if (subjectMutation) {
+            await appendLedger(
+              ledgerFile,
+              buildLedgerEntry({ now: new Date("2026-10-01T01:00:00.000Z"), kind: "request_denied", requestId: "req-bad" }),
+            );
+          } else {
+            const manual: any = {
+              ...buildLedgerEntry({ now: new Date("2026-10-01T01:00:00.000Z"), kind: "request_denied", requestId: "req-bad" }),
+              at: mutation === "bad_timestamp" ? "2026-02-31T00:00:00.000Z" : "2026-10-01T01:00:00.000Z",
+              seq: mutation === "seq_overflow" ? 2_147_483_648 : 2,
+              entry_hash: mutation === "bad_hash" ? "not-hex" : "0".repeat(64),
+            };
+            await appendFile(ledgerFile, `${JSON.stringify(manual)}\n`, "utf8");
+          }
           const batches: any[][] = [];
           const hub = {
             reportActivity: async (events: any[]) => {
@@ -320,9 +328,13 @@ test("wave154d property: activity upload drops malformed chain rows and hides un
           const store = { list: async () => [seatRecord(seatId, roomId)] };
           const progress = { checkpointSeq: new Map<string, number>(), activitySeq: new Map<string, number>() };
           await syncSeatActivityToHub(root, store as never, hub as never, progress);
+          if (!subjectMutation) {
+            assert.deepEqual(batches, [], `${mutation}: any corrupt committed row must quarantine the whole ledger sync`);
+            assert.equal(progress.activitySeq.has(seatId), false);
+            return;
+          }
           assert.equal(batches.length, 1);
-          const expectedLength = mutation === "seq_overflow" || mutation === "bad_hash" || mutation === "bad_timestamp" ? 1 : 2;
-          assert.equal(batches[0].length, expectedLength, `${mutation}: malformed manual row must not upload`);
+          assert.equal(batches[0].length, 2, `${mutation}: valid chained rows still upload after subject projection`);
           const event = batches[0][0];
           assert.equal(event.stream_seq, 1);
           if (mutation === "subject_control") assert.equal(event.subject_id, null);

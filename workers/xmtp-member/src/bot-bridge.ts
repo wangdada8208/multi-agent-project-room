@@ -17,7 +17,7 @@ import { SEAT_ID_RE, xmtpDbDirectory } from "./helper/seats.ts";
 import { joinHubCall, parseInviteInput, signedProof } from "./inviteRegistration.ts";
 import { isXmtpGroupId } from "./groupPlan.ts";
 import { HIDDEN_IDENTIFIER_RE, isPrintableAsciiText, stripUnicodeControlText } from "./textBoundary.ts";
-import { errnoCode, writeJsonSecure, writeTextSecureExclusive } from "./secureFile.ts";
+import { assertNoSymlinkedPathComponents, errnoCode, writeJsonSecure, writeTextSecureExclusive } from "./secureFile.ts";
 import { OutboxRetryPolicy } from "./outboxRetry.ts";
 import { roomTextForProcessing } from "./roomText.ts";
 import { createStreamRestartSupervisor } from "./runtime/streamRestart.ts";
@@ -243,7 +243,16 @@ async function ensurePrivateStateDir(dir: string): Promise<void> {
   await chmod(dir, 0o700);
 }
 
+async function assertBridgeStatePathSafe(file: string): Promise<void> {
+  try {
+    await assertNoSymlinkedPathComponents(path.dirname(file), () => new BridgeError("无法读取本机桥接状态"));
+  } catch {
+    throw new BridgeError("无法读取本机桥接状态");
+  }
+}
+
 async function readState(file: string): Promise<Record<string, unknown> | undefined> {
+  await assertBridgeStatePathSafe(file);
   let handle;
   try {
     handle = await open(file, constants.O_RDONLY | constants.O_NOFOLLOW);

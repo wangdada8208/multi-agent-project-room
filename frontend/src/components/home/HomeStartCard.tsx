@@ -9,21 +9,18 @@ export function HomeStartCard({
   onCreateRoom,
   onDismiss,
   compact = false,
-  eyebrow = "两步开始",
 }: {
   roomStepDone: boolean;
   onCreateRoom: () => void;
   onDismiss?: () => void;
   compact?: boolean;
-  eyebrow?: string;
 }) {
   return (
-    <section className={`wb-home-start pd-card${compact ? " wb-home-start--compact" : ""}`} aria-label="两步上手">
+    <section className={`wb-home-start${compact ? " wb-home-start--compact" : ""}`} aria-label="两步上手">
       <div className="wb-home-start__head">
         <div>
-          <span className="wb-home-start__eyebrow">{eyebrow}</span>
           <h2>{roomStepDone ? "房间开好了，下一步接助手" : "先开房间，再接助手"}</h2>
-          <p>一个人可以带多个助手。之后也可以邀请同事进同一间房。</p>
+          <p>一个房间可以请多位助手，也能邀请同事加入。</p>
         </div>
         {onDismiss && (
           <Button variant="ghost" size="sm" className="wb-home-start__dismiss" aria-label="收起上手卡" onClick={onDismiss}>
@@ -37,7 +34,7 @@ export function HomeStartCard({
             {roomStepDone ? <Check size={14} strokeWidth={2.4} /> : "1"}
           </span>
           <div className="wb-home-start__copy">
-            <strong>新建端到端加密房间</strong>
+            <strong>开一间加密房间</strong>
             <small>选一个模板，或从空白房间开始。</small>
           </div>
           {!roomStepDone && (
@@ -50,7 +47,7 @@ export function HomeStartCard({
         <li className={roomStepDone ? "is-current" : ""}>
           <span className="wb-home-start__index" aria-hidden="true">2</span>
           <div className="wb-home-start__copy">
-            <strong>接入电脑端或云端助手</strong>
+            <strong>请助手进房间</strong>
             <small>让助手进房干活，你随时验收结果。</small>
           </div>
           <Link to="/agents" className="ui-button ui-button--secondary ui-button--md wb-home-start__action">
