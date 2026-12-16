@@ -356,9 +356,9 @@ class ConnectionManager:
         batch_authorize = self._batch_authorization_checks.get(room_id)
         if batch_authorize is not None and targets:
             try:
-                # One authorization snapshot per outbound broadcast. The snapshot
-                # is intentionally outside each per-socket send timeout.
-                batch_results = await batch_authorize(targets)
+                # Authorize the batch once with its own timeout.
+                async with asyncio.timeout(min(self.send_timeout, 3.0)):
+                    batch_results = await batch_authorize(targets)
             except Exception:
                 batch_results = {websocket: False for websocket in targets}
 
@@ -368,8 +368,9 @@ class ConnectionManager:
                     return
                 if batch_results is None:
                     authorize = self._authorization_checks.get(websocket)
-                    if authorize is not None and not await authorize():
-                        raise PermissionError()
+                    async with asyncio.timeout(min(self.send_timeout, 3.0)):
+                        if authorize is not None and not await authorize():
+                            raise PermissionError()
                 elif not batch_results.get(websocket, False):
                     raise PermissionError()
                 if self.online.get(websocket) is not entries[websocket]:

@@ -231,7 +231,7 @@ async def _require_role_for_update(
             )
             .where(Room.id == room_id)
         )
-    row = (await db.execute(stmt)).first()
+    row = (await db.execute(stmt.execution_options(populate_existing=True))).first()
     if row is None:
         raise PermissionDenied("No access to this room")
     room, permission = row

@@ -16,7 +16,7 @@ from app.core.database import async_session
 from app.a2a.models import A2ATask
 from app.models.room import Room
 from app.a2a.task_service import TaskService
-from app.a2a.client import A2AClientPool
+from app.a2a.client import A2AClientPool, REMOTE_TASK_STATUSES
 from app.a2a.discovery import AgentDiscovery
 from app.ws.connection_manager import connection_manager
 
@@ -72,8 +72,9 @@ async def submit_task(
             error = f"Target agent '{target_agent}' delivery failed: {e}"
             return await fail_task(tid, error)
 
-        # Update from remote result using TaskService CAS
-        remote_status = result.get("status", "completed")
+        remote_status = result.get("status")
+        if remote_status not in REMOTE_TASK_STATUSES:
+            return await fail_task(tid, "Agent endpoint returned an invalid task")
         remote_artifacts = result.get("artifacts", [])
         async with async_session() as db:
             if remote_status == "completed":
@@ -164,10 +165,12 @@ async def fail_task(task_id: str, error: str) -> dict:
                 "info": f"Task already finalized as {db_task.status}",
             }
 
-        await db.refresh(db_task)
+        if res_code != "failed":
+            return {"id": task_id, "status": db_task.status, "info": "Task cannot be failed from its current state"}
+
         await _broadcast_task_update(db_task)
         logger.info("task failed id=%s", task_id)
-    return {"id": task_id, "status": "failed", "error": error}
+    return {"id": task_id, "status": "failed", "error": db_task.result["error"]}
 
 
 async def get_task(task_id: str, *, expire: bool = True) -> dict | None:
