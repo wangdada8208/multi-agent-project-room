@@ -74,16 +74,15 @@
   min-height: 40px;
   margin: 0 0 10px;
   padding: 0 12px;
-  border: 0;
-  border-radius: var(--r-full);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-md);
   background: var(--bg-surface);
-  box-shadow: var(--sh-card);
   color: var(--text-1);
   font: var(--fw-medium) var(--fs-sm)/1 var(--font-sans);
   cursor: pointer;
-  transition: box-shadow var(--dur-1) var(--ease-standard);
+  transition: background var(--dur-1) var(--ease-standard);
 }
-.app-rail__new:hover { box-shadow: var(--sh-lift); }
+.app-rail__new:hover { background: var(--bg-hover); }
 .app-rail__new > span { flex: 1; text-align: start; }
 .app-rail__brand { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 2px 6px 12px; color: var(--text-1); }
 .app-rail__brand strong { font-size: 15px; font-weight: var(--fw-semibold); letter-spacing: -0.01em; }
@@ -109,7 +108,7 @@
   transition: background var(--dur-3) var(--ease-paper), color var(--dur-3) var(--ease-paper), box-shadow var(--dur-3) var(--ease-paper);
 }
 .app-rail nav a:hover { background: var(--bg-hover); color: var(--text-1); }
-.app-rail nav a[aria-current="page"] { background: var(--bg-surface); color: var(--text-1); font-weight: var(--fw-medium); box-shadow: var(--sh-card); }
+.app-rail nav a[aria-current="page"] { background: var(--bg-surface); color: var(--text-1); font-weight: var(--fw-medium); box-shadow: inset 0 0 0 1px var(--border-2); }
 .app-rail__nav > a[aria-current="page"]:not(:focus-visible),
 .app-rail__rooms a[aria-current="page"]:not(:focus-visible) { background: var(--bg-surface); }
 .app-rail nav a svg { flex: none; }
@@ -132,16 +131,15 @@
 .app-rail__rooms h2 a:is(:hover, :focus-visible) { background: var(--bg-hover); color: var(--text-1); }
 .app-rail__rooms h2 a:active { background: var(--bg-pressed); color: var(--text-1); }
 .app-rail__rooms strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: inherit; }
-.app-rail__rooms > a { flex: none; }
-.app-rail__empty { padding: 8px 4px; }
-.app-rail__empty .pd-empty__art { width: 56px; height: 40px; }
+.app-rail__rooms > a { flex: none; gap: 7px; }
+.app-rail__empty { margin: 0; padding: 8px 9px; color: var(--text-3); font-size: var(--fs-sm); }
 .app-rail__avatar {
   position: relative;
   display: grid;
   place-items: center;
   flex: none;
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   border-radius: var(--r-full);
   color: var(--text-1);
   font-size: var(--fs-caption);
@@ -155,6 +153,7 @@
 .app-rail__avatar--h5 { background: var(--bg-surface); box-shadow: inset 0 0 0 1px var(--border-2); }
 .app-rail__avatar--h6 { background: var(--bg-me); }
 .app-rail__avatar .app-rail__dot { position: absolute; inset: auto -1px -1px auto; width: 8px; height: 8px; }
+.app-rail__avatar .app-rail__dot::after { content: none; }
 .app-rail__status-pill {
   display: inline-flex;
   flex: none;
@@ -169,16 +168,10 @@
   font: var(--fw-medium) var(--fs-caption)/22px var(--font-sans);
   white-space: nowrap;
 }
-.app-rail__status-pill[data-tone="attention"] { background: var(--warn-bg); color: var(--attn); }
+.app-rail__status-pill[data-tone="attention"] { background: var(--attn-bg); color: var(--attn); }
+.app-rail__status-pill:is([data-tone="review"], [data-tone="working"]) { background: var(--jade-bg); color: var(--jade); }
 .app-rail__status-pill:is([data-tone="pinned"], [data-tone="unread"]) { background: var(--bg-pressed); }
-.app-rail__status-pill[data-tone="idle"] {
-  min-width: 6px;
-  height: 6px;
-  padding: 0;
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--border-3);
-}
-.app-rail__status-pill[data-tone="idle"] > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.app-rail__status-pill[data-tone="idle"] { background: transparent; color: var(--text-3); }
 .app-rail__me { display: flex; align-items: center; gap: 2px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-1); }
 .app-rail__me .app-account { flex: 1; min-width: 0; }
 .app-rail__theme {
@@ -282,9 +275,9 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     min-height: 56px;
     padding: 4px 8px;
-    border-radius: 28px;
+    border: 1px solid var(--border-2);
+    border-radius: var(--r-xl);
     background: var(--bg-surface);
-    box-shadow: var(--sh-pop);
     isolation: isolate;
   }
   .app-mobile-tabs > a, .app-account--mobile > summary {

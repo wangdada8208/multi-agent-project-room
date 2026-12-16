@@ -3,7 +3,7 @@ import type { StatusKind } from "../ui/StatusDot";
 
 const statusDots: Record<HomePlainStatusKind, StatusKind> = {
   decide: "attention",
-  review: "attention",
+  review: "done",
   working: "working",
   idle: "idle",
 };

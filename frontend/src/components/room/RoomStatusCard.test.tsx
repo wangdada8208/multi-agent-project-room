@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import fc from "fast-check";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
@@ -96,8 +97,8 @@ describe("RoomStatusCard encryption states", () => {
     const onInvite = vi.fn();
     renderCard({ view: { kind: "ready" }, roomId: "room-1", onInvite, starters: [] });
 
-    expect(host.textContent).toContain("1. 接入电脑端或云端助手，或直接发消息交代任务");
-    expect(host.textContent).toContain("2. 需要协作时随时点右上角「邀请」拉同事入房");
+    expect(host.textContent).toContain("从第一句话开始");
+    expect(host.querySelector("button.wb-suggestion")).toBeNull();
     expect(host.textContent).not.toContain("XMTP");
     const connect = host.querySelector<HTMLAnchorElement>('a[href="/agents?room=room-1"]');
     expect(connect?.textContent).toContain("接入助手");
@@ -107,7 +108,7 @@ describe("RoomStatusCard encryption states", () => {
     expect(onInvite).toHaveBeenCalledTimes(1);
   });
 
-  it("uses a restrained lock mark rather than a furniture illustration in an empty ready room", () => {
+  it("uses a small conversation mark in an empty ready room", () => {
     renderCard({ view: { kind: "ready" }, starters: [] });
 
     expect(host.querySelector(".wb-welcome__scene")).toBeNull();
@@ -130,6 +131,40 @@ describe("RoomStatusCard encryption states", () => {
     expect(suggestions[1]?.querySelector('.wb-suggestion__mark[aria-hidden="true"]')).not.toBeNull();
     await act(async () => suggestions[1]?.click());
     expect(onStarter).toHaveBeenCalledExactlyOnceWith("@助手 帮我拆解接下来的推进计划");
+  });
+
+  it.each(["locked", "connecting", "enableGroup", "waitForGroup", "awaitingApproval", "awaitingAdd", "notInGroup"] as const)(
+    "withholds quickstart in the %s state",
+    (kind) => {
+      const onStarter = vi.fn();
+      renderCard({ view: { kind }, starters: ["这是一句私密起手句"], onStarter });
+      expect(host.querySelector(".wb-welcome")).toBeNull();
+      expect(host.textContent).not.toContain("这是一句私密起手句");
+      expect(onStarter).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([0, 1, 2])("fills the default starter at position %i only after activation", async (index) => {
+    const onStarter = vi.fn();
+    renderCard({ view: { kind: "ready" }, onStarter });
+    const button = host.querySelectorAll<HTMLButtonElement>(".wb-suggestion")[index];
+    button.focus();
+    expect(document.activeElement).toBe(button);
+    expect(onStarter).not.toHaveBeenCalled();
+    await act(async () => button.click());
+    expect(onStarter).toHaveBeenCalledExactlyOnceWith(button.textContent);
+  });
+
+  it("preserves the exact wording of seeded starter suggestions", () => {
+    fc.assert(fc.property(fc.stringMatching(/^[林舟简同事]{1,24}$/), (name) => {
+      const onStarter = vi.fn();
+      const text = `@${name} 请帮我列出下一步。`;
+      renderCard({ view: { kind: "ready" }, starters: [text], onStarter });
+      const suggestions = host.querySelectorAll<HTMLButtonElement>(".wb-suggestion");
+      expect(suggestions).toHaveLength(1);
+      act(() => suggestions[0].click());
+      expect(onStarter).toHaveBeenCalledExactlyOnceWith(text);
+    }), { seed: 181_003, numRuns: 24 });
   });
 
   it("keeps the member-facing invitation copy when a non-owner is outside the group", () => {
