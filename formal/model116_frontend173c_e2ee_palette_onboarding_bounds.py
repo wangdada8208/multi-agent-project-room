@@ -273,14 +273,14 @@ UNLOCK_CASES = (
         'storage.setItem(VAULT_STORAGE_KEY, serialized);',
         'if (storage.getItem(VAULT_STORAGE_KEY) !== serialized) throw new XmtpIdentityError("identity-save-failed");',
         'finishLegacyXmtpMigration(storage);'), 180),
-    sc("unlock-vault-error-never-leaks-wrong-password", "vault save errors preserve incorrect-password but collapse other failures to identity-save-failed", (
+    sc("unlock-vault-error-never-leaks-wrong-password", "vault save errors rethrow non-incorrect-password identity errors and collapse all other failures to identity-save-failed", (
         'if (error instanceof XmtpIdentityError && error.code !== "incorrect-password") throw error;',
         'throw new XmtpIdentityError("identity-save-failed");'), 140),
     sc("unlock-prewarm-not-on-mount", "unlock prewarm starts only from explicit type focus or submit intent and is latched once", (
         'if (prewarmStarted.current) return;', 'prewarmStarted.current = true;'), 300),
     sc("unlock-unmount-generation-cancels-handoff", "unmounting increments the attempt generation and detaches or cancels the active handoff", (
         'attemptSequence.current += 1;', '(handoff?.detach ?? handoff?.cancel)?.();', 'activeHandoff.current = null;'), 140),
-    sc("unlock-session-invalidation-scrubs-inputs", "session invalidation increments generation clears passwords errors draft handoff state and returns to idle", (
+    sc("unlock-session-invalidation-scrubs-inputs", "session invalidation increments generation clears passwords field errors waiting draft handoff state and returns to idle", (
         'unlockAttempt.current = null;', 'setPassword("");', 'setConfirmation("");', 'setPasswordError("");', 'setConfirmationError("");', 'setWaitingDraft("");', 'setWorkState({ kind: "idle" });'), 260),
     sc("unlock-escape-ignores-ime", "unlock Escape handling ignores IME composition and keyCode 229", (
         'if (event.key !== "Escape" || event.isComposing || event.keyCode === 229) return;',)),
@@ -374,7 +374,7 @@ BADGE_CASES = (
         'onLock();', 'toast(message, "ok");'), 80),
     sc("badge-reduced-motion-finishes-immediately", "reduced motion skips the lock animation body class and timer", (
         'if (prefersReducedMotion()) {', 'finishLock();', 'return;'), 120),
-    sc("badge-finish-lock-clears-timer-class-ref", "finishLock clears the timer body class ref and React state exactly once", (
+    sc("badge-finish-lock-clears-timer-class-ref", "finishLock clears the timer body class ref and React state together", (
         'window.clearTimeout(timerRef.current);', 'document.body.classList.remove(LOCKING_CLASS);', 'sealingRef.current = false;', 'setSealing(false);'), 180),
     sc("badge-unmount-settles-lock", "unmounting during tactile exit settles the lock cleanup", (
         'useEffect(() => () => finishLock(), [finishLock]);',)),

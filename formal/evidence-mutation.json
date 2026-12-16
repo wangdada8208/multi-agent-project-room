@@ -65491,7 +65491,7 @@
       "id": "m116.frontend.unlock-vault-error-never-leaks-wrong-password",
       "model": "wave179a-frontend173c-e2ee-palette-onboarding",
       "path": "frontend/src/components/XmtpUnlock.tsx",
-      "meaning": "vault save errors preserve incorrect-password but collapse other failures to identity-save-failed",
+      "meaning": "vault save errors rethrow non-incorrect-password identity errors and collapse all other failures to identity-save-failed",
       "found": true
     },
     {
@@ -65512,7 +65512,7 @@
       "id": "m116.frontend.unlock-session-invalidation-scrubs-inputs",
       "model": "wave179a-frontend173c-e2ee-palette-onboarding",
       "path": "frontend/src/components/XmtpUnlock.tsx",
-      "meaning": "session invalidation increments generation clears passwords errors draft handoff state and returns to idle",
+      "meaning": "session invalidation increments generation clears passwords field errors waiting draft handoff state and returns to idle",
       "found": true
     },
     {
@@ -65820,7 +65820,7 @@
       "id": "m116.frontend.badge-finish-lock-clears-timer-class-ref",
       "model": "wave179a-frontend173c-e2ee-palette-onboarding",
       "path": "frontend/src/components/room/E2eeBadge.tsx",
-      "meaning": "finishLock clears the timer body class ref and React state exactly once",
+      "meaning": "finishLock clears the timer body class ref and React state together",
       "found": true
     },
     {
@@ -207182,7 +207182,7 @@
     },
     {
       "model": "wave179a-frontend173c-e2ee-palette-onboarding/unlock-vault-error-never-leaks-wrong-password-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: vault save errors preserve incorrect-password but collapse other failures to identity-save-failed",
+      "invariant": "mutation breaks the anchored boundary: vault save errors rethrow non-incorrect-password identity errors and collapse all other failures to identity-save-failed",
       "status": "counterexample",
       "states_explored": 394,
       "transitions_explored": 197,
@@ -207221,7 +207221,7 @@
     },
     {
       "model": "wave179a-frontend173c-e2ee-palette-onboarding/unlock-session-invalidation-scrubs-inputs-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: session invalidation increments generation clears passwords errors draft handoff state and returns to idle",
+      "invariant": "mutation breaks the anchored boundary: session invalidation increments generation clears passwords field errors waiting draft handoff state and returns to idle",
       "status": "counterexample",
       "states_explored": 394,
       "transitions_explored": 197,
@@ -207793,7 +207793,7 @@
     },
     {
       "model": "wave179a-frontend173c-e2ee-palette-onboarding/badge-finish-lock-clears-timer-class-ref-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: finishLock clears the timer body class ref and React state exactly once",
+      "invariant": "mutation breaks the anchored boundary: finishLock clears the timer body class ref and React state together",
       "status": "counterexample",
       "states_explored": 394,
       "transitions_explored": 197,
@@ -211165,7 +211165,7 @@
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  (<object object at 0x7f430e794750>, 1, None, 'Codex')\nviolation-state: (<object object at 0x7f430e794750>, 1, None, 'Codex')",
+      "shortest_counterexample": "1. evaluate  →  (<object object at 0x7f3469380750>, 1, None, 'Codex')\nviolation-state: (<object object at 0x7f3469380750>, 1, None, 'Codex')",
       "counterexample_actions": [
         "evaluate"
       ],

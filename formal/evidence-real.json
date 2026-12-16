@@ -65491,7 +65491,7 @@
       "id": "m116.frontend.unlock-vault-error-never-leaks-wrong-password",
       "model": "wave179a-frontend173c-e2ee-palette-onboarding",
       "path": "frontend/src/components/XmtpUnlock.tsx",
-      "meaning": "vault save errors preserve incorrect-password but collapse other failures to identity-save-failed",
+      "meaning": "vault save errors rethrow non-incorrect-password identity errors and collapse all other failures to identity-save-failed",
       "found": true
     },
     {
@@ -65512,7 +65512,7 @@
       "id": "m116.frontend.unlock-session-invalidation-scrubs-inputs",
       "model": "wave179a-frontend173c-e2ee-palette-onboarding",
       "path": "frontend/src/components/XmtpUnlock.tsx",
-      "meaning": "session invalidation increments generation clears passwords errors draft handoff state and returns to idle",
+      "meaning": "session invalidation increments generation clears passwords field errors waiting draft handoff state and returns to idle",
       "found": true
     },
     {
@@ -65820,7 +65820,7 @@
       "id": "m116.frontend.badge-finish-lock-clears-timer-class-ref",
       "model": "wave179a-frontend173c-e2ee-palette-onboarding",
       "path": "frontend/src/components/room/E2eeBadge.tsx",
-      "meaning": "finishLock clears the timer body class ref and React state exactly once",
+      "meaning": "finishLock clears the timer body class ref and React state together",
       "found": true
     },
     {
@@ -147620,7 +147620,7 @@
     },
     {
       "model": "wave179a-frontend173c-e2ee-palette-onboarding",
-      "invariant": "vault save errors preserve incorrect-password but collapse other failures to identity-save-failed",
+      "invariant": "vault save errors rethrow non-incorrect-password identity errors and collapse all other failures to identity-save-failed",
       "status": "proved",
       "states_explored": 394,
       "transitions_explored": 197,
@@ -147647,7 +147647,7 @@
     },
     {
       "model": "wave179a-frontend173c-e2ee-palette-onboarding",
-      "invariant": "session invalidation increments generation clears passwords errors draft handoff state and returns to idle",
+      "invariant": "session invalidation increments generation clears passwords field errors waiting draft handoff state and returns to idle",
       "status": "proved",
       "states_explored": 394,
       "transitions_explored": 197,
@@ -148043,7 +148043,7 @@
     },
     {
       "model": "wave179a-frontend173c-e2ee-palette-onboarding",
-      "invariant": "finishLock clears the timer body class ref and React state exactly once",
+      "invariant": "finishLock clears the timer body class ref and React state together",
       "status": "proved",
       "states_explored": 394,
       "transitions_explored": 197,
