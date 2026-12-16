@@ -320,6 +320,8 @@ import model114_backend_routines_workstream_ws_bounds as m114_backend  # noqa: E
 import model114_frontend_attachment_draft_recovery_bounds as m114_frontend  # noqa: E402
 import model115_backend_auth_permissions_repo_search_bounds as m115_backend  # noqa: E402
 import model115_member_accounts_consent_executor_policy_bounds as m115_member  # noqa: E402
+import model116_frontend173c_e2ee_palette_onboarding_bounds as m116_frontend  # noqa: E402
+import model116_member173d_compose_consent_calendar_beacon_bounds as m116_member  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -645,6 +647,8 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m114_frontend.run_checks(mutate=mutate))
     checks.extend(m115_backend.run_checks(mutate=mutate))
     checks.extend(m115_member.run_checks(mutate=mutate))
+    checks.extend(m116_frontend.run_checks(mutate=mutate))
+    checks.extend(m116_member.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:

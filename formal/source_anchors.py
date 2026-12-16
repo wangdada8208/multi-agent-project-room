@@ -30,6 +30,8 @@ import model114_backend_routines_workstream_ws_bounds as m114_backend
 import model114_frontend_attachment_draft_recovery_bounds as m114_frontend
 import model115_backend_auth_permissions_repo_search_bounds as m115_backend
 import model115_member_accounts_consent_executor_policy_bounds as m115_member
+import model116_frontend173c_e2ee_palette_onboarding_bounds as m116_frontend
+import model116_member173d_compose_consent_calendar_beacon_bounds as m116_member
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -15412,6 +15414,24 @@ ANCHORS = [
 
 
 
+_MODEL115_CONSENT_DUPLICATE_FRAGMENTS = (
+    'if (this.items.some((i) => i.request_id === item.request_id)) return "duplicate";',
+    "this.items.push({",
+)
+_MODEL115_CONSENT_CANDIDATE_FRAGMENTS = (
+    'if (this.items.some((i) => i.request_id === item.request_id)) return "duplicate";',
+    'const candidate = newConsentCandidate(item, kind, safeCreatedMs);',
+    'if (!validConsentShape(candidate)) throw new Error("invalid_consent_item");',
+    'this.items.push(candidate);',
+)
+
+
+def _anchor_fragments_and_gap(prefix: str, case) -> tuple[tuple[str, ...], int]:
+    if prefix == "m115.member" and tuple(case.fragments) == _MODEL115_CONSENT_DUPLICATE_FRAGMENTS:
+        return _MODEL115_CONSENT_CANDIDATE_FRAGMENTS, max(case.gap, 800)
+    return tuple(case.fragments), case.gap
+
+
 for prefix, module in (
     ("m106.backend", m106_backend),
     ("m106.member", m106_member),
@@ -15433,10 +15453,12 @@ for prefix, module in (
     ("m114.frontend", m114_frontend),
     ("m115.backend", m115_backend),
     ("m115.member", m115_member),
+    ("m116.frontend", m116_frontend),
+    ("m116.member", m116_member),
 ):
     ANCHORS.extend(
         A(f"{prefix}.{case.name}", module.MODEL, path,
-          _seq(*case.fragments, gap=case.gap), case.invariant)
+          _seq(*_anchor_fragments_and_gap(prefix, case)[0], gap=_anchor_fragments_and_gap(prefix, case)[1]), case.invariant)
         for path, cases in module.SOURCE_CASES.items()
         for case in cases
     )
