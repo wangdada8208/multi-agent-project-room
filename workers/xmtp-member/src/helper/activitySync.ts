@@ -3,7 +3,7 @@ import { privateKeyToAccount } from "viem/accounts";
 import { activityEventId, buildSafeActivityEvent, HUB_POSTGRES_INTEGER_MAX, isSignedLedgerCheckpoint, ledgerEntryStatus, verifyLedgerCheckpoint } from "../activity.ts";
 import { hasUnicodeControlText, strictIsoTimestampMs, truncateUtf16PreserveSurrogate } from "../textBoundary.ts";
 import type { HubSafeActivityEvent } from "../hubContracts.generated.ts";
-import { readLedger, verifyLedger, type LedgerEntry, type LedgerVerifyResult } from "../ledger.ts";
+import { verifyLedgerSnapshot as verifyLedger, type LedgerEntry } from "../ledger.ts";
 import { readStateFileNoFollow } from "../secureFile.ts";
 import type { HubClient } from "./hubClient.ts";
 import { SEAT_ID_RE, type SeatStore } from "./seats.ts";
@@ -48,7 +48,7 @@ async function verifyAnchoredCheckpointLedger(
   ledgerFile: string,
   baseSigner: string,
   anchor: { head_seq: number; head_hash: string },
-): Promise<LedgerVerifyResult> {
+) {
   const verification = await verifyLedger(ledgerFile, { baseSigner, anchoredCheckpoint: anchor });
   if (!verification.ok) throw new Error("checkpoint ledger verification failed");
   return verification;
@@ -76,7 +76,7 @@ export async function syncSeatActivityToHub(
     const ledgerSigner = seatLedgerSigner(rec);
     if (!ledgerSigner) continue;
     const ledgerFile = path.join(stateDir, "ledger.jsonl");
-    let ledgerVerification: LedgerVerifyResult | undefined;
+    let ledgerVerification: Awaited<ReturnType<typeof verifyLedger>> | undefined;
 
     try {
       const rawCp = JSON.parse(await readStateFileNoFollow(path.join(stateDir, "ledger-checkpoint.json"), "ledger checkpoint", 64 * 1024) ?? "null");
@@ -103,9 +103,8 @@ export async function syncSeatActivityToHub(
     }
 
     try {
-      const verification = ledgerVerification?.ok ? ledgerVerification : await verifyLedger(ledgerFile, { baseSigner: ledgerSigner });
-      if (!verification.ok) throw new Error("activity ledger verification failed");
-      const entries = await readLedger(ledgerFile);
+      const verification = ledgerVerification ?? await verifyLedger(ledgerFile, { baseSigner: ledgerSigner });
+      const entries = verification.entries;
       const lastSeq = progress.activitySeq.get(rec.seatId) ?? 0;
       const fresh = freshLedgerActivityEntries(entries, lastSeq);
 

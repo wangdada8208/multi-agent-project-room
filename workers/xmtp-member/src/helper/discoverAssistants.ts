@@ -187,6 +187,7 @@ async function findExecutable(
 
 function positiveTimeout(value: number | undefined, fallback: number): number {
   if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) return fallback;
+  value = Math.max(1, Math.min(value, 2_147_483_647));
   return Math.floor(value);
 }
 
