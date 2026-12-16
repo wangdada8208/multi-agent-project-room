@@ -133,6 +133,8 @@ async def authorize_agent_registration(db: AsyncSession, user: User, name: str) 
         raise HTTPException(status_code=401, detail="Authentication required")
     if stored_user.user_type != "agent":
         raise HTTPException(status_code=403, detail="Agent account required")
+    if not stored_user.is_active:
+        raise HTTPException(status_code=403, detail="Agent account required")
     canonical = canonical_identity(stored_user.username)
     # The claimed name must be the account itself under the same comparison
     # identity used for registration, so `race_x-bot` cannot impersonate the
@@ -176,6 +178,16 @@ def _agent_to_dict(record: AgentCardRecord) -> dict:
         "last_seen_at": record.last_seen_at.isoformat() if record.last_seen_at else None,
         "created_at": record.created_at.isoformat() if record.created_at else None,
     }
+
+
+def agent_card_account_is_live():
+    """Match unlinked external cards or cards backed by a live agent account."""
+    linked_account_is_live = select(User.id).where(
+        User.id == AgentCardRecord.agent_user_id,
+        User.user_type == "agent",
+        User.is_active.is_(True),
+    ).exists()
+    return or_(AgentCardRecord.agent_user_id.is_(None), linked_account_is_live)
 
 
 def _metadata_text_is_exact(value: object) -> bool:
@@ -295,13 +307,9 @@ async def list_agents(
         AgentCardRecord.created_at.desc(),
         AgentCardRecord.id,
     )
-    ranked = select(
-        AgentCardRecord.id.label("id"),
-        func.row_number().over(
-            partition_by=func.lower(AgentCardRecord.agent_name),
-            order_by=ordering,
-        ).label("dedupe_rank"),
-    ).subquery()
+    ranked = select(AgentCardRecord.id.label("id"), func.row_number().over(
+        partition_by=func.lower(AgentCardRecord.agent_name), order_by=ordering).label("dedupe_rank"),
+    ).where(agent_card_account_is_live()).subquery()
     stmt = (
         select(AgentCardRecord)
         .where(AgentCardRecord.id.in_(select(ranked.c.id).where(ranked.c.dedupe_rank == 1)))
@@ -315,5 +323,8 @@ async def list_agents(
 
 
 async def get_agent(db: AsyncSession, agent_id: str) -> dict | None:
-    record = await db.get(AgentCardRecord, agent_id)
+    record = (await db.execute(select(AgentCardRecord).where(
+        AgentCardRecord.id == agent_id,
+        agent_card_account_is_live(),
+    ))).scalar_one_or_none()
     return _agent_to_dict(record) if record else None

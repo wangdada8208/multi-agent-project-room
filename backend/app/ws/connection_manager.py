@@ -14,6 +14,7 @@ from app.core.json_boundary import json_tree_has_nonfinite_number
 _FANOUT_CACHE_LIMIT = 128
 MAX_CONNECTIONS_PER_ROOM = 512
 MAX_CONNECTIONS_PER_USER_PER_ROOM = 16
+MAX_OUTBOUND_FRAME_BYTES = 65536
 
 
 class ConnectionLimitExceeded(RuntimeError):
@@ -44,6 +45,11 @@ def _encode_payload(payload: dict) -> str:
     if json_tree_has_nonfinite_number(payload):
         raise ValueError("non-finite JSON number")
     return json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
+
+
+def _enforce_outbound_frame_budget(encoded: str) -> None:
+    if len(encoded.encode("utf-8")) > MAX_OUTBOUND_FRAME_BYTES:
+        raise ValueError("outbound frame too large")
 
 
 def _freeze_json_value(value):
@@ -222,6 +228,7 @@ class ConnectionManager:
                 self._encoded_fanout_frames.move_to_end(key)
                 return cached
         encoded = _encode_payload(payload)
+        _enforce_outbound_frame_budget(encoded)
         if key is not None:
             self._encoded_fanout_frames[key] = encoded
             self._encoded_fanout_frames.move_to_end(key)
@@ -341,6 +348,7 @@ class ConnectionManager:
 
         try:
             encoded = _encode_payload(payload)
+            _enforce_outbound_frame_budget(encoded)
         except Exception:
             await asyncio.gather(*(close_failed(ws) for ws in targets))
             return

@@ -3,12 +3,13 @@ from __future__ import annotations
 import json
 from typing import Annotated, Literal, Optional, Union
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.permissions.service import require_role
 from app.core.database import get_db
 from app.core.security import get_current_user
+from app.core.text import machine_id_text_is_exact
 from app.models.analytics import AnalyticsEvent
 from app.models.user import User
 
@@ -41,6 +42,13 @@ class AnalyticsEventBase(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     room_id: Optional[str] = Field(default=None, max_length=36)
+
+    @field_validator("room_id")
+    @classmethod
+    def _exact_machine_room_id(cls, value: Optional[str]) -> Optional[str]:
+        if value is not None and not machine_id_text_is_exact(value, max_length=36):
+            raise ValueError("room_id must be exact machine text")
+        return value
 
 
 class RoomEnterTrackEvent(AnalyticsEventBase):
