@@ -1,6 +1,6 @@
 import type { SeatPeer as HubSeatPeer } from "./hubContracts.generated.js";
 import { isXmtpPeerAddress } from "./groupMembers.ts";
-import { HUB_REQUEST_TIMEOUT_MS, closeResponseBody, hubRequestInit, readJsonResponseBounded } from "./hubHttp.ts";
+import { HUB_REQUEST_TIMEOUT_MS, HubResponseBadJsonError, HubResponseTooLargeError, closeResponseBody, hubRequestInit, isHttpOrigin, readJsonResponseBounded } from "./hubHttp.ts";
 
 export type GroupPlan =
   | { action: "use"; groupId: string; source: "env" | "hub" }
@@ -18,8 +18,9 @@ export function resolveGroupPlan(input: {
   hubGroupId?: string | null;
   peerAddresses: string[];
 }): GroupPlan {
-  if (!Array.isArray(input.peerAddresses) || input.peerAddresses.some((peer) => !isXmtpPeerAddress(peer))) {
-    throw new Error("invalid_xmtp_peer_address");
+  if (!Array.isArray(input.peerAddresses)) throw new Error("invalid_xmtp_peer_address");
+  for (const peer of input.peerAddresses) {
+    if (!isXmtpPeerAddress(peer)) throw new Error("invalid_xmtp_peer_address");
   }
   const envId = (input.envGroupId || "").trim();
   if (envId && !isXmtpGroupId(envId)) throw new Error("invalid_xmtp_group_id");
@@ -68,6 +69,7 @@ export async function fetchHubSeatPeers(input: {
 }): Promise<SeatPeer[] | null> {
   const fetchFn = input.fetchImpl ?? fetch;
   const roomPath = hubRoomIdPathSegment(input.hubRoomId);
+  if (!isHttpOrigin(input.hubBaseUrl)) return null;
   const url = `${input.hubBaseUrl.replace(/\/$/, "")}/api/v1/rooms/${roomPath}/seat-peers`;
   try {
     const resp = await fetchFn(url, hubRequestInit({
@@ -77,7 +79,7 @@ export async function fetchHubSeatPeers(input: {
       void closeResponseBody(resp);
       return null;
     }
-    const data: any = await readJsonResponseBounded(resp);
+    const data = await readJsonResponseBounded(resp);
     if (!Array.isArray(data)) return null;
     if (data.length > MAX_HUB_SEAT_PEERS) return null;
     if (!data.every(
@@ -85,7 +87,13 @@ export async function fetchHubSeatPeers(input: {
         p && typeof p.xmtp_address === "string" && typeof p.agent_display_name === "string"
           && isXmtpPeerAddress(p.xmtp_address) && validHubSeatPeerName(p.agent_display_name)
     )) return null;
-    return data;
+    const peers = new Map<string, SeatPeer>();
+    for (const peer of data) {
+      const previous = peers.get(peer.xmtp_address);
+      if (previous && previous.agent_display_name !== peer.agent_display_name) return null;
+      if (!previous) peers.set(peer.xmtp_address, peer);
+    }
+    return [...peers.values()];
   } catch {
     return null;
   }
@@ -100,15 +108,24 @@ export async function fetchHubGroupId(input: {
 }): Promise<string | null> {
   const fetchFn = input.fetchImpl ?? fetch;
   const roomPath = hubRoomIdPathSegment(input.hubRoomId);
+  if (!isHttpOrigin(input.hubBaseUrl)) throw new Error("invalid_hub_origin");
   const url = `${input.hubBaseUrl.replace(/\/$/, "")}/api/v1/rooms/${roomPath}`;
-  const resp = await fetchFn(url, hubRequestInit({
-    headers: { Authorization: `Bearer ${input.hubToken}` },
-  }, input.timeoutMs ?? HUB_REQUEST_TIMEOUT_MS));
+  let resp: Response;
+  try {
+    resp = await fetchFn(url, hubRequestInit({
+      headers: { Authorization: `Bearer ${input.hubToken}` },
+    }, input.timeoutMs ?? HUB_REQUEST_TIMEOUT_MS));
+  } catch {
+    throw new Error("hub_room_request_failed");
+  }
   if (!resp.ok) {
     void closeResponseBody(resp);
     throw new Error(`Failed to read hub room: HTTP status ${resp.status}`);
   }
-  const data: any = await readJsonResponseBounded(resp);
+  const data: any = await readJsonResponseBounded(resp).catch((error: unknown) => {
+    if (error instanceof HubResponseTooLargeError || error instanceof HubResponseBadJsonError) throw error;
+    throw new Error("hub_response_read_failed");
+  });
   const id = data?.room?.xmtp_group_id;
   const room = data?.room;
   if (!room || typeof room !== "object" || Array.isArray(room)) throw new Error("invalid_hub_room_response");

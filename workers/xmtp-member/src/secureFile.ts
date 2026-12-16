@@ -76,7 +76,7 @@ interface SecureWriteOptions {
   tightenDirectory?: boolean;
 }
 
-async function assertNoSymlinkedPathComponents(dir: string, failure: () => Error): Promise<void> {
+export async function assertNoSymlinkedPathComponents(dir: string, failure: () => Error): Promise<void> {
   let current = path.resolve(dir);
   for (;;) {
     const st = await lstat(current).catch((error) => {

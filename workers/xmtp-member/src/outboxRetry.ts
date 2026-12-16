@@ -36,7 +36,9 @@ export class OutboxRetryPolicy {
 
   failure(): void {
     this.failures += 1;
+    const previous = this.retryAt;
     this.retryAt = this.now() + streamRestartDelayMs(this.failures, this.random, this.options);
+    this.retryAt = Math.max(previous, this.retryAt);
   }
 
   success(): void {

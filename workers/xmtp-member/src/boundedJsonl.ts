@@ -1,6 +1,7 @@
 import { chmod, mkdir, lstat } from "node:fs/promises";
+import type { Stats } from "node:fs";
 import path from "node:path";
-import { appendStateFileNoFollow, DEFAULT_STATE_FILE_MAX_BYTES, readStateFileNoFollow as readStateFileNoFollowWithLimit, writeTextSecure } from "./secureFile.ts";
+import { appendStateFileNoFollow, assertNoSymlinkedPathComponents, DEFAULT_STATE_FILE_MAX_BYTES, readStateFileNoFollow as readStateFileNoFollowWithLimit, writeTextSecure } from "./secureFile.ts";
 
 export interface BoundedJsonlOptions {
   maxLines?: number;
@@ -10,6 +11,7 @@ export interface BoundedJsonlOptions {
 interface RollingJsonlState {
   lines: number;
   bytes: number;
+  stat?: Stats;
 }
 
 interface ScannedJsonlState extends RollingJsonlState {
@@ -36,7 +38,8 @@ function cachedFileState(key: string): RollingJsonlState | undefined {
   return state;
 }
 
-function rememberFileState(key: string, state: RollingJsonlState): void {
+async function rememberFileState(key: string, state: RollingJsonlState): Promise<void> {
+  state.stat = await lstat(key).catch(() => undefined);
   fileStates.delete(key);
   fileStates.set(key, state);
   while (fileStates.size > MAX_BOUNDED_JSONL_TRACKED_FILES) {
@@ -105,11 +108,17 @@ async function boundedJsonlStateBeforeAppend(key: string): Promise<RollingJsonlS
   } catch {
     diskBytes = 0;
   }
+  if (state && diskBytes === state.bytes) {
+    const previous = state.stat;
+    const current = await lstat(key).catch(() => undefined);
+    if (!previous || !current?.isFile() || current.dev !== previous.dev ||
+        current.ino !== previous.ino || current.ctimeMs !== previous.ctimeMs) state = undefined;
+  }
   if (!state || diskBytes !== state.bytes) {
     const scanned = await scanFile(key);
     if (scanned.dirty) await writeTextSecure(key, scanned.text);
     state = { lines: scanned.lines, bytes: scanned.bytes };
-    rememberFileState(key, state);
+    await rememberFileState(key, state);
   }
   return state;
 }
@@ -123,32 +132,37 @@ export async function appendJsonLineBounded(
   const maxBytes = options.maxBytes ?? DEFAULT_MAX_BYTES;
   positiveInt(maxLines, "max_lines");
   positiveInt(maxBytes, "max_bytes");
+  if (maxBytes > DEFAULT_STATE_FILE_MAX_BYTES) throw new Error("invalid_bounded_jsonl_max_bytes");
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("invalid_bounded_jsonl_value");
   const serialized = JSON.stringify(value);
   if (typeof serialized !== "string") throw new Error("invalid_bounded_jsonl_value");
+  if (!isValidJsonLine(serialized)) throw new Error("invalid_bounded_jsonl_value");
   const record = `${serialized}\n`;
   const recordBytes = Buffer.byteLength(record, "utf8");
   if (recordBytes > maxBytes) throw new Error("bounded_jsonl_record_too_large");
   const key = path.resolve(filePath);
   const previous = writeChains.get(key) ?? Promise.resolve();
   const current = previous.then(async () => {
+    await assertNoSymlinkedPathComponents(path.dirname(key), () => new Error("unsafe_bounded_jsonl_directory"));
     await mkdir(path.dirname(key), { recursive: true, mode: 0o700 });
     await assertSafeBoundedJsonlDirectory(key);
     const state = await boundedJsonlStateBeforeAppend(key);
     await chmod(path.dirname(key), 0o700);
-    await appendStateFileNoFollow(key, record);
-    state.lines += 1;
-    state.bytes += recordBytes;
-
-    if (state.lines <= maxLines && state.bytes <= maxBytes) return;
+    if (state.lines < maxLines && state.bytes + recordBytes <= maxBytes) {
+      await appendStateFileNoFollow(key, record);
+      await rememberFileState(key, { lines: state.lines + 1, bytes: state.bytes + recordBytes });
+      return;
+    }
     const text = (await readStateFileNoFollow(key, "Bounded JSONL state")) ?? "";
     const lines = validJsonLines(text);
+    lines.push(serialized);
     const targetLines = Math.max(1, Math.floor(maxLines / 2));
     const targetBytes = Math.max(1, Math.floor(maxBytes / 2));
     const kept = fitTail(lines, targetLines, targetBytes);
+    if (kept.length === 0) kept.push(serialized);
     const rewritten = kept.length > 0 ? `${kept.join("\n")}\n` : "";
     await writeTextSecure(key, rewritten);
-    rememberFileState(key, { lines: kept.length, bytes: Buffer.byteLength(rewritten, "utf8") });
+    await rememberFileState(key, { lines: kept.length, bytes: Buffer.byteLength(rewritten, "utf8") });
   });
   const tail = current.catch(() => {});
   writeChains.set(key, tail);

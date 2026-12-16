@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { PassThrough } from "node:stream";
@@ -387,6 +387,24 @@ test("超限发件箱文件不进入 XMTP，并被隔离而不是堵住后续发
   assert.equal(names.includes("oversized.txt"), false);
   assert.equal(names.some((name) => name.startsWith("oversized.txt.") && name.endsWith(".rejected")), true);
   assert.ok(f.log.some((line) => line.includes("发件箱消息超限")));
+  process.emit("SIGTERM");
+  await run;
+});
+
+test("a delivered outbox file is archived without retransmission after the archive directory returns", async (t) => {
+  const f = await fixture(t);
+  const mailbox = path.join(f.stateDir, "mailbox");
+  const sentDir = path.join(mailbox, "sent");
+  const unavailable = path.join(mailbox, "sent-unavailable");
+  const outbox = path.join(mailbox, "outbox");
+  const run = f.launch(["--group", "group-1"], { outboxRetryBaseDelayMs: 2, outboxRetryRandom: () => 0 });
+  await until(() => f.log.some((line) => line.includes("开始收发")));
+  await rename(sentDir, unavailable);
+  await writeFile(path.join(outbox, "reply.txt"), "sample reply");
+  await until(() => f.log.some((line) => line.includes("发送发件箱消息失败")));
+  await rename(unavailable, sentDir);
+  await until(async () => (await readdir(sentDir)).some((name) => name.endsWith("-reply.txt")));
+  assert.deepEqual(f.sent, ["sample reply"]);
   process.emit("SIGTERM");
   await run;
 });
