@@ -30,7 +30,7 @@ const JOIN_FAILURE_COPY: Record<JoinFailureKind, { title: string; next: string }
   },
   registration_failed: {
     title: "注册没有完成",
-    next: "请复制这条错误和刚才运行的命令，发给 Parlor 房间的主人排查。",
+    next: "请复制这条错误，发给 Parlor 房间的主人排查。",
   },
 };
 
@@ -164,6 +164,7 @@ function strictHubOrigin(raw: string): string {
 
 const JOIN_SEAT_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 const JOIN_XMTP_GROUP_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:/+=_-]{0,127}$/;
+const JOIN_REDEMPTION_ID_RE = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 
 function validJoinRoomId(value: string): boolean {
   if (value === "." || value === "..") return false;
@@ -190,7 +191,7 @@ async function joinWithInvite(
   const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const [
     { generatePrivateKey, privateKeyToAccount },
-    { joinHubCall, parseInviteInput, signedProof },
+    { inviteRoomId, joinHubCall, parseInviteInput, signedProof },
     { recordPairingKeys },
     { defaultPolicy, normalizePolicy },
     { isHardForbiddenScope },
@@ -205,6 +206,7 @@ async function joinWithInvite(
   ]);
 
   const { token, origin } = parseInviteInput(invite);
+  const expectedRoom = origin ? inviteRoomId(invite) : undefined;
   const hubOrigin = strictHubOrigin(
     flags.hub !== undefined ? flags.hub : origin || process.env.MAPR_HUB_URL || process.env.MAPR_HUB_ORIGIN || DEFAULT_HUB_ORIGIN
   );
@@ -294,7 +296,9 @@ async function joinWithInvite(
   const body = res.body ?? {};
   const status = typeof body.status === "string" ? body.status : "";
   if (status === "pending") {
-    io.stdout(JSON.stringify({ ok: true, status: "pending", redemption_id: body.redemption_id ?? null, address }));
+    const id = body.redemption_id;
+    const redemptionId = typeof id === "string" && JOIN_REDEMPTION_ID_RE.test(id) ? id : null;
+    io.stdout(JSON.stringify({ ok: true, status: "pending", redemption_id: redemptionId, address }));
     return 0;
   }
   if (status !== "consumed" && status !== "approved") {
@@ -302,14 +306,21 @@ async function joinWithInvite(
       io,
       outputMode,
       "registration_failed",
-      { ok: false, reason: "registration_not_completed", status: status || "unknown" },
-      `status=${status || "unknown"}`
+      { ok: false, reason: "registration_not_completed", status: "unknown" }
     );
     return 1;
   }
   const agentToken = typeof body.agent_token === "string" ? body.agent_token : "";
   const seatId = typeof body.seat_id === "string" ? body.seat_id : "";
   const roomId = typeof body.room_id === "string" ? body.room_id : "";
+  if (expectedRoom !== undefined && roomId !== expectedRoom) {
+    writeJoinFailure(io, outputMode, "registration_failed", { ok: false, reason: "invite_room_mismatch" });
+    return 1;
+  }
+  if (body.xmtp_group_id != null && typeof body.xmtp_group_id !== "string") {
+    writeJoinFailure(io, outputMode, "registration_failed", { ok: false, reason: "invalid_registration_field" });
+    return 1;
+  }
   if (!agentToken || !seatId) {
     writeJoinFailure(io, outputMode, "registration_failed", { ok: false, reason: "incomplete_registration" });
     return 1;

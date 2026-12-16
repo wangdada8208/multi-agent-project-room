@@ -155,8 +155,8 @@ function assertKnownFlags(
   duplicateFlags: string[] = []
 ): void {
   const key = command === "identity" && subCommand ? `${command}:${subCommand}` : command;
+  if (!Object.hasOwn(COMMAND_FLAG_ALLOWLIST, key)) return;
   const allowed = COMMAND_FLAG_ALLOWLIST[key];
-  if (!allowed) return;
   if (Object.keys(flags).some((flag) => !allowed.has(flag))) throw new Error("unknown_flag");
   if (duplicateFlags.length > 0) throw new Error("duplicate_flag");
   const booleanFlags = new Set(["browser", "no-browser"]);
