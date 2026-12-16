@@ -39,6 +39,40 @@ describe("home attention motion interactions", () => {
     vi.unstubAllGlobals();
   });
 
+  it.each([
+    ["blocked", "等你拍板"],
+    ["needsReview", "等你验收"],
+  ] as const)("shows %s in the queue with a direct reminder action", async (kind, statusLabel) => {
+    const base = approvalItem("one", "准备会议纪要");
+    const item: AttentionItemVm = kind === "blocked"
+      ? { ...base, kind, primaryLabel: "看看" }
+      : { ...base, kind, primaryLabel: "去验收" };
+    const onSnooze = vi.fn();
+    const onHighlight = vi.fn();
+    await act(async () => root.render(
+      <MemoryRouter><HomeAttention
+        items={[item]}
+        snoozedItems={[]}
+        highlightedItemId={null}
+        onHighlight={onHighlight}
+        onDecide={vi.fn()}
+        onSnooze={onSnooze}
+        onRestoreSnoozed={vi.fn()}
+        onRestoreAllSnoozed={vi.fn()}
+        onUndo={vi.fn()}
+      /></MemoryRouter>,
+    ));
+    const row = host.querySelector(".wb-attention__row");
+    expect(row?.textContent).toContain(statusLabel);
+    const action = row?.querySelector<HTMLButtonElement>(".wb-attention__snooze");
+    action?.focus();
+    expect(document.activeElement).toBe(action);
+    await act(async () => action?.click());
+    expect(onSnooze).toHaveBeenCalledExactlyOnceWith(item);
+    expect(onHighlight).not.toHaveBeenCalled();
+    expect(row?.querySelector(".wb-attention__expand")?.getAttribute("aria-expanded")).toBe("false");
+  });
+
   it("expands one approval in place and collapses it again", async () => {
     await act(async () => root.render(
       <MemoryRouter>

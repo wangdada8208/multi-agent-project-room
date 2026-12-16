@@ -1,5 +1,5 @@
+import { ArrowDown, LockKeyhole, MessageCircle } from "lucide-react";
 import { Link } from "react-router-dom";
-import { LockKeyhole } from "lucide-react";
 import type { RoomStatusView } from "../../lib/domain/roomStatusView";
 import { CopyButton } from "../CopyButton";
 import { XmtpUnlock } from "../XmtpUnlock";
@@ -145,25 +145,45 @@ export function RoomStatusCard({ view, address, roomId, accepted, binding, canBi
         </div>
       </section>;
     }
-    case "ready":
-      return <section className="wb-status wb-welcome">
-        <span className="wb-welcome__mark" aria-hidden="true">
-          <LockKeyhole size={24} strokeWidth={1.7} />
-        </span>
-        <strong>端到端加密对话已就绪</strong>
-        <p>1. 接入电脑端或云端助手，或直接发消息交代任务</p>
-        <p>2. 需要协作时随时点右上角「邀请」拉同事入房</p>
-        <div className="wb-actions wb-status__first-actions">
-          <Link className="ui-button ui-button--primary" to={`/agents?room=${encodeURIComponent(roomId)}`}>接入助手</Link>
-          <Button variant="ghost" onClick={onInvite}>邀请同事</Button>
-        </div>
-        {onStarter && starters.length > 0 && <>
-          <p className="wb-muted">也可以直接试一句：</p>
-          <div className="wb-welcome__suggestions">{starters.map((text) =>
-            <button key={text} type="button" className="pd-row wb-suggestion" onClick={() => onStarter(text)}>
-              <span className="wb-suggestion__mark" aria-hidden="true" /><span>{text}</span>
-            </button>)}</div>
-        </>}
-      </section>;
+    case "ready": {
+      const roomStarters = onStarter && starters.length > 0 ? starters : undefined;
+      return <RoomQuickstart encrypted roomId={roomId} onInvite={onInvite} starters={roomStarters} onStarter={onStarter} />;
+    }
   }
+}
+
+const FIRST_LINES = [
+  "我先说说这间房要一起做什么。",
+  "我们先列出接下来要做的三件事。",
+  "先说说各自手上有什么需要帮忙的事吧。",
+];
+
+export function RoomQuickstart({ roomId, onInvite, starters = FIRST_LINES, onStarter, encrypted = false }: {
+  roomId: string;
+  onInvite: () => void;
+  starters?: readonly string[];
+  encrypted?: boolean;
+  onStarter?: (text: string) => void;
+}) {
+  return (
+    <section className="wb-status wb-welcome" aria-label="开始聊天">
+      <span className="wb-welcome__mark" aria-hidden="true"><MessageCircle size={24} strokeWidth={1.7} /></span>
+      <h2>从第一句话开始</h2>
+      {onStarter && <>
+        <p>说一句话，或 @ 一位助手开始干活。</p>
+        <div className="wb-welcome__suggestions" aria-label="推荐起手句">
+          {starters.map((text) => (
+            <button key={text} type="button" className="wb-suggestion" onClick={() => onStarter(text)}>
+              <ArrowDown className="wb-suggestion__mark" size={16} aria-hidden="true" /><span>{text}</span>
+            </button>
+          ))}
+        </div>
+      </>}
+      {encrypted && <strong>端到端加密对话已就绪</strong>}
+      <div className="wb-actions wb-status__first-actions">
+        <Link className="ui-button ui-button--ghost" to={`/agents?room=${encodeURIComponent(roomId)}`}>接入助手</Link>
+        <button type="button" className="ui-button ui-button--ghost" onClick={onInvite}>邀请同事</button>
+      </div>
+    </section>
+  );
 }
