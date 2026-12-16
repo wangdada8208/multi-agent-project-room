@@ -40,6 +40,8 @@ import model119_backend173b_frontend175c_ws_share_room_surface_bounds as m119_su
 import model119_member174d_jsonl_outbox_http_identity_group_bounds as m119_member
 import model120_backend174b_frontend176c_cas_knowledge_composer_bounds as m120_surface
 import model120_member175d_join_stream_restart_inbound_bounds as m120_member
+import model121_backend175b_frontend177c_routines_invites_search_checklist_bounds as m121_surface
+import model121_member176d_runtime_lease_maintenance_capabilities_bounds as m121_member
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -15481,6 +15483,8 @@ for prefix, module in (
     ("m119.member", m119_member),
     ("m120.surface", m120_surface),
     ("m120.member", m120_member),
+    ("m121.surface", m121_surface),
+    ("m121.member", m121_member),
 ):
     ANCHORS.extend(
         A(f"{prefix}.{case.name}", module.MODEL, path,
