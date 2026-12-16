@@ -1,6 +1,5 @@
 import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
 import { LoaderCircle, Paperclip, RefreshCw, X } from "lucide-react";
-import { Glass } from "glisse";
 import { PaperIcon } from "../ui/PaperIcon";
 import "../ui/glisseCompat";
 import type { SenderType } from "../../types/chat";
@@ -751,7 +750,7 @@ export function Composer({
         </div>
       )}
 
-      <Glass variant="regular" data-glass-scope="chrome" className={`pd-composer wb-composer${intent === "handoff" ? " wb-composer--handoff" : ""}`}>
+      <div className={`wb-composer${intent === "handoff" ? " wb-composer--handoff" : ""}`}>
         {hasCommandMenu && (
           <ComposerCommandMenu id={commandMenuId} items={commandMatches} activeId={activeCommand?.id} onChoose={chooseCommand} />
         )}
@@ -884,7 +883,7 @@ export function Composer({
                 : <><PaperIcon name="up" size={14} /><span className="wb-send__label">发送</span></>}
           </button>
         </div>
-      </Glass>
+      </div>
       {draftSaveFailed && <p className="composer-draft-status" role="status">草稿未能保存，离开房间前请保留这段文字。</p>}
       {draftConflict && <p className="composer-draft-status" role="status">已恢复多个标签页中的草稿，请检查后再发送。</p>}
       {pendingAttachment && (

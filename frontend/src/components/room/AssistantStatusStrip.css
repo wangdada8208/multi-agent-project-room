@@ -1,7 +1,16 @@
 .wb-assistant-strip .wb-assistant-strip__row,
 .wb-assistant-strip .wb-assistant-strip__more {
   min-height: 40px;
+  padding-inline: 10px;
+  border-color: var(--border-1);
+  border-radius: var(--r-full);
+  background: var(--bg-surface);
   color: var(--text-2);
+}
+
+.wb-assistant-strip :is(.wb-assistant-strip__row, .wb-assistant-strip__more):hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
 }
 
 .wb-assistant-strip .wb-assistant-strip__summary {
