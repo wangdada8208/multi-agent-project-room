@@ -1,5 +1,7 @@
+import { createHash } from "node:crypto";
 import type { RoomInbox, RoomMessage } from "./roomInbox.ts";
 import { roomTextForProcessing } from "./roomText.ts";
+import { HIDDEN_IDENTIFIER_RE } from "./textBoundary.ts";
 import type { MessageSource } from "./trustFrame.ts";
 
 export interface HistoryMessageLike {
@@ -105,6 +107,44 @@ function notePoison(
   return { pageMaxNs: advanced, pageMaxId: advanced === pageMaxNs ? pageMaxId : item.id };
 }
 
+const MAX_HISTORY_MESSAGE_ID_BYTES = 256;
+
+function validHistoryMessageId(value: unknown): value is string {
+  return typeof value === "string" && value.length > 0 &&
+    Buffer.byteLength(value, "utf8") <= MAX_HISTORY_MESSAGE_ID_BYTES &&
+    !HIDDEN_IDENTIFIER_RE.test(value);
+}
+
+function malformedHistoryCursorId(value: unknown): string {
+  const hash = createHash("sha256");
+  if (typeof value === "string") hash.update(value, "utf8");
+  else hash.update(`non-string:${typeof value}`, "utf8");
+  return `sha256:${hash.digest("hex")}`;
+}
+
+function historyCursorItem(rawItem: HistoryMessageLike): { item: HistoryMessageLike; validMessageId: boolean } {
+  const validMessageId = validHistoryMessageId(rawItem.id);
+  return {
+    item: validMessageId ? rawItem : { ...rawItem, id: malformedHistoryCursorId(rawItem.id) },
+    validMessageId,
+  };
+}
+
+function validateHistoryPageBounds(pageLimit: number, maxPages: number): void {
+  if (!Number.isSafeInteger(pageLimit) || pageLimit < 1 || pageLimit > 500) throw new Error("invalid_history_page_limit");
+  if (!Number.isSafeInteger(maxPages) || maxPages < 1 || maxPages > 100) throw new Error("invalid_history_max_pages");
+}
+
+async function fetchHistoryPage(
+  deps: RoomHistorySyncDeps,
+  fetchLimit: number,
+  afterNs: bigint | undefined,
+): Promise<HistoryMessageLike[]> {
+  const batch = await deps.conversation.messages({ limit:fetchLimit, direction:0, sentAfterNs:afterNs });
+  deps.signal?.throwIfAborted();
+  return batch;
+}
+
 function throwIfHistorySyncAborted(signal: AbortSignal | undefined): void {
   if (signal?.aborted) throw new Error("history_sync_cancelled");
 }
@@ -126,27 +166,28 @@ export async function syncRoomHistory(deps: RoomHistorySyncDeps): Promise<RoomHi
   throwIfHistorySyncAborted(deps.signal);
   const pageLimit = deps.pageLimit ?? 200;
   const maxPages = deps.maxPages ?? 20;
-  if (!Number.isSafeInteger(pageLimit) || pageLimit < 1 || pageLimit > 500) throw new Error("invalid_history_page_limit");
-  if (!Number.isSafeInteger(maxPages) || maxPages < 1 || maxPages > 100) throw new Error("invalid_history_max_pages");
+  validateHistoryPageBounds(pageLimit, maxPages);
+  const nowMs=deps.now?.()??Date.now();
   const prior = deps.inbox.syncCursor;
   let afterNs = prior ? BigInt(prior.sentAtNs) - 1n : undefined;
   if (afterNs !== undefined && afterNs < 0n) afterNs = 0n;
-  let scanned=0,captured=0,skipped=0,fetchLimit=pageLimit,prevMax:bigint|null=null;const nowMs=deps.now?.()??Date.now();
+  let scanned=0,captured=0,skipped=0,fetchLimit=pageLimit,prevMax:bigint|null=null;
   const seenIds = new Set<string>(prior ? [prior.messageId] : []);
   for(let page=0;page<maxPages;page+=1){
-    const batch = await deps.conversation.messages({ limit:fetchLimit, direction:0, sentAfterNs:afterNs });
-    deps.signal?.throwIfAborted();
+    const batch = await fetchHistoryPage(deps,fetchLimit,afterNs);
     if(batch.length>fetchLimit)throw new Error("invalid_history_batch_size");
     if(!batch.length)break;scanned+=batch.length;
     const pageRestored:RoomMessage[]=[];
     let pageMaxNs:bigint|null=null,pageMaxId="",prevIn:bigint|null=null;
-    for(const item of batch){let ns:bigint;
+    for(const rawItem of batch){let ns:bigint;
+      const {item,validMessageId}=historyCursorItem(rawItem);
       try{ns=sentAtNs(item,nowMs);}catch(e){if(!isPoisonTs(e))throw e;({pageMaxNs,pageMaxId}=notePoison(item,seenIds,pageMaxNs,pageMaxId,nowMs));skipped+=1;continue;}
       prevIn=checkHistoryPageOrder(prevIn,ns);
       if (pageMaxNs === null || ns >= pageMaxNs) {
         pageMaxNs = ns;
         pageMaxId = item.id;
       }
+      if (!validMessageId) { skipped += 1; continue; }
       if (seenIds.has(item.id)) continue; seenIds.add(item.id);
       if (afterNs !== undefined && ns < afterNs) continue;
       if (item.senderInboxId === deps.selfInboxId || typeof item.content !== "string" || deps.isEnvelope(item.content)) continue;

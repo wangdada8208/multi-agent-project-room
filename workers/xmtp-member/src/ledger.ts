@@ -3,7 +3,7 @@ import { constants } from "node:fs";
 import { chmod, lstat, mkdir, open, readdir, rename, rm, unlink, type FileHandle } from "node:fs/promises";
 import path from "node:path";
 import { canonicalStringify } from "./canonical.ts";
-import { appendStateFileNoFollow, DEFAULT_STATE_FILE_MAX_BYTES, readStateFileNoFollow as readStateFileNoFollowWithLimit, writeTextSecure } from "./secureFile.ts";
+import { appendStateFileNoFollow, assertNoSymlinkedPathComponents, DEFAULT_STATE_FILE_MAX_BYTES, readStateFileNoFollow as readStateFileNoFollowWithLimit, writeTextSecure } from "./secureFile.ts";
 import { strictIsoTimestampMs } from "./textBoundary.ts";
 
 type LedgerAppendLockIdentity = { dev: number; ino: number; mtimeMs: number; token: string | null };
@@ -53,7 +53,9 @@ async function removeLedgerAppendLockIfOwned(lockFile: string, owned: LedgerAppe
 async function withLedgerAppendLock<T>(file: string, operation: () => Promise<T>): Promise<T> {
   const { randomUUID } = await import("node:crypto");
   const dir = path.dirname(file);
+  await assertNoSymlinkedPathComponents(dir, () => new Error("unsafe_ledger_directory"));
   await mkdir(dir, { recursive: true, mode: 0o700 });
+  await assertNoSymlinkedPathComponents(dir, () => new Error("unsafe_ledger_directory"));
   await chmod(dir, 0o700);
   const lockFile = `${file}.append-lock`;
   const ownerToken = randomUUID();
