@@ -226,9 +226,13 @@ def normalize_receipt(state, _action, mutation):
     malformed = ("uncertain", None, "connector_receipt_malformed")
     invalid = status not in ("executed", "failed", "uncertain")
     if external is not None:
-        invalid = invalid or not (isinstance(external, str) and 0 < len(external) <= 200 and not any(_control(c) for c in external))
+        invalid = invalid or not (isinstance(external, str) and 0 < utf16_len(external) <= 200 and not any(_control(c) for c in external))
     if summary is not None:
-        invalid = invalid or not (isinstance(summary, str) and 0 < len(summary) <= 500 and not any(_control(c) for c in summary))
+        invalid = invalid or not (
+            isinstance(summary, str)
+            and 0 < utf16_len(summary) <= 500
+            and not any(_control(c) for c in summary if c not in "\t\n\r")
+        )
     if mutation == "trust malformed receipt":
         return (status, external, summary) if invalid else malformed
     return malformed if invalid else (status, external, summary)
@@ -386,7 +390,7 @@ def consent_action_cases():
         ("consent-receipt-long-summary-collapses", ("executed", "g-1", "x" * 501), ("uncertain", None, "connector_receipt_malformed")),
         ("consent-receipt-control-summary-collapses", ("executed", "g-1", "sent\u2028"), ("uncertain", None, "connector_receipt_malformed")),
         ("consent-receipt-empty-summary-collapses", ("executed", "g-1", ""), ("uncertain", None, "connector_receipt_malformed")),
-        ("consent-receipt-valid-fields-preserved", ("failed", "g-1", "auth_required"), ("failed", "g-1", "auth_required")),
+        ("consent-receipt-valid-fields-preserved", ("failed", "g-1", "auth_required\nretry\tlater"), ("failed", "g-1", "auth_required\nretry\tlater")),
     ):
         yield from cases(CONSENT, receipt_fragments, normalize_receipt, (
             (name, raw, expected, "trust malformed receipt"),
@@ -446,11 +450,9 @@ def sanitize_purpose(value, scope, mutation):
     if len(trimmed_scope) >= (1 if mutation == "hide short scope" else 4) and mutation != "keep raw scope in purpose":
         cleaned = cleaned.replace(trimmed_scope, "（已隐藏范围）")
     cleaned = re.sub(r" {2,}", " ", cleaned).strip()
-    cap = 280 if mutation != "omit purpose cap" else len(cleaned)
-    if len(cleaned) > cap:
-        cleaned = cleaned[:cap - 1] + "…"
-        if cleaned and ord(cleaned[-2:-1] or "\0") >= 0:
-            pass
+    cap = 280 if mutation != "omit purpose cap" else utf16_len(cleaned)
+    if utf16_len(cleaned) > cap:
+        cleaned = truncate_utf16(cleaned, cap - 1) + "…"
     if not cleaned and mutation == "invent empty purpose":
         return "（已隐藏用途）"
     return cleaned
@@ -472,11 +474,11 @@ def humanize_expiry(expires_at, now_ms, mutation):
     if mutation == "treat timed expiry as once":
         return "只用这一次"
     if ms < 3_600_000:
-        minutes = max(1, round(ms / 60_000))
+        minutes = max(1, math.floor(ms / 60_000 + 0.5))
         if mutation == "round expiry downward":
             minutes = max(1, minutes - 1)
         return f"{minutes} 分钟内有效"
-    hours = max(1, round(ms / 3_600_000))
+    hours = max(1, math.floor(ms / 3_600_000 + 0.5))
     if mutation == "round expiry downward":
         hours = max(1, hours - 1)
     return f"{hours} 小时内有效"
@@ -526,11 +528,11 @@ def mask_secret(value, mutation):
     if not isinstance(value, str):
         return str(value) if mutation == "expose nonstring secret" else "••••••"
     clean = "".join("" if _control(char, allow_joiners=False) else char for char in value)
-    if len(value) <= 8 or len(clean) <= 8:
+    if utf16_len(value) <= 8 or utf16_len(clean) <= 8:
         return clean if mutation == "expose short secret" else "••••••"
     if mutation == "expose full secret":
         return clean
-    return f"{clean[:2]}••••••{clean[-2:]}（{len(value)} 字符，已掩码）"
+    return f"{clean[:2]}••••••{clean[-2:]}（{utf16_len(value)} 字符，已掩码）"
 
 
 def consent_card_cases():
@@ -594,7 +596,7 @@ def consent_card_cases():
         ("consent-expiry-expired-honest", "1970-01-01T00:00:00Z", 1_000_000, "已经过期了", "hide expired consent"),
         ("consent-expiry-60s-once", "1970-01-01T00:17:20Z", 1_000_000, "只用这一次", "round once-only upward"),
         ("consent-expiry-61s-minutes", "1970-01-01T00:17:41Z", 1_000_000, "1 分钟内有效", "treat timed expiry as once"),
-        ("consent-expiry-rounds-minutes", "1970-01-01T00:18:10Z", 1_000_000, "2 分钟内有效", "round expiry downward"),
+        ("consent-expiry-rounds-minutes", "1970-01-01T00:19:10Z", 1_000_000, "3 分钟内有效", "round expiry downward"),
         ("consent-expiry-hours", "1970-01-01T02:16:40Z", 1_000_000, "2 小时内有效", "round expiry downward"),
     ):
         yield from cases(CARD, expiry_fragments, lambda s, a, m: humanize_expiry(s[0], s[1], m), (
@@ -611,7 +613,7 @@ def consent_card_cases():
         ("consent-purpose-scope-hidden", "need task.run now", "task.run", "need （已隐藏范围） now", "keep raw scope in purpose"),
         ("consent-purpose-short-scope-not-hidden", "need run now", "run", "need run now", "hide short scope"),
         ("consent-purpose-empty-label", "", "task.run", "", "invent empty purpose"),
-        ("consent-purpose-280-cap", "a" * 281, "task.run", "a" * 279 + "…", "omit purpose cap"),
+        ("consent-purpose-280-cap", "a" * 278 + "😀b", "task.run", "a" * 278 + "…", "omit purpose cap"),
     ):
         yield from cases(CARD, purpose_fragments, lambda s, a, m: sanitize_purpose(s[0], s[1], m), (
             (name, (value, scope), expected, mutation),
@@ -644,7 +646,7 @@ def consent_card_cases():
         ), gap=350)
 
 
-ISO_RE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,9})?(Z|[+-]\d{2}:\d{2})$")
+ISO_RE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,9}))?(Z|[+-]\d{2}:\d{2})$")
 
 
 def strict_iso_ms(value):
@@ -654,18 +656,22 @@ def strict_iso_ms(value):
     if not match:
         return None
     year, month, day, hour, minute, second = map(int, match.groups()[:6])
-    zone = match.group(7)
+    fraction = match.group(7) or ""
+    zone = match.group(8)
     if hour > 23 or minute > 59 or second > 59:
         return None
     if zone != "Z":
         zh, zm = map(int, zone[1:].split(":"))
         if zh > 23 or zm > 59:
             return None
+    fraction_ms = int((fraction + "000")[:3]) if fraction else 0
     try:
-        base = datetime(year, month, day, hour, minute, second, tzinfo=timezone.utc)
+        base = datetime(year, month, day, hour, minute, second, fraction_ms * 1000, tzinfo=timezone.utc)
     except ValueError:
         return None
-    ms = int(base.timestamp() * 1000)
+    epoch = datetime(1970, 1, 1, tzinfo=timezone.utc)
+    delta = base - epoch
+    ms = delta.days * 86_400_000 + delta.seconds * 1000 + delta.microseconds // 1000
     if zone != "Z":
         sign = 1 if zone[0] == "+" else -1
         ms -= sign * (zh * 60 + zm) * 60_000
@@ -694,7 +700,7 @@ def calendar_event_valid(state, _action, mutation):
         if not isinstance(value, str):
             return False
         effective_cap = cap - 1 if mutation == cap_mutation else cap
-        if len(value) > effective_cap and mutation != cap_mutation.replace("shift", "omit"):
+        if utf16_len(value) > effective_cap and mutation != cap_mutation.replace("shift", "omit"):
             return False
         if any(_control(c) for c in value) and mutation != control_mutation:
             return False
@@ -713,7 +719,7 @@ def calendar_event_valid(state, _action, mutation):
                     return False
                 continue
             effective = 253 if mutation == "shift attendee text cap" else 254
-            if len(attendee) > effective and mutation != "omit attendee text cap":
+            if utf16_len(attendee) > effective and mutation != "omit attendee text cap":
                 return False
             if any(_control(c) for c in attendee) and mutation != "allow attendee control":
                 return False
@@ -814,7 +820,7 @@ def checkpoint_valid(state, _action, mutation):
         if not isinstance(value, str) or len(value) == 0:
             return mutation == mutation_name
         effective = cap + 1 if mutation == f"shift {mutation_name}" else cap
-        return len(value) <= effective and (mutation == "allow checkpoint controls" or not any(_control(c, allow_joiners=False) for c in value))
+        return utf16_len(value) <= effective and (mutation == "allow checkpoint controls" or not any(_control(c, allow_joiners=False) for c in value))
     if not text_ok(room, 36, "room"): return False
     if not text_ok(stream, 64, "stream"): return False
     int_max = 2_147_483_647
@@ -1163,22 +1169,25 @@ def pointer_build_model(state, _action, mutation):
     kind, message_id, glyph, seq, recipient, request_id = state
     if kind not in ("reaction", "room_pin", "room_unpin"):
         return "built" if mutation == "accept bad pointer kind" else "pointer_beacon_bad_kind"
-    if not MESSAGE_ID_RE.fullmatch(message_id or "") and mutation != "accept bad message id":
+    message_id_text = message_id if isinstance(message_id, str) else ""
+    message_cap = 127 if mutation == "lower message id cap" else 128
+    message_shape_ok = bool(MESSAGE_ID_RE.fullmatch(message_id_text)) if mutation != "omit message id cap" else bool(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", message_id_text))
+    if (not message_shape_ok or len(message_id_text) > message_cap) and mutation != "accept bad message id":
         return "pointer_beacon_bad_message_id"
-    if not isinstance(seq, int) or isinstance(seq, bool) or seq < 1 or seq > 2**31 - 1:
+    seq_ceiling = 2**31 - 2 if mutation == "lower conv seq ceiling" else 2**31 - 1
+    if not isinstance(seq, int) or isinstance(seq, bool) or seq < 1 or seq > seq_ceiling:
         return "accepted" if mutation == "accept bad conv seq" else "pointer_beacon_bad_conv_seq"
     if kind == "reaction":
         if glyph not in ("👍", "👀", "❤️"):
             return "accepted" if mutation == "accept arbitrary glyph" else "pointer_beacon_bad_glyph"
     elif glyph is not None:
         return "accepted" if mutation == "accept pin glyph" else "pointer_beacon_glyph_only_for_reaction"
-    if recipient != "*" and not ADDRESS_RE.fullmatch(recipient or ""):
+    if (recipient == "*" and mutation == "reject star recipient") or (recipient != "*" and not ADDRESS_RE.fullmatch(recipient or "")):
         return "accepted" if mutation == "accept bad recipient" else "pointer_beacon_bad_recipient"
     if not REQUEST_ID_RE.fullmatch(request_id or ""):
         return "accepted" if mutation == "accept bad request id" else "pointer_beacon_bad_request_id"
-    if mutation:
-        return "pointer_constructor_boundary_dropped"
-    return ("built", recipient.lower() if recipient != "*" else "*", glyph if kind == "reaction" else None)
+    built_recipient = recipient if mutation == "preserve recipient case" else (recipient.lower() if recipient != "*" else "*")
+    return ("built", built_recipient, glyph if kind == "reaction" else None)
 
 
 def pointer_reduce_model(state, action, mutation):
@@ -1308,25 +1317,26 @@ def pointer_secure_cases():
                        'if (!isPointerGlyph(input.glyph)) throw new Error("pointer_beacon_bad_glyph");',
                        'throw new Error("pointer_beacon_glyph_only_for_reaction");',
                        'throw new Error("pointer_beacon_bad_recipient");')
-    valid_sender = "0x" + "1" * 40
+    valid_sender = "0x" + "abcdef0123" * 4
+    mixed_sender = "0x" + "AbCdEf0123" * 4
     base = ("reaction", "msg-1", "👍", 1, "*", "req-1")
     for name, updates, expected, mutation in (
         ("pointer-build-bad-kind-rejected", {0: "bogus"}, "pointer_beacon_bad_kind", "accept bad pointer kind"),
         ("pointer-build-empty-message-rejected", {1: ""}, "pointer_beacon_bad_message_id", "accept bad message id"),
         ("pointer-build-leading-dot-message-rejected", {1: ".msg"}, "pointer_beacon_bad_message_id", "accept bad message id"),
-        ("pointer-build-message-128-exact", {1: "a" * 128}, ("built", "*", "👍"), "accept bad message id"),
+        ("pointer-build-message-128-exact", {1: "a" * 128}, ("built", "*", "👍"), "lower message id cap"),
         ("pointer-build-message-129-rejected", {1: "a" * 129}, "pointer_beacon_bad_message_id", "accept bad message id"),
         ("pointer-build-seq-zero-rejected", {3: 0}, "pointer_beacon_bad_conv_seq", "accept bad conv seq"),
         ("pointer-build-seq-negative-rejected", {3: -1}, "pointer_beacon_bad_conv_seq", "accept bad conv seq"),
-        ("pointer-build-seq-max-exact", {3: 2**31 - 1}, ("built", "*", "👍"), "accept bad conv seq"),
+        ("pointer-build-seq-max-exact", {3: 2**31 - 1}, ("built", "*", "👍"), "lower conv seq ceiling"),
         ("pointer-build-seq-overflow-rejected", {3: 2**31}, "pointer_beacon_bad_conv_seq", "accept bad conv seq"),
         ("pointer-build-seq-fraction-rejected", {3: 1.5}, "pointer_beacon_bad_conv_seq", "accept bad conv seq"),
         ("pointer-build-reaction-missing-glyph-rejected", {2: None}, "pointer_beacon_bad_glyph", "accept arbitrary glyph"),
         ("pointer-build-reaction-text-glyph-rejected", {2: "text"}, "pointer_beacon_bad_glyph", "accept arbitrary glyph"),
         ("pointer-build-pin-glyph-rejected", {0: "room_pin"}, "pointer_beacon_glyph_only_for_reaction", "accept pin glyph"),
         ("pointer-build-unpin-glyph-rejected", {0: "room_unpin"}, "pointer_beacon_glyph_only_for_reaction", "accept pin glyph"),
-        ("pointer-build-star-recipient-preserved", {}, ("built", "*", "👍"), "accept bad recipient"),
-        ("pointer-build-address-recipient-lowercased", {4: valid_sender.upper().replace("0X", "0x")}, ("built", valid_sender, "👍"), "accept bad recipient"),
+        ("pointer-build-star-recipient-preserved", {}, ("built", "*", "👍"), "reject star recipient"),
+        ("pointer-build-address-recipient-lowercased", {4: mixed_sender}, ("built", valid_sender, "👍"), "preserve recipient case"),
         ("pointer-build-bad-recipient-rejected", {4: "0x123"}, "pointer_beacon_bad_recipient", "accept bad recipient"),
         ("pointer-build-request-65-rejected", {5: "a" * 65}, "pointer_beacon_bad_request_id", "accept bad request id"),
     ):

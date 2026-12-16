@@ -66569,7 +66569,7 @@
       "id": "m116.member.consent-receipt-valid-fields-preserved",
       "model": "wave179a-member173d-compose-consent-calendar-beacon",
       "path": "workers/xmtp-member/src/consentActions.ts",
-      "meaning": "consent-receipt-valid-fields-preserved yields ('failed', 'g-1', 'auth_required')",
+      "meaning": "consent-receipt-valid-fields-preserved yields ('failed', 'g-1', 'auth_required\\nretry\\tlater')",
       "found": true
     },
     {
@@ -66849,7 +66849,7 @@
       "id": "m116.member.consent-expiry-rounds-minutes",
       "model": "wave179a-member173d-compose-consent-calendar-beacon",
       "path": "workers/xmtp-member/src/consentCardView.ts",
-      "meaning": "consent-expiry-rounds-minutes yields '2 分钟内有效'",
+      "meaning": "consent-expiry-rounds-minutes yields '3 分钟内有效'",
       "found": true
     },
     {
@@ -66898,7 +66898,7 @@
       "id": "m116.member.consent-purpose-280-cap",
       "model": "wave179a-member173d-compose-consent-calendar-beacon",
       "path": "workers/xmtp-member/src/consentCardView.ts",
-      "meaning": "consent-purpose-280-cap yields 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…'",
+      "meaning": "consent-purpose-280-cap yields 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…'",
       "found": true
     },
     {
@@ -67836,7 +67836,7 @@
       "id": "m116.member.pointer-build-address-recipient-lowercased",
       "model": "wave179a-member173d-compose-consent-calendar-beacon",
       "path": "workers/xmtp-member/src/pointerBeacon.ts",
-      "meaning": "pointer-build-address-recipient-lowercased yields ('built', '0x1111111111111111111111111111111111111111', '👍')",
+      "meaning": "pointer-build-address-recipient-lowercased yields ('built', '0xabcdef0123abcdef0123abcdef0123abcdef0123', '👍')",
       "found": true
     },
     {
@@ -149006,7 +149006,7 @@
     },
     {
       "model": "wave179a-member173d-compose-consent-calendar-beacon",
-      "invariant": "consent-receipt-valid-fields-preserved yields ('failed', 'g-1', 'auth_required')",
+      "invariant": "consent-receipt-valid-fields-preserved yields ('failed', 'g-1', 'auth_required\\nretry\\tlater')",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -149366,7 +149366,7 @@
     },
     {
       "model": "wave179a-member173d-compose-consent-calendar-beacon",
-      "invariant": "consent-expiry-rounds-minutes yields '2 分钟内有效'",
+      "invariant": "consent-expiry-rounds-minutes yields '3 分钟内有效'",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -149429,7 +149429,7 @@
     },
     {
       "model": "wave179a-member173d-compose-consent-calendar-beacon",
-      "invariant": "consent-purpose-280-cap yields 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…'",
+      "invariant": "consent-purpose-280-cap yields 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…'",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -150635,7 +150635,7 @@
     },
     {
       "model": "wave179a-member173d-compose-consent-calendar-beacon",
-      "invariant": "pointer-build-address-recipient-lowercased yields ('built', '0x1111111111111111111111111111111111111111', '👍')",
+      "invariant": "pointer-build-address-recipient-lowercased yields ('built', '0xabcdef0123abcdef0123abcdef0123abcdef0123', '👍')",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
