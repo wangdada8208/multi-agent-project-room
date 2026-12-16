@@ -34,6 +34,7 @@ export type ActionResult =
         | "expired"
         | "params_tampered"
         | "no_outbox"
+        | "approval_busy"
         | "requester_revoked"
         | "resend_cap";
     };

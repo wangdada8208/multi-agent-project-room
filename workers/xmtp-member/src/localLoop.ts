@@ -103,6 +103,10 @@ export function ingest(
     agentChain,
     status: "active",
   };
+  // A persisted safe-integer maximum can be read and advanced without making the next state unreadable.
+  if (!Number.isSafeInteger(next.turnIndex)) next.turnIndex %= Math.max(1, state.participants.length);
+  next.turnsSeen = Math.min(next.turnsSeen, Number.MAX_SAFE_INTEGER);
+  next.agentChain = Math.min(next.agentChain, Number.MAX_SAFE_INTEGER);
   return { state: next, reason, outbound };
 }
 

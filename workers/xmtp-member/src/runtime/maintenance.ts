@@ -11,12 +11,15 @@ export interface ConsentLifecycleDeps {
   actionDeps: ConsentActionDeps;
   consentWorkState: () => SeatWorkState | null;
   emitConsentSettledWorkState: () => void;
+  authorizationSignal?: () => AbortSignal;
 }
 
 /** 审批到期与回执重发的单轮对账；单类故障只记日志，不阻断另一类。 */
 export function createConsentLifecycleReconciler(deps: ConsentLifecycleDeps): () => Promise<void> {
   let running: Promise<void> | null = null;
   const run = async (): Promise<void> => {
+    const signal = deps.authorizationSignal?.();
+    if (signal?.aborted) return;
     const before = deps.consentWorkState();
     let changed = 0;
     try {
@@ -24,6 +27,7 @@ export function createConsentLifecycleReconciler(deps: ConsentLifecycleDeps): ()
     } catch (err) {
       console.error("Expiry error: consent_expiry_failed");
     }
+    if (signal?.aborted) return;
     try {
       changed += await resendPendingReceipts(deps.actionDeps);
     } catch (err) {
@@ -107,6 +111,7 @@ export interface MaintenanceTimerDeps {
   revocationReady: () => boolean;
   revocationReconciler: Pick<RevocationReconciler, "reconcile">;
   reportRevocationError: (error: unknown) => void;
+  lifetimeSignal?: AbortSignal;
 }
 
 /** 30 秒周期维护：审批对账、账本锚点、Hub 房间规则刷新与撤销补查。 */
@@ -116,7 +121,9 @@ export function createMaintenanceTimer(deps: MaintenanceTimerDeps): NodeJS.Timeo
     if (running.has(lane)) return;
     running.add(lane);
     void Promise.resolve()
-      .then(operation)
+      .then(() => {
+        if (!deps.lifetimeSignal?.aborted) return operation();
+      })
       .catch(onError)
       .finally(() => {
         running.delete(lane);
@@ -129,7 +136,10 @@ export function createMaintenanceTimer(deps: MaintenanceTimerDeps): NodeJS.Timeo
     runExclusive("ledger", deps.writeLedgerCheckpoint, () => console.error("Checkpoint error: checkpoint_failed"));
     runExclusive(
       "room-settings",
-      async () => deps.applyHubRoomSettings(await loadHubRoomSettings(deps.hubRoomSettingsPath)),
+      async () => {
+        const settings = await loadHubRoomSettings(deps.hubRoomSettingsPath);
+        if (!deps.lifetimeSignal?.aborted) deps.applyHubRoomSettings(settings);
+      },
       () => {}
     );
     if (deps.revocationReady()) runExclusive("revocations", () => deps.revocationReconciler.reconcile(), deps.reportRevocationError);

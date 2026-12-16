@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { once } from "node:events";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { Agent, AgentStreamingError } from "@xmtp/agent-sdk";
@@ -62,18 +63,33 @@ import { memberAccess } from "../capabilities.ts";
 import type { RoomInbox } from "../roomInbox.ts";
 import type { MessageSource } from "../trustFrame.ts";
 import { completeWithWorkState } from "../workState.ts";
-import { loadConfigFromEnv, normalizeOwnerNotesPort } from "./config.ts";
+import { loadConfigFromEnv, normalizeOwnerNotesPort, type MemberConfig } from "./config.ts";
 
 export async function startMember(): Promise<void> {
   let terminalShutdown: (() => Promise<void>) | undefined;
   const beginTerminalShutdown = () => {
     void terminalShutdown?.().catch(() => {}).finally(() => process.exit(0));
   };
-  installParentDisconnectShutdown(async () => {
+  const uninstallParentShutdown = installParentDisconnectShutdown(async () => {
     if (!terminalShutdown) return;
     await terminalShutdown();
   });
-  const config = loadConfigFromEnv();
+  try {
+    const config = loadConfigFromEnv();
+    await startConfiguredMember(config, (stop) => { terminalShutdown = stop; }, beginTerminalShutdown, uninstallParentShutdown);
+  } catch (error) {
+    uninstallParentShutdown?.();
+    await terminalShutdown?.().catch(() => {});
+    throw error;
+  }
+}
+
+async function startConfiguredMember(
+  config: MemberConfig,
+  setShutdown: (stop: () => Promise<void>) => void,
+  beginTerminalShutdown: () => void,
+  uninstallParentShutdown: (() => void) | undefined,
+): Promise<void> {
   const access = memberAccess(process.env.MAPR_CAPS, process.env.MAPR_RESPONSE_MODE);
   const captureRoom = access.caps.has("mcp") || access.mode === "watch";
   const ownerAddress = process.env.MAPR_OWNER_XMTP_ADDRESS?.toLowerCase();
@@ -86,7 +102,22 @@ export async function startMember(): Promise<void> {
     throw new Error("XMTP_WALLET_KEY is required");
   }
   const walletKey = config.xmtpWalletKey; // 收窄成 string，闭包内可用
+  const localSeatId = (process.env.MAPR_HELPER_SEAT_ID || "").trim();
+  const cloudSeatId = (process.env.MAPR_SEAT_ID || "").trim();
+  const managedSeatId = localSeatId || cloudSeatId;
+  const lease = createSeatLease(managedSeatId);
+  const { lifetime, operation, seatSignal, operationSignal, seatUnavailable, guardedFetch } = lease;
+  const engineConfig = engineConfigFromEnv(process.env);
+  const engine = engineConfig ? createReplyEngine(engineConfig) : undefined;
+  const complete = engine && engineConfig
+    ? completeWithWorkState((prompt) => {
+        const signal = operationSignal();
+        signal.throwIfAborted();
+        return engineToComplete(engine, engineConfig.timeoutMs, signal)(prompt);
+      }, (state, event) => emitWorkState(state, event))
+    : undefined;
   const agent = await Agent.createFromEnv();
+  setShutdown(createMemberShutdown({ lease, agent, inbound: () => undefined }));
   const selfAddress = (agent.address || "").toLowerCase();
 
   const statePath =
@@ -123,11 +154,6 @@ export async function startMember(): Promise<void> {
     rules: mergeHubHouseRules(policy, hubRoomSettings),
   };
   let currentHubToken = config.hubToken || "";
-  const localSeatId = (process.env.MAPR_HELPER_SEAT_ID || "").trim();
-  const cloudSeatId = (process.env.MAPR_SEAT_ID || "").trim();
-  const managedSeatId = localSeatId || cloudSeatId;
-  const lease = createSeatLease(managedSeatId);
-  const { lifetime, operation, seatSignal, operationSignal, seatUnavailable, guardedFetch } = lease;
   const queue = new ConsentQueue(consentsPath);
   await queue.load();
   // 崩溃恢复对账：停在 executing 的条目结果不明 ⇒ uncertain，绝不自动重放。
@@ -225,16 +251,6 @@ export async function startMember(): Promise<void> {
   } = consentRuntime;
 
   // watch 也要保留响应引擎：它仍不主动接话，但明确点名时需要给出真实回答，不能用占位回复假报处理。
-  const engineConfig = engineConfigFromEnv(process.env);
-  const engine = engineConfig ? createReplyEngine(engineConfig) : undefined;
-  const complete = engine && engineConfig
-    ? completeWithWorkState((prompt) => {
-        const signal = operationSignal();
-        signal.throwIfAborted();
-        return engineToComplete(engine, engineConfig.timeoutMs, signal)(prompt);
-      }, emitWorkState)
-    : undefined;
-
   const groupMembers = new GroupMemberCache();
   const revokedDedup = new RevocationDedup();
   let activeGroupId: string | null = null;
@@ -544,29 +560,16 @@ export async function startMember(): Promise<void> {
     },
   });
   const consolePort = Number(normalizeOwnerNotesPort(config.ownerNotesPort));
-  consoleServer.listen(consolePort, ownerNotesBindAddress());
 
-  const reconcileConsentLifecycle = createConsentLifecycleReconciler({
+  const reconcileConsent = createConsentLifecycleReconciler({
     actionDeps,
     consentWorkState,
     emitConsentSettledWorkState,
+    authorizationSignal: operationSignal,
   });
+  const reconcileConsentLifecycle = () => operation.run(seatSignal(), reconcileConsent);
 
   let revocationReady = false;
-  const expiryTimer = createMaintenanceTimer({
-    accessMode: access.mode,
-    seatUnavailable,
-    reconcileConsentLifecycle,
-    writeLedgerCheckpoint,
-    hubRoomSettingsPath,
-    applyHubRoomSettings: (next) => {
-      hubRoomSettings = next;
-      runtimePolicy.rules = mergeHubHouseRules(policy, next);
-    },
-    revocationReady: () => revocationReady,
-    revocationReconciler,
-    reportRevocationError,
-  });
 
   const allowGroupMembers = process.env.XMTP_ALLOW_GROUP_MEMBERS === "1";
   // 房间席位默认没有私聊交接通道。只有显式开关和独立白名单同时存在时才允许 DM。
@@ -689,10 +692,23 @@ export async function startMember(): Promise<void> {
     }
   });
 
-  console.log(`[member] address ${selfAddress}`);
-  console.log(`[member] owner console http://127.0.0.1:${consolePort}/`);
   const seatHubOrigin = (config.hubBaseUrl || "").trim().replace(/\/+$/, "");
-  const stopTimers = createMemberShutdown({
+  const expiryTimer = createMaintenanceTimer({
+    accessMode: access.mode,
+    seatUnavailable,
+    reconcileConsentLifecycle,
+    writeLedgerCheckpoint,
+    hubRoomSettingsPath,
+    applyHubRoomSettings: (next) => {
+      hubRoomSettings = next;
+      runtimePolicy.rules = mergeHubHouseRules(policy, next);
+    },
+    revocationReady: () => revocationReady,
+    revocationReconciler,
+    reportRevocationError,
+    lifetimeSignal: lifetime.signal,
+  });
+  const shutdown = createMemberShutdown({
     lease,
     emitWorkState,
     expiryTimer,
@@ -704,11 +720,23 @@ export async function startMember(): Promise<void> {
     mcp,
     inbound: roomEvents.inbound,
     streamRestarts,
+    uninstallParentShutdown,
   });
-  terminalShutdown = stopTimers;
-  if (activeGroupTerminal) beginTerminalShutdown();
-  process.on("SIGINT", stopTimers);
-  process.on("SIGTERM", stopTimers);
+  const stopTimers = async () => {
+    try {
+      await shutdown();
+    } finally {
+      process.off("SIGINT", beginTerminalShutdown);
+      process.off("SIGTERM", beginTerminalShutdown);
+    }
+  };
+  setShutdown(stopTimers);
+  if (activeGroupTerminal) {
+    beginTerminalShutdown();
+    return;
+  }
+  process.on("SIGINT", beginTerminalShutdown);
+  process.on("SIGTERM", beginTerminalShutdown);
   lease.setPoller(startManagedSeatLease({
     managedSeatId,
     seatHubOrigin,
@@ -729,6 +757,11 @@ export async function startMember(): Promise<void> {
   await lease.poller()?.checkNow();
   if (lease.stopping()) return;
   await agent.start();
+  if (lease.stopping()) return;
+  await once(consoleServer.listen(consolePort, ownerNotesBindAddress()), "listening", { signal: lifetime.signal });
+  if (lease.stopping()) return;
+  console.log(`[member] address ${selfAddress}`);
+  console.log(`[member] owner console http://127.0.0.1:${consolePort}/`);
   void restoreInbox();
   // Reconcile existing receipts and triggers only for active seats.
   if (access.mode === "active" && !seatUnavailable()) {
