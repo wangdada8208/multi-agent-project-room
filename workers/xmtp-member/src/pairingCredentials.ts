@@ -262,7 +262,9 @@ export async function clearRevokedPairing(options: { envFile: string; stateDir: 
       if (key === "HUB_ROOM_ID" || key === "XMTP_GROUP_ID" || key === "XMTP_ALLOW_GROUP_MEMBERS") return false;
       const ownedHash = Object.getOwnPropertyDescriptor(owned, key)?.value;
       return !ownedKeys.includes(key) || ownedHash !== digest(value);
-    }).map(({ line }) => line).join("");
+    }).filter(({ key }) =>
+      key !== "MAPR_SEAT_ID" && key !== "MAPR_AGENT_TOKEN" && key !== "HUB_TOKEN"
+    ).map(({ line }) => line).join("");
     await replaceEnvFileAtomic(envFile, stored.contents, contents);
     if (recorded && typeof recorded === "object" && "seatId" in recorded && recorded.seatId === seatId) {
       await unlink(ownership).catch(() => {});

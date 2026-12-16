@@ -82,10 +82,8 @@ export function createStreamRestartSupervisor(deps: StreamRestartSupervisorDeps)
 
   const waitBackoff = (ms: number) => new Promise<void>((resolve) => {
     const timer = setTimeout(resolve, ms);
-    cancelSleep = () => {
-      clearTimeout(timer);
-      resolve();
-    };
+    timer.unref();
+    cancelSleep = () => { clearTimeout(timer); resolve(); };
   });
 
   const restartOnce = async () => {
@@ -108,13 +106,12 @@ export function createStreamRestartSupervisor(deps: StreamRestartSupervisorDeps)
       notifyStopFailure();
     }
     const delay = streamRestartDelayMs(failures, random, deps);
+    if (stopped || deps.isStopped()) return;
     if (deps.sleep) {
       try {
         await Promise.race([
           deps.sleep(delay, stopController.signal),
-          new Promise<void>((resolve) => {
-            cancelSleep = resolve;
-          }),
+          new Promise<void>((resolve) => { cancelSleep = resolve; }),
         ]);
       } catch {
         // 可注入 sleep 拒绝（如被中止）不得逃逸为未捕获拒绝；随后按 stopped 检查收口。
@@ -134,13 +131,7 @@ export function createStreamRestartSupervisor(deps: StreamRestartSupervisorDeps)
     }
     inStart = true;
     let startFailed = false;
-    try {
-      await deps.start().catch(() => {
-        startFailed = true;
-      });
-    } finally {
-      inStart = false;
-    }
+    try { await deps.start().catch(() => { startFailed = true; }); } catch { startFailed = true; } finally { inStart = false; }
     if (startFailed) {
       // start 在流建立前失败时不会再发出 stream error；由监督器自己继续按退避重试。
       if (!stopped && !deps.isStopped()) queued = true;

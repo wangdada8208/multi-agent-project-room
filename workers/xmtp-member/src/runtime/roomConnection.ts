@@ -134,36 +134,6 @@ export async function connectRoomRuntime(deps: RoomConnectionDeps) {
     : null;
 
   let peerTimer: NodeJS.Timeout | undefined;
-  if (hubConfigured) {
-    let refreshingPeers = false;
-    const refreshSeatPeers = async () => {
-      if (refreshingPeers) return;
-      refreshingPeers = true;
-      try {
-        try {
-          const peers = await fetchHubSeatPeers({
-            hubBaseUrl: config.hubBaseUrl!,
-            hubRoomId: config.hubRoomId!,
-            hubToken: deps.currentHubToken(),
-          });
-          if (peers === null) return; // 旧版 Hub 没有此接口或暂时失败，保留上一份名单
-          // wave132d P0-3：先完整构建+校验新名单（含 setSeatPeerNames 入参），
-          // 全部成功后才同步整体替换；中途抛错时旧名单一字不动。
-          const roster = buildSeatPeerRoster(peers, deps.selfAddress);
-          deps.setSeatPeerNames(roster.displayNames);
-          replaceSeatPeerRoster(deps.seatPeerAddresses, deps.seatNamesByAddress, roster);
-        } catch {
-          // 网络抖动不致命，下一轮再试。
-        }
-      } finally {
-        refreshingPeers = false;
-      }
-    };
-    await refreshSeatPeers();
-    peerTimer = setInterval(refreshSeatPeers, 60_000);
-    peerTimer.unref();
-  }
-
   const peerAddresses = deps.managedSeatId ? [] : config.xmtpPeerAddresses || [];
   const plan = resolveGroupPlan({ envGroupId: config.xmtpGroupId, hubGroupId, peerAddresses });
 
@@ -305,6 +275,36 @@ export async function connectRoomRuntime(deps: RoomConnectionDeps) {
   // 即使不落房间正文，也用同一低频对账探测群活性；一旦确认缺失/失效即进入终态，后续不再重试。
   const historyTimer = setInterval(() => void restoreInbox(), 30_000);
   historyTimer.unref();
+
+  if (hubConfigured) {
+    let refreshingPeers = false;
+    const refreshSeatPeers = async () => {
+      if (refreshingPeers) return;
+      refreshingPeers = true;
+      try {
+        try {
+          const peers = await fetchHubSeatPeers({
+            hubBaseUrl: config.hubBaseUrl!,
+            hubRoomId: config.hubRoomId!,
+            hubToken: deps.currentHubToken(),
+          });
+          if (peers === null) return; // 旧版 Hub 没有此接口或暂时失败，保留上一份名单
+          // wave132d P0-3：先完整构建+校验新名单（含 setSeatPeerNames 入参），
+          // 全部成功后才同步整体替换；中途抛错时旧名单一字不动。
+          const roster = buildSeatPeerRoster(peers, deps.selfAddress);
+          deps.setSeatPeerNames(roster.displayNames);
+          replaceSeatPeerRoster(deps.seatPeerAddresses, deps.seatNamesByAddress, roster);
+        } catch {
+          // 网络抖动不致命，下一轮再试。
+        }
+      } finally {
+        refreshingPeers = false;
+      }
+    };
+    await refreshSeatPeers();
+    peerTimer = setInterval(refreshSeatPeers, 60_000);
+    peerTimer.unref();
+  }
 
   return {
     roomInbox,

@@ -169,6 +169,14 @@ export function createRoomEventRuntime<TContext extends RoomEventContext>(
       arrived: isRoom && plain && deps.access.caps.has("notify") ?
         () => console.info("[member] new encrypted room message available") : undefined,
       dispatch: async () => {
+        const bindingAtDispatch = admitConversation({
+          ...admissionProbe,
+          seatAvailable: !deps.seatUnavailable(),
+          activeGroupId: deps.activeGroupId(),
+          conversationActive: ctx.conversation.isActive,
+        });
+        if (bindingAtDispatch.kind === "drop" || bindingAtDispatch.channel !== admission.channel) return;
+        if (admission.channel === "bound-group" && deps.activeGroupTerminal?.()) return;
         const signal = deps.seatSignal();
         if (!signal.aborted && !markdown) await deps.operation.run(signal, () => dispatchText(ctx, text, source));
       },
