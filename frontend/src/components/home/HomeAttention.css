@@ -11,11 +11,12 @@
   min-height: 48px;
   margin-inline: auto;
   padding: 4px;
+  border: 1px solid var(--border-2);
   border-radius: var(--r-xl);
   background: var(--bg-surface);
   color: var(--text-1);
   font-size: var(--fs-sm);
-  box-shadow: var(--elev-floating);
+  box-shadow: var(--sh-pop);
 }
 
 .wb-home-triage-dock__undo {
@@ -28,14 +29,13 @@
 }
 
 .wb-home-triage-dock__undo > span {
-  overflow: hidden;
+  min-width: 0;
   color: var(--text-1);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .wb-home-triage-dock__undo + .wb-home-triage-dock__selection {
-  box-shadow: inset 0 0.5px 0 var(--border-1);
+  border-top: 1px solid var(--border-2);
 }
 
 .wb-home-triage-dock__selection {
@@ -452,8 +452,11 @@
 
   .wb-home-triage-dock__actions .ui-button,
   .wb-home-triage-dock__undo .ui-button {
-    width: 100%;
     min-height: 44px;
+  }
+
+  .wb-home-triage-dock__undo .ui-button {
+    flex: none;
   }
 
   .wb-home-legacy-notice {

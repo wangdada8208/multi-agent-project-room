@@ -1215,7 +1215,7 @@ function HomePageContent() {
                   <ChevronDown size={15} strokeWidth={2} aria-hidden="true" />
                 </summary>
                 {needsAssistantStart ? (
-                  <HomeStartCard compact roomStepDone eyebrow="继续完成新手设置 · 两步开始" onCreateRoom={openCreateRoom} onDismiss={dismissOnboarding} />
+                  <HomeStartCard compact roomStepDone onCreateRoom={openCreateRoom} onDismiss={dismissOnboarding} />
                 ) : (
                   <OnboardingView
                     embedded
@@ -1226,7 +1226,7 @@ function HomePageContent() {
                 )}
               </details>
             ) : needsAssistantStart ? (
-              <HomeStartCard compact roomStepDone eyebrow="继续完成新手设置 · 两步开始" onCreateRoom={openCreateRoom} onDismiss={dismissOnboarding} />
+              <HomeStartCard compact roomStepDone onCreateRoom={openCreateRoom} onDismiss={dismissOnboarding} />
             ) : (
               <OnboardingView
                 embedded

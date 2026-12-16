@@ -230,7 +230,7 @@ async function renderHomePage(scenario: Scenario) {
       collapsed: collapsed !== null,
       closed: collapsed ? !collapsed.open : true,
       progressText: collapsed?.querySelector(".wb-onb-collapsible__meta")?.textContent ?? "",
-      onboardingVisible: container.textContent?.includes("继续完成新手设置") ?? false,
+      onboardingVisible: container.querySelector('section[aria-label="两步上手"], section[aria-label="新手进度"]') !== null,
     };
   } finally {
     await act(async () => root.unmount());

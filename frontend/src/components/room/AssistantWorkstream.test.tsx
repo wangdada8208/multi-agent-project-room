@@ -74,7 +74,8 @@ describe("AssistantWorkstream", () => {
     expect(text).toContain("下一步：验收「首页验收」");
     expect(text).toContain("已合并 4 条同类进度");
     expect(text).toContain("2 分钟前");
-    expect(text).toContain("去问一句");
+    expect(text).toContain("去帮忙");
+    expect(text).toContain("看进展");
     expect(text).toContain("去验收");
     expect(text).not.toMatch(/analyzing|editing|testing|awaiting_review|blocked_input|heartbeat|workstream/iu);
   });
@@ -132,5 +133,37 @@ describe("AssistantWorkstream", () => {
     expect(more?.textContent).toContain("还有 1 位");
     act(() => more?.click());
     expect(onOpenLane).toHaveBeenCalledWith(rows[3]);
+  });
+
+  it("keeps the progress count available while collapsed across an incoming update", () => {
+    const onOpenLane = vi.fn();
+    render([lane("seat-1", "小林", "working")], onOpenLane);
+    const panel = host.querySelector("details");
+    const summary = panel?.querySelector("summary");
+    expect(panel?.open).toBe(true);
+    act(() => summary?.click());
+    expect(panel?.open).toBe(false);
+    expect(summary?.textContent).toContain("1 位干活中");
+
+    const updated = lane("seat-1", "小林", "review");
+    render([updated], onOpenLane);
+    expect(panel?.open).toBe(false);
+    expect(summary?.textContent).toContain("1 项等你验收");
+    act(() => summary?.click());
+    expect(panel?.open).toBe(true);
+    act(() => panel?.querySelector<HTMLButtonElement>(".wb-assistant-workstream__lane")?.click());
+    expect(onOpenLane).toHaveBeenCalledExactlyOnceWith(updated);
+  });
+
+  it("opens a completed assistant’s work for review even when asking is available", () => {
+    const onAskLane = vi.fn();
+    const completed = lane("seat-1", "小林", "review", { currentAction: "已把改好的内容放好" });
+    const onOpenLane = render([completed], vi.fn(), onAskLane);
+    const button = host.querySelector<HTMLButtonElement>("details button");
+    expect(button?.textContent).toContain("等你验收");
+    expect(button?.textContent).toContain("已把改好的内容放好");
+    act(() => button?.click());
+    expect(onOpenLane).toHaveBeenCalledExactlyOnceWith(completed);
+    expect(onAskLane).not.toHaveBeenCalled();
   });
 });

@@ -1,22 +1,8 @@
 .command-palette.lg-dialog[data-ahead]:not([open]) {
   display: none !important;
 }
-.shortcut-help.lg-dialog .lg-dialog-card {
-  width: min(calc(100% - 32px), 560px);
-  max-height: calc(100dvh - 96px);
-  border-radius: 28px;
-}
-.shortcut-help.lg-dialog .lg-dialog-card {
-  --lg-modal-width: 760px;
-  width: min(calc(100% - 32px), var(--lg-modal-width));
-}
-.command-palette.lg-dialog .lg-modal-body,
-.shortcut-help.lg-dialog .lg-modal-body {
+.command-palette.lg-dialog .lg-modal-body {
   padding: 0;
-}
-.shortcut-help.lg-dialog .lg-modal-card:has(> .lg-modal-bar) .lg-modal-body {
-  padding: 96px var(--s-5) var(--s-5);
-  scroll-padding-top: 96px;
 }
 .command-palette.lg-dialog {
   padding-top: max(4vh, min(25vh, calc(90vh - 26.25rem)));
@@ -79,8 +65,7 @@
 .command-palette__search:has(input:focus-visible) {
   border-bottom-color: var(--text-3);
 }
-.command-palette__search > button,
-.shortcut-help__header > button {
+.command-palette__search > button {
   display: grid;
   place-items: center;
   flex: none;
@@ -92,8 +77,7 @@
   color: var(--text-2);
   cursor: pointer;
 }
-.command-palette__search > button:hover,
-.shortcut-help__header > button:hover {
+.command-palette__search > button:hover {
   background: var(--lg-hover);
   color: var(--text-1);
 }
@@ -255,7 +239,6 @@
 .command-palette__undo:hover {
   background: var(--lg-hover);
 }
-.shortcut-help kbd { padding: 2px 6px; border: 1px solid var(--border-2); border-radius: var(--r-sm); background: var(--bg-subtle); color: var(--text-2); font: var(--fs-caption)/var(--lh-caption) var(--font-mono); }
 .command-palette__empty { padding: var(--s-6); color: var(--text-2); text-align: center; }
 .command-palette__footer {
   display: grid;
@@ -293,15 +276,7 @@
   color: var(--text-3);
   text-align: center;
 }
-.shortcut-help__header { width: 100%; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-4); padding: var(--s-5) var(--s-5) var(--s-3); }
-.shortcut-help__header h2 { font-size: var(--fs-h2); line-height: var(--lh-h2); letter-spacing: var(--tracking-display); }
-.shortcut-help__header p, .shortcut-help__note { color: var(--text-2); font-size: var(--fs-sm); }
-.shortcut-help__body { padding: 0 var(--s-5) var(--s-5); }
-.shortcut-help ul { display: grid; gap: var(--s-2); list-style: none; }
-.shortcut-help li { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding: var(--s-3); border: 1px solid var(--border-1); border-radius: var(--r-md); background: var(--bg-surface); }
-.shortcut-help li span { color: var(--text-1); }
-.shortcut-help__note { margin-top: var(--s-4); }
-.command-palette button:focus-visible, .shortcut-help button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.command-palette button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 @media (max-width: 1023px) {
   .command-palette__search > button, .shortcut-help__header > button { width: 44px; height: 44px; }
   .command-palette__item { min-height: 44px; }
