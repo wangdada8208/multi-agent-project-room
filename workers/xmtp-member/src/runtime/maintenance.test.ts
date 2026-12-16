@@ -5,6 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import { ConsentQueue } from "../consentQueue.ts";
 import { createConsentLifecycleReconciler, createMaintenanceTimer } from "./maintenance.ts";
+import { signedDisclosureOutbox, TEST_OWNER_ADDRESS, TEST_OWNER_KEY } from "../__properties__/propertyTestUtils.ts";
 
 test("maintenance timer does not overlap a slow maintenance operation", async (t) => {
   let tick: (() => void) | undefined;
@@ -67,8 +68,14 @@ test("consent lifecycle reconciler is single-flight across manual and timer-driv
     created_at: "2026-10-01T00:00:00.000Z",
   });
   await queue.claim("receipt-race", "approved", new Date("2026-10-01T00:00:01Z"));
+  const receiptOutbox = await signedDisclosureOutbox({
+    requestId: "receipt-race",
+    requester: "0x1111111111111111111111111111111111111111",
+    constraints: { date_from: "2026-10-01", date_to: "2026-10-02" },
+    now: new Date("2026-10-01T00:00:02Z"),
+  });
   await queue.transition("receipt-race", "awaiting_receipt", new Date("2026-10-01T00:00:02Z"), {
-    outbox: "persisted receipt",
+    outbox: receiptOutbox,
     outbox_at: "2026-10-01T00:00:02.000Z",
     result_status: "executed",
   });
@@ -78,8 +85,8 @@ test("consent lifecycle reconciler is single-flight across manual and timer-driv
   const sends: string[] = [];
   const reconcile = createConsentLifecycleReconciler({
     actionDeps: {
-      selfAddress: "0x2222222222222222222222222222222222222222",
-      privateKey: "0x0000000000000000000000000000000000000000000000000000000000000001",
+      selfAddress: TEST_OWNER_ADDRESS,
+      privateKey: TEST_OWNER_KEY,
       queue,
       send: async (_conversation, text) => { sends.push(text); await gate; },
       appendLedger: async () => {},

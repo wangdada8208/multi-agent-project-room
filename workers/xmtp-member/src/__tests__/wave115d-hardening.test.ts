@@ -9,7 +9,7 @@ import { privateKeyToAccount } from "viem/accounts";
 import { resendPendingReceipts, resendReceipt } from "../consentActions.ts";
 import { ConsentQueue, type PendingConsent } from "../consentQueue.ts";
 import { encodeEnvelope } from "../envelope.ts";
-import { buildGrant, signActionResult, signGrant } from "../grant.ts";
+import { buildGrant, hashPayload, signActionResult, signGrant } from "../grant.ts";
 import { cliAgentEngine, codexEngine, runCli } from "../engines/cliEngines.ts";
 import { engineConfigFromEnv } from "../engines/index.ts";
 import { createHubClient, HubError } from "../helper/hubClient.ts";
@@ -19,7 +19,7 @@ import { removeMcpConfiguration } from "../configWrite/remove.ts";
 import { upsertJsonServer } from "../configWrite/jsonConfig.ts";
 import { jsonEntry, serverNameForSeat } from "../configWrite/mcpTargets.ts";
 import { writeJsonSecure } from "../secureFile.ts";
-import { hexText, PROPERTY_RUNS, propertySeed } from "../__properties__/propertyTestUtils.ts";
+import { hexText, PROPERTY_RUNS, propertySeed, signedActionReceiptOutbox, TEST_OWNER_ADDRESS, TEST_OWNER_KEY } from "../__properties__/propertyTestUtils.ts";
 
 async function withTmp<T>(prefix: string, fn: (dir: string) => Promise<T>): Promise<T> {
   const dir = await mkdtemp(path.join(os.tmpdir(), prefix));
@@ -216,7 +216,7 @@ function consentItem(outbox: string, now: string): PendingConsent {
     status: "awaiting_receipt",
     kind: "action",
     params: { to: "owner@example.com" },
-    params_hash: "0".repeat(64),
+    params_hash: hashPayload({ to: "owner@example.com" }),
     outbox,
     outbox_at: now,
     resend_count: 0,
@@ -231,14 +231,20 @@ test("wave115d: failed receipt resend gets bounded exponential backoff instead o
         const file = path.join(tmp, "state", "consent-queue.json");
         const startMs = Date.parse(FIXED_NOW);
         const start = new Date(startMs);
-        await writeJsonSecure(file, [consentItem("not-an-envelope", start.toISOString())]);
+        const outbox = await signedActionReceiptOutbox({
+          requestId: "req-wave115d",
+          requester: REQUESTER,
+          params: { to: "owner@example.com" },
+          now: start,
+        });
+        await writeJsonSecure(file, [consentItem(outbox, start.toISOString())]);
         const queue = new ConsentQueue(file);
         await queue.load();
         let nowMs = startMs;
         let sends = 0;
         const deps = {
-          selfAddress: OWNER,
-          privateKey: OWNER_KEY,
+          selfAddress: TEST_OWNER_ADDRESS,
+          privateKey: TEST_OWNER_KEY,
           queue,
           send: async () => {
             sends += 1;
@@ -270,8 +276,14 @@ test("wave115d: receipt backoff is capped at ten minutes even after many failed 
         const file = path.join(tmp, "state", "consent-queue.json");
         const startMs = Date.parse(FIXED_NOW);
         const start = new Date(startMs);
+        const outbox = await signedActionReceiptOutbox({
+          requestId: "req-wave115d",
+          requester: REQUESTER,
+          params: { to: "owner@example.com" },
+          now: start,
+        });
         const item = {
-          ...consentItem("not-an-envelope", start.toISOString()),
+          ...consentItem(outbox, start.toISOString()),
           resend_count: 8,
           receipt_retry_at: start.toISOString(),
         };
@@ -281,8 +293,8 @@ test("wave115d: receipt backoff is capped at ten minutes even after many failed 
         let nowMs = startMs + 9 * 60_000 + beforeCapMs;
         let sends = 0;
         const deps = {
-          selfAddress: OWNER,
-          privateKey: OWNER_KEY,
+          selfAddress: TEST_OWNER_ADDRESS,
+          privateKey: TEST_OWNER_KEY,
           queue,
           send: async () => {
             sends += 1;

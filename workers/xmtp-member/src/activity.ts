@@ -110,6 +110,8 @@ export function isSignedLedgerCheckpoint(value: unknown): value is SignedLedgerC
   if (!value || typeof value !== "object") return false;
   const v = value as Record<string, unknown>;
   return (
+    Object.keys(v).length === HubSignedCheckpointFields.length &&
+    HubSignedCheckpointFields.every((key) => Object.prototype.hasOwnProperty.call(v, key)) &&
     v.version === 1 &&
     typeof v.room_id === "string" &&
     typeof v.stream_id === "string" &&

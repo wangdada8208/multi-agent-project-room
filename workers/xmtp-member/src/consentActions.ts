@@ -3,8 +3,9 @@ import { freeBusy, type CalendarEvent } from "./calendar.ts";
 import { findConnector } from "./connectors/registry.ts";
 import type { ActionReceipt, Connector } from "./connectors/types.ts";
 import { consentTtl, MAX_RECEIPT_RESEND_COUNT, type ConsentQueue, type PendingConsent } from "./consentQueue.ts";
+import { normalizeScope } from "./canonical.ts";
 import { decodeEnvelope, encodeEnvelope, isBoundedText, isDisclosurePayload, type Grant } from "./envelope.ts";
-import { buildGrant, GRANT_TTL_MS, hashPayload, signActionResult, signGrant } from "./grant.ts";
+import { buildGrant, GRANT_TTL_MS, hashPayload, signActionResult, signGrant, verifyActionResultSignature, verifyGrantSignature } from "./grant.ts";
 import { buildLedgerEntry, type LedgerEntry } from "./ledger.ts";
 import { hasUnicodeControlText } from "./textBoundary.ts";
 
@@ -284,6 +285,60 @@ function receiptBackoffDue(item: PendingConsent, now: Date): boolean {
 const GRANT_REFRESH_MARGIN_MS = 2 * 60 * 1000;
 
 /**
+ * 持久化 outbox 是从磁盘恢复的信任边界：重发/重签前必须证明信封仍绑定这条队列行，
+ * grant 与 action_result 的签名校验通过，且载荷哈希没有被换掉。任何一项不成立都 fail closed，
+ * 绝不把队列里的可改字段重新签成一份新的有效授权。
+ */
+async function verifiedPersistedReceiptEnvelope(item: PendingConsent, deps: ConsentActionDeps) {
+  const env = decodeEnvelope(item.outbox!);
+  if (!env || (env.kind !== "action_result" && env.kind !== "disclosure")) {
+    throw new Error("receipt_outbox_malformed");
+  }
+  const expectedKind = item.kind === "action" ? "action_result" : "disclosure";
+  if (env.kind !== expectedKind) throw new Error("receipt_outbox_malformed");
+  if (env.request_id !== item.request_id || env.to !== item.requester) {
+    throw new Error("receipt_outbox_binding_mismatch");
+  }
+  const grant = env.grant;
+  if (
+    grant.owner !== deps.selfAddress.toLowerCase() ||
+    grant.audience !== item.requester.toLowerCase() ||
+    grant.request_id !== item.request_id ||
+    grant.scope !== normalizeScope(item.scope) ||
+    grant.constraints.date_from !== item.constraints.date_from ||
+    grant.constraints.date_to !== item.constraints.date_to
+  ) {
+    throw new Error("receipt_outbox_binding_mismatch");
+  }
+  if (!await verifyGrantSignature(grant, env.signature)) throw new Error("receipt_outbox_tampered");
+  if (env.kind === "disclosure") {
+    if (hashPayload(env.payload) !== grant.payload_hash) throw new Error("receipt_outbox_tampered");
+    return env;
+  }
+  if (env.params_hash !== grant.payload_hash) throw new Error("receipt_outbox_tampered");
+  if (item.params_hash !== undefined && item.params_hash !== env.params_hash) throw new Error("receipt_outbox_tampered");
+  if (
+    (item.result_status !== undefined && item.result_status !== env.status) ||
+    (item.result_receipt !== undefined && item.result_receipt !== env.receipt) ||
+    (item.result_summary !== undefined && item.result_summary !== env.summary)
+  ) {
+    throw new Error("receipt_outbox_tampered");
+  }
+  const resultSigned = await verifyActionResultSignature({
+    owner: grant.owner,
+    grant_id: grant.grant_id,
+    request_id: env.request_id,
+    params_hash: env.params_hash,
+    status: env.status,
+    receipt: env.receipt,
+    summary: env.summary,
+    signature: env.result_signature,
+  });
+  if (!resultSigned) throw new Error("receipt_outbox_tampered");
+  return env;
+}
+
+/**
  * M2：outbox 里的 grant 过期或临期时，按「同一不可变结果」重签一份新 grant 再发。
  * request_id/scope/audience/payload_hash 原样保留，grant_id 与 expires_at 换新的；
  * action_result 的 status/receipt/summary 取队列里持久化的不可变字段重签
@@ -291,10 +346,7 @@ const GRANT_REFRESH_MARGIN_MS = 2 * 60 * 1000;
  * 发送前先把刷新后的 outbox 落盘，发出去的一定是持久化版本。
  */
 async function refreshOutboxGrant(item: PendingConsent, deps: ConsentActionDeps): Promise<string> {
-  const env = decodeEnvelope(item.outbox!);
-  if (!env || (env.kind !== "action_result" && env.kind !== "disclosure")) {
-    return item.outbox!;
-  }
+  const env = await verifiedPersistedReceiptEnvelope(item, deps);
   const expiry = Date.parse(env.grant.expires_at);
   if (Number.isFinite(expiry) && expiry - deps.now().getTime() > GRANT_REFRESH_MARGIN_MS) {
     return item.outbox!; // grant 仍在有效期——原样重发

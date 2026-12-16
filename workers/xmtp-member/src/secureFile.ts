@@ -178,6 +178,7 @@ export async function appendStateFileNoFollow(file: string, text: string): Promi
   try {
     const st = await handle.stat();
     if (!st.isFile()) throw new Error("state file is not a regular file; refusing to append");
+    if (st.nlink !== 1) throw new Error("hardlink");
     await handle.writeFile(text, "utf8");
     await handle.sync();
     await handle.chmod(0o600);

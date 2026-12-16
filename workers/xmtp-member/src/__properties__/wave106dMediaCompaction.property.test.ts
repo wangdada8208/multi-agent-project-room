@@ -80,25 +80,25 @@ test("property: symlinked XMTP database directories fail closed before chmod or 
 
 test("property: outbox bounded reads accept exact regular-file bytes and reject symlink indirection", async () => {
   await fc.assert(
-    fc.asyncProperty(fc.uint8Array({ minLength: 1, maxLength: 256 }), fc.boolean(), async (bytesInput, exact) => {
+    fc.asyncProperty(unicodeText(2, 128), fc.boolean(), async (text, exact) => {
       await withTmp("mapr-pbt-106d-outbox-", async (dir) => {
-        const bytes = Buffer.from(bytesInput);
-        const maxBytes = Math.max(1, bytes.length - (exact ? 0 : 1));
+        const byteLength = Buffer.byteLength(text, "utf8");
+        const maxBytes = byteLength - (exact ? 0 : 1);
         const file = path.join(dir, "reply.txt");
-        await writeFile(file, bytes, { mode: 0o600 });
+        await writeFile(file, text, { mode: 0o600 });
         const result = await readOutboxTextBounded(file, maxBytes);
-        if (bytes.length > maxBytes) {
+        if (!exact) {
           assert.equal(result.status, "too_large");
         } else {
-          assert.deepEqual(result, { status: "ok", text: bytes.toString("utf8") });
+          assert.deepEqual(result, { status: "ok", text });
         }
 
         const target = path.join(dir, "target.txt");
         const link = path.join(dir, "linked.txt");
-        await writeFile(target, bytes, { mode: 0o600 });
+        await writeFile(target, text, { mode: 0o600 });
         await symlink(target, link);
         await assert.rejects(readOutboxTextBounded(link, maxBytes));
-        assert.deepEqual(await readFile(target), bytes);
+        assert.equal(await readFile(target, "utf8"), text);
       });
     }),
     { seed: propertySeed(10603), numRuns: PROPERTY_RUNS },

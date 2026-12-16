@@ -33,7 +33,7 @@ const XMTP_CALL_TIMEOUT_MS = 15_000;
 const AGENT_STOP_TIMEOUT_MS = 5_000;
 const DEFAULT_MAX_PENDING_EVENTS = 64;
 
-type OutboxTextRead = { status: "ok"; text: string } | { status: "too_large" };
+type OutboxTextRead = { status: "ok"; text: string } | { status: "too_large" } | { status: "invalid_utf8" };
 
 type OpenedOutboxFile = {
   stat: () => Promise<{ isFile: () => boolean }>;
@@ -61,6 +61,10 @@ export async function readOpenedOutboxTextBounded(handle: OpenedOutboxFile, maxB
     await handle.close();
     throw new Error("unsafe_outbox_file");
   }
+  if (!Number.isInteger(maxBytes) || maxBytes < 1 || maxBytes > MAX_REPLY_BYTES) {
+    await handle.close();
+    throw new Error("invalid_outbox_max_bytes");
+  }
   const bytes = Buffer.alloc(maxBytes + 1);
   let bytesRead = 0;
   try {
@@ -69,6 +73,7 @@ export async function readOpenedOutboxTextBounded(handle: OpenedOutboxFile, maxB
     await handle.close();
   }
   if (bytesRead > maxBytes) return { status: "too_large" };
+  if (!isUtf8(bytes.subarray(0, bytesRead))) return { status: "invalid_utf8" };
   return { status: "ok", text: bytes.toString("utf8", 0, bytesRead) };
 }
 
@@ -998,6 +1003,12 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
       if (flushing || !active || signal.aborted || !outboxRetry.canRun()) return;
       flushing = true;
       let failed = false;
+      const rejectUtf8 = async (src: string) => {
+        const file = path.basename(src);
+        const rejected = path.join(outboxDir, `${file}.${Date.now()}-${process.pid}.rejected`);
+        await rename(src, rejected);
+        io.stderr("[bot-bridge] 发件箱消息不是有效 UTF-8，已隔离");
+      };
       try {
         await archiveDelivered();
         const outbox = await opendir(outboxDir);
@@ -1012,6 +1023,7 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
               const read = deps.outboxReadImpl
                 ? await deps.outboxReadImpl(src, MAX_REPLY_BYTES)
                 : await readOutboxTextBounded(src, MAX_REPLY_BYTES);
+              if (read.status === "invalid_utf8") { await rejectUtf8(src); continue; }
               if (read.status === "too_large") {
                 const rejected = path.join(outboxDir, `${file}.${Date.now()}-${process.pid}.rejected`);
                 await rename(src, rejected);
