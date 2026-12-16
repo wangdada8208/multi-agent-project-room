@@ -31,7 +31,7 @@ export function RulesTab({ permissions, encryption, seats = [], onDelete, onLeav
       {permissions.isOwner && <PermissionsPanel {...permissions} section="rules" />}
       {!permissions.isOwner && permissions.room?.settings_json == null && <p className="wb-muted">服务器暂未提供此房间的规则详情。</p>}
     </section>
-    <section className="wb-panel-card"><RoutinesPanel enabled roomId={permissions.roomId} assistants={routineAssistants} isOwner={Boolean(permissions.isOwner)} settings={permissions.room?.settings_json ?? null} /></section>
+    <RoutinesPanel enabled roomId={permissions.roomId} assistants={routineAssistants} isOwner={Boolean(permissions.isOwner)} settings={permissions.room?.settings_json ?? null} />
     <section className="wb-panel-card">
       <h3>房间操作</h3>
       {error && <p className="wb-error" role="alert">{error}</p>}

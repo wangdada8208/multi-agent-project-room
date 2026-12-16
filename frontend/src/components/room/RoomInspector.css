@@ -397,24 +397,65 @@
   transition: width 0.3s ease;
 }
 
+.wb-files {
+  min-width: 0;
+}
+
+.wb-files h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  color: var(--text-1);
+}
+
+.wb-files__intro,
+.wb-files__empty {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.wb-files__empty {
+  padding: 12px;
+  border-radius: var(--r-md);
+  background: var(--bg-subtle);
+}
+
+.wb-files__list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wb-files__list .encrypted-attachment-message {
+  max-width: none;
+  margin: 0;
+}
+
+.wb-files__upload {
+  justify-self: start;
+  min-height: 44px;
+}
+
 .file-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 10px 12px;
-  text-align: left;
-  border: 1px solid var(--border-1);
-  border-radius: var(--r-lg);
+  gap: 8px;
+  min-height: 64px;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-md);
   background: var(--bg-surface);
-  cursor: pointer;
   color: var(--text-1);
-  transition: border-color var(--dur-1), background-color var(--dur-1);
 }
 
-.file-row:hover {
-  border-color: var(--border-2);
-  background: var(--bg-subtle);
+.file-row__icon {
+  flex: none;
+  color: var(--text-2);
 }
 
 .file-row__info {
@@ -426,9 +467,7 @@
   display: block;
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .file-row__info small {

@@ -18,7 +18,7 @@ it("keeps routines hidden when disabled and exposes the enabled presets as nativ
   expect(presets?.querySelector<HTMLInputElement>("input:checked")?.value).toBe("morning-brief");
   expect(doc.querySelector("#routines-title")?.textContent).toBe("定时帮忙");
   expect(doc.body.textContent).toContain("保存这个定时帮忙");
-  expect(doc.body.textContent).toContain("云端助手（关机也能跑）");
+  expect(doc.body.textContent).toContain("云端助手（关机也能帮忙）");
 });
 
 it("shows only the plain owner hint to non-owners", () => {
@@ -60,7 +60,7 @@ it("loads real state, then posts an immediate test run and reports the plain res
     });
     expect(host.textContent).toContain("每日晨间摘要");
     expect(host.textContent).toContain("运行中");
-    expect(host.textContent).toContain("今天跑了 0 次");
+    expect(host.textContent).toContain("今天运行了 0 次");
     expect(calls.some((call) => call.includes("/api/v1/rooms/room-1/routines/state"))).toBe(true);
     const runButton = [...host.querySelectorAll("button")].find((button) => button.textContent?.includes("立即试跑一次"));
     if (!runButton) throw new Error("Missing run-now button");
@@ -74,4 +74,17 @@ it("loads real state, then posts an immediate test run and reports the plain res
     act(() => root.unmount());
     host.remove();
   }
+});
+
+it.each([
+  [false, 0, "房主还没有安排定时帮忙。", false],
+  [false, 1, "房主还没有安排定时帮忙。", false],
+  [true, 0, "选一个模板", false],
+  [true, 1, "选一个模板", true],
+] as const)("shows empty guidance and the right save state (owner %s, assistants %s)", (isOwner, count, guidance, canSave) => {
+  const markup = renderToStaticMarkup(<RoutinesPanel enabled roomId="room-1" isOwner={isOwner} assistants={assistants.slice(0, count)} />);
+  const doc = new DOMParser().parseFromString(markup, "text/html");
+  expect(doc.querySelector(".wb-routines__empty")?.textContent).toContain(guidance);
+  const save = doc.querySelector<HTMLButtonElement>(".wb-routines__actions button");
+  expect(Boolean(save && !save.disabled)).toBe(canSave);
 });

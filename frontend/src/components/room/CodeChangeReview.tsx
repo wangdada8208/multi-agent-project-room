@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { CheckCircle2, ClipboardCheck, Undo2 } from "lucide-react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { ChevronDown, ClipboardCheck, Undo2 } from "lucide-react";
 import {
   buildChecklistItemFromAttachment,
   buildCodeChangeTour,
@@ -138,6 +138,7 @@ export function CodeChangeReview({
   checklistSuccessLabel = "已加入核对清单。",
   requestSuccessLabel = "已记下打回意见。",
 }: CodeChangeReviewProps) {
+  const reviewId = useId();
   const [feedback, setFeedback] = useState<ReviewFeedback>({ kind: "idle" });
   const mountedRef = useRef(true);
   useEffect(() => {
@@ -200,7 +201,6 @@ export function CodeChangeReview({
     <article className="code-change-review" aria-label={`代码变更前后对照：${fileName}`}>
       <header className="code-change-review__header">
         <div className="code-change-review__intro">
-          <span className="code-change-review__eyebrow"><CheckCircle2 size={14} aria-hidden /> 代码变更</span>
           <h3>{fileName}</h3>
           <p>{plainSummary}</p>
         </div>
@@ -209,13 +209,13 @@ export function CodeChangeReview({
             <dt>改动文件</dt>
             <dd>{summary.fileCount}</dd>
           </div>
-          <div>
+          <div className="code-change-review__added">
             <dt>新增行</dt>
-            <dd>{summary.addedCount}</dd>
+            <dd>+{summary.addedCount}</dd>
           </div>
-          <div>
+          <div className="code-change-review__removed">
             <dt>删除行</dt>
-            <dd>{summary.deletedCount}</dd>
+            <dd>−{summary.deletedCount}</dd>
           </div>
         </dl>
       </header>
@@ -225,9 +225,8 @@ export function CodeChangeReview({
       )}
 
       {tour.length > 0 && (
-        <section className="code-change-review__tour" aria-labelledby="code-change-tour-title">
-          <h4 id="code-change-tour-title">先按顺序看这几块</h4>
-          <p className="code-change-review__tour-lead">一共 {tour.length} 块，点开任意一块先看白话原因，再对照下面的前后内容。</p>
+        <section className="code-change-review__tour" aria-labelledby={`${reviewId}-tour`}>
+          <h4 id={`${reviewId}-tour`}>先按顺序看这几块</h4>
           <ol className="code-change-review__tour-list">
             {tour.map((item, itemIndex) => (
               <li key={`${item.anchorId}-${item.displayPath}`}>
@@ -235,10 +234,19 @@ export function CodeChangeReview({
                   <summary>
                     <span>{itemIndex + 1}. {item.displayPath}</span>
                     <span className="code-change-review__tour-kind">{item.kindLabel}</span>
+                    <ChevronDown size={16} aria-hidden />
                   </summary>
                   <p className="code-change-review__tour-reason">{item.reason}</p>
                   <p className="code-change-review__tour-detail">{item.detail}</p>
-                  <a href={`#${item.anchorId}`}>看这块的前后对照</a>
+                  <a href={`#${reviewId}-${item.anchorId}`} onClick={(event) => {
+                    event.preventDefault();
+                    const file = document.getElementById(event.currentTarget.hash.slice(1));
+                    if (file instanceof HTMLDetailsElement) {
+                      file.open = true;
+                      file.scrollIntoView?.({ block: "start" });
+                      file.querySelector("summary")?.focus({ preventScroll: true });
+                    }
+                  }}>看这块的前后对照</a>
                 </details>
               </li>
             ))}
@@ -251,18 +259,22 @@ export function CodeChangeReview({
           <p className="code-change-review__empty">没有识别出可以逐行对照的代码变更。</p>
         )}
         {files.map((file, fileIndex) => (
-          <section className="code-change-review__file" id={`code-change-file-${fileIndex}`} key={`${file.displayPath}-${fileIndex}`}>
-            <header className="code-change-review__file-header">
-              <div>
+          <details className="code-change-review__file" open={fileIndex === 0} id={`${reviewId}-code-change-file-${fileIndex}`} key={`${file.displayPath}-${fileIndex}`}>
+            <summary className="code-change-review__file-header">
+              <span className="code-change-review__file-name">
                 <span className={`code-change-review__file-kind code-change-review__file-kind--${file.kind}`}>{fileKindLabel(file.kind)}</span>
-                <h4>{file.displayPath}</h4>
-              </div>
-              <p>新增 {file.addedCount} 行 · 删除 {file.deletedCount} 行</p>
-            </header>
+                <strong>{file.displayPath}</strong>
+              </span>
+              <span className="code-change-review__file-stats" aria-label={`新增 ${file.addedCount} 行，删除 ${file.deletedCount} 行`}>
+                <span className="code-change-review__added">+{file.addedCount}</span>{" "}
+                <span className="code-change-review__removed">−{file.deletedCount}</span>
+              </span>
+              <ChevronDown size={16} aria-hidden />
+            </summary>
             {file.isBinary ? (
               <p className="code-change-review__empty">这种文件不能逐行对照，请确认来源后再打开。</p>
             ) : file.hunks.length === 0 ? (
-              <p className="code-change-review__empty">没有可显示的行级改动。</p>
+              <p className="code-change-review__empty">没有可逐行对照的内容。</p>
             ) : (
               file.hunks.map((hunk, hunkIndex) => {
                 const rows = comparisonRowsForHunk(hunk, hunkIndex);
@@ -272,7 +284,7 @@ export function CodeChangeReview({
                       <span>改动位置 {hunkIndex + 1}</span>
                       {hunk.section && <span>{decodePreviewEntities(hunk.section)}</span>}
                     </div>
-                    <div className="code-change-review__scroll" tabIndex={0} aria-label={`${file.displayPath} 的前后对照，可横向滚动`}>
+                    <div className="code-change-review__scroll" aria-label={`${file.displayPath} 的前后对照`}>
                       <table>
                         <thead>
                           <tr>
@@ -301,7 +313,7 @@ export function CodeChangeReview({
                 );
               })
             )}
-          </section>
+          </details>
         ))}
       </div>
 

@@ -341,12 +341,13 @@
 .wb-tpl-opt {
   position: relative;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
   padding: 12px;
-  border: 0;
-  border-radius: var(--r-lg);
-  background: transparent;
+  min-height: 44px;
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-md);
+  background: var(--bg-surface);
   text-align: left;
   cursor: pointer;
   transition: background-color var(--dur-1) var(--ease-pop), box-shadow var(--dur-1) var(--ease-pop);
@@ -365,23 +366,13 @@
 
 .wb-tpl-opt[aria-checked="true"],
 .wb-tpl-opt--selected {
-  background: var(--bg-pressed);
-  box-shadow: var(--ring-hair-strong);
+  background: var(--bg-subtle);
+  border-color: var(--border-3);
 }
 
 .wb-tpl-opt__check {
-  position: absolute;
-  top: -5px;
-  inset-inline-start: -5px;
-  width: 20px;
-  height: 20px;
-  border-radius: var(--r-full);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--jade);
-  color: var(--bg-surface);
-  box-shadow: 0 0 0 2px var(--bg-surface);
+  flex: none;
+  color: var(--text-1);
 }
 
 .wb-tpl-opt__icon {
@@ -389,7 +380,6 @@
   height: 30px;
   border-radius: var(--r-md);
   background: var(--bg-subtle);
-  box-shadow: var(--ring-hair);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -400,6 +390,7 @@
 .wb-tpl-opt__copy {
   min-width: 0;
   flex: 1;
+  overflow-wrap: anywhere;
 }
 
 .wb-tpl-opt__copy strong {

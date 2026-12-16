@@ -74,8 +74,8 @@ export function RoutinesPanel({ enabled, roomId, assistants = [], isOwner = fals
     setLoadError("");
     try {
       setItems(await fetchRoutineState(roomId));
-    } catch (error) {
-      setLoadError(errorText(error, "读取定时帮忙失败，请稍后重试"));
+    } catch {
+      setLoadError("暂时读不到定时帮忙，请稍后再打开看看。");
     } finally {
       setLoading(false);
     }
@@ -115,7 +115,7 @@ export function RoutinesPanel({ enabled, roomId, assistants = [], isOwner = fals
       if (existing.some((item) => item.id === definition.id)) {
         throw new Error("这个定时帮忙已经有了，不用重复新建。");
       }
-      await persistRoutines([...existing, definition], "已保存，助手会按节奏干活。");
+      await persistRoutines([...existing, definition], "已保存，助手会按安排运行。");
     } catch (error) {
       setFeedback({ kind: "err", text: errorText(error, "保存失败，请稍后重试") });
     }
@@ -128,7 +128,7 @@ export function RoutinesPanel({ enabled, roomId, assistants = [], isOwner = fals
       const next = items.map((entry) => entry.id === item.id
         ? { ...toRoutineDefinition(entry), enabled: entry.enabled === false }
         : toRoutineDefinition(entry));
-      await persistRoutines(next, item.enabled === false ? "已恢复运行。" : "已暂停，不会再自动干活。");
+      await persistRoutines(next, item.enabled === false ? "已恢复运行。" : "已暂停自动运行。");
     } catch (error) {
       setFeedback({ kind: "err", text: errorText(error, "操作失败，请稍后重试") });
     }
@@ -162,7 +162,7 @@ export function RoutinesPanel({ enabled, roomId, assistants = [], isOwner = fals
   return (
     <section className="wb-routines" aria-labelledby="routines-title">
       <h3 id="routines-title">定时帮忙</h3>
-      <p className="wb-routines__lead">到点让助手按预置模板干活，你只验收结果。执行型会真的派单，监控型只在有变化时提醒你。</p>
+      <p className="wb-routines__lead">安排助手定时做一件事，或只在有变化时提醒你。</p>
 
       {roomId && loading && <p className="wb-routines__runs" role="status">正在读取定时帮忙…</p>}
       {roomId && loadError && <p className="wb-routines__feedback wb-routines__feedback--err" role="alert">{loadError}</p>}
@@ -173,12 +173,12 @@ export function RoutinesPanel({ enabled, roomId, assistants = [], isOwner = fals
             <li key={item.id} className="wb-routines__item">
               <div className="wb-routines__item-main">
                 <strong>{item.name}</strong>
-                <span className="wb-routines__badge">{item.enabled === false ? "已暂停" : "运行中"}</span>
+                <span className="wb-routines__badge" data-paused={item.enabled === false}>{item.enabled === false ? "已暂停" : "运行中"}</span>
                 <p className="wb-routines__runs">
                   上次运行：{formatRoutineTime(item.last_run_at)}
                   {item.last_run_at ? `（${routineRunStatusLabel(item.last_status)}）` : ""}
                   {" · "}下次运行：{item.enabled === false ? "已暂停" : formatRoutineTime(item.next_run_at)}
-                  {" · "}今天跑了 {item.runs_today ?? 0} 次
+                  {" · "}今天运行了 {item.runs_today ?? 0} 次
                 </p>
               </div>
               {isOwner && (
@@ -206,12 +206,20 @@ export function RoutinesPanel({ enabled, roomId, assistants = [], isOwner = fals
         </ul>
       )}
 
-      {isOwner ? (
+      {!loading && !loadError && items.length === 0 && (
+        <p className="wb-routines__empty">{isOwner ? "还没有安排。选一个模板，创建第一次定时帮忙。" : "房主还没有安排定时帮忙。"}</p>
+      )}
+
+      {!isOwner && (
+        <p className="wb-routines__hint" role="note">只有房主可以新建、暂停或试跑定时帮忙；上面能看到每一次的运行结果。</p>
+      )}
+
+      {isOwner && (
         <>
           <div className="wb-routines__presets" role="radiogroup" aria-label="预置模板">
             {ROUTINE_PRESET_CARDS.map((preset) => (
               <label key={preset.uiId} className={`pd-row wb-routines__preset${selectedPreset === preset.uiId ? " wb-routines__preset--on" : ""}`}>
-                <input type="radio" name="routine-preset" value={preset.uiId} checked={selectedPreset === preset.uiId} onChange={() => { setSelectedPreset(preset.uiId); setMode(preset.defaultMode); }} />
+                <input type="radio" name="routine-preset" value={preset.uiId} checked={selectedPreset === preset.uiId} onChange={() => { setSelectedPreset(preset.uiId); setMode(preset.defaultMode); setHourText(""); }} />
                 <span>
                   <strong>{preset.name}</strong>
                   <small>{preset.desc}</small>
@@ -224,11 +232,11 @@ export function RoutinesPanel({ enabled, roomId, assistants = [], isOwner = fals
             <div role="radiogroup" aria-labelledby="routines-mode-label" className="wb-routines__modes">
               <label>
                 <input type="radio" name="routine-mode" checked={mode === "execute"} onChange={() => setMode("execute")} />
-                执行型（到点派单）
+                到点就做
               </label>
               <label>
                 <input type="radio" name="routine-mode" checked={mode === "monitor"} onChange={() => setMode("monitor")} />
-                监控型（有变化才提醒）
+                有变化才提醒
               </label>
             </div>
           </div>
@@ -238,7 +246,7 @@ export function RoutinesPanel({ enabled, roomId, assistants = [], isOwner = fals
               <select className="input" value={effectiveSeat} onChange={(event) => setSelectedSeat(event.target.value)}>
                 {assistants.map((a) => (
                   <option key={a.id} value={a.id}>
-                    {a.name} · {a.source === "cloud" ? "云端助手（关机也能跑）" : "本机助手（需这台电脑开着）"}
+                    {a.name} · {a.source === "cloud" ? "云端助手（关机也能帮忙）" : "本机助手（需这台电脑开着）"}
                   </option>
                 ))}
               </select>
@@ -247,16 +255,21 @@ export function RoutinesPanel({ enabled, roomId, assistants = [], isOwner = fals
             <p className="wb-routines__hint" role="note">先接入一位助手，才能把定时帮忙交给它。</p>
           )}
           <label className="wb-routines__field">
-            <span>每天最多跑几次</span>
+            <span>每天最多运行几次</span>
             <input className="input" type="number" min={1} max={24} value={maxRuns} onChange={(e) => setMaxRuns(Math.max(1, Math.min(24, Number(e.target.value) || 1)))} />
           </label>
-          <details className="wb-routines__advanced">
-            <summary>高级：节奏表达式</summary>
-            <p>只有需要自定义时刻时才展开填写；不填就用上面的预置节奏（{presetCard.cadenceLabel}）。</p>
-            <input className="input" aria-label="节奏表达式" placeholder="例如每天 9 点（留空用预置）" value={hourText} onChange={(event) => setHourText(event.target.value)} />
-          </details>
+          {presetCard.cadence.kind !== "interval_hours" && (
+            <details className="wb-routines__advanced">
+              <summary>调整运行时间</summary>
+              <label className="wb-routines__field">
+                <span>整点小时（协调世界时，0–23）</span>
+                <input className="input" type="number" min={0} max={23} placeholder="留空使用模板的时间"
+                  value={hourText} onChange={(event) => setHourText(event.target.value)} />
+              </label>
+            </details>
+          )}
           <p className="wb-routines__runs">
-            上次运行：还没有 · 下次运行：保存后按节奏计算（{presetCard.cadenceLabel}）
+            模板时间：{presetCard.cadenceLabel}
           </p>
           <div className="wb-routines__actions">
             <Button variant="primary" size="sm" loading={busy && feedback.action === "create"} disabled={busy || !roomId || assistants.length === 0} onClick={() => void handleCreate()}>
@@ -264,8 +277,6 @@ export function RoutinesPanel({ enabled, roomId, assistants = [], isOwner = fals
             </Button>
           </div>
         </>
-      ) : (
-        <p className="wb-routines__hint" role="note">只有房主可以新建、暂停或试跑定时帮忙；上面能看到每一次的运行结果。</p>
       )}
 
       {feedback.kind === "ok" && <p className="wb-routines__feedback wb-routines__feedback--ok" role="status">{feedback.text}</p>}
