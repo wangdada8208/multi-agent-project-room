@@ -88,10 +88,15 @@ function normalizeDirKey(dir: string, platform: NodeJS.Platform): string {
   return dir.replace(/\/+$/g, "") || "/";
 }
 
+export const MAX_ASSISTANT_SEARCH_DIRS = 256;
+const MAX_WINDOWS_PATH_EXTS = 32;
+const WINDOWS_PATH_EXT_RE = /^\.[A-Za-z0-9]{1,16}$/;
+
 export function dedupeSearchDirs(dirs: readonly string[], platform: NodeJS.Platform): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
   for (const raw of dirs) {
+    if (out.length >= MAX_ASSISTANT_SEARCH_DIRS) break;
     const dir = String(raw ?? "").trim();
     if (!dir) continue;
     const absolute = platform === "win32" ? path.win32.isAbsolute(dir) : path.posix.isAbsolute(dir);
@@ -171,10 +176,23 @@ export function defaultAssistantDetectDeps(): AssistantDetectDeps {
   };
 }
 
+function windowsPathExtensions(pathExts: readonly string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of pathExts) {
+    if (out.length >= MAX_WINDOWS_PATH_EXTS) break;
+    const ext = raw.trim().toLowerCase();
+    if (!WINDOWS_PATH_EXT_RE.test(ext) || seen.has(ext)) continue;
+    seen.add(ext);
+    out.push(ext);
+  }
+  return out;
+}
+
 export function executableNames(command: string, platform: NodeJS.Platform, pathExts: readonly string[] | undefined): string[] {
   if (platform !== "win32") return [command];
-  const exts = (pathExts && pathExts.length > 0 ? pathExts : [".exe", ".cmd", ".bat", ".com"])
-    .map((ext) => ext.toLowerCase());
+  const rawExts = (pathExts && pathExts.length > 0 ? pathExts : [".exe", ".cmd", ".bat", ".com"]).map((ext) => ext.toLowerCase());
+  const exts = windowsPathExtensions(rawExts);
   return [command, ...exts.map((ext) => `${command}${ext}`)];
 }
 

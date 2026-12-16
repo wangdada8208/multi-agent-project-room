@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from typing import Optional
 
 from fastapi import Depends, Header, HTTPException, Query
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -21,6 +22,7 @@ from app.helper.models import AgentSeat
 from app.models.room import Room
 from app.models.room_invite import RoomInvite
 from app.models.room_invite_redemption import RoomInviteRedemption
+from app.models.user import User
 from app.api.invites_identity import _grant_agent_seat
 from app.api.invites_support import (
     AgentRegisterRequest,
@@ -88,16 +90,37 @@ async def _deliver_or_raise(
     if redemption.kind != "agent":
         raise HTTPException(status_code=409, detail="Invite redemption is not an agent registration")
     # approved | consumed → the agent identity and seat must still be live
-    seat = await db.get(AgentSeat, redemption.seat_id) if redemption.seat_id else None
+    seat = None
+    agent_user = None
+    if redemption.seat_id:
+        seat_row = (await db.execute(
+            select(AgentSeat, User)
+            .select_from(AgentSeat)
+            .outerjoin(User, User.id == redemption.agent_user_id)
+            .where(AgentSeat.id == redemption.seat_id)
+        )).first()
+        if seat_row is not None:
+            seat, agent_user = seat_row
     if redemption.agent_user_id is None or seat is None:
+        raise HTTPException(status_code=409, detail="Agent registration unavailable")
+    if (
+        agent_user is None
+        or agent_user.id != redemption.agent_user_id
+        or agent_user.user_type != "agent"
+        or not getattr(agent_user, "is_active", True)
+    ):
         raise HTTPException(status_code=409, detail="Agent registration unavailable")
     if seat.removed_at is not None:
         raise HTTPException(status_code=409, detail="Registration revoked")
+    if room is None:
+        # Conflict recovery rolls back the transaction and expires the invite.
+        await db.refresh(invite, attribute_names=["room_id"])
+        room = await db.get(Room, invite.room_id)
+    if room is None or not room.is_active:
+        raise HTTPException(status_code=404, detail="房间不存在或已关闭")
     if status == "approved":
         redemption.status = "consumed"
         redemption.decided_at = redemption.decided_at or datetime.now(timezone.utc)
-    if room is None:
-        room = await db.get(Room, invite.room_id)
     await db.commit()
     return _redemption_public(
         redemption,

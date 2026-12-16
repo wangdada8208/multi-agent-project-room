@@ -1,3 +1,5 @@
+import { HIDDEN_IDENTIFIER_RE } from "./textBoundary.ts";
+
 const capabilities = ["mcp", "watch", "send", "notify"] as const;
 type Capability = (typeof capabilities)[number];
 export type MemberAccess = {
@@ -6,6 +8,7 @@ export type MemberAccess = {
 };
 
 export function memberAccess(raw = "", mode = "active"): MemberAccess {
+  if (HIDDEN_IDENTIFIER_RE.test(raw)) throw new Error("unknown_capability");
   const caps = new Set<Capability>();
   for (const value of raw ? raw.split(",") : []) {
     const cap = capabilities.find((candidate) => candidate === value.trim());

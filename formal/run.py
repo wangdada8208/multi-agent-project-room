@@ -328,6 +328,10 @@ import model118_backend_knowledge_a2a_helper_approval_bounds as m118_backend  # 
 import model118_frontend_approvals_agents_helper_settings_bounds as m118_frontend  # noqa: E402
 import model119_backend173b_frontend175c_ws_share_room_surface_bounds as m119_surface  # noqa: E402
 import model119_member174d_jsonl_outbox_http_identity_group_bounds as m119_member  # noqa: E402
+import model120_backend174b_frontend176c_cas_knowledge_composer_bounds as m120_surface  # noqa: E402
+import model120_member175d_join_stream_restart_inbound_bounds as m120_member  # noqa: E402
+import model121_backend175b_frontend177c_routines_invites_search_checklist_bounds as m121_surface  # noqa: E402
+import model121_member176d_runtime_lease_maintenance_capabilities_bounds as m121_member  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -661,6 +665,10 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m118_frontend.run_checks(mutate=mutate))
     checks.extend(m119_surface.run_checks(mutate=mutate))
     checks.extend(m119_member.run_checks(mutate=mutate))
+    checks.extend(m120_surface.run_checks(mutate=mutate))
+    checks.extend(m120_member.run_checks(mutate=mutate))
+    checks.extend(m121_surface.run_checks(mutate=mutate))
+    checks.extend(m121_member.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:

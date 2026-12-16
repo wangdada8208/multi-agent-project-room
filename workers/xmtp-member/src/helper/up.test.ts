@@ -578,7 +578,7 @@ function seatFixture(seatId: string, over: Partial<SeatRecord> = {}): SeatRecord
     agentUsername: "agent-1",
     xmtpWalletKey: "0x" + "11".repeat(32),
     xmtpDbEncryptionKey: "0x" + "22".repeat(32),
-    xmtpAddress: "0x" + "a".repeat(40),
+    xmtpAddress: "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
     xmtpGroupId: null,
     allowedSenders: [],
     agentToken: "tok-1",
