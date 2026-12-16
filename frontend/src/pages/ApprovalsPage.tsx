@@ -161,6 +161,21 @@ function UndoControls({ action, batchId, compact = false, onUndo, onFlush }: {
   );
 }
 
+export type ApprovalExpiryTone = "calm" | "soon" | "expired";
+
+export function approvalExpiryLabel(expiresAt: string | null | undefined, nowMs = Date.now()): { text: string; tone: ApprovalExpiryTone } | null {
+  if (!expiresAt) return null;
+  const parsed = Date.parse(expiresAt);
+  if (!Number.isFinite(parsed)) return null;
+  const remaining = parsed - nowMs;
+  if (remaining <= 0) return { text: "邀请已过期", tone: "expired" };
+  const hours = Math.ceil(remaining / 3_600_000);
+  if (hours < 24) return { text: `${hours} 小时内到期`, tone: "soon" };
+  const days = Math.ceil(remaining / 86_400_000);
+  if (days > 7) return null;
+  return { text: `${days} 天后到期`, tone: "calm" };
+}
+
 function ApprovalRow({
   item,
   roomName,
@@ -204,6 +219,7 @@ function ApprovalRow({
   const inlineUndo = entry?.status === "undo" && batchSize === 1;
   const batchUndo = entry?.status === "undo" && batchSize > 1;
   const decisionLabel = entry ? approvalDecisionActionLabel(entry.action) : "";
+  const expiry = approvalExpiryLabel(item.redemption.expires_at);
   const classes = [
     "approval-item",
     batchMode ? "approval-item--selectable" : "",
@@ -250,34 +266,35 @@ function ApprovalRow({
           {item.username ? <> · <span className="approval-item__username">@{item.username}</span></> : null}
           {when ? ` · ${when}` : ""}
         </small>
-        <div className="approval-scan" data-triage-level="scan">
-          <span className="approval-scan__label" aria-hidden="true">速览</span>
-          <dl className="approval-facts" id={`approval-${item.id}-facts`}>
-            <div>
-              <dt>谁要来</dt>
-              <dd>{answers.who}</dd>
-            </div>
-            <div>
-              <dt>同意后</dt>
-              <dd>{answers.approve}</dd>
-            </div>
-            <div>
-              <dt>拒绝后</dt>
-              <dd>{answers.reject}</dd>
-            </div>
-          </dl>
-        </div>
-        <div className="approval-item__context" data-triage-level="focus">
-          <Link className="approval-item__room-link" to={roomPath}>进入房间查看</Link>
-          <span className="approval-item__peek-hint">空格键速览</span>
-          <details className="approval-item__details">
-            <summary>做决定前看一眼</summary>
-            <p>{answers.detail}</p>
-          </details>
-        </div>
+      </div>
+      <div className="approval-scan" data-triage-level="scan">
+        <span className="approval-scan__label" aria-hidden="true">速览</span>
+        <dl className="approval-facts" id={`approval-${item.id}-facts`}>
+          <div>
+            <dt>谁要来</dt>
+            <dd>{answers.who}</dd>
+          </div>
+          <div>
+            <dt>同意后</dt>
+            <dd>{answers.approve}</dd>
+          </div>
+          <div>
+            <dt>拒绝后</dt>
+            <dd>{answers.reject}</dd>
+          </div>
+        </dl>
+      </div>
+      <div className="approval-item__context" data-triage-level="focus">
+        <Link className="approval-item__room-link" to={roomPath}>进入房间查看</Link>
+        <span className="approval-item__peek-hint">空格键速览</span>
+        <details className="approval-item__details">
+          <summary>做决定前看一眼</summary>
+          <p>{answers.detail}</p>
+        </details>
       </div>
       <div className="approval-item__actions" data-triage-level="decision">
         <span className="approval-item__actions-label" aria-hidden="true">专注处理</span>
+        {expiry && <span className={`approval-item__expiry approval-item__expiry--${expiry.tone}`}>{expiry.text}</span>}
         {!entry && (
           <>
             <Button variant="ghost" className="approval-item__reject" aria-label={`拒绝${displayName}${actionWord}`} aria-keyshortcuts="r 2" onClick={() => onDecide(item, "reject")}>拒绝</Button>

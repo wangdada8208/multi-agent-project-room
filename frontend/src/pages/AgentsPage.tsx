@@ -1,6 +1,6 @@
 import { AppQueryProvider } from "../lib/appQueryClient";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AppShell } from "../components/layout/AppShell";
 import { AssistantBrand } from "../components/agents/CloudAgentCard";
@@ -30,11 +30,11 @@ import "../components/agents/Agents.css";
 import "./AgentsPage.css";
 
 
-type FleetState = "working" | "blocked" | "needs_review" | "paused" | "idle";
+export type FleetState = "working" | "blocked" | "needs_review" | "paused" | "idle";
 
 type FleetSource = "local" | "cloud";
 
-interface FleetRow {
+export interface FleetRow {
   key: string;
   roomId: string;
   roomName: string;
@@ -56,8 +56,8 @@ const fleetStateOrder: Record<FleetState, number> = {
 const fleetSummaryOrder: readonly FleetState[] = ["blocked", "needs_review", "working", "paused", "idle"];
 
 const fleetStateCopy: Record<FleetState, string> = {
-  blocked: "等你拍板",
-  needs_review: "刚刚完成",
+  blocked: "卡住了等你",
+  needs_review: "做完了等你验收",
   working: "正在干活",
   paused: "已暂停",
   idle: "空闲",
@@ -82,7 +82,7 @@ const fleetSourceDetailCopy: Record<FleetSource, string> = {
 };
 
 const fleetActionCopy: Record<FleetState, string> = {
-  blocked: "去看看",
+  blocked: "去处理",
   needs_review: "去验收",
   working: "看进度",
   paused: "进房间",
@@ -101,23 +101,9 @@ function fleetHref(row: FleetRow): string {
 const AGENT_FLEET_RETURN_KEY = "parlor-agent-fleet-return-v1";
 const AGENT_SHORTCUTS_OFF_KEY = "parlor:agent-shortcuts-off";
 
-function AgentPathGuide() {
-  return <section className="agent-path-guide" aria-labelledby="agent-path-guide-title">
-    <div className="agent-path-guide__head">
-      <h2 id="agent-path-guide-title">你适合哪种接法</h2>
-      <p>两种方式可以混用；接入后，上方状态卡会一直告诉你谁需要帮忙。</p>
-    </div>
-    <div className="agent-path-guide__cards">
-      <article>
-        <strong>一个人带多位助手</strong>
-        <p>想让助手马上开工，先选云端助手；更在意私密，就接电脑端助手。状态会告诉你谁正在干活，谁在等你。</p>
-      </article>
-      <article>
-        <strong>和团队一起用</strong>
-        <p>先选好团队房间，再邀请同事。每个人的助手进房前，都要房主看清楚并同意。</p>
-      </article>
-    </div>
-  </section>;
+function fleetRowsMatchingSearch(rows: readonly FleetRow[], search: string): FleetRow[] {
+  const term = search.trim().toLocaleLowerCase();
+  return rows.filter((row) => [row.name, row.roomName, fleetStateCopy[row.state]].some((value) => value.toLocaleLowerCase().includes(term)));
 }
 
 function fleetRowsFrom(summary: HomeSummaryResponse | null | undefined): FleetRow[] {
@@ -150,6 +136,7 @@ function fleetGroupsFrom(rows: readonly FleetRow[]): Array<{ source: FleetSource
 
 function AgentFleetOverview({ managing, shortcutsEnabled }: { managing: boolean; shortcutsEnabled: boolean }) {
   const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<FleetStatusFilter>("all");
   const fleetRef = useRef<HTMLElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const summaryQuery = useQuery({
@@ -181,9 +168,7 @@ function AgentFleetOverview({ managing, shortcutsEnabled }: { managing: boolean;
   }, { working: 0, blocked: 0, needs_review: 0, idle: 0 });
   const fleetDisplayStates = fleetSummaryOrder.map((state) => state === "paused" ? "idle" : state)
     .filter((state, index, all) => all.indexOf(state) === index);
-  const term = search.trim().toLocaleLowerCase();
-  const fleetGroups = fleetGroupsFrom(rows.filter((row) =>
-    [row.name, row.roomName, fleetStateCopy[row.state]].some((value) => value.toLocaleLowerCase().includes(term))));
+  const fleetGroups = fleetGroupsFrom(visibleFleetRows(rows, search, statusFilter));
   const hasMatches = fleetGroups.some((group) => group.rows.length > 0);
 
   useEffect(() => {
@@ -251,11 +236,8 @@ function AgentFleetOverview({ managing, shortcutsEnabled }: { managing: boolean;
         ) : null)}
       </div> : null}
     </div>
-    <label className="agent-fleet__search">
-      <Search size={16} aria-hidden="true" />
-      <input ref={searchRef} type="search" aria-label="搜索助手" aria-keyshortcuts={shortcutsEnabled ? "/" : undefined} placeholder="搜索助手、房间或状态"
-        value={search} onChange={(event) => setSearch(event.target.value)} />
-    </label>
+    <AgentFleetControls search={search} searchRef={searchRef} shortcutsEnabled={shortcutsEnabled}
+      statusFilter={statusFilter} counts={counts} total={rows.length} onSearch={setSearch} onFilter={setStatusFilter} />
     {summaryQuery.isError ? <div className="agent-fleet__empty" role="alert">
       <strong>暂时读不到助手状态。</strong>
       <p>请检查网络后重试；不影响下方接入操作。</p>
@@ -265,7 +247,9 @@ function AgentFleetOverview({ managing, shortcutsEnabled }: { managing: boolean;
     </div> : rows.length === 0 ? <div className="agent-fleet__empty">
       <EmptyState scene="assistants" title="还没有接入助手。"
         description="从下面选择电脑端或云端助手，接入后会在这里看到进度。" />
-    </div> : !hasMatches ? <p className="agent-fleet__empty" role="status">没有找到符合条件的助手。</p>
+    </div> : !hasMatches ? <p className="agent-fleet__empty" role="status">没有找到符合条件的助手。
+      <button type="button" className="agent-fleet__clear" onClick={() => { setSearch(""); setStatusFilter("all"); }}>清空筛选</button>
+    </p>
       : <div className="agent-fleet__groups" onKeyDown={handleFleetKeyDown}>
       {fleetGroups.map((group) => group.rows.length > 0 && (
         <section className="agent-fleet-group" key={group.source} aria-labelledby={`agent-fleet-group-${group.source}`}>
@@ -316,6 +300,92 @@ function AgentFleetOverview({ managing, shortcutsEnabled }: { managing: boolean;
     </div>}
   </section>;
 }
+
+export type FleetStatusFilter = "all" | "attention" | "working" | "idle";
+
+export const fleetStatusFilterCopy: Record<FleetStatusFilter, string> = {
+  all: "全部",
+  attention: "等你处理",
+  working: "正在干活",
+  idle: "空闲",
+};
+
+export function fleetRowMatchesStatusFilter(row: Pick<FleetRow, "state">, filter: FleetStatusFilter): boolean {
+  if (filter === "all") return true;
+  if (filter === "attention") return row.state === "blocked" || row.state === "needs_review";
+  if (filter === "working") return row.state === "working";
+  return row.state === "idle" || row.state === "paused";
+}
+
+export function visibleFleetRows(rows: readonly FleetRow[], search: string, filter: FleetStatusFilter): FleetRow[] {
+  return fleetRowsMatchingSearch(rows, search).filter((row) => fleetRowMatchesStatusFilter(row, filter));
+}
+
+function AgentFleetControls({ search, searchRef, shortcutsEnabled, statusFilter, counts, total, onSearch, onFilter }: {
+  search: string;
+  searchRef: RefObject<HTMLInputElement | null>;
+  shortcutsEnabled: boolean;
+  statusFilter: FleetStatusFilter;
+  counts: Record<"working" | "blocked" | "needs_review" | "idle", number>;
+  total: number;
+  onSearch: (value: string) => void;
+  onFilter: (filter: FleetStatusFilter) => void;
+}) {
+  return <div className="agent-fleet__controls">
+    <label className="agent-fleet__search">
+      <Search size={16} aria-hidden="true" />
+      <input ref={searchRef} type="search" aria-label="搜索助手" aria-keyshortcuts={shortcutsEnabled ? "/" : undefined} placeholder="搜索助手、房间或状态"
+        value={search} onChange={(event) => onSearch(event.target.value)} />
+    </label>
+    <FleetStatusFilterButtons value={statusFilter} counts={counts} total={total} onChange={onFilter} />
+  </div>;
+}
+
+function FleetStatusFilterButtons({ value, counts, total, onChange }: {
+  value: FleetStatusFilter;
+  counts: Record<"working" | "blocked" | "needs_review" | "idle", number>;
+  total: number;
+  onChange: (filter: FleetStatusFilter) => void;
+}) {
+  const filterCounts: Record<FleetStatusFilter, number> = {
+    all: total,
+    attention: counts.blocked + counts.needs_review,
+    working: counts.working,
+    idle: counts.idle,
+  };
+  return <div className="agent-fleet__filters" role="group" aria-label="按状态筛选助手">
+    {(Object.keys(fleetStatusFilterCopy) as FleetStatusFilter[]).map((filter) => <button
+      key={filter}
+      type="button"
+      className={`agent-fleet__filter${value === filter ? " agent-fleet__filter--selected" : ""}`}
+      aria-pressed={value === filter}
+      onClick={() => onChange(filter)}
+    >
+      <span>{fleetStatusFilterCopy[filter]}</span>
+      <strong>{filterCounts[filter]}</strong>
+    </button>)}
+  </div>;
+}
+
+function AgentPathGuide() {
+  return <section className="agent-path-guide" aria-labelledby="agent-path-guide-title">
+    <div className="agent-path-guide__head">
+      <h2 id="agent-path-guide-title">你适合哪种接法</h2>
+      <p>两种方式可以混用；接入后，上方状态卡会一直告诉你谁需要帮忙。</p>
+    </div>
+    <div className="agent-path-guide__cards">
+      <article>
+        <strong>一个人带多位助手</strong>
+        <p>想让助手马上开工，先选云端助手；更在意私密，就接电脑端助手。状态会告诉你谁正在干活，谁在等你。</p>
+      </article>
+      <article>
+        <strong>和团队一起用</strong>
+        <p>先选好团队房间，再邀请同事。每个人的助手进房前，都要房主看清楚并同意。</p>
+      </article>
+    </div>
+  </section>;
+}
+
 
 function AgentsPageContent() {
   useDocumentTitle("接入助手 · Parlor");
