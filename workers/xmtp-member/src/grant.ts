@@ -256,3 +256,17 @@ export async function verifyGrant(input: {
   }
   return valid ? { ok: true } : { ok: false, reason: "bad_signature" };
 }
+
+/** Verify only the owner's grant signature. Expiry and audience policy remain the caller's decision. */
+export async function verifyGrantSignature(grant: unknown, signature: unknown): Promise<boolean> {
+  if (!isGrant(grant) || typeof signature !== "string" || signature.length === 0) return false;
+  try {
+    return await verifyMessage({
+      address: grant.owner as `0x${string}`,
+      message: grantMessage(grant),
+      signature: signature as `0x${string}`,
+    });
+  } catch {
+    return false;
+  }
+}
