@@ -6,6 +6,7 @@ import logging
 
 from sqlalchemy import select
 
+from app.agent.service import agent_card_account_is_live
 from app.core.database import async_session
 from app.core.json_boundary import json_tree_has_nonfinite_number as _nonfinite_json
 from app.models.agent_card import AgentCardRecord
@@ -131,6 +132,7 @@ class AgentDiscovery:
                 select(AgentCardRecord)
                 .where(
                     AgentCardRecord.is_active == True,
+                    agent_card_account_is_live(),
                     AgentCardRecord.agent_name == agent_name,
                 )
                 .order_by(AgentCardRecord.last_seen_at.desc())
@@ -154,7 +156,8 @@ class AgentDiscovery:
         """List active agents, optionally filtered by capability."""
         async with async_session() as db:
             stmt = select(AgentCardRecord).where(
-                AgentCardRecord.is_active == True
+                AgentCardRecord.is_active == True,
+                agent_card_account_is_live(),
             ).order_by(AgentCardRecord.agent_name, AgentCardRecord.last_seen_at.desc())
             if capability:
                 stmt = stmt.where(

@@ -1,7 +1,5 @@
 import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { CheckCircle2, ChevronRight, Gavel, LockKeyhole, MessageCircle, TriangleAlert } from "lucide-react";
-import { Glass } from "glisse";
-import "../ui/glisseCompat";
 import "./MobileCommandDeck.css";
 
 export type MobileCommandKind = "unlock" | "decide" | "review" | "blocked" | "reply";
@@ -97,7 +95,6 @@ export function MobileCommandDeck({ actions }: { actions: readonly MobileCommand
 
   return <div className={`wb-mobile-command-deck${hasFooter ? " wb-mobile-command-deck--with-footer" : ""}`}
     data-action={active.kind} role="region" aria-label="房间待办操作">
-    <Glass variant="regular" className="wb-mobile-command-deck__glass" aria-hidden />
     <div className="wb-mobile-command-deck__content" key={active.id}>
       <button type="button" className="wb-mobile-command-deck__button" onClick={(event) => activate(event, active.onPress)}
         aria-label={labelParts.join("，")}>

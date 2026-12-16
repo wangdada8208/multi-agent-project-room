@@ -32,6 +32,8 @@ import model115_backend_auth_permissions_repo_search_bounds as m115_backend
 import model115_member_accounts_consent_executor_policy_bounds as m115_member
 import model116_frontend173c_e2ee_palette_onboarding_bounds as m116_frontend
 import model116_member173d_compose_consent_calendar_beacon_bounds as m116_member
+import model117_frontend174c_login_connect_shared_bounds as m117_frontend
+import model117_backend_rooms_files_invites_bindings_bounds as m117_backend
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -15460,6 +15462,15 @@ for prefix, module in (
         A(f"{prefix}.{case.name}", module.MODEL, path,
           _seq(*_anchor_fragments_and_gap(prefix, case)[0], gap=_anchor_fragments_and_gap(prefix, case)[1]), case.invariant)
         for path, cases in module.SOURCE_CASES.items()
+        for case in cases
+    )
+
+
+for prefix, module in (("m117.frontend", m117_frontend), ("m117.backend", m117_backend)):
+    ANCHORS.extend(
+        A(f"{prefix}.{case.name}", module.MODEL, path,
+          _seq(*case.fragments, gap=case.gap), case.invariant)
+        for path, cases in module.SOURCE_ANCHORS.items()
         for case in cases
     )
 

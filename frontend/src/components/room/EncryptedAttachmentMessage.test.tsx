@@ -2,7 +2,8 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { encryptXmtpAttachment } from "../../lib/xmtpAttachments";
+import fc from "fast-check";
+import { encryptXmtpAttachment, parseXmtpAttachmentEnvelope, parseXmtpAttachmentKey } from "../../lib/xmtpAttachments";
 import {
   clearEncryptedAttachmentMessages,
   prepareIncomingXmtpMessage,
@@ -13,6 +14,7 @@ import { useRoomChecklist, type RoomChecklistController } from "../../hooks/room
 import { Composer } from "./Composer";
 import { ROOM_ATTACHMENT_FOCUS_EVENT } from "./roomAttachmentFocus";
 import { MessageItem } from "./MessageItem";
+import { EncryptedAttachmentMessage } from "./EncryptedAttachmentMessage";
 import { RoomChecklistCard, useRoomChecklistEditorState } from "./RoomChecklistCard";
 
 const identityAddress = "0xabc00000000000000000000000000000000000aa";
@@ -53,6 +55,41 @@ function message(content: string): DisplayMessage {
   };
 }
 
+function fixedAttachmentContent(fileName: string): string {
+  const envelope = parseXmtpAttachmentEnvelope({
+    version: 1,
+    ciphertextSizeBucket: 4096,
+    ciphertextSha256: "a".repeat(64),
+    encryptedMetadata: {
+      iv: "A".repeat(16),
+      ciphertext: "A".repeat(5462),
+    },
+  });
+  const key = parseXmtpAttachmentKey("A".repeat(43));
+  return serializeEncryptedAttachmentMessage({
+    text: "",
+    attachment: {
+      id: `attachment-${fileName.length}`,
+      fileName,
+      mimeType: "application/pdf",
+      byteSize: 128,
+      createdAt: "2026-12-01T00:00:00.000Z",
+      envelope,
+      key,
+    },
+  });
+}
+
+async function attachmentCssSource(): Promise<string> {
+  const nodeFsSpecifier = ["node", "fs"].join(":");
+  const fs = await import(nodeFsSpecifier);
+  const processLike = (globalThis as { process?: { cwd(): string } }).process;
+  if (!processLike) throw new Error("missing node process");
+  const source: unknown = fs.readFileSync(`${processLike.cwd()}/src/components/room/EncryptedAttachmentMessage.css`, "utf8");
+  if (typeof source !== "string") throw new Error("could not read attachment css");
+  return source;
+}
+
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   localStorage.clear();
@@ -72,6 +109,42 @@ afterEach(() => {
 });
 
 describe("EncryptedAttachmentMessage", () => {
+  it("shows long encrypted file names safely in plain language without leaking content", async () => {
+    const fileName = `需求评审-${"非常长的文件名".repeat(18)}.pdf`;
+    const encoded = fixedAttachmentContent(fileName);
+    act(() => root.render(<EncryptedAttachmentMessage message={message(encoded)} senderLabel="助手" />));
+
+    const card = host.querySelector<HTMLButtonElement>(".encrypted-attachment-message__card");
+    expect(card).not.toBeNull();
+    expect(card?.title).toBe(fileName);
+    expect(card?.textContent).toContain("已加密 · 仅本房间成员可见 · 点按打开");
+    expect(card?.textContent).not.toMatch(/XMTP|SHA256|blob|AES|payload|stack|http/iu);
+    expect(card?.textContent).not.toContain("MAPRA1|");
+    expect(card?.textContent).not.toContain("aaaa");
+    expect(host.querySelector(".encrypted-attachment-message__secure svg")).not.toBeNull();
+
+    const css = await attachmentCssSource();
+    expect(css).toMatch(/\.encrypted-attachment-message__copy strong,[\s\S]*?\{[^}]*overflow:\s*hidden;[^}]*text-overflow:\s*ellipsis;[^}]*white-space:\s*nowrap/u);
+    const strongBlock = css.match(/\.encrypted-attachment-message__copy strong\s*\{([^}]*)\}/u)?.[1] ?? "";
+    expect(strongBlock).not.toContain("white-space: normal");
+    expect(css).toContain("border: 1px solid var(--border-2)");
+  });
+
+  it("keeps fixed-seed long file names inside one plain-language card", () => {
+    fc.assert(fc.property(
+      fc.integer({ min: 24, max: 120 }),
+      (length) => {
+        const fileName = `${"验收材料".repeat(Math.ceil(length / 4)).slice(0, length)}.pdf`;
+        act(() => root.render(<EncryptedAttachmentMessage message={message(fixedAttachmentContent(fileName))} senderLabel="助手" />));
+        const card = host.querySelector<HTMLButtonElement>(".encrypted-attachment-message__card");
+        expect(card).not.toBeNull();
+        expect(card?.getAttribute("aria-label")).toBe(`打开附件 ${fileName}`);
+        expect(card?.textContent).toContain("已加密");
+        expect(card?.textContent).not.toMatch(/XMTP|SHA256|blob|AES|payload|stack|http/iu);
+      },
+    ), { seed: 175_302, numRuns: 10 });
+  });
+
   it("decrypts a patch locally, writes the real checklist once, reopens it, and drafts rejection text", async () => {
     const patch = "--- a/a.ts\n+++ b/a.ts\n@@ -1 +1 @@\n-old secret\n+new secret\n";
     const bytes = new TextEncoder().encode(patch);

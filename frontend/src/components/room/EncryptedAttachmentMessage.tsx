@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronRight, FileImage, FileText, GitCompareArrows, Paperclip } from "lucide-react";
-import { Glass } from "glisse";
-import "../ui/glisseCompat";
+import { ChevronRight, FileImage, FileText, GitCompareArrows, LockKeyhole, Paperclip } from "lucide-react";
 import type { DisplayMessage } from "../../lib/domain/displayMessages";
 import { formatAttachmentBytes } from "../../lib/domain/attachmentReview";
 import {
@@ -85,13 +83,11 @@ export function EncryptedAttachmentMessage({ message, senderLabel }: {
 
   return (
     <div ref={rootRef} className="encrypted-attachment-message">
-      <Glass
-        variant="regular"
-        interactive
+      <button
+        type="button"
         className="encrypted-attachment-message__card"
-        role="button"
-        tabIndex={0}
         aria-label={`打开附件 ${attachment.fileName}`}
+        title={attachment.fileName}
         onClick={openPreview}
         onKeyDown={(event) => {
           if (event.key !== "Enter" && event.key !== " ") return;
@@ -103,10 +99,13 @@ export function EncryptedAttachmentMessage({ message, senderLabel }: {
         <span className="encrypted-attachment-message__copy">
           <span className="encrypted-attachment-message__meta">{typeLabel} · {formatAttachmentBytes(attachment.byteSize)}</span>
           <strong>{attachment.fileName}</strong>
-          <small>仅本房间成员可见 · 点按打开</small>
+          <small className="encrypted-attachment-message__secure">
+            <LockKeyhole size={12} strokeWidth={2.1} aria-hidden />
+            <span>已加密 · 仅本房间成员可见 · 点按打开</span>
+          </small>
         </span>
         <ChevronRight size={17} strokeWidth={2} aria-hidden />
-      </Glass>
+      </button>
       <EncryptedAttachmentPreview
         open={open}
         onOpenChange={setOpen}

@@ -145,11 +145,44 @@ it("renders nothing at status level and shows a quiet status pill only when ther
     </>));
     expect(host.textContent).toContain("1 件等你处理");
     expect(host.textContent).not.toContain("隐藏内容");
+    expect(host.querySelector(".wb-inspector-status-pill__glass")).toBeNull();
+    expect(host.querySelector(".wb-inspector-status-pill-wrap")?.firstElementChild?.className).toContain("wb-inspector-status-pill");
     act(() => host.querySelector<HTMLButtonElement>(".wb-inspector-status-pill")?.click());
     expect(open).toHaveBeenCalledOnce();
   } finally {
     act(() => root.unmount());
     host.remove();
+    vi.unstubAllGlobals();
+  }
+});
+
+it("expands the quiet overview into plain-language assistant states", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const width = renderWidth(1440);
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  const peek: InspectorPeekModel = {
+    ...emptyPeek,
+    assistantRows: [
+      { seatId: "seat-working", label: "小林", workState: "working", updatedAt: null },
+      { seatId: "seat-blocked", label: "阿澈", workState: "blocked", updatedAt: null },
+      { seatId: "seat-review", label: "Muse", workState: "needs_review", updatedAt: null },
+    ],
+  };
+
+  try {
+    act(() => root.render(<RoomInspector level="peek" tab="members" pending={0} peek={peek}
+      onTab={() => {}} onClose={() => {}}><p>完整内容</p></RoomInspector>));
+
+    expect(host.textContent).toContain("干活中");
+    expect(host.textContent).toContain("等你拍板");
+    expect(host.textContent).toContain("等你验收");
+    expect(host.textContent).not.toMatch(/XMTP|SHA256|blob|AES|payload|stack|http/iu);
+  } finally {
+    act(() => root.unmount());
+    host.remove();
+    width.mockRestore();
     vi.unstubAllGlobals();
   }
 });
@@ -198,7 +231,6 @@ it("peek answers what needs attention without logs and can escalate to focus or 
     vi.unstubAllGlobals();
   }
 });
-
 
 it("turns peek into an acceptance and replay bench with in-place review actions", () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -377,7 +409,6 @@ it("keeps Level 1 summaries and write actions locked behind the encrypted-room z
   }
 });
 
-
 it("gives the desktop focus inspector a close control, initial focus, and Escape dismissal", () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const width = renderWidth(1440);
@@ -453,7 +484,6 @@ it("restores focus when the inline inspector is unmounted", () => {
     vi.unstubAllGlobals();
   }
 });
-
 
 it("moves inspector tabs with left and right arrow keys", () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);

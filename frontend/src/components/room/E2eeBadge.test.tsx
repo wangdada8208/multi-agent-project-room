@@ -196,8 +196,8 @@ describe("EncryptionDetails", () => {
     // Toast renders lazily through sonner (Wave 140A); await the loaded surface.
     await vi.waitFor(() => {
       expect(host.textContent).toContain("已上锁，同一浏览器中的聊天内容已收起");
+      expect(host.textContent).toContain("草稿已安全保留");
     });
-    expect(host.textContent).toContain("草稿已安全保留");
     expect(host.textContent).not.toContain("0x34");
     unmount(root, host);
   });
@@ -207,7 +207,7 @@ describe("EncryptionDetails", () => {
     const fallback = vi.fn();
     window.addEventListener("parlor:room-command", fallback);
     const { host, root } = mount();
-    act(() => root.render(
+    await act(async () => root.render(
       <E2eeBadge ready address={ADDRESS} onLock={onLock} />,
     ));
 

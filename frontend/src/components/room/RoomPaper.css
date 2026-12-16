@@ -120,13 +120,6 @@
 .wb-paper-room .wb-markdown { font-size: 14.5px; line-height: 1.7; }
 .wb-paper-room .wb-system { justify-content: flex-start; padding-inline-start: 42px; overflow-wrap: anywhere; }
 .wb-paper-room .encrypted-attachment-message { width: fit-content; max-width: min(100%, 320px); }
-.wb-paper-room .encrypted-attachment-message .encrypted-attachment-message__card {
-  border: 0;
-  border-radius: 10px;
-  background: var(--paper-card);
-  box-shadow: var(--sh-card);
-}
-.wb-paper-room .encrypted-attachment-message__icon { background: var(--bg-thumb); color: var(--text-2); }
 
 .wb-paper-room .wb-room-dock {
   position: relative;
