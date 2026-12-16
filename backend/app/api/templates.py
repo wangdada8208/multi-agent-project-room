@@ -374,7 +374,10 @@ async def create_room_from_template(
     current_user: User = Depends(get_current_user),
 ) -> dict:
     """Create a room from a template, persisting its suggested metadata."""
-    stmt = select(RoomTemplate).where(RoomTemplate.key == payload.template_key)
+    stmt = select(RoomTemplate).where(
+        RoomTemplate.key == payload.template_key,
+        RoomTemplate.is_system.is_(True),
+    )
     result = await db.execute(stmt)
     template = result.scalars().first()
     if template is None:

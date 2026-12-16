@@ -47,6 +47,12 @@ def _owner_count_for_transition(room_id: str, target_user_id: str):
     )
 
 
+async def _reject_inactive_owner_target(db: AsyncSession, user_id: str) -> None:
+    target_user = await db.get(User, user_id)
+    if target_user is None or not target_user.is_active:
+        raise HTTPException(status_code=409, detail="该用户账号不可用")
+
+
 class InviteRequest(BaseModel):
     username: str = Field(min_length=1, max_length=64)
     role: str = Field(default="member", pattern="^(owner|member|viewer)$")
@@ -260,6 +266,8 @@ async def update_role(
     perm = result.scalars().first()
     if perm is None:
         raise HTTPException(status_code=404, detail="没有在这个房间找到该成员")
+    if payload.role == "owner":
+        await _reject_inactive_owner_target(db, payload.user_id)
 
     if perm.role == "owner" and payload.role != "owner":
         owners_stmt = _owner_count_for_transition(room_id, perm.user_id)
