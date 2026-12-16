@@ -558,3 +558,27 @@ it("offers a direct unlock action while the room lock is locked", () => {
     vi.unstubAllGlobals();
   }
 });
+
+it("uses local attachments in a ready encrypted room and takes the panel down when it locks", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const host = document.createElement("div");
+  const root = createRoot(host);
+  const render = (ready: boolean) => act(() => root.render(
+    <ActivityTab roomId="room" encrypted tasks={[]} agents={[]} attachmentMessages={ready ? [] : undefined} />,
+  ));
+  const files = () => [...host.querySelectorAll("button")].find((button) => button.textContent === "文件");
+
+  try {
+    render(true);
+    expect(files()).toBeDefined();
+    act(() => files()?.click());
+    expect(host.textContent).toContain("还没有收到附件");
+    expect(host.textContent).not.toContain("文件内容");
+    render(false);
+    expect(files()).toBeUndefined();
+    expect(host.querySelector(".wb-files")).toBeNull();
+  } finally {
+    act(() => root.unmount());
+    vi.unstubAllGlobals();
+  }
+});

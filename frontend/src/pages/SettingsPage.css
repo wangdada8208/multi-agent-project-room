@@ -8,12 +8,9 @@
   margin: 0;
   padding: 28px max(20px, calc((100% - var(--lane-w)) / 2)) 56px;
   display: grid;
-  gap: 18px;
-}
-
-.settings-page > :not(.pd-atmo) {
-  position: relative;
-  z-index: 1;
+  align-content: start;
+  background: var(--bg-canvas);
+  gap: 24px;
 }
 
 .settings-page__head h1,
@@ -58,7 +55,7 @@
 
 .settings-card {
   min-width: 0;
-  padding: 18px 20px;
+  padding: 22px 24px;
   border: 1px solid var(--border-2);
   border-radius: var(--r-lg);
   background: var(--bg-surface);
@@ -131,7 +128,7 @@
 
 .settings-theme-choice {
   position: relative;
-  display: block;
+  display: grid;
   min-width: 0;
   min-height: 58px;
   cursor: pointer;
@@ -184,7 +181,7 @@
 .settings-theme-choice--selected .settings-theme-choice__copy,
 .settings-theme-choice--selected:hover .settings-theme-choice__copy {
   background: var(--bg-surface);
-  box-shadow: var(--elev-raised);
+  box-shadow: var(--ring-hair);
 }
 
 .settings-theme-choice > svg {
@@ -292,9 +289,9 @@
   gap: 9px;
 }
 
-.settings-actions .ui-button,
-.settings-inline-confirm .ui-button {
+.settings-page .ui-glisse-button.ui-button {
   min-height: 40px;
+  white-space: normal;
 }
 
 .settings-actions--split {
@@ -502,12 +499,42 @@
   margin-top: 8px;
 }
 
+.settings-page .ui-glisse-button.ui-button:disabled {
+  opacity: 1;
+  background: var(--bg-subtle);
+  color: var(--text-3);
+  border-color: var(--border-2);
+}
+
+@media (min-width: 1024px) {
+  .settings-layout__identity {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .settings-layout__security {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+    align-items: start;
+  }
+}
+
+.settings-card .wb-recovery-drill.pd-card {
+  padding: var(--s-3);
+  border: none;
+  background: var(--bg-subtle);
+  box-shadow: none;
+}
+
+.settings-card .wb-recovery-drill__head {
+  flex-wrap: wrap;
+}
+
 @media (max-width: 1023px) {
   .settings-theme-choice,
   .settings-theme-choice__copy,
   .settings-advanced summary,
-  .settings-actions .ui-button,
-  .settings-inline-confirm .ui-button,
+  .settings-page .ui-glisse-button.ui-button,
+  .settings-page #settings-reset-trigger,
   .settings-page .wb-device-list .ui-button,
   .settings-form .input,
   .settings-danger-panel .input {

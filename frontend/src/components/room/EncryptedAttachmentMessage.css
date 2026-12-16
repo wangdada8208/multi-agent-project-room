@@ -28,7 +28,7 @@
   border-radius: 10px;
   background: var(--bg-surface);
   color: var(--text-1);
-  box-shadow: var(--sh-1);
+
 }
 
 .encrypted-attachment-message__copy {
@@ -43,9 +43,7 @@
 .encrypted-attachment-message__copy small,
 .encrypted-attachment-message__meta {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .encrypted-attachment-message__copy strong {
@@ -95,15 +93,14 @@
   border: 1px solid var(--border-2);
   border-radius: 14px;
   background: var(--bg-surface);
-  box-shadow: var(--sh-card);
+
   color: var(--text-1);
-  transition: border-color 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: border-color var(--dur-1), background-color var(--dur-1);
 }
 
 .encrypted-attachment-message__card:hover {
-  border-color: var(--border-2);
-  transform: translateY(-1px);
-  box-shadow: var(--sh-lift);
+  border-color: var(--border-3);
+  background: var(--bg-raised);
 }
 
 .encrypted-attachment-message__card:focus-visible {
@@ -141,12 +138,16 @@
 
 .encrypted-attachment-message__secure > span {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
-@media (max-width: 767px) {
+.encrypted-attachment-preview .ui-button,
+.encrypted-attachment-preview .lg-sheet-close.lg-button {
+  min-width: 40px;
+  min-height: 40px;
+}
+
+@media (max-width: 1023px) {
   .encrypted-attachment-preview .lg-sheet-close.lg-button,
   .composer-attachment-dock__card-foot .ui-glisse-button.ui-button,
   .encrypted-attachment-preview .ui-glisse-button.ui-button--secondary {

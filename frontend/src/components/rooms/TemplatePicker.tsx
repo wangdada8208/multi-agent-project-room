@@ -21,7 +21,7 @@ export function plainTemplateLanguage(value: string): string {
 function humanTemplateDescription(template: RoomTemplateInfo): string {
   const normalized = `${template.key} ${template.name}`.toLowerCase();
   if (normalized.includes("code_review") || normalized.includes("review") || normalized.includes("评审")) {
-    return "几位助手互相检查代码，找出问题和改进建议";
+    return "几位助手一起检查代码并提出改进建议";
   }
   if (normalized.includes("brainstorm") || normalized.includes("头脑") || normalized.includes("创意")) {
     return "几位助手从不同角度出主意，帮你打开思路";
@@ -38,10 +38,8 @@ function humanTemplateDescription(template: RoomTemplateInfo): string {
 export function TemplatePicker({ templates, selectedKey, onSelect }: TemplatePickerProps) {
   const listRef = useRef<HTMLDivElement | null>(null);
   const options: readonly (RoomTemplateInfo | null)[] = [...templates, null];
-  const selectedIndex = Math.max(
-    0,
-    options.findIndex((template) => (template ? template.key === selectedKey : selectedKey === null)),
-  );
+  const match = templates.findIndex((template) => template.key === selectedKey);
+  const selectedIndex = match === -1 ? options.length - 1 : match;
 
   function moveSelection(nextIndex: number) {
     const bounded = Math.max(0, Math.min(options.length - 1, nextIndex));
@@ -70,7 +68,7 @@ export function TemplatePicker({ templates, selectedKey, onSelect }: TemplatePic
   return (
     <div className="wb-tpl-list" role="radiogroup" aria-label="选择模板" ref={listRef} onKeyDown={handleKeyDown}>
       {options.map((template, index) => {
-        const selected = template ? selectedKey === template.key : selectedKey === null;
+        const selected = index === selectedIndex;
         return (
           <button
             key={template?.key ?? "blank"}
@@ -81,18 +79,14 @@ export function TemplatePicker({ templates, selectedKey, onSelect }: TemplatePic
             className={`wb-tpl-opt pd-row${selected ? " wb-tpl-opt--selected" : ""}`}
             onClick={() => onSelect(template)}
           >
-            {selected && (
-              <span className="wb-tpl-opt__check" aria-hidden="true">
-                <Check size={11} strokeWidth={2.6} />
-              </span>
-            )}
             <span className="wb-tpl-opt__icon">
               <TemplateIcon templateKey={template?.key ?? null} name={template?.name ?? ""} size={16} />
             </span>
             <span className="wb-tpl-opt__copy">
-              <strong>{template?.name ?? "空白房间"}</strong>
+              <strong>{template ? plainTemplateLanguage(template.name) : "空白房间"}</strong>
               <small>{template ? humanTemplateDescription(template) : "不预置规则，适合任意讨论"}</small>
             </span>
+            {selected && <Check className="wb-tpl-opt__check" size={17} strokeWidth={2.3} aria-hidden="true" />}
           </button>
         );
       })}
