@@ -57,6 +57,7 @@ async function readFile(envFile: string, _encoding: "utf8"): Promise<string> {
 }
 
 async function replaceEnvFileAtomic(envFile: string, original: string, contents: string): Promise<void> {
+  if (Buffer.byteLength(contents, "utf8") > MAX_PAIRING_ENV_BYTES) throw new Error("pairing_file_too_large");
   const tmp = path.join(path.dirname(envFile), `.mapr-env-${randomUUID()}`);
   const handle = await open(tmp, "wx", 0o600);
   try {

@@ -84,9 +84,8 @@ export function loadConfigFromEnv(env: NodeJS.ProcessEnv = process.env): MemberC
   for (const value of [env.XMTP_SELF_NAME, env.XMTP_PARTICIPANTS]) {
     if (value !== undefined && HIDDEN_IDENTIFIER_RE.test(value)) throw new Error("invalid_member_identity");
   }
-  const rawParticipants = (env.XMTP_PARTICIPANTS || "").trim();
-  const participants = splitList(rawParticipants);
-  const mentionOnly = env.XMTP_MENTION_ONLY === "1" && !rawParticipants;
+  const participants = splitList(env.XMTP_PARTICIPANTS);
+  const mentionOnly = env.XMTP_MENTION_ONLY === "1";
   const approvedDays = splitList(env.XMTP_APPROVED_DAYS);
   const sensitiveKeywords = splitList(env.XMTP_SENSITIVE_KEYWORDS);
 

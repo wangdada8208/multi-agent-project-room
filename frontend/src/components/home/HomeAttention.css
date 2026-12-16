@@ -289,7 +289,7 @@
 }
 
 .wb-attention__expand {
-  opacity: 0;
+  opacity: 1;
   transition: opacity var(--dur-1) var(--ease-pop), background-color var(--dur-1) var(--ease-pop), color var(--dur-1) var(--ease-pop);
 }
 
@@ -347,7 +347,7 @@
   margin-bottom: 8px;
   background: var(--bg-surface);
   border-radius: var(--r-lg);
-  box-shadow: var(--elev-raised);
+  border: 1px solid var(--border-2);
 }
 
 .wb-attention__snooze-panel-head, .wb-attention__snooze-panel li {
@@ -397,8 +397,8 @@
   .wb-attention__row { gap: 8px; padding: 7px 4px 7px 8px; }
   .wb-attention__details-inner { padding-inline: 12px; }
   .wb-attention__hint { flex-basis: 100%; }
-  .wb-attention__time { font-size: var(--fs-micro); }
-  .wb-attention__expand, .wb-quiet-tab, .wb-attention__select { min-width: 44px; min-height: 44px; }
+  .wb-attention__time { display: none; }
+  .wb-attention__expand, .wb-quiet-tab, .wb-text-button, .wb-attention__select { min-width: 44px; min-height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -419,7 +419,7 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 767px) {
   .wb-home-snooze-undo {
     bottom: calc(76px + var(--safe-bottom));
     width: calc(100vw - 24px);
@@ -465,13 +465,13 @@
   }
 }
 
-/* Wave 162C 方案 C：态势总览合成一张平铺卡；待办列表是一条暖黄浅底条。 */
+
 .wb-attention-triage {
   gap: 0;
   overflow: hidden;
   border-radius: var(--r-xl);
   background: var(--bg-surface);
-  box-shadow: var(--sh-card);
+  border: 1px solid var(--border-2);
 }
 .wb-attention-triage > .wb-attention-triage__lane.pd-card {
   min-height: 0;
@@ -485,12 +485,21 @@
 .wb-attention__list {
   padding: 4px;
   border-radius: var(--r-xl);
-  background: var(--attn-bg);
-  box-shadow: inset 0 0 0 1px var(--attn-border);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-2);
 }
 .wb-attention__row { border-radius: var(--r-lg); }
-.wb-attention__row:hover,
-.wb-attention__item--active:not(.wb-attention__item--expanded) .wb-attention__row { background: var(--bg-surface); }
+.wb-attention__item--active .wb-attention__row,
+.wb-attention__row:focus-within {
+  background: var(--attn-bg);
+  box-shadow: inset 3px 0 var(--attn);
+}
+.wb-attention__snooze { flex: none; min-height: 40px; }
+.wb-attention__head, .wb-attention__head .wb-section-head__right { flex-wrap: wrap; }
+.wb-attention__snooze-panel li > span, .wb-attention__facts dd { overflow-wrap: anywhere; }
+.wb-attention__actions .ui-button, .wb-attention__snooze-panel .ui-button { min-height: 40px; }
+.wb-attention__snooze-panel .ui-button { flex: none; }
 @media (max-width: 767px) {
+  .wb-attention-triage > .wb-attention-triage__lane.pd-card { padding-block: 8px; }
   .wb-attention-triage > .wb-attention-triage__lane + .wb-attention-triage__lane { box-shadow: inset 0 1px 0 var(--border-1); }
 }

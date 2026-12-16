@@ -14,57 +14,30 @@
   margin-inline: auto;
 }
 
-/* Wave 162C 方案 C：居中问候 + 大输入胶囊（点开即新建房间）。 */
 .wb-rooms-head {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 28px;
-  margin-bottom: 40px;
-  padding-top: 40px;
-  text-align: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 24px;
 }
 
 .wb-rooms-head__copy { min-width: 0; }
 .wb-home-ask {
-  display: grid;
-  gap: 12px;
-  width: 100%;
-  padding: 18px 14px 12px 22px;
-  border: 0;
-  border-radius: 28px;
-  background: var(--bg-surface);
-  box-shadow: inset 0 0 0 1px var(--border-1), var(--sh-pill);
-  color: var(--text-3);
-  font: inherit;
-  text-align: start;
-  cursor: text;
-  transition: box-shadow var(--dur-2) var(--ease-standard);
-}
-.wb-home-ask:hover { box-shadow: inset 0 0 0 1px var(--border-2), var(--sh-pill); }
-.wb-home-ask:focus-visible { outline: none; box-shadow: var(--focus-ring), var(--sh-pill); }
-.wb-home-ask__hint { font-size: var(--fs-lg); line-height: 24px; overflow-wrap: anywhere; }
-.wb-home-ask__bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.wb-home-ask__chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 0 14px 0 11px;
-  border-radius: var(--r-full);
-  box-shadow: inset 0 0 0 1px var(--border-2);
+  gap: 8px;
+  min-height: 40px;
+  padding-inline: 12px;
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-md);
+  background: var(--bg-surface);
   color: var(--text-1);
-  font-size: var(--fs-sm);
+  font: inherit;
+  cursor: pointer;
 }
-.wb-home-ask__send {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--r-full);
-  background: var(--key-bg);
-  color: var(--accent-fg);
-}
+.wb-home-ask:hover { background: var(--bg-hover); }
 .wb-rooms-head__date { color: var(--text-3); font-size: var(--fs-sm); line-height: var(--lh-sm); }
 .wb-rooms-head h1 {
   margin: 6px 0 0;
@@ -310,8 +283,17 @@
 }
 
 @media (max-width: 767px) {
-  .wb-rooms-page { min-height: 100dvh; padding: calc(24px + var(--safe-top)) 14px 40px; }
+  .app-shell:has(.wb-rooms-page) > .app-shell__main { padding-bottom: 0; }
+  .app-shell:has(.wb-rooms-page) > .app-mobile-tabs {
+    position: relative;
+    inset: auto;
+    flex: none;
+    margin: 0 8px calc(8px + var(--safe-bottom));
+  }
+
+  .wb-rooms-page { min-height: 100dvh; padding: calc(var(--mobile-bar-h) + 8px + var(--safe-top)) 14px 40px; }
   .wb-rooms-head { margin-bottom: 18px; gap: 8px; }
+  .wb-home-ask { min-height: 44px; }
   .wb-rooms-page :is(.wb-rooms-search__input, .ui-segmented .lg-tab) { min-height: 44px; }
   .wb-rooms-head h1 { font-size: 23px; line-height: 30px; }
   .wb-rooms-toolbar { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 2px 8px; }

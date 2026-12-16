@@ -5,7 +5,6 @@ import { currentUnlockedXmtpIdentity, currentUnlockedXmtpKey, subscribeSessionIn
 import type { Room } from "../../types/chat";
 import type { HomePlainStatusKind } from "../home/plainStatus";
 import { ParlorBadge } from "../BrandMark";
-import { EmptyState } from "../ui/EmptyState";
 import { PaperIcon } from "../ui/PaperIcon";
 import { StatusDot } from "../ui/StatusDot";
 import { railBadgeFor } from "./railBadges";
@@ -39,7 +38,7 @@ export function ShellSidebar({
       {onCreateRoom && (
         <button type="button" className="app-rail__new" aria-keyshortcuts="N" onClick={onCreateRoom}>
           <PaperIcon name="plus" size={15} />
-          <span>新房间</span>
+          <span>新建房间</span>
           <kbd className="pd-kbd" aria-hidden="true">N</kbd>
         </button>
       )}
@@ -61,11 +60,11 @@ export function ShellSidebar({
       <nav className="app-rail__rooms" aria-label="房间">
         <h2 className="pd-row pd-section-label">
           <span>房间</span>
-          <span className="pd-row__actions">
+          {!onCreateRoom && <span className="pd-row__actions">
             <Link to="/setup" aria-label="新建房间" title="新建房间"><PaperIcon name="plus" size={14} /></Link>
-          </span>
+          </span>}
         </h2>
-        {rooms.length === 0 && roomsReady && <EmptyState scene="room" title="还没有房间" className="app-rail__empty" />}
+        {rooms.length === 0 && roomsReady && <p className="app-rail__empty">还没有房间</p>}
         {rooms.map(({ room, status, pinned, unread }) => {
           const badge = railBadgeFor(status, pinned, unread);
           return renderRoomLink(room, <>

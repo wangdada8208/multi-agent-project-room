@@ -60,7 +60,7 @@ describe("ToastContainer", () => {
   });
 
 
-  it("keeps Toast free of static glisse runtime while using tokenized glass styling", async () => {
+  it("keeps Toast free of static glisse runtime while using an opaque tokenized surface", async () => {
     const nodeFsSpecifier = ["node", "fs"].join(":");
     const fs = await import(nodeFsSpecifier);
     const component: unknown = fs.readFileSync("src/components/ui/Toast.tsx", "utf8");
@@ -71,11 +71,32 @@ describe("ToastContainer", () => {
     expect(component).not.toContain("./glisseCompat");
     expect(component).not.toMatch(/from\s+["']sonner["']/u);
     expect(component).toContain('import("./toast/SonnerToaster")');
-    expect(styles).toContain("background: var(--lg-glass);");
-    expect(styles).toContain("backdrop-filter: blur(var(--lg-blur)) saturate(1.5);");
+    expect(styles).toContain("background: var(--bg-surface);");
+    expect(styles).not.toMatch(/--lg-glass|backdrop-filter/);
     expect(styles).not.toMatch(/#[0-9a-f]{3,8}\b/iu);
     expect(styles).toContain("width: 40px;");
     expect(styles).toContain("width: 44px;");
+  });
+
+  it.each([0, 1, 2])("closes only toast %i from a queue with identical text", async (index) => {
+    mount();
+    const tones = ["info", "ok", "danger"] as const;
+    const dismissers = tones.map((tone) => {
+      let close!: () => void;
+      act(() => { close = toast("同一条提示", tone); });
+      return close;
+    });
+    try {
+      await vi.waitFor(() => expect(host?.querySelectorAll(".ui-toast")).toHaveLength(3));
+      const selector = `.ui-toast--${tones[index]}`;
+      const button = host?.querySelector<HTMLButtonElement>(`${selector} button`);
+      expect(button).not.toBeNull();
+      await act(async () => button?.click());
+      await vi.waitFor(() => expect(host?.querySelector(selector)).toBeNull());
+      expect(host?.querySelectorAll(".ui-toast")).toHaveLength(2);
+    } finally {
+      act(() => dismissers.forEach((close) => close()));
+    }
   });
 
   it("keeps danger messages visible longer than success messages", async () => {
