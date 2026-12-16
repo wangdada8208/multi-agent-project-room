@@ -45,10 +45,15 @@ type CompleteInput = ComposeReplyInput & { complete: NonNullable<ComposeReplyInp
  */
 
 export async function composeReply(originalInput: ComposeReplyInput): Promise<string | null> {
+  const complete = originalInput.complete;
   const input: ComposeReplyInput = {
     ...originalInput,
     shouldReply: originalInput.shouldReply === true,
     selfName: cleanSelfName(originalInput.selfName),
+    complete: complete && (async function (this: ComposeReplyInput, prompt) {
+      const candidate = await complete.call(this, prompt);
+      return typeof candidate === "string" ? candidate : "";
+    }),
   };
   const inbound = typeof input.inbound === "string"
     ? truncateUtf8Bytes(stripInvisibleUnicodeControlText(input.inbound, { allowJoiners: true }), MAX_INBOUND_PROMPT_BYTES)
