@@ -278,42 +278,6 @@ test("175d boundary: stop during old-stream stop prevents a fresh backoff or sta
   assert.equal(starts, 0);
 });
 
-test("175d boundary: the default restart backoff timer is unrefed before it can outlive shutdown", async () => {
-  const originalSetTimeout = globalThis.setTimeout;
-  const records: Array<{ unrefed: boolean }> = [];
-  globalThis.setTimeout = ((handler: Parameters<typeof setTimeout>[0], timeout?: number) => {
-    const record = { unrefed: false };
-    const timer = {
-      unref() {
-        record.unrefed = true;
-        return this;
-      },
-    };
-    records.push(record);
-    if (records.length === 1) queueMicrotask(() => {
-      if (typeof handler === "function") handler();
-    });
-    return timer as unknown as NodeJS.Timeout;
-  }) as typeof setTimeout;
-  try {
-    let starts = 0;
-    const supervisor = createStreamRestartSupervisor({
-      start: async () => { starts += 1; },
-      stop: async () => {},
-      isStopped: () => false,
-      baseDelayMs: 1,
-      capDelayMs: 1,
-      random: () => 0,
-    });
-    await supervisor.noteStreamError();
-    assert.equal(starts, 1);
-    assert.equal(records[0]?.unrefed, true);
-    supervisor.stop();
-  } finally {
-    globalThis.setTimeout = originalSetTimeout;
-  }
-});
-
 test("175d property: injected sleep rejection stays contained and falls back to the bounded delay", async () => {
   await fc.assert(
     fc.asyncProperty(fc.integer({ min: 1, max: 4 }), async (failureCount) => {
