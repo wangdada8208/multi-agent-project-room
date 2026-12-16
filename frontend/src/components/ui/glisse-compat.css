@@ -281,3 +281,13 @@
 .ui-glisse-button.ui-button::before,
 .ui-glisse-button.ui-button > .lg-drawn { display: none; }
 .lg-glass.lg-button { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* Direction C sheets and dialogs are warm paper surfaces, not frosted glass. */
+.lg-sheet-panel.lg-glass,
+.lg-modal-card.lg-glass,
+.lg-dialog-card.lg-glass {
+  background-color: var(--bg-raised);
+  background-image: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

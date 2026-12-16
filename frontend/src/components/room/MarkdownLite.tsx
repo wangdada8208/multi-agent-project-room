@@ -3,6 +3,7 @@ import { Check, ChevronDown, ChevronUp, Copy } from "lucide-react";
 import type { MentionCandidate } from "../../lib/domain/mentions";
 import { describeEnvelope } from "../../lib/envelopeView";
 import { useCopyFeedback } from "./useCopyFeedback";
+import { splitTextMatches } from "../../lib/textHighlight";
 
 type InlineNode =
   | { kind: "text"; text: string }
@@ -212,23 +213,30 @@ function parseInline(
   return { nodes, next: index, closed: false };
 }
 
-function renderInline(nodes: readonly InlineNode[], mentions: ReadonlyMap<string, MentionCandidate["actor"]>): ReactNode[] {
+function HighlightedInlineText({ text, query }: { text: string; query?: string }) {
+  if (!query?.trim()) return <>{text}</>;
+  return <>{splitTextMatches(text, query).map((part, index) => part.match
+    ? <mark key={index} className="wb-search-mark">{part.text}</mark>
+    : <Fragment key={index}>{part.text}</Fragment>)}</>;
+}
+
+function renderInline(nodes: readonly InlineNode[], mentions: ReadonlyMap<string, MentionCandidate["actor"]>, highlightQuery?: string): ReactNode[] {
   return nodes.map((node, index) => {
     switch (node.kind) {
       case "text":
-        return <Fragment key={index}>{node.text}</Fragment>;
+        return <Fragment key={index}><HighlightedInlineText text={node.text} query={highlightQuery} /></Fragment>;
       case "code":
         return <code key={index} className="wb-inline-code">{node.text}</code>;
       case "mention":
         return <mark key={index} data-actor={mentions.get(node.name)}>@{node.name}</mark>;
       case "strong":
-        return <strong key={index}>{renderInline(node.children, mentions)}</strong>;
+        return <strong key={index}>{renderInline(node.children, mentions, highlightQuery)}</strong>;
       case "em":
-        return <em key={index}>{renderInline(node.children, mentions)}</em>;
+        return <em key={index}>{renderInline(node.children, mentions, highlightQuery)}</em>;
       case "link":
         return (
           <a key={index} href={node.href} target={node.external ? "_blank" : undefined} rel={node.external ? "noopener noreferrer" : undefined}>
-            {renderInline(node.children, mentions)}
+            {renderInline(node.children, mentions, highlightQuery)}
           </a>
         );
       default: {
@@ -577,17 +585,18 @@ function CodeBlock({ language, code, lineCount }: { language: string; code: stri
   );
 }
 
-export function MarkdownLite({ text, candidates = [], checklist = false }: {
+export function MarkdownLite({ text, candidates = [], checklist = false, highlightQuery }: {
   text: string;
   candidates?: readonly MentionCandidate[];
   checklist?: boolean;
+  highlightQuery?: string;
 }) {
   const envelope = describeEnvelope(text);
   if (envelope) return <p>{envelope}</p>;
 
   const mentions = new Map(candidates.map(({ name, actor }) => [name, actor]));
   const mentionNames = [...mentions.keys()].filter(Boolean).sort((left, right) => right.length - left.length);
-  const format = (value: string) => renderInline(parseInline(value, mentionNames).nodes, mentions);
+  const format = (value: string) => renderInline(parseInline(value, mentionNames).nodes, mentions, highlightQuery);
   const blocks = parseBlocks(text.split(/\r?\n/u));
   return <div className="wb-markdown">{renderBlocks(blocks, format, checklist)}</div>;
 }

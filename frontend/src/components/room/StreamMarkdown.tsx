@@ -12,6 +12,6 @@ export function shouldUseStreamMarkdown(text: string): boolean {
 
 export function StreamMarkdown(props: ComponentProps<typeof MarkdownLite>) {
   const fallback = <MarkdownLite {...props} />;
-  if (!shouldUseStreamMarkdown(props.text) || props.checklist) return fallback;
+  if (!shouldUseStreamMarkdown(props.text) || props.checklist || props.highlightQuery?.trim()) return fallback;
   return <Suspense fallback={fallback}><Impl {...props} /></Suspense>;
 }

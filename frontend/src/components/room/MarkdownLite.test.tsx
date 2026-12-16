@@ -76,6 +76,15 @@ describe("MarkdownLite safe rich inline rendering", () => {
     expect(html).toContain('<a href="https://example.com/docs" target="_blank" rel="noopener noreferrer">文档</a>');
   });
 
+
+  it("highlights fixed-seed search matches in formatted text without rewriting inline code", () => {
+    const html = renderToStaticMarkup(<MarkdownLite text="**needle** `needle` needle" highlightQuery="needle" />);
+
+    expect(html.match(/class="wb-search-mark"/gu)).toHaveLength(2);
+    expect(html).toContain('<code class="wb-inline-code">needle</code>');
+    expect(html).toContain("<strong><mark");
+  });
+
   it("renders inline code as a capsule and code blocks with language and copy controls", () => {
     const html = render("请 @助手 看 `**code**`。\n```ts\nconst x = 1;\n```", [
       { id: "seat-1", name: "助手", actor: "local", disabled: false },

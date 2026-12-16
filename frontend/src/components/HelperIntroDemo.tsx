@@ -1,8 +1,6 @@
 import { Check, Lock, Pause, Play, SquareTerminal } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Glass } from "glisse";
 import { AssistantBrand } from "./agents/CloudAgentCard";
-import "./ui/glisseCompat";
 import "./HelperIntroDemo.css";
 
 type DemoStepId = "discover" | "pair" | "collaborate";
@@ -189,13 +187,13 @@ export function HelperIntroDemo() {
           </div>
         </div>
 
-        <Glass variant="clear" className="helper-intro__scene" data-step={activeStep.id} aria-hidden="true">
+        <div className="helper-intro__scene" data-step={activeStep.id} aria-hidden="true">
           <DevicePane step={activeStep} />
           <div className="helper-intro__connector">
             <span className="helper-intro__connector-dot" />
           </div>
           <RoomPane step={activeStep} />
-        </Glass>
+        </div>
 
         <div className="helper-intro__controls">
           <div className="helper-intro__steps" role="group" aria-label="选择演示步骤">
