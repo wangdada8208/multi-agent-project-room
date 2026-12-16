@@ -48,6 +48,8 @@ import model123_frontend178c_review_workstream_shortcuts_home_bounds as m123_fro
 import model123_member177d_discovery_bridge_ledger_history_bounds as m123_member
 import model124_backend176b_frontend179c_a2a_files_settings_routines_bounds as m124_surface
 import model124_member178d_accounts_consent_jsonl_grant_beacon_bounds as m124_member
+import model125_backend177b_a2a_task_ws_routine_bounds as m125_backend
+import model125_frontend180c_approvals_triage_agents_roster_bounds as m125_frontend
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -15497,6 +15499,8 @@ for prefix, module in (
     ("m123.member", m123_member),
     ("m124.surface", m124_surface),
     ("m124.member", m124_member),
+    ("m125.backend", m125_backend),
+    ("m125.frontend", m125_frontend),
 ):
     ANCHORS.extend(
         A(f"{prefix}.{case.name}", module.MODEL, path,
