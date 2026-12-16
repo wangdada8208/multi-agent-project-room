@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act } from "react";
+import fc from "fast-check";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
+import { approvalExpiryLabel } from "./ApprovalsPage";
 import type { RedemptionWithApplicantIdentity } from "../hooks/useApprovalCenter";
 import { fetchRooms, getGlobalApprovals, getHomeSummary, type HomeRoomSummary, type HomeSummaryResponse } from "../lib/api";
 import {
@@ -153,6 +155,14 @@ function globalApprovalsPayload(pendingByRoom: Record<string, RedemptionWithAppl
 function LocationProbe() {
   const location = useLocation();
   return <output data-testid="location">{location.pathname}{location.search}</output>;
+}
+
+async function wave180cCssSource(path: string): Promise<string> {
+  const nodeFsSpecifier = ["node", "fs"].join(":");
+  const fs = await import(nodeFsSpecifier);
+  const source: unknown = fs.readFileSync(new URL(path, import.meta.url), "utf8");
+  if (typeof source !== "string") throw new Error(`could not read CSS source ${path}`);
+  return source;
 }
 
 describe("ApprovalsPage", () => {
@@ -801,6 +811,143 @@ describe("ApprovalsPage", () => {
     const connect = [...container.querySelectorAll<HTMLAnchorElement>("a")]
       .find((link) => link.textContent?.trim() === "去接助手");
     expect(connect?.getAttribute("href")).toBe("/agents");
+  });
+
+  it("shows a soon-expiring invitation as a visible triage risk", async () => {
+    rowsByRoom.set("room-a", [redemption({
+      id: "join-expiring",
+      token: "invite-expiring",
+      redeemer_display_name: "林小满",
+      expires_at: new Date(Date.now() + 6 * 3_600_000).toISOString(),
+    })]);
+    await renderApp();
+
+    const expiry = cardContaining("林小满").querySelector(".approval-item__expiry");
+    expect(expiry?.textContent).toBe("6 小时内到期");
+    expect(expiry?.className).toContain("approval-item__expiry--soon");
+  });
+
+  it("marks an expired invitation in danger copy without exposing the raw timestamp", async () => {
+    rowsByRoom.set("room-a", [redemption({
+      id: "join-expired",
+      token: "invite-expired",
+      redeemer_display_name: "阿澄",
+      expires_at: new Date(Date.now() - 1_000).toISOString(),
+    })]);
+    await renderApp();
+
+    const card = cardContaining("阿澄");
+    const expiry = card.querySelector(".approval-item__expiry");
+    expect(expiry?.textContent).toBe("邀请已过期");
+    expect(expiry?.className).toContain("approval-item__expiry--expired");
+    expect(card.textContent).not.toMatch(/20\d\d-\d\d-\d\dT/);
+  });
+
+  it("does not spend triage space on invitations far from expiry or without expiry", async () => {
+    rowsByRoom.set("room-a", [redemption({
+      id: "join-far-expiry",
+      token: "invite-far-expiry",
+      redeemer_display_name: "周周",
+      expires_at: new Date(Date.now() + 8 * 86_400_000).toISOString(),
+    })]);
+    rowsByRoom.set("room-b", [redemption({
+      id: "join-no-expiry",
+      token: "invite-no-expiry",
+      kind: "agent",
+      redeemer_user_id: null,
+    })]);
+    await renderApp();
+
+    expect(cardContaining("周周").querySelector(".approval-item__expiry")).toBeNull();
+    expect(cardContaining("云端助手").querySelector(".approval-item__expiry")).toBeNull();
+  });
+
+  it("keeps fixed-seed expiry boundaries stable across the seven-day triage window", () => {
+    const now = Date.UTC(2026, 11, 13, 12, 0, 0);
+    fc.assert(fc.property(
+      fc.integer({ min: -3_600_000, max: 9 * 86_400_000 }),
+      (offset) => {
+        const result = approvalExpiryLabel(new Date(now + offset).toISOString(), now);
+        if (offset <= 0) expect(result).toEqual({ text: "邀请已过期", tone: "expired" });
+        else if (Math.ceil(offset / 3_600_000) < 24) expect(result?.tone).toBe("soon");
+        else if (Math.ceil(offset / 86_400_000) <= 7) expect(result?.tone).toBe("calm");
+        else expect(result).toBeNull();
+      },
+    ), { seed: 180_302, numRuns: 80 });
+  });
+
+  it("uses exact expiry labels at the minute hour day and week boundaries", () => {
+    const now = Date.UTC(2026, 11, 13, 12, 0, 0);
+    const at = (offset: number) => new Date(now + offset).toISOString();
+    expect(approvalExpiryLabel(at(30_000), now)?.text).toBe("1 小时内到期");
+    expect(approvalExpiryLabel(at(23 * 3_600_000), now)?.text).toBe("23 小时内到期");
+    expect(approvalExpiryLabel(at(24 * 3_600_000), now)?.text).toBe("1 天后到期");
+    expect(approvalExpiryLabel(at(7 * 86_400_000), now)?.text).toBe("7 天后到期");
+    expect(approvalExpiryLabel(at(7 * 86_400_000 + 1), now)).toBeNull();
+    expect(approvalExpiryLabel("not-a-date", now)).toBeNull();
+  });
+
+  it("keeps scan facts before focus context and decision controls in the card structure", async () => {
+    rowsByRoom.set("room-a", [redemption({ id: "join-structure", token: "invite-structure", redeemer_display_name: "林小满" })]);
+    await renderApp();
+
+    const card = cardContaining("林小满");
+    const scan = card.querySelector('[data-triage-level="scan"]');
+    const focus = card.querySelector('[data-triage-level="focus"]');
+    const decision = card.querySelector('[data-triage-level="decision"]');
+    expect(scan).toBeTruthy();
+    expect(focus).toBeTruthy();
+    expect(decision).toBeTruthy();
+    expect(scan!.compareDocumentPosition(focus!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(focus!.compareDocumentPosition(decision!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("connects the card description to the facts inside the full-width scan region", async () => {
+    rowsByRoom.set("room-a", [redemption({ id: "join-aria-structure", token: "invite-aria-structure", redeemer_display_name: "林小满" })]);
+    await renderApp();
+
+    const card = cardContaining("林小满");
+    const describedBy = card.getAttribute("aria-describedby");
+    expect(describedBy).toBe("approval-join-aria-structure-facts");
+    const facts = document.getElementById(describedBy ?? "");
+    expect(facts?.className).toBe("approval-facts");
+    expect(facts?.closest('[data-triage-level="scan"]')).toBe(card.querySelector('[data-triage-level="scan"]'));
+    expect(facts?.textContent).toContain("谁要来");
+    expect(facts?.textContent).toContain("同意后");
+    expect(facts?.textContent).toContain("拒绝后");
+  });
+
+  it("keeps desktop scan facts in three solid columns with the action column anchored", async () => {
+    const css = await wave180cCssSource("./ApprovalsPage.css");
+    expect(css).toContain('"identity copy actions"');
+    expect(css).toContain('"scan scan scan"');
+    expect(css).toMatch(/\.approval-facts\s*\{[^}]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)/u);
+    expect(css).toMatch(/\.approval-item__actions\s*\{[^}]*grid-area:\s*actions/u);
+  });
+
+  it("uses the attention color system for the keyboard-selected card instead of a harsh black rail", async () => {
+    const css = await wave180cCssSource("./ApprovalsPage.css");
+    expect(css).toContain(".approval-item:is(.approval-item--keyboard-active, :focus-visible)");
+    expect(css).toContain("inset 3px 0 0 var(--attn-dot)");
+    expect(css).toContain("color-mix(in srgb, var(--attn-bg) 58%, var(--bg-surface))");
+    expect(css).not.toContain("inset 2px 0 var(--text-2)");
+  });
+
+  it("collapses mobile scan facts to one readable column while keeping actions at the touch floor", async () => {
+    const css = await wave180cCssSource("./ApprovalsPage.css");
+    expect(css).toMatch(/@media \(max-width: 767px\)[\s\S]*\.approval-facts\s*\{\s*grid-template-columns:\s*minmax\(0, 1fr\);/u);
+    expect(css).toMatch(/@media \(max-width: 767px\)[\s\S]*\.approval-item__actions \.ui-button\s*\{[^}]*min-height:\s*44px/u);
+    expect(css).toContain("min-height: 48px");
+  });
+
+  it("keeps approval cards free of glass blur and decorative gradients", async () => {
+    const css = await wave180cCssSource("./ApprovalsPage.css");
+    const itemBlocks = css.match(/\.approval-item[^{]*\{[^}]*\}/gu) ?? [];
+    expect(itemBlocks.length).toBeGreaterThan(0);
+    for (const block of itemBlocks) {
+      expect(block).not.toContain("backdrop-filter");
+      expect(block).not.toContain("linear-gradient");
+    }
   });
 
   it("uses plain-language copy without engineering terms or raw addresses", async () => {

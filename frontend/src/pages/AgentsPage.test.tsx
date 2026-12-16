@@ -29,7 +29,7 @@ import { listRemoteMcpTokens } from "../lib/remoteMcp";
 import { useAuthStore } from "../stores/authStore";
 import type { Room } from "../types/chat";
 import indexHtml from "../../index.html?raw";
-import { AgentsPage } from "./AgentsPage";
+import { AgentsPage, fleetRowMatchesStatusFilter, visibleFleetRows, type FleetRow } from "./AgentsPage";
 
 vi.mock("../lib/localHelper", async (importOriginal) => ({
   ...await importOriginal<typeof import("../lib/localHelper")>(),
@@ -403,15 +403,15 @@ it("puts plain-language fleet status before setup and hides advanced remote setu
   expect(fleet?.textContent).toContain("助手现在怎么样");
   expect(container.textContent).toContain("一个人带多位助手");
   expect(container.textContent).toContain("和团队一起用");
-  expect(fleet?.textContent).toContain("等你拍板");
-  expect(fleet?.textContent).toContain("刚刚完成");
+  expect(fleet?.textContent).toContain("卡住了等你");
+  expect(fleet?.textContent).toContain("做完了等你验收");
   expect(fleet?.textContent).toContain("正在干活");
   expect(fleet?.textContent).toContain("空闲");
   expect(fleet?.textContent).toContain("已暂停");
   expect(fleet?.textContent).toContain("做完了，等你验收");
   expect(fleet?.textContent).toContain("已暂停，恢复后才会继续");
   expect([...(fleet?.querySelectorAll(".agent-fleet__count") ?? [])].map((el) => el.textContent))
-    .toEqual(["等你拍板 1", "刚刚完成 1", "正在干活 1", "空闲 2"]);
+    .toEqual(["卡住了等你 1", "做完了等你验收 1", "正在干活 1", "空闲 2"]);
   expect(fleet?.textContent).toContain("在你自己的电脑上运行");
   expect(fleet?.textContent).toContain("由云端服务接入房间");
   const groupNames = [...(fleet?.querySelectorAll(".agent-fleet-group__head h3") ?? [])].map((el) => el.textContent);
@@ -469,8 +469,8 @@ it("shows a plain health line for active fleet rows from existing timestamps", a
 });
 
 const fleetStatuses = [
-  ["blocked", "等你拍板"],
-  ["needs_review", "刚刚完成"],
+  ["blocked", "卡住了等你"],
+  ["needs_review", "做完了等你验收"],
   ["working", "正在干活"],
   ["paused", "已暂停"],
   ["idle", "空闲"],
@@ -601,6 +601,124 @@ it("lets users turn off single-key shortcuts without blocking the search field",
   }
 });
 
+function fleetFilterButton(label: string): HTMLButtonElement {
+  const button = [...container.querySelectorAll<HTMLButtonElement>(".agent-fleet__filters button")]
+    .find((item) => item.textContent?.startsWith(label));
+  if (!button) throw new Error(`missing fleet filter ${label}`);
+  return button;
+}
+
+async function chooseFleetFilter(label: string) {
+  await act(async () => fleetFilterButton(label).click());
+}
+
+function visibleFleetKeys(): string[] {
+  return [...container.querySelectorAll<HTMLElement>("[data-agent-fleet-link]")]
+    .map((item) => item.dataset.agentFleetKey ?? "");
+}
+
+describe("Wave 180C fleet status filters", () => {
+  it("shows counts on every filter and marks the full roster selected by default", async () => {
+    await renderSearchableFleet();
+    const group = container.querySelector('.agent-fleet__filters[role="group"]');
+    expect(group?.getAttribute("aria-label")).toBe("按状态筛选助手");
+    expect(fleetFilterButton("全部").textContent).toBe("全部5");
+    expect(fleetFilterButton("等你处理").textContent).toBe("等你处理2");
+    expect(fleetFilterButton("正在干活").textContent).toBe("正在干活1");
+    expect(fleetFilterButton("空闲").textContent).toBe("空闲2");
+    expect(fleetFilterButton("全部").getAttribute("aria-pressed")).toBe("true");
+    expect(fleetFilterButton("等你处理").getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("filters the roster to blocked and finished assistants that need the user", async () => {
+    await renderSearchableFleet();
+    await chooseFleetFilter("等你处理");
+    expect(visibleFleetKeys()).toEqual(["blocked", "needs_review"]);
+    expect(fleetFilterButton("等你处理").getAttribute("aria-pressed")).toBe("true");
+    expect(container.textContent).toContain("卡住了等你");
+    expect(container.textContent).toContain("做完了等你验收");
+  });
+
+  it("filters the roster to assistants that are still working", async () => {
+    await renderSearchableFleet();
+    await chooseFleetFilter("正在干活");
+    expect(visibleFleetKeys()).toEqual(["working"]);
+    expect(container.querySelector('[data-agent-fleet-key="working"]')?.textContent).toContain("看进度");
+  });
+
+  it("folds paused seats into the idle filter while keeping their paused label", async () => {
+    await renderSearchableFleet();
+    await chooseFleetFilter("空闲");
+    expect(visibleFleetKeys()).toEqual(["paused", "idle"]);
+    expect(container.querySelector('[data-agent-fleet-key="paused"]')?.textContent).toContain("已暂停");
+    expect(container.querySelector('[data-agent-fleet-key="idle"]')?.textContent).toContain("空闲");
+  });
+
+  it("composes the status filter with a trimmed text search", async () => {
+    const search = await renderSearchableFleet();
+    await chooseFleetFilter("等你处理");
+    typeSearch(search, "  测试助手 2  ");
+    expect(visibleFleetKeys()).toEqual(["needs_review"]);
+    typeSearch(search, "测试助手 1");
+    expect(visibleFleetKeys()).toEqual(["blocked"]);
+  });
+
+  it("offers a clear control after filters match nobody and restores the full roster", async () => {
+    const search = await renderSearchableFleet();
+    await chooseFleetFilter("正在干活");
+    typeSearch(search, "没有结果");
+    expect(container.querySelectorAll("[data-agent-fleet-link]")).toHaveLength(0);
+    expect(container.textContent).toContain("没有找到符合条件的助手。");
+    await clickButton(container, "清空筛选");
+    expect(visibleFleetKeys()).toEqual(["blocked", "needs_review", "working", "paused", "idle"]);
+    expect((container.querySelector('input[aria-label="搜索助手"]') as HTMLInputElement).value).toBe("");
+    expect(fleetFilterButton("全部").getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("keeps filter membership exact for blocked review working idle and paused states", () => {
+    const row = (state: FleetRow["state"]): Pick<FleetRow, "state"> => ({ state });
+    expect(fleetRowMatchesStatusFilter(row("blocked"), "attention")).toBe(true);
+    expect(fleetRowMatchesStatusFilter(row("needs_review"), "attention")).toBe(true);
+    expect(fleetRowMatchesStatusFilter(row("working"), "attention")).toBe(false);
+    expect(fleetRowMatchesStatusFilter(row("working"), "working")).toBe(true);
+    expect(fleetRowMatchesStatusFilter(row("paused"), "idle")).toBe(true);
+    expect(fleetRowMatchesStatusFilter(row("idle"), "idle")).toBe(true);
+    expect(fleetRowMatchesStatusFilter(row("blocked"), "idle")).toBe(false);
+  });
+
+  it("keeps fixed-seed filter and search combinations deterministic and order preserving", () => {
+    const states: FleetRow["state"][] = ["blocked", "needs_review", "working", "paused", "idle"];
+    const copyByState: Record<FleetRow["state"], string> = {
+      blocked: "卡住了等你",
+      needs_review: "做完了等你验收",
+      working: "正在干活",
+      paused: "已暂停",
+      idle: "空闲",
+    };
+    const rows: FleetRow[] = states.map((state, index) => ({
+      key: state,
+      roomId: "room-42",
+      roomName: "目标房间",
+      name: `固定助手 ${index + 1}`,
+      state,
+      source: "local",
+    }));
+    fc.assert(fc.property(
+      fc.constantFrom("", "固定助手 2", "目标房间", "空闲", "没有结果"),
+      fc.constantFrom("all", "attention", "working", "idle") as fc.Arbitrary<Parameters<typeof visibleFleetRows>[2]>,
+      (term, filter) => {
+        const visible = visibleFleetRows(rows, term, filter);
+        expect(visible.every((row) => fleetRowMatchesStatusFilter(row, filter))).toBe(true);
+        const query = term.trim().toLocaleLowerCase();
+        expect(visible.every((row) => !query || [row.name, row.roomName, copyByState[row.state]]
+          .some((value) => value.toLocaleLowerCase().includes(query)))).toBe(true);
+        expect(rows.map((row) => row.key).filter((key) => visible.some((row) => row.key === key)))
+          .toEqual(visible.map((row) => row.key));
+      },
+    ), { seed: 180_301, numRuns: 40 });
+  });
+});
+
 it("keeps browser title and sharing metadata free of the multi-Agent jargon", () => {
   expect(indexHtml).not.toContain("多 Agent");
   expect(indexHtml).toContain("Parlor — 一个人的多助手房间，也能随时变成团队房");
@@ -633,5 +751,57 @@ describe("Wave 29B agents touch-target contracts", () => {
     expect(pageCss).not.toContain('"action action"');
     expect(pageCss).toMatch(/\.agent-fleet-card__action\s*\{[^}]*white-space:\s*nowrap/u);
     expect(pageCss).toMatch(/\.agent-fleet-card__room,\s*\.agent-fleet-card__detail\s*\{[^}]*overflow-wrap:\s*anywhere/u);
+  });
+});
+
+describe("Wave 180C roster visual contracts", () => {
+  it("keeps fleet filters visibly selectable and touch sized", async () => {
+    const css = await wave29bCssSource("./AgentsPage.css");
+    expect(css).toMatch(/\.agent-fleet__filter\s*\{[^}]*min-height:\s*40px/u);
+    expect(css).toContain(".agent-fleet__filter--selected");
+    expect(css).toContain('.agent-fleet__filter[aria-pressed="true"]');
+    expect(css).toContain("inset 0 0 0 1.5px var(--key-bg)");
+  });
+
+  it("keeps roster cards solid with semantic status rails instead of glass", async () => {
+    const css = await wave29bCssSource("./AgentsPage.css");
+    expect(css).toMatch(/\.agent-fleet-card\s*\{[^}]*background:\s*var\(--bg-surface\)/u);
+    expect(css).toContain(".agent-fleet-card--blocked::before");
+    expect(css).toContain(".agent-fleet-card--needs_review::before");
+    expect(css).toContain("background: var(--attn-dot);");
+    expect(css).toContain(".agent-fleet-card--working::before");
+    expect(css).not.toContain("backdrop-filter");
+  });
+
+  it("keeps the next action visible instead of hiding it until hover", async () => {
+    const css = await wave29bCssSource("./AgentsPage.css");
+    expect(css).not.toContain("agent-fleet-card:not(:hover, :focus-within) .agent-fleet-card__action");
+    expect(css).toContain(".agent-fleet-card--blocked .agent-fleet-card__action");
+    expect(css).toContain("background: var(--key-bg);");
+  });
+
+  it("keeps mobile filters, search, and clear controls at the 44px floor", async () => {
+    const css = await wave29bCssSource("./AgentsPage.css");
+    expect(css).toMatch(/@media \(max-width: 767px\)[\s\S]*\.agent-fleet__search\s*\{[^}]*min-height:\s*44px/u);
+    expect(css).toMatch(/@media \(max-width: 767px\)[\s\S]*\.agent-fleet__filter\s*\{[^}]*min-height:\s*44px/u);
+    expect(css).toMatch(/@media \(max-width: 767px\)[\s\S]*\.agent-fleet__clear\s*\{[^}]*min-height:\s*44px/u);
+  });
+
+  it("gives long assistant names more mobile width by moving the action below the status row", async () => {
+    const css = await wave29bCssSource("./AgentsPage.css");
+    expect(css).toMatch(/@media \(max-width: 767px\)[\s\S]*\.agent-fleet-card\s*\{[^}]*"avatar identity state"[^}]*"avatar secondary action"/u);
+  });
+
+});
+
+describe("Wave 180C shell adaptation", () => {
+  it("hides hardware-keyboard hints on phone-sized touch layouts", async () => {
+    const css = await wave29bCssSource("../components/layout/AppShell.css");
+    expect(css).toMatch(/@media \(max-width: 767px\)\s*\{\s*\.pd-kbd-hint\s*\{\s*display:\s*none;/u);
+  });
+
+  it("keeps decorative rail initials on readable ink even over the pink hue", async () => {
+    const css = await wave29bCssSource("../components/layout/AppShell.css");
+    expect(css).toContain(".app-rail__avatar--h2 { background: var(--danger-bg); color: var(--text-1); }");
   });
 });
