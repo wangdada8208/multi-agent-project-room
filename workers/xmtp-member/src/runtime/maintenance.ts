@@ -33,6 +33,7 @@ export function createConsentLifecycleReconciler(deps: ConsentLifecycleDeps): ()
     } catch (err) {
       console.error("Receipt resend error: receipt_resend_failed");
     }
+    if (signal?.aborted) return;
     if (changed > 0 && before !== deps.consentWorkState()) deps.emitConsentSettledWorkState();
   };
   return () => {

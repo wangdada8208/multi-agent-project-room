@@ -691,13 +691,14 @@ export function verifyLedgerEntries(
  * - 检测篡改（entry_hash 不匹配）、重排/断链（prev_hash 不匹配）、序号缺口；
  * - 传入 anchoredCheckpoint 时检测相对锚点的截断与锚点后历史改写。
  */
-export async function verifyLedger(
+export async function verifyLedgerSnapshot(
   file: string,
   opts?: { anchoredCheckpoint?: LedgerAnchor; baseSigner?: string },
-): Promise<LedgerVerifyResult> {
+): Promise<LedgerVerifyResult & { entries: LedgerEntry[] }> {
   const content = await readStateFileNoFollow(file, "Ledger");
   if (content === null) {
     return {
+      entries: [],
       ok: true,
       total_lines: 0,
       chained_entries: 0,
@@ -754,6 +755,7 @@ export async function verifyLedger(
   // verifyLedgerEntries 的 line 仍是数组下标；文件校验使用 entryLines 还原真实行号。
   issues.push(...out.issues);
   return {
+    entries: issues.length === 0 ? entries : [],
     ok: issues.length === 0,
     total_lines: total,
     chained_entries: out.chained,
@@ -762,4 +764,12 @@ export async function verifyLedger(
     head: out.head,
     issues,
   };
+}
+
+export async function verifyLedger(
+  file: string,
+  opts?: { anchoredCheckpoint?: LedgerAnchor; baseSigner?: string },
+): Promise<LedgerVerifyResult> {
+  const { entries: _entries, ...verification } = await verifyLedgerSnapshot(file, opts);
+  return verification;
 }
